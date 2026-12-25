@@ -1,0 +1,13 @@
+<?php
+return ['title' => 'Lesson', 'plural' => 'Lessons', 'icon' => 'book', 'address' => 'lessons', 'order' => 18, 'on' => false, 'group' => 'inner', 'places' => ['course'], 'display' => 'list', 'sort' => 'placed', 'schema' => 'LearningResource',
+    'fields' => [
+        'title' => ['title' => 'Name', 'required' => true],
+        'embed' => ['type' => 'embed', 'title' => 'Video from another website', 'show' => 'head', 'order' => 3, 'group' => 'More'],
+        'video' => ['type' => 'video', 'title' => 'Video', 'show' => 'head', 'order' => 4],
+        'text' => ['title' => 'Content'],
+        'files' => ['type' => 'files', 'title' => 'Material', 'show' => 'body', 'order' => 30],
+        'quiz' => ['type' => 'list', 'title' => 'Questions at the end', 'order' => 40, 'show' => 'body', 'display' => 'quiz', 'fields' => [
+            'question' => ['type' => 'line', 'title' => 'Question', 'required' => true],
+            'answers' => ['type' => 'lines', 'title' => 'Answers', 'help' => 'One in each line; put * before the right ones', 'required' => true],
+        ]],
+    ]];

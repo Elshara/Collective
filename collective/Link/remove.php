@@ -1,0 +1,15 @@
+<?php
+namespace Collective;
+
+/**
+ * Cuts a connection. Returns whether there was one.
+ *
+ *     $post = make('post');
+ *     Link::add(ada()->id, 'saves', $post->id);
+ *     Link::remove(ada()->id, 'saves', $post->id)  →  true
+ *     Link::remove(ada()->id, 'saves', $post->id)  →  false
+ */
+return function (int $source, string $relation, int $target): bool {
+    Person::forgetRoles();
+    return Db::exec('DELETE FROM {link} WHERE source = ? AND relation = ? AND target = ?', [$source, $relation, $target]) > 0;
+};

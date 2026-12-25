@@ -1,0 +1,7 @@
+<?php
+return ['title' => 'Comment', 'plural' => 'Comments', 'about' => 'An answer to something', 'icon' => 'message-circle', 'address' => 'comments', 'order' => 400, 'group' => 'inner', 'display' => 'talk', 'sort' => 'oldest', 'schema' => 'Comment',
+    'fields' => [
+        'title' => null, 'tags' => null, 'audience' => null, 'place' => null, 'language' => null,
+        'text' => ['title' => 'Your comment', 'size' => 'small', 'needs' => ['files']],
+        'files' => ['type' => 'files', 'title' => 'Pictures, videos and files', 'show' => 'body', 'order' => 30],
+    ]];

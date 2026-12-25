@@ -10,16 +10,7 @@
  */
 if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);
-$directory = sys_get_temp_dir() . '/collective-test-' . getmypid();
-mkdir($directory, 0700, true);
-register_shutdown_function(static function () use ($directory) {
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) { $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname()); }
-    rmdir($directory);
-});
-putenv('COLLECTIVE_CONFIG=' . $directory . '/config.php');
-putenv('COLLECTIVE_FILES=' . $directory . '/files');
-$_SERVER += array('HTTP_HOST' => 'network.example', 'REQUEST_URI' => '/', 'REMOTE_ADDR' => '192.0.2.1', 'REQUEST_METHOD' => 'GET');
-require dirname(__DIR__, 2) . '/runtime/bootstrap.php';
+require dirname(__DIR__) . '/network.php';
 
 $tests = array();
 $failures = 0;
@@ -55,18 +46,6 @@ function throws(string $class, callable $function): void {
         return;
     }
     same($class, 'nothing', 'was thrown');
-}
-
-/** Starts with an empty database and a fresh configuration. */
-function fresh_network(): void {
-    Collective_Config::reload();
-    Collective_Config::override(array('installed' => true, 'url' => 'https://network.example', 'secret' => str_repeat('s', 43), 'cron_key' => 'cron', 'mail' => array('transport' => 'none'),
-            'db' => array('dsn' => getenv('TEST_DSN') ?: 'sqlite::memory:', 'user' => (string) getenv('TEST_USER'), 'password' => (string) getenv('TEST_PASSWORD'), 'prefix' => 'unit_')));
-    Collective_Db::connect(Collective_Config::get('db'));
-    if (getenv('TEST_DSN')) { Collective_Schema::drop(); }
-    Collective_Settings::forget();
-    Collective_Schema::install();
-    Collective_Request::prepare();
 }
 
 foreach (glob(__DIR__ . '/*Test.php') as $file) {
