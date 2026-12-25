@@ -25,7 +25,7 @@
 
 XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
 W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_SecurityHelper.php');
-$app_url    = 'http://' . $_SERVER['HTTP_HOST'];
+$app_url    = xg_origin();
 if (!$placeholder_url)    $placeholder_url = $app_url . xg_cdn($this->_widget->buildResourceUrl('gfx/placeholder.png'));
 if ($embed) {
     $playlist_url = XG_HttpHelper::addParameter($playlist_url, 'xn_auth', 'no');

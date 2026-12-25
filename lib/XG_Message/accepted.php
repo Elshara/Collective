@@ -13,7 +13,7 @@
 		<tr>
 			<td>
 		        <p><?= xg_html('YOU_CAN_NOW_SIGN_IN_USING_YOUR_EMAIL_ADDRESS_HERE') ?><br />
-					<?php $url = "http://" . $_SERVER['HTTP_HOST'] . User::profileUrl($profile->screenName); ?>
+					<?php $url = xg_origin() . User::profileUrl($profile->screenName); ?>
 					<a href="<?= $url ?>"><?= $url ?></a></p>
 				<p><?= xnhtmlentities($message['appName']) ?></p>
 			</td>

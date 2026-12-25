@@ -16,7 +16,7 @@
 				</td>
 			</tr>
 		</table>
-		<?php $url = 'http://' . $_SERVER['HTTP_HOST']; ?>
+		<?php $url = xg_origin(); ?>
 		<p><?= xg_html('VISIT_X_AT_Y', $message['appName'], '<a href="' . $url . '">' . $url . '</a>') ?></p>
 		<p class="smallprint"><small>
 			<?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>

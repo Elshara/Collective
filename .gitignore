@@ -1,0 +1,6 @@
+# Made by an installation: settings with secrets, uploads, logs
+/xn_private/collective-config.php
+/xn_private/xn_volatile/*
+!/xn_private/xn_volatile/.gitkeep
+/files/*
+!/files/.gitkeep

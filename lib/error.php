@@ -2,7 +2,7 @@
 //  All HTTP errors go here - redirect to WWF's index unless the error is a 50x (internal)
 $code = intval($_GET['code']);
 if ($code < 500) {
-    header("Location: http://{$_SERVER['HTTP_HOST']}/main/error/$code?" . $_SERVER['QUERY_STRING']);
+    header("Location: " . xg_origin() . "/main/error/$code?" . $_SERVER['QUERY_STRING']);
     exit;
 }
 

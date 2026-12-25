@@ -133,37 +133,37 @@ class XG_GroupHelper {
         else { $parametersProper = $parameters; }
         // http://networkname.ning.com/group/MyCoolGroup [Jon Aquino 2007-05-02]
         if (($groupUrl || $parametersProper['id']) && $widgetInstanceName == 'groups' && $controller == 'group' && $action == 'show') {
-            $firstPart = 'http://' . $_SERVER['HTTP_HOST'] . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['id'])->my->url);
+            $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['id'])->my->url);
             unset($parametersProper['id']);
             return $firstPart . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
         }
         // http://networkname.ning.com/group/MyCoolGroup/action [Jon Aquino 2007-05-02]
         if (($groupUrl || $parametersProper['id']) && $widgetInstanceName == 'groups' && $controller == 'group') {
-            $firstPart = 'http://' . $_SERVER['HTTP_HOST'] . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['id'])->my->url);
+            $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['id'])->my->url);
             unset($parametersProper['id']);
             return $firstPart . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
         }
         // http://networkname.ning.com/group/MyCoolGroup/controller/action [Jon Aquino 2007-05-02]
         if (($groupUrl || $parametersProper['groupId']) && $widgetInstanceName == 'groups') {
-            $firstPart = 'http://' . $_SERVER['HTTP_HOST'] . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['groupId'])->my->url);
+            $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['groupId'])->my->url);
             unset($parametersProper['groupId']);
             return $firstPart . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
         }
         // Change /forum/index/index to /forum  [Jon Aquino 2007-05-02]
         if (($groupUrl || self::inGroupContext()) && $widgetInstanceName == 'forum' && $controller == 'index' && $action == 'index') {
-            $firstPart = 'http://' . $_SERVER['HTTP_HOST'] . '/group/' . ($groupUrl ? $groupUrl : self::currentGroup()->my->url);
+            $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : self::currentGroup()->my->url);
             unset($parametersProper['id']);
             return $firstPart . '/forum' . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
         }
         // http://networkname.ning.com/group/MyCoolGroup/widget/controller/action [Jon Aquino 2007-05-02]
         if ($groupUrl) {
-            $firstPart = 'http://' . $_SERVER['HTTP_HOST'] . '/group/' . $groupUrl;
+            $firstPart = xg_origin() . '/group/' . $groupUrl;
             unset($parametersProper['groupId']);
             return $firstPart . '/' . $widgetInstanceName . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
         }
         // @todo change in_array to isGroupEnabled [Jon Aquino 2007-05-10]
         if (self::inGroupContext() && in_array($widgetInstanceName, self::groupEnabledWidgetInstanceNames())) {
-            $firstPart = 'http://' . $_SERVER['HTTP_HOST'] . '/group/' . self::currentGroup()->my->url;
+            $firstPart = xg_origin() . '/group/' . self::currentGroup()->my->url;
             unset($parametersProper['groupId']);
             return $firstPart . '/' . $widgetInstanceName . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
         }

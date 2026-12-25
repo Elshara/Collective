@@ -2,9 +2,9 @@
 
 if ($itemCount == 1) {
     $itemId = $item->type == 'User' ? 'u_' . $item->title : $item->id;
-    $itemLink = 'href="http://' . $_SERVER['HTTP_HOST'] . '/xn/detail/' . $itemId . '"';
+    $itemLink = 'href="' . xg_origin() . '/xn/detail/' . $itemId . '"';
 } else {
-    $itemLink = 'href="http://' . $_SERVER['HTTP_HOST'] . '/' . $listLink . '"';
+    $itemLink = 'href="' . xg_origin() . '/' . $listLink . '"';
 }
 
 $itemTitle = $item->type == 'User' ? XG_FullNameHelper::fullName($item->title) : $item->title;

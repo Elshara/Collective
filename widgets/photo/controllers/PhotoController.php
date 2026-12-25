@@ -188,7 +188,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $appName = XN_Application::load()->name;
         $this->description = xg_text('RECENT_PUBLIC_PHOTOS_ON_X', $appName);
         $this->title = xg_text('X_ALL_PHOTOS', $appName);
-        $this->link = 'http://' . $_SERVER['HTTP_HOST'];
+        $this->link = xg_origin();
         if (preg_match('/custom_image/u', $this->_widget->config['headerLayout'])) {
             $headerImageUrl = $this->_widget->config['headerImageUrl'];
             $headerImageHeight = $this->_widget->config['headerImageHeight'];
@@ -196,7 +196,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                 $headerImageUrl = '/images/theme/custom-scaled-header-image-' . $this->_widget->config['updatedOn'] . '.png';
                 $headerImageHeight = $this->_widget->config['scaledHeaderImageHeight'];
             }
-            $this->feedImageUrl = 'http://' . $_SERVER['HTTP_HOST'].$headerImageUrl;
+            $this->feedImageUrl = xg_origin().$headerImageUrl;
             $this->feedImageHeight = $headerImageHeight;
         } else {
             $this->feedImageUrl = XN_Application::load()->iconUrl(50, 50);
@@ -229,7 +229,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                     $headerImageHeight = $this->_widget->config['scaledHeaderImageHeight'];
                 }
                 $headerImageUrl = $this->_widget->config['headerImageUrl'];
-                $this->feedImageUrl = 'http://' . $_SERVER['HTTP_HOST'].$headerImageUrl;
+                $this->feedImageUrl = xg_origin().$headerImageUrl;
                 $this->feedImageHeight = $headerImageHeight;
             } else {
                 $this->feedImageUrl = XN_Application::load()->iconUrl(50, 50);

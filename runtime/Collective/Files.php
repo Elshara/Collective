@@ -165,6 +165,41 @@ final class Collective_Files {
         return 'application/octet-stream';
     }
 
+    // Reading --------------------------------------------------------------------------------------
+
+    /**
+     * Reads a file of this network, given its address, without going through the web server.
+     *
+     * @return array{type: string, data: string}|null  null if the address leads elsewhere or the file is missing
+     */
+    public static function read(?string $url): ?array {
+        $url = (string) $url;
+        $origin = Collective_Request::origin();
+        if (preg_match('@^https?://@i', $url)) {
+            if (strncasecmp(preg_replace('@^https?://@i', '', $url), preg_replace('@^https?://@', '', $origin) . '/', strlen(preg_replace('@^https?://@', '', $origin)) + 1) !== 0) { return null; }
+        } elseif ($url === '' || $url[0] !== '/') {
+            return null;
+        }
+        $path = rawurldecode((string) parse_url($url, PHP_URL_PATH));
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        $isUpload = (bool) preg_match('@^/files/([A-Za-z0-9_-]{2})/(\1[A-Za-z0-9_-]{18,62})/([^/]+)$@', $path, $match);
+        if ($isUpload) {
+            $file = self::path($match[2], $match[3]);
+        } else {
+            $file = (string) realpath(NF_APP_BASE . $path);
+            if (strncmp($file, realpath(NF_APP_BASE . '/xn_resources') . '/', strlen(realpath(NF_APP_BASE . '/xn_resources')) + 1) !== 0) { return null; }
+        }
+        if (! is_file($file)) { return null; }
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $type = $extension === 'svg' ? 'image/svg+xml' : (self::TYPES[$extension] ?? null);
+        if ($type === null) { return null; }
+        if ($isUpload && strncmp($type, 'image/', 6) === 0 && $query && ($copy = Collective_Images::copyFor($file, $query))) {
+            $file = $copy;
+            $type = self::TYPES[pathinfo($copy, PATHINFO_EXTENSION)];
+        }
+        return array('type' => $type, 'data' => (string) file_get_contents($file));
+    }
+
     // Sending --------------------------------------------------------------------------------------
 
     /**

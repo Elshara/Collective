@@ -15,7 +15,7 @@ if (mb_strlen($content->title) > 0) {
 echo $msg . "\n\n";
 
 echo xg_text('TO_VIEW_YOUR_X_VISIT', $type) . "\n";
-echo 'http://' . $_SERVER['HTTP_HOST'] . '/xn/detail/' . $content->id . "\n\n";
+echo xg_origin() . '/xn/detail/' . $content->id . "\n\n";
 
 echo "--\n";
 echo xg_text('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', $message['appName']) . "\n";

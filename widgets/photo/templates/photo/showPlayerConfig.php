@@ -2,7 +2,7 @@
 // Slideshow player xml config file
 //
 
-$app_url = 'http://' . $_SERVER['HTTP_HOST'];
+$app_url = xg_origin();
 $player_url = xg_cdn($this->_widget->buildResourceUrl('slideshowplayer/slideshowplayer.swf'));
 $app_name = xnhtmlentities(urlencode(XN_Application::load()->name));
 $playerImageUrl = Video_AppearanceHelper::getPlayerImageUrl('PhotoSlideshowLogo', 20, '#333333');

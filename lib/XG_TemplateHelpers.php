@@ -179,7 +179,7 @@ function xg_header($highlight = NULL, $title = NULL, $user = NULL, $options = NU
             $fixedFlag = XG_App::widgetAttributeName(W_Cache::getWidget('profiles'), 'fixedBaz5004');
             W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
             if (Index_AppearanceHelper::getThemeCssUrl($user) && $user->my->$fixedFlag != 'Y' && XG_Cache::lock('fixing-baz-5004-for-' . $user->title)) {
-                    Index_AppearanceHelper::setThemeCss($user, str_replace('url(/xn_resources', 'url(http://' . $_SERVER['HTTP_HOST'] . '/xn_resources', Index_AppearanceHelper::getThemeCss($user)));
+                    Index_AppearanceHelper::setThemeCss($user, str_replace('url(/xn_resources', 'url(' . xg_origin() . '/xn_resources', Index_AppearanceHelper::getThemeCss($user)));
                     $user->my->$fixedFlag = 'Y';
                     $user->save();
             }
@@ -338,7 +338,7 @@ function xg_avatar($p, $size, $imageClass = 'photo', $imageAttributes = '', $ima
             $screenName = $p->contributorName;
         }
     ?>
-        <span class="xg_avatar"><a class="fn url" href="<?= xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenName)) ?>"  title="<?= xnhtmlentities(xg_username($p)) ?>"><?= $image ?></a></span>
+        <span class="xg_avatar"><a class="fn url" href="<?= xnhtmlentities(xg_origin() . User::quickProfileUrl($screenName)) ?>"  title="<?= xnhtmlentities(xg_username($p)) ?>"><?= $image ?></a></span>
     <?php
     } elseif ($imageOnly) {
         echo $image;

@@ -229,7 +229,7 @@ class Index_IndexController extends XG_BrowserAwareController {
 
         // Define the form
         $this->formTitle = xg_html('REPORT_AN_ISSUE');
-        $this->formDescription = xg_html('USE_THIS_FORM_TO_REPORT_ISSUE_TO_NC', 'href="http://' .$_SERVER['HTTP_HOST'] . User::quickProfileUrl(XN_Application::load()->ownerName) . '"', xnhtmlentities($this->ownerName), 'href="http://' . $_SERVER['HTTP_HOST'] . '"', xnhtmlentities(XN_Application::load()->name));
+        $this->formDescription = xg_html('USE_THIS_FORM_TO_REPORT_ISSUE_TO_NC', 'href="' . xg_origin() . User::quickProfileUrl(XN_Application::load()->ownerName) . '"', xnhtmlentities($this->ownerName), 'href="' . xg_origin() . '"', xnhtmlentities(XN_Application::load()->name));
         $this->formCategories = array(xg_text('ADULT') => 'Adult', xg_text('ABUSIVE') => 'Abusive', xg_text('BUG') => 'Bug', xg_text('FRAUD') => 'Fraud', xg_text('SPAM') => 'Spam', xg_text('OTHER') => 'Other');
         $this->formHiddenElemNames = array('referrer');
 
@@ -282,7 +282,7 @@ class Index_IndexController extends XG_BrowserAwareController {
      */
     public function action_detail() {
         // If we can't find a URL, then just go to the homepage
-        $url = 'http://' . $_SERVER['HTTP_HOST'] . '/';
+        $url = xg_origin() . '/';
         $dispatched = false;
         try {
             if (! isset($_GET['id'])) {
@@ -304,7 +304,7 @@ class Index_IndexController extends XG_BrowserAwareController {
                 // what to do right here.
                 if ($mozzle == 'main') {
                     if ($object->type == 'User') {
-                        $url = 'http://' . $_SERVER['HTTP_HOST'] . '/profile/' . User::profileAddress($object->contributorName);
+                        $url = xg_origin() . '/profile/' . User::profileAddress($object->contributorName);
                     }
                 }
                 // Otherwise, hand off control to index/detail in the appropriate

@@ -33,7 +33,7 @@ try {
     $screenNames    = explode(',',$item->my->members);
     $titles         = explode(',',$item->my->titles);
     $idList         = ($item->my->tempIdList) ? $item->my->tempIdList : $item->id;
-    $currentpage    = urlencode('http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+    $currentpage    = urlencode(xg_origin() . $_SERVER['REQUEST_URI']);
     $avatarSize     = 32;
     $app            = XN_Application::load();
     $appName        = $app->name;
@@ -60,7 +60,7 @@ try {
         }
     }
     if((!$isProfile)||($username != $profileOwner)){
-        $who = '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>';
+        $who = '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>';
     } else {
         $who = xnhtmlentities($fullname);
     }
@@ -83,7 +83,7 @@ try {
                     echo xg_html('YOU_' . $keyword . '_AN_APPLICATION', $aboutPageHref);
                 }
             } else {
-                $profileHref = 'href="http://' . xnhtmlentities($_SERVER['HTTP_HOST'] . User::quickProfileUrl($members[0])) . '"';
+                $profileHref = 'href="' . xnhtmlentities(xg_origin() . User::quickProfileUrl($members[0])) . '"';
                 $name = xnhtmlentities(XG_FullNameHelper::fullName($members[0]));
                 if ($appTitle) {
                     echo xg_html('X_' . $keyword . '_THE_Y_APPLICATION', $profileHref, $name, $aboutPageHref, $appTitle);
@@ -147,7 +147,7 @@ try {
         <span class="message"><?php
         if(count($contentIds) == 1){
             $item->title    = xg_text('X_ADDED_THE_BLOG_POST_Y', $fullname, BlogPost::getTextTitle($blogPost, $titleMaxLength));
-            $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[0];
+            $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[0];
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(BlogPost::getTextTitle($blogPost, $titleMaxLength)).'</a>'; ?>
             <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_THE_BLOG_POST_Y', $postLink):xg_html('X_ADDED_THE_BLOG_POST_Y', $who, $postLink) ?></span><?php
         } else {
@@ -170,7 +170,7 @@ try {
         <span class="message"><?php
         if(count($contentIds) == 1){
             $item->title    = xg_text('X_STARTED_A_DISCUSSION_Y', $fullname, xg_excerpt($topic->title,$titleMaxLength));
-            $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[0];
+            $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[0];
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($topic->title,$titleMaxLength)).'</a>'; ?>
             <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y', $postLink):xg_html('X_STARTED_A_DISCUSSION_Y', $who, $postLink) ?></span><?php
         } else {
@@ -186,7 +186,7 @@ try {
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_GROUP_TOPIC)&&($item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT)){
         XG_App::includeFileOnce('/lib/XG_GroupHelper.php');
         $topic = XG_Cache::content($contentIds[0]);
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[0];
+        $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[0];
         $titles = explode(',', $item->my->titles); ?>
         <span class="message"><?php
         // Why are we urlencoding the titles? [Jon Aquino 2008-05-14]
@@ -209,7 +209,7 @@ try {
         $comment = XG_Cache::content($contentIds[0]);
         $commentHref = 'href="' . xnhtmlentities(Forum_CommentHelper::url($comment)). '"';
         $item->title    = xg_text('X_COMMENTED_ON_POST_TITLE', $fullname, xg_excerpt(urldecode($titles[0]),$titleMaxLength));
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[0];
+        $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[0];
         $replyHref =  'href="' . xnhtmlentities($item->my->link) . '"';
         $replyTitle = xnhtmlentities(xg_excerpt(urldecode($titles[0]),$titleMaxLength));
          ?>
@@ -227,7 +227,7 @@ try {
         $blogPost = XG_Cache::content($contentIds[1]);
         $commentHref = 'href="' . xnhtmlentities(Profiles_CommentHelper::url($comment)). '"';
         $item->title    = xg_text('X_COMMENTED_ON_BLOG_POST_TITLE', $fullname, BlogPost::getTextTitle($blogPost,$titleMaxLength));
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[1];
+        $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[1];
         $postHref =  'href="' . xnhtmlentities($item->my->link) . '"';
         $postTitle = xnhtmlentities(BlogPost::getTextTitle($blogPost,$titleMaxLength));
          ?>
@@ -273,13 +273,13 @@ try {
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
         if (count($screenNames) == 2) {
-            $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
+            $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
         }
         if (count($screenNames) == 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
         }
         if (count($screenNames) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
         }
 
          ?>
@@ -308,13 +308,13 @@ try {
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
         if (count($screenNames) == 2) {
-            $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
+            $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
         }
         if (count($screenNames) == 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
         }
         if (count($screenNames) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
         } ?>
         <span class="message">
         <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_ALBUM_TITLE',$href, xnhtmlentities($album->title)):xg_html('X_LINK_COMMENTED_ON_ALBUM_TITLE', $userSet, $href, xnhtmlentities($album->title)) ?>
@@ -341,13 +341,13 @@ try {
                 // not translatable to all languages. Instead use
                 // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
                 if (count($screenNames) == 2) {
-                    $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
+                    $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
                 }
                 if (count($screenNames) == 3) {
-                    $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
+                    $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
                 }
                 if (count($screenNames) > 3) {
-                    $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+                    $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
                 }
                 if (XG_App::onMyProfilePage() && $isProfile && $this->_user->screenName == $username) {
                     echo '<span class="message">' . xg_html('YOU_COMMENTED_ON_EVENT_TITLE', $href, xnhtmlentities($event->title)) . '</span>';
@@ -401,13 +401,13 @@ try {
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
         if (count($screenNames) == 2) {
-            $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
+            $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
         }
         if (count($screenNames) == 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
         }
         if (count($screenNames) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
         }
 
          ?>
@@ -429,11 +429,11 @@ try {
         }
         if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_HOME_TRACK){
             $item->title    = xg_text('X_NEW_SONGS_ADDED_TO_APPNAME', count($contentIds), $appName);
-            $item->my->link = 'http://' . $_SERVER['HTTP_HOST'];
+            $item->my->link = xg_origin();
             ?><span class="message"> <?= xnhtmlentities($item->title) ?></span><?php
         } else {
             $item->title    = xg_text('Y_ADDED_X_SONGS', count($contentIds), $fullname);
-            $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username);
+            $item->my->link = xg_origin() . User::quickProfileUrl($username);
             ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_SONGS', count($contentIds)):xg_html('Y_ADDED_X_SONGS', count($contentIds), $who) ?></span><?php
         }
         echo $timeStamp;
@@ -539,7 +539,7 @@ try {
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_PROFILE)&&($item->my->category == XG_ActivityHelper::CATEGORY_CONNECTION)){
         $memberNumber = $item->my->raw(XG_App::widgetAttributeName(W_Cache::getWidget('main'), 'memberNumber'));
         $item->title    = strip_tags(xg_text('X_JOINED_APPNAME', $fullname, $appName));
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username);
+        $item->my->link = xg_origin() . User::quickProfileUrl($username);
         if (XG_App::onMyProfilePage() && $memberNumber && $this->_user->screenName == $username && XG_App::canSeeInviteLinks(XN_Profile::current())) { ?>
             <span class="message"> <?= xg_html('WELCOME_MEMBER_N_OF_APPNAME_INVITE', $who, $memberNumber, xnhtmlentities($appName), 'href="' . xnhtmlentities('/invite') . '"') ?></span>
         <?php
@@ -560,7 +560,7 @@ try {
     //member updated profile
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_PROFILE)&&($item->my->category == XG_ActivityHelper::CATEGORY_UPDATE)){
         $item->title    = xg_text('XS_PROFILE_CHANGED', $fullname);
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username); ?>
+        $item->my->link = xg_origin() . User::quickProfileUrl($username); ?>
          <span class="message"><?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOUR_PROFILE_CHANGED'):xg_html('XS_PROFILE_CHANGED', $who) ?></span>
          <?= $timeStamp ?><?php
     }
@@ -568,7 +568,7 @@ try {
     //new chatter on the chatterwall
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_PROFILE)&&($item->my->category == XG_ActivityHelper::CATEGORY_NEW_COMMENT)){
         $item->title    = xg_text('X_LEFT_A_COMMENT_FOR_Y', $fullname, XG_FullNameHelper::fullName($members[1]));
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($members[1]);
+        $item->my->link = xg_origin() . User::quickProfileUrl($members[1]);
 
         if ((!$isProfile)||($members[1] != $profileOwner)){
             $commentedProfileLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(XG_FullNameHelper::fullName($members[1])).'</a>';
@@ -579,7 +579,7 @@ try {
              if($this->_user->screenName == $username){
                  echo xg_html('YOU_LEFT_A_COMMENT_FOR_X', $commentedProfileLink);
              }else {
-                 echo xg_html('X_LEFT_A_COMMENT_FOR_YOU', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>');
+                 echo xg_html('X_LEFT_A_COMMENT_FOR_YOU', '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>');
              }
          }else {
              echo xg_html('X_LEFT_A_COMMENT_FOR_Y', $who, $commentedProfileLink);
@@ -696,7 +696,7 @@ try {
 
     //network facts and messages
     if($item->my->category == XG_ActivityHelper::CATEGORY_NETWORK){
-        $item->my->link = 'http://' . $_SERVER['HTTP_HOST'];
+        $item->my->link = xg_origin();
         $item->title    = xg_text('ANNOUNCEMENT');
         if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_MESSAGE) { ?>
             <h5 class="xg_lightfont"><?= xg_html('ANNOUNCEMENT') ?></h5>
@@ -727,11 +727,11 @@ try {
             if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE) { ?>
                 <span class="message"><?= html_entity_decode($item->description) ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION) { ?>
-                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_PHOTOS', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'index')).'">', '</a>') ?></span><?php
+                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_PHOTOS', '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'index')).'">', '</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION) { ?>
-                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_VIDEOS', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'index')).'">', '</a>') ?></span><?php
+                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_VIDEOS', '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'index')).'">', '</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_MUSIC_CHAMPION) { ?>
-                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_MUSIC', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>') ?></span><?php
+                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_MUSIC', '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_PHOTO) {
                 $photo = XG_Cache::content($contentIds[0]); ?>
                 <span class="message"><?= xg_html('X_IS_THE_MOST_POPULAR_PHOTO',  '<a href="'. W_Cache::getWidget('photo')->buildUrl('photo', 'show', array('id' => $photo->id)).'">'.xnhtmlentities($photo->title?xg_excerpt($photo->title,$titleMaxLength):xg_text('UNTITLED')).'</a>') ?></span><?php
@@ -748,7 +748,7 @@ try {
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_TOPIC) {
                 $topic = XG_Cache::content($contentIds[0]);
                 if ($topic->my->groupId) {
-                    $link = xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . '/group/' . Group::idToUrl($topic->my->groupId) . '/forum/topic/show?id=' . $topic->id);
+                    $link = xnhtmlentities(xg_origin() . '/group/' . Group::idToUrl($topic->my->groupId) . '/forum/topic/show?id=' . $topic->id);
                 } else {
                     $link = xnhtmlentities((W_Cache::getWidget('forum')->buildUrl('topic', 'show', array('id' => $topic->id))));
                 }

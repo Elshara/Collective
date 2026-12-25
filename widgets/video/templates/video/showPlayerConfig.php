@@ -9,7 +9,7 @@
     <bg_image_url><?=  xg_xmlentities(XG_EmbeddableHelper::getBackgroundImageUrl()) ?></bg_image_url>
     <app_name><?= xg_xmlentities(XN_Application::load()->name) ?></app_name>
     <css><?= xg_xmlentities(('h1{font-family: '.XG_EmbeddableHelper::getNetworkNameFontFamily().';color:#ffffff;}')) ?></css>
-    <app_url><?= xg_xmlentities('http://' . $_SERVER['HTTP_HOST']) ?></app_url>
+    <app_url><?= xg_xmlentities(xg_origin()) ?></app_url>
     <video_size><?= xg_xmlentities($this->videoSizeInBytes) ?></video_size>
     <video_id><?= $this->videoId ?></video_id>
     <bgcolor><?=  xg_xmlentities(XG_EmbeddableHelper::getBackgroundColor()) ?></bgcolor>

@@ -1,0 +1,99 @@
+<?php
+/**
+ * Receives each request and passes it to the part of the program that answers it.
+ */
+final class Collective_Front {
+
+    /** Answers a request for index.php, which is every request that is not for a file. */
+    public static function run(): void {
+        if (! Collective_Config::installed()) { self::notInstalled(); return; }
+        Collective_Request::prepare();
+        $path = $_SERVER['PATH_INFO'];
+        if (strncmp($path, '/files/', 7) === 0) { Collective_Files::serve($path); return; }
+        Collective_Request::redirectToCanonicalHost();
+        Collective_Request::rejectForeignForms();
+        self::sendSecurityHeaders();
+        self::upgrade();
+        Collective_Output::start();
+        register_shutdown_function(array('Collective_Jobs', 'afterPage'));
+        if (Collective_Seo::serve($path) || Collective_Scripts::serve($path)) { return; }
+        require NF_APP_BASE . '/lib/index.php';
+    }
+
+    private static function notInstalled(): void {
+        if (is_file(NF_APP_BASE . '/install.php')) {
+            $directory = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+            header('Location: ' . $directory . '/install.php', true, 302);
+            header('Cache-Control: no-store');
+            return;
+        }
+        Collective_Errors::page(503, 'This website is being set up', 'To set it up, upload the file install.php and open it in a browser.');
+    }
+
+    private static function sendSecurityHeaders(): void {
+        header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        // Pages of the network must not be shown inside other websites, where clicks could be stolen
+        header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+        header('X-Frame-Options: SAMEORIGIN');
+        header_remove('X-Powered-By');
+        if (Collective_Request::isSecure()) { header('Strict-Transport-Security: max-age=31536000'); }
+    }
+
+    /** Adapts the database after a new version of the program has been uploaded. */
+    private static function upgrade(): void {
+        if (Collective_Settings::get('code.version') === COLLECTIVE_VERSION) { return; }
+        if (! Collective_Db::lock('upgrade', 30)) { Collective_Errors::page(503, 'We are updating', 'Please try again in a minute.'); exit; }
+        Collective_Settings::forget();
+        if (Collective_Settings::get('code.version') !== COLLECTIVE_VERSION) {
+            Collective_Schema::upgrade();
+            XN_Cache::remove(XN_Cache::ALL);
+            Collective_Settings::set('code.version', COLLECTIVE_VERSION);
+        }
+        Collective_Db::unlock('upgrade');
+    }
+
+    // Postponed work -------------------------------------------------------------------------------
+
+    /** Answers a request for cron.php. */
+    public static function cron(): void {
+        if (! Collective_Config::installed()) { http_response_code(503); echo 'Not installed'; return; }
+        if (PHP_SAPI === 'cli') {
+            $_SERVER['REMOTE_ADDR'] = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+            Collective_Request::prepare();
+            self::upgrade();
+            Collective_Jobs::run(240);
+            return;
+        }
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        if (isset($_GET['ping'])) { echo 'pong'; return; }
+        if (isset($_GET['job'], $_GET['claim']) && is_string($_GET['job']) && is_string($_GET['claim'])) {
+            Collective_Jobs::serve((int) $_GET['job'], $_GET['claim']);
+            return;
+        }
+        $isOwnRequest = isset($_GET['run']) && is_string($_GET['run']) && Collective_Jobs::checkSignature($_GET['run']);
+        $key = (string) Collective_Config::get('cron_key');
+        $isScheduled = $key !== '' && isset($_GET['key']) && is_string($_GET['key']) && hash_equals($key, $_GET['key']);
+        if (! $isOwnRequest && ! $isScheduled) { http_response_code(403); echo 'The key is missing or wrong'; return; }
+        Collective_Request::prepare();
+        self::upgrade();
+        @ignore_user_abort(true);
+        if ($isOwnRequest) { self::endResponse(); }
+        Collective_Jobs::run($isScheduled ? 50 : 25);
+        if ($isScheduled) { echo 'Done'; }
+    }
+
+    /** Lets the requesting page go on while the work is being done. */
+    private static function endResponse(): void {
+        header('Content-Length: 0');
+        header('Connection: close');
+        http_response_code(200);
+        foreach (array('fastcgi_finish_request', 'litespeed_finish_request') as $function) {
+            if (function_exists($function)) { $function(); return; }
+        }
+        while (ob_get_level()) { ob_end_flush(); }
+        flush();
+    }
+}

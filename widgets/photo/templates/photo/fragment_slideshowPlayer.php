@@ -29,8 +29,8 @@ if ($externalPreview) {
 // @todo choose bgcolor or bgColor [Jon Aquino 2007-07-02]
 if ($bgcolor) { $bgColor = $bgcolor; }
 $feed .= urlencode('&x=' . Photo_SecurityHelper::embeddableAccessCode());
-$app_url = 'http://' . $_SERVER['HTTP_HOST'];
-$currentpage = xnhtmlentities(urlencode('http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']));
+$app_url = xg_origin();
+$currentpage = xnhtmlentities(urlencode(xg_origin() . $_SERVER['REQUEST_URI']));
 $title = xnhtmlentities($title);
 XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
 $slideshowplayer_url = xg_cdn($this->_widget->buildResourceUrl('slideshowplayer/slideshowplayer.swf'));

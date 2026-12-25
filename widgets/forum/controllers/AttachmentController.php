@@ -35,7 +35,7 @@ class Forum_AttachmentController extends XG_GroupEnabledController {
         if (! Forum_SecurityHelper::currentUserCanDeleteAttachments($attachedTo)) { throw new Exception('Not allowed'); }
         Forum_FileHelper::deleteAttachment($attachment, $attachedTo);
         $attachedTo->save();
-        header('Location: ' . 'http://' . $_SERVER['HTTP_HOST'] . '/xn/detail/' . urlencode($_GET['attachedTo']));
+        header('Location: ' . xg_origin() . '/xn/detail/' . urlencode($_GET['attachedTo']));
     }
 
 }

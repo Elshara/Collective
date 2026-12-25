@@ -68,7 +68,7 @@ if (!$disableOthers) {
                             XG_App::includeFileOnce('/lib/XG_ShareHelper.php');
                             $app = XN_Application::load();
                             $this->appName = $app->name;
-                            $this->appUrl = 'http://' . $_SERVER['HTTP_HOST'];
+                            $this->appUrl = xg_origin();
                             $myspaceUrl = XG_ShareHelper::postToMyspaceUrl($this->album->title, $this->embedCode, $this->appUrl, 5);
                             $facebookUrl = XG_ShareHelper::postToFacebookUrl($this->_buildUrl('album', 'show', '?id=' . $this->album->id), $this->album->title);
                             if (!$disableOthers) {

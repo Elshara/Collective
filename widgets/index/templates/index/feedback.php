@@ -12,7 +12,7 @@ XG_App::ningLoaderRequire('xg.index.index.feedback');
                                 <form name="xg_feedback_form" id="xg_feedback_form" action="#" method="post" style="width: 495px;">
                                     <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                                     <p>
-                                        <?= xg_html('USE_THIS_FORM_TO_SEND_FEEDBACK_TO_NC', 'href="http://' .$_SERVER['HTTP_HOST'] . User::quickProfileUrl(XN_Application::load()->ownerName) . '"', xnhtmlentities($this->ownerName), 'href="http://' . $_SERVER['HTTP_HOST'] . '"', XN_Application::load()->name) ?>
+                                        <?= xg_html('USE_THIS_FORM_TO_SEND_FEEDBACK_TO_NC', 'href="' . xg_origin() . User::quickProfileUrl(XN_Application::load()->ownerName) . '"', xnhtmlentities($this->ownerName), 'href="' . xg_origin() . '"', XN_Application::load()->name) ?>
                                     </p>
                                     <?php
                                         if ($this->showNotification) {

@@ -11,7 +11,7 @@ if (mb_strlen($content->title) > 0) {
 } else {
     $msg = xg_html('YOUR_X_HAS_BEEN_APPROVED_ON_Y', xnhtmlentities($type), xnhtmlentities($message['appName']));
 }
-$url = "http://" . $_SERVER['HTTP_HOST'] . "/xn/detail/" . $content->id;
+$url = xg_origin() . "/xn/detail/" . $content->id;
 ?>
 	<div class="xg_body">
 		<h3><?= $msg ?></h3>

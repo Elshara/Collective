@@ -20,7 +20,7 @@ $featuredLatestReply = $featured ? '<a class="right" href="' . $lastReplyHref . 
     <td class="xg_lightborder">
         <?php if ($highlightReply) { 
             $topicUrl = 'href="' . xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) . '"';
-            $replyHref = 'href="http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $reply->id . '"';
+            $replyHref = 'href="' . xg_origin() .'/xn/detail/' . $reply->id . '"';
             $replyText = '<a ' . $replyHref . '>' . xg_excerpt($reply->description, 85) . '</a>';
             ?>
             <h3><?= xg_avatar($topic->contributorName, 48) ?><?= xg_html('QUOTED_TEXT', $replyText) ?></h3>

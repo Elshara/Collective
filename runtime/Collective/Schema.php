@@ -10,19 +10,22 @@ final class Collective_Schema {
     /**
      * Column types: id = automatic number, big = 64-bit integer, tiny = small integer, num = decimal number,
      * key(n) = short case-sensitive text that can be indexed, name(n) = the same but ignoring case,
-     * text = up to 16 MB, blob = up to 16 MB of binary data
+     * text = up to 16 MB, blob = up to 16 MB of binary data.
+     *
+     * title_key and text_key ignore case because the application searches them both ways; a second,
+     * case-sensitive comparison is added where case matters (see Collective_ContentQuery).
      */
     private static function tables(): array {
         return array(
             // Every object of the application: topics, photos, comments, members' profile data...
             'content' => array(
-                'columns' => array('id' => 'id', 'type' => 'name(64)', 'title' => 'text', 'title_key' => 'key(191)', 'description' => 'text',
+                'columns' => array('id' => 'id', 'type' => 'name(64)', 'title' => 'text', 'title_key' => 'name(191)', 'description' => 'text',
                         'contributor' => 'name(64)', 'is_private' => 'tiny', 'created' => 'big', 'updated' => 'big',
                         'attributes' => 'text', 'file_token' => 'key(64)', 'revision' => 'big'),
                 'indexes' => array('type_created' => 'type, created', 'type_title' => 'type, title_key', 'contributor' => 'contributor, type, created', 'updated' => 'type, updated')),
             // A searchable copy of each custom attribute in content.attributes
             'content_attribute' => array(
-                'columns' => array('content_id' => 'big', 'name' => 'key(96)', 'text_key' => 'key(191)', 'number' => 'num', 'long_text' => 'text'),
+                'columns' => array('content_id' => 'big', 'name' => 'key(96)', 'text_key' => 'name(191)', 'number' => 'num', 'long_text' => 'text'),
                 'primary' => 'content_id, name',
                 'indexes' => array('by_text' => 'name, text_key', 'by_number' => 'name, number')),
             // Words of each object, for the search box
@@ -42,7 +45,7 @@ final class Collective_Schema {
             'account' => array(
                 'columns' => array('id' => 'id', 'screen_name' => 'name(64)', 'email' => 'name(191)', 'password' => 'key(255)', 'full_name' => 'text',
                         'birthdate' => 'key(10)', 'gender' => 'key(1)', 'location' => 'text', 'country' => 'key(2)', 'zip' => 'key(20)', 'description' => 'text',
-                        'picture' => 'text', 'verified' => 'tiny', 'upload_token' => 'key(64)', 'created' => 'big', 'updated' => 'big', 'last_seen' => 'big'),
+                        'picture' => 'text', 'presence' => 'text', 'verified' => 'tiny', 'upload_token' => 'key(64)', 'created' => 'big', 'updated' => 'big', 'last_seen' => 'big'),
                 'unique' => array('screen_name' => 'screen_name', 'email' => 'email')),
             'account_session' => array(
                 'columns' => array('id' => 'key(64)', 'screen_name' => 'name(64)', 'created' => 'big', 'last_seen' => 'big', 'expires' => 'big', 'address' => 'key(64)', 'browser' => 'text'),
@@ -61,13 +64,22 @@ final class Collective_Schema {
             'member_set' => array(
                 'columns' => array('name' => 'key(191)', 'owner' => 'name(64)', 'created' => 'big'),
                 'primary' => 'name'),
+            'member_set_label' => array(
+                'columns' => array('label' => 'key(191)', 'set_name' => 'key(191)'),
+                'primary' => 'label, set_name',
+                'indexes' => array('set_name' => 'set_name')),
             'member_set_entry' => array(
-                'columns' => array('set_name' => 'key(191)', 'member' => 'name(191)', 'label' => 'key(100)', 'created' => 'big'),
-                'primary' => 'set_name, member, label',
-                'indexes' => array('member' => 'member', 'label' => 'label')),
+                'columns' => array('set_name' => 'key(191)', 'member' => 'name(64)', 'created' => 'big'),
+                'primary' => 'set_name, member',
+                'indexes' => array('member' => 'member')),
 
+            // Single-use links, e.g., for choosing a new password. Only a hash of each is kept.
+            'token' => array(
+                'columns' => array('id' => 'key(64)', 'purpose' => 'key(40)', 'subject' => 'name(191)', 'data' => 'text', 'expires' => 'big'),
+                'primary' => 'id',
+                'indexes' => array('subject' => 'purpose, subject', 'expires' => 'expires')),
             'invitation' => array(
-                'columns' => array('id' => 'key(64)', 'author' => 'name(64)', 'inviter' => 'name(64)', 'recipient' => 'name(191)', 'name' => 'text',
+                'columns' => array('id' => 'key(64)', 'author' => 'name(64)', 'recipient' => 'name(191)', 'name' => 'text',
                         'label' => 'key(191)', 'max_use' => 'big', 'used' => 'big', 'created' => 'big'),
                 'primary' => 'id',
                 'indexes' => array('author' => 'author, recipient', 'label' => 'label, created')),
@@ -82,11 +94,11 @@ final class Collective_Schema {
 
             // Work postponed until after the page has been sent
             'job' => array(
-                'columns' => array('id' => 'id', 'url' => 'text', 'content_type' => 'text', 'body' => 'text', 'run_after' => 'big', 'claimed' => 'big', 'claim' => 'key(40)', 'attempts' => 'big', 'last_error' => 'text', 'created' => 'big'),
+                'columns' => array('id' => 'id', 'owner' => 'name(64)', 'url' => 'text', 'content_type' => 'text', 'body' => 'text', 'run_after' => 'big', 'claimed' => 'big', 'claim' => 'key(40)', 'attempts' => 'big', 'last_error' => 'text', 'created' => 'big'),
                 'indexes' => array('due' => 'run_after, claimed')),
             'mail_queue' => array(
-                'columns' => array('id' => 'id', 'recipient' => 'text', 'subject' => 'text', 'headers' => 'text', 'body' => 'text', 'run_after' => 'big', 'claimed' => 'big', 'claim' => 'key(40)', 'attempts' => 'big', 'last_error' => 'text', 'created' => 'big'),
-                'indexes' => array('due' => 'run_after, claimed')),
+                'columns' => array('id' => 'id', 'priority' => 'tiny', 'recipient' => 'text', 'subject' => 'text', 'headers' => 'text', 'body' => 'text', 'run_after' => 'big', 'claimed' => 'big', 'claim' => 'key(40)', 'attempts' => 'big', 'last_error' => 'text', 'created' => 'big', 'sent' => 'big'),
+                'indexes' => array('due' => 'sent, priority, run_after')),
 
             'cache' => array(
                 'columns' => array('id' => 'key(64)', 'data' => 'blob', 'created' => 'big'),

@@ -22,7 +22,7 @@ class Photo_JsonHelper {
             // Redirecting to a text file does not have this problem [Jon Aquino 2006-05-06]
             file_put_contents($_SERVER['DOCUMENT_ROOT'] . '/json-response.txt', $output);
             // Append random number to prevent browser and server caching, just in case [Jon Aquino 2006-05-06]
-            header('Location: http://' . $_SERVER['HTTP_HOST'] . '/json-response.txt?x=' . mt_rand());
+            header('Location: ' . xg_origin() . '/json-response.txt?x=' . mt_rand());
             exit;
         }
         header('Content-Type: text/javascript');

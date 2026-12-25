@@ -15,7 +15,7 @@ class Index_FlickrController extends W_Controller {
     public function action_keys() {
         $app = XN_Application::load();
         $this->appName = $app->name;
-        $this->flickrCallback = "http://" . $_SERVER['HTTP_HOST'] . "/photo/flickr/token";
+        $this->flickrCallback = xg_origin() . "/photo/flickr/token";
         $curWidget = W_Cache::getWidget('photo');
         $flickrKey = $curWidget->privateConfig['flickrKey'];
         $flickrSecret = $curWidget->privateConfig['flickrSecret'];
@@ -26,7 +26,7 @@ class Index_FlickrController extends W_Controller {
     public function action_save() {
         $app = XN_Application::load();
         $this->appName = $app->name;
-        $this->flickrCallback = "http://" . $_SERVER['HTTP_HOST'] . "/photo/flickr/token";
+        $this->flickrCallback = xg_origin() . "/photo/flickr/token";
         $curWidget = W_Cache::getWidget('photo');
         $key = trim($_POST['flickr_api_key']);
         $secret = trim($_POST['flickr_secret']);

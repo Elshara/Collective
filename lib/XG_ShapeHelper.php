@@ -115,7 +115,7 @@ class XG_ShapeHelper {
         * then just call that to get what we need. Otherwise, use the
         * values from the "@feature indexing" annotations */
        $callback = array($model, 'searchConfiguration');
-       if (is_callable($callback)) {
+       if (method_exists($model, 'searchConfiguration')) {
            $indexing = call_user_func($callback);
        }
        else {

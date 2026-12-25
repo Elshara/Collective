@@ -45,7 +45,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 }
                 // WHere should the content owner be sent to moderate this chatter?
                 $profileAddress = User::profileAddress($this->attachedToContent->contributorName);
-                $moderationUrl = "http://{$_SERVER['HTTP_HOST']}/profile/{$profileAddress}";
+                $moderationUrl = xg_origin() . "/profile/{$profileAddress}";
                 $this->_widget->includeFileOnce('/lib/helpers/Profiles_CommentHelper.php');
                 Profiles_CommentHelper::updateChattersToApprove($profileOwner);
                 $profileOwner->save();

@@ -76,7 +76,7 @@ $thumbHeight = 80;
             $mimeType = xnhtmlentities($photo->my->mimeType);
             $imgUrl = xnhtmlentities($imgUrl);
       ?><item>
-            <guid>http://<?= $_SERVER['HTTP_HOST'] ?>/xn/detail/<?=$photo->id;?></guid>
+            <guid><?= xg_origin() ?>/xn/detail/<?=$photo->id;?></guid>
             <title><?= xg_xmlentities($photo->title) ?></title>
             <link><?=$photolink;?></link>
             <description><?=xg_xmlentities($photodescription);?></description>

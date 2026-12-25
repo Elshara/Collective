@@ -12,7 +12,7 @@ if(!$this->parentPage){
         $referrer = $_GET['back_url'];
     }
 }
-if(preg_match("/".$_SERVER['HTTP_HOST']."/" ,$referrer)){
+if (strpos((string) $referrer, $_SERVER['HTTP_HOST']) !== false) {
     $internal_referrer = true;
 }
 $albumId = $_GET['albumId'];

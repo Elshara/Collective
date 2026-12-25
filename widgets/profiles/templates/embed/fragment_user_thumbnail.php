@@ -14,7 +14,7 @@
 $size = isset($size) ? $size : 48;
 $screenNameLink = '<p><a class="name" href="' . xnhtmlentities(User::quickProfileUrl($profile->screenName)) . '">' . xnhtmlentities(xg_username($profile)) . '</a></p>';
 if ($size == 96) {
-    $profileUrl = xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($profile->screenName));
+    $profileUrl = xnhtmlentities(xg_origin() . User::quickProfileUrl($profile->screenName));
     $avatar = '<a class="img xg_lightborder" style="background: url(' . xnhtmlentities(XG_UserHelper::getThumbnailUrl($profile,$size,$size)) . ')" title="' . xnhtmlentities(xg_username($profile->screenName)). '" href="' . $profileUrl . '" ></a>';
 }
 if (!isset($showScreenName)) $showScreenName = true; ?>

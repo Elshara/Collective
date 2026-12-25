@@ -21,7 +21,7 @@ if (mb_strlen($content->title)) {
             <tr>
                 <td>
                     <h4><?= xg_html('ADDED_BY') ?></h4>
-                    <p><a href="http://<?= xnhtmlentities($_SERVER['HTTP_HOST']) ?><?= xnhtmlentities(User::profileUrl($contentAdder->screenName)) ?>"><?= xnhtmlentities(xg_username($contentAdder)) ?></a></p>
+                    <p><a href="<?= xg_origin() ?><?= xnhtmlentities(User::profileUrl($contentAdder->screenName)) ?>"><?= xnhtmlentities(xg_username($contentAdder)) ?></a></p>
                     <p><?= xg_html('TO_APPROVE_THIS_X_VISIT', xnhtmlentities($type)) ?><a href="<?= xnhtmlentities($moderationUrl) ?>"><?= xnhtmlentities($moderationUrl) ?></a></p>
                 </td>
             <?php if (isset($thumb)) {

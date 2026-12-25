@@ -211,7 +211,7 @@ class Index_BulkController extends W_Controller {
                  } else {
                      $fullname = $user->title;
                  }
-                 $profileAddress = "http://" . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($user->contributorName);
+                 $profileAddress = xg_origin() . User::quickProfileUrl($user->contributorName);
                  $profile = XN_Profile::load($user->contributorName);
                  $country = XG_UserHelper::getCountry($profile);
                  $gender = mb_strtolower(XG_UserHelper::getGender($profile));

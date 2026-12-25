@@ -87,7 +87,7 @@ final class Collective_Errors {
      * differently from the PHP the application was written for.
      */
     private static function trace(string $path): void {
-        $expected = '/^(Undefined (array key|variable|property|offset|index)|Trying to access array offset|Attempt to read property|Passing null to parameter|Creation of dynamic property|ob_|Constant )/';
+        $expected = '/^(Undefined (array key|variable|property|offset|index)|Trying to access array offset|Attempt to read property|[\\w:\\\\]+\\(\\): Passing null to parameter|Creation of dynamic property|ob_|Constant )/';
         set_error_handler(static function ($type, $message, $file, $line) use ($path, $expected) {
             static $seen = array();
             $key = "$file:$line:$message";

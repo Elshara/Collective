@@ -240,36 +240,7 @@ class XG_App extends XG_ConfigCachingApp {
     public static function routeRequest() {
         $route = parent::routeRequest();
 
-        // Logging for BAZ-8272 [Jon Aquino 2008-06-30]
-        if (! XN_Profile::current()->isLoggedIn() && 'main/authorization/newProfile' == $route['widgetName'] . '/' . $route['controllerName'] . '/' . $route['actionName']) {
-            XG_App::includeFileOnce('/lib/XG_LogHelper.php');
-            $clientTime = $_GET['eoc144'] ? gmdate('c', $_GET['eoc144']/1000) : $_GET['eoc144'];
-            XG_LogHelper::logBasicFlows('newProfile. EOC-144: Tried to access profile-questions page while signed out @ Client time: ' . $clientTime . ' @ Server time: ' . gmdate('c', time()) . ' @ User agent: ' . $_SERVER['HTTP_USER_AGENT'] . ' @ XN_REST::$TRACE: ' . XN_REST::$TRACE. ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ Cookies: ' . implode(', ', array_keys($_COOKIE)) . ' @ Remote Addr: ' . $_SERVER['REMOTE_ADDR']);
-        }
-
-        if (XN_Profile::current()->isLoggedIn()) {
-            if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-                // Note that routesExemptFromCsrfCheck will not have CSRF protection; avoid adding routes that destroy data [Jon Aquino 2008-09-10]
-                $routesExemptFromCsrfCheck = array(
-                        'main/authorization/doSignIn', // BAZ-7398 [Jon Aquino 2008-06-30]
-                        'main/authorization/doSignUp', // BAZ-8314 [Jon Aquino 2008-06-30]
-                        'main/index/logBaz8252', // BAZ-8314 [Jon Aquino 2008-09-10]
-                        'profiles/profile/acceptEmailContent',
-                        'music/playlist/addTrack',
-                        'music/track/feature',
-                        'music/track/unfeature',
-                        'music/rating/updateFromPlayer',
-                        'chat/index/startChat', // BAZ-9736 [ywh 2008-09-12]
-                        );
-                if (! XG_SecurityHelper::checkCsrfToken() && ! in_array($route['widgetName'] . '/' . $route['controllerName'] . '/' . $route['actionName'], $routesExemptFromCsrfCheck)) {
-                    XG_App::includeFileOnce('/lib/XG_LogHelper.php');
-                    XG_LogHelper::logCentrallyAndLocally('CSRF token invalid. Use XG_SecurityHelper::csrfTokenHiddenInput(). @ ' . $_REQUEST['xg_token'] . ' @ Current user: ' . XN_Profile::current()->screenName . ' @ Current URL: ' . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']);
-// Logging only for 3.2 (BAZ-7397, BAZ-7398) [Jon Aquino 2008-04-30]
-//                    header("Location: http://{$_SERVER['HTTP_HOST']}/main/index/error");
-//                    exit;
-                }
-            }
-        }
+        // Forms that other websites submit on behalf of our members have already been refused by Collective_Request::rejectForeignForms()
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
         if ($_GET[self::SIGN_IN_IF_SIGNED_OUT]) {
             $url = XG_HttpHelper::removeParameter(XG_HttpHelper::currentUrl(), self::SIGN_IN_IF_SIGNED_OUT);
@@ -755,14 +726,7 @@ class XG_App extends XG_ConfigCachingApp {
      * @return  void
      */
     public static function setOnlineStatus($status) {
-        $url = 'http://' . XN_AtomHelper::HOST_APP(XN_Application::load()->relativeUrl)
-                       . '/xn/rest/1.0/application:' . urlencode(XN_Application::load()->relativeUrl)
-                       . '?xn_method=PUT';
-        $postData = array('application_online' => ($status ? 'true' : 'false'));
-        $networkStatusJson = XN_REST::put($url, $postData, null);
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $response = $json->decode($networkStatusJson);
-        if ($response['application']['online'] !== $status) { throw new Exception("Application online status not successfully set."); }
+        XN_Application::load()->publishedState = $status ? 'Y' : 'N';
     }
 
      /**
@@ -927,8 +891,6 @@ class XG_App extends XG_ConfigCachingApp {
             $widget->config['tagline'] = '';
             $widget->config['description'] = '';
             $widget->config['appCodeVersion'] = XG_Version::currentCodeVersion();
-            $locale = self::getParentLocale();
-            if ($locale) { XG_LanguageHelper::setCurrentLocale($locale); }
             $widget->saveConfig();
             try {
                 W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
@@ -973,13 +935,6 @@ class XG_App extends XG_ConfigCachingApp {
             try {
                 W_Cache::getWidget('main')->config['membersCanCustomizeTheme'] = 'yes';
                 W_Cache::getWidget('main')->config['membersCanCustomizeLayout'] = 'yes';
-            } catch (Exception $e) {
-                error_log($e->getMessage() . "\n" . $e->getTraceAsString());
-            }
-            try {
-                $widget = W_Cache::getWidget('opensocial');
-                $widget->privateConfig['isEnabled'] = true;
-                $widget->saveConfig();
             } catch (Exception $e) {
                 error_log($e->getMessage() . "\n" . $e->getTraceAsString());
             }
@@ -1129,6 +1084,7 @@ class XG_App extends XG_ConfigCachingApp {
      * @return  boolean
      */
     public static function openSocialEnabled() {
+        return false; // OpenSocial applications needed Ning's application directory, which no longer exists
         return (W_Cache::getWidget('opensocial')->privateConfig['isEnabled']);
     }
 
@@ -1235,60 +1191,15 @@ class XG_App extends XG_ConfigCachingApp {
     public static function getRequestedRoute() { return self::$requestedRoute; }
 
     /**
-     * Get Ning Directory Profile information for the current app
+     * Returns information about the network: name, description, tags, category, owner, online.
      *
+     * @return array
      */
     public static function getDirectoryProfile() {
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $appInfoUrl = 'http://' . XN_AtomHelper::HOST_APP(XN_Application::load()->relativeUrl) .
-                      '/xn/rest/1.0/application:' . urlencode(XN_Application::load()->relativeUrl);
-        try {
-            $appInfoJson = XN_REST::get($appInfoUrl);
-            $appStructure = $json->decode($appInfoJson);
-            $appInfo = $appStructure['application'];
-        } catch (Exception $e) {
-            error_log("Can't get app info: " . $e->getMessage());
-            $appInfo = array();
-        }
-        return $appInfo;
-    }
-
-    /**
-     * Returns an XN_Application object for the current application's parent.
-     *
-     * @return XN_Application
-     */
-    public static function getParentInfo() {
-        try {
-            $xml = @XN_REST::get('/application/parent');
-            if (!$xml) { return NULL; }
-            $parent = @XN_AtomHelper::loadFromAtomFeed($xml,'XN_Application');
-            return $parent;
-        }
-        catch (Exception $e) {
-            error_log('getParentInfo got exception: ' . $e->getMessage());
-        }
-    }
-
-    public static function getParentLocale() {
-        try {
-            $parent = self::getParentInfo();
-            if (!$parent) { return NULL; }
-            $parentUrl = 'http://' . XN_AtomHelper::HOST_APP($parent->relativeUrl)
-                    . '/main/index/getLocale?xn_auth=no';
-            $locale = trim(@XN_REST::get($parentUrl));
-            if (mb_strlen($locale) > 0
-                    && file_exists(NF_APP_BASE . '/lib/XG_MessageCatalog_' . $locale . '.php')) {
-                return $locale;
-            }
-            else {
-                //  don't return an error page!
-                return NULL;
-            }
-        }
-        catch (Exception $e) {
-            error_log('getParentLocale got exception: ' . $e->getMessage());
-        }
+        $app = XN_Application::load();
+        return array('id' => $app->relativeUrl, 'name' => $app->name, 'description' => $app->description,
+                'tags' => array_values(array_filter(array_map('trim', explode(',', (string) $app->tags)), 'strlen')),
+                'category' => $app->category, 'owner' => $app->ownerName, 'online' => $app->publishedState == 'Y');
     }
 
     public static function canSeeInviteLinks($profile) {
@@ -1338,6 +1249,7 @@ class XG_App extends XG_ConfigCachingApp {
             }
         }
         $args = func_get_args();
+        Collective_Output::record('XG_App::ningLoaderRequire', $args);
         foreach ($args as $arg) {
             if (mb_strpos($arg, '.nls.') !== false) { continue; }  // nls packages are no longer used (BAZ-3955) [Jon Aquino 2007-08-01]
             if (self::COMBINE_REQUIRE_REQUESTS) {
@@ -1533,27 +1445,41 @@ class XG_App extends XG_ConfigCachingApp {
             // Use call_user_func() for proper inheritance
             $route = call_user_func(array(W_Cache::getClass('app'),'routeRequest'));
         }
-        if ($route['actionName'] == 'undefined') {
-            error_log('BAZ-5794 @ Current user: ' . XN_Profile::current()->screenName . ' @ Current URL: ' . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER']);
-            header("Location: http://{$_SERVER['HTTP_HOST']}/error.php?code=500");
-            exit;
-        }
-        // Make sure the requested widget exists;
+        // Make sure the requested page exists
+        $exists = false;
         try {
             $requestedWidget = W_Cache::getWidget($route['widgetName']);
-            $requestedWidget->dispatch($route['controllerName'], $route['actionName']);
-        } catch (Exception $e) {
-            // No? Off to the 404 page. We don't have to check for privacy here, since
-            // routeRequest has already taken care of that for us
+            $exists = $requestedWidget->controllerHasAction($route['controllerName'], $route['actionName']);
+        } catch (NF_Exception $e) { }
+        if ($exists) {
             try {
-                $errorWidget = W_Cache::getWidget(self::$nonexistentWidgetRoute['widgetName']);
-                $errorWidget->dispatch(self::$nonexistentWidgetRoute['controllerName'], self::$nonexistentWidgetRoute['actionName']);
-            } catch (Exception $e) {
-                // Something has gone very wrong
-                header("Location: http://{$_SERVER['HTTP_HOST']}/error.php?code=500");
-                exit();
+                $requestedWidget->dispatch($route['controllerName'], $route['actionName']);
+                return;
+            } catch (PDOException $e) {
+                throw $e; // The database is not available. Search engines must not take that for a missing page
+            } catch (NF_Exception $e) {
+                error_log('Page not shown: ' . $e->getMessage() . ' @ ' . $_SERVER['REQUEST_URI']);
+            } catch (XN_Exception $e) {
+                // Usually an address with the ID of something that has been deleted
+                error_log('Page not shown: ' . $e->getMessage() . ' @ ' . $_SERVER['REQUEST_URI']);
             }
         }
+        // No? Then show the 404 page. We don't have to check for privacy here, since
+        // routeRequest has already taken care of that for us
+        XG_App::showNotFound();
+    }
+
+    /**
+     * Shows the page for addresses that lead nowhere, with the status 404.
+     */
+    public static function showNotFound() {
+        while (ob_get_level() > 1) { ob_end_clean(); }
+        self::$sectionStarted = 0;
+        self::$replacementSections = self::$userSectionMarkers = array();
+        self::$defaultSectionMarker = self::$defaultCssSectionMarker = null;
+        self::$requestedRoute = self::$nonexistentWidgetRoute;
+        W_Cache::getWidget(self::$nonexistentWidgetRoute['widgetName'])
+                ->dispatch(self::$nonexistentWidgetRoute['controllerName'], self::$nonexistentWidgetRoute['actionName']);
     }
 
     /**
@@ -1657,6 +1583,7 @@ class XG_App extends XG_ConfigCachingApp {
     public static function addToSection($text, $section = null) {
         $marker = self::sectionMarker($section);
         self::$replacementSections[$marker] .= $text;
+        if ($section !== self::CSS_SECTION_MARKER_KEY) { Collective_Output::record('XG_App::addToSection', array($text, $section)); }
         if (self::$renderingSidebar && is_null($section)) {
             self::$sidebarCachingDeps['addToSection'][] = $text;
         }
@@ -1671,6 +1598,7 @@ class XG_App extends XG_ConfigCachingApp {
     public static function addToCssSection($text) {
         // prevents BAZ-8273 edge cases resulting in duplicate loads of the same css files [ywh 2008-07-01]
         static $cssLinks = array();
+        Collective_Output::record('XG_App::addToCssSection', array($text));
         if (! array_key_exists($text, $cssLinks)) {
             if (! is_null(self::$defaultCssSectionMarker)) {
                 self::addToSection($text, self::CSS_SECTION_MARKER_KEY);
@@ -1761,8 +1689,8 @@ class XG_App extends XG_ConfigCachingApp {
     public static function constant($name) {
         $x = W_Cache::getWidget('admin')->config[str_replace('::', '_', $name)];
         if (mb_strlen($x)) { return $x; }
-        $x = @constant($name);
-        if (mb_strlen($x) || is_bool($x)) { return $x; }
+        $x = defined($name) ? constant($name) : null;
+        if (is_bool($x) || is_array($x) || mb_strlen((string) $x)) { return $x; }
         throw new Exception('Constant not defined: ' . $name);
     }
 

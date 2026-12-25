@@ -189,7 +189,7 @@ class Facebook {
   }
 
   public static function current_url() {
-    return 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+    return xg_origin() . $_SERVER['REQUEST_URI'];
   }
 
   // require_add and require_install have been removed.

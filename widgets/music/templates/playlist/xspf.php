@@ -16,7 +16,7 @@
         foreach($this->tracks as $track) {?>
         <track>
             <location><?= xnhtmlentities($track->my->audioUrl) ?></location>
-            <identifier><?= xnhtmlentities($url = "http://" . $_SERVER['HTTP_HOST'] . "/xn/detail/" . $track->id) ?></identifier>
+            <identifier><?= xnhtmlentities($url = xg_origin() . "/xn/detail/" . $track->id) ?></identifier>
             <title><?= xnhtmlentities($track->my->trackTitle) ?></title>
             <creator><?= xnhtmlentities($track->my->artist) ?></creator>
             <annotation><?= xnhtmlentities($track->description) ?></annotation>

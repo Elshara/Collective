@@ -5,7 +5,7 @@ class Profiles_IndexController extends XG_BrowserAwareController {
     // send people off to their profile page from here
     public function action_index() {
         XG_App::enforceMembership('index','index');
-        $url = 'http://' . $_SERVER['HTTP_HOST'] . '/profile/' . User::profileAddress($this->_user->screenName);
+        $url = xg_origin() . '/profile/' . User::profileAddress($this->_user->screenName);
         header("Location: $url");
         exit;
     }
@@ -88,7 +88,7 @@ class Profiles_IndexController extends XG_BrowserAwareController {
         // Other mozzles may want to get an ID from the query string (or elsewhere)
         // if they want to support direct access to the index/detail detail view redirector
         if (is_null($content)) {
-            header("Location: http://{$_SERVER['HTTP_HOST']}/");
+            header("Location: " . xg_origin() . "/");
             exit();
         }
         switch ($content->type) {
@@ -101,12 +101,12 @@ class Profiles_IndexController extends XG_BrowserAwareController {
                 break;
             case 'User':
                 $profileAddress = User::profileAddress($content->contributorName);
-                $url = "http://{$_SERVER['HTTP_HOST']}/profile/{$profileAddress}";
+                $url = xg_origin() . "/profile/{$profileAddress}";
                 header("Location: $url");
                 exit();
                 break;
             default:
-                header("Location: http://{$_SERVER['HTTP_HOST']}/");
+                header("Location: " . xg_origin() . "/");
                 exit();
         }
     }

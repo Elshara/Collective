@@ -12,7 +12,7 @@ $defaults = array();
 $imagePaths = array();
 Index_AppearanceHelper::getAppearanceSettings(NULL, $defaults, $imagePaths);
 $this->appName = $app->name;
-$this->appUrl = 'http://' . $_SERVER['HTTP_HOST'];
+$this->appUrl = xg_origin();
 $disableOthers = file_exists(NF_APP_BASE . "/xn_private/disable_others") || file_exists(NF_APP_BASE . "/lib/disable_others");
 if (!$disableOthers) {
     W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_ClearspringHelper.php');

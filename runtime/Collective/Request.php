@@ -15,7 +15,8 @@ final class Collective_Request {
         if (preg_match('@^https?://[^/]+(/.*)?$@i', $uri, $match)) { $uri = $match[1] ?? '/'; } // absolute form, as sent to proxies
         if ($uri === '' || $uri[0] !== '/') { $uri = '/' . $uri; }
         $_SERVER['REQUEST_URI'] = $_SERVER['HTTP_X_NING_REQUEST_URI'] = $uri;
-        $_SERVER['PATH_INFO'] = rawurldecode(strtok($uri, '?'));
+        // Scripts of the application write the name of this file before the path
+        $_SERVER['PATH_INFO'] = preg_replace('@^/index\.php(?=/|$)@', '', rawurldecode(strtok($uri, '?'))) ?: '/';
         $_SERVER['DOCUMENT_ROOT'] = NF_APP_BASE;
         $host = self::host();
         $_SERVER['HTTP_HOST'] = $host;

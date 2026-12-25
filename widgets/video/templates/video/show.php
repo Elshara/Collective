@@ -99,7 +99,7 @@ if (Video_VideoHelper::isAwaitingApproval($this->video)) { ?>
                                                         || $this->video->my->embedCode)) {
                         $app = XN_Application::load();
                         $this->appName = $app->name;
-                        $this->appUrl = 'http://' . $_SERVER['HTTP_HOST'];
+                        $this->appUrl = xg_origin();
                         $myspaceUrl = XG_ShareHelper::postToMyspaceUrl($title, $this->embedCode, $this->appUrl, 5);
                         $facebookUrl = XG_ShareHelper::postToFacebookUrl($this->_buildUrl('video', 'show', '?id=' . $this->video->id), $title);
 ?>

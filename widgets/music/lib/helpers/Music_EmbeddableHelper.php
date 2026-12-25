@@ -23,7 +23,7 @@ class Music_EmbeddableHelper {
      */
     private static function generateMusicConfigXml($appName) {
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        $app_url = 'http://' . $_SERVER['HTTP_HOST'];
+        $app_url = xg_origin();
         $xml = '<?xml version="1.0" encoding="UTF-8"?>
             <config>
                 <backgroundColor>' . xg_xmlentities(XG_EmbeddableHelper::getBackgroundColor()) . '</backgroundColor>

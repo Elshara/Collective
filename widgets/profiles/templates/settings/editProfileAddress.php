@@ -24,7 +24,7 @@
                             </dl>
                             <dl>
                                 <dt><label for="profile-address"><?= xg_html('PAGE_ADDRESS') ?></label></dt>
-                                <dd>http://<?= xnhtmlentities(xg_excerpt($_SERVER['HTTP_HOST'], 30)) ?>/profile/<?= $this->form->text('profileAddress', 'id="profile-address" class="textfield" style="width:100px" maxlength="' . User::MAX_PROFILE_ADDRESS_LENGTH . '"') ?></dd>
+                                <dd><?= xnhtmlentities(xg_excerpt(xg_origin(), 40)) ?>/profile/<?= $this->form->text('profileAddress', 'id="profile-address" class="textfield" style="width:100px" maxlength="' . User::MAX_PROFILE_ADDRESS_LENGTH . '"') ?></dd>
                             </dl>
                             <p class="buttongroup">
                                 <input type="submit" class="button button-primary" value="<?= xg_html('SAVE') ?>" />

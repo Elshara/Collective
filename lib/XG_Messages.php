@@ -722,7 +722,7 @@ class XG_Message_Notification extends XG_Message {
             if (! isset($opts['subject'])) {
                 $opts['subject'] = xg_text('USER_COMMENTED_ON_YOUR_OBJECT_ON_X', xg_username(XN_Profile::current()), $opts['type'], $app->name);
             }
-            if (! isset($opts['url'])) { $opts['url'] = 'http://' . $_SERVER['HTTP_HOST'] . '/xn/detail/' . $opts['content']->id; }
+            if (! isset($opts['url'])) { $opts['url'] = xg_origin() . '/xn/detail/' . $opts['content']->id; }
         }
         else if ($event == self::EVENT_FOLLOW_ACTIVITY) {
             if (! isset($opts['type'])) { $opts['type'] = mb_strtolower($opts['content']->type); }
@@ -741,7 +741,7 @@ class XG_Message_Notification extends XG_Message {
                     $opts['viewActivity'] = xg_text('TO_VIEW_THE_NEW_COMMENT_VISIT');
                 }
             }
-            if (! isset($opts['url'])) { $opts['url'] = 'http://' . $_SERVER['HTTP_HOST'] . '/xn/detail/' . $opts['content']->id; }
+            if (! isset($opts['url'])) { $opts['url'] = xg_origin() . '/xn/detail/' . $opts['content']->id; }
         }
         else if ($event == self::EVENT_MODERATION_NEW) {
             $opts['contentAdder'] = XG_Cache::profiles($opts['content']->contributorName);

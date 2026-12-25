@@ -7,7 +7,7 @@
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<base href="http://<?= $_SERVER['HTTP_HOST'] ?>/"/>
+	<base href="<?= xg_origin() ?>/"/>
 </head>
 
 <body>
@@ -80,7 +80,7 @@
 
 	<div class="xg_head">
 	<?php if (isset($message['imagePaths']['logoImage'])) { ?>
-		<h1 class="logo"><a href="http://<?= $_SERVER['HTTP_HOST'] ?>"><img src="<?= xnhtmlentities($message['imagePaths']['logoImage']) ?>" alt="<?= xnhtmlentities($message['appName']) ?>"></a></h1>
+		<h1 class="logo"><a href="<?= xg_origin() ?>"><img src="<?= xnhtmlentities($message['imagePaths']['logoImage']) ?>" alt="<?= xnhtmlentities($message['appName']) ?>"></a></h1>
 	<?php } else { ?>
 		<h1 class="logo"><?= xnhtmlentities($message['appName']) ?></h1>
 		<?php if (mb_strlen($message['appTagline'])) { ?>

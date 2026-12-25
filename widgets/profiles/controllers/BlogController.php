@@ -208,7 +208,7 @@ class Profiles_BlogController extends W_Controller {
                 Profiles_BlogArchiveHelper::removePostFromArchiveIfEligible($user, $this->post);
                 BlogPost::remove($this->post);
                 $user->save();
-                $url = "http://{$_SERVER['HTTP_HOST']}/profile/" . urlencode(User::profileAddress($contributorName));
+                $url = xg_origin() . "/profile/" . urlencode(User::profileAddress($contributorName));
                 header("Location: $url");
                 exit();
             }

@@ -32,11 +32,12 @@ final class Collective_Http {
     /**
      * Sends a request to this installation itself.
      *
+     * @param array $options  see fetch(); address - IP address to use instead of looking up the host name
      * @param bool $wait  false to return as soon as it has been sent
      */
     public static function self(string $path, array $options = array(), bool $wait = true): array {
-        $options += array('method' => 'GET', 'headers' => array(), 'body' => null, 'timeout' => $wait ? 60 : 1, 'maxSize' => 5000000, 'verify' => false);
-        return self::send(Collective_Request::origin() . $path, $options, null);
+        $options += array('method' => 'GET', 'headers' => array(), 'body' => null, 'timeout' => $wait ? 120 : 2, 'maxSize' => 5000000, 'verify' => false, 'address' => null);
+        return self::send(Collective_Request::origin() . $path, $options, $options['address']);
     }
 
     /** Whether the text is an address of a public web page. */

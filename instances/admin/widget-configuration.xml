@@ -1,8 +1,9 @@
+<?xml version="1.0"?>
 <widget id="1" root="admin">
 <name>admin</name>
-  <config>
-        <version type="string" checkState="true">0.1</version>
-        <debug></debug>
-        <logMessaging type="number">0</logMessaging>
-  </config>
+<config>
+    <debug type="string"></debug>
+    <logMessaging type="number">0</logMessaging>
+</config>
+<privateConfig/>
 </widget>

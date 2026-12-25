@@ -9,7 +9,7 @@
         <table width="100%">
             <tr>
                 <td>
-                    <p><big><a href="http://<?= $_SERVER['HTTP_HOST'] ?><?= xnhtmlentities(User::profileUrl($profile->screenName)) ?>"><?= xg_html('VIEW_XS_PAGE_ON_Y',xnhtmlentities(xg_username($profile)),xnhtmlentities($message['appName'])) ?></a></big></p>
+                    <p><big><a href="<?= xg_origin() ?><?= xnhtmlentities(User::profileUrl($profile->screenName)) ?>"><?= xg_html('VIEW_XS_PAGE_ON_Y',xnhtmlentities(xg_username($profile)),xnhtmlentities($message['appName'])) ?></a></big></p>
                 <?php if (mb_strlen($message['appDescription'])) { ?>
                     <h4><?= xg_html('ABOUT_X', xnhtmlentities($message['appName'])) ?></h4>
                     <p><?= nl2br(xnhtmlentities($message['appDescription'])) ?></p>

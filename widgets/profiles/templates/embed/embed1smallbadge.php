@@ -116,7 +116,7 @@ if (XG_SecurityHelper::userIsAdmin()) { ?>
                             _confirmMessage="<?= xg_html('ARE_YOU_SURE_BAN_X_AND_CONTENT', xnhtmlentities(xg_username($this->profile))) ?>"
                             _progressTitle="<?= xg_html('REMOVING_X', xnhtmlentities(xg_username($this->profile))) ?>"
                             _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED_2', xnhtmlentities(xg_username($this->profile))) ?>"
-                            _successUrl="http://<?= $_SERVER['HTTP_HOST'] ?>/"
+                            _successUrl="<?= xg_origin() ?>/"
                             href="#" class="desc ban-member"><?= xg_html('BAN_MEMBER_FROM_NETWORK') ?></a>
                     </li>
                 <?php } ?>

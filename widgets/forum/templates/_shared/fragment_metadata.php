@@ -43,7 +43,7 @@ if ($topicOrComment->type == 'Topic') {
     if ($showContributorName) {
         echo  xg_html('ADDED_BY_X_T', $contributorLink, xg_elapsed_time($comment->createdDate));
     } else {
-        $quickLink = 'href="http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $comment->id . '"';
+        $quickLink = 'href="' . xg_origin() .'/xn/detail/' . $comment->id . '"';
         echo  xg_html('REPLIED_T',$quickLink, xg_elapsed_time($comment->createdDate));
     }
 }

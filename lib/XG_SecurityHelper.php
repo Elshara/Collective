@@ -254,7 +254,7 @@ class XG_SecurityHelper {
     public static function redirectIfNotAdmin() {
         self::redirectToSignInPageIfSignedOut();
         if (!self::userIsAdmin()) {
-            header('Location: http://' . $_SERVER['HTTP_HOST'] . '/');
+            header('Location: ' . xg_origin() . '/');
             exit;
         }
     }
@@ -265,7 +265,7 @@ class XG_SecurityHelper {
     public static function redirectIfNotOwner() {
         self::redirectToSignInPageIfSignedOut();
         if (!self::userIsOwner()) {
-            header('Location: http://' . $_SERVER['HTTP_HOST'] . '/');
+            header('Location: ' . xg_origin() . '/');
             exit;
         }
     }

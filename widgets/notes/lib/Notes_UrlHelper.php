@@ -97,7 +97,7 @@ class Notes_UrlHelper {
 
     //
 	protected static function _initBaseUrl ($route) { # void
-		self::$baseUrl = ($_SERVER['HTTPS'] == 'on' ? 'https' : 'http') . "://$_SERVER[HTTP_HOST]/".($route?$route['widgetName']:W_Cache::getWidget('notes')->dir)."/";
+		self::$baseUrl = xg_origin() . "/".($route?$route['widgetName']:W_Cache::getWidget('notes')->dir)."/";
     }
 }
 ?>

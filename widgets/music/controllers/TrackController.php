@@ -495,7 +495,7 @@ class Music_TrackController extends W_Controller {
         if($args['album']) $track->my->album = $args['album'];
         $track->my->enableDownloadLink = $args['enableDownloadLink'];
         $track->my->enableProfileUsage = $args['enableProfileUsage'];
-        $track->my->infoUrl = 'http://' . $_SERVER['HTTP_HOST'] . '/xn/detail/' . $track->id;
+        $track->my->infoUrl = xg_origin() . '/xn/detail/' . $track->id;
 
         //if the owner wants to hide the "Add to my page",
         //treat the track as private content

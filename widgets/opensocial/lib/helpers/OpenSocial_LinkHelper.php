@@ -36,7 +36,7 @@ class OpenSocial_LinkHelper {
      */
     public static function getAlreadyInstalledApplicationRedirect($app) {
         if($app->my->isOnMyPage) {
-            return 'http://' . $_SERVER['HTTP_HOST'] . User::profileUrl(XN_Profile::current()->screenName) . "?oldAppUrl=" . rawurlencode($app->my->appUrl);
+            return xg_origin() . User::profileUrl(XN_Profile::current()->screenName) . "?oldAppUrl=" . rawurlencode($app->my->appUrl);
         } else {
             // if the member has more than 5 apps, it won't be added to their profile page, so we should redirect to the canvas page
             return W_Cache::getWidget('opensocial')->buildUrl('application', 'show', array('appUrl' => $app->my->appUrl, 'owner' => XN_Profile::current()->screenName, 'readded' => '1'));
@@ -51,7 +51,7 @@ class OpenSocial_LinkHelper {
      */
     public static function getInstalledApplicationRedirect($app) {
         if($app->my->isOnMyPage) {
-            return 'http://' . $_SERVER['HTTP_HOST'] . User::profileUrl(XN_Profile::current()->screenName) . "?newAppUrl=" . rawurlencode($app->my->appUrl);
+            return xg_origin() . User::profileUrl(XN_Profile::current()->screenName) . "?newAppUrl=" . rawurlencode($app->my->appUrl);
         } else {
             // if the member has more than 5 apps, it won't be added to their profile page, so we should redirect to the canvas page
             return W_Cache::getWidget('opensocial')->buildUrl('application', 'show', array('appUrl' => $app->my->appUrl, 'owner' => XN_Profile::current()->screenName, 'newApp' => "1"));

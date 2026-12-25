@@ -6,7 +6,7 @@ if (XG_App::onMyProfilePage()) {
 	echo xg_html('YOU_UPDATED_PROFILE_PHOTO');
 } else {
 	echo xg_html('S_UPDATED_PROFILE_PHOTO', qh(XG_FullNameHelper::fullName($content->contributorName)),
-		'href="'.qh('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($content->contributorName)).'"');
+		'href="'.qh(xg_origin() . User::quickProfileUrl($content->contributorName)).'"');
 }
 echo '</span>';
 echo $timeStamp;

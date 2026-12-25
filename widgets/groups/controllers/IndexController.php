@@ -40,7 +40,7 @@ class Groups_IndexController extends XG_GroupEnabledController {
         // If content is supplied because this action is dispatched from the main
         // /xn/detail handler, then use that. Otherwise, redirect to the homepage.
         if (is_null($content)) {
-            header("Location: http://{$_SERVER['HTTP_HOST']}/");
+            header("Location: " . xg_origin() . "/");
             exit();
         }
         switch ($content->type) {
@@ -53,7 +53,7 @@ class Groups_IndexController extends XG_GroupEnabledController {
                 header('Location: ' . $location);
                 break;
             default:
-                header("Location: http://{$_SERVER['HTTP_HOST']}/");
+                header("Location: " . xg_origin() . "/");
                 exit();
         }
     }

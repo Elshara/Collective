@@ -3,7 +3,7 @@
  *
  * @param $joiner XN_Profile The profile of the person that has joined the app
  */
-$profileUrl = "http://" . $_SERVER['HTTP_HOST'] . xnhtmlentities(User::profileUrl($joiner->screenName));
+$profileUrl = xg_origin() . xnhtmlentities(User::profileUrl($joiner->screenName));
 ?>
 <div class="xg_body">
     <h3><?= xg_html('X_IS_NOW_A_MEMBER_OF_Y', xnhtmlentities(xg_username($joiner)), xnhtmlentities($message['appName'])) ?></h3>

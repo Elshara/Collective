@@ -31,12 +31,12 @@ class Index_ErrorController extends XG_BrowserAwareController {
     }
 
     public function action_301() {
-        header("Location: http://{$_SERVER['HTTP_HOST']}/", true, 301);
+        header("Location: " . xg_origin() . "/", true, 301);
         exit();
     }
 
     public function action_403() {
-        header("Location: http://{$_SERVER['HTTP_HOST']}/", true, 301); // Should this be 403? [Jon Aquino 2008-04-29]
+        header("Location: " . xg_origin() . "/", true, 301); // Should this be 403? [Jon Aquino 2008-04-29]
         exit();
     }
 

@@ -15,7 +15,7 @@ foreach($tracks as $track){
         <?= xnhtmlentities($track->my->artist) ?><?= ($track->my->artist && $track->my->trackTitle)?' &mdash;':'' ?> <?= xnhtmlentities($track->my->trackTitle) ?><br /><?php
     } else { ?>
         <img alt="<?= xg_html('PLAY') ?>" src="<?= xg_cdn('/xn_resources/widgets/music/gfx/miniplayer.gif') ?>" width="21" height="16" class="disabled" title="this song can only be played on the user page" />
-        <a href="<?= xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($track->contributorName)) ?>"><?=
+        <a href="<?= xnhtmlentities(xg_origin() . User::quickProfileUrl($track->contributorName)) ?>"><?=
         xnhtmlentities($track->my->artist) ?><?= ($track->my->artist && $track->my->trackTitle)?' &mdash;':'' ?> <?= xnhtmlentities($track->my->trackTitle) ?></a><br /><?php
     } ?>
     <?php

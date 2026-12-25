@@ -53,7 +53,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->title); ?>
                                     if (!$this->editingExistingGroup) { ?>
                                     <dt class="<?= $this->errors['url'] ? 'error' : '' ?>"><label for="url"><?= xg_html('GROUP_WEB_ADDRESS') ?></label></dt>
                                         <?php
-                                        $httpHost = str_replace('xna.ningops.net', 'ning.com', $_SERVER['HTTP_HOST']); // For Kyle's screencast [Jon Aquino 2007-05-14]
+                                        $httpHost = $_SERVER['HTTP_HOST']; // For Kyle's screencast [Jon Aquino 2007-05-14]
                                         ?>
                                         <dd><?= $this->form->text('url', 'id="groupurl" class="required textfield" size="40" style="width:95%" maxlength="' . Group::MAX_URL_LENGTH . '"') ?><wbr /><small><?= xg_html('THIS_SETS_URL_OF_GROUP', $httpHost . '<wbr />/group') ?></small></dd>
                                     <?php

@@ -12,7 +12,7 @@
 <?php
 echo xg_text('YOU_CAN_NOW_SIGN_IN_USING_YOUR_EMAIL_ADDRESS_HERE'); ?>
 
-http://<?= $_SERVER['HTTP_HOST'] ?><?= User::profileUrl($profile->screenName); ?>
+<?= xg_origin() ?><?= User::profileUrl($profile->screenName); ?>
 
 <?php
 echo "\n" . $message['appName'];

@@ -7,7 +7,7 @@ class XG_HttpHelper {
             // but the URL is not the pretty one. Ensure that we land on the pretty URL. [Jon Aquino 2007-05-02]
             return XG_GroupHelper::buildUrl($matches[1], $matches[2], $matches[3], $matches[5], $matches[4]);
         }
-        return str_replace('/index.php', '', 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+        return str_replace('/index.php', '', xg_origin() . $_SERVER['REQUEST_URI']);
     }
 
     /**
@@ -75,9 +75,9 @@ class XG_HttpHelper {
      */
     public static function profileUrl($screenNameOrUser) {
         if (is_string($screenNameOrUser)) {
-            return 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNameOrUser);
+            return xg_origin() . User::quickProfileUrl($screenNameOrUser);
         } else {
-            return 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNameOrUser->title);
+            return xg_origin() . User::quickProfileUrl($screenNameOrUser->title);
         }
     }
 

@@ -7,7 +7,7 @@
 echo xg_text('X_IS_NOW_A_MEMBER_OF_Y', xg_username($joiner), $message['appName']) . "\n\n";
 
 echo xg_text('WANT_TO_ADD_A_WELCOME_MESSAGE_FOR_X_ON_THEIR_PROFILE_GO_TO', xg_username($joiner)) . "\n";
-echo 'http://' . $_SERVER['HTTP_HOST'] . User::profileUrl($joiner->screenName) . "\n\n";
+echo xg_origin() . User::profileUrl($joiner->screenName) . "\n\n";
 
 echo "\n" . $message['appName'] . "\n\n";
 

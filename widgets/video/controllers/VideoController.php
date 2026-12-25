@@ -216,7 +216,7 @@ class Video_VideoController extends W_Controller {
             $this->setCaching(array('video-video-rss-' . md5(XG_HttpHelper::currentUrl())), 1800);
             if ($_GET['test_caching']) { var_dump('Not cached'); }
             $this->title = xg_text('VIDEOS_FOR_LOCATION', $this->location);
-            $this->link = 'http://' . $_SERVER['HTTP_HOST'];
+            $this->link = xg_origin();
             $this->render('rss');
             return;
         }

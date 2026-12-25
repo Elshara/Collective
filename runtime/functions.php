@@ -24,8 +24,18 @@ function xg_count($list) {
 }
 
 /** Returns the number that a value stands for. PHP 8 refuses to calculate with '' and other text; PHP 5 used 0. */
-function xg_number($value) {
+function xg_to_number($value) {
     return is_int($value) || is_float($value) ? $value : (is_numeric($value) ? $value + 0 : (is_bool($value) ? (int) $value : (is_string($value) ? (float) $value : 0)));
+}
+
+/** Returns the start of the network's own addresses: https:// and the host name. */
+function xg_origin() {
+    return Collective_Request::origin();
+}
+
+/** Returns the public variables of an object. Inside a class, get_object_vars() would return the others too. */
+function xg_public_variables($object) {
+    return get_object_vars($object);
 }
 
 if (! function_exists('transliterate')) {

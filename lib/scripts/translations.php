@@ -1,6 +1,6 @@
 <?php
 if (! XN_Profile::current()->isOwner()) { ?>
-    <p>This page is available to the Network Creator only. If you are the Network Creator, <a href="<?= 'http://' . $_SERVER['HTTP_HOST'] ?>/main/authorization/signIn?target=<?= xnhtmlentities(urlencode(currentUrl())) ?>">sign in</a>.</p>
+    <p>This page is available to the Network Creator only. If you are the Network Creator, <a href="<?= xg_origin() ?>/main/authorization/signIn?target=<?= xnhtmlentities(urlencode(currentUrl())) ?>">sign in</a>.</p>
     <?php
     exit;
 }
@@ -64,5 +64,5 @@ function globr($sDir, $sPattern, $nFlags = NULL) {
 }
 
 function currentUrl() {
-    return str_replace('/index.php', '', 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
+    return str_replace('/index.php', '', xg_origin() . $_SERVER['REQUEST_URI']);
 }

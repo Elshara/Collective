@@ -7,7 +7,7 @@
 echo xg_text('X_HAS_ACCEPTED_YOUR_FRIEND_REQUEST', xg_username($profile), $message['appName']) . "\n\n";
 
 echo xg_text('VIEW_XS_PAGE_ON_Y', xg_username($profile), $message['appName']) . "\n";
-echo 'http://' . $_SERVER['HTTP_HOST'] . User::profileUrl($profile->screenName) . "\n\n";
+echo xg_origin() . User::profileUrl($profile->screenName) . "\n\n";
 
 if (mb_strlen($message['appDescription'])) {
     echo xg_text('ABOUT_X', $message['appName']) . "\n";

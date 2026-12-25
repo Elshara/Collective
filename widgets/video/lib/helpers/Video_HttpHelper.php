@@ -2,7 +2,7 @@
 class Video_HttpHelper {
 
     public static function currentUrl() {
-        return 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        return xg_origin() . $_SERVER['REQUEST_URI'];
     }
 
     public static function trimGetAndPostValues() {

@@ -77,7 +77,7 @@ class Profiles_CommentHelper {
         elseif ($comment->my->attachedToType == 'User') {
             return W_Cache::current('W_Widget')->buildUrl('comment','show',"?attachedTo={$comment->my->attachedToAuthor}&attachedToType={$comment->my->attachedToType}&commentid=chatter-{$comment->id}");
         }
-        return "http://{$_SERVER['HTTP_HOST']}/";
+        return xg_origin() . "/";
     }
 
     /**

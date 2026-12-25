@@ -56,7 +56,7 @@ class XG_FeedHelper {
             foreach ($objects as $object) { ?>
                 <entry>
                     <title><?= $titleBuilderFunction($object) ?></title>
-                    <link rel="alternate" href="<?= xg_xmlentities('http://' . $_SERVER['HTTP_HOST'] . ($object->type == 'User' ? '/profile/' . User::profileAddress($object->contributorName) : '/xn/detail/' . $object->id )) ?>"/>
+                    <link rel="alternate" href="<?= xg_xmlentities(xg_origin() . ($object->type == 'User' ? '/profile/' . User::profileAddress($object->contributorName) : '/xn/detail/' . $object->id )) ?>"/>
                     <?php
                     /* From http://diveintomark.org/archives/2004/05/28/howto-atom-id#tag */
                     $atomId = 'tag:' . $_SERVER['HTTP_HOST'] . ',' . mb_substr($publicationDateAttribute ? $object->my->$publicationDateAttribute : $object->createdDate,0,10) . ':' . $object->id; ?>

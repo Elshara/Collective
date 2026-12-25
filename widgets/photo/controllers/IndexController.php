@@ -62,7 +62,7 @@ class Photo_IndexController extends XG_BrowserAwareController {
         // If content is supplied because this action is dispatched from the main
         // /xn/detail handler, then use that. Otherwise, redirect to the homepage.
         if (is_null($content)) {
-            header("Location: http://{$_SERVER['HTTP_HOST']}/");
+            header("Location: " . xg_origin() . "/");
             exit();
         }
         switch ($content->type) {
@@ -77,7 +77,7 @@ class Photo_IndexController extends XG_BrowserAwareController {
                 if ($content->my->attachedToType == 'Album') { return $this->redirectTo(XG_CommentHelper::url($content, 'commentPage')); }
                 if ($content->my->attachedToType == 'Photo') { return $this->redirectTo(XG_CommentHelper::url($content)); }
             default:
-                header("Location: http://{$_SERVER['HTTP_HOST']}/");
+                header("Location: " . xg_origin() . "/");
                 exit();
         }
     }

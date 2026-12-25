@@ -66,7 +66,7 @@ class Activity_LogController extends XG_BrowserAwareController {
             $logItems           = $logData ['items'];
             $this->rssTitle        = xg_text('XS_LATEST_ACTIVITY_ON_APPNAME',XG_FullNameHelper::fullName($_GET['screenName']),$appName);
             $this->description  = '';
-            $this->link         = xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . '/profile/'. User::profileAddress($_GET['screenName']));
+            $this->link         = xnhtmlentities(xg_origin() . '/profile/'. User::profileAddress($_GET['screenName']));
             $this->feedImageUrl = XG_UserHelper::getThumbnailUrl(XG_Cache::profiles($_GET['screenName']),50, 50);
             $this->feedImageHeight = 50;
         } else {
@@ -74,7 +74,7 @@ class Activity_LogController extends XG_BrowserAwareController {
             $logItems           = $logData ['items'];
             $this->rssTitle        = xg_text('LATEST_ACTIVITY_ON_APPNAME',$appName);
             $this->description  = '';
-            $this->link         = xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] );
+            $this->link         = xnhtmlentities(xg_origin() );
             if (preg_match('/custom_image/u', $this->_widget->config['headerLayout'])) {
                 $headerImageUrl = $this->_widget->config['headerImageUrl'];
                 $headerImageHeight = $this->_widget->config['headerImageHeight'];
@@ -82,7 +82,7 @@ class Activity_LogController extends XG_BrowserAwareController {
                     $headerImageUrl = '/images/theme/custom-scaled-header-image-' . $this->_widget->config['updatedOn'] . '.png';
                     $headerImageHeight = $this->_widget->config['scaledHeaderImageHeight'];
                 }
-                $this->feedImageUrl = 'http://' . $_SERVER['HTTP_HOST'].$headerImageUrl;
+                $this->feedImageUrl = xg_origin().$headerImageUrl;
                 $this->feedImageHeight = $headerImageHeight;
             } else {
                 $this->feedImageUrl = XN_Application::load()->iconUrl(50, 50);
