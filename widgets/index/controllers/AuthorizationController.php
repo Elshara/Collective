@@ -507,12 +507,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         $this->showGenderField = Index_ProfileInfoFormHelper::isShowingGenderFieldOnCreateProfilePage();
         $this->showLocationField = Index_ProfileInfoFormHelper::isShowingLocationFieldOnCreateProfilePage();
         $this->showCountryField = Index_ProfileInfoFormHelper::isShowingCountryFieldOnCreateProfilePage();
-        $this->aboutMeHtml = trim(xg_age_and_location_proper(
-                null,
-                $this->showGenderField ? XG_UserHelper::getGender($this->_user) : null,
-                $this->showLocationField ? XG_UserHelper::getLocation($this->_user) : null,
-                $this->showCountryField ? XG_UserHelper::getCountry($this->_user) : null,
-                false));
     }
     public function action_newProfile_iphone($errors = array()) {
         $this->action_newProfile($errors);
@@ -530,7 +524,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      *     fullName - display name
      *     photo - (optional) uploaded avatar image
      *     aboutQuestionsShown - Y to save the gender, birthdate, location, and country
-     *     gender - (optional) (m)ale or (f)emale
+     *     gender - (optional) (m)ale, (f)emale or (x) for non-binary
      *     birthdateMonth - (optional) 1 for January, etc.
      *     birthdateDay - (optional) 1-31
      *     birthdateYear - (optional) four-digit year
@@ -571,7 +565,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * Displays the form for editing basic profile info. Called by the Create Profile and Edit Profile pages.
      *
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
-     * @param $aboutMeHtml string  HTML to display in place of the fields; if null or empty, the fields will be displayed
+     * @param $isJoining boolean  whether this is the last step of joining the network
      * @param $showBirthdateFields boolean  whether to display the Month, Day, and Year fields in the About Me section
      * @param $showDisplayAgeCheckbox boolean  whether to show the "Don't Display My Age" checkbox after the birthdate fields
      * @param $showGenderField boolean  whether to display the Male/Female field
@@ -586,7 +580,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         $this->form = new XNC_Form($info);
         list($this->yearOptions, $this->monthOptions, $this->dayOptions) = $this->birthdateOptions();
         $this->countryOptions = array_merge(array('' => xg_text('SELECT')), (array) Index_ProfileInfoFormHelper::popularCountries(), array('_2' => '----------------'), (array) Index_ProfileInfoFormHelper::countries());
-        if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['aboutQuestionsShown'] == 'Y') { $this->aboutMeHtml = null; }
     }
     public function action_profileInfoForm_iphone($args) {
         foreach ($args as $key => $value) { $this->{$key} = $value; }

@@ -11,9 +11,7 @@
                             <form id="add_photos_form" action="<?= xnhtmlentities($this->_buildUrl('photo', 'createMultiple')) ?>" method="post" enctype="multipart/form-data"<?= XG_MediaUploaderHelper::settings() ?>>
                                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                                 <input type="hidden" name="uploadMarker" value="present"/>
-                                <?php
-                                $this->renderPartial('fragment_uploadErrors', 'photo', array(
-                                        'id' => 'add_photos_form_notify', 'sizeLimitError' => $this->sizeLimitError, 'failedFiles' => $this->failedFiles, 'allHadErrors' => true)); ?>
+                                <?= XG_FormHelper::uploadErrors($this->sizeLimitError ? xg_html('PHOTOS_EXCEEDED_LIMIT') : null, $this->failedFiles) ?>
                                 <h3><?= xg_html('UPLOAD_PHOTOS_FROM_YOUR_COMPUTER') ?></h3>
                                 <?php
                                 if (! $this->hideBulkUploaderReferences) { ?>

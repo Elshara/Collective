@@ -20,10 +20,9 @@ if (Events_SecurityHelper::currentUserCanAddComment($status, $event)) {
             '<h3>' . xg_html('YOU_NEED_TO_RSVP_EVENT', xnhtmlentities($event->title)) . '</h3>' .
             '<p>' . xg_html('SIGN_UP_OR_SIGN_IN', 'href="' . xnhtmlentities(XG_HttpHelper::signUpUrl()) . '"', 'href="' . xnhtmlentities(XG_HttpHelper::signInUrl()) . '"') . '</p>';
     } else {
-        XG_App::ningLoaderRequire('xg.events.comments');
         $htmlIfCannotAddComment =
             '<h3>' . xg_html('YOU_NEED_TO_RSVP_EVENT', xnhtmlentities($event->title)) . '</h3>' .
-            '<p>' . xg_html('CLICK_HERE_TO_RSVP', 'href="#" id="xj_rsvp_link"') . '</p>';
+            '<p>' . xg_html('CLICK_HERE_TO_RSVP', 'href="#rsvpForm"') . '</p>';
     }
 }
 XG_CommentHelper::outputStandardComments(array(

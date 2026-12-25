@@ -5,7 +5,7 @@
 		<?= xg_headline($title, array('count' => xg_count($this->categorySet)))?>
 		<?php XG_PageHelper::searchBar(array(
 			'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
-			'buttonText' => xg_html('SEARCH_FORUM'),
+			'buttonText' => xg_text('SEARCH_FORUM'),
 			'sortOptions' => $this->hideSorts ? NULL : $this->sortOptions,
 			'viewOptions' => $this->hideSorts ? NULL : $this->pageViewOptions,
 		)); ?>

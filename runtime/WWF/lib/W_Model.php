@@ -55,9 +55,10 @@ class W_Model {
         throw new BadMethodCallException(static::class . " has no function $name");
     }
 
-    /** Returns the object of the given type and ID, or null. */
+    /** Returns the object of the given type and ID, or null. Somebody who has the object already gets it back. */
     private static function find($type, $id = null) {
-        $content = $id === null || $id === '' ? null : XN_Content::load($id);
+        if ($id instanceof W_Content || $id instanceof XN_Content) { $content = W_Content::unwrap($id); }
+        else { $content = $id === null || $id === '' ? null : XN_Content::load($id); }
         return $content && $content->type === $type ? W_Content::create($content) : null;
     }
 }

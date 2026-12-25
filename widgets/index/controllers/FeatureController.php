@@ -18,13 +18,11 @@ class Index_FeatureController extends W_Controller {
      *     items - the modules, in their order; see Index_FeatureHelper::saveModules()
      *     places - the place of each module
      *     iteration - number of the layout that was shown
-     *     move - number of the module that is to change places with its neighbour, and the direction, e.g., 4:-1 (without scripts)
+     *     move - see XG_ArrangeHelper
      */
     public function action_add() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $items = array_values(array_filter((array) ($_POST['items'] ?? array()), 'is_string'));
-            $places = array_values(array_filter((array) ($_POST['places'] ?? array()), 'is_string'));
-            if (preg_match('/^(\d+):(-?1)$/', (string) ($_POST['move'] ?? ''), $match)) { self::move($items, $places, (int) $match[1], (int) $match[2]); }
+            list($items, $places) = XG_ArrangeHelper::read();
             Index_FeatureHelper::setFeatures(array_filter((array) ($_POST['features'] ?? array()), 'is_string'));
             if (Index_FeatureHelper::saveModules($items, $places, $_POST['iteration'] ?? 0)) {
                 $url = $this->_buildUrl('feature', 'add');
@@ -41,12 +39,4 @@ class Index_FeatureController extends W_Controller {
         $this->isSetup = Index_SetupHelper::isActive();
     }
 
-    /** Exchanges a module with the next one, or the previous one, at the same place. */
-    private static function move(&$items, &$places, $i, $direction) {
-        for ($j = $i + $direction; isset($items[$j]); $j += $direction) {
-            if (($places[$j] ?? null) !== ($places[$i] ?? null)) { continue; }
-            list($items[$i], $items[$j]) = array($items[$j], $items[$i]);
-            return;
-        }
-    }
 }

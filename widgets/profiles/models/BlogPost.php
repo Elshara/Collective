@@ -3,6 +3,10 @@
  * A blog post for the profiles mozzle
  */
 class BlogPost extends W_Model {
+
+    const MAX_TITLE_LENGTH = 200;
+    const MAX_DESCRIPTION_LENGTH = 100000;
+
     /**
      * The title of the blog post; scrubbed HTML
      *
@@ -383,41 +387,19 @@ class BlogPost extends W_Model {
     }
 
     /**
-     * Return either the title or, if there's no title, a string calculated
-     * from the description that can be used where the title would be.
-     * (see BAZ-945).
+     * Returns the title, or the beginning of the text if there is none (see BAZ-945).
      *
      * @param $post BlogPost
-     * @return string  HTML for the title
+     * @param $length integer  longest beginning of the text
+     * @return string  plain text
      */
+    public static function getTextTitle($post, $length = 100) {
+        return self::textTitle((string) $post->title) ?: Collective_Text::excerpt(Collective_Text::fromHtml((string) $post->description), $length);
+    }
+
+    /** Returns what getTextTitle() returns, as HTML. */
     public static function getHtmlTitle($post, $length = 100) {
-        // If there's a title, use that.
-        if (mb_strlen($post->title)) {
-            return $post->title;
-        }
-        // TODO: Use xg_excerpt? [Jon Aquino 2007-09-06]
-        $desc = html_entity_decode(strip_tags($post->description), ENT_QUOTES, 'UTF-8');
-        if (mb_strlen($desc) <= $length) {
-            return $desc;
-        } else {
-            return mb_substr($desc, 0, $length) . '…';
-        }
-    }
-
-    /** @deprecated 3.0  Use getHtmlTitle instead */
-    public static function getTitle($post, $length = 100) {
-        return self::getHtmlTitle($post, $length);
-    }
-
-    /**
-     * Returns a plain-text version of the blog post's title (blog-post titles are scrubbed HTML).
-     * Newlines and tags are removed; HTML entities are decoded.
-     *
-     * @param $post XN_Content  The BlogPost
-     * @return  The plain-text title of the blog post
-     */
-    public static function getTextTitle($post) {
-        return self::textTitle(self::getHtmlTitle($post));
+        return xnhtmlentities(self::getTextTitle($post, $length));
     }
 
     /**
@@ -427,7 +409,7 @@ class BlogPost extends W_Model {
      * @param $title string  The HTML title of the BlogPost
      */
     public static function textTitle($title) {
-        return preg_replace('@\s+@u', ' ', strip_tags(html_entity_decode($title, ENT_QUOTES, 'UTF-8')));
+        return Collective_Text::fromHtml($title);
     }
 
     /**

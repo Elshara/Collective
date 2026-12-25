@@ -280,7 +280,7 @@ class XG_MessageCatalog_fr_CA extends XG_AbstractMessageCatalog {
         'THIS_IS_UNPUBLISHED_DRAFT' => 'Ceci est un brouillon non publié',
         'KEEP_WINDOW_OPEN_CONTENT_DELETED_2' => 'Veuillez garder cette fenêtre ouverte pendant que tout le contenu de %s s\'efface. Cela peut prendre quelques minutes.',
         'REPLY_TO_THIS' => 'Répondre à cela',
-        'THIS_SETS_URL_OF_GROUP' => 'Ceci est l\'adresse web de votre groupe: http://%s/<strong>adressedugroupe</strong>',
+        'THIS_SETS_URL_OF_GROUP' => 'Ceci est l\'adresse web de votre groupe: %s/<strong>adressedugroupe</strong>',
         'USE_EDIT_WIDGET_BUTTON_CALENDAR' => 'Cliquez sur le bouton « Modifier widget » et ensuite sur « Recherche d\'événements ». Entrez un terme de recherche (par exemple : Noël, Pâques, une équipe sportive, etc.), cliquez sur « Allez! » et ensuite sélectionnez un des résultats de recherche pour l\'ajouter à votre calendrier. Vous pouvez aussi manuellement ajouter l\'adresse web d\'un flux iCal (iCal feed) existant.',
         'WEBCAM_WIDGET_ALLOWS_YOU' => 'Le widget Webcam vous permet de surveiller activement toute webcam disponible publiquement. Cliquez sur le bouton « Modifier widget » pour sélectionner une des webcams gratuites de la liste « Webcams prédéfinies» ou bien entrer manuellement l\'adresse web d\'une webcam.',
         'FLICKR_STEP2_F' => 'Copiez et collez l\'adresse web suivante dans le champs <strong>Rappeler URL</strong>:',

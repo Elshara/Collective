@@ -319,7 +319,7 @@ class Page_PageController extends W_Controller {
         $this->totalCount = $query->getTotalCount();
         $this->feedUrl = XG_HttpHelper::addParameters(XG_HttpHelper::currentUrl(), array('sort' => 'mostRecent', 'feed' => 'yes', 'xn_auth' => 'no'));
 		$this->pagePickerOptions = self::pagePickerOptions($sortNames, $currentSortName, $_GET['user']);
-        if (!$this->totalCount || $_GET['test_empty']) {
+        if (! $this->totalCount) {
             $this->render('listEmpty');
         } else {
             $this->render('list');

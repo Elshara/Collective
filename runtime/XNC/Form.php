@@ -54,6 +54,8 @@ class XNC_Form {
 
     private function isChosen($name, $value) {
         $current = $this->get($name);
+        // Browsers send nothing for a box that is not checked. That is only true for this form, if other fields of it were sent
+        if (! array_key_exists(preg_replace('/\[\]$/', '', $name), $_POST) && array_intersect_key($_POST, $this->values)) { return false; }
         return in_array((string) $value, array_map('strval', array_filter((array) $current, 'is_scalar')), true);
     }
 

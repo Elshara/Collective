@@ -4,7 +4,7 @@ W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_SetupHelper.php'
 /**
  * The frame of the pages on which the owner and the administrators manage the network.
  */
-class Index_ManageHelper {
+class Index_ManageHelper extends XG_FormHelper {
 
     /**
      * Returns everything that can be managed by the person who is signed in.
@@ -81,40 +81,6 @@ class Index_ManageHelper {
         return (string) $text === '' ? '' : '<p class="errordesc" role="alert">' . xnhtmlentities($text) . '</p>';
     }
 
-    /**
-     * Returns a field with its label.
-     *
-     * @param $name string  ID of the field
-     * @param $label string  text
-     * @param $fieldHtml string  the field, as HTML
-     * @param $help string  an explanation, as HTML
-     * @return string  HTML
-     */
-    public static function field($name, $label, $fieldHtml, $help = '') {
-        return '<div class="xg_field"><label for="' . xnhtmlentities($name) . '">' . xnhtmlentities($label) . '</label>' . $fieldHtml . ($help === '' ? '' : "<small>$help</small>") . '</div>';
-    }
-
-    /** Returns a checkbox that always sends a value: Y or N. */
-    public static function check($name, $isChecked, $label, $help = '') {
-        return '<div class="xg_field"><input type="hidden" name="' . $name . '" value="N"><label class="xg_check"><input type="checkbox" name="' . $name . '" value="Y"' . ($isChecked ? ' checked' : '') . '><span>'
-                . xnhtmlentities($label) . '</span></label>' . ($help === '' ? '' : "<small>$help</small>") . '</div>';
-    }
-
-    /**
-     * Returns the HTML of a choice between a few possibilities that need an explanation.
-     *
-     * @param $choices array  value => array(label, HTML of the explanation)
-     * @param $label string  what is chosen, for people who cannot see the heading
-     */
-    public static function choice($name, $choices, $selected, $label) {
-        $html = '<div class="xg_choice" role="radiogroup" aria-label="' . xnhtmlentities($label) . '">';
-        foreach ($choices as $value => list($title, $help)) {
-            $html .= '<div class="xg_field"><label class="xg_check"><input type="radio" name="' . $name . '" value="' . $value . '"' . ((string) $value === (string) $selected ? ' checked' : '') . ' required><span>'
-                    . xnhtmlentities($title) . '</span></label>' . ($help === '' ? '' : "<small>$help</small>") . '</div>';
-        }
-        return $html . '</div>';
-    }
-
     /** Returns the buttons with which an entry of a list is moved or removed; see rows(). They work without scripts, too. */
     public static function rowButtons($i) {
         $button = static function ($name, $value, $text, $icon, $more = '') {
@@ -143,15 +109,6 @@ class Index_ManageHelper {
             }
         }
         return array_values($rows);
-    }
-
-    /** Returns the options of a list. */
-    public static function options($choices, $selected) {
-        $html = '';
-        foreach ($choices as $value => $label) {
-            $html .= '<option value="' . xnhtmlentities((string) $value) . '"' . ((string) $value === (string) $selected ? ' selected' : '') . '>' . xnhtmlentities($label) . '</option>';
-        }
-        return $html;
     }
 
     // Overview ---------------------------------------------------------------------------------------

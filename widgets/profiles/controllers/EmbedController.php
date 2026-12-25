@@ -88,20 +88,14 @@ class Profiles_EmbedController extends XG_LockingCacheController {
     }
 
     /** Profile questions and answers */
+    /** The answers of a member to the questions of the network */
     public function action_embed1profileqa($args) {
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
-        if (xg_count(Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles'))) < 1 ) {
-            return $this->render('blank');
-        }
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionFormHelper.php');
+        if (! Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles'))) { return $this->render('blank'); }
         $this->embed = $args['embed'];
-        $screenName = $args['screenName'] ? $args['screenName'] : $this->embed->get('screenName');
-        $this->profile = XG_Cache::profiles($screenName);
-        $user = User::load($screenName);
-        $this->canSeePrivate = ($this->_user->screenName == $this->profile->screenName) || XG_SecurityHelper::userIsAdmin();
-        $qa = Profiles_ProfileQuestionFormHelper::read($user);
-        $this->questions = $qa['questions'];
-        $this->questionsAndAnswers = $qa['answers'];
+        $screenName = $args['screenName'] ?: $this->embed->get('screenName');
+        $this->isOwn = $this->embed->isOwnedByCurrentUser();
+        $this->answers = Profiles_ProfileQuestionFormHelper::read(User::load($screenName), $this->_user->screenName == $screenName || XG_SecurityHelper::userIsAdmin());
+        if (! $this->answers && ! $this->isOwn) { return $this->render('blank'); }
         $this->maxEmbedWidth = $args['maxEmbedWidth'];
     }
     public function action_embed1profileqa_iphone($args) {
@@ -175,7 +169,6 @@ class Profiles_EmbedController extends XG_LockingCacheController {
 
         $this->display_options = array(array('label' => xg_text('SMALL_THUMBNAILS'), 'value' => 'small'), array('label' => xg_text('LARGE_THUMBNAILS'), 'value' => 'large'));
         $this->sort_options = array( array('label' => xg_text('RECENTLY_JOINED'), 'value' => 'recent'), array('label' => xg_text('MOST_POPULAR_MEMBERS'), 'value' => 'popular'), array('label' => xg_text('FEATURED'), 'value' => 'featured'));
-        $this->setValuesUrl = $this->_buildUrl('embed', 'membersSetValues', array('id' => $this->embed->getLocator(), 'maxEmbedWidth' => $args['maxEmbedWidth'], 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
         $this->embed->set('displaySet'  , $this->embed->get('displaySet')           ? $this->embed->get('displaySet')   : 'small'   );
         $this->embed->set('sortSet'     , $this->embed->get('sortSet')              ? $this->embed->get('sortSet')      : 'popular' );
         $this->embed->set('rowsSet'     , (!is_null($this->embed->get('rowsSet')))  ? $this->embed->get('rowsSet')      : 4         );

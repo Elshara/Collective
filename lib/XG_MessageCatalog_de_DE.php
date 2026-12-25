@@ -2045,7 +2045,7 @@ class XG_MessageCatalog_de_DE extends XG_AbstractMessageCatalog {
         'THIS_NETWORK_VISIBLE_MEMBERS_ONLY' => 'Dieses Netzwerk ist <strong>nur für Mitglieder sichtbar</strong>.',
         'THIS_NETWORK_VISIBLE_TO_EVERYONE' => 'Dieses Netzwerk ist <strong>für jeden sichtbar</strong>.',
         'THIS_PAGE_WAS_NOT_FOUND' => 'Es tut uns leid, aber leider konnte diese Seite nicht gefunden werden.',
-        'THIS_SETS_URL_OF_GROUP' => 'Das setzt die URL für Ihre Gruppe:<br />http://%s/<strong>Gruppen-Webadresse</strong>',
+        'THIS_SETS_URL_OF_GROUP' => 'Das setzt die URL für Ihre Gruppe:<br />%s/<strong>Gruppen-Webadresse</strong>',
         'THIS_VIDEO_IS_BEING_PROCESSED' => 'Dieses Video wird derzeit verarbeitet.',
         'THIS_WILL_PREVENT_ACTIVITY' => 'Dies wird verhindern, dass jemand diese Aktivitätsnachricht sieht',
         'THUMBNAIL' => 'Vorschaubild',

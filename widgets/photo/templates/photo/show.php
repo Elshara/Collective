@@ -16,7 +16,7 @@
         } ?>
         <div class="xg_module xg_module_with_dialog">
             <?php
-            if (Photo_PhotoHelper::isAwaitingApproval($this->photo) || $_GET['test_awaiting_approval']) { ?>
+            if (Photo_PhotoHelper::isAwaitingApproval($this->photo)) { ?>
                 <div class="xg_module_body notification">
                     <p><?= xg_html('PHOTO_IS_WAITING_FOR_APPROVAL', xnhtmlentities(XN_Application::load()->name)) ?></p>
                 </div>

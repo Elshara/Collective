@@ -791,6 +791,6 @@ try {
     echo $output;
 } catch (Exception $e) {
     ob_end_clean();
-    if ($_GET['test_show_bad_activity_log_item_ids']) { echo 'Bad: ' . $item->id; }
-    // Don't expose this error to the user (BAZ-4209) [Jon Aquino 2007-08-29]
+    // Items about things that the person may not see are left out; anything else is an error, but no reason to show no page
+    if ($e->getMessage() !== 'Empty item.') { error_log("Activity item $item->id not shown: " . $e->getMessage()); }
 }

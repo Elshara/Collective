@@ -512,15 +512,12 @@ class Events_EventController extends W_Controller {
         if (!$event = Event::byId($_GET['id'])) {
             return $this->redirectTo(W_Cache::getWidget('main')->buildUrl('error', '404'));
         }
-
-        $this->rsvp = EventAttendee::getStatuses($this->_user->screenName, $this->event);
-        $this->canAccessEventDetails = Events_SecurityHelper::currentUserCanAccessEventDetails($this->event, $this->rsvp);
-        if (!$this->canAccessEventDetails) {
-            return $this->redirectTo('show','event',array('id'=>$this->event->id));
+        if (!Events_SecurityHelper::currentUserCanAccessEventDetails($event, EventAttendee::getStatuses($this->_user->screenName, $event))) {
+            return $this->redirectTo('show','event',array('id'=>$event->id));
         }
-        header('Content-type: text/calendar');
-        header('Content-Disposition: attachment; filename="'.preg_replace('/[[:cntrl:][:punct:]]/u','_',$event->title).'.ics"');
-        $this->_export($event);
+        Collective_Files::startDownload(Collective_Text::excerpt($event->title, 60) . '.ics', 'text/calendar; charset=utf-8');
+        echo Events_ExportHelper::calendar($event);
+        exit;
     }
 
 
@@ -528,43 +525,29 @@ class Events_EventController extends W_Controller {
     /**
      * Displays the form for a new event.
      *
-     * @param $setValues	bool	If not empty, form initialized with values from REQUEST instead of the default values
+     * @param $errors  array  HTML error messages, keyed by field name, if the form was sent already
      */
     public function action_new($errors = NULL) {
-        XG_App::includeFileOnce('/lib/XG_Form.php');
         XG_SecurityHelper::redirectIfNotMember();
-
         if (!Events_SecurityHelper::currentUserCanCreateEvent()) {
             return $this->redirectTo('listUpcoming','event');
         }
-
         unset($_POST['photo']);
         if ($errors) {
-            $this->errors   = $errors;
-            // If photo was uploaded, remove it and highlight the photo field
-            if (!isset($errors['photo'])) {
-                $errors['photo'] = '';
-            }
             $this->form     = new XG_Form($_POST, $errors);
-        } elseif ($_REQUEST['setValues']) {
-            $this->form     = new XG_Form($_REQUEST);
         } else {
             $this->form     = new XG_Form(array(
                 'organizedBy'   => xg_username($this->_user->screenName),
-                'hideEnd'       => 1,
                 'privacy'       => 'anyone',
             ));
             $this->form->setDate('start', xg_date('Y-m-d', time() + 7 * 86400));
             $this->form->setTime('start', '18:00');
         }
-
-        $this->cancelTarget = $_GET['cancelTarget'] ? $_GET['cancelTarget'] : $this->_buildUrl('event','listUpcoming');
+        $this->errors       = $errors;
+        $this->cancelTarget = $_REQUEST['cancelTarget'] ? $_REQUEST['cancelTarget'] : $this->_buildUrl('event','listUpcoming');
         $this->title        = xg_text('ADD_AN_EVENT');
         $this->render('new');
     }
-
-
-    // handler for the "quick post" feature
 
     /**
      *  Processes the form for a new event
@@ -574,8 +557,8 @@ class Events_EventController extends W_Controller {
      *  @param  $description
      *  @param  $type
      *  @param  $location
-     *  @param  $start/$end - dates
-     *  @param  $hideEnd
+     *  @param  $startDate, $startTime  YYYY-MM-DD, HH:MM
+     *  @param  $endDate, $endTime      both are empty if the end is not known
      *  @param  $website, ...
      *  @param  $privacy        string      anyone|invited
      *  @param  $cancelTarget
@@ -597,13 +580,13 @@ class Events_EventController extends W_Controller {
             'eventType'     => $_POST['type'],
             'startDate'     => $this->_start,
             'endDate'       => $this->_end,
-            'hideEndDate'   => $_POST['hideEnd'] ? 1 : 0,
+            'hideEndDate'   => $this->_end ? 0 : 1,
             'location'      => $_POST['location'],
             'street'        => $_POST['street'],
             'city'          => $_POST['city'],
             'photoId'       => $this->_photo ? $this->_photo->id : null,
             'photoUrl'      => $this->_photo ? $this->_photo->fileUrl('data') : null,
-            'website'       => Events_EventHelper::url($_POST['website']),
+            'website'       => XG_HttpHelper::website($_POST['website']),
             'contactInfo'   => $_POST['contact'],
             'organizedBy'   => xg_username($this->_user->screenName) == $_POST['organizedBy'] ? $this->_user->screenName : $_POST['organizedBy'],
             'privacy'       => $_POST['privacy'] == 'anyone' ? Event::ANYONE : Event::INVITED,
@@ -622,7 +605,7 @@ class Events_EventController extends W_Controller {
      *
      *  @param    $id       string      Event-ID
      */
-    public function action_edit($errors = NULL, $photo = NULL) {
+    public function action_edit($errors = NULL) {
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         XG_SecurityHelper::redirectIfNotMember();
         if (!$event = Event::byId($_REQUEST['id'])) {
@@ -631,13 +614,8 @@ class Events_EventController extends W_Controller {
         if (!Events_SecurityHelper::currentUserCanEditEvent($event)) {
             return $this->redirectTo('show','event',array('id'=>$event->id));
         }
-        XG_App::includeFileOnce('/lib/XG_Form.php');
+        $this->errors = $errors;
         if ($errors) {
-            $this->errors = $errors;
-            // If photo was uploaded, remove it and highlight the photo field
-            if (isset($photo) && !isset($errors['photo'])) {
-                $errors['photo'] = '';
-            }
             $_POST['photo'] = $event->my->photoUrl;
             $this->form = new XG_Form($_POST, $errors);
         } else {
@@ -646,7 +624,6 @@ class Events_EventController extends W_Controller {
                 'photo'         => $event->my->photoUrl,
                 'description'   => $event->description,
                 'type'          => XG_TagHelper::implode(Events_EventHelper::typeToList($event->my->eventType)),
-                'hideEnd'       => $event->my->hideEndDate,
                 'location'      => $event->my->location,
                 'street'        => $event->my->street,
                 'city'          => $event->my->city,
@@ -660,11 +637,13 @@ class Events_EventController extends W_Controller {
             ));
             $this->form->setDate('start', mb_substr($event->my->startDate,0,10));
             $this->form->setTime('start', mb_substr($event->my->startDate,11,5));
-            $this->form->setDate('end', mb_substr($event->my->endDate,0,10));
-            $this->form->setTime('end', mb_substr($event->my->endDate,11,5));
+            if (! $event->my->hideEndDate) {
+                $this->form->setDate('end', mb_substr($event->my->endDate,0,10));
+                $this->form->setTime('end', mb_substr($event->my->endDate,11,5));
+            }
         }
         $this->eventId      = $event->id;
-        $this->cancelTarget = $_GET['cancelTarget'] ? $_GET['cancelTarget'] : $this->_buildUrl('event','show', array('id'=>$event->id));
+        $this->cancelTarget = $_REQUEST['cancelTarget'] ? $_REQUEST['cancelTarget'] : $this->_buildUrl('event','show', array('id'=>$event->id));
         $this->title        = xg_text('EDIT_EVENT');
     }
 
@@ -677,15 +656,14 @@ class Events_EventController extends W_Controller {
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         XG_SecurityHelper::redirectIfNotMember();
-        $id = $_REQUEST['id'];
-        if ($errors = $this->_checkForm()) {
-            return $this->forwardTo('edit','event',array($errors,$this->_photo));
-        }
-        if (!$event = Event::byId($id)) {
+        if (!$event = Event::byId($_REQUEST['id'])) {
             return $this->redirectTo(W_Cache::getWidget('main')->buildUrl('error', '404'));
         }
         if (!Events_SecurityHelper::currentUserCanEditEvent($event)) {
-            return $this->redirectTo('show','event',array('id'=>$id));
+            return $this->redirectTo('show','event',array('id'=>$event->id));
+        }
+        if ($errors = $this->_checkForm()) {
+            return $this->forwardTo('edit','event',array($errors));
         }
         $changes = array(
             'title'         => $_POST['title'],
@@ -693,11 +671,11 @@ class Events_EventController extends W_Controller {
             'eventType'     => $_POST['type'],
             'startDate'     => $this->_start,
             'endDate'       => $this->_end,
-            'hideEndDate'   => $_POST['hideEnd'] ? 1 : 0,
+            'hideEndDate'   => $this->_end ? 0 : 1,
             'location'      => $_POST['location'],
             'street'        => $_POST['street'],
             'city'          => $_POST['city'],
-            'website'       => Events_EventHelper::url($_POST['website']),
+            'website'       => XG_HttpHelper::website($_POST['website']),
             'contactInfo'   => $_POST['contact'],
             'organizedBy'   => xg_username($event->contributorName) == $_POST['organizedBy'] ? $event->contributorName : $_POST['organizedBy'],
             'privacy'       => $_POST['privacy'] == 'anyone' ? Event::ANYONE : Event::INVITED,
@@ -832,7 +810,6 @@ class Events_EventController extends W_Controller {
      */
     public function action_feed() {
         $this->setCaching(array('event-event-feed-' . md5(XG_HttpHelper::currentUrl())), 1800);
-        if ($_GET['test_caching']) { var_dump('Not cached'); }
         $this->events = Event::getEventsForFeed(W_Cache::getWidget('events')->config['maxEventsInFeed']);
         $this->title = xg_text('LATEST_EVENTS');
         header('Content-Type: application/atom+xml');
@@ -851,44 +828,34 @@ class Events_EventController extends W_Controller {
      *  @return  hash    Mapping of field name to error message.
      */
     protected function _checkForm() {
-        XG_App::includeFileOnce('/lib/XG_Form.php');
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-
         $errors = array();
-
-        // Length checks are handled by the maxlength attribute [Jon Aquino 2008-04-02]
-        if (mb_strlen($_POST['title']) > Event::MAX_TITLE_LENGTH) { throw new Exception('Title is too long'); }
-        if (mb_strlen($_POST['type']) > Event::MAX_EVENT_TYPE_LENGTH) { throw new Exception('Event Type is too long - ' . mb_strlen($_POST['type'])); }
-        if (mb_strlen($_POST['location']) > Event::MAX_LOCATION_LENGTH) { throw new Exception('Location name is too long'); }
-        if (mb_strlen($_POST['street']) > Event::MAX_STREET_LENGTH) { throw new Exception('Street name is too long'); }
-        if (mb_strlen($_POST['city']) > Event::MAX_CITY_LENGTH) { throw new Exception('City name is too long'); }
-        if (mb_strlen($_POST['website']) > Event::MAX_WEBSITE_LENGTH) { throw new Exception('Website URL is too long'); }
-        if (mb_strlen($_POST['contact']) > Event::MAX_CONTACT_INFO_LENGTH) { throw new Exception('Contact Info is too long'); }
-        if (mb_strlen($_POST['organizedBy']) > Event::MAX_ORGANIZED_BY_LENGTH) { throw new Exception('Organized By name is too long'); }
+        // The fields do not accept longer texts, either
+        foreach (array('title' => Event::MAX_TITLE_LENGTH, 'type' => Event::MAX_EVENT_TYPE_LENGTH, 'location' => Event::MAX_LOCATION_LENGTH, 'street' => Event::MAX_STREET_LENGTH,
+                'city' => Event::MAX_CITY_LENGTH, 'website' => Event::MAX_WEBSITE_LENGTH, 'contact' => Event::MAX_CONTACT_INFO_LENGTH, 'organizedBy' => Event::MAX_ORGANIZED_BY_LENGTH) as $name => $length) {
+            $_POST[$name] = is_string($_POST[$name]) ? mb_substr(trim($_POST[$name]), 0, $length) : '';
+        }
         if (mb_strlen($_POST['description']) > Event::MAX_DESCRIPTION_LENGTH) { $errors['description'] = xg_html('DESCRIPTION_MUST_BE_SHORTER', Event::MAX_DESCRIPTION_LENGTH); }
 
         if (! $_POST['title'])          { $errors['title']          = xg_html('NO_EVENT_TITLE'); }
         if (! $_POST['description'])    { $errors['description']    = xg_html('NO_EVENT_DESCRIPTION'); }
         if (! $_POST['type'])           { $errors['type']           = xg_html('NO_EVENT_TYPE'); }
         if (! $_POST['location'])       { $errors['location']       = xg_html('NO_EVENT_LOCATION'); }
+        if ($_POST['website'] && ! XG_HttpHelper::website($_POST['website'])) { $errors['website'] = xg_html('PLEASE_ENTER_VALID_WEBSITE_FOR_X', xg_html('WEBSITE_OR_MAP')); }
 
-        if (!$this->_start = XG_Form::parseDate('start')) {
+        $this->_start = XG_Form::parseTimestamp('start');
+        $this->_end = '';
+        if (! $this->_start) {
             $errors['start'] = xg_html('WRONG_EVENT_START');
-        } else {
-            $this->_start .= ' '.XG_Form::parseTime('start');
-        }
-        if ($_POST['hideEnd']) {
-            $this->_end = '';
-        } else {
-            if (!$this->_end = XG_Form::parseDate('end')) {
+        } elseif ($_POST['endDate'] || $_POST['endTime']) {
+            if (! $_POST['endDate']) { $_POST['endDate'] = mb_substr($this->_start, 0, 10); }
+            if (! $_POST['endTime']) { $_POST['endTime'] = '23:59'; }
+            $this->_end = XG_Form::parseTimestamp('end');
+            $length = Events_EventHelper::dateToTs($this->_end) - Events_EventHelper::dateToTs($this->_start);
+            if (! $this->_end) {
                 $errors['end'] = xg_html('WRONG_EVENT_END');
-            } else {
-                $this->_end .= ' '.XG_Form::parseTime('end');
-            }
-            $diff = xg_date('U',$this->_end) - xg_date('U',$this->_start);
-            if ($diff < 0) {
+            } elseif ($length < 0) {
                 $errors['end'] = xg_html('WRONG_EVENT_END2');
-            } elseif ($diff > 14*86400) {
+            } elseif ($length > 14*86400) {
                 $errors['end'] = xg_html('WRONG_EVENT_END3',14);
             }
         }
@@ -912,7 +879,7 @@ class Events_EventController extends W_Controller {
     protected function _fetchEventAttendeesStats() { # list<counters,html>
         $key = "Event-".$this->event->id."-action_show-".'$Revision: 9558 $';
         if (XG_Cache::cacheOrderN() && $data = XN_Cache::get($key)) {
-            return unserialize($data);
+            return xg_unserialize($data);
         }
         $attendeesAttending     = EventAttendee::getAttendeesProper($this->event, EventAttendee::ATTENDING, 15, false, true);
         $attendeesMight         = EventAttendee::getAttendeesProper($this->event, EventAttendee::MIGHT_ATTEND, 15, false, true);
@@ -1017,59 +984,4 @@ class Events_EventController extends W_Controller {
         }
         return $res;
     }
-
-    /**
-     *  Outputs the ICS representation of the event
-     *
-     *  @param      $event  W_Content   The Event
-     */
-    protected function _export($event) { # void
-        W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_ExportHelper.php');
-        $p = new Events_ExportHelper;
-
-        $s = Events_EventHelper::dateToTs($event->my->startDate);
-        $e = Events_EventHelper::dateToTs($event->my->endDate);
-        if ($e == $s) { $e = $s + 3600; } // Otherwise will not display properly in Outlook [Jon Aquino 2008-04-08]
-
-        $attendeesAttending     = EventAttendee::getAttendees($event, EventAttendee::ATTENDING, 50, true);
-        $attendeesMight         = EventAttendee::getAttendees($event, EventAttendee::MIGHT_ATTEND, 50, true);
-        XG_Cache::profiles($this->_titles($attendeesAttending), $this->_titles($attendeesMight));
-
-        $p->param('BEGIN','VCALENDAR');
-            $p->param('PRODID','NingEventWidget-v1');
-            $p->param('VERSION','2.0');
-            $p->param('METHOD','PUBLISH');//REQUEST
-            $p->param('BEGIN','VEVENT');
-                $p->param('UID', $event->id);
-                $p->datetime('DTSTAMP',xg_date('U'));
-                $p->param('SUMMARY', $event->title);
-                $p->param('DESCRIPTION', $event->description . "\n\n" . xg_text('FOR_MORE_VISIT_URL',$this->_buildUrl('event','show',array('id'=>$event->id))));
-                $p->datetime('DTSTART',$s);
-                $p->datetime('DTEND',$e);
-                $p->multi('CATEGORIES', Events_EventHelper::typeToList($event->my->eventType));
-                $p->param('LOCATION',$event->my->location);
-                $p->param('WEBSITE',$event->my->website);
-                $p->param('URL',$event->my->website);
-                $p->param('CONTACT',$event->my->contactInfo);
-                if ($event->contributorName == $event->my->organizedBy) {
-                    $p->profile('ORGANIZED',xg_username($event->contributorName));
-                } else {
-                    $p->param('ORGANIZED',$event->my->organizedBy);
-                }
-
-                if ($event->my->photoUrl) { $p->param('ATTACH', Events_TemplateHelper::photoUrl($event, 640)); }
-                //!!CLASS:PRIVATE
-
-                $attrs = array('ROLE'=>'REQ-PARTICIPANT','PARTSTAT'=>'ACCEPTED','RSVP'=>'TRUE');
-                foreach ($attendeesAttending as $u) {
-                    $p->profile('ATTENDEE',$u->title,$attrs);#!! - mail or mailto:http://
-                }
-                $attrs = array('ROLE'=>'REQ-PARTICIPANT','PARTSTAT'=>'TENTATIVE','RSVP'=>'TRUE');
-                foreach ($attendeesMight as $u) {
-                    $p->profile('ATTENDEE',$u->title,$attrs);
-                }
-            $p->param('END','VEVENT');
-        $p->param('END','VCALENDAR');
-    }
 }
-?>

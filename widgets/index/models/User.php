@@ -513,7 +513,7 @@ class User extends W_Model {
      * @param $name string  name of the flag, e.g., 'baz-10144-fix-applied'
      */
     public static function setInternalFlag($user, $name) {
-        $internalFlags = $user->my->internalFlags ? unserialize($user->my->internalFlags) : array();
+        $internalFlags = $user->my->internalFlags ? xg_unserialize($user->my->internalFlags) : array();
         $internalFlags[$name] = TRUE;
         $user->my->internalFlags = serialize($internalFlags);
     }
@@ -526,7 +526,7 @@ class User extends W_Model {
      * @return boolean  whether the flag has been set.
      */
     public static function isInternalFlagSet($user, $name) {
-        $internalFlags = $user->my->internalFlags ? unserialize($user->my->internalFlags) : array();
+        $internalFlags = $user->my->internalFlags ? xg_unserialize($user->my->internalFlags) : array();
         return $internalFlags[$name] === TRUE;
     }
 
@@ -900,13 +900,16 @@ class User extends W_Model {
     }
 
     /**
-     * Sets the "profile address" - the last portion of the URL of the user's profile page.
-     * Does not save the User object.
+     * Sets the "profile address" - the last portion of the URL of the user's profile page. The old address, if there is
+     * one, will lead to the new one. Does not save the User object.
      *
      * @param XN_Content|W_Content  the User object to modify
      * @param $profileAddress string  the profile address, e.g., SilverSurfer in http://networkname.ning.com/profile/SilverSurfer
      */
     public static function setProfileAddress($user, $profileAddress) {
+        $oldAddress = (string) $user->my->profileAddress;
+        Collective_Seo::setRedirect('/profile/' . $profileAddress, ''); // it may have belonged to someone else
+        if ($oldAddress !== '') { Collective_Seo::setRedirect('/profile/' . $oldAddress, '/profile/' . $profileAddress); }
         $user->my->profileAddress = $profileAddress;
         $user->my->searchText = self::searchText($user->my->fullName, $user->my->profileAddress); // [skip-Syntax7Test]
     }
@@ -1147,7 +1150,6 @@ class User extends W_Model {
      * @return The users with the most active user first
      */
     public static function getMostActiveUsersForCurrentWidget($n = 7, &$numActiveUsers = null) {
-        if ($_GET['test_user_count'] === '0') { return array(); }
         // Note that this time we only want users that were active at all
         $query = XN_Query::create('Content')
                        ->filter('type', '=', 'User')
@@ -1168,14 +1170,6 @@ class User extends W_Model {
 
         $mostActiveUsers = $query->execute();
         $numActiveUsers = $query->getTotalCount();
-        if (isset($_GET['test_user_count'])) {
-            $firstUser = $mostActiveUsers[0];
-            $numActiveUsers = $_GET['test_user_count'];
-            $mostActiveUsers = array();
-            for ($i = 0; $i < min($n, $numActiveUsers); $i++) {
-                $mostActiveUsers[] = $firstUser;
-            }
-        }
         return $mostActiveUsers;
     }
 
@@ -1329,14 +1323,13 @@ class User extends W_Model {
      * @return 	string  		The new profile address (locked for exclusive use by the calling routine for the next 30 seconds).
      */
     public static function generateProfileAddress($user) {
-        $addr = XG_LangHelper::urlFriendlyStr(XG_UserHelper::getFullName(XG_Cache::profiles($user->title)));
-        $addr = str_replace('-', '', $addr); // Don't need multibyte here are urlFriendlyStr returns ASCII.
+        $addr = Collective_Text::slug((string) XG_UserHelper::getFullName(XG_Cache::profiles($user->title)));
         $addr = ($addr === '' ? $user->title : $addr);
         for ($i = 0; $i < 10; $i++) {
-            $profileAddress = $addr . ($i ? mt_rand(2, 99) : '');
+            $profileAddress = $addr . ($i ? '-' . mt_rand(2, 99) : '');
             if ($user->lockProfileAddress($profileAddress)) { return $profileAddress; }
         }
-        $lastResort = $addr . mt_rand(); //TODO or use a UUID to reduce chance of collision yet further.
+        $lastResort = $addr . '-' . mt_rand(); //TODO or use a UUID to reduce chance of collision yet further.
         if ($user->lockProfileAddress($lastResort)) {
             return $lastResort;
         } else {

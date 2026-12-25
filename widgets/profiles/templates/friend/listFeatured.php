@@ -20,7 +20,7 @@ XG_ListTemplateHelper::outputListPage(array(
         'pageSize' => $this->pageSize,
         'sortOptions' => $this->sortOptions,
         'searchUrl' => $this->searchUrl,
-        'searchButtonText' => xg_html('SEARCH_MEMBERS'),
+        'searchButtonText' => xg_text('SEARCH_MEMBERS'),
         'extraTemplateArgs' => array(),
         'feedUrl' => null,
         'feedTitle' => null,

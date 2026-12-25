@@ -155,7 +155,7 @@ class XG_ModuleHelper {
         if (is_null($ordering)) {
             XG_App::includeFileOnce('/lib/XG_ConfigHelper.php');
             $main = W_Cache::getWidget('main');
-            $ordering = unserialize($main->config[XG_ConfigHelper::ADD_FEATURES_SORT_ORDER_KEY]);
+            $ordering = xg_unserialize($main->config[XG_ConfigHelper::ADD_FEATURES_SORT_ORDER_KEY]);
             if (! $ordering) { $ordering = array(); }
         }
         uksort($enabledModules, array(new XG_ModuleSortWrapper($ordering), 'moduleSortCmp'));
@@ -181,7 +181,7 @@ class XG_ModuleHelper {
         $loggedIn = XN_Profile::current()->isLoggedIn();
         $mainWidget = W_Cache::getWidget('main');
         if (isset($mainWidget->config['navEntries'])) {
-            return unserialize($mainWidget->config['navEntries']);
+            return xg_unserialize($mainWidget->config['navEntries']);
         }
         $adminWidget = W_Cache::getWidget('admin');
         $profilesWidget = W_Cache::getWidget('profiles');

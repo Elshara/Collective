@@ -9,7 +9,6 @@
 <link rel="icon" href="<?= xnhtmlentities($this->iconUrl) ?>">
 <link rel="apple-touch-icon" href="<?= xnhtmlentities($this->touchIconUrl) ?>">
 <?= XG_App::sectionMarker() ?>
-<?= $this->headScript ?>
 <link rel="stylesheet" href="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/css/players.css')) ?>">
 <link rel="stylesheet" href="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/index/css/network.css')) ?>">
 <?php

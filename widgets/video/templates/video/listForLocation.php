@@ -19,7 +19,7 @@
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->sortOptions,
                 'searchUrl' => $this->_buildUrl('video', 'search'),
-                'searchButtonText' => xg_html('SEARCH_VIDEOS'),
+                'searchButtonText' => xg_text('SEARCH_VIDEOS'),
                 'extraTemplateArgs' => array(),
                 'feedUrl' => $this->_buildUrl('video','listForLocation',array('rss'=>'yes','xn_auth'=>'no','location'=>$this->location)),
                 'feedTitle' => xg_text('VIDEOS_FOR_LOCATION', $this->location),

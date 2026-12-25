@@ -2459,7 +2459,7 @@ class XG_MessageCatalog_ja_JP extends XG_AbstractMessageCatalog {
         'BACK_TO_GROUP' => '← %s に戻る',
         'GROUP_ADMIN_DISCUSSIONS' => 'グループ管理者ディスカッション',
         'MOST_MEMBERS' => '大半のメンバー',
-        'THIS_SETS_URL_OF_GROUP' => 'グループの URL は以下の通り設定されます。<br />http://%s/<strong>groupwebaddress</strong>',
+        'THIS_SETS_URL_OF_GROUP' => 'グループの URL は以下の通り設定されます。<br />%s/<strong>groupwebaddress</strong>',
         'LIKE_WHAT_YOU_SEE' => '%s の内容が気に入りましたか？今すぐ参加しましょう！',
         'LIKE_WHAT_YOU_SEE_GROUP' => '%s の内容が気に入りましたか？今すぐ参加しましょう！',
         'MEMBERS_COLON' => 'メンバー：',

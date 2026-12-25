@@ -1,36 +1,7 @@
 <?php
 $places = array('left' => xg_text('PLACE_LEFT'), 'center' => xg_text('PLACE_CENTER'), 'everywhere' => xg_text('PLACE_EVERYWHERE'), 'right' => xg_text('PLACE_RIGHT'), 'none' => xg_text('PLACE_NONE'));
 $number = 0;
-$list = function ($place) use ($places, &$number) { ?>
-    <section class="is-<?= $place ?>">
-        <h3><?= xnhtmlentities($places[$place]) ?></h3>
-        <ul data-sortable="modules" data-place="<?= $place ?>">
-            <?php foreach ($this->modules[$place] as $module) { ?>
-                <li<?= $module['feature'] ? ' data-feature="' . xnhtmlentities($module['feature']) . '"' : '' ?><?= $module['isRepeatable'] ? ' data-repeatable' : '' ?> title="<?= xnhtmlentities($module['about']) ?>">
-                    <input type="hidden" name="items[]" value="<?= xnhtmlentities($module['key'] . ':' . $module['id']) ?>">
-                    <?= xg_icon($module['icon']) ?> <b><?= xnhtmlentities($module['title']) ?></b>
-                    <details class="xg_menu">
-                        <summary aria-label="<?= xg_html('MOVE_X', $module['title']) ?>"><?= xg_icon('more') ?></summary>
-                        <div>
-                            <label><?= xg_html('PLACE') ?> <select name="places[]">
-                                <?php foreach ($places as $value => $label) {
-                                    if (in_array($value, $module['places']) || ($value === 'none' && ! $module['isFixed'])) { ?>
-                                        <option value="<?= $value ?>"<?= $value === $place ? ' selected' : '' ?>><?= xnhtmlentities($label) ?></option>
-                                    <?php }
-                                } ?>
-                            </select></label>
-                            <?php if ($place !== 'none') { ?>
-                                <button type="submit" name="move" value="<?= $number ?>:-1" data-move="-1"><?= xg_icon('up') ?> <?= xg_html('MOVE_UP') ?></button>
-                                <button type="submit" name="move" value="<?= $number ?>:1" data-move="1"><?= xg_icon('down') ?> <?= xg_html('MOVE_DOWN') ?></button>
-                            <?php } ?>
-                        </div>
-                    </details>
-                </li>
-                <?php $number++;
-            } ?>
-        </ul>
-    </section>
-<?php };
+$list = function ($place) use ($places, &$number) { echo XG_ArrangeHelper::place($place, $places, $this->modules[$place], $number); };
 xg_header('manage', xg_text('FEATURES')); ?>
 <div id="xg_body">
     <?= Index_ManageHelper::start('features', xg_text($this->isSetup ? 'ADD_FEATURES' : 'FEATURES'), xg_html('CHOOSE_WHAT_MEMBERS_CAN_DO')) ?>

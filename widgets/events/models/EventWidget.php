@@ -81,7 +81,7 @@ class EventWidget extends W_Model {
      */
     public static function getEventTypes() {
         $obj = self::_getWidget(TRUE);
-        return $obj ? unserialize($obj->my->eventTypes) : array();
+        return $obj ? xg_unserialize($obj->my->eventTypes) : array();
     }
 
     /**
@@ -141,7 +141,7 @@ class EventWidget extends W_Model {
             $widget = Events_EventHelper::create('EventWidget');
             $types = array();
         } else {
-            $types	= unserialize($widget->my->eventTypes);
+            $types	= xg_unserialize($widget->my->eventTypes);
             foreach (Events_EventHelper::typeToList($orig['eventType']) as $t) {
                 Events_EventHelper::decrement($types, $t);
             }

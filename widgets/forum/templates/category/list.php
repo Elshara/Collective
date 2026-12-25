@@ -7,7 +7,7 @@
             <?= XG_GroupHelper::groupLink() ?>
         	<?php XG_PageHelper::searchBar(array(
 				'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
-				'buttonText' => xg_html('SEARCH_FORUM'),
+				'buttonText' => xg_text('SEARCH_FORUM'),
 			)); ?>
             <?php $this->_widget->dispatch('embed', 'sidebar'); ?>
                 <div class="xg_column xg_span-10 last-child">

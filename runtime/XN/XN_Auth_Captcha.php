@@ -39,7 +39,7 @@ class XN_Auth_Captcha {
                 . '<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input type="text" name="homepage" value="" tabindex="-1" autocomplete="off" /></label></div>'
                 . '<script type="text/javascript">(function(){var t=' . json_encode($this->token, JSON_HEX_TAG) . ',h=2166136261,i,r;for(r=0;r<' . self::ROUNDS . ';r++)for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}'
                 . 'var f=document.getElementsByName("captchaValue");f[f.length-1].value=String(h)})()</script>'
-                . '<noscript><p class="errordesc">JavaScript is needed to sign up.</p></noscript>';
+                . '<noscript><p class="errordesc">' . xg_html('FORM_NEEDS_JAVASCRIPT') . '</p></noscript>';
         if ($service) { $html .= '<div class="' . $service[1] . '" data-sitekey="' . xnhtmlentities(Collective_Config::get('captcha.site_key')) . '"></div><script src="' . $service[0] . '" async defer></script>'; }
         return $html;
     }

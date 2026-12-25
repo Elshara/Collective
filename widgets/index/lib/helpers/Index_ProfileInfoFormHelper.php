@@ -69,7 +69,7 @@ class Index_ProfileInfoFormHelper {
      *     fullName - display name
      *     photo - (optional) uploaded avatar image
      *     aboutQuestionsShown - Y to save the gender, birthdate, location, and country
-     *     gender - (optional) (m)ale or (f)emale
+     *     gender - (optional) (m)ale, (f)emale or (x) for non-binary
      *     birthdateMonth - (optional) 1 for January, etc.
      *     birthdateDay - (optional) 1-31
      *     birthdateYear - (optional) four-digit year
@@ -98,7 +98,7 @@ class Index_ProfileInfoFormHelper {
      *     photo - (optional) uploaded avatar image
      *     photo_action - (optional) "remove" to use the default picture again
      *     aboutQuestionsShown - Y to save the gender, birthdate, location, and country
-     *     gender - (optional) (m)ale or (f)emale
+     *     gender - (optional) (m)ale, (f)emale or (x) for non-binary
      *     birthdateMonth - (optional) 1 for January, etc.
      *     birthdateDay - (optional) 1-31
      *     birthdateYear - (optional) four-digit year
@@ -127,12 +127,11 @@ class Index_ProfileInfoFormHelper {
             }
         }
         if ($_POST['aboutQuestionsShown'] == 'Y') {
-            $gender = array('m' => 'm', 'f' => 'f');
-            XG_UserHelper::setGender($profile, $gender[$_POST['gender']], true);
+            XG_UserHelper::setGender($profile, in_array($_POST['gender'], array('m', 'f', 'x'), true) ? $_POST['gender'] : null, true);
             $birthdate = self::toBirthdate($_POST);
             XG_UserHelper::setBirthdate($profile, $birthdate, true);
             XG_UserHelper::setLocation($profile, $_POST['location'], true);
-            XG_UserHelper::setCountry($profile, $_POST['country'], true);
+            XG_UserHelper::setCountry($profile, is_string($_POST['country']) && isset(self::countries()[$_POST['country']]) ? $_POST['country'] : null, true);
             $user->my->displayAge = $_POST['doNotDisplayAge'] ? 'N' : 'Y';
             $user->my->displayGender = $_POST['doNotDisplayGender'] ? 'N' : 'Y';
         } else {

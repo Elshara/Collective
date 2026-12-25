@@ -411,13 +411,9 @@ class Comment extends W_Model {
      */
     public static function remove($idOrComment, $saveContent = true) {
         try {
-            if ($idOrComment instanceof XN_Content) {
-                $comment = $idOrComment;
-                $idForError = $comment->id;
-            } else {
-                $comment = Comment::load($idOrComment);
-                $idForError = $idOrComment;
-            }
+            $idForError = is_object($idOrComment) ? $idOrComment->id : $idOrComment;
+            $comment = Comment::load($idOrComment);
+            if (! $comment) { return false; } // deleted in the meantime
             XN_Content::delete($comment);
         } catch (Exception $e) {
             error_log("Couldn't remove comment: $idForError -- {$e->getMessage()}");
@@ -518,13 +514,9 @@ class Comment extends W_Model {
      */
     public static function approve($idOrComment, $save = true) {
         try {
-            if ($idOrComment instanceof XN_Content) {
-                $comment = $idOrComment;
-            } else {
-                $comment = Comment::load($idOrComment);
-            }
-            // Don't do anything if the comment doesn't need to be approved
-            if ($comment->my->approved != 'N') {
+            $comment = Comment::load($idOrComment);
+            // Don't do anything if the comment doesn't need to be approved, or was deleted in the meantime
+            if (! $comment || $comment->my->approved != 'N') {
                 return;
             }
             $content = XG_Cache::content($comment->my->attachedTo);
@@ -535,7 +527,7 @@ class Comment extends W_Model {
                 $content->save();
             }
         } catch (Exception $e) {
-            error_log("Couldn't approve comment: $idOrComment -- {$e->getMessage()}");
+            error_log("Couldn't approve comment: " . (is_object($idOrComment) ? $idOrComment->id : $idOrComment) . " -- {$e->getMessage()}");
             return false;
         }
     }

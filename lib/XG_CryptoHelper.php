@@ -39,7 +39,7 @@ class XG_CryptoHelper {
             openssl_public_decrypt(base64_decode($chunk), $decrypted_chunk, $key);
             $decrypted_chunks[] = $decrypted_chunk;
         }
-        return unserialize(implode('', $decrypted_chunks));
+        return xg_unserialize(implode('', $decrypted_chunks));
     }
 
     /**

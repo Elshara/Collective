@@ -94,7 +94,7 @@ class BlockedContactList extends W_Model {
             return;
         }
         $info = self::load($recipient, true);
-        $data = $info->my->senders ? unserialize($info->my->senders) : array();
+        $data = $info->my->senders ? xg_unserialize($info->my->senders) : array();
         foreach((array)$sender as $s) {
             if ($s) {
                 $data[mb_strtolower($s)] = 1;
@@ -117,7 +117,7 @@ class BlockedContactList extends W_Model {
             return;
         }
         $info = self::load($recipient, true);
-        $data = $info->my->senders ? unserialize($info->my->senders) : array();
+        $data = $info->my->senders ? xg_unserialize($info->my->senders) : array();
         foreach((array)$sender as $s) {
             if ($s) {
                 unset($data[mb_strtolower($s)]);
@@ -168,7 +168,7 @@ class BlockedContactList extends W_Model {
         } elseif ($info->my->blockEverything) {
             return true;
         }
-        if ( $info->my->senders && is_array($senders = unserialize($info->my->senders)) ) {
+        if ( $info->my->senders && is_array($senders = xg_unserialize($info->my->senders)) ) {
             foreach ((array)$sender as $s) {
                 if ( $s && isset($senders[mb_strtolower($s)]) ) {
                     return true;
@@ -230,8 +230,8 @@ class BlockedContactList extends W_Model {
             $src->title = $destination;
             $src->save();
         } else { // merge the data and remove old info
-            $srcSenders = unserialize($src->my->senders);
-            $dstSenders = unserialize($dst->my->senders);
+            $srcSenders = xg_unserialize($src->my->senders);
+            $dstSenders = xg_unserialize($dst->my->senders);
             $dst->my->senders = serialize(array_merge((array) ($dstSenders ? $dstSenders : array()), (array) ($srcSenders ? $srcSenders : array())));
             $dst->my->blockEverything = (int)$src->my->blockEverything; // overwrite blockEverything
             $dst->save();

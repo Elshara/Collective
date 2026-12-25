@@ -9,7 +9,7 @@
                 <div class="xg_3col first-child">
                 	<?php XG_PageHelper::searchBar(array(
 						'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
-						'buttonText' => xg_html('SEARCH_AGAIN'),
+						'buttonText' => xg_text('SEARCH_AGAIN'),
 					))?>
                     <div class="xg_module">
                         <div class="xg_module_body">

@@ -1,117 +1,84 @@
-<?php xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('EDIT_TRACK'));?>
+<?php
+/**
+ * The form for the details of songs.
+ *
+ * @param $tracks array  Track objects
+ * @param $playlistId string  the playlist to return to
+ * @param $trackCountChange integer  number of songs that have just been added
+ * @param $failedFiles string  names of files that could not be used, separated by commas
+ * @param $availableLicenses array  address => name
+ */
+$parameters = array('id' => $this->playlistId, 'trackCountChange' => $this->trackCountChange);
+$playlistUrl = $this->_buildUrl('playlist', 'edit', $parameters);
+$isNew = isset($_GET['ids']);
+$field = static function ($track, $index, $name, $textKey, $value, $attributes = '') {
+    echo '<p><label for="track' . $index . '-' . $name . '">' . xg_html($textKey) . '</label> <input class="textfield" id="track' . $index . '-' . $name . '" name="track' . $index . '-' . $name . '" value="' . xnhtmlentities((string) $value) . '" '
+            . ($attributes ?: 'type="text" maxlength="200"') . '></p>';
+};
+xg_header(W_Cache::current('W_Widget')->dir, xg_text('EDIT_TRACK')); ?>
 <div id="xg_body">
-    <div class="xg_colgroup">
-        <div id="edit_tracks_module" class="xg_3col first-child">
-			<?= xg_headline($title)?>
-            <div class="xg_colgroup">
-                <div class="xg_3col first-child">
-                    <div class="xg_module">
-                        <div class="xg_module_body pad">
-                            <form id="editMultipleTracksForm" action="<?= xnhtmlentities($this->_buildUrl('track', 'updateMultiple',array('playlistId'=>$this->playlistId, 'trackCountChange' => $this->trackCountChange))) ?>" method="post" enctype="multipart/form-data">
-                                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                                <?php
-                                $skipUrl = $this->_buildUrl('playlist', 'edit', array('id'=>$this->playlistId, 'trackCountChange' => $this->trackCountChange));
-                                $names = NF_App::routeRequest();
-                                if (preg_match('/editMultiple/u', $names['actionName'])) { ?>
-                                    <h3><?= xg_html('ADD_TITLE_DESCRIPTION_AND_OTHER_TO_TRACK_1') ?></h3>
-                                    <p><?= xg_html('EVERYTHING_IS_OPTIONAL') ?></p>
-                                    <p class="right"><a href="<?= xnhtmlentities($skipUrl) ?>"><strong><?= xg_html('SKIP_THIS_STEP') ?>&nbsp;&#187;</strong></a></p>
-                                <?php
-                                } else { ?>
-                                    <h3><?= xg_html('ADD_TITLE_DESCRIPTION_AND_OTHER_TO_TRACK_2') ?></h3>
-                                    <p><strong><a href="<?= xnhtmlentities($skipUrl) ?>"><?= xg_html('CANCEL_AND_RETURN_TO_PLAYLIST') ?></a></strong></p>
-                                <?php
-                                }
-                                // If we're on this page, then at least one file uploaded successfully
-                                $this->renderPartial('fragment_uploadErrors', 'track', array(
-                                        'id' => 'editMultipleTracksForm_notify', 'failedFiles' => $this->failedFiles, 'allHadErrors' => false));
-                                foreach ($this->tracks as $i => $track) {
-                                    $otherLicense = ($track->my->licenseUrl && !array_key_exists($track->my->licenseUrl, (array) $this->availableLicenses) );
-                                    $index = str_pad($i, 2, "0", STR_PAD_LEFT); ?>
-                                    <input name="track<?= $index ?>-id" id="track-<?= $index ?>-id" type="hidden" value="<?= $track->id ?>"/>
-                                    <div class="edit_item clear">
-                                        <h4>
-                                            <?= XG_PlayerHelper::playButton($track) ?>
-                                            <?= xnhtmlentities($track->my->filename); ?>
-                                        </h4>
-                                        <fieldset class="nolegend">
-                                            <dl class="left" style="width:385px">
-                                                <dt><label for="name"><?= xg_html('TRACK_TITLE') ?></label></dt>
-                                                <dd><input name="track<?= $index ?>-title" id="track-<?= $index ?>-title" value="<?= xnhtmlentities($track->my->trackTitle); ?>" type="text" class="textfield" size="25" maxlength="200" /></dd>
-                                                <dt><label for="artist"><?= xg_html('TRACK_ARTIST') ?></label></dt>
-                                                <dd><input name="track<?= $index ?>-artist" id="track-<?= $index ?>-artist" value="<?= xnhtmlentities($track->my->artist); ?>" type="text" class="textfield" size="25" maxlength="200" /></dd>
-                                                <dt><label for="album"><?= xg_html('TRACK_ALBUM') ?></label></dt>
-                                                <dd><input name="track<?= $index ?>-album" id="track-<?= $index ?>-album" value="<?= xnhtmlentities($track->my->album); ?>" type="text" class="textfield" size="25" maxlength="200" /></dd>
-                                                <dd>
-                                                    <ul class="details"><?php
-                                                    if(W_Cache::getWidget('main')->config['disableMusicDownload']!='yes'){ ?>
-                                                        <li><label><input name="track<?= $index ?>-enableDownloadLink" type="checkbox" class="checkbox" <?= ($track->my->enableDownloadLink == 'on') ? 'checked="checked"' : ''; ?> /><?= xg_html('ENABLE_DOWNLOAD_LINK') ?></label></li><?php
-                                                        } ?>
-                                                        <li><label><input name="track<?= $index ?>-enableProfileUsage" type="checkbox" class="checkbox" <?= ($track->my->enableProfileUsage == 'on') ? 'checked="checked"' : ''; ?> /><?= xg_html('ALLOW_PEOPLE_TO_ADD_TRACK_TO_PROFILE') ?></label></li>
-                                                    </ul>
-                                                </dd>
-                                            </dl>
-                                            <div class="artwork">
-                                                <p class="left"><label for="track<?= $index ?>-artwork" style="font-weight:normal"><?= xg_html('TRACK_ARTWORK') ?></label></p>
-                                                <?= XG_FileHelper::pictureField("track$index-artwork", $track->my->artworkUrl, (bool) $track->my->artworkUrl) ?>
-                                            </div>
-                                        </fieldset>
-                                        <details class="xg_fold" <?= $_GET['advanced'] == 'yes' ? 'open' : '' ?>>
-                                            <summary><?= xg_html('MORE_ELLIPSIS') ?></summary>
-                                                <div class="left block">
-                                                    <dl>
-                                                        <dt><label for="track<?= $index ?>-genre"><?= xg_html('GENRE') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-genre" name="track<?= $index ?>-genre" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->genre); ?>" /></dd>
-                                                        <dt><label for="track<?= $index ?>-year"><?= xg_html('YEAR') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-year" name="track<?= $index ?>-year" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->year); ?>" /></dd>
-                                                        <dt><label for="track<?= $index ?>-label"><?= xg_html('LABEL') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-label" name="track<?= $index ?>-label" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->label); ?>" /></dd>
-                                                        <dd><label><input type="checkbox" class="checkbox" name="track<?= $index ?>-explicit" <?= ($track->my->explicit == 'yes') ? 'checked="checked"' : ''; ?>/><?= xg_html('EXPLICIT_LYRICS') ?></label></dd>
-                                                    </dl>
-                                                </div>
-                                                <div class="right block">
-                                                    <dl>
-                                                        <dt><label for="track<?= $index ?>-artistUrl"><?= xg_html('ARTIST_SITE') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-artistUrl" name="track<?= $index ?>-artistUrl" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->artistUrl); ?>" /></dd>
-                                                        <dt><label for="track<?= $index ?>-trackHostUrl"><?= xg_html('HOSTING_SITE') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-trackHostUrl" name="track<?= $index ?>-trackHostUrl" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->trackHostUrl); ?>" /></dd>
-                                                        <dt><label for="track<?= $index ?>-labelUrl"><?= xg_html('LABEL_SITE') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-labelUrl" name="track<?= $index ?>-labelUrl" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->labelUrl); ?>" /></dd>
-                                                        <dt><label for="track<?= $index ?>-licenseUrl"><?= xg_html('LICENSE') ?></label></dt>
-                                                        <dd>
-                                                            <select class="license" id="track<?= $index ?>-licenseUrl" name="track<?= $index ?>-licenseUrl" data-shows="track<?= $index ?>-otherLicense" data-shows-for="other">
-                                                                <option><?= xg_html('SELECT_LICENSE') ?></option><?php
-                                                            foreach($this->availableLicenses as $licenseUrl=>$licenseName) {?>
-                                                                <option value="<?= xnhtmlentities($licenseUrl); ?>" <?= ($track->my->licenseUrl == $licenseUrl)?'selected="selected"':'' ?>><?= xnhtmlentities($licenseName); ?></option><?php
-                                                            }?>
-                                                                <option value="other" <?= $otherLicense ? 'selected' : '' ?>><?= xg_html('OTHER') ?></option>
-                                                            </select>
-                                                        </dd>
-                                                    </dl>
-                                                    <dl id="track<?= $index ?>-otherLicense">
-                                                        <dt><label for="track<?= $index ?>-otherlicenseName"><?= xg_html('LICENSE_NAME') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-otherlicenseName" name="track<?= $index ?>-otherlicenseName" type="text" class="textfield" size="25" value="<?= ($otherLicense)?xnhtmlentities($track->my->licenseName):''; ?>" /></dd>
-                                                        <dt><label for="track<?= $index ?>-otherlicenseUrl"><?= xg_html('LICENSE_URL') ?></label></dt>
-                                                        <dd><input id="track<?= $index ?>-otherlicenseUrl" name="track<?= $index ?>-otherlicenseUrl" type="text" class="textfield" size="25" value="<?= ($otherLicense)?xnhtmlentities($track->my->licenseUrl):''; ?>" /></dd>
-                                                    </dl>
-                                                </div>
-                                        </details>
-                                    </div>
-                                <?php
-                                }
-                                ?>
-                                <p class="clear align-right"><strong><input type="submit" class="button" value="<?= xg_html('DONE') ?>" /></strong></p>
-                            </form>
-                        </div>
+    <div class="xg_column xg_span-16 first-child">
+        <?= xg_headline(xg_text('EDIT_TRACK')) ?>
+        <form id="editMultipleTracksForm" action="<?= xnhtmlentities($this->_buildUrl('track', 'updateMultiple', array('playlistId' => $this->playlistId, 'trackCountChange' => $this->trackCountChange))) ?>" method="post" enctype="multipart/form-data">
+            <?= XG_FormHelper::uploadErrors(null, $this->failedFiles) ?>
+            <p><?= xg_html($isNew ? 'ADD_TITLE_DESCRIPTION_AND_OTHER_TO_TRACK_1' : 'ADD_TITLE_DESCRIPTION_AND_OTHER_TO_TRACK_2') ?>
+                <?php if ($isNew) { ?><?= xg_html('EVERYTHING_IS_OPTIONAL') ?> <a href="<?= xnhtmlentities($playlistUrl) ?>"><?= xg_html('SKIP_THIS_STEP') ?></a><?php } ?></p>
+            <?php foreach (array_values($this->tracks) as $i => $track) {
+                $index = sprintf('%02d', $i);
+                $license = (string) $track->my->licenseUrl;
+                $hasOtherLicense = ($license !== '' || (string) $track->my->licenseName !== '') && ! isset($this->availableLicenses[$license]); ?>
+                <fieldset class="xg_item">
+                    <input name="track<?= $index ?>-id" type="hidden" value="<?= xnhtmlentities($track->id) ?>">
+                    <div class="xg_item_picture">
+                        <?= XG_FileHelper::pictureField("track$index-artwork", $track->my->artworkUrl, (bool) $track->my->artworkUrl) ?>
+                        <p><?= XG_PlayerHelper::playButton($track) ?> <small><?= xnhtmlentities((string) $track->my->filename) ?></small></p>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="xg_1col">
-            <div class="xg_1col first-child">
-                <?php xg_sidebar($this); ?>
-            </div>
-        </div>
+                    <div class="xg_item_fields">
+                        <?php
+                        $field($track, $index, 'title', 'TRACK_TITLE', $track->my->trackTitle);
+                        $field($track, $index, 'artist', 'TRACK_ARTIST', $track->my->artist);
+                        $field($track, $index, 'album', 'TRACK_ALBUM', $track->my->album);
+                        if (! XG_App::musicDownloadIsDisabled()) { ?>
+                            <p><label class="xg_check"><input type="checkbox" name="track<?= $index ?>-enableDownloadLink"<?= $track->my->enableDownloadLink == 'on' ? ' checked' : '' ?>> <?= xg_html('ENABLE_DOWNLOAD_LINK') ?></label></p>
+                        <?php } ?>
+                        <p><label class="xg_check"><input type="checkbox" name="track<?= $index ?>-enableProfileUsage"<?= $track->my->enableProfileUsage == 'on' ? ' checked' : '' ?>> <?= xg_html('ALLOW_PEOPLE_TO_ADD_TRACK_TO_PROFILE') ?></label></p>
+                        <details class="xg_fold">
+                            <summary><?= xg_html('MORE_ELLIPSIS') ?></summary>
+                            <?php
+                            $field($track, $index, 'genre', 'GENRE', $track->my->genre);
+                            $field($track, $index, 'year', 'YEAR', $track->my->year, 'type="text" inputmode="numeric" maxlength="20"');
+                            $field($track, $index, 'label', 'LABEL', $track->my->label); ?>
+                            <p><label class="xg_check"><input type="checkbox" name="track<?= $index ?>-explicit"<?= $track->my->explicit == 'yes' ? ' checked' : '' ?>> <?= xg_html('EXPLICIT_LYRICS') ?></label></p>
+                            <?php
+                            $isUrl = 'type="url" maxlength="500" placeholder="https://"';
+                            $field($track, $index, 'artistUrl', 'ARTIST_SITE', $track->my->artistUrl, $isUrl);
+                            $field($track, $index, 'trackHostUrl', 'HOSTING_SITE', $track->my->trackHostUrl, $isUrl);
+                            $field($track, $index, 'labelUrl', 'LABEL_SITE', $track->my->labelUrl, $isUrl); ?>
+                            <p><label for="track<?= $index ?>-licenseUrl"><?= xg_html('LICENSE') ?></label>
+                                <select id="track<?= $index ?>-licenseUrl" name="track<?= $index ?>-licenseUrl" data-shows="track<?= $index ?>-license" data-shows-for="other">
+                                    <option value=""><?= xg_html('SELECT_LICENSE') ?></option>
+                                    <?php foreach ($this->availableLicenses as $url => $name) { ?>
+                                        <option value="<?= xnhtmlentities($url) ?>"<?= $license === $url ? ' selected' : '' ?>><?= xnhtmlentities($name) ?></option>
+                                    <?php } ?>
+                                    <option value="other"<?= $hasOtherLicense ? ' selected' : '' ?>><?= xg_html('OTHER') ?></option>
+                                </select></p>
+                            <div id="track<?= $index ?>-license">
+                                <?php
+                                $field($track, $index, 'otherlicenseName', 'LICENSE_NAME', $hasOtherLicense ? $track->my->licenseName : '');
+                                $field($track, $index, 'otherlicenseUrl', 'LICENSE_URL', $hasOtherLicense ? $license : '', $isUrl); ?>
+                            </div>
+                        </details>
+                    </div>
+                </fieldset>
+            <?php } ?>
+            <p class="buttongroup">
+                <button type="submit" class="button button-primary"><?= xg_html('SAVE') ?></button>
+                <a href="<?= xnhtmlentities($playlistUrl) ?>" class="button"><?= xg_html('CANCEL') ?></a>
+            </p>
+        </form>
+    </div>
+    <div class="xg_column xg_span-4 last-child">
+        <?php xg_sidebar($this) ?>
     </div>
 </div>
-<?php xg_footer(); ?>
+<?php xg_footer() ?>

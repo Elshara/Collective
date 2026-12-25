@@ -163,7 +163,7 @@ class XG_SeoHelper {
             case 'Event': return $my->privacy != 2; // Event::INVITED
             case 'Group': return $my->groupPrivacy !== 'private' && $my->deleted !== 'Y';
             case 'Note': return $my->visibility !== 'A'; // for administrators
-            case 'User': return ! in_array((int) $my->memberStatus, array(XG_MembershipHelper::INVITED, XG_MembershipHelper::REQUESTED, XG_MembershipHelper::BANNED), true);
+            case 'User': return ! in_array($my->xg_index_status, array('blocked', 'pending', 'unfinished'), true);
         }
         return true;
     }

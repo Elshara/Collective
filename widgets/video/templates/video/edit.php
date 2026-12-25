@@ -4,7 +4,6 @@
 		<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
 		<?= xg_headline($title)?>
         <div class="xg_module">
-            <dl class="errordesc msg" id="edit_video_form_notify" style="display: none"></dl>
             <form id="edit_video_form" action="<?php echo $this->_buildUrl('video', 'update', '?id=' . $this->video->id); ?>" method="post" enctype="multipart/form-data">
                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                 <div class="xg_module_body">
@@ -30,7 +29,7 @@
                                 </p>
                                 <p>
                                     <label for="video_description"><?= xg_html('DESCRIPTION') ?></label><br/>
-                                    <textarea id="video_description" style="width: 98%" rows="5" cols="23" name="description"><?php echo xnhtmlentities($this->video->description) ?></textarea>
+                                    <textarea id="video_description" style="width: 98%" rows="5" cols="23" maxlength="4000" name="description"><?php echo xnhtmlentities($this->video->description) ?></textarea>
                                 </p>
                                 <p>
                                     <label for="video_tags"><?= xg_html('TAGS') ?></label><br />
@@ -77,5 +76,4 @@
         <?php xg_sidebar($this); ?>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.video.index._shared', 'xg.video.video.edit'); ?>
 <?php xg_footer(); ?>

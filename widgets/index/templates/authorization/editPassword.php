@@ -1,4 +1,4 @@
-<?php xg_header(null, $title = xg_text('CREATE_NEW_PASSWORD'), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true, 'noHead' => true)); ?>
+<?php xg_header(null, $title = xg_text('CREATE_NEW_PASSWORD'), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true)); ?>
 <div id="xg_body">
     <form class="xg_module xg_lightborder account_card" action="<?= xnhtmlentities($this->_buildUrl('authorization', 'updatePassword')) ?>" method="post">
         <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>

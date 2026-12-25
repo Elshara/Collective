@@ -2,7 +2,7 @@
 /**
  * Asks whether an account should get its former email address back.
  */
-xg_header(null, $title = xg_text('CHANGE_EMAIL_ADDRESS_BACK'), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true, 'noHead' => true)); ?>
+xg_header(null, $title = xg_text('CHANGE_EMAIL_ADDRESS_BACK'), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true)); ?>
 <div id="xg_body">
     <form class="xg_module xg_lightborder account_card" action="<?= xnhtmlentities($this->_buildUrl('authorization', 'restoreEmailAddress', array('code' => $this->code))) ?>" method="post">
         <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>

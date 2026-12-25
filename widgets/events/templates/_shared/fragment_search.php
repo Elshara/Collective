@@ -5,6 +5,6 @@
  */
 XG_PageHelper::searchBar(array(
 	'url' => $this->_buildUrl('event','search'),
-	'buttonText' => xg_html('SEARCH_EVENTS'),
+	'buttonText' => xg_text('SEARCH_EVENTS'),
 ));
 ?>

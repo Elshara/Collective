@@ -47,10 +47,6 @@ class XG_ListTemplateHelper {
      */
 	public static function outputListPage($args) {
 		$isSearch = isset($_GET['q']);
-    	if ($_GET['test_empty']) {
-			$args['numObjects'] = 0;
-			$args['objects'] = array();
-		}
     	if (!$isSearch) {
 			XG_PageHelper::featuredObjects(array(
 				'titleHtml'	=> $args['featuredTitleText'],

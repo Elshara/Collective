@@ -163,7 +163,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         if ($_GET['internalView'] != 'true') {
             header("Content-Type: text/xml");
             $this->setCaching(array('photo-photo-rss-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
         self::handleSortingAndPagination($this->_user, null, self::NUM_THUMBS_RSS);
         $appName = XN_Application::load()->name;
@@ -239,7 +238,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         if($_GET['rss']=='yes'){
             header("Content-Type: text/xml");
             $this->setCaching(array('photo-photo-listForContributor-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
         $this->myOwnPhotos = $this->user->title == $this->_user->screenName;
         $this->pageTitle = $this->myOwnPhotos ? xg_text('MY_PHOTOS') : xg_text('XS_PHOTOS', Photo_FullNameHelper::fullName($this->user->title));
@@ -351,14 +349,9 @@ class Photo_PhotoController extends XG_BrowserAwareController {
 
     public function action_listFriends() {
         XG_SecurityHelper::redirectIfNotMember();
-        self::handleSortingAndPagination($this->_user, array('friends' => true),
-                                         self::NUM_THUMBS_FOURCOLUMNVIEW);
-
-        $this->pageUrl = $this->_buildUrl('photo', 'listFriends');
-        $this->friends = Photo_UserHelper::getFriends($this->_user, 7);
-        Photo_FullNameHelper::initialize($this->photos, $this->friends);
+        self::handleSortingAndPagination($this->_user, array('friends' => true), 20);
+        Photo_FullNameHelper::initialize($this->photos);
     }
-
     /**
      * Handles pagination and sorting for the list actions.
      *
@@ -438,7 +431,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         if($_GET['rss']=='yes'){
             header("Content-Type: text/xml");
             $this->setCaching(array('photo-photo-listFavorites-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
         $this->myOwnFavorites = ($this->user->title == $this->_user->screenName);
         $begin = 0;
@@ -696,7 +688,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $this->user = Photo_UserHelper::load($this->_user);
         $this->approvalRequired = Photo_SecurityHelper::isApprovalRequired() &&
                                   Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user));
-        if ($_GET['test_approval_required']) { $this->approvalRequired = $_GET['test_approval_required'] == 'yes'; }
         $this->tags = XG_TagHelper::getTagsForUser($this->_user->screenName, 25);
         // we might have come here because the previous upload failed
         $this->sizeLimitError = $_GET['sizeLimitError'];

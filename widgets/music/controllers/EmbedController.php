@@ -15,7 +15,6 @@ class Music_EmbedController extends W_Controller {
     public function action_embed2($args) { $this->renderEmbed($args['embed'], 2); }
     private function renderEmbed($embed, $columnCount) {
         $this->userIsAdmin = XG_SecurityHelper::userIsAdmin($this->_user);
-        $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
         if ($embed->getType() == 'profiles') {
             $this->playlist_options = array(array('label' => xg_text('PLAYLIST'), 'value' => 'userplaylist'),
                                             array('label' => xg_text('PODCAST'), 'value' => 'podcast'));

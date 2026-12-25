@@ -1,51 +1,34 @@
-<?php xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('MY_FRIENDS_PHOTOS')); ?>
+<?php
+/**
+ * The photos of the friends of the current user.
+ *
+ * @param $photos array  the Photo objects of this page
+ * @param $numPhotos integer  number of all photos
+ * @param $pageSize integer
+ * @param $sortOptions array  see XG_PageHelper::searchBar()
+ * @param $isSortRandom boolean
+ */
+xg_header(W_Cache::current('W_Widget')->dir, xg_text('MY_FRIENDS_PHOTOS')); ?>
 <div id="xg_body">
-    <div class="xg_colgroup">
-        <div class="xg_3col first-child">
-			<?php XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget)) ?>
-			<?= xg_headline($title, array('count' => $this->numPhotos))?>
-            <div class="xg_colgroup">
-                <?php
-                if ($showSidebar = xg_count($this->photos) || xg_count($this->friends)) { ?>
-                    <div class="xg_1col first-child">
-                        <?php
-                        if (xg_count($this->photos)) {
-                            $slideshowUrl = Photo_SlideshowHelper::url('friends', null, $_GET['sort']); ?>
-                            <div class="xg_module">
-                                <div class="xg_module_body">
-                                    <p><?= xg_html('VIEW_PHOTOS_IN_SLIDESHOW') ?></p>
-                                    <p class="slideshow"><a class="play desc" href="<?= xnhtmlentities($slideshowUrl) ?>"><?= xg_html('START_SLIDESHOW') ?></a></p>
-                                </div>
-                            </div>
-                        <?php
-                        }
-                        if (xg_count($this->friends)) {
-                            $this->renderPartial('fragment_friends', 'user', array('screenName' => $this->_user->screenName, 'friends' => $this->friends));
-                        } ?>
-                    </div>
-                <?php
-                } ?>
-                <div class="xg_2col<?= $showSidebar ? '' : ' first-child' ?>">
-                    <?php
-                    if (xg_count($this->photos) == 0 || $_GET['test_sparse']) { ?>
-                            <div class="xg_module">
-                                <div class="xg_module_body">
-                                    <p><?= xg_html('YOUR_FRIENDS_DO_NOT_HAVE_PHOTOS') ?></p>
-                                </div>
-                            </div>
-                    <?php
-                    } else {
-                        $this->renderPartial('fragment_grid_ncolumns', 'photo', array(
-                                'changeUrl' => $this->pageUrl, 'sortParamName' => 'sort', 'selectedSorting' => $this->sort,
-                                'pageParamName' => 'page', 'photos' => $this->photos, 'curPage' => $this->page, 'numPages' => $this->numPages));
-                    } ?>
-                </div>
-            </div>
-        </div>
-        <div class="xg_1col last-child">
-            <?php xg_sidebar($this); ?>
-        </div>
+    <div class="xg_column xg_span-16 first-child">
+        <?php
+        XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget));
+        XG_ListTemplateHelper::outputListPage(array(
+            'cssInfix' => 'photo',
+            'isSortRandom' => $this->isSortRandom,
+            'titleHtml' => xg_headline(xg_text('MY_FRIENDS_PHOTOS'), array('count' => $this->numPhotos, 'byline1Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink('friends', null, $_GET['sort'] ?? null) : null)),
+            'objects' => $this->photos,
+            'numObjects' => $this->numPhotos,
+            'rowSize' => 5,
+            'pageSize' => $this->pageSize,
+            'sortOptions' => $this->sortOptions,
+            'searchButtonText' => xg_text('SEARCH_PHOTOS'),
+            'searchUrl' => $this->_buildUrl('photo', 'search'),
+            'extraTemplateArgs' => array('showCreator' => true, 'context' => 'friends'),
+            'noObjectsMessageHtml' => xg_html('YOUR_FRIENDS_DO_NOT_HAVE_PHOTOS'))); ?>
+    </div>
+    <div class="xg_column xg_span-4 last-child">
+        <?php xg_sidebar($this) ?>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.photo.photo.list') ?>
-<?php xg_footer(); ?>
+<?php xg_footer() ?>

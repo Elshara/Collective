@@ -13,15 +13,30 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
 	}
 
     /**
-     * Displays a form for editing the answers to the profile questions
+     * Displays and processes the form for the look of the member's profile page.
      *
      * Expected GET variables:
-     *     saved - 1 if the email was successfully changed
+     *     saved - 1 after saving
      *
-     * @param $errors array  (optional) HTML error messages, optionally keyed by field name
+     * Expected POST variables:
+     *     items, places, move - see XG_ArrangeHelper
+     *     iteration - number of the arrangement that was shown
      */
-    public function action_edit($errors = array()) {
+    public function action_edit() {
         XG_SecurityHelper::redirectIfNotMember(null, true);
+        $this->errors = array();
+        if (XG_App::membersCanCustomizeLayout() && $_SERVER['REQUEST_METHOD'] == 'POST') {
+            list($items, $places) = XG_ArrangeHelper::read();
+            if (Profiles_LayoutHelper::save($this->_user->screenName, $items, $places, (int) $_POST['iteration'])) {
+                return $this->redirectTo($this->_buildUrl('profile', 'edit', array('saved' => 1)) . ($_POST['move'] ? '#layout' : ''));
+            }
+            $this->errors[] = xg_html('LAYOUT_CHANGED_MEANWHILE');
+        }
+        $this->isSaved = $_GET['saved'] && ! $this->errors;
+        if (XG_App::membersCanCustomizeLayout()) {
+            $this->boxes = Profiles_LayoutHelper::boxes($this->_user->screenName);
+            $this->iteration = Profiles_LayoutHelper::iteration($this->_user->screenName);
+        }
     }
 
 
@@ -119,17 +134,8 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
             //  Check for any programmatic updates to be performed on this layout (BAZ-2659)
             $this->xgLayout->checkForUpdate();
         }
-
-        if ($_GET['newAppUrl']) {
-            W_Cache::getWidget('opensocial')->includeFileOnce("/lib/helpers/OpenSocial_GadgetHelper.php");
-            $this->newAppUrl = $_GET['newAppUrl'];
-            $this->newAppData = OpenSocial_GadgetHelper::readGadgetUrl($this->newAppUrl);
-        } else if ($_GET['oldAppUrl']) {
-            W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_GadgetHelper.php');
-            $this->oldAppUrl = $_GET['oldAppUrl'];
-            $this->oldAppData = OpenSocial_GadgetHelper::readGadgetUrl($this->oldAppUrl);
-        }
     }
+
     public function action_show_iphone() {
         // if the user is not signed in and is checking a message, throw them straight to the sign in; BAZ-4935
         if (mb_strpos(XG_HttpHelper::currentUrl(), 'xgp=') !== false) {
@@ -202,11 +208,7 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         $this->profile = XG_Cache::profiles($this->user->contributorName);
 
         /* Load the profile questions for the pending user */
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionFormHelper.php');
-        $qa = Profiles_ProfileQuestionFormHelper::read($this->user);
-        $this->questions = $qa['questions'];
-        $this->questionsAndAnswers = $qa['answers'];
-
+        $this->answers = Profiles_ProfileQuestionFormHelper::read($this->user, true);
     }
 
     public function action_settings() {
@@ -319,51 +321,12 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         }
 
         $user = User::load($this->_user);
-        foreach (array('emailActivityPref','emailModeratedPref', 'emailApprovalPref',
-                'emailInviteeJoinPref','emailNeverPref','emailFriendRequestPref',
-                'emailNewMessagePref', 'emailSiteBroadcastPref', 'emailGroupBroadcastPref', 'emailEventBroadcastPref',
-                'autoFollowOnReplyPref', 'emailCommentApprovalPref', 'emailAllFriendsPref', 'emailViaApplicationsPref',
-                'emailAdminMessagesPref') as $f) {
-            $defaults[$f] = $user->my->{$f};
+        $wantsNothing = $user->my->emailNeverPref == 'Y';
+        $defaults = array('emailNeverPref' => $wantsNothing ? 'Y' : 'N');
+        foreach (Index_NotificationHelper::SETTINGS as $name => $values) {
+            $defaults[$name] = $values[$wantsNothing || ! Index_NotificationHelper::isWanted($user, $name) ? 1 : 0];
         }
-
-        //  Use defaults for new preferences added in 1.11 (DC)
-        // TODO: This code duplicates code elsewhere that sets defaults,
-        // e.g., acceptingBroadcasts(), acceptingMessagesSentToAllFriends().
-        // Eliminate the duplication so they won't get out of sync [Jon Aquino 2008-01-01]
-        $newPrefMapping = array('emailSiteBroadcastPref' => 'emailNewMessagePref',
-                'emailCommentApprovalPref' => 'emailApprovalPref',
-                'emailGroupBroadcastPref' => 'emailNewMessagePref',
-                'emailEventBroadcastPref' => 'emailNewMessagePref',
-                'emailAllFriendsPref' => 'emailNewMessagePref',
-                'emailViaApplicationsPref' => 'emailNewMessagePref',
-                'autoFollowOnReplyPref' => 'emailActivityPref');
-        foreach ($newPrefMapping as $newPref => $oldPref) {
-            if (!mb_strlen($defaults[$newPref])) {
-                $defaults[$newPref] = $defaults[$oldPref];
-            }
-        }
-
-        // Default for new preference added in 3.1
-        if (! mb_strlen($defaults['emailAdminMessagesPref'])) {
-            $defaults['emailAdminMessagesPref'] = 'Y';
-        }
-
-        // If emailNeverPref is set, clear out the other email choices
-        if ($defaults['emailNeverPref'] == 'Y') {
-            $defaults['emailActivityPref'] = $defaults['emailModeratedPref'] = 'none';
-            $defaults['emailApprovalPref'] = $defaults['emailInviteeJoinPref']
-                    = $defaults['emailFriendRequestPref']
-                    = $defaults['emailNewMessagePref']
-                    = $defaults['emailSiteBroadcastPref']
-                    = $defaults['emailGroupBroadcastPref']
-                    = $defaults['emailEventBroadcastPref']
-                    = $defaults['emailAllFriendsPref']
-                    = $defaults['emailViaApplicationsPref']
-                    = $defaults['autoFollowOnReply']
-                    = $defaults['emailAdminMessagesPref']
-                    = 'N';
-        }
+        $defaults['autoFollowOnReplyPref'] = $wantsNothing || $user->my->autoFollowOnReplyPref === 'N' ? 'N' : 'Y';
 
         $this->form = new XNC_Form($defaults);
 
@@ -473,55 +436,14 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
     }
 
     /**
-     * Displays the form for answering profile questions. Called by the Create Profile and Edit Profile pages.
+     * Displays the fields for answering the questions of the network. Called by the Create Profile and Edit Profile pages.
      *
-     * @param $onlyShowRequired boolean  whether to hide optional questions
+     * @param $errors array  HTML error messages by field name
      */
-    public function action_profileQuestionForm($onlyShowRequired = false) {
-        $this->onlyShowRequired = $onlyShowRequired;
-        $user = User::loadOrRetrieveIfLoaded($this->_user);
-        $this->months = array(xg_text('MONTH'), xg_text('JANUARY'), xg_text('FEBRUARY'), xg_text('MARCH'), xg_text('APRIL'), xg_text('MAY'), xg_text('JUNE'), xg_text('JULY'), xg_text('AUGUST'), xg_text('SEPTEMBER'), xg_text('OCTOBER'), xg_text('NOVEMBER'), xg_text('DECEMBER'));
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
+    public function action_profileQuestionForm($errors = array()) {
+        $this->errors = (array) $errors;
         $this->questions = Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles'));
-        $defaults = array();
-        foreach ($this->questions as $question) {
-            $attrName = Profiles_ProfileQuestionHelper::attributeNameForQuestion($question, W_Cache::getWidget('profiles'));
-            $fieldName = 'question_' . $question['questionCounter'];
-            if (is_array($user->my->{$attrName})) {
-                $defaults[$fieldName] = $user->my->{$attrName};
-            }
-            else if (mb_strlen($user->my->{$attrName})) {
-                if ($question['answer_type'] == 'date') {
-                    list($year,$month,$day) = explode('-',mb_substr($user->my->{$attrName}, 0, 10));
-                    $defaults[$fieldName.'_year'] = $year;
-                    $defaults[$fieldName.'_month'] = (integer) $month;
-                    $defaults[$fieldName.'_day'] = (integer) $day;
-                } else if (($question['answer_type'] == 'select') && ($question['answer_multiple'] == 'on')) {
-                    //  Multiple choice answers should be serialized for BAZ-2144
-                    //    Older ones might not be yet
-                    $unserial = @unserialize($user->my->{$attrName});
-                    if ($unserial) {
-                        $defaults[$fieldName] = $unserial;
-                    }
-                    else {
-                        $defaults[$fieldName] = array($user->my->{$attrName});
-                    }
-                } else {
-                    // for BAZ-7387 avoid double encoding entities in the form.
-                    $defaults[$fieldName] = html_entity_decode($user->my->{$attrName});
-                }
-            } else {
-                if ($question['answer_type'] == 'date') {
-                    $defaults[$fieldName.'_year'] = 'yyyy';
-                    $defaults[$fieldName.'_day'] = 'dd';
-                }
-            }
-        }
-        $this->form = new XNC_Form($defaults);
-    }
-    public function action_profileQuestionForm_iphone($onlyShowRequired = false) {
-        $this->action_profileQuestionForm($onlyShowRequired);
-        list($this->years, $this->months, $this->days) = xg_date_options(true);
+        $this->form = new XNC_Form(Profiles_ProfileQuestionFormHelper::fieldValues(User::loadOrRetrieveIfLoaded($this->_user)));
     }
 
     /**
@@ -546,40 +468,4 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         exit;
     }
 
-    /**
-     * Accepts a new layout in JSON and a userName and returns a JSON success/failure message.
-     *
-     * Expected $_POST vars:
-     *
-     *  newLayout - describing the current user's new profile page layout.
-     *  userName - userName of profile being updated.
-     *
-     * @return  string  JSON string.  Either:
-     *                                  ({ 'result': 'success', 'iteration': <new iteration value> })
-     *                                or
-     *                                  ({ 'result': 'failure', errMsg: <error message> })
-     */
-    public function action_saveLayout() {
-        header('Content-Type: text/json');
-        //TODO: could check if it has actually been changed here and short circuit the whole process if so. [Thomas David Baker 2008-05-21]
-        $_GET['xn_out'] = 'json';
-        try {
-            if (! XN_Profile::current()->isLoggedIn()) { throw new Exception("Not logged in"); }
-            if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
-            if ($_POST['userName'] !== XN_Profile::current()->screenName) {
-                throw new Exception("Got " . $_POST['userName'] . " as userName and expected " . XN_Profile::current()->screenName) ;
-            }
-            $user = User::loadOrRetrieveIfLoaded($this->_user);
-            $currentLayout = XG_Layout::load($user->title, 'profiles');
-            XG_App::includeFileOnce('/lib/XG_LayoutEditHelper.php');
-            list($embedsAdded, $newLayout) = XG_LayoutEditHelper::determineNewLayout($currentLayout, $_POST['newLayout']);
-            if ($embedsAdded === 0) { throw new Exception("Failed to update layout"); }
-            $this->result = 'success';
-            $this->iteration = XG_Layout::getIteration($newLayout->getLayout());
-        } catch (Exception $e) {
-            $this->result = 'failure';
-            $this->errMsg = $e->getMessage();
-            error_log($e->getMessage() . "\n" . $e->getTraceAsString());
-        }
-    }
 }

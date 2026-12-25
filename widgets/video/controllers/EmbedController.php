@@ -18,7 +18,6 @@ class Video_EmbedController extends W_Controller {
     public function action_embed3($args) { $this->renderEmbed($args['embed'], 3); }
     private function renderEmbed($embed, $columnCount) {
         $this->columnCount = $columnCount;
-        $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
         if ($embed->getType() == 'profiles') {
             $this->videoSetOptions = array(array('label' => xg_text('I_HAVE_RECENTLY_ADDED'), 'value' => 'for_contributor'), array('label' => xg_text('FROM_THE_BAZEL'), 'value' => 'all'));
             $defaultVideoSet = 'for_contributor';

@@ -36,7 +36,7 @@ xg_autodiscovery_link($this->feedUrl, $this->title, 'atom');
                 if ($this->onlyFeatured) { ?>
                     <?= XG_PageHelper::searchBar(array(
                             'url' => $searchUrl,
-                            'buttonText' => xg_html('SEARCH_NOTES'))); ?>
+                            'buttonText' => xg_text('SEARCH_NOTES'))); ?>
                 <?php } ?>
                 <div class="xg_module_body notes_list">
                     <?php foreach($this->featuredNotes as $note) { $url = Notes_UrlHelper::noteUrl($note); ?>
@@ -63,7 +63,7 @@ xg_autodiscovery_link($this->feedUrl, $this->title, 'atom');
 			<?php if (!$this->onlyFeatured) {
 				echo xg_headline($this->title, array('count' => $this->allNotes->totalCount));
                 $searchBarArray = array('url' => $searchUrl,
-                                              'buttonText' => xg_html('SEARCH_NOTES'));
+                                              'buttonText' => xg_text('SEARCH_NOTES'));
                 if (!$this->hideSort) $searchBarArray['sortOptions'] = $sortOptions;
                 ?>
                 <?= XG_PageHelper::searchBar($searchBarArray); ?>

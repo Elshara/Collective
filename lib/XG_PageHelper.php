@@ -6,59 +6,57 @@
  **/
 class XG_PageHelper {
     /**
-	 *  Displays a search bar + sort options.
+     * Prints a search form, and menus to show the list in another order or in another way.
      *
-     *  @param  $url	string	Search URL
-	 *  @param	$buttonText	string	(optional) Search button text. HTML will be escaped
-	 *  @param	$sortOptions	[{url,displayText,selected}]	(optional) Sort options
-	 *  @param	$viewOptions	[{url,displayText,selected}]	(optional) View options
-     *  @return  void
+     * @param $args array
+     *         url: address of the page with the results. Its parameters are kept;
+     *         buttonText: text of the button (plain text, optional);
+     *         sortOptions: array of array(url, displayText (plain text), selected); optional;
+     *         viewOptions: the same for other views (optional)
      */
     public static function searchBar($args) {
-?>
-<div class="xg_module module_searchbar">
-	<div class="xg_module_body">
-		<form action="<?=qh($args['url'])?>">
-			<p class="left">
-                <?php
-                	// $searchUrl's query string variables will be ignored, so add them as hidden inputs [Jon Aquino 2008-02-06]
-                	$urlParts = parse_url($args['url']);
-                	if (mb_strlen($urlParts['query'])) {
-	                	$params = array();
-                		parse_str($urlParts['query'], $params);
-                		foreach ($params as $key => $value) {
-							echo '<input type="hidden" name="' . qh($key) .'" value="' . qh($value) .'" />';
-						}
-					}
-                 ?>
-                <input name="q" type="text" class="textfield" value="<?= qh($_GET['q']) ?>" />
-                <input type="submit" class="button" value="<?= qh($args['buttonText'] ? $args['buttonText'] : xg_text('SEARCH')) ?>" />
-			</p>
-		</form>
-		<?php if (is_array($args['sortOptions']) || is_array($args['viewOptions'])) { ?>
-		<p class="right">
-			<?php if (xg_count($args['sortOptions']) > 1) {?>
-				<?=xg_html('SORT_BY')?>
-				<select onchange="window.location = this.value"<?= xg_count($args['viewOptions']) > 1 ? ' style="margin-right: 1em;"' : ''?>>
-					<?php foreach ($args['sortOptions'] as $n => $o) {
-						echo '<option value="'.qh($o['url']).'" '.(($o['selected'] || $_GET['sort'] === $n) ?' selected="selected"':'').'>'.qh($o['displayText']).'</option>';
-					} ?>
-				</select>
-			<?php } ?>
-			<?php if (xg_count($args['viewOptions']) > 1) {?>
-				<?=xg_html('VIEW')?>
-				<select onchange="window.location = this.value">
-					<?php foreach ($args['viewOptions'] as $n => $o) {
-						echo '<option value="'.qh($o['url']).'" '.(($o['selected']) ?' selected="selected"':'').'>'.qh($o['displayText']).'</option>';
-					} ?>
-				</select>
-			<?php }?>
-		</p>
-		<?php } ?>
-	</div>
-</div>
-<?php
-	}
+        $sortOptions = $args['sortOptions'] ?? null ?: array();
+        foreach ($sortOptions as $name => $option) {
+            if (is_string($name) && ($_GET['sort'] ?? null) === $name) { $sortOptions[$name]['selected'] = true; }
+        }
+        $button = ($args['buttonText'] ?? '') ?: xg_text('SEARCH');
+        parse_str((string) parse_url($args['url'], PHP_URL_QUERY), $parameters);
+        unset($parameters['q'], $parameters['page']); ?>
+        <div class="xg_module module_searchbar">
+            <div class="xg_module_body">
+                <form role="search" action="<?= xnhtmlentities($args['url']) ?>">
+                    <?php foreach ($parameters as $name => $value) {
+                        if (is_string($value)) { ?><input type="hidden" name="<?= xnhtmlentities($name) ?>" value="<?= xnhtmlentities($value) ?>"><?php }
+                    } ?>
+                    <input name="q" type="search" class="textfield" value="<?= is_string($_GET['q'] ?? null) ? xnhtmlentities($_GET['q']) : '' ?>" aria-label="<?= xnhtmlentities($button) ?>">
+                    <button type="submit" class="button"><?= xnhtmlentities($button) ?></button>
+                </form>
+                <?= self::optionMenu(xg_text('SORT_BY'), $sortOptions) ?>
+                <?= self::optionMenu(xg_text('VIEW_COLON'), $args['viewOptions'] ?? null ?: array()) ?>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Returns a menu of links that show a list in another order or in another way. It works without scripts.
+     *
+     * @param $title string  plain text, e.g., "Sort by:". The chosen option is shown behind it.
+     * @param $options array  array of array(url, displayText (plain text), selected)
+     * @return string  HTML, or an empty text if there is nothing to choose
+     */
+    public static function optionMenu($title, $options) {
+        if (count($options) < 2) { return ''; }
+        $chosen = '';
+        $html = '';
+        foreach ($options as $option) {
+            $isChosen = $chosen === '' && $option['selected'];
+            if ($isChosen) { $chosen = $option['displayText']; }
+            // Search engines need not read the same list in every order
+            $html .= '<li><a href="' . xnhtmlentities($option['url']) . '" rel="nofollow"' . ($isChosen ? ' aria-current="true"' : '') . '>' . xnhtmlentities($option['displayText']) . '</a></li>';
+        }
+        return '<details class="xg_menu xg_options"><summary>' . xnhtmlentities($title) . ($chosen === '' ? '' : ' <strong>' . xnhtmlentities($chosen) . '</strong>') . "</summary><ul>$html</ul></details>";
+    }
 
 	/**
 	 *  Prints sub menu (sub navigation) html. Every menu item is a hash:

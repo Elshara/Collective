@@ -42,7 +42,6 @@ class Page_EmbedController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Page_Filter.php');
         XG_HttpHelper::trimGetAndPostValues();
         $this->columnCount = $columnCount;
-        $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
         $this->options = array(array('label' => xg_text('MOST_RECENT'), 'value' => 'recent'), array('label' => xg_text('MOST_POPULAR'), 'value' => 'popular'));
         $embed->set('pageSet', $embed->get('pageSet') ? $embed->get('pageSet') : 'recent');
         $this->embed = $embed;

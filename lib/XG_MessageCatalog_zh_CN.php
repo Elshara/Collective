@@ -2218,7 +2218,7 @@ class XG_MessageCatalog_zh_CN extends XG_AbstractMessageCatalog {
         'GROUP_ADMIN_DISCUSSIONS' => '小组管理讨论',
         'BACK_TO_NETWORK_GROUPS' => '返回 %s 的小组',
         'MOST_MEMBERS' => '最多成员的',
-        'THIS_SETS_URL_OF_GROUP' => '这是您小组的 URL：<br />http://%s/<strong>groupwebaddress</strong>',
+        'THIS_SETS_URL_OF_GROUP' => '这是您小组的 URL：<br />%s/<strong>groupwebaddress</strong>',
         'LIKE_WHAT_YOU_SEE' => '喜欢%s的内容吗? 来加入我们吧!',
         'LIKE_WHAT_YOU_SEE_GROUP' => '喜欢%s的内容吗? 来加入我们吧!',
         'YOU_ARE_MEMBER_OF_GROUP_AND_CAN_INVITE' => '您现在已是 %1$s 的成员。 您可参与 %1$s 论坛上的讨论, 或邀请更多朋友加入。',

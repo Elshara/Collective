@@ -10,7 +10,7 @@ $skipUrl = $count == 1 ? $this->_buildUrl('photo', 'show', array('id' => $this->
         <?= xg_headline($title) ?>
         <form id="editMultiplePhotosForm" action="<?= xnhtmlentities($this->_buildUrl('photo', 'updateMultiple')) ?>" method="post">
             <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-            <?php $this->renderPartial('fragment_uploadErrors', 'photo', array('id' => 'editMultiplePhotosForm_notify', 'failedFiles' => $this->failedFiles, 'allHadErrors' => false)); ?>
+            <?= XG_FormHelper::uploadErrors(null, $this->failedFiles) ?>
             <p><?= xg_html($this->justUploaded ? 'ADD_TITLE_DESCRIPTION_AND_OTHER_TO_PHOTO_1' : 'ADD_TITLE_DESCRIPTION_AND_OTHER_TO_PHOTO_2') ?>
                 <?php if ($this->justUploaded) { ?><?= xg_html('EVERYTHING_IS_OPTIONAL') ?> <a href="<?= xnhtmlentities($skipUrl) ?>"><?= xg_html('SKIP_THIS_STEP') ?></a><?php } ?></p>
             <?php

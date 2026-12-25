@@ -2405,7 +2405,7 @@ class XG_MessageCatalog_ko_KR extends XG_AbstractMessageCatalog  {
         'GROUP_ADMIN_DISCUSSIONS' => '그룹 관리자 토론',
         'BACK_TO_NETWORK_GROUPS' => '%s 그룹으로 돌아가기',
         'MOST_MEMBERS' => '가장 많은 회원 수',
-        'THIS_SETS_URL_OF_GROUP' => '회원님의 그룹의 URL입니다:<br />http://%s/<strong>groupwebaddress</strong>',
+        'THIS_SETS_URL_OF_GROUP' => '회원님의 그룹의 URL입니다:<br />%s/<strong>groupwebaddress</strong>',
         'LIKE_WHAT_YOU_SEE' => '%s의 내용이 마음에 드세요?  그럼 지금 당장 가입하세요!',
         'LIKE_WHAT_YOU_SEE_GROUP' => '%s의 내용이 마음에 드십니까?  그럼 지금 당장 가입하세요!',
         'YOU_HAVE_CREATED_GROUP_AND_CAN_INVITE' => '%1$s 그룹을 만들었습니다. %1$s 포룸에서 논의를 시작하거나 다른 사람들이 가입하도록 초대할 수 있습니다.',

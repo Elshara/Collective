@@ -34,9 +34,6 @@ class XG_LayoutHelper {
                     self::renderElement($colgroup, $controller, $xgLayout);
                 }
             }
-            if (XG_App::membersCanCustomizeLayout() && XG_LayoutEditHelper::viewingOwnProfilePage($xgLayout)) {
-                XG_LayoutEditHelper::loadPageEditing($xgLayout);
-            }
         }
     }
 
@@ -198,7 +195,6 @@ class XG_LayoutHelper {
      */
     private static function renderModule(DOMElement $element, $controller, $layoutName, $layoutType, $xgLayout) {
         $widgetName = $element->getAttribute('widgetName');
-        if ($_GET['test_embed']) { $widgetName = $_GET['test_embed']; }
         $action = $element->getAttribute('action');
 
         // prevent explicit rendering of the sidebar via layout (BAZ-9647) [ywh 2008-09-09]
@@ -221,50 +217,20 @@ class XG_LayoutHelper {
         if ($widgetName === 'profiles' && $xgLayout->getType() === 'homepage' && strpos($action, 'blogposts') !== false && ! W_Cache::getWidget('profiles')->config['showBlogsTab']) {
             return;
         }
+        $level = ob_get_level();
+        ob_start();
         try {
             $widget = W_Cache::getWidget($widgetName);
             if ($widget && $widget->controllerHasAction('embed', $action) && $isActive != '0') {
-                ob_start();
-                // Putting $actionArgs inside an array here provides a single argument of "named parameter"
-                // array elements to the embed action
+                // $actionArgs within an array makes one argument with named parts
                 $widget->dispatch('embed', $action, array($actionArgs));
-                $embedHtml = ob_get_clean();
-                if (XG_App::membersCanCustomizeLayout() && XG_LayoutEditHelper::viewingOwnProfilePage($xgLayout) && $layoutType == "profiles") {
-                    $embedKey = XG_LayoutEditHelper::getEmbedKey($layoutType, $widgetName, $action);
-                    $movable = XG_LayoutEditHelper::embedIsMovable($layoutType, $widget->dir, $action);
-                    $embedHtml = XG_LayoutHelper::addPageEditingAttributes($embedHtml, $embedKey, $embedInstanceId, $movable);
-                }
-                echo $embedHtml;
             }
-        } catch (Exception $e) {
-            // Silently fail and don't render anything if the widget doesn't exist or the widget
-            // doesn't have an embed controller or anything goes wrong generating the embed HTML.
-            error_log($e->getMessage() . "\n" . $e->getTraceAsString());
+            ob_end_flush();
+        } catch (Throwable $e) {
+            // The rest of the page does not depend on this box, so leave the box out
+            while (ob_get_level() > $level) { ob_end_clean(); }
+            error_log("Box $widgetName/$action not shown: " . $e->getMessage() . "\n" . $e->getTraceAsString());
         }
-    }
-
-    /**
-     * Takes a string of HTML of an xg_module embed and decorates it with page editing attributes
-     * (xg_handle div, xg_embed_key, xg_embed_instance_id attributes and movable class).
-     *
-     * @param   $html               string  Original HTML to decorate.
-     * @param   $embedKey           string  Unique key for this embed type.
-     * @param   $embedInstanceId    integer embed_instance_id of the embed.
-     * @param   $movable            boolean Is the embed movable?
-     * @return                      string  String of decorated HTML.
-     */
-    public static function addPageEditingAttributes($html, $embedKey, $embedInstanceId, $movable) {
-        //TODO: This is fairly fragile.  We should compare speed when doing all decoration in jquery and just do it there if speeds are the same.
-        // If this does make big performance improvements we may want to generalize this into "addClass" type function. [Thomas David Baker 2008-05-23]
-        // refactor with slightly less fragile self::modifyModuleEmbedClasses [ywh 2008-07-16]
-        if (! $movable) {
-            if (mb_strpos("highlightbg", $html) !== false) { //TODO: hackish way of detecting Admin Options [Thomas David Baker 2008-05-30]
-                return $html;
-            }
-            return preg_replace('/class="([^"]*)xg_module([ "][^>]*>)(.*)/u', 'class="\1xg_module no_drag \2<div class="xg_handle">No Drag</div>\3', $html);
-        }
-        return preg_replace('/class="([^"]*)xg_module([ "][^>]*>)(.*)/u', 'xg_embed_key="' . $embedKey
-            . '" xg_embed_instance_id="' . $embedInstanceId . '" class="\1xg_module movable sortable \2<div class="xg_handle">Drag</div>\3', $html);
     }
 
     /** Name of the class containing the renderModule function; overridden by the unit tests. */
@@ -406,59 +372,6 @@ class XG_LayoutHelper {
                 self::getAttributes($child, $attributes);
             }
         }
-    }
-
-    /**
-     * Modifies the module container classes according to the specified change list
-     *
-     * @param string|array changeSet  list of changes to apply (i.e., +class1, -class2)
-     * @param string html  the HTML block to apply the changes to
-     * @param string inject  HTML to inject after the modified div (optional)
-     *
-     * @return string  the modified HTML block
-     */
-    public static function modifyModuleEmbedClasses($changeSet, $html, $inject = null) {
-        // if no changes, return
-        if (is_null($changeSet) || (is_string($changeSet) && (mb_strlen(trim($changeSet)) < 1))) {
-            return $html;
-        }
-        if (is_string($changeSet)) {
-            $changeSet = explode(',', trim($changeSet));
-        }
-
-        // identify all <div ... class="... xg_module ..."> so we can modify the class set
-        if (preg_match_all('/<div.+?>/imsu', $html, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $match) {
-                $originalDivStr = $match[0];
-                if (preg_match('/\bclass\s*=\s*(\"(?:[^"]+?)\"|\'(?:[^\']+?)\')/imsu', $originalDivStr, $class)) {
-                    $originalClassStr = $class[0];
-                    $classesFlat = preg_replace('/^\s*["\']+|["\']+\s*$/', '', $class[1]);
-                    $classes = preg_split('/\s+/u', $classesFlat);
-                    if (in_array('xg_module', $classes)) {
-                        $classHash = array();
-                        foreach ($classes as $class) {
-                            $classHash[$class] = 1;
-                        }
-                        foreach ($changeSet as $change) {
-                            if (mb_substr($change, 0, 1) == '-') {
-                                $class = mb_substr($change, 1);
-                                if (array_key_exists($class, $classHash)) {
-                                    unset($classHash[$class]);
-                                }
-                            } else {
-                                $class = mb_substr($change, 0, 1) == '+' ? mb_substr($change, 1) : $change;
-                                $classHash[$class] = 1;
-                            }
-                        }
-                        $newClassStr = "class=\"" . implode(' ', array_keys($classHash)) . "\"";
-                        $newDivStr = str_replace($originalClassStr, $newClassStr, $originalDivStr);
-                        if (! is_null($inject)) { $newDivStr .= $inject; }
-                        $html = str_replace($originalDivStr, $newDivStr, $html);
-                    }
-                }
-            }
-        }
-        return $html;
     }
 
     /**

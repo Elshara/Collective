@@ -1,98 +1,35 @@
-<?php xg_header('profile', $title = xg_text('MY_SETTINGS') . ' - ' . xg_text('EMAIL'), null); ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.profile.emailSettings'); ?>
-<div id="xg_body">
-    <div class="xg_colgroup">
-        <div class="xg_3col first-child">
-			<?= xg_headline($title)?>
-            <form id="settings_form" action="<?= $this->_buildUrl('profile', 'emailSettings'); ?>" method="post">
-                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                <div class="xg_module">
-                    <div class="xg_module_body pad">
-                        <?php $this->renderPartial('fragment_settingsNavigation', '_shared', array('selected' => 'email')); ?>
-                        <div class="right page_ticker_content">
-                            <h3><?= xg_html('EMAIL') ?></h3>
-                            <fieldset class="nolegend">
-                                <?php
-                                if ($this->successMessage) { ?>
-                                    <p class="success"><?= $this->successMessage ?></p>
-                                <?php
-                                } ?>
-                                <dl class="errordesc msg" <?= $this->errors ? '' : 'style="display: none"' ?>>
-                                    <dt><?= xg_html('PLEASE_CORRECT_THE_FOLLOWING') ?></dt>
-                                    <dd>
-                                        <ol>
-                                            <?php
-                                            foreach ($this->errors as $error) { ?>
-                                                <li><?= $error ?></li>
-                                            <?php
-                                            } ?>
-                                        </ol>
-                                    </dd>
-                                </dl>
-                                <p><?= xg_html('WHAT_NETWORK_ACTIVITY_EMAIL_FOR') ?></p>
-                                <fieldset>
-                                    <div class="legend"><?= xg_html('NETWORK_MESSAGES') ?></div>
-                                    <ul class="options">
-                                        <li><label><?= $this->form->checkbox('emailNewMessagePref','Y','class="checkbox email-optin"') ?><?= xg_html('MESSAGES_SENT_TO_ME') ?></label></li>
-                                        <li><label><?= $this->form->checkbox('emailGroupBroadcastPref','Y','class="checkbox email-optin"') ?><?= xg_html('MESSAGES_SENT_TO_GROUPS') ?></label></li>
-                                        <?php
-                                        if ($this->enabledModules['events']) { ?>
-                                            <li><label><?= $this->form->checkbox('emailEventBroadcastPref','Y','class="checkbox email-optin"') ?><?= xg_html('MESSAGES_SENT_TO_EVENTS') ?></label></li>
-                                        <?php
-                                        } ?>
-                                        <li><label><?= $this->form->checkbox('emailSiteBroadcastPref','Y','class="checkbox email-optin"') ?><?= xg_html('MESSAGES_SENT_TO_NETWORK') ?></label></li>
-                                        <li><label><?= $this->form->checkbox('emailAllFriendsPref','Y','class="checkbox email-optin"') ?><?= xg_html('MESSAGES_SENT_TO_ALL_FRIENDS') ?></label></li>
-                                        <?php
-                                        if ($this->enabledModules['opensocial']) { ?>
-                                            <li><label><?= $this->form->checkbox('emailViaApplicationsPref','Y','class="checkbox email-optin"') ?><?= xg_html('ALERTS_SENT_VIA_APPLICATIONS') ?></label></li>
-                                        <?php
-                                        } ?>
-                                    </ul>
-                                </fieldset>
-                                <fieldset>
-                                    <div class="legend"><?= xg_html('MEMBER_ACTIVITY') ?></div>
-                                    <ul class="options">
-                                        <li><label><?= $this->form->checkbox('emailFriendRequestPref','Y','class="checkbox email-optin"') ?><?= xg_html('FRIEND_REQUESTS') ?></label></li>
-                                        <li><label><?= $this->form->checkbox('emailInviteeJoinPref','Y','class="checkbox email-optin"') ?><?= xg_html('PEOPLE_IVE_INVITED_JOIN') ?></label></li>
-                                        <?php
-                                        if ($_GET['test_moderated_notify_checkbox'] || (XG_App::contentIsModerated() && ! XG_SecurityHelper::userIsAdmin())) { ?>
-                                            <li><label><?= $this->form->checkbox('emailModeratedPref','each','class="checkbox email-optin"') ?><?= xg_html('THINGS_IVE_ADDED_APPROVED') ?></label></li>
-                                        <?php
-                                        } ?>
-                                        <li><label><?= $this->form->checkbox('emailCommentApprovalPref','Y','class="checkbox email-optin"') ?><?= xg_html('I_HAVE_NEW_COMMENTS') ?></label></li>
-                                        <?php
-                                        if (XG_SecurityHelper::userIsAdmin()) { ?>
-                                            <li><label><?= $this->form->checkbox('emailApprovalPref','Y','class="checkbox email-optin"') ?><?= xg_html('I_HAVE_NEW_NETWORK_CONTENT') ?></label></li>
-                                            <li><label><?= $this->form->checkbox('emailAdminMessagesPref','Y','class="checkbox email-optin"') ?> <?= xg_html('FEEDBACK_AND_PROBLEM_REPORTS') ?></label></li>
-                                        <?php
-                                        } ?>
-                                    </ul>
-                                </fieldset>
-                                <fieldset>
-                                    <div class="legend"><?= xg_html('FOLLOWING_DISCUSSIONS_AND_BLOG_POSTS') ?></div>
-                                    <ul class="options">
-                                        <li><label><?= $this->form->checkbox('emailActivityPref','activity', 'class="checkbox email-optin"') ?><?= xg_html('FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_ADD') ?></label></li>
-                                        <li><label><?= $this->form->checkbox('autoFollowOnReplyPref','Y', 'class="checkbox email-optin email-follow"') ?><?= xg_html('FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_REPLY_TO') ?></label></li>
-                                    </ul>
-                                    <p class="clear_follow_list">
-                                        <button type="submit" form="clear_follow_list" class="button" data-confirm="<?= xnhtmlentities(xg_text('ARE_YOU_SURE_STOP_RECEIVING_EMAILS_DISCUSSIONS_BLOG_POSTS', xg_text('OK'))) ?>"><?= xg_html('CLEAR_MY_FOLLOW_LIST') ?></button>
-                                        <small><?= xg_html('IF_YOU_CLICK_X_YOU_WILL_STOP_FOLLOWING', xg_html('CLEAR_MY_FOLLOW_LIST')) ?></small>
-                                    </p>
-                                </fieldset>
-                                <ul class="options never_email">
-                                    <li><label><?= $this->form->checkbox('emailNeverPref','Y','class="checkbox"') ?><strong><?= xg_html('NONE_I_DO_NOT_WANT',xnhtmlentities(XN_Application::load()->name)) ?></strong></label></li>
-                                </ul>
-                                <p class="buttongroup"><input type="submit" class="button" value="<?= xg_html('SAVE') ?>" /></p>
-                            </fieldset>
-                        </div>
-                    </div>
-                </div>
-            </form>
-            <form id="clear_follow_list" action="<?= xnhtmlentities($this->_buildUrl('profile', 'clearFollowList')) ?>" method="post"><?= XG_SecurityHelper::csrfTokenHiddenInput() ?></form>
-        </div>
-        <div class="xg_1col last-child">
-            <?php xg_sidebar($this); ?>
-        </div>
+<?php
+Profiles_SettingsHelper::start('email');
+$isAdmin = XG_SecurityHelper::userIsAdmin();
+$groups = array(
+    'NETWORK_MESSAGES' => array('emailNewMessagePref' => 'MESSAGES_SENT_TO_ME', 'emailGroupBroadcastPref' => 'MESSAGES_SENT_TO_GROUPS')
+            + ($this->enabledModules['events'] ? array('emailEventBroadcastPref' => 'MESSAGES_SENT_TO_EVENTS') : array())
+            + array('emailSiteBroadcastPref' => 'MESSAGES_SENT_TO_NETWORK', 'emailAllFriendsPref' => 'MESSAGES_SENT_TO_ALL_FRIENDS'),
+    'MEMBER_ACTIVITY' => array('emailFriendRequestPref' => 'FRIEND_REQUESTS', 'emailInviteeJoinPref' => 'PEOPLE_IVE_INVITED_JOIN')
+            + (XG_App::contentIsModerated() && ! $isAdmin ? array('emailModeratedPref' => 'THINGS_IVE_ADDED_APPROVED') : array())
+            + array('emailCommentApprovalPref' => 'I_HAVE_NEW_COMMENTS')
+            + ($isAdmin ? array('emailApprovalPref' => 'I_HAVE_NEW_NETWORK_CONTENT', 'emailAdminMessagesPref' => 'FEEDBACK_AND_PROBLEM_REPORTS') : array()),
+    'FOLLOWING_DISCUSSIONS_AND_BLOG_POSTS' => array('emailActivityPref' => 'FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_ADD', 'autoFollowOnReplyPref' => 'FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_REPLY_TO'));
+$values = array('emailModeratedPref' => 'each', 'emailActivityPref' => 'activity'); // the others are Y ?>
+<?= $this->successMessage && ! $this->errors ? '<p class="success" role="status">' . $this->successMessage . '</p>' : '' ?>
+<?= XG_FormHelper::errors($this->errors) ?>
+<form id="settings_form" action="<?= xnhtmlentities($this->_buildUrl('profile', 'emailSettings')) ?>" method="post">
+    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+    <p><?= xg_html('WHAT_NETWORK_ACTIVITY_EMAIL_FOR') ?></p>
+    <div id="xg_mail_kinds">
+        <?php foreach ($groups as $title => $fields) { ?>
+            <fieldset>
+                <legend><?= xg_html($title) ?></legend>
+                <?php foreach ($fields as $name => $text) { echo XG_FormHelper::box($this->form->checkbox($name, $values[$name] ?? 'Y'), xg_html($text)); } ?>
+            </fieldset>
+        <?php } ?>
     </div>
-</div>
-<?php xg_footer(); ?>
+    <?= XG_FormHelper::box($this->form->checkbox('emailNeverPref', 'Y', 'data-none="xg_mail_kinds"'), '<strong>' . xg_html('NONE_I_DO_NOT_WANT', xnhtmlentities(XN_Application::load()->name)) . '</strong>') ?>
+    <?= Profiles_SettingsHelper::buttons() ?>
+</form>
+<form id="clear_follow_list" class="xg_leave" action="<?= xnhtmlentities($this->_buildUrl('profile', 'clearFollowList')) ?>" method="post">
+    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+    <p><?= xg_html('IF_YOU_CLICK_X_YOU_WILL_STOP_FOLLOWING', xg_html('CLEAR_MY_FOLLOW_LIST')) ?></p>
+    <p><button type="submit" class="button" data-confirm="<?= xnhtmlentities(xg_text('ARE_YOU_SURE_STOP_RECEIVING_EMAILS_DISCUSSIONS_BLOG_POSTS', xg_text('OK'))) ?>"><?= xg_html('CLEAR_MY_FOLLOW_LIST') ?></button></p>
+</form>
+<?php Profiles_SettingsHelper::end($this); ?>

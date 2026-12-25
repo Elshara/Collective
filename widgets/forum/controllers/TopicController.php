@@ -662,7 +662,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
          if ($this->showingReplies) {
              $this->noDiscussionsHtml = xg_html('YOU_HAVE_NOT_MADE_ANY_REPLIES');
          }
-         $this->searchButtonText = xg_html('SEARCH_FORUM');
+         $this->searchButtonText = xg_text('SEARCH_FORUM');
          if ($this->showingReplies) {
              $this->noDiscussionsHtml = xg_html('YOU_HAVE_NOT_MADE_ANY_REPLIES');
          }
@@ -674,7 +674,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
          if ($this->showingReplies) {
              $this->noDiscussionsHtml = xg_html('X_HAS_NOT_MADE_ANY_REPLIES', $contributorLink);
          }
-         $this->searchButtonText = xg_html('SEARCH_FORUM', xnhtmlentities($fullName));
+         $this->searchButtonText = xg_text('SEARCH_FORUM', xnhtmlentities($fullName));
      }
      $this->user = User::load($_GET['user']);
      $this->totalDiscussionCount = $this->user->my->{XG_App::widgetAttributeName(W_Cache::getWidget('forum'), 'activityCount')};
@@ -819,7 +819,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         $this->sortOptions = self::getSortOptions($sortNames, $this->currentSortName, $user);
         $this->showFeedLink = ! XG_App::appIsPrivate() && ! XG_GroupHelper::groupIsPrivate();
         if (!$overrideTemplate) {
-            if (!$this->totalCount || $_GET['test_empty']) {
+            if (! $this->totalCount) {
                 $this->render(XG_Browser::current()->template($templateForNoDiscussions));
             } else {
                 $this->render(XG_Browser::current()->template('list'));

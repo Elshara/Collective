@@ -410,11 +410,7 @@ function xg_age_and_location_proper($age, $gender, $location, $country, $singleL
     if ($age) { $ageAndLocation .= $age; }
     if ($gender) {
         if ($age) { $ageAndLocation .= ', '; }
-        if ($gender == 'f') {
-            $ageAndLocation .= xg_html('FEMALE');
-        } else {
-            $ageAndLocation .= xg_html('MALE');
-        }
+        $ageAndLocation .= xg_html(XG_UserHelper::GENDERS[$gender] ?? 'MALE');
     }
     if ($location || $country) {
         if ($age || $gender) {

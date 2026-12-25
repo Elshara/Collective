@@ -66,7 +66,7 @@ class Page_FileHelper {
     public static function getFileAttachments($attachedTo) {
         $widget = W_Cache::current('W_Widget');
         if (! $attachedTo->my->raw(self::fileAttachmentsAttrName())) { return array(); }
-        return unserialize($attachedTo->my->raw(self::fileAttachmentsAttrName()));
+        return xg_unserialize($attachedTo->my->raw(self::fileAttachmentsAttrName()));
     }
 
     /**

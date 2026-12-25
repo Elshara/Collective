@@ -212,7 +212,7 @@ class Profiles_UserHelper {
             ),
         );
 
-        $postCounts = mb_strlen($user->my->xg_profiles_blogPostArchive) ? unserialize($user->my->xg_profiles_blogPostArchive) : array();
+        $postCounts = mb_strlen($user->my->xg_profiles_blogPostArchive) ? xg_unserialize($user->my->xg_profiles_blogPostArchive) : array();
         $count = 0;
         if (is_array($postCounts) && $postCounts['all']) {
             foreach ($postCounts['all'] as $year => $info) {

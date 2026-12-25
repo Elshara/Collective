@@ -1,6 +1,27 @@
 <?php
 
 class XG_HttpHelper {
+
+    /** Returns a link to a website that a member entered, with the short form of its address as text. Empty if it is no address of a website. */
+    public static function websiteLink($text) {
+        $url = self::website($text);
+        return $url === '' ? '' : '<a href="' . xnhtmlentities($url) . '" rel="nofollow ugc noopener">' . xnhtmlentities(Collective_Text::excerpt(preg_replace('@^https?://(www\.)?|/$@i', '', $url), 60)) . '</a>';
+    }
+
+    /**
+     * Returns the complete address of a website that someone entered: https://example.com for example.com.
+     * What is not the address of a website, e.g., javascript:..., becomes an empty text.
+     */
+    public static function website($text) {
+        $url = str_replace(' ', '%20', trim((string) $text));
+        $isComplete = preg_match('@^https?://@i', $url);
+        if (! $isComplete) { $url = 'https://' . preg_replace('@^(https?:)?/*@i', '', $url); }
+        if (! preg_match('@^https?://([\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*\.?)(:\d+)?([/?#]\S*)?$@iu', $url, $match)) { return ''; }
+        if (! $isComplete && strpos($match[1], '.') === false) { return ''; }
+        return preg_replace_callback('/["<>\\\\^`{|}]/', static function ($match) { return rawurlencode($match[0]); }, $url);
+    }
+
+    /** Returns the address of the current page. */
     public static function currentUrl() {
         if (preg_match('@/index.php/([a-zA-Z0-9_]+)/([a-zA-Z0-9_]+)/([a-zA-Z0-9_]+)\?groupUrl=([a-zA-Z0-9_]+)&(.*)@u', $_SERVER['REQUEST_URI'], $matches)) {
             // When you click the link in a group invitation email and sign up, you land on the group page

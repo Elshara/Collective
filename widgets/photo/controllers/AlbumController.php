@@ -213,7 +213,6 @@ class Photo_AlbumController extends W_Controller {
         if($_GET['rss']=='yes'){
             header("Content-Type: text/xml");
             $this->setCaching(array('photos-album-show-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
         $this->pageSize = 24;
         $begin = 0;

@@ -414,18 +414,6 @@ class Profiles_CommentController extends XG_BrowserAwareController {
             $this->paginationTargetParams = array('attachedToType' => $_GET['attachedToType'], 'attachedTo' => $_GET['attachedTo']);
             $this->commentInfo = Comment::getCommentsFor($attachedTo->id, $this->start, $this->end, $approved, 'createdDate', 'desc');
 
-            if ($_GET['test_many_comments']) {
-                $max = $_GET['test_many_comments'];
-                $numCommentsThisPage = ($this->end > $max) ? ($max - $this->end) : $this->pageSize;
-                if ($numCommentsThisPage < 0) { $numCommentsThisPage = $this->pageSize + $numCommentsThisPage; }
-                $this->commentInfo = Comment::getCommentsFor($attachedTo->id, 0, $numCommentsThisPage, $approved, 'createdDate', 'desc');
-                $this->commentInfo['numComments'] = $max;
-                while (xg_count($this->commentInfo['comments']) < $numCommentsThisPage) {
-                    $i = mt_rand(1, xg_count($this->commentInfo['comments'])-1);
-                    $this->commentInfo['comments'][] = $this->commentInfo['comments'][$i];
-                }
-                $this->paginationTargetParams['test_many_comments'] = $_GET['test_many_comments'];
-            }
 
             // If we're not on the first page (where new comments would appear),
             // set $this->showCommentUrl to where the JS should redirect the

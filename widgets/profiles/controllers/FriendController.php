@@ -8,7 +8,6 @@ class Profiles_FriendController extends XG_BrowserAwareController {
             throw new Exception("No user specified");
         }
         $this->setCaching(array('profiles-friend-feed-' . md5(XG_HttpHelper::currentUrl())), 1800);
-        if ($_GET['test_caching']) { var_dump('Not cached'); }
         $friendInfo = Profiles_UserHelper::findFriendsOf($_GET['user'], 0, 5);
         $this->profile = XG_Cache::profiles($_GET['user']);
         $this->friends = $friendInfo['friends'];

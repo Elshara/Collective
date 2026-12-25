@@ -25,7 +25,6 @@ class XG_PromotionHelper {
      * @return boolean whether  queries for promoted content are enabled
      */
     public static function areQueriesEnabled() {
-        if ($_GET['test_baz_6713']) { return false; }
         return self::$queriesEnabled;
     }
 

@@ -2227,7 +2227,7 @@ class XG_MessageCatalog_zh_TW extends XG_AbstractMessageCatalog  {
         'GROUP_ADMIN_DISCUSSIONS' => '小組管理討論',
         'BACK_TO_NETWORK_GROUPS' => '返回 %s 小組',
         'MOST_MEMBERS' => '最多成員的',
-        'THIS_SETS_URL_OF_GROUP' => '這是您小組的網址：<br />http://%s/<strong>groupwebaddress</strong>',
+        'THIS_SETS_URL_OF_GROUP' => '這是您小組的網址：<br />%s/<strong>groupwebaddress</strong>',
         'LIKE_WHAT_YOU_SEE' => '喜歡您在%s看到的嗎？現在就加入﹗',
         'LIKE_WHAT_YOU_SEE_GROUP' => '喜歡您在%s看到的嗎？現在加入﹗',
         'YOU_HAVE_CREATED_GROUP_AND_CAN_INVITE' => '您已建立了 %1$s小組。您可在 %1$s 論壇上開始一個討論，或邀請更多人加入。',

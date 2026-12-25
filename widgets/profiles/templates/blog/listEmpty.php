@@ -3,7 +3,7 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
-			<?= xg_headline($this->titleHtml, array('avatarUser' => $this->user))?>
+			<?= xg_headline(strip_tags($this->titleHtml), array('avatarUser' => $this->user))?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child">
                     <div class="xg_module">

@@ -12,10 +12,8 @@ class Video_RatingController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_JsonHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_ContentHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_HttpHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Video_TrackingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         Video_PrivacyHelper::checkMembership();
-        Video_TrackingHelper::insertHeader();
         XG_HttpHelper::trimGetAndPostValues();
     }
 

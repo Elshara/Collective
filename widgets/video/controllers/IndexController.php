@@ -6,13 +6,11 @@ class Video_IndexController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_ContentHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_HttpHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Video_TrackingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_VideoHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_HtmlHelper.php');
         Video_PrivacyHelper::checkMembership();
-        Video_TrackingHelper::insertHeader();
     }
 
     public function action_index() {

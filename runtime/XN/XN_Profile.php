@@ -320,7 +320,7 @@ class XN_Profile {
         }
         if (mb_strlen($this->changes['full_name'] ?? '') > 100) { return self::error('profile:14', 'Name too long'); }
         if (mb_strlen($this->changes['location'] ?? '') > 150) { return self::error('profile:15', 'City too long'); }
-        if (isset($this->changes['gender']) && ! in_array($this->changes['gender'], array('m', 'f'), true)) { $this->changes['gender'] = ''; }
+        if (isset($this->changes['gender']) && ! in_array($this->changes['gender'], array('m', 'f', 'x'), true)) { $this->changes['gender'] = ''; }
         if (isset($this->changes['birthdate']) && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->changes['birthdate'])) { $this->changes['birthdate'] = ''; }
         if (isset($this->changes['country'])) { $this->changes['country'] = substr($this->changes['country'], 0, 2); }
         $isNew = ! isset($this->values['id']);

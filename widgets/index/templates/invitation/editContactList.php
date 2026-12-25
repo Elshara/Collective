@@ -7,4 +7,4 @@
         </div>
     </div>
 </div>
-<?php xg_footer(null, array('parseWidgets' => false)); ?>
+<?php xg_footer(); ?>

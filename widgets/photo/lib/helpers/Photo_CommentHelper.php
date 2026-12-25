@@ -24,15 +24,6 @@ class Photo_CommentHelper {
      * @return An array 'comments' => the comments, 'numComments' => the total number of comments that match the query
      */
     public static function getCommentsFor($photoId, $begin = 0, $end = 100) {
-        if (isset($_GET['test_comment_count'])) {
-            $comments = array();
-            for ($i = 0; $i < min($end-$begin, $_GET['test_comment_count'] % ($end-$begin)); $i++) {
-                $comment = XN_Content::create('Comment');
-                $comment->description = mt_rand();
-                $comments[] = $comment;
-            }
-            return array('comments' => $comments, 'numComments' => $_GET['test_comment_count']);
-        }
         return Comment::getCommentsFor($photoId, $begin, $end, null);
     }
 }

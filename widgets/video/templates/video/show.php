@@ -6,8 +6,7 @@ $signedInUser = $this->_user->isLoggedIn() ? Video_UserHelper::load($this->_user
 xg_header(W_Cache::current('W_Widget')->dir, $this->title, null, array('about' => $this->video, 'comments' => $this->comments, 'metaKeywords' => $this->video->my->topTags, 'metaDescription' => $this->video->description));
 if (! is_null($this->commentFeedUrl)) {
     xg_autodiscovery_link($this->commentFeedUrl, xg_text('COMMENTS_TITLE', $this->video->title), 'atom');
-}
-XG_App::ningLoaderRequire('xg.video.index._shared'); ?>
+} ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16">
         <?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>

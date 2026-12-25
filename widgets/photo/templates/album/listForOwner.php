@@ -28,7 +28,7 @@ if ($this->myOwnAlbums) {
                 'rowSize' => 5,
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->sortOptions,
-                'searchButtonText' => xg_html('SEARCH_ALBUMS'),
+                'searchButtonText' => xg_text('SEARCH_ALBUMS'),
                 'searchUrl' => $this->_buildUrl('album', 'search'),
                 'extraTemplateArgs' => array('showCreator' => false, 'coverPhotos' => $this->coverPhotos),
                 'feedUrl' => null,

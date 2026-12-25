@@ -322,7 +322,6 @@ class Video_VideoHelper {
                 $query->order($sort['attribute'], $sort['direction'], $sort['type']);
             }
         }
-        if (isset($_GET['test_video_count'])) { $videosPerPage = $end - $begin; $begin = 0; $end = 1; }
         $query->begin($begin);
         $query->end($end);
         $query->alwaysReturnTotalCount(true);
@@ -333,14 +332,6 @@ class Video_VideoHelper {
         }
         $videos    = $query->execute();
         $numVideos = $query->getTotalCount();
-        if (isset($_GET['test_video_count'])) { $numVideos = $_GET['test_video_count']; }
-        if (isset($_GET['test_video_count']) && xg_count($videos) > 0) {
-            $video = $videos[0];
-            $videos = array();
-            for ($i = 0; $i < min($videosPerPage, $numVideos); $i++) {
-                $videos[] = $video;
-            }
-        }
         return array('videos' => $videos, 'numVideos' => $numVideos);
     }
 
@@ -356,9 +347,7 @@ class Video_VideoHelper {
      */
     public static function getSpecificVideos($profile, $ids, $sort, $begin = 0, $end = 100) {
         W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_SecurityHelper.php');
-        if ($_GET['test_video_count'] === '0') { return array('videos' => array(), 'numVideos' => 0); }
 
-        if ($_GET['test_ids']) { var_dump($ids); }
         if (xg_count($ids) > 0) {
             $query = XN_Query::create('Content')
                              ->filter('type', '=', 'Video')

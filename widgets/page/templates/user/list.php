@@ -18,7 +18,7 @@
             } else { ?>
 				<?php XG_PageHelper::searchBar(array(
 					'url' => $this->_buildUrl('user', 'list'),
-					'buttonText' => xg_html('SEARCH'),
+					'buttonText' => xg_text('SEARCH'),
 				))?>
                 <div class="xg_module">
                     <div class="xg_module_body">

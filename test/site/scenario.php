@@ -20,6 +20,13 @@ class Scenario {
     /** Parts that others cannot do without */
     const NEEDED = array('launch', 'members');
 
+    /** Parts that need the results of others as well */
+    const AFTER = array(
+            'albums' => array('photos'),
+            'search' => array('photos', 'videos', 'forum', 'blog', 'events', 'groups', 'notes', 'friends'),
+            'activity' => array('photos'),
+            'profile' => array('settings'));
+
     public function __construct($url, $email, $password, $log = null, $mails = null) {
         $this->log = $log;
         $this->mails = $mails;
@@ -34,10 +41,10 @@ class Scenario {
     /** Runs the parts and returns the number of failures. */
     public function run($only = null) {
         $failures = 0;
+        if ($only) { foreach (array_merge($only, self::NEEDED) as $name) { $only = array_merge($only, array($name), self::AFTER[$name] ?? array()); } }
         foreach ((new ReflectionClass($this))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
             $name = $method->getName();
-            if (in_array($name, array('__construct', 'run'), true)) { continue; }
-            if ($only && ! in_array($name, $only) && ! in_array($name, self::NEEDED)) { continue; }
+            if (in_array($name, array('__construct', 'run'), true) || $only && ! in_array($name, $only)) { continue; }
             $start = microtime(true);
             try {
                 $this->$name();
@@ -210,9 +217,33 @@ class Scenario {
             $token = $person->data('doSignUp')['captchaToken'];
             $person->submit('doSignUp', array('emailAddress' => $this->addressOf($name), 'password' => self::PASSWORD, 'passwordConfirmation' => self::PASSWORD,
                     'birthdateMonth' => '4', 'birthdateDay' => '12', 'birthdateYear' => '1988', 'tosAgree' => 'true', 'captchaValue' => self::captcha($token)));
-            $person->submit('createProfile', array('fullName' => $name, 'photo' => $this->picture($name, 'jpeg', 500, 500), 'location' => 'Greenfield', 'country' => 'GB'));
+            $person->submit('createProfile', array('fullName' => $name, 'photo' => $this->picture($name, 'jpeg', 500, 500), 'location' => 'Greenfield', 'country' => 'GB') + $this->answers($person, 'createProfile'));
             if ($isPending) { $person->sees('pending approval'); } else { $person->open('/')->sees($name); }
         }
+    }
+
+    /** Returns an answer to each question of the network that must be answered: name of the field => value. */
+    private function answers(Visitor $person, $which) {
+        $answers = array();
+        foreach ($person->data($which) as $name => $value) {
+            if (! preg_match('/^question_\d+$/', $name) || $value !== '') { continue; }
+            $choices = array_filter($this->choicesOf($person, $name), 'strlen');
+            if ($choices) { $answers[$name] = end($choices); }
+        }
+        return $answers;
+    }
+
+    /** Returns the values of a list to choose from. */
+    private function choicesOf(Visitor $person, $name) {
+        return array_map(static fn ($option) => $option->getAttribute('value'), $person->find('//select[@name="' . $name . '"]/option'));
+    }
+
+    /** Returns the value of the box that belongs to the row or the entry with the given words. */
+    private function boxOf(Visitor $person, $words, $name = 'id[]') {
+        foreach ($person->find('//input[@type="checkbox"][@name="' . $name . '"]') as $box) {
+            if (strpos($box->getAttribute('aria-label'), $words) !== false) { return $box->getAttribute('value'); }
+        }
+        throw new RuntimeException("There is no box for “{$words}” at $person->url");
     }
 
     /** Returns a person's e-mail address; see join(). */
@@ -307,6 +338,30 @@ class Scenario {
 
     public function music() {
         $this->ada->open('/music/track/new')->submit('add_tracks_form', array('track_01' => $this->file('song.mp3', 'audio/mpeg')));
+        $this->ada->submit('editMultipleTracksForm', array('track00-title' => 'Rain on Leaves', 'track00-artist' => 'The Sprouts', 'track00-artistUrl' => 'example.org/sprouts', 'track00-year' => '2024',
+                'track00-licenseUrl' => 'other', 'track00-otherlicenseName' => 'Free for gardeners', 'track00-artwork' => $this->picture('Cover', 'png', 400, 400)))->sees('Rain on Leaves');
+        // Songs on other websites
+        $this->ada->open('/music/track/newLink')->submit('add_tracks_form', array('track_01' => 'no address'))->sees('no address');
+        $this->ok(strpos($this->ada->url, 'newLink') !== false, 'After an error there is another form');
+        $this->ada->submit('add_tracks_form', array('track_01' => 'https://music.example.org/files/Morning_Dew.mp3', 'track_02' => 'javascript:alert(1)'))->sees('javascript');
+        $this->same(array('Morning Dew', 'https://music.example.org'), array($this->ada->data('editMultipleTracksForm')['track00-title'], $this->ada->data('editMultipleTracksForm')['track00-trackHostUrl']), 'The details of a song from another website');
+        $this->ada->submit('editMultipleTracksForm', array('track00-artist' => 'Early <b>Birds</b>'))->sees('Rain on Leaves')->sees('Morning Dew');
+        // Order of the playlist
+        $songs = $this->ada->data('reorder-form')['tracks[]'];
+        $this->same(2, count($songs), 'The number of songs in the playlist');
+        $this->ada->submit('reorder-form', array(), 200, 'move=' . $songs[1] . ' -1');
+        $this->same(array_reverse($songs), $this->ada->open('/music/playlist/edit')->data('reorder-form')['tracks[]'], 'The songs in the changed order');
+        // Its details can be changed and emptied later
+        $song = $songs[1]; // new songs come first
+        $this->ada->open("/music/track/edit?id=$song");
+        $data = $this->ada->data('editMultipleTracksForm');
+        $this->same(array('The Sprouts', 'https://example.org/sprouts', '2024', 'other', 'Free for gardeners'), array_map(static fn ($name) => $data["track00-$name"], array('artist', 'artistUrl', 'year', 'licenseUrl', 'otherlicenseName')), 'The details of the song');
+        $this->ada->submit('editMultipleTracksForm', array('track00-year' => '', 'track00-artistUrl' => 'not a website'));
+        $this->same('', $this->ada->open("/music/track/edit?id=$song")->data('editMultipleTracksForm')['track00-year'], 'The year after it was removed');
+        $this->ben->open("/music/track/edit?id=$song", 403);
+        // Removing one
+        $this->ada->open('/music/playlist/edit')->press('delete');
+        $this->same(1, count($this->ada->open('/music/playlist/edit')->data('reorder-form')['tracks[]']), 'The number of songs after one was removed');
     }
 
     public function forum() {
@@ -324,26 +379,101 @@ class Scenario {
         $this->made['post'] = $this->ada->url;
         $this->ben->open($this->made['post'])->submit('createForBlogPost', array('comment' => 'Thank you, very useful!'));
         $this->guest->open($this->made['post'])->sees('Thank you, very useful!');
+
+        // Ada wants to read comments before others do, and has a post that is only for friends
+        $this->ada->open('/profiles/profile/privacySettings')->submit('settings_form', array('xg_profiles_moderateBlogComments' => 'Y'));
+        $this->ada->open('/profiles/blog/new')->submit('post_form', array('post_title' => 'My neighbours', 'post_body' => 'They mow the lawn at seven.', 'post_privacy' => 'me'), 200, 'post_action_publish')->sees('My neighbours');
+        $secret = $this->ada->url;
+        $this->guest->open($secret)->sees('Sign In')->doesNotSee('at seven');
+        $this->ben->open($secret, 403)->doesNotSee('at seven');
+        // A preview; going back changes nothing, and nothing is published yet
+        $post = array('post_title' => 'Tomatoes & <i>basil</i>', 'post_body' => 'They <b>like</b> each other.', 'tags' => 'tomatoes, basil', 'post_when' => 'later', 'postDate' => date('Y-m-d', strtotime('-2 days')), 'postTime' => '08:15');
+        $this->ada->open('/profiles/blog/new')->submit('post_form', $post, 200, 'post_action_preview')->sees('They like each other.')->sees('This is a preview');
+        $this->ada->submit('xg_blog_preview', array(), 200, 'post_action_edit');
+        $this->same($post, array_intersect_key($this->ada->data('post_form'), $post), 'The form after the preview');
+        $this->guest->open('/blog')->doesNotSee('Tomatoes');
+        $this->ada->submit('post_form', array('postDate' => '2031-02-31'), 200, 'post_action_publish')->sees('Please enter a correct date and time');
+        $this->ada->submit('post_form', array('postDate' => $post['postDate'], 'post_body' => ' '), 200, 'post_action_publish')->sees('Please enter something for: Entry');
+        $this->ada->submit('post_form', array('post_body' => $post['post_body']), 200, 'post_action_preview')->submit('xg_blog_preview', array(), 200, 'post_action_publish')->sees('8:15');
+        $tomatoes = $this->ada->url;
+        $this->guest->open('/blog')->follow('Tomatoes & basil')->sees('They like each other.')->sees('basil');
+        $this->same(parse_url($tomatoes, PHP_URL_PATH), parse_url($this->guest->url, PHP_URL_PATH), 'The address of the post');
+        // Changing it keeps the date; nobody else can change it
+        $this->ada->open($tomatoes)->follow('Edit Post')->submit('post_form', array('post_title' => 'Tomatoes'), 200, 'post_action_publish')->sees('8:15');
+        $edit = $this->ada->open($this->ada->url)->link('blog/edit');
+        $this->ben->open($edit, 403);
+        $this->ben->post(str_replace('blog/edit', 'blog/update', $edit), array('post_body' => 'Mine!'), 403);
+        // One for next week is not there yet
+        $this->ada->open('/profiles/blog/new')->submit('post_form', array('post_title' => 'Harvest plans', 'post_body' => 'Soon.', 'post_when' => 'later', 'postDate' => date('Y-m-d', strtotime('+7 days'))), 200, 'post_action_publish')->sees('Harvest plans');
+        $this->guest->open('/blog')->doesNotSee('Harvest plans');
+        $this->guest->open($this->ada->url)->sees('Sign In')->doesNotSee('Soon.');
+        $this->ada->press('Delete Post');
+        // Without a title the text is the title, and stays text
+        $this->ada->open('/profiles/blog/new')->submit('post_form', array('post_body' => 'Write &lt;xssprobe&gt; &amp; see'), 200, 'post_action_publish')->sees('Write <xssprobe> & see');
+        $this->same(0, count($this->guest->open('/blog')->sees('Write <xssprobe> & see')->find('//xssprobe')), 'Text of a post that became an element');
+        $this->ada->press('Delete Post');
+        $this->ada->open('/profiles/blog/new')->submit('post_form', array('post_title' => 'Half a thought', 'post_body' => 'Later.'), 200, 'post_action_draft');
+        $this->cora->open($this->made['post'])->submit('createForBlogPost', array('comment' => 'Mine smells of ' . str_repeat('old potatoes and ', 20) . 'roses.'));
+        $this->cora->open($this->made['post'])->submit('createForBlogPost', array('comment' => 'Buy worms at half price!'));
+        $this->guest->open($this->made['post'])->doesNotSee('half price')->doesNotSee('old potatoes');
+        $this->ok(strpos($this->mail($this->addressOf('Ada Moss'), 'new comment to approve')['text'], 'worms') !== false, 'The mail about a comment to approve does not contain it');
+        $this->ada->open('/profiles/blog/manageComments')->sees('Awaiting approval')->sees('Buy worms');
+        $this->ada->submit('xg_blog_comments', array(), 200, 'comment_action=approve')->sees('Buy worms'); // nothing was chosen
+        $this->ada->submit('xg_blog_comments', array('id[]' => array($this->boxOf($this->ada, 'Mine smells'))), 200, 'comment_action=approve')->sees('Buy worms');
+        $this->ada->submit('xg_blog_comments', array('id[]' => array($this->boxOf($this->ada, 'Buy worms'))), 200, 'comment_action=delete')->doesNotSee('Buy worms')->doesNotSee('Awaiting approval');
+        $this->guest->open($this->made['post'])->doesNotSee('half price')->sees('old potatoes');
+        $this->ada->open('/profiles/blog/managePosts')->sees('Half a thought')->sees('My neighbours')->sees('My first compost heap');
+        $draft = $this->boxOf($this->ada, 'Half a thought');
+        $this->ben->post('/profiles/blog/managePosts', array('id' => array($draft)));
+        $this->ada->open('/profiles/blog/managePosts')->submit('xg_blog_posts', array('id[]' => array($draft, $this->boxOf($this->ada, 'My neighbours'))))->doesNotSee('Half a thought')->doesNotSee('My neighbours')->sees('My first compost heap');
+        $this->ada->open($secret, 404);
+        $this->guest->open('/profiles/blog/managePosts')->sees('Already a member?');
+        $this->ada->open('/profiles/profile/privacySettings')->submit('settings_form', array('xg_profiles_moderateBlogComments' => 'N'));
     }
 
     public function events() {
-        $start = strtotime('+20 days');
-        $this->ben->open('/events/event/new')->submit('event_form', array('title' => 'Seed Swap', 'description' => 'Bring your spare seeds.', 'type' => 'meeting', 'location' => 'Village Hall', 'city' => 'Greenfield',
-                'startM' => date('n', $start), 'startD' => date('j', $start), 'startY' => date('Y', $start), 'startH' => '7', 'startI' => '00', 'startR' => 'pm'));
-        $this->ben->sees('Seed Swap');
-        $this->made['event'] = $this->ben->url;
+        $day = date('Y-m-d', strtotime('+20 days'));
+        $event = array('title' => 'Seed Swap', 'description' => 'Bring your spare seeds.', 'type' => 'meeting', 'location' => 'Village Hall', 'city' => 'Greenfield', 'website' => 'example.org/swap', 'startDate' => $day, 'startTime' => '19:00');
+        // The entries stay when something is wrong
+        $this->ben->open('/events/event/new')->submit('event_form', array('type' => '', 'endDate' => date('Y-m-d', strtotime('+18 days')), 'endTime' => '21:30') + $event)->sees('Please correct the following');
+        $this->same(array($day, '19:00', '21:30', 'Village Hall'), array_map(fn ($name) => $this->ben->data('event_form')[$name], array('startDate', 'startTime', 'endTime', 'location')), 'The fields of the event after an error');
+        $this->ben->submit('event_form', array('type' => 'meeting', 'endDate' => $day, 'startDate' => '2031-02-30'))->sees('Please enter a correct date and time for the start');
+        $this->ben->submit('event_form', array('startDate' => $day))->sees('Seed Swap');
         $this->guest->open('/events')->sees('Seed Swap');
-        $this->guest->follow('Seed Swap')->sees('Village Hall');
+        $this->guest->follow('Seed Swap')->sees('Village Hall')->sees('9:30');
         $this->made['event'] = $this->guest->url;
-        $this->ada->open($this->made['event'])->submit('rsvp', array('rsvp' => 'attending'));
+        $this->ok((bool) $this->guest->find('//a[@href="https://example.org/swap"]'), 'The website of the event is not a link');
+        $this->ada->open($this->made['event'])->submit('rsvpForm', array(), 200, 'rsvp=attending');
+        $this->ada->open($this->made['event'])->submit('rsvpForm', array(), 200, 'rsvp=not_attending');
+        $this->guest->open($this->made['event'])->sees('Not Attending (1)');
+        $this->ada->submit('rsvpForm', array(), 200, 'rsvp=attending');
+        // For calendars; the event is in the time zone of the network, but the file is in UTC
+        $file = $this->guest->open($this->made['event'])->follow('Export to Outlook')->body;
+        $this->ok(strpos($file, "BEGIN:VCALENDAR\r\n") === 0 && strpos($file, "\r\nSUMMARY:Seed Swap\r\n") !== false, 'The calendar file is not complete: ' . substr($file, 0, 300));
+        preg_match_all('/^DT(START|END):(\d{8}T\d{6}Z)\r$/m', $file, $times);
+        $this->same(9000, strtotime($times[2][1] ?? '') - strtotime($times[2][0] ?? ''), 'The length of the event in the calendar file');
+        // Without an end; then nobody can answer any more
+        $this->ben->open($this->made['event'])->follow('Edit Event')->submit('event_form', array('endDate' => '', 'endTime' => '', 'disableRsvp' => '1'))->doesNotSee('9:30');
+        $this->ok(! $this->ada->open($this->made['event'])->find('//form[@id="rsvpForm"]'), 'Answers are asked for where there are none');
+        $this->ben->open($this->made['event'])->follow('Edit Event')->submit('event_form', array('disableRsvp' => null));
     }
 
     public function groups() {
-        $this->ada->open('/groups/group/new')->submit('add_group_form', array('title' => 'Balcony Gardeners', 'description' => 'Small spaces, big harvests', 'url' => "balcony$this->run"));
+        $this->ada->open('/groups/group/new')->submit('add_group_form', array('title' => '', 'url' => "balcony$this->run", 'groupPrivacy' => 'public', 'feedActive' => null))->sees('Please correct the following');
+        $this->ok(! isset($this->ada->data('add_group_form')['feedActive']), 'A box that was not checked is checked again after an error');
+        $this->ada->submit('add_group_form', array('title' => 'Balcony Gardeners', 'description' => 'Small spaces, big harvests', 'externalWebsiteUrl' => 'example.org'));
         $this->guest->open('/groups')->sees('Balcony Gardeners');
         $this->guest->follow('Balcony Gardeners')->sees('Small spaces, big harvests');
         $this->made['group'] = $this->guest->url;
+        $this->ok((bool) $this->guest->find('//a[@href="https://example.org"]'), 'The website of the group is not a link');
         $this->ben->open($this->made['group']);
+        // A group that nobody can join without an invitation, but everybody can ask for one
+        $this->ada->open('/groups/group/new')->submit('add_group_form', array('title' => 'Secret Orchard', 'url' => "orchard$this->run", 'groupPrivacy' => 'private', 'allowInvitationRequests' => 'yes'))->sees('Secret Orchard');
+        $orchard = $this->ada->url;
+        $this->guest->open($orchard)->sees('Membership')->doesNotSee('Leave Group');
+        $this->cora->open($orchard)->submit('invitation_request_form', array('message' => 'I have three apple trees.'))->sees('has been sent');
+        $this->cora->open($orchard)->doesNotSee('Send Request');
+        $this->ok(strpos($this->mail('ada', 'Secret Orchard')['text'], 'I have three apple trees.') !== false, 'The mail about the request does not contain the message');
     }
 
     public function notes() {
@@ -456,7 +586,7 @@ class Scenario {
         $this->ben->open($this->made['event'])->follow('Invite More People')->sees('Already RSVPed');
         $this->ben->submit('invite_by_emails', array('emailAddresses' => 'cora at example'))->sees('do not seem to be valid');
         $this->ben->submit('invite_by_emails', array('emailAddresses' => "cora-$this->run@example.com, Dora Dell <dora-$this->run@example.com>", 'message' => 'There will be cake.'))->sees('Your invitations have been sent.');
-        $this->cora->open($this->addressIn($this->mail('cora', 'Seed Swap'), 'events'))->sees('Ben Fern has invited you')->submit('rsvp', array('rsvp' => 'might_attend'));
+        $this->cora->open($this->addressIn($this->mail('cora', 'Seed Swap'), 'events'))->sees('Ben Fern has invited you')->submit('rsvpForm', array(), 200, 'rsvp=might_attend');
         $this->guest->open($this->made['event'])->sees('Might attend (1)')->sees('Invited guest')->doesNotSee('dora');
         $this->ben->open($this->made['event']);
         $lists = array_map(static fn ($link) => $link->getAttribute('href'), $this->ben->find('//a[contains(@href, "showAttendees")]'));
@@ -526,8 +656,41 @@ class Scenario {
         return array_map(static fn ($box) => $box->getAttribute('value'), $person->find('//input[@name="ids[]"]'));
     }
 
+    /** Everything can be found, but only by those who may see it. */
     public function search() {
-        $this->guest->open('/search?q=slugs')->sees('How do you keep slugs away?');
+        $this->guest->open('/')->submit('xg_bar_search', array('q' => 'slugs'))->sees('How do you keep slugs away?');
+        $this->ok((bool) $this->guest->open('/search?q=lettuce')->sees('How do you keep slugs away?')->find('//ul[contains(@class, "xg_results")]//mark[.="lettuce"]'), 'The words that were found are not marked');
+        $this->guest->open('/search?q=slugs&type=photos')->doesNotSee('How do you keep slugs away?')->sees('find anything');
+        $this->guest->open('/search?q=slugs&type=nonsense')->sees('How do you keep slugs away?');
+        $this->guest->open('/search?' . http_build_query(array('q' => '"><xssprobe>', 'page' => 'abc', 'type' => '"><xssprobe>')));
+        $this->same(0, count($this->guest->find('//xssprobe')), 'Elements that were smuggled into the page');
+        $this->guest->open('/search')->sees('Search Results');
+        foreach (array('members' => 'Ada Moss', 'photos' => 'Red Tulips', 'events' => 'Seed Swap', 'groups' => 'Balcony Gardeners', 'posts' => 'My first compost heap', 'notes' => 'Watering plan') as $kind => $title) {
+            $this->guest->open('/search?' . http_build_query(array('q' => $title, 'type' => $kind)))->follow($title)->sees($title);
+        }
+        // Friends of Ada find a photo for friends and what was said about it; nobody else learns that it exists
+        $this->ada->open('/photo/photo/new')->submit('add_photos_form', array('photo01' => $this->picture('Pergola plan')));
+        $visibility = current(preg_grep('/visibility$/', array_keys($this->ada->data('editMultiplePhotosForm'))));
+        $this->ada->submit('editMultiplePhotosForm', array($visibility => 'friends'));
+        $this->ada->open('/photo/photo/listForContributor?screenName=' . $this->screenName('Ada'))->follow('pergola-plan');
+        $photo = $this->ada->url;
+        $this->ben->open($photo)->submit('comment_form', array('comment' => 'Quite a xylophone of beams.'));
+        $this->ben->open('/search?q=pergola')->sees('pergola-plan');
+        $this->ben->open('/search?q=xylophone')->sees('of beams');
+        foreach (array($this->guest, $this->cora) as $person) {
+            $person->open($photo, null)->doesNotSee('of beams');
+            $person->open('/search?q=pergola')->doesNotSee('pergola-plan')->sees('find anything');
+            $person->open('/search?q=xylophone')->doesNotSee('of beams')->sees('find anything');
+        }
+        // The same in a group that is only for its members
+        $this->ada->open('/groups')->follow('Secret Orchard')->submit('comment_form', array('comment' => 'The combination is a zeppelin.'));
+        $this->ada->open('/search?q=zeppelin')->sees('The combination');
+        foreach (array($this->guest, $this->cora, $this->ben) as $person) { $person->open('/search?q=zeppelin')->doesNotSee('The combination')->sees('find anything'); }
+        // The pictures of friends have a page of their own
+        $this->ben->open('/photo')->follow("My Friends' Photos")->sees('Red Tulips');
+        $this->ben->open('/video')->follow("My Friends' Videos");
+        $this->guest->open('/photo')->doesNotSee('My Photos');
+        $this->guest->open('/photo/photo/listFriends?screenName=' . $this->screenName('Ada'), null);
     }
 
     /** The owner puts every kind of box on the main page, and tries all of their settings. */
@@ -557,9 +720,9 @@ class Scenario {
         $feed = new DOMDocument();
         $this->ok($feed->loadXML($this->guest->open('/activity/log/list?fmt=rss')->body), 'The feed of the latest activity is not valid');
         $this->ok($feed->getElementsByTagName('item')->length > 1, 'The feed of the latest activity is empty');
-        $count = count($this->ben->open('/activity')->find('//*[contains(@class, "activityitem")]'));
+        $entry = $this->ben->open('/activity')->button('activity/log/remove')->getAttribute('formaction');
         $this->ben->press('activity/log/remove');
-        $this->same($count - 1, count($this->ben->open('/activity')->find('//*[contains(@class, "activityitem")]')), 'Entries after one was deleted');
+        $this->ok(! in_array($entry, array_map(static fn ($button) => $button->getAttribute('formaction'), $this->ben->open('/activity')->find('//button[@formaction]')), true), 'The entry that was deleted is still there');
     }
 
     /** The owner changes the menu of the network. */
@@ -728,6 +891,96 @@ class Scenario {
         $mail = $this->mail($this->addressOf('Ben Fern'), 'Harvest & feast');
         $this->ok(strpos($mail['text'], 'See you there!') !== false, 'The message to everybody is incomplete');
         $this->ok($this->hasMail($this->email), 'The sender got no copy');
+    }
+
+    /** What members say about themselves, and how their pages look. */
+    public function profile() {
+        // Questions of every kind
+        $form = 'xg_questions_form';
+        $new = count($this->olivia->open('/main/membership/questions')->find('//ul[@data-sortable="questions"]/li'));
+        foreach (array(array('Your garden on the web', 'url'), array('Digging since', 'date'), array('What do you grow?', 'select'), array('Phone number', 'text')) as $i => list($title, $type)) {
+            $this->olivia->submit($form, array('questions[' . ($new + $i) . '][question_title]' => $title, 'questions[' . ($new + $i) . '][answer_type]' => $type)
+                    + ($type === 'select' ? array('questions[' . ($new + $i) . '][answer_choices]' => 'Fruit, Herbs, Leeks & beans', 'questions[' . ($new + $i) . '][answer_multiple]' => '1') : array())
+                    + ($title === 'Phone number' ? array('questions[' . ($new + $i) . '][private]' => '1') : array()))->sees('successfully saved');
+        }
+        $this->ada->open('/profiles/settings/editProfileInfo')->submit('settings_form', array('location' => 'Greenfield'))->sees('Favourite season');
+        $this->ok((bool) $this->ada->find('//*[contains(@class, "errordesc")]'), 'A question that must be answered was left out, and nobody minds');
+        $field = function ($words) {
+            foreach ($this->ada->find('//form[@id="settings_form"]//*[starts-with(@name, "question_")]') as $field) {
+                for ($node = $field; $node && $node->nodeName !== 'form'; $node = $node->parentNode) {
+                    if (in_array($node->nodeName, array('p', 'fieldset', 'div', 'dd')) && strpos($node->textContent, $words) !== false) { return $field->getAttribute('name'); }
+                    if (in_array($node->nodeName, array('p', 'fieldset'))) { break; }
+                }
+            }
+            throw new RuntimeException("There is no field for the question “{$words}”");
+        };
+        $answers = array($field('Favourite season') => 'Autumn', $field('Your garden on the web') => 'garden.example.org/ada', $field('Phone number') => '555 & 1234', $field('What do you grow?') => array('Fruit', 'Leeks & beans'));
+        $this->ada->submit('settings_form', array($field('Your garden on the web') => 'not a website') + $answers)->sees('Please correct the following');
+        $this->same('555 & 1234', $this->ada->data('settings_form')[$field('Phone number')], 'An answer after an error');
+        $this->ada->submit('settings_form', $answers)->sees('successfully saved');
+        $this->same(array('Fruit', 'Leeks & beans'), array_values((array) $this->ada->data('settings_form')[$field('What do you grow?')]), 'The chosen answers');
+        $this->guest->open($this->made['Ada'])->sees('Autumn')->sees('Leeks & beans')->sees('garden.example.org/ada')->doesNotSee('555');
+        $this->ok((bool) $this->guest->find('//a[contains(@href, "garden.example.org/ada")]'), 'The website is not a link');
+        $this->ben->open($this->made['Ada'])->doesNotSee('555');
+        $this->olivia->open($this->made['Ada'])->sees('555 & 1234');
+        $this->ada->open($this->made['Ada'])->sees('555 & 1234');
+
+        // The boxes of the profile page
+        $boxes = fn () => array_map(static fn ($node) => preg_replace('/ .*/', '', str_replace('xg_module ', '', $node->getAttribute('class'))), $this->guest->open($this->made['Ada'])->find('//*[@id="xg_layout_column_1"]/*[contains(@class, "xg_module")]'));
+        $before = $boxes();
+        $this->ada->open('/profiles/profile/edit');
+        $data = $this->ada->data('xg_arrange_form');
+        $this->ok(in_array('left', $data['places[]'], true) && in_array('center', $data['places[]'], true), 'The places of the boxes');
+        $places = $data['places[]'];
+        $moved = array_search('center', $places, true);
+        $places[$moved] = 'left';
+        $this->ada->submit('xg_arrange_form', array('places[]' => $places))->sees('successfully saved');
+        $this->same(count($before) + 1, count($boxes()), 'The number of boxes at the left of the profile page');
+        $second = clone $this->ada;
+        $second->open('/profiles/profile/edit')->submit('xg_arrange_form', array(), 200, 'move=1:-1');
+        $this->ada->submit('xg_return_to_default_form');
+        $this->same($before, $boxes(), 'The boxes of the profile page after it was reset');
+        $this->tryBoxes($this->ada, $this->made['Ada']);
+
+        // A new address for the profile page; the old one leads to it
+        $this->ada->open('/profiles/settings/editProfileAddress')->submit('updateProfileAddress', array('profileAddress' => 'Ada & Co'))->sees('Please correct the following');
+        $this->ada->submit('updateProfileAddress', array('profileAddress' => basename(parse_url($this->made['Ben'], PHP_URL_PATH))))->sees('Please correct the following');
+        $this->ada->submit('updateProfileAddress', array('profileAddress' => 'greenada'))->sees('successfully saved');
+        $this->guest->open('/profile/greenada')->sees('Ada Moss');
+        $this->guest->open($this->made['Ada'])->sees('Ada Moss');
+        $this->same('/profile/greenada', parse_url($this->guest->url, PHP_URL_PATH), 'The old address of the profile page leads to the new one');
+        $this->made['Ada'] = $this->guest->url;
+
+        // Privacy
+        $this->ada->open('/profiles/profile/privacySettings')->submit('settings_form', array('defaultVisibility' => 'friends', 'addCommentPermission' => 'friends', 'activityFriendships' => null))->sees('successfully saved');
+        $data = $this->ada->open('/profiles/profile/privacySettings')->data('settings_form');
+        $this->same(array('friends', 'friends', false, true), array($data['defaultVisibility'], $data['addCommentPermission'], isset($data['activityFriendships']), isset($data['activityNewContent'])), 'The privacy settings');
+        $this->ada->submit('settings_form', array('defaultVisibility' => 'all', 'addCommentPermission' => 'all', 'activityFriendships' => 'Y'));
+        // E-mail: nothing at all, and everything again
+        $this->ada->open('/profiles/profile/emailSettings')->submit('settings_form', array('emailNeverPref' => 'Y'))->sees('successfully saved');
+        $this->same(array(), array_keys(array_diff_key($this->ada->data('settings_form'), array('xg_token' => 1, 'emailNeverPref' => 1, 'autoFollowOnReplyPref' => 1))), 'E-mails for somebody who wants none');
+        $kinds = array_filter(array_map(static fn ($box) => $box->getAttribute('name'), $this->ada->find('//*[@id="xg_mail_kinds"]//input[@type="checkbox"]')));
+        $this->ada->submit('settings_form', array('emailNeverPref' => null) + array_combine($kinds, array_map(static fn ($name) => $name === 'emailActivityPref' ? 'activity' : 'Y', $kinds)))->sees('successfully saved');
+        $this->ok(isset($this->ada->data('settings_form')['emailNewMessagePref']), 'The kinds of e-mail that were switched on again');
+    }
+
+    /** Problems and ideas reach the administrators, from members and from visitors. */
+    public function reports() {
+        $this->ada->open($this->made['photo'])->follow('main/index/report')->submit('xg_contact_form', array('category' => 'spam', 'message' => "This is not a <tulip>.\nIt is a daffodil."))->sees('Your message has been sent');
+        $mail = $this->mail($this->email, 'Ada Moss');
+        foreach (array('This is not a <tulip>.', 'Spam', $this->made['photo']) as $words) { $this->ok(strpos($mail['text'], $words) !== false, "The report does not contain “{$words}”:\n" . $mail['text']); }
+        $this->ok(strpos($mail['html'], '<tulip>') === false, 'HTML in a report');
+        $this->ada->open('/main/index/report')->submit('xg_contact_form', array('message' => ' '))->sees('Please enter a message');
+        // Visitors have to show that they are people
+        $visitor = new Visitor('Somebody', $this->url);
+        $visitor->open('/')->follow('main/index/report')->submit('xg_contact_form', array('message' => 'Cheap pills'))->sees('could not confirm');
+        $visitor->open('/main/index/feedback');
+        sleep(3);
+        $visitor->submit('xg_contact_form', array('message' => 'Lovely website!', 'email' => 'no address', 'captchaValue' => self::captcha($visitor->data('xg_contact_form')['captchaToken'])))->sees('does not seem to be valid');
+        sleep(3);
+        $visitor->submit('xg_contact_form', array('email' => "ivy-$this->run@example.com", 'captchaValue' => self::captcha($visitor->data('xg_contact_form')['captchaToken'])))->sees('Your message has been sent');
+        $mail = $this->mail($this->email, 'feedback');
+        $this->ok(strpos($mail['text'], 'Lovely website!') !== false && strpos(json_encode($mail['headers']), "ivy-$this->run@example.com") !== false, 'The feedback of a visitor cannot be answered');
     }
 
     /** Categories of the forum, and its styles. */

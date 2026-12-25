@@ -23,6 +23,16 @@ function xg_count($list) {
     return $list === null || $list === false || $list === '' ? 0 : 1;
 }
 
+/**
+ * Reads what serialize() has written. Unlike unserialize(), it never creates objects, so that text from
+ * outside can do no harm, and it does not complain about other text.
+ *
+ * @return mixed  the value, or false
+ */
+function xg_unserialize($text) {
+    return is_string($text) && $text !== '' ? @unserialize($text, array('allowed_classes' => false)) : false;
+}
+
 /** Returns the number that a value stands for. PHP 8 refuses to calculate with '' and other text; PHP 5 used 0. */
 function xg_to_number($value) {
     return is_int($value) || is_float($value) ? $value : (is_numeric($value) ? $value + 0 : (is_bool($value) ? (int) $value : (is_string($value) ? (float) $value : 0)));

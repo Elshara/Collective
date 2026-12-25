@@ -20,7 +20,7 @@
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->sortOptions,
                 'searchUrl' => $this->_buildUrl('video', 'search'),
-                'searchButtonText' => xg_html('SEARCH_VIDEOS'),
+                'searchButtonText' => xg_text('SEARCH_VIDEOS'),
                 'extraTemplateArgs' => array(),
                 'feedUrl' => $this->_buildUrl('video','listForContributor',array('screenName'=>$this->user->title,'rss'=>'true','xn_auth'=>'no')),
                 'feedTitle' => xg_text('LATEST_VIDEOS'),

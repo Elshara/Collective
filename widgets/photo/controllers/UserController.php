@@ -1,13 +1,6 @@
 <?php
 
 class Photo_UserController extends W_Controller {
-    /** The number of photo thumbs on a two column view. */
-    const NUM_THUMBS_TWOCOLUMNVIEW = 10; // 5 rows with 2 columns
-    /** The number of photo thumbs on a six column view. */
-    const NUM_THUMBS_SIXCOLUMNVIEW = 30; // 5 rows with 6 columns
-    /** The number of user profile thumbs on a grid view. */
-    const NUM_THUMBS_GRIDVIEW = 21; // 7 rows with 3 columns
-
     protected function _before() {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
@@ -116,90 +109,13 @@ class Photo_UserController extends W_Controller {
         }
     }
 
+    /** The network has one list of members for all features. */
     public function action_list() {
-        $this->searchFor = $_GET['searchFor'];
-
-        self::handleSortingAndPagination(array('searchFor' => $this->searchFor));
-        Photo_FullNameHelper::initialize($this->users);
-
-        $this->pageUrl = $this->_buildUrl('user', 'list');
-        if (isset($_GET['searchFor'])) {
-            $this->pageUrl = Photo_HtmlHelper::addParamToUrl($this->pageUrl, 'searchFor', $_GET['searchFor']);
-        }
-        $this->friendStatus = Photo_UserHelper::getFriendStatusFor($this->_user, $this->users);
-        $this->bodyId = 'list-users';
+        $this->redirectTo(W_Cache::getWidget('profiles')->buildUrl('friend', 'list', isset($_GET['searchFor']) ? array('q' => $_GET['searchFor']) : null));
     }
 
     public function action_listFriends() {
-        $this->searchFor = $_GET['searchFor'];
-        $this->screenName = $_GET['screenName'];
-        if (! $this->screenName) {
-            XG_SecurityHelper::redirectIfNotMember();
-            $this->screenName = $this->_user->screenName;
-        }
-
-        // Note that we're querying only for friends (not pending), and only
-        // those friends that have used this app
-        self::handleSortingAndPagination(array('searchFor' => $this->searchFor,
-                                               'friendsOf' => $this->screenName));
-        Photo_FullNameHelper::initialize($this->users);
-
-        $this->pageUrl = $this->_buildUrl('user', 'listFriends');
-        if (isset($_GET['searchFor'])) {
-            $this->pageUrl = Photo_HtmlHelper::addParamToUrl($this->pageUrl, 'searchFor', $_GET['searchFor']);
-        }
-        $this->pageUrl = Photo_HtmlHelper::addParamToUrl($this->pageUrl, 'screenName', $this->screenName);
-        $this->friendStatus = Photo_UserHelper::getFriendStatusFor($this->_user, $this->users);
-        $this->bodyId = 'list-friends';
-    }
-
-
-    /**
-     * Handles pagination and sorting for the list actions.
-     *
-     * @param filters    The filters for selecting the users
-     *                   (see Photo_userHelper::getSortedUsers)
-     * @param numPerPage The number of thumbs per page
-     */
-    private function handleSortingAndPagination($filters = null, $numPerPage = self::NUM_THUMBS_GRIDVIEW) {
-        $begin = 0;
-        if (preg_match('@^[.0-9]+$@u', $_GET['page']) && ($_GET['page'] > 0)) {
-            $begin = ($_GET['page'] - 1) * $numPerPage;
-        }
-
-        if ($_GET['sort']) {
-            $knownSorts = Photo_UserHelper::getKnownSortingOrders();
-            $this->sort = $knownSorts[$_GET['sort']];
-        }
-        if (!$this->sort) {
-            $this->sort = Photo_UserHelper::getMostRecentSortingOrder();
-        }
-
-        $userData = Photo_UserHelper::getSortedUsers($filters,
-                                                     $this->sort,
-                                                     $begin,
-                                                     $begin + $numPerPage);
-
-        // Safety measure if an invalid page number was entered
-        if (($begin >= $userData['numUsers']) && ($userData['numUsers'] > 0)) {
-            $begin    = ((int)($userData['numUsers'] - 1) / $numPerPage) * $numPerPage;
-            $userData = Photo_UserHelper::getSortedUsers($filters,
-                                                         $this->sort,
-                                                         $begin,
-                                                         $begin + $numPerPage);
-        }
-
-         if ($_GET['test_page_items']) {
-            $userData['users'] = array();
-            for ($i = 0; $i < $_GET['test_page_items']; $i++) {
-                $userData['users'][] = Photo_UserHelper::loadOrCreate('Ning');
-            }
-            $userData['numUsers'] = $_GET['test_total_items'] ? $_GET['test_total_items'] : $_GET['test_page_items'];
-        }
-
-        $this->users    = $userData['users'];
-        $this->page     = 1 + (int)($begin / $numPerPage);
-        $this->numPages = $userData['numUsers'] == 0 ? 1 : 1 + (int)(($userData['numUsers'] - 1) / $numPerPage);
-        $this->totalUsers = $userData['numUsers'];
+        if (! isset($_GET['screenName'])) { XG_SecurityHelper::redirectIfNotMember(); }
+        $this->redirectTo(User::quickFriendsUrl($_GET['screenName'] ?? $this->_user->screenName));
     }
 }

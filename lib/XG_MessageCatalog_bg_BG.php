@@ -2462,7 +2462,7 @@ class XG_MessageCatalog_bg_BG extends XG_AbstractMessageCatalog {
         'BACK_TO_GROUP' => '←Обратно към %s',
         'GROUP_ADMIN_DISCUSSIONS' => 'Дискусии на Администраторите на Групи',
         'MOST_MEMBERS' => 'Най-много Членове',
-        'THIS_SETS_URL_OF_GROUP' => 'Това настройва URL адрес на групата Ви: <br />http://%s/<strong>groupwebaddress</strong>',
+        'THIS_SETS_URL_OF_GROUP' => 'Това настройва URL адрес на групата Ви: <br />%s/<strong>groupwebaddress</strong>',
         'LIKE_WHAT_YOU_SEE' => 'Харесва ли Ви видяното на %s? Присъединете се сега!',
         'LIKE_WHAT_YOU_SEE_GROUP' => 'Харесва ли Ви видяното в %s? Присъединете се сега!',
         'MEMBERS_COLON' => 'Членове:',

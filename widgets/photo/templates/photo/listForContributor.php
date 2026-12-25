@@ -32,7 +32,7 @@ if ($this->myOwnPhotos) {
                 'rowSize' => 5,
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->sortOptions,
-                'searchButtonText' => xg_html('SEARCH_PHOTOS'),
+                'searchButtonText' => xg_text('SEARCH_PHOTOS'),
                 'searchUrl' => $this->_buildUrl('photo', 'search'),
                 'extraTemplateArgs' => array('showCreator' => false, 'context' => 'user'),
                 'feedUrl' => $this->_buildUrl('photo', 'listForContributor', array('screenName' => $this->user->title, 'rss' => 'yes', 'xn_auth' => 'no')),

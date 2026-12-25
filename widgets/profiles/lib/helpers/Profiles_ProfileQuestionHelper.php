@@ -2,8 +2,9 @@
 
 class Profiles_ProfileQuestionHelper {
 
+    /** Returns the questions of the network; see fromForm() */
     public static function getQuestions(W_Widget $w) {
-        return unserialize(urldecode($w->config['profileQuestions']));
+        return xg_unserialize(urldecode((string) $w->config['profileQuestions'])) ?: array();
     }
 
     /** Returns the types of questions: name => label */

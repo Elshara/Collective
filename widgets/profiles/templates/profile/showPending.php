@@ -27,29 +27,7 @@ xg_header('manage', xg_text('XS_PAGE', xg_username($this->profile)));
                   <img class="photo left" style="margin-right:7px" src="<?= XG_UserHelper::getThumbnailUrl($this->profile,64,64) ?>" alt="<?= xnhtmlentities(xg_username($this->profile)) ?>" />
                   <p class="last-child clear">
                     <strong><?= xnhtmlentities(xg_username($this->profile)) ?></strong><br />
-                    <?php
-$additionalInfo = '';
-$line = array();
-if (XG_UserHelper::getAge($this->profile)) {
-    $line[] = XG_UserHelper::getAge($this->profile);
-}
-$gender = XG_UserHelper::getGender($this->profile);
-if ($gender) {
-    $line[] = ($gender == 'f') ? xg_html('FEMALE') : xg_html('MALE');
-}
-if (xg_count($line)) {
-    $additionalInfo .= implode(', ', (array) $line) . '<br />';
-}
-$location = XG_UserHelper::getLocation($this->profile);
-if ($location) {
-    $additionalInfo .= xnhtmlentities($location) . '<br />';
-}
-$country = XG_UserHelper::getCountry($this->profile);
-if ($country) {
-    $additionalInfo .= (($country == 'US') ? xg_html('UNITED_STATES') : xnhtmlentities($country)) . '<br />';
-}
-                    ?>
-                    <?= $additionalInfo ?>
+                    <?= xg_age_and_location($this->profile, false, true) ?><br />
                     <?= xg_send_message_link($this->profile->screenName, null) ?>
                   </p>
                 </fieldset>
@@ -61,8 +39,8 @@ if ($country) {
               <div class="xg_module_body">
                 <h3><?= xg_html('ABOUT_X', xnhtmlentities(xg_username($this->profile))) ?></h3>
                 <dl>
-                <?php foreach ($this->questionsAndAnswers as $question => $answer) { ?>
-                    <dt><?= $question . ($answer['private'] ? '<small class="private">'.xg_html('PRIVATE').'</small>' : '') ?></dt>
+                <?php foreach ($this->answers as $answer) { ?>
+                    <dt<?= $answer['private'] ? ' class="private" title="' . xg_html('PRIVATE_QUESTION') . '"' : '' ?>><?= $answer['question'] ?></dt>
                     <dd><?= xg_nl2br(xg_resize_embeds(xg_shorten_linkText($answer['answer']), 530)) ?></dd>
                 <?php } ?>
                 </dl>

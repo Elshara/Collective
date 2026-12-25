@@ -192,15 +192,14 @@ class Index_MembershipHelper {
             $profiles = XG_Cache::profiles(User::screenNames($members['users']));
             foreach ($members['users'] as $user) {
                 if (! ($profile = $profiles[$user->contributorName])) { continue; }
-                $gender = mb_strtolower((string) XG_UserHelper::getGender($profile));
+                $gender = XG_UserHelper::GENDERS[XG_UserHelper::getGender($profile)] ?? null;
                 $country = XG_UserHelper::getCountry($profile);
                 $row = array(xg_username($profile), xg_absolute_url('/profile/' . User::profileAddress($user->contributorName)), $profile->email,
-                        $gender === 'm' ? xg_text('MALE') : ($gender === 'f' ? xg_text('FEMALE') : ''), XG_UserHelper::getLocation($profile),
+                        $gender ? xg_text($gender) : '', XG_UserHelper::getLocation($profile),
                         $country ? xg_text('COUNTRY_' . $country) : '', XG_UserHelper::getAge($profile), XG_UserHelper::getBirthdate($profile), xg_date('Y-m-d', $user->createdDate));
                 foreach ($questions as $question) {
                     $answer = $user->my->{'xg_profiles_answer_q' . $question['questionCounter']};
-                    $values = is_string($answer) && preg_match('/^a:\d+:/', $answer) ? @unserialize($answer, array('allowed_classes' => false)) : null;
-                    $row[] = is_array($values) ? implode(', ', $values) : $answer;
+                    $row[] = $question['answer_type'] === 'select' ? str_replace("\n", ', ', (string) $answer) : ($question['answer_type'] === 'date' ? substr((string) $answer, 0, 10) : $answer);
                 }
                 self::writeRow($output, $row);
             }

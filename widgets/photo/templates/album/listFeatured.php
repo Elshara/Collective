@@ -17,7 +17,7 @@
                 'rowSize' => 5,
                 'pageSize' => $this->pageSize,
                 'sortOptions' => null,
-                'searchButtonText' => xg_html('SEARCH_ALBUMS'),
+                'searchButtonText' => xg_text('SEARCH_ALBUMS'),
                 'searchUrl' => $this->_buildUrl('album', 'search'),
                 'extraTemplateArgs' => array('showCreator' => true, 'coverPhotos' => $this->coverPhotos),
                 'feedUrl' => null,

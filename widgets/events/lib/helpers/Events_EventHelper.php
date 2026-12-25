@@ -13,24 +13,6 @@ class Events_EventHelper {
     static public $count = 0;
 
     /**
-     *  Cleans up a URL entered by the user.
-     *  Returns an empty string if the URL is just "http://".
-     *
-     *  @param      $url   string
-     *  @return     string the trimmed URL, with http:// prepended if missing.
-     */
-    public static function url($url) {
-        $url = trim($url);
-        if (preg_match('#^(https?://)?$#ui',$url)) {
-            return '';
-        }
-        if (!preg_match('#^(https?|ftp)://#ui',$url)) {
-            $url = 'http://'.$url;
-        }
-        return $url;
-    }
-
-    /**
      *  Converts the date from string to Unix timestamp
      *
      *  @param      $dateStr    string|int      Any of: Unix timestamp, YYYY-MM-DD, YYYY-MM-DD HH:II, or null (for the current time)

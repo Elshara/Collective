@@ -1,4 +1,4 @@
-<?php xg_header(null, $title = xg_text('DEVELOPER_TERMS_OF_SERVICE'), null, array('displayHeader' => false, 'xgDivClass' => 'account legal', 'hideNingbar' => true, 'noHead' => true)); ?>
+<?php xg_header(null, $title = xg_text('DEVELOPER_TERMS_OF_SERVICE'), null, array('displayHeader' => false, 'xgDivClass' => 'account legal', 'hideNingbar' => true)); ?>
 <div id="xg_body">
     <div class="xg_module xg_lightborder">
         <div class="xg_module_body pad">

@@ -103,7 +103,6 @@ class XG_FeedHelper {
                 echo $feed;
                 exit();
             }
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         } catch (Exception $e) {
             /* If something went wrong with the cache request, then
              * proceed if it's a cache miss */

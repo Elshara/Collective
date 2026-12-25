@@ -29,7 +29,7 @@
                     <?php if (!$compact && $canAccessEventDetails) {?>
                         <?php if ($event->my->street) {?><?=xg_html('STREET_COLON')?> <strong><?=xnhtmlentities($event->my->street)?></strong><br /><?php } ?>
                         <?php if ($event->my->city) {?><?=xg_html('CITY_COLON')?> <strong><?=xnhtmlentities($event->my->city)?></strong><br /><?php } ?>
-                        <?php if ($event->my->website) {?><?=xg_html('WEBSITE_OR_MAP_COLON')?> <a href="<?=xnhtmlentities($event->my->website)?>"><?=xg_excerpt(xnhtmlentities($event->my->website),30)?></a><br /><?php } ?>
+                        <?php if ($event->my->website) {?><?=xg_html('WEBSITE_OR_MAP_COLON')?> <?= XG_HttpHelper::websiteLink($event->my->website) ?><br /><?php } ?>
                         <?php if ($event->my->contactInfo) { ?><?=xg_html('CONTACT_INFO_COLON')?> <strong><?=xnhtmlentities($event->my->contactInfo)?></strong><br /><?php } ?>
                     <?php } ?>
                     <span id="eventTypes"><?=xg_html('EVENT_TYPE_COLON')?> <?=Events_TemplateHelper::type($event)?></span><br />

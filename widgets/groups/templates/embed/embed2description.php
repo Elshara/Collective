@@ -16,7 +16,7 @@
                 <p>
                     <?php if ($this->group->my->externalWebsiteUrl) { ?>
                         <?= xg_html('WEBSITE_COLON') ?>
-                        <a href="<?= xnhtmlentities($this->group->my->externalWebsiteUrl) ?>"><?= xnhtmlentities($this->group->my->externalWebsiteUrl) ?></a><br/>
+                        <?= XG_HttpHelper::websiteLink($this->group->my->externalWebsiteUrl) ?><br/>
                     <?php } ?>
                     <?php if ($this->group->my->location) { ?>
                         <?= xg_html('LOCATION_COLON') ?>

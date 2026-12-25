@@ -98,7 +98,7 @@ class EventCalendar extends W_Model {
             list($y,$m) = explode('-',$ym);
             $monthData  = array_fill(1,XG_DateHelper::lastDay($y,$m),0);
             if (is_object($value)) {
-                foreach(unserialize($value->my->eventCounts) as $day=>$cnt)
+                foreach(xg_unserialize($value->my->eventCounts) as $day=>$cnt)
                     $monthData[$day] = $cnt;
             }
             $res[$ym] = $monthData;
@@ -189,7 +189,7 @@ class EventCalendar extends W_Model {
                 $cal->my->month     = $ym;
                 $calendars[$ym]     = $cal;
             } else {
-                $cnt[$ym]           = unserialize($cal->my->eventCounts);
+                $cnt[$ym]           = xg_unserialize($cal->my->eventCounts);
                 $calendars[$ym]     = W_Content::create($cal);
             }
         }

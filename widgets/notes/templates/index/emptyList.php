@@ -18,7 +18,7 @@
 		<?php if ($this->showSearch) {
 			XG_PageHelper::searchBar(array(
 				'url' => Notes_UrlHelper::url('search'),
-				'buttonText' => xg_html('SEARCH_NOTES'),
+				'buttonText' => xg_text('SEARCH_NOTES'),
 			));
 		} ?>
         <div class="xg_module">

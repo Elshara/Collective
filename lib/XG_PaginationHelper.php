@@ -1,131 +1,104 @@
 <?php
 
 /**
- * Useful functions for displaying pagination.
+ * Prints links to the pages of long lists.
  */
 class XG_PaginationHelper {
 
     /**
-     * Displays the pagination. The current page number is determined from the URL.
+     * Prints the links. The number of the current page is taken from the address.
      *
-     * @param $totalCount integer  The total number of items.
-     * @param $pageSize integer  The number of items displayed per page.
-     * @param $classes string  Additional CSS classes for the ul element
-     * @param $url string  The URL of the current page, or NULL to determine it automatically, or # for JavaScript implementations.
-     * @param $pageParamName string The name of the url parameter for the page number; defaults to 'page'
-     * @param $listOnly boolean  true to output list items only, false (default) to output ul tags as well
+     * @param $totalCount integer  number of all items
+     * @param $pageSize integer  number of items on one page
+     * @param $classes string  additional style classes for the list
+     * @param $url string  the address of the list, or null for that of the current page
+     * @param $pageParamName string  name of the parameter for the number of the page; "page" by default
+     * @param $listOnly boolean  whether to print only the li elements
+     * @param $extraURLData string  added to the addresses, e.g., #comments
      */
-    public static function outputPagination($totalCount, $pageSize, $classes = '', $url = NULL, $pageParamName = NULL, $listOnly = false, $extraURLData = '') {
+    public static function outputPagination($totalCount, $pageSize, $classes = '', $url = null, $pageParamName = null, $listOnly = false, $extraURLData = '') {
         $pagination = self::computePagination($totalCount, $pageSize, $url, $pageParamName);
         self::outputPaginationProper($pagination['targetUrl'], $pagination['pageParamName'], $pagination['curPage'], $pagination['numPages'], $classes, $listOnly, $extraURLData);
     }
 
     /**
-     * Computes pagination values, suitable for use with outputPaginationProper().
-     * The current page number is determined from the URL.
+     * Computes the values for outputPaginationProper().
      *
-     * @param $total integer  The total number of items.
-     * @param $pageSize integer  The number of items displayed per page.
-     * @param $url string  The URL of the current page, or NULL to determine it automatically, or # for JavaScript implementations.
-     * @param $pageParamName string The name of the url parameter for the page number; defaults to 'page'
-     * @return array  targetUrl, pageParamName, curPage, and numPages - see outputPaginationProper() for details.
+     * @param $total integer  number of all items
+     * @param $pageSize integer  number of items on one page
+     * @param $url string  the address of the list, or null for that of the current page
+     * @param $pageParamName string  name of the parameter for the number of the page; "page" by default
+     * @return array  targetUrl, pageParamName, curPage, numPages
      */
-    public static function computePagination($total, $pageSize, $url = NULL, $pageParamName = NULL) {
-        if (! $pageParamName) { $pageParamName = 'page'; }
-        $vars = $_GET;
-        if ($url && $url != '#') {
-            $parsedUrl = parse_url($url);
-            parse_str($parsedUrl['query'], $vars);
-        }
-        $currentPage = $vars[$pageParamName] ? $vars[$pageParamName] : 1;
-        unset($vars['popDownMessage']);
-        unset($vars[$pageParamName]);
-        $path = preg_replace('/\?.*/u', '', $url ? $url : XG_HttpHelper::currentUrl());
-        $path .= '?' . http_build_query($vars);
-        $path = preg_replace('/&$/u', '', $path);
-        // BAZ-2587 [Jon Aquino 2007-04-18]
-        $path = XG_HttpHelper::removeParameter($path, 'commentId');
-        if ($url == '#') { $path = '#'; }
-        $pageCount = ceil($total / $pageSize);
-        return array('targetUrl' => $path, 'pageParamName' => $pageParamName, 'curPage' => $currentPage, 'numPages' => $pageCount);
+    public static function computePagination($total, $pageSize, $url = null, $pageParamName = null) {
+        $pageParamName = $pageParamName ?: 'page';
+        $url = $url ?: XG_HttpHelper::currentUrl();
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $parameters);
+        // The last three are only meant for the page that somebody has just seen
+        $targetUrl = XG_HttpHelper::removeParameters($url, array($pageParamName, 'popDownMessage', 'commentId', 'saved'));
+        return array('targetUrl' => $targetUrl, 'pageParamName' => $pageParamName, 'curPage' => self::number($parameters[$pageParamName] ?? 1), 'numPages' => (int) ceil($total / max(1, $pageSize)));
     }
 
     /**
-     * Displays the pagination.
+     * Prints the links: to the first and last pages, and to those around the current one.
      *
-     * The pagination links display the first 3 pages, then links to the
-     * 7 around the current page , then links to the last 3.
-     *
-     * In practice this means:
-     *         If there are <= 13 pages, links to all pages are shown.
-     *         For > 13 pages, link to first 3, (current/2 - 3) -> (current/2 + 3), last 3.
-     *
-     * @param targetUrl The url of the page, or # for JavaScript implementations
-     * @param pageParamName The name of the url parameter for the page number (typically "page")
-     * @param curPage The current page number
-     * @param numPages The total number of pages
-     * @param $classes string  Additional CSS classes for the ul element
-     * @param listOnly boolean  true to output only the line items, false (default) to include ul tags
-     * @param $extraURLData string Extra data to append to the pagination links (such as #comments)
+     * @param $targetUrl string  the address of the list
+     * @param $pageParamName string  name of the parameter for the number of the page
+     * @param $curPage integer  number of the current page, starting at 1
+     * @param $numPages integer  number of pages
+     * @param $classes string  additional style classes for the list
+     * @param $listOnly boolean  whether to print only the li elements
+     * @param $extraURLData string  added to the addresses, e.g., #comments
      */
     public static function outputPaginationProper($targetUrl, $pageParamName, $curPage, $numPages, $classes = '', $listOnly = false, $extraURLData = '') {
-        if ($_GET['test_pagination']) { $numPages = 100; }
-        // From ningbar/controllers/SearchControllerClass.php  [Jon Aquino 2006-11-23]
-        if ($numPages > 1) {
-            if ($numPages <= 13) {
-                $pagesToShow = range(1, $numPages);
-            } else {
-                // First three
-                foreach (array(1,2,3) as $i) { $pageNumbers[$i] = true; }
-                if ($curPage < 4) {
-                    $pivot = 4;
-                } else if ($curPage >= ($numPages - 3)) {
-                    $pivot = $numPages - 4;
-                } else {
-                    $pivot = $curPage;
-                }
-                // Middle
-                for ($i = $pivot - 3; $i <= $pivot + 3; $i++) {
-                    $pageNumbers[$i] = true;
-                }
-                // Last three
-                foreach (range($numPages-2,$numPages) as $i) {
-                    $pageNumbers[$i] = true;
-                }
-                $pagesToShow = array_keys((array) $pageNumbers);
-            } ?>
-            <?php if (! $listOnly) { ?><ul class="pagination easyclear <?= $classes ?>"><?php } ?>
-                <?php
-                $previousPage = null;
-                foreach ($pagesToShow as $page) {
-                    if ((! is_null($previousPage)) && ($page != ($previousPage + 1))) { ?>
-                        <li class="break"><span>...</span></li>
-                    <?php
-                    }
-                    $previousPage = $page;
-                    if ($page == $curPage) { ?>
-                        <li class="this"><span><?php echo $page ?></span></li>
-                     <?php
-                    } else { ?>
-                        <li><a href="<?= $targetUrl == '#' ? '#' : xnhtmlentities(XG_HttpHelper::addParameter($targetUrl, $pageParamName, $page)) . $extraURLData ?>"><?php echo $page ?></a></li>
-                    <?php
-                    }
-                } ?>
-            <?php if (! $listOnly) { ?></ul><?php } ?>
-        <?php
+        $numPages = (int) $numPages;
+        if ($numPages < 2) { return; }
+        $curPage = min(self::number($curPage), $numPages);
+        $link = static function ($page, $text, $attributes = '') use ($targetUrl, $pageParamName, $extraURLData) {
+            // The first page has only one address
+            $url = XG_HttpHelper::addParameter($targetUrl, $pageParamName, $page > 1 ? $page : null) . $extraURLData;
+            return '<li><a href="' . xnhtmlentities($url) . '"' . $attributes . '>' . $text . '</a></li>';
+        };
+        $html = $curPage > 1 ? $link($curPage - 1, '‹', ' rel="prev" title="' . xg_html('PREVIOUS') . '" aria-label="' . xg_html('PREVIOUS') . '"') : '';
+        $previous = 0;
+        foreach (self::pagesToShow($curPage, $numPages) as $page) {
+            if ($page > $previous + 1) { $html .= '<li class="break"><span>…</span></li>'; }
+            $previous = $page;
+            $html .= $page === $curPage ? '<li class="this"><span aria-current="page">' . xg_number($page) . '</span></li>' : $link($page, xg_number($page));
         }
+        if ($curPage < $numPages) { $html .= $link($curPage + 1, '›', ' rel="next" title="' . xg_html('NEXT') . '" aria-label="' . xg_html('NEXT') . '"'); }
+        echo $listOnly ? $html : '<nav aria-label="' . xg_html('PAGES') . '"><ul class="' . trim("pagination $classes") . "\">$html</ul></nav>";
     }
 
     /**
-     * Computes the start index for a query.
+     * Returns the numbers of the pages that get a link.
      *
-     * @param $page integer  The page number (NULL is treated as page 1),
-     * @param $pageSize integer  The number of items per page.
-     * @return integer  The zero-based start index.
+     * @return array  integers in ascending order
      */
-    public static function computeStart($page, $pageSize) {
-        $page = $page ? $page : 1;
-        return ($page-1) * $pageSize;
+    public static function pagesToShow($curPage, $numPages) {
+        // A gap of a single page takes as much room as its number
+        $pages = array(1, 2, $numPages - 1, $numPages);
+        for ($page = $curPage - 2; $page <= $curPage + 2; $page++) { $pages[] = $page; }
+        if ($curPage <= 6) { $pages = array_merge($pages, range(1, 7)); }
+        if ($curPage >= $numPages - 5) { $pages = array_merge($pages, range($numPages - 6, $numPages)); }
+        $pages = array_unique(array_filter($pages, static function ($page) use ($numPages) { return $page >= 1 && $page <= $numPages; }));
+        sort($pages);
+        return $pages;
     }
 
+    /**
+     * Computes where a page starts in its list.
+     *
+     * @param $page integer  number of the page, starting at 1, e.g., from the address
+     * @param $pageSize integer  number of items on one page
+     * @return integer  number of the first item, starting at 0
+     */
+    public static function computeStart($page, $pageSize) {
+        return (self::number($page) - 1) * $pageSize;
+    }
+
+    /** Returns a valid number for whatever stands in the address. */
+    private static function number($page) {
+        return is_scalar($page) ? max(1, min((int) $page, 1000000)) : 1;
+    }
 }

@@ -108,7 +108,7 @@ class BlogArchive extends W_Model {
      * @return array Blog-post counts, keyed by "all"/"featured", year, and month
      */
     private static function getCountsProper() {
-        return unserialize(self::instance()->my->counts);
+        return xg_unserialize(self::instance()->my->counts);
     }
 
     /**

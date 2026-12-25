@@ -95,6 +95,7 @@ class Music_TrackController extends W_Controller {
         }
         $this->addToMainPlaylist = $_GET['isMainPlaylist'];
         $this->playlistId = $_GET['playlistId'];
+        $this->failedFiles = $_GET['failedFiles'];
         $this->numTracks = self::NUM_TRACKS_LINK;
         if ($this->playlistId) {
             $playlist = Playlist::load($this->playlistId);
@@ -155,20 +156,20 @@ class Music_TrackController extends W_Controller {
                     if ($track) { $tracks[$i] = $track; }
                     else { $failedFiles[] = $_POST[$name]; }
                 } else {
-                    //link mode
-                    if($_POST[$name]) {
-                        $filename = preg_replace('@(.*)\/(.*)$@u', '$2', urldecode($_POST[$name]));
-                        $trackTitle = preg_replace('/\.(mp3|ogg|wav)$/ui', '', $filename);
-                        $trackTitle = str_replace('_', ' ', $trackTitle);
-                        $trackHostUrlGuess = preg_replace('@((.*)(:\/\/)[^\/]*)(.*)@u', '$1', urldecode($_POST[$name]));
-                        $track = $trackModel->create();
-                        $track->my->audioUrl = $_POST[$name];
-                        $track->my->approved = 'Y';
-                        $track->my->trackTitle = $trackTitle;
-                        $track->my->filename = $filename;
-                        $track->my->trackHostUrl = $trackHostUrlGuess;
-                        $tracks[$i] = $track;
-                    }
+                    // A song on another website
+                    if (! is_string($value) || trim($value) === '') { continue; }
+                    $address = XG_HttpHelper::website($value);
+                    $path = $address ? Collective_Text::clean(rawurldecode((string) parse_url($address, PHP_URL_PATH))) : '';
+                    $filename = mb_substr(basename($path), 0, 200);
+                    // The address of a website is not that of a song
+                    if ($filename === '') { $failedFiles[] = str_replace(',', '%2C', $value); continue; }
+                    $track = $trackModel->create();
+                    $track->my->audioUrl = $address;
+                    $track->my->approved = 'Y';
+                    $track->my->trackTitle = str_replace('_', ' ', preg_replace('/\.(mp3|m4a|aac|ogg|oga|opus|flac|wav)$/i', '', $filename));
+                    $track->my->filename = $filename;
+                    $track->my->trackHostUrl = preg_replace('@^(https?://[^/?#]+).*$@is', '$1', $address);
+                    $tracks[$i] = $track;
                 }
 				if ($tracks[$i] && $featureOnMain && XG_PromotionHelper::currentUserCanPromote($tracks[$i])) {
 					XG_PromotionHelper::promote($tracks[$i]);
@@ -191,7 +192,7 @@ class Music_TrackController extends W_Controller {
         } elseif (count($tracks) > 0) {
             $this->redirectTo('editMultiple', 'track', array('ids' => implode(',', $trackIds), 'failedFiles' => implode(',', $failedFiles), 'playlistId' => $this->_playlist->id, 'trackCountChange' => count($tracks)));
         } else {
-            $this->redirectTo('new', 'track', array('failedFiles' => implode(',', $failedFiles)));
+            $this->redirectTo(empty($_POST['linkMode']) ? 'new' : 'newLink', 'track', array('failedFiles' => implode(',', $failedFiles), 'isMainPlaylist' => $_REQUEST['isMainPlaylist'], 'playlistId' => $_REQUEST['playlistId']));
         }
     }
 
@@ -434,11 +435,17 @@ class Music_TrackController extends W_Controller {
      * @param $artworkVariableName string  name of the file field containing the uploaded artwork
      */
     private function updateWithPostValues($track, $args, $artworkVariableName = null) {
-        if($args['title']) $track->my->trackTitle = $args['title'];
-        if($args['artist']) $track->my->artist = $args['artist'];
-        $track->title = ($args['artist']?$args['artist']:'').(($args['artist']&&$args['title'])?' - ':'').($args['title']?$args['title']:'');
-        if($args['album']) $track->my->album = $args['album'];
-        $track->my->enableDownloadLink = $args['enableDownloadLink'];
+        $text = static function ($name) use ($args) { return is_string($args[$name] ?? null) ? mb_substr(trim($args[$name]), 0, 500) : ''; };
+        if (isset($args['title']) && $text('title') !== '') { $track->my->trackTitle = $text('title'); }
+        // Songs that come without a form keep what their files say
+        foreach (array('artist', 'album', 'genre', 'year', 'label') as $name) {
+            if (isset($args[$name])) { $track->my->$name = $text($name) === '' ? null : $text($name); }
+        }
+        foreach (array('artistUrl', 'trackHostUrl', 'labelUrl') as $name) {
+            if (isset($args[$name])) { $track->my->$name = XG_HttpHelper::website($text($name)) ?: null; }
+        }
+        $track->title = implode(' - ', array_filter(array((string) $track->my->artist, (string) $track->my->trackTitle), 'strlen'));
+        if (! XG_App::musicDownloadIsDisabled()) { $track->my->enableDownloadLink = $args['enableDownloadLink']; } // else the form does not ask
         $track->my->enableProfileUsage = $args['enableProfileUsage'];
         $track->my->infoUrl = xg_origin() . '/xn/detail/' . $track->id;
 
@@ -460,38 +467,24 @@ class Music_TrackController extends W_Controller {
                 $track->my->artworkAtachment = null;
                 $track->my->artworkUrl = null;
             }
-        }elseif($args['artwork']) {
-            if($track->my->artworkAtachment) {
-                //remove the old one
-                XN_Content::delete(XG_Cache::content($track->my->artworkAtachment));
+        } elseif ($args['artwork'] && XG_FileHelper::isValidImageType($artworkVariableName)) {
+            if ($track->my->artworkAtachment) {
+                try { XN_Content::delete(XG_Cache::content($track->my->artworkAtachment)); } catch (Exception $e) { } // gone already
             }
-            $artworkAtachment = ImageAttachment::create($track,$artworkVariableName);
+            $artworkAtachment = ImageAttachment::create($track, $artworkVariableName);
             $artworkAtachment->save();
             $track->my->artworkAtachment = $artworkAtachment->id;
             $track->my->artworkUrl = $artworkAtachment->fileUrl('data');
         }
-
-        if($args['genre'])          $track->my->genre           = $args['genre'];
-        if($args['year'])           $track->my->year            = $args['year'];
-        if($args['label'])          $track->my->label           = $args['label'];
-        if($args['explicit'])       $track->my->explicit        = ($args['explicit']=='on')?'yes':'no';
-        if($args['artistUrl'])      $track->my->artistUrl       = $args['artistUrl'];
-        if($args['trackHostUrl'])   $track->my->trackHostUrl    = $args['trackHostUrl'];
-        if($args['labelUrl'])       $track->my->labelUrl        = $args['labelUrl'];
-        if($args['trackHostUrl'])   $track->my->trackHostUrl    = $args['trackHostUrl'];
-        if($args['licenseUrl']) {
-            if(!$args['otherlicenseName'] && !$args['otherlicenseUrl']) {
-                $track->my->licenseUrl  = $args['licenseUrl'];
-                $this->availableLicenses = Music_TrackHelper::getKnownLicenses();
-                $track->my->licenseName  = $this->availableLicenses[$args['licenseUrl']];
-            } else {
-                $track->my->licenseName = $args['otherlicenseName'];
-                $track->my->licenseUrl  = $args['otherlicenseUrl'];
-            }
+        $track->my->explicit = isset($args['explicit']) ? 'yes' : 'no';
+        if (isset($args['licenseUrl'])) {
+            $licenses = Music_TrackHelper::getKnownLicenses();
+            $license = $text('licenseUrl');
+            $isOther = $license === 'other';
+            $track->my->licenseUrl = ($isOther ? XG_HttpHelper::website($text('otherlicenseUrl')) : (isset($licenses[$license]) ? $license : null)) ?: null;
+            $track->my->licenseName = ($isOther ? $text('otherlicenseName') : ($licenses[$license] ?? null)) ?: null;
         }
-    }
-
-    /**
+    }    /**
      * Returns helper objects used by the upload actions.
      *
      * @return array  helper objects

@@ -17,7 +17,7 @@
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->hideSorts ? null : $this->pagePickerOptions,
                 'searchUrl' => $this->_buildUrl('group', 'search'),
-                'searchButtonText' => xg_html('SEARCH_GROUPS'),
+                'searchButtonText' => xg_text('SEARCH_GROUPS'),
 				'itemCallback' => array($this, '_renderSearchResult'),
                 'extraTemplateArgs' => is_null($this->groupIds) ? array() : $this->groupIds,
                 'feedUrl' => null,

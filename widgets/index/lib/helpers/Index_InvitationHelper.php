@@ -318,7 +318,6 @@ class Index_InvitationHelper {
      * @return string  the current bulk-invitation URL.
      */
     public static function generateBulkInvitationUrlIfNecessary() {
-        if ($_GET['test_baz5489']) { throw new Exception('test_baz5489'); }
         $results = XN_Query::create('Invitation')->filter('label', '=', self::NETWORK_BULK_INVITATION)->execute();
         if (! $results) { return self::generateBulkInvitationUrl(); }
         return XG_HttpHelper::addParameters(xg_absolute_url('/'), array(self::KEY => $results[0]->id));

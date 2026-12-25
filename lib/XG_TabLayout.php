@@ -185,7 +185,7 @@ class XG_TabLayout {
     public static function loadOrCreate($createIfNecessary = true) {
         $main = W_Cache::getWidget('main');
         $disabled = ! self::isEnabled($main);
-        if (array_key_exists(self::SITE_TAB_LAYOUT_KEY, (array) $main->config) && ! $disabled && (($siteTabLayout = unserialize($main->config[self::SITE_TAB_LAYOUT_KEY])) !== false)) {
+        if (array_key_exists(self::SITE_TAB_LAYOUT_KEY, (array) $main->config) && ! $disabled && (($siteTabLayout = @unserialize($main->config[self::SITE_TAB_LAYOUT_KEY], array('allowed_classes' => array('XG_Tab')))) !== false)) {
             $subTabColors = $siteTabLayout['subTabColors'];
             $tabs = $siteTabLayout['tabs'];
             return new XG_TabLayout($tabs, $subTabColors);

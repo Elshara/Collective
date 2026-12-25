@@ -5,18 +5,16 @@
 		<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
         <div class="xg_module xg_blog xg_blog_detail xg_blog_mypage">
             <?php
-            if ($this->isPreview || $this->post->my->publishStatus == 'draft') { ?>
-                <form method="post" action="<?= xnhtmlentities($this->_buildUrl('blog','previewSubmit',$this->formActionSuffix)) ?>">
-                    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                    <div class="notification easyclear">
+            if ($this->form) { ?>
+                <form id="xg_blog_preview" method="post" action="<?= xnhtmlentities($this->formAction) ?>">
+                    <div class="notification">
                         <p><?= xg_html('THIS_IS_PREVIEW_OF_BLOG_POST') ?></p>
-                        <input type="hidden" name="post_action" id="post_action"/>
-                        <p class="buttongroup">
-                            <button id="post_edit" type="submit" name="post_edit" value="edit" >&#171; <?= xg_html('BACK') ?></button>&nbsp;
-                            <button id="post_publish" type="submit" name="post_publish" value="publish"><strong><?= xg_html('PUBLISH') ?></strong></button>
+                        <p class="buttongroup last-child">
+                            <button type="submit" class="button" name="post_action_edit" value="1">« <?= xg_html('BACK') ?></button>
+                            <button type="submit" class="button button-primary" name="post_action_publish" value="1"><?= xg_html('PUBLISH') ?></button>
                         </p>
                     </div>
-                    <?php foreach ($this->hiddenVariables as $v) { echo $this->form->hidden($v); } ?>
+                    <?php foreach ($this->hiddenVariables as $name) { echo $this->form->hidden($name); } ?>
                 </form>
             <?php
             }
@@ -33,7 +31,7 @@
 			$contributor = XG_Cache::profiles($this->postContributorName);
 			$date = xg_date(xg_text('F_J_Y'), $this->post->my->publishTime);
 			$time = xg_date(xg_text('G_IA'), $this->post->my->publishTime);
-			echo xg_headline(BlogPost::getHtmlTitle($this->post), array(
+			echo xg_headline(BlogPost::getTextTitle($this->post), array(
 				'avatarUser' => $contributor,
 				'byline1Html' => '<a class="nolink">' . xg_html('POSTED_BY_USER_ON_DATE_AT_TIME', '</a>' . xg_userlink($contributor) . '<a class="nolink">', xnhtmlentities($date), xnhtmlentities($time)) . '</a>',
 				'byline2Html' => xg_message_and_friend_links($this->postContributorName,

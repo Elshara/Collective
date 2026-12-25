@@ -319,10 +319,7 @@ class Group extends W_Model {
      * @return string  The cleaned up Group externalWebsiteUrl
      */
     public static function cleanExternalWebsiteUrl($externalWebsiteUrl) {
-        $externalWebsiteUrl = trim($externalWebsiteUrl);
-        if (! $externalWebsiteUrl || $externalWebsiteUrl == 'http://') { return null; }
-        $externalWebsiteUrl = mb_strpos($externalWebsiteUrl, '://') === false ? 'http://' . $externalWebsiteUrl : $externalWebsiteUrl;
-        return mb_substr($externalWebsiteUrl, 0, Group::MAX_EXTERNAL_WEBSITE_URL_LENGTH);
+        return mb_substr(XG_HttpHelper::website($externalWebsiteUrl), 0, Group::MAX_EXTERNAL_WEBSITE_URL_LENGTH) ?: null;
     }
 
     /**

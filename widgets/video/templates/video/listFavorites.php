@@ -25,7 +25,7 @@ if ($this->myOwnFavorites) {
                 'rowSize' => 2,
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->sortOptions,
-                'searchButtonText' => xg_html('SEARCH_VIDEOS'),
+                'searchButtonText' => xg_text('SEARCH_VIDEOS'),
                 'searchUrl' => $this->_buildUrl('video', 'search'),
                 'extraTemplateArgs' => array(),
                 'feedUrl' => $this->_buildUrl('video','listForContributor',array('screenName'=>$this->user->title,'rss'=>'true','xn_auth'=>'no')),

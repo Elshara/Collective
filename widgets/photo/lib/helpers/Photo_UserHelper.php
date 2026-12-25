@@ -145,7 +145,6 @@ class Photo_UserHelper {
      * @return The friends
      */
     public static function getFriends($screenName, $numFriends) {
-        if ($_GET['test_friend_count'] === '0') { return array(); }
         $query = XN_Query::create('Content')
                          ->filter('type', '=', 'User')
                          ->filter('owner')
@@ -198,7 +197,6 @@ class Photo_UserHelper {
         }
         Photo_PrivacyHelper::addBlockedFilter($query);
         $query->order($sort['attribute'], $sort['direction'], $sort['type']);
-        if (isset($_GET['test_user_count'])) { $usersPerPage = $end - $begin; $begin = 0; $end = 1; }
         $query->begin($begin);
         $query->end($end);
         $query->alwaysReturnTotalCount(true);
@@ -216,14 +214,6 @@ class Photo_UserHelper {
 
         $users    = $query->execute();
         $numUsers = $query->getTotalCount();
-        if (isset($_GET['test_user_count']) && xg_count($users) > 0) {
-            $user = $users[0];
-            $numUsers = $_GET['test_user_count'];
-            $users = array();
-            for ($i = 0; $i < min($usersPerPage, $numUsers); $i++) {
-                $users[] = $user;
-            }
-        }
         return array('users' => $users, 'numUsers' => $numUsers);
     }
 

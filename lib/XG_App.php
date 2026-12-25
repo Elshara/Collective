@@ -8,10 +8,6 @@ W_WidgetApp::includeFileOnce('/lib/XG_ConfigCachingApp.php');
  */
 class XG_App extends XG_ConfigCachingApp {
 
-    /** Should we unify all dojo.require statements into a single
-      *   ning.loader.require call? */
-    const COMBINE_REQUIRE_REQUESTS = true;
-
     /**
      * Query-string parameter indicating that signed-out users should
      * be asked to sign in.
@@ -36,13 +32,8 @@ class XG_App extends XG_ConfigCachingApp {
      */
     public static $prelaunchWidget = 'main';
 
-    /**
-     * Whether we are rendering the sidebar.  We need to capture ningLoaderRequire
-     * and addToSection calls so we can cache these along with the cached sidebar
-     * HTML for BAZ-8304 [ywh 2008-07-10]
-     */
-    protected static $renderingSidebar = false;
-    protected static $sidebarCachingDeps;    // sidebar caching dependencies stored here
+    /** What the boxes in the right column add to the head of the page, so that it can be kept together with their HTML; null if nobody is interested. */
+    private static $sidebarCachingDeps = null;
 
     /**
      * Which controller is responsible for handling pre-launch tasks?
@@ -54,36 +45,16 @@ class XG_App extends XG_ConfigCachingApp {
      */
     protected static $prelaunchNotOwnerAction = 'notLaunched';
 
-    /**
-     * Starting render of sidebar
-     */
+    /** Starts to write down what addToSection() and addToCssSection() are given. */
     public static function startSidebarRendering() {
-        self::$renderingSidebar = true;
-        // reset dependencies
-        self::$sidebarCachingDeps = array('ningLoaderRequire' => array(), 'addToSection' => array(), 'addToCssSection' => array());
+        self::$sidebarCachingDeps = array('addToSection' => array(), 'addToCssSection' => array());
     }
 
-    /**
-     * Get sidebar rendering status
-     */
-    public static function isSidebarRendering() {
-        return self::$renderingSidebar;
-    }
-
-    /**
-     * Ending render of sidebar
-     */
-    public static function endSidebarRendering() {
-        self::$renderingSidebar = false;
-    }
-
-    /**
-     * Return sidebar caching dependencies
-     */
+    /** Stops to write it down, and returns the list: name of the function => pieces of HTML. */
     public static function getSidebarCachingDependencies() {
-        // grabbing the dependencies automatically turns off dependency capturing
-        self::$renderingSidebar = false;
-        return self::$sidebarCachingDeps;
+        $dependencies = self::$sidebarCachingDeps;
+        self::$sidebarCachingDeps = null;
+        return $dependencies;
     }
 
     /**
@@ -116,8 +87,9 @@ class XG_App extends XG_ConfigCachingApp {
     );
 
     /** Widgets, or controllers of widgets, that depended on servers which no longer exist: Ning's chat, the directory of
-     * OpenSocial applications, and the first platform of Facebook. Their pages are not found. */
-    const RETIRED = array('chat', 'opensocial', 'main/facebook');
+     * OpenSocial applications, and the first platform of Facebook; and one that was never finished (page/instance).
+     * Their pages are not found. */
+    const RETIRED = array('chat', 'opensocial', 'main/facebook', 'page/instance');
 
     /**
      * Which routes are allowed for all in public apps in which nonregistered users can only see the homepage?
@@ -252,16 +224,17 @@ class XG_App extends XG_ConfigCachingApp {
         self::initializeConfiguration();
         $signOutRoute = array('widgetName' => 'main', 'controllerName' => 'authorization', 'actionName' => 'signOut');
         if ($route == $signOutRoute) { return $route; }  // Don't prevent sign-outs; otherwise may get infinite redirects [Jon Aquino 2007-09-28]
-        if (XN_Profile::current()->isLoggedIn()
-                && ! $_GET[Index_InvitationHelper::KEY]
-                && 'main/authorization' != $route['widgetName'] . '/' . $route['controllerName']
-                && 'main/error' != $route['widgetName'] . '/' . $route['controllerName']  // BAZ-4915 [Jon Aquino 2007-10-11]
-                && ! User::isMember(XN_Profile::current())
-                && ! User::isPending(XN_Profile::current())
-                && ! User::isBanned(XN_Profile::current())) {
-            error_log('Possibly BAZ-7028 @ Current user: ' . XN_Profile::current()->screenName . ' @ Current URL: ' . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']);
-            header('Location: ' . W_Cache::getWidget('main')->buildUrl('authorization', 'redirectToSignOut')); // BAZ-4529, BAZ-7028 [Jon Aquino 2007-09-24]
-            exit;
+        $person = XN_Profile::current();
+        $page = $route['widgetName'] . '/' . $route['controllerName'];
+        // Somebody who has an account, but left before the last step of the sign-up, takes that step first
+        if ($person->isLoggedIn() && ! $person->isOwner() && $page !== 'main/authorization' && $page !== 'main/error' && ! $_GET[Index_InvitationHelper::KEY]
+                && ! User::isBanned($person) && ! User::isPending($person)) {
+            $user = User::loadOrRetrieveIfLoaded($person->screenName);
+            if (! $user || $user->my->xg_index_status == 'unfinished') {
+                header('Location: ' . W_Cache::getWidget('main')->buildUrl('authorization', 'newProfile', array('unfinishedProfile' => 1,
+                        'target' => $_SERVER['REQUEST_METHOD'] == 'GET' ? XG_HttpHelper::currentUrl() : xg_absolute_url('/'))));
+                exit;
+            }
         }
         /* If the site has not launched, restrict what can be accessed */
         if (! $mainWidget->config['launched']) {
@@ -346,23 +319,6 @@ class XG_App extends XG_ConfigCachingApp {
         /* If the app is launched, inspect the route and see if it's allowed
          * based on the app's privacy settings and the currently logged in user */
         else {
-            $p = XN_Profile::current();
-            if ($p->isLoggedIn()
-                    && ! $p->isOwner()
-                    && ! $_GET[Index_InvitationHelper::KEY]
-                    && 'main/authorization' != $route['widgetName'] . '/' . $route['controllerName']
-                    && 'main/error' != $route['widgetName'] . '/' . $route['controllerName']  // BAZ-4915 [Jon Aquino 2007-10-11]
-                    && ! User::isBanned($p)
-                    && ($u = User::loadOrRetrieveIfLoaded($p->screenName))
-                    && $u->my->xg_index_status == 'unfinished') {
-                error_log("BAZ-8509: Redirecting broken user: $u->title @ Current URL: " . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']);
-                header('Location: ' . W_Cache::getWidget('main')->buildUrl('authorization', 'newProfile', array(
-                    'unfinishedProfile' => 1,
-                    'target' => XG_HttpHelper::currentURL(),
-                )));
-                exit;
-            }
-
             XG_AuthorizationHelper::redirectIfPinRequired();
             //  If logged in user is banned, send off to the banned page
             if ($route != self::$bannedUserRoute) {
@@ -959,7 +915,7 @@ class XG_App extends XG_ConfigCachingApp {
     public static function membersCanCustomizeLayout() {
         if (! is_null(self::$membersCanCustomizeLayout)) { return self::$membersCanCustomizeLayout; }
         XG_App::includeFileOnce('/lib/XG_LayoutEditHelper.php');
-        return XG_LayoutEditHelper::layoutEditingEnabled() && (W_Cache::getWidget('main')->config['membersCanCustomizeLayout'] == 'yes');
+        return W_Cache::getWidget('main')->config['membersCanCustomizeLayout'] == 'yes';
     }
 
     /**
@@ -1124,39 +1080,6 @@ class XG_App extends XG_ConfigCachingApp {
         $widget->config['prelaunchStepsCompleted'] = urlencode($stepNames);
         $widget->saveConfig();
     }
-
-    /**
-     * Add one or more Javascript dependencies to the request-wide list
-     *
-     * @param $arg string What you'd pass to ning.loader.require() or dojo.require()
-     * @param $arg string ...
-     */
-    public static function ningLoaderRequire() {
-        if (count(self::$ningLoaderRequireArgs) == 0) {
-            self::$ningLoaderRequireArgs[] = 'xg.shared.util';
-            self::$ningLoaderRequireArgs[] = 'xg.shared.messagecatalogs.en_US';
-            self::$ningLoaderRequireArgs[] = 'xg.shared.messagecatalogs.' . XG_LanguageHelper::baseLocale(XG_LOCALE);
-        }
-        $args = func_get_args();
-        Collective_Output::record('XG_App::ningLoaderRequire', $args);
-        foreach ($args as $arg) {
-            if (mb_strpos($arg, '.nls.') !== false) { continue; }  // nls packages are no longer used (BAZ-3955) [Jon Aquino 2007-08-01]
-            if (self::COMBINE_REQUIRE_REQUESTS) {
-                if (self::$renderingSidebar) {
-                    if (! in_array($arg, (array) self::$sidebarCachingDeps['ningLoaderRequire'])) {
-                        array_push(self::$sidebarCachingDeps['ningLoaderRequire'], $arg);
-                    }
-                }
-                if (in_array($arg, self::$ningLoaderRequireArgs)) { continue; }
-                self::$ningLoaderRequireArgs[] = $arg;
-            } else {
-                echo "<script type='text/javascript'>dojo.require('$arg');</script>\n";
-            }
-        }
-    }
-
-    /** Accumulated arguments to pass to ning.loader.require. */
-    public static $ningLoaderRequireArgs = array();
 
     /**
      * Invalidate cached queries based on the content type of the provided object
@@ -1539,9 +1462,7 @@ class XG_App extends XG_ConfigCachingApp {
         $marker = self::sectionMarker($section);
         self::$replacementSections[$marker] .= $text;
         if ($section !== self::CSS_SECTION_MARKER_KEY) { Collective_Output::record('XG_App::addToSection', array($text, $section)); }
-        if (self::$renderingSidebar && is_null($section)) {
-            self::$sidebarCachingDeps['addToSection'][] = $text;
-        }
+        if (self::$sidebarCachingDeps !== null && $section === null) { self::$sidebarCachingDeps['addToSection'][] = $text; }
     }
 
     /**
@@ -1562,9 +1483,7 @@ class XG_App extends XG_ConfigCachingApp {
             }
             $cssLinks[$text] = 1;
         }
-        if (self::$renderingSidebar) {
-            self::$sidebarCachingDeps['addToCssSection'][] = $text;
-        }
+        if (self::$sidebarCachingDeps !== null) { self::$sidebarCachingDeps['addToCssSection'][] = $text; }
     }
 
     static protected $sectionStarted = 0;

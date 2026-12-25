@@ -9,23 +9,6 @@
 class XG_LayoutEditHelper {
 
     /**
-     * Whether drag and drop page layout editing is enabled.
-     * Can be used to switch off all such activity in case of problems (BAZ-7722).
-     */
-    private static $layoutEditingEnabled = true;
-
-    /**
-     * Whether drag and drop page layout editing is enabled.
-     * Can be used to switch off all such activity in case of problems.
-     *
-     * @return  boolean Whether drag and drop layout editing is enabled.
-     */
-    public static function layoutEditingEnabled() {
-        if ($_GET['test_baz_7722']) { return false; }
-        return self::$layoutEditingEnabled;
-    }
-
-    /**
      * Takes an original XML layout and a JSON-encoded string of the new desired layout and produces the appropriate new layout.
      *
      * @param   $originalLayout XG_Layout   Can be profiles or main page type (groups not yet supported).
@@ -348,11 +331,6 @@ class XG_LayoutEditHelper {
     }
 
     //TODO: This should be a template fragment instead of being hardcoded in a string here. [Thomas David Baker 2008-05-23]
-    public static function hiddenLayoutDetails($xgLayout) {
-        //TODO: getIteration doesn't make much sense as a static function should probably be a member function. [Thomas David Baker 2008-05-21]
-        return '<div id="xg_layout" style="display: none" iteration="' . XG_Layout::getIteration($xgLayout->getLayout())
-            . '" userName="' . XN_Profile::current()->screenName  . '"></div>';
-    }
 
     /**
      * Determines if the embed with the specified action on the specified widget is movable when editing your profile page layout or not.
@@ -658,7 +636,7 @@ class XG_LayoutEditHelper {
         if (! W_Cache::getWidget('main')->config[XG_ConfigHelper::ADD_FEATURES_SORT_ORDER_KEY]) {
             XG_ConfigHelper::updateAddFeaturesSortOrder(); // BAZ-7990 [Jon Aquino 2008-06-09]
         }
-        $sortOrder = unserialize(W_Cache::getWidget('main')->config[XG_ConfigHelper::ADD_FEATURES_SORT_ORDER_KEY]);
+        $sortOrder = xg_unserialize(W_Cache::getWidget('main')->config[XG_ConfigHelper::ADD_FEATURES_SORT_ORDER_KEY]);
         $sortables = array();
         foreach ($embeds as $name => &$embed) {
             $sortValue = ($sortOrder[$name] ? $sortOrder[$name] : 9999);
@@ -672,23 +650,4 @@ class XG_LayoutEditHelper {
         return $sorted;
     }
 
-    /**
-     * Load the necessary HTML and javascript to allow drag and drop page editing.
-     *
-     * @param   $xgLayout   XG_Layout   Layout that will be editable.
-     * @return              void
-     */
-    public static function loadPageEditing($xgLayout) {
-        $jqueryUrl = xg_cdn(W_Cache::getWidget('profiles')->buildResourceUrl('js/profile/jquery-1.2.5.min.js'));
-        $jqueryUiUrl = xg_cdn(W_Cache::getWidget('profiles')->buildResourceUrl('js/profile/jquery-ui-1.5b3.packed.js'));
-        //TODO: It would be better to use a packed verison of this file [Thomas David Baker 2008-05-25]
-        $jqueryUiSortableUrl = xg_cdn(W_Cache::getWidget('profiles')->buildResourceUrl('js/profile/ui.sortable-uncompressed.js'));
-        ?>
-        <script src="<?= xnhtmlentities($jqueryUrl) ?>" charset="utf-8"></script>
-        <script src="<?= xnhtmlentities($jqueryUiUrl) ?>" charset="utf-8"></script>
-        <script src="<?= xnhtmlentities($jqueryUiSortableUrl) ?>" charset="utf-8"></script>
-        <?php
-        echo XG_LayoutEditHelper::hiddenLayoutDetails($xgLayout);
-        XG_App::ningLoaderRequire("xg.profiles.profile.editLayout");
-    }
 }

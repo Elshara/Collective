@@ -17,7 +17,7 @@
                 'rowSize' => 2,
                 'pageSize' => $this->pageSize,
                 'sortOptions' => null,
-                'searchButtonText' => xg_html('SEARCH_VIDEOS'),
+                'searchButtonText' => xg_text('SEARCH_VIDEOS'),
                 'searchUrl' => $this->_buildUrl('video', 'search'),
                 'extraTemplateArgs' => array(),
                 'feedUrl' => null,

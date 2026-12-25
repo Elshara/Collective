@@ -17,7 +17,7 @@ final class Collective_Seo {
         'index/authorization/termsOfService' => array(), 'index/authorization/privacyPolicy' => array(),
         'profiles/friend/list' => array('page'), 'profiles/members/index' => array('page'),
         'profiles/profile/show' => array(),
-        'profiles/blog/list' => array('user', 'start'), 'profiles/blog/show' => array('page'),
+        'profiles/blog/list' => array('user', 'page'), 'profiles/blog/show' => array('page'),
         'forum/index/index' => array('page'), 'forum/topic/list' => array('page'), 'forum/topic/listForCategory' => array('categoryId', 'page'),
         'forum/category/list' => array('page'), 'forum/category/listByTitle' => array('page'), 'forum/topic/show' => array('page'),
         'photo/index/index' => array('page'), 'photo/photo/index' => array('page'), 'photo/photo/list' => array('page'), 'photo/photo/show' => array('page'),
@@ -98,7 +98,7 @@ final class Collective_Seo {
         $parameters = array();
         foreach (self::INDEXABLE[$page] as $name) {
             $value = $_GET[$name] ?? '';
-            if (is_string($value) && $value !== '' && ! (in_array($name, array('page', 'start'), true) && (int) $value <= ($name === 'page' ? 1 : 0))) { $parameters[$name] = $value; }
+            if (is_string($value) && $value !== '' && ! ($name === 'page' && (int) $value <= 1)) { $parameters[$name] = $value; }
         }
         return $path . ($parameters ? '?' . http_build_query($parameters) : '');
     }
@@ -358,7 +358,7 @@ final class Collective_Seo {
     public static function setRedirect(string $path, string $target): void {
         $path = self::redirectKey($path);
         Collective_Db::exec('DELETE FROM {redirect} WHERE path = ?', array($path));
-        if ($target !== '' && $target !== $path) { Collective_Db::insert('redirect', array('path' => $path, 'target' => $target, 'created' => time())); }
+        if ($target !== '' && self::redirectKey($target) !== $path) { Collective_Db::insert('redirect', array('path' => $path, 'target' => $target, 'created' => time())); }
     }
 
     /** @return string[]  new address by old path */

@@ -1,8 +1,5 @@
 <?php
 $this->renderPartial('fragment_membersNavigation', '_shared');
-if ($this->myFriends) {
-    XG_App::ningLoaderRequire('xg.profiles.embed.unfriend');
-}
 XG_App::includeFileOnce('/lib/XG_ListTemplateHelper.php');
 XG_ListTemplateHelper::outputListPage(array(
         'cssInfix' => 'members',

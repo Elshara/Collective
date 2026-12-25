@@ -508,7 +508,7 @@ class XG_SecurityHelper {
      * @return array  the salt strings, newest first, keyed by creation date
      */
     protected static function getCsrfSaltsProper($mainWidget, $time, $maxAge, $lockId = 'generate-csrf-salts', $newSalt = null) {
-        $salts = unserialize($mainWidget->privateConfig['csrfSalts']);
+        $salts = xg_unserialize($mainWidget->privateConfig['csrfSalts']);
         if (! $salts) { $salts = array(); }
         if (xg_count($salts) == 0 || $time - strtotime(key($salts)) > $maxAge) {
             // Lock for at least a couple of minutes, because of NFS caching [Jon Aquino 2008-05-02]

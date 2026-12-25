@@ -1,87 +1,69 @@
-<?php xg_header($this->tab,xg_text('MANAGE_BLOG'), null); ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.blog.manage'); ?>
-    <div id="xg_body">
-        <div class="xg_colgroup">
-            <div class="xg_3col first-child">
-				<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
-				<?= xg_headline(xg_text('MANAGE_BLOG'))?>
-                <div class="xg_module">
-                    <div class="xg_module_body pad">
-                        <ul class="page_tabs">
-                            <li class="this"><span class="xg_tabs"><?= xg_html('MY_POSTS') ?></span></li>
-                            <li><a href="<?= $this->_buildUrl('blog','manageComments') ?>"><?= xg_html('COMMENTS') ?></a></li>
-                        </ul>
-                        <?php
-                        if (! xg_count($this->posts)) { ?>
-                            <div class="xg_module_body">
-                                <p><?= xg_html('YOU_DO_NOT_HAVE_POSTS') ?></p>
-                            </div>
-                        <?php
-                        } else { ?>
-                            <form method="post" action="<?= $this->_buildUrl('blog','managePosts',array('page' => $this->page)) ?>">
-                                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                                <table summary="<?= xg_html('MY_POSTS') ?>" width="100%" class="clear">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" width="20px"><input type="checkbox" class="checkbox" id="checkbox-top" /></th>
-                                            <th scope="col" width="20px"><img src="<?= xg_cdn($this->_widget->buildResourceUrl('gfx/icon/flag.gif')) ?>" alt="<?= xg_html('FLAG') ?>" /></th>
-                                            <th scope="col" width="40%" colspan="2"><?= xg_html('POST_TITLE') ?></th>
-                                            <th scope="col" width="25%"><?= xg_html('COMMENTS') ?></th>
-                                            <th scope="col" width="25%"><?= xg_html('DATE') ?></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    <?php if (xg_count($this->posts)) { ?>
-                                        <?php foreach ($this->posts as $i => $post) {
-                                            $editUrl = xnhtmlentities($this->_buildUrl('blog','edit',array('id' => $post->id)));
-                                            if ($post->my->publishStatus == 'publish') {
-                                                $date = xg_date(xg_text('M_J_Y_G_IA'), $post->my->publishTime);
-                                                $iconClass = 'check';
-                                            } elseif ($post->my->publishStatus == 'draft') {
-                                                $date = xg_text('DRAFT_PARENTHESES');
-                                                $iconClass = 'edit';
-                                            } elseif ($post->my->publishStatus == 'queued') {
-                                                $iconClass = 'clock';
-                                                $date = xg_text('SCHEDULED_TO_PUBLISH_ON', xg_date(xg_text('M_J_Y_G_IA'), $post->my->publishTime));
-                                            }
-                                            $commentCounts = Comment::getCounts($post);
-                                            ?>
-                                        <tr <?= (($i % 2) == 1) ? 'class="alt"' : '' ?>>
-                                            <td><input type="checkbox" class="checkbox" name="id[]" value="<?= $post->id ?>" /></td>
-                                            <td><a class="icon <?= xnhtmlentities($iconClass) ?>" href="<?= $editUrl ?>"><?= xnhtmlentities($date) ?></a></td>
-                                            <td><a href="<?= $editUrl ?>"><?= xnhtmlentities(BlogPost::getTextTitle($post)) ?></a></td>
-                                            <td><a href="<?= $editUrl ?>"><?= xg_html('EDIT_2') ?></a></td>
-                                            <td><?php if ($commentCounts['commentCount']) { ?>
-                                                <?= xg_html('N_COMMENTS', $commentCounts['commentCount']) ?>
-                                            <?php if ($commentCounts['commentToApproveCount']) { ?>
-                                            <span class="new"><?= xg_html('N_NEW', $commentCounts['commentToApproveCount']) ?>!</span>
-                                            <?php } ?>
-                                            <?php } else { ?>
-                                                <?= xg_html('NO_COMMENTS') ?>
-                                            <?php } ?></td>
-                                            <td><?= xnhtmlentities($date) ?></td>
-                                        </tr>
-                                        <?php } /* each post */ ?>
-                                    <?php } else { ?>
-                                        <?php /* @todo */?><tr><td colspan="7"><?= xg_html('NO_POSTS') ?></td></tr>
-                                    <?php } /* posts to display? */ ?>
-                                    </tbody>
-                                </table>
-                                <p>
-                                    <input type="submit" class="button" value="<?= qh(xg_html('DELETE')) ?>" />
-                                </p>
-                            </form>
-                            <?php
-							XG_App::includeFileOnce('/lib/XG_PaginationHelper.php');
-							XG_PaginationHelper::outputPaginationProper($this->_buildUrl('blog','managePosts'),
-								'page', $this->page, $this->numPages);
-                        } ?>
-                    </div>
-                </div>
-            </div>
-            <div class="xg_1col">
-                <div class="xg_1col first-child"><?php xg_sidebar($this); ?></div>
+<?php
+/**
+ * The blog posts of the current user, to edit and to delete them.
+ *
+ * @param $posts array  the BlogPost objects of this page, drafts first
+ * @param $numPosts integer  number of all posts
+ * @param $pageSize integer
+ */
+xg_header($this->tab, xg_text('MANAGE_BLOG')); ?>
+<div id="xg_body">
+    <div class="xg_column xg_span-16 first-child">
+        <?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
+        <?= xg_headline(xg_text('MANAGE_BLOG')) ?>
+        <div class="xg_module">
+            <div class="xg_module_body">
+                <ul class="page_tabs">
+                    <li class="this"><span><?= xg_html('MY_POSTS') ?></span></li>
+                    <li><a href="<?= xnhtmlentities($this->_buildUrl('blog', 'manageComments')) ?>"><?= xg_html('COMMENTS') ?></a></li>
+                </ul>
+                <?php if (! $this->posts) { ?>
+                    <p><?= xg_html('YOU_DO_NOT_HAVE_POSTS') ?></p>
+                <?php } else { ?>
+                    <form id="xg_blog_posts" method="post" action="<?= xnhtmlentities($this->_buildUrl('blog', 'managePosts', array('page' => $_GET['page'] ?? null))) ?>">
+                        <table class="xg_table">
+                            <thead>
+                                <tr>
+                                    <th width="28"><input type="checkbox" data-check-all aria-label="<?= xg_html('SELECT_ALL') ?>"></th>
+                                    <th width="55%"><?= xg_html('POST_TITLE') ?></th>
+                                    <th><?= xg_html('COMMENTS') ?></th>
+                                    <th><?= xg_html('DATE') ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($this->posts as $post) {
+                                    $title = BlogPost::getTextTitle($post);
+                                    $isPublished = $post->my->publishStatus == 'publish';
+                                    $counts = Comment::getCounts($post);
+                                    $numComments = (int) ($counts['commentCount'] ?? 0);
+                                    $numNew = (int) ($counts['commentToApproveCount'] ?? 0); ?>
+                                    <tr>
+                                        <td><input type="checkbox" name="id[]" value="<?= xnhtmlentities($post->id) ?>" aria-label="<?= xnhtmlentities($title) ?>"></td>
+                                        <td>
+                                            <a href="<?= xnhtmlentities($this->_buildUrl('blog', $isPublished ? 'show' : 'edit', array('id' => $post->id))) ?>"><?= xnhtmlentities($title) ?></a>
+                                            <?php if ($isPublished) { ?><br><small><a class="desc edit" href="<?= xnhtmlentities($this->_buildUrl('blog', 'edit', array('id' => $post->id))) ?>"><?= xg_html('EDIT') ?></a></small><?php } ?>
+                                        </td>
+                                        <td><?= $numComments ? xg_html('N_COMMENTS', $numComments) : xg_html('NO_COMMENTS') ?><?= $numNew ? ' <span class="xg_count">' . xg_html('N_NEW', $numNew) . '</span>' : '' ?></td>
+                                        <td><?php
+                                            $date = $post->my->publishTime ? xg_date(xg_text('M_J_Y_G_IA'), $post->my->publishTime) : '';
+                                            if ($post->my->publishStatus == 'draft') { echo xg_html('DRAFT_PARENTHESES'); }
+                                            elseif ($post->my->publishStatus == 'queued') { echo xg_html('SCHEDULED_TO_PUBLISH_ON', xnhtmlentities($date)); }
+                                            else { echo xnhtmlentities($date); } ?></td>
+                                    </tr>
+                                <?php } ?>
+                            </tbody>
+                        </table>
+                        <p class="buttongroup">
+                            <?= XG_ActionHelper::button(null, xg_html('DELETE'), array('form' => 'xg_blog_posts', 'class' => 'button', 'needsChoice' => xg_text('PLEASE_SELECT_A_POST'), 'confirm' => xg_text('ARE_YOU_SURE_DELETE_POSTS'))) ?>
+                        </p>
+                    </form>
+                    <?php XG_PaginationHelper::outputPagination($this->numPosts, $this->pageSize);
+                } ?>
             </div>
         </div>
     </div>
-<?php xg_footer(); ?>
+    <div class="xg_column xg_span-4 last-child">
+        <?php xg_sidebar($this) ?>
+    </div>
+</div>
+<?php xg_footer() ?>

@@ -543,7 +543,6 @@ class Photo_PhotoHelper {
                     $query->order($sort['attribute'], $sort['direction'], $sort['type']);
                 }
             }
-            if (isset($_GET['test_photo_count'])) { $photosPerPage = $end - $begin; $begin = 0; $end = 1; }
 
             //[Fabricio-2006-Nov-29] to sort albums and favorites by the order
             //of $ids it is necessary to get all results first (limited to 100 for the moment)
@@ -581,14 +580,6 @@ class Photo_PhotoHelper {
                 }
             }
             $numPhotos = $query->getTotalCount();
-            if (isset($_GET['test_photo_count']) && xg_count($photos) > 0) {
-                $photo = $photos[0];
-                $numPhotos = $_GET['test_photo_count'];
-                $photos = array();
-                for ($i = 0; $i < min($photosPerPage, $numPhotos); $i++) {
-                    $photos[] = $photo;
-                }
-            }
             return array('photos' => $photos, 'numPhotos' => $numPhotos);
         } else {
             return array('photos' => array(), 'numPhotos' => 0);

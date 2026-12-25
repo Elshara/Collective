@@ -214,10 +214,7 @@ class GroupMembership extends W_Model {
     * @return W_Content  The GroupMembership, or a new unsaved one if none exists yet.
     */
     public static function loadOrCreate($group, $username) {
-        if (! $group->id || $_GET['test_baz_10481']) {
-            error_log('BAZ-10481 @ Current user: ' . XN_Profile::current()->screenName . ' @ Current URL: ' . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']); /** @allowed */
-            xg_echo_and_throw('Group not saved (1298388384)');
-        }
+        if (! $group->id) { throw new Exception('Group not saved'); }
         if (! $username) { xg_echo_and_throw('Username unspecified (1198910000)'); }
         if (! is_string($username)) { xg_echo_and_throw('Username not string (2053087297)'); }
         $key = mb_strtolower($group->id . '+' . $username);

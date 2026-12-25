@@ -114,16 +114,46 @@
         }
     });
 
-    // Fields that belong together: a date chooses the option that it is for, and some options need more fields
-    function showFields(list) {
-        var fields = document.getElementById(list.getAttribute('data-shows'));
-        if (fields) { fields.hidden = list.getAttribute('data-shows-for').split(' ').indexOf(list.value) < 0; }
+    // Fields that belong together: a date chooses the option that it is for, and some options need more fields.
+    // data-shows is the ID of these fields. It stands at a list, at a box, or at the element around radio buttons. The fields are
+    // shown for the values in data-shows-for (nothing chosen or checked = an empty text), or if something is chosen or checked.
+    function showFields(source) {
+        var fields = document.getElementById(source.getAttribute('data-shows')), values = source.getAttribute('data-shows-for');
+        var field = source.matches('select, input') ? source : source.querySelector('input:checked');
+        var value = field && (field.type !== 'checkbox' || field.checked) ? field.value : '';
+        if (! fields) { return; }
+        fields.hidden = values === null ? value === '' : values.split(' ').indexOf(value) < 0;
+        if (fields.tagName === 'FIELDSET') { fields.disabled = fields.hidden; } // then its fields are neither required nor sent
+        if (! fields.hidden) { fields.querySelectorAll('[data-follows]').forEach(follow); }
+    }
+    /** Fills the last day of something with the first one, because it cannot be earlier. */
+    function follow(field) {
+        var first = document.getElementById(field.getAttribute('data-follows'));
+        if (! first || ! first.value || field.closest('[hidden]')) { return; }
+        if (! field.value || field.value < first.value) { field.value = first.value; }
+        field.min = first.value;
     }
     document.addEventListener('change', function(event) {
-        if (! event.target.getAttribute) { return; }
-        var box = event.target.hasAttribute('data-checks') && document.getElementById(event.target.getAttribute('data-checks'));
+        var target = event.target;
+        if (! target.closest) { return; }
+        var box = target.hasAttribute('data-checks') && document.getElementById(target.getAttribute('data-checks')), source = target.closest('[data-shows]');
         if (box) { box.checked = true; }
-        if (event.target.hasAttribute('data-shows')) { showFields(event.target); }
+        if (source) { showFields(source); }
+        if (target.id) { document.querySelectorAll('[data-follows="' + target.id + '"]').forEach(follow); }
+        // "None of these" and the boxes that it is about exclude each other
+        var none = target.type === 'checkbox' && target.form && target.form.querySelector('input[data-none]');
+        if (none && target.checked) {
+            var others = document.getElementById(none.getAttribute('data-none')).querySelectorAll('input[type=checkbox]');
+            if (target === none) { others.forEach(function(other) { other.checked = false; }); } else if (Array.prototype.indexOf.call(others, target) >= 0) { none.checked = false; }
+        }
+    });
+
+    // The address of something new is suggested from its name, until another one is entered
+    document.addEventListener('input', function(event) {
+        var target = event.target, field = target.hasAttribute && target.hasAttribute('data-suggests') && document.getElementById(target.getAttribute('data-suggests'));
+        if (! field || field.value !== (field.getAttribute('data-suggested') || '')) { return; }
+        field.value = target.value.toLowerCase().replace(/\u00df/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/[^a-z0-9_]+/g, '-').slice(0, field.maxLength > 0 ? field.maxLength : 100).replace(/^-+|-+$/g, '');
+        field.setAttribute('data-suggested', field.value);
     });
 
     // A button in the first of several groups of fields: copies what was entered to all others
@@ -263,8 +293,8 @@
             rest.hidden = true;
             rest.parentNode.insertBefore(button, rest);
         });
-        // Fields that are needed only for one choice of a list
-        root.querySelectorAll('select[data-shows]').forEach(showFields);
+        // Fields that are needed only for some choices
+        root.querySelectorAll('[data-shows]').forEach(showFields);
         root.querySelectorAll('[data-sortable] > li').forEach(function(entry) { entry.draggable = true; });
         root.querySelectorAll('[data-switches]').forEach(showSwitch);
         // Fields and buttons that need this script

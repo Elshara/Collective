@@ -44,15 +44,12 @@ class Groups_EmbedController extends XG_GroupEnabledController {
                     array('label' => xg_text('LATEST_ACTIVITY'), 'value' => 'active'),
                     array('label' => xg_text('FEATURED'), 'value' => 'promoted'));
         }
-        $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
-        $this->updateEmbedUrl = $this->_buildUrl('embed', 'updateEmbed', array('id' => $embed->getLocator(), 'xn_out' => 'json'));
         $embed->set('groupSet', $embed->get('groupSet') ? $embed->get('groupSet') : 'recent');
         $this->embed = $embed;
         if (is_null($embed->get('itemCount'))) { $embed->set('itemCount', $columnCount == 1 ? 5 : 6); }
         $this->groups = $this->groups($embed, $totalCount);
         $this->showViewAllLink = TRUE;
         XG_Cache::profiles($this->groups);
-        if ($_GET['test_no_groups']) { $this->groups = array(); }
         $this->title = xg_text('GROUPS');
         if ($embed->getType() == 'profiles') { $this->title = $this->embed->isOwnedByCurrentUser() ? xg_text('MY_GROUPS') : xg_text('USERS_GROUPS', xg_username(XG_Cache::profiles($this->embed->getOwnerName()))); }
         $this->columnCount = $columnCount;

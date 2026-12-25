@@ -31,7 +31,7 @@ if ($this->myOwnFavorites) {
                 'rowSize' => 5,
                 'pageSize' => $this->pageSize,
                 'sortOptions' => $this->sortOptions,
-                'searchButtonText' => xg_html('SEARCH_PHOTOS'),
+                'searchButtonText' => xg_text('SEARCH_PHOTOS'),
                 'searchUrl' => $this->_buildUrl('photo', 'search'),
                 'extraTemplateArgs' => array('showCreator' => true, 'context' => null),
                 'feedUrl' => $this->_buildUrl('photo','listFavorites', '?screenName=' . $this->user->title . '&rss=yes&xn_auth=no'),

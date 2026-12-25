@@ -8,7 +8,6 @@
  *		$this->form			XG_Form
  *		$this->columns		int			the number of columns
  *		$this->profileName	string		screenName of the profile module owner. NULL for homepage module
- *		$this->setValuesUrl	string
  *		$this->hasEvents	bool		Use has events
  *		$this->events		XG_PagingList<Event>
  *		$this->calendar		hash<yyyy-mm:days>

@@ -225,7 +225,6 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $this->errors = $errors;
         $this->group = Group::create();
         $this->form = new XNC_Form(array(
-                'externalWebsiteUrl' => 'http://',
                 'groupPrivacy' => $this->group->my->groupPrivacy,
                 'allowInvitations' => $this->group->my->allowInvitations == 'Y' ? 'yes' : null,
                 'allowInvitationRequests' => $this->group->my->allowInvitationRequests == 'Y' ? 'yes' : null,
@@ -282,7 +281,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $formArray = array(
                 'title' => $this->group->title,
                 'description' => $this->group->description,
-                'externalWebsiteUrl' => $this->group->my->externalWebsiteUrl ? $this->group->my->externalWebsiteUrl : 'http://',
+                'externalWebsiteUrl' => $this->group->my->externalWebsiteUrl,
                 'groupPrivacy' => $this->group->my->groupPrivacy,
                 'allowInvitations' => $this->group->my->allowInvitations == 'Y' ? 'yes' : null,
                 'allowInvitationRequests' => $this->group->my->allowInvitationRequests == 'Y' ? 'yes' : null,
@@ -333,6 +332,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $creatingGroup = ! $group->id;
         $errors = array();
         if (! $_POST['title']) { $errors['title'] = xg_text('PLEASE_ENTER_NAME_FOR_GROUP'); }
+        if ($_POST['externalWebsiteUrl'] && ! XG_HttpHelper::website($_POST['externalWebsiteUrl'])) { $errors['externalWebsiteUrl'] = xg_text('PLEASE_ENTER_VALID_WEBSITE_FOR_X', xg_text('WEBSITE')); }
         if (Group::nameTaken(Group::cleanTitle($_POST['title']), $group->id)) { $errors['title'] = xg_text('NAME_TAKEN'); }
         if (! $group->id) {
             if (! $_POST['url']) { $_POST['url'] = Group::urlFor($_POST['title']); }
@@ -353,10 +353,10 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $group->title = Group::cleanTitle($_POST['title']);
         $group->description = Group::cleanDescription($_POST['description']);
         if (! $group->id) { $group->my->url = Group::cleanUrl($_POST['url']); }
-        if (! $group->id) { $group->my->groupPrivacy = $_POST['groupPrivacy']; }
+        if (! $group->id) { $group->my->groupPrivacy = $_POST['groupPrivacy'] == 'private' ? 'private' : 'public'; }
         if (! $group->id) { $group->my->approved = Groups_SecurityHelper::moderatedForThisUser() ? 'N' : 'Y';}
-        $group->my->allowInvitations = Group::isPublic($this->group) || $_POST['allowInvitations'] == 'yes' ? 'Y' : 'N';
-        $group->my->allowInvitationRequests = Group::isPublic($this->group) || $_POST['allowInvitationRequests'] == 'yes' ? 'Y' : 'N';
+        $group->my->allowInvitations = Group::isPublic($group) || $_POST['allowInvitations'] == 'yes' ? 'Y' : 'N';
+        $group->my->allowInvitationRequests = Group::isPublic($group) || $_POST['allowInvitationRequests'] == 'yes' ? 'Y' : 'N';
         $group->my->externalWebsiteUrl = Group::cleanExternalWebsiteUrl($_POST['externalWebsiteUrl']);
         $group->my->allowMemberMessaging = $_POST['allowMemberMessaging'] == 'yes' ? 'Y' : 'N';
         $group->my->location = Group::cleanLocation($_POST['groupLocation']);
@@ -377,26 +377,6 @@ class Groups_GroupController extends XG_GroupEnabledController {
         } else {
             $this->redirectTo('show', 'group', array('id' => $group->id));
         }
-    }
-
-    /**
-     * Checks whether the given name or URL has already been taken by an existing group.
-     * Case-insensitive.
-     *
-     * Expected GET parameters:
-     *     id - content ID of the current group, or null if the group is new
-     *     xn_out - Should always be "json"
-     *
-     * Expected POST parameters:
-     *     title - the name to check
-     *     url - the URL to check, or null to skip this check
-     */
-    public function action_nameOrUrlTaken() {
-        if (! $this->_user->isLoggedIn()) { xg_echo_and_throw('Not signed in (819194872)'); }
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { xg_echo_and_throw('Not a POST (391349540)'); }
-        XG_HttpHelper::trimGetAndPostValues();
-        $this->nameTaken = Group::nameTaken(Group::cleanTitle($_POST['title']), $_GET['id']);
-        $this->urlTaken = $_POST['url'] ? Group::urlTaken(Group::cleanUrl($_POST['url'])) : false;
     }
 
     /**
@@ -479,14 +459,12 @@ class Groups_GroupController extends XG_GroupEnabledController {
                 $groupMembership->save();
             }
         }
-        if ($_GET['test_welcome']) { $this->showWelcome = true; }
         if ($this->_user->isLoggedIn()) {
             // process banned
             if (Group::userIsBanned($this->group,$this->_user->screenName) && !XG_SecurityHelper::userIsAdmin()) {
                 $this->userIsBanned = true;
             }
         }
-        if ($_GET['test_banned']) { $this->userIsBanned = true; }
     }
 
     /**

@@ -1,102 +1,61 @@
 <?php
-/*  $Id: $
+/**
+ * The fields of an event, for the pages on which events are added and changed.
  *
- *	Event create/edit form
- *
- *  @param	$edit		bool		Edit-mode
- *  @param	$form		XG_Form		Form
+ * @param $form XG_Form  the present values
+ * @param $edit boolean  whether the event exists already
  */
+$hasEnd = $form->get('endDate') || $form->get('endTime');
 ?>
-    <input type="hidden" name="cancelTarget" value="<?=xnhtmlentities($this->cancelTarget)?>">
-    <div class="xg_module">
-        <div class="xg_module_body nopad">
-            <div class="pad5">
-<?php if (!$edit) { ?>
-                <ol class="steps easyclear">
-                    <li class="current"><?=xg_html('EVENT_CREATE_STEP1')?></li>
-                    <li><?=xg_html('EVENT_CREATE_STEP2')?></li>
-                </ol>
-<?php } ?>
+<input type="hidden" name="cancelTarget" value="<?= xnhtmlentities($this->cancelTarget) ?>">
+<div class="xg_module">
+    <div class="xg_module_body">
+        <?php if (! $edit) { ?>
+            <ol class="steps">
+                <li class="current"><?= xg_html('EVENT_CREATE_STEP1') ?></li>
+                <li><?= xg_html('EVENT_CREATE_STEP2') ?></li>
+            </ol>
+        <?php } ?>
+        <?= XG_FormHelper::errors($this->errors) ?>
+        <div class="xg_form_columns">
+            <div>
+                <?= $form->field('EVENT_NAME', 'title', $form->text('title', 1, 'maxlength="' . Event::MAX_TITLE_LENGTH . '"' . ($edit ? '' : ' autofocus'))) ?>
+                <?= $form->field('EVENT_IMAGE', 'photo', $form->image('photo'), xg_html('EVENT_IMAGE_HINT')) ?>
+                <?= $form->field('DESCRIPTION', 'description', $form->editor('description', 1)) ?>
+                <?= $form->field('EVENT_TYPE', 'type', $form->text('type', 1, 'maxlength="' . Event::MAX_EVENT_TYPE_LENGTH . '"'), xg_html('DEFINE_EVENT_TYPE')) ?>
+                <?= $form->field('START_TIME', 'start', '<span class="xg_line">' . $form->date('start', 'required') . $form->time('start', 'required') . '</span>') ?>
+                <?php // Without scripts the fields for the end are always there; events whose fields are empty have none ?>
+                <p data-needs-script hidden><?= XG_FormHelper::box('<input type="checkbox" data-shows="event_end"' . ($hasEnd ? ' checked' : '') . '>', xg_html('ADD_END_TIME')) ?></p>
+                <fieldset id="event_end">
+                    <?= $form->field('END_TIME', 'end', '<span class="xg_line">' . $form->date('end', 'data-follows="start"') . $form->time('end') . '</span>') ?>
+                </fieldset>
+                <?= $form->field('LOCATION', 'location', $form->text('location', 1, 'maxlength="' . Event::MAX_LOCATION_LENGTH . '"'), xg_html('PROVIDE_THE_LOCATION')) ?>
+                <?= $form->field('STREET', 'street', $form->text('street', 0, 'maxlength="' . Event::MAX_STREET_LENGTH . '"')) ?>
+                <?= $form->field('CITY_TOWN', 'city', $form->text('city', 0, 'maxlength="' . Event::MAX_CITY_LENGTH . '"')) ?>
+                <?= $form->field('WEBSITE_OR_MAP', 'website', $form->text('website', 0, 'inputmode="url" placeholder="https://" maxlength="' . Event::MAX_WEBSITE_LENGTH . '"'),
+                        xg_html('ADD_WEB_ADDRESS', 'href="https://maps.google.com" target="_blank" rel="noopener"')) ?>
+                <?= $form->field('PHONE', 'contact', $form->text('contact', 0, 'maxlength="' . Event::MAX_CONTACT_INFO_LENGTH . '"')) ?>
+                <?= $form->field('ORGANIZED_BY', 'organizedBy', $form->text('organizedBy', 0, 'maxlength="' . Event::MAX_ORGANIZED_BY_LENGTH . '"'), xg_html('IF_YOU_HOST')) ?>
             </div>
-            <div class="xg_column xg_span-10">
-                <div class="pad5" style="padding-right: 8px;">
-                    <dl class="errordesc msg" id="event_form_notify" <?= $this->errors ? '' : 'style="display: none"' ?>>
-                        <?php
-                        if ($this->errors) { ?>
-                            <dt><?= xg_html('THERE_HAS_BEEN_AN_ERROR') ?></dt>
-                            <dd>
-                                <ol>
-                                    <?php
-                                    foreach ($this->errors as $error) { ?>
-                                        <li><?= xnhtmlentities($error) ?></li>
-                                    <?php
-                                    } ?>
-                                </ol>
-                            </dd>
-                        <?php
-                        } ?>
-                    </dl>
-                    <fieldset class="nolegend">
-                        <?=$form->hidden('hideEnd')?>
-                        <div class="legend"><?=xg_html('EVENT_INFORMATION')?></div>
-                        <dl>
-<?php
-echo $form->field('EVENT_NAME',			array('text', 'title', 1, 'style="width:95%" size="40" maxlength="'.Event::MAX_TITLE_LENGTH.'"'));
-echo $form->field('EVENT_IMAGE',			array('image', 'photo'), '<p class="small clear">'.xg_html('EVENT_IMAGE_HINT').'</p>');
-echo $form->field('DESCRIPTION',	array('editor', 'description', 1, '_maxlength="'.Event::MAX_DESCRIPTION_LENGTH.'" rows="8" cols="50"'));
-echo $form->field('EVENT_TYPE',		array('text', 'type', 1, 'size="50" style="width:95%" maxlength="'.Event::MAX_EVENT_TYPE_LENGTH.'"'), '<p class="small">'.xg_html('DEFINE_EVENT_TYPE').'</p>');
-echo $form->field('START_TIME',
-    array('date','start', 'y:0:2md', 1),
-	' ',
-	array('time','start', 'hi', 1)
-);
-echo $form->field('END_TIME','',
-    '<a href="javascript:void(0);" id="addEndTime" onclick="event_showEndTime()"'.($form->get('hideEnd')?'':' style="display:none"').'>'.xg_html('ADD_END_TIME').'</a>',
-    '<span id="removeEndTime"'.($form->get('hideEnd')?' style="display:none"':'').'>',
-        array('date','end', 'y:0:2md', 1),
-		' ',
-        array('time','end', 'hi', 1),
-    '<br /><a href="javascript:void(0);" onclick="event_hideEndTime()">'.xg_html('REMOVE_END_TIME').'</a>'.
-    '</span>'
-);
-echo $form->field('LOCATION',		array('text', 'location', 1, 'size="50" style="width:95%" maxlength="'.Event::MAX_LOCATION_LENGTH.'"'), '<p class="small">'.xg_html('PROVIDE_THE_LOCATION').'</p>');
-echo $form->field('STREET',			array('text', 'street', 0, 'size="50" style="width:95%" maxlength="'.Event::MAX_STREET_LENGTH.'"'));
-echo $form->field('CITY_TOWN',		array('text', 'city', 0, 'size="50" style="width:95%" maxlength="'.Event::MAX_CITY_LENGTH.'"'));
-echo $form->field('WEBSITE_OR_MAP',	array('text', 'website', 0, 'size="50" style="width:95%" maxlength="'.Event::MAX_WEBSITE_LENGTH.'"'),'<p class="small">'.xg_html('ADD_WEB_ADDRESS','href="http://maps.google.com" target="_new"').'</p>');
-// TODO: Rename contact to contactInfo, to match the model [Jon Aquino 2008-04-02]
-echo $form->field('PHONE',	array('text', 'contact', 0, 'size="50" style="width:95%" maxlength="'.Event::MAX_CONTACT_INFO_LENGTH.'"'));
-echo $form->field('ORGANIZED_BY',	array('text', 'organizedBy', 0, 'size="50" style="width:95%" maxlength="'.Event::MAX_ORGANIZED_BY_LENGTH.'"'),'<p class="small">'.xg_html('IF_YOU_HOST').'</p>');
-?>
-                        </dl>
-                    </fieldset>
-                </div>
-            </div>
-            <div class="xg_column xg_span-6 xg_last">
-                <div class="pad5">
-                    <fieldset>
-                        <div class="legend"><?=xg_html('PRIVACY')?></div>
-                        <ul class="options">
-                            <li><label><?=$form->radio('privacy','anyone')?><?=xg_html('ANYONE_CAN_SEE')?></label></li>
-                            <li><label><?=$form->radio('privacy','invited')?><?=xg_html('ONLY_INVITED_EVENT')?></label></li>
-                        </ul>
-                    </fieldset>
-                    <fieldset>
-                        <ul class="options">
-                            <li><label for="disablersvp"><?=$form->checkbox('disableRsvp')?><?=xg_html('DISABLE_RSVP')?></label></li>
-                            <li><label for="eventcomments"><?=$form->checkbox('hideGuests', $form->get('disableRsvp') ? 'disabled="disabled"' : '')?><?=xg_html('HIDE_GUEST_LIST')?></label></li>
-                            <?php if ($edit) { ?>
-                            <li><label><?=$form->checkbox('isClosed', $form->get('disableRsvp') ? 'disabled="disabled"' : '')?><?=xg_html('CLOSE_EVENT')?></label></li>
-                            <?php } ?>
-                        </ul>
-                    </fieldset>
-                </div>
-            </div>
-            <div class="pad5 clear">
-              <p class="buttongroup last-child">
-                <input class="button button-primary" type="submit" value="<?=xg_html($edit ? 'SAVE' : 'ADD_EVENT')?>"/>
-                <a href="<?=$this->cancelTarget?>" class="button"><?= xg_html('CANCEL') ?></a>
-              </p>
+            <div>
+                <fieldset>
+                    <legend><?= xg_html('PRIVACY') ?></legend>
+                    <?= XG_FormHelper::box($form->radio('privacy', 'anyone'), xg_html('ANYONE_CAN_SEE')) ?>
+                    <?= XG_FormHelper::box($form->radio('privacy', 'invited'), xg_html('ONLY_INVITED_EVENT')) ?>
+                </fieldset>
+                <fieldset>
+                    <legend><?= xg_html('RSVP') ?></legend>
+                    <?= XG_FormHelper::box($form->checkbox('disableRsvp', 'data-shows="event_rsvp" data-shows-for=""'), xg_html('DISABLE_RSVP')) ?>
+                    <div id="event_rsvp">
+                        <?= XG_FormHelper::box($form->checkbox('hideGuests'), xg_html('HIDE_GUEST_LIST')) ?>
+                        <?= $edit ? XG_FormHelper::box($form->checkbox('isClosed'), xg_html('CLOSE_EVENT')) : '' ?>
+                    </div>
+                </fieldset>
             </div>
         </div>
+        <p class="buttongroup">
+            <input class="button button-primary" type="submit" value="<?= xg_html($edit ? 'SAVE' : 'ADD_EVENT') ?>">
+            <a href="<?= xnhtmlentities($this->cancelTarget) ?>" class="button"><?= xg_html('CANCEL') ?></a>
+        </p>
     </div>
-<?php XG_App::ningLoaderRequire('xg.events.form'); ?>
+</div>

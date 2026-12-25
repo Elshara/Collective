@@ -5,8 +5,8 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
 		<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
 		<?= xg_headline(strip_tags($this->titleHtml), array('count' => $this->posts['numPosts'], 'avatarUser' => $this->user))?>
         <?php
-        if ($this->posts['numPosts'] == 0 || $_GET['test_empty']) {
-        	XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_html('SEARCH_BLOG_POSTS')));
+        if ($this->posts['numPosts'] == 0) {
+        	XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_text('SEARCH_BLOG_POSTS')));
         	?>
             <div class="xg_module_body">
                 <?php
@@ -31,7 +31,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
         <?php
         } else { ?>
             <div class="xg_column xg_span-12">
-            	<?php XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_html('SEARCH_BLOG_POSTS'))); ?>
+            	<?php XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_text('SEARCH_BLOG_POSTS'))); ?>
                 <div class="xg_module xg_blog xg_blog_list <?= $this->user ? 'xg_blog_mypage' : null ?>">
                     <?php
                     $n = xg_count($this->posts['posts']);
@@ -41,11 +41,12 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                         <div class="xg_module_body">
                             <h3 class="title">
                                 <?= $this->user ? '' : xg_avatar($contributor, 48) ?>
-                                <a href="<?= $this->_buildUrl('blog','show',array('id' => $post->id)) ?>"><?= BlogPost::getHtmlTitle($post) ?></a>
+                                <a href="<?= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $post->id))) ?>"><?= BlogPost::getHtmlTitle($post) ?></a>
                             </h3>
                             <div class="postbody">
-                              <?= xg_resize_embeds(BlogPost::summarize($post), 545) ?>
                               <?php
+                              $summary = BlogPost::summarize($post);
+                              echo xg_resize_embeds($summary, 545);
                               if ($summary != $post->description || mb_strlen($post->title) == 0 || mb_strlen($post->description) > 545) { ?><a href="<?= xnhtmlentities($this->_buildUrl('blog','show',array('id' => $post->id))) ?>"><?= xg_html('CONTINUE') ?></a>
                               <?php
                               } ?>
@@ -59,7 +60,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                                     <?php
                                     $commentCounts = Comment::getCounts($post);
                                     if ($commentCounts['approvedCommentCount']) { ?>
-                                        <a href="<?= $this->_buildUrl('blog','show',array('id' => $post->id)) ?>#comments"><?= xg_html('N_COMMENTS', $commentCounts['approvedCommentCount']) ?></a>
+                                        <a href="<?= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $post->id))) ?>#comments"><?= xg_html('N_COMMENTS', $commentCounts['approvedCommentCount']) ?></a>
                                     <?php
                                     } else { ?>
                                         <?= xg_html('NO_COMMENTS') ?>
@@ -71,24 +72,12 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                             W_Cache::getWidget('main')->dispatch('promotion','link',array($post, 'post'));
                             $featureLink = trim(ob_get_contents());
                             ob_end_clean();
-                            if ($featureLink) { echo '<p class="small">' . $featureLink . '</p>'; }
-                            if ($this->previousPageUrl || $this->nextPageUrl) {
-                                echo '<ul class="pagination smallpagination">';
-                                    if ($this->previousPageUrl) { ?>
-                                        <li class="left"><a href="<?= xnhtmlentities($this->previousPageUrl) ?>"><?= xg_html('PREVIOUS_POST') ?></a></li>
-                                    <?php
-                                    }
-                                    if ($this->nextPageUrl) { ?>
-                                        <li class="right"><a href="<?= xnhtmlentities($this->nextPageUrl) ?>"><?= xg_html('NEXT_POST') ?></a></li>
-                                    <?php
-                                    }
-                                echo '</ul>';
-                            } ?>
+                            if ($featureLink) { echo '<p class="small">' . $featureLink . '</p>'; } ?>
                         </div>
                     <?php
                     }
                     if (! XG_App::appIsPrivate() && $this->feedUrl) {
-                        xg_autodiscovery_link($this->feedUrl, $title, 'atom'); ?>
+                        xg_autodiscovery_link($this->feedUrl, $this->pageTitle, 'atom'); ?>
                         <div class="xg_module_foot">
                             <ul>
                                 <li class="left"><a class="desc rss" href="<?= xnhtmlentities($this->feedUrl) ?>"><?= xg_html('RSS') ?></a></li>
@@ -97,6 +86,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                     <?php
                     } ?>
                 </div>
+                <?php XG_PaginationHelper::outputPagination($this->posts['numPosts'], $this->pageSize) ?>
             </div>
             <div class="xg_column xg_span-4 xg_last">
                 <?php

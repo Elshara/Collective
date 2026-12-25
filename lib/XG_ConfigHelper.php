@@ -57,7 +57,7 @@ class XG_ConfigHelper {
      */
     public static function updateAddFeaturesSortOrder() {
         $widget = W_Cache::getWidget('main');
-        $currentOrder = unserialize($widget->config[self::ADD_FEATURES_SORT_ORDER_KEY]);
+        $currentOrder = xg_unserialize($widget->config[self::ADD_FEATURES_SORT_ORDER_KEY]);
         if (! $currentOrder) { $currentOrder = array(); }
         // Pass in $currentOrder last so that we don't overwrite existing values.
         $newOrder = array_merge(self::$ADD_FEATURES_SORT_ORDER, (array) $currentOrder);

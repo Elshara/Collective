@@ -2246,7 +2246,7 @@ class XG_MessageCatalog_el_GR extends XG_AbstractMessageCatalog {
         'GROUP_ADMIN_DISCUSSIONS' => 'Συζητήσεις διαχειριστή ομάδας',
         'BACK_TO_NETWORK_GROUPS' => 'Επιστροφή στις ομάδες %s',
         'MOST_MEMBERS' => 'Τα περισσότερα μέλη',
-        'THIS_SETS_URL_OF_GROUP' => 'Εδώ ορίζεται η διεύθυνση URL της ομάδας σας:<br />http://%s/<strong>groupwebaddress</strong>',
+        'THIS_SETS_URL_OF_GROUP' => 'Εδώ ορίζεται η διεύθυνση URL της ομάδας σας:<br />%s/<strong>groupwebaddress</strong>',
         'LIKE_WHAT_YOU_SEE' => 'Σας αρέσει αυτό που βλέπετε στο %s;  Γίνετε μέλος τώρα!',
         'LIKE_WHAT_YOU_SEE_GROUP' => 'Σας αρέσει αυτό που βλέπετε στο %s;  Γίεντε μέλος τώρα!',
         'YOU_HAVE_CREATED_GROUP_AND_CAN_INVITE' => 'Έχετε δημιουργήσει την ομάδα %1$s. Μπορείτε να ξεκινήσετε μια συζήτηση στο φόρουμ %1$s ή να προσκαλέσετε περισσότερα άτομα να συμμετάσχουν.',

@@ -79,7 +79,7 @@ class Profiles_BlogArchiveHelper {
         $attribute = XG_App::widgetAttributeName($widget, self::$attributeName);
         $ser = $user->my->{$attribute};
         if (mb_strlen($ser)) {
-            return unserialize($ser);
+            return xg_unserialize($ser);
         } else {
             return array();
         }

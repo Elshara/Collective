@@ -46,11 +46,9 @@ class Video_VideoController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_AppearanceHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_MessagingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_GeocodingHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Video_TrackingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         Video_PrivacyHelper::checkMembership();
-        Video_TrackingHelper::insertHeader();
         XG_HttpHelper::trimGetAndPostValues();
         Video_AppearanceHelper::updateFilesIfNecessary();
         Video_UserHelper::autoCreateAppOwnerUserObject();
@@ -168,7 +166,6 @@ class Video_VideoController extends W_Controller {
         if ($_GET['rss']) {
             header("Content-Type: text/xml");
             $this->setCaching(array('video-video-rss-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
             $this->title = xg_text('VIDEOS_FOR_LOCATION', $this->location);
             $this->link = xg_origin();
             $this->render('rss');
@@ -203,7 +200,6 @@ class Video_VideoController extends W_Controller {
 
     public function action_rss() {
         $this->setCaching(array('video-video-rss-' . md5(XG_HttpHelper::currentUrl())), 1800);
-        if ($_GET['test_caching']) { var_dump('Not cached'); }
         $query = Video_VideoHelper::query($this->_user, 1, self::NUM_THUMBS_RSS, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT]);
         $this->videos = $query->execute();
         $this->title = xg_text('LATEST_VIDEOS');
@@ -267,7 +263,6 @@ class Video_VideoController extends W_Controller {
         if ($_GET['rss']) {
             header("Content-Type: text/xml");
             $this->setCaching(array('video-video-listForContributor-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
         $this->myOwnVideos = ($this->user->title == $this->_user->screenName);
         $this->title = $this->myOwnVideos ? xg_text('MY_VIDEOS') :
@@ -306,13 +301,9 @@ class Video_VideoController extends W_Controller {
 
     public function action_listFriends() {
         XG_SecurityHelper::redirectIfNotMember();
-        $this->pageUrl = $this->_buildUrl('video', 'listFriends');
         self::handleSortingAndPagination(array('friends' => true));
-        $this->friends = Video_UserHelper::getFriends($this->_user->screenName, 7, $numFriends);
-        $this->numFriends = $numFriends;
-        Video_FullNameHelper::initialize(array_merge((array) $this->friends, (array) $this->videos));
+        Video_FullNameHelper::initialize($this->videos);
     }
-
     /**
      * Handles pagination and sorting for the list actions.
      *
@@ -397,7 +388,6 @@ class Video_VideoController extends W_Controller {
         if ($_GET['rss']) {
             header("Content-Type: text/xml");
             $this->setCaching(array('video-video-listFavorites-' . md5(XG_HttpHelper::currentUrl())), 1800);
-            if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
         $this->myOwnFavorites = ($this->user->title == $this->_user->screenName);
         $this->pageUrl = $this->_buildUrl('video', 'listFavorites', array('screenName' => $this->user->title));

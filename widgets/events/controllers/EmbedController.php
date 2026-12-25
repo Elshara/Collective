@@ -81,8 +81,6 @@ class Events_EmbedController extends W_Controller {
                 $values["{$this->prefix}_{$k}"] = $v;
             }
             $this->form         = new XG_Form($values);
-            $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
-            $this->updateEmbedUrl = $this->_buildUrl('embed', 'updateEmbed', array('id' => $embed->getLocator(), 'xn_out' => 'json'));
         }
         $this->render('embed');
     }

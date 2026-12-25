@@ -5,6 +5,9 @@
  */
 class XG_UserHelper {
 
+    /** Genders: value => name of the text */
+    const GENDERS = array('f' => 'FEMALE', 'm' => 'MALE', 'x' => 'NON_BINARY');
+
     /**
      * Determines whether the other user is a friend of the current user.
      *
@@ -162,7 +165,7 @@ class XG_UserHelper {
      * Returns the gender on the profile object or the User object.
      *
      * @param $profile XN_Profile  the profile of the user
-     * @return string  'm', 'f', or null
+     * @return string  one of GENDERS, or null
      */
     public static function getGender($profile) {
         if (! $profile) { return null; }

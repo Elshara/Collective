@@ -12,21 +12,12 @@ class Profiles_HtmlHelper {
 	 *  @param      $add   	post|none				What kind of "add content" link to show.
      *  @return     hash
      */
-	public static function blogSubMenu($widget, $add = 'post') {
-		$menu = array(
-			'allPosts'	=> array( 'name' => xg_html('ALL_BLOG_POSTS'), 'url' => $widget->buildUrl('blog', 'list') ),
-			'myBlog'	=> array( 'name' => xg_html('MY_BLOG'),  'url' => $widget->buildUrl('blog', 'list', array('my' => XN_Profile::current()->isLoggedIn() ? null : 1, 'user' => XN_Profile::current()->screenName)) ),
-		);
-		switch($add) {
-			case 'none': break;
-			case 'post':
-			default:
-				$menu['add'] = array( 'name' => xg_html('ADD_NEW_BLOG_POST'), 'url' => $widget->buildUrl('blog', 'new'), 'add' => 1 );
-				break;
-		}
-		return $menu;
-	}
-
+    public static function blogSubMenu($widget, $add = 'post') {
+        $menu = array('allPosts' => array('name' => xg_html('ALL_BLOG_POSTS'), 'url' => $widget->buildUrl('blog', 'list')));
+        if (XN_Profile::current()->isLoggedIn()) { $menu['myBlog'] = array('name' => xg_html('MY_BLOG'), 'url' => $widget->buildUrl('blog', 'list', array('user' => XN_Profile::current()->screenName))); }
+        if ($add !== 'none') { $menu['add'] = array('name' => xg_html('ADD_NEW_BLOG_POST'), 'url' => $widget->buildUrl('blog', 'new'), 'add' => 1); }
+        return $menu;
+    }
     /**
      * Convert the tag names to a list of anchor tags separated by commas.
      *

@@ -1,4 +1,4 @@
-<?php xg_header(null, $title = xg_text('FORGOT_YOUR_PASSWORD_TITLE'), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true, 'noHead' => true)); ?>
+<?php xg_header(null, $title = xg_text('FORGOT_YOUR_PASSWORD_TITLE'), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true)); ?>
 <div id="xg_body">
     <div class="xg_module xg_lightborder account_card">
         <h1><?= xnhtmlentities($title) ?></h1>

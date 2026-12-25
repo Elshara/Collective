@@ -239,7 +239,7 @@ class EventAttendee extends W_Model {
      */
     public static function getEventTypes($screenName) {
         $user = User::load($screenName);
-        return ($user && ($v = $user->my->{self::$typeParam})) ? array_filter((array)unserialize($v)) : array();
+        return ($user && ($v = $user->my->{self::$typeParam})) ? array_filter((array)xg_unserialize($v)) : array();
     }
 
     /**
@@ -415,7 +415,7 @@ class EventAttendee extends W_Model {
      */
     public static function getCalendar($screenName, $start, $end) {
         $user = User::load($screenName);
-        $calendar = ($user && $v = $user->my->{self::$calendarParam}) ? (array)unserialize($v) : array();
+        $calendar = ($user && $v = $user->my->{self::$calendarParam}) ? (array)xg_unserialize($v) : array();
         $res = array();
         foreach(XG_DateHelper::monthRange($start, $end) as $ym) {
             list($y,$m) = explode('-',$ym);
@@ -451,7 +451,7 @@ class EventAttendee extends W_Model {
      */
     public static function getMinMaxEventDates ($screenName) {
         $user = User::load($screenName);
-        if ( !$user || !is_array($v = unserialize($user->my->{self::$calendarParam}))) {
+        if ( !$user || !is_array($v = xg_unserialize($user->my->{self::$calendarParam}))) {
             return array('','');
         }
         $min = $max = '';
@@ -684,7 +684,7 @@ class EventAttendee extends W_Model {
 
             // Sync event types
             if ($oldTypes || $newTypes) {
-                $types = ($v = $user->my->{self::$typeParam}) ? (array)unserialize($v) : array();
+                $types = ($v = $user->my->{self::$typeParam}) ? (array)xg_unserialize($v) : array();
                 foreach ($oldTypes as $t) { Events_EventHelper::decrement($types, $t); }
                 foreach ($newTypes as $t) { $types[$t]++; }
                 $user->my->{self::$typeParam} = serialize($types);
@@ -692,7 +692,7 @@ class EventAttendee extends W_Model {
 
             // Sync Personal Calendar
             if ($oldDates || $newDates) {
-                $calendar = ($v = $user->my->{self::$calendarParam}) ? (array)unserialize($v) : array();
+                $calendar = ($v = $user->my->{self::$calendarParam}) ? (array)xg_unserialize($v) : array();
                 foreach ($oldDates as $dt) { list($y,$m,$d) = explode('-',$dt); $calendar["$y-$m"][(int)$d]-=1;} // cannot use "--". http://bugs.php.net/bug.php?id=20548
                 foreach ($newDates as $dt) { list($y,$m,$d) = explode('-',$dt); $calendar["$y-$m"][(int)$d]++;}
                 $user->my->{self::$calendarParam} = serialize($calendar);

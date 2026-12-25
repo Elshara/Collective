@@ -8,7 +8,7 @@
                 <div class="xg_3col first-child">
 					<?php XG_PageHelper::searchBar(array(
 						'url' => $this->_buildUrl('page', 'list'),
-						'buttonText' => xg_html('SEARCH_PAGES'),
+						'buttonText' => xg_text('SEARCH_PAGES'),
 						'sortOptions' => $this->pagePickerOptions,
 					))?>
                     <div class="xg_module">

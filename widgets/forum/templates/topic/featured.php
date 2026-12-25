@@ -5,7 +5,7 @@
 		<?= xg_headline($this->titleHtml, array('count' => $this->totalCount))?>
 		<?php XG_PageHelper::searchBar(array(
 			'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
-			'buttonText' => xg_html('SEARCH_FORUM'),
+			'buttonText' => xg_text('SEARCH_FORUM'),
 		))?>
         <div class="xg_module">
         <?php if ($this->featuredTopics) {

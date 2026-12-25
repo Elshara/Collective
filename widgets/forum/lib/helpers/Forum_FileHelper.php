@@ -66,7 +66,7 @@ class Forum_FileHelper {
     public static function getFileAttachments($attachedTo) {
         $widget = W_Cache::current('W_Widget');
         if (! $attachedTo->my->raw(self::fileAttachmentsAttrName())) { return array(); }
-        $fileAttachments = unserialize($attachedTo->my->raw(self::fileAttachmentsAttrName()));
+        $fileAttachments = xg_unserialize($attachedTo->my->raw(self::fileAttachmentsAttrName()));
         return $fileAttachments ? $fileAttachments : array();
     }
 

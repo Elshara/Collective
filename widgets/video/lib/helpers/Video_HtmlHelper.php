@@ -14,22 +14,17 @@ class Video_HtmlHelper {
 	 *  @param      $add   	video|none				What kind of "add content" link to show.
      *  @return     hash
      */
-	public static function subMenu($widget, $add = 'video') {
-		$menu = array(
-			'allVideos'	=> array( 'name' => xg_html('ALL_VIDEOS'), 'url' => $widget->buildUrl('video', 'index') ),
-			'myVideos'	=> array( 'name' => xg_html('MY_VIDEOS'),  'url' => $widget->buildUrl('video', 'listForContributor', array('screenName' => XN_Profile::current()->screenName) ) ),
-			'myFavs'	=> array( 'name' => xg_html('MY_FAVORITES'),'url'=> $widget->buildUrl('video', 'listFavorites', array('screenName' => XN_Profile::current()->screenName)) ),
-		);
-		switch($add) {
-			case 'none': break;
-			case 'video':
-			default:
-				$menu['add'] = array( 'name' => xg_html('ADD_A_VIDEO'), 'url' => $widget->buildUrl('video', XG_MediaUploaderHelper::action()), 'add' => 1 );
-				break;
-		}
-		return $menu;
-	}
-
+    public static function subMenu($widget, $add = 'video') {
+        $menu = array('allVideos' => array('name' => xg_html('ALL_VIDEOS'), 'url' => $widget->buildUrl('video', 'index')));
+        if (XN_Profile::current()->isLoggedIn()) {
+            $own = array('screenName' => XN_Profile::current()->screenName);
+            $menu['myVideos'] = array('name' => xg_html('MY_VIDEOS'), 'url' => $widget->buildUrl('video', 'listForContributor', $own));
+            $menu['myFavs'] = array('name' => xg_html('MY_FAVORITES'), 'url' => $widget->buildUrl('video', 'listFavorites', $own));
+            $menu['friends'] = array('name' => xg_html('MY_FRIENDS_VIDEOS'), 'url' => $widget->buildUrl('video', 'listFriends'));
+        }
+        if ($add !== 'none') { $menu['add'] = array('name' => xg_html('ADD_A_VIDEO'), 'url' => $widget->buildUrl('video', XG_MediaUploaderHelper::action()), 'add' => 1); }
+        return $menu;
+    }
     /** @see xg_excerpt */
     public static function excerpt($description, $maxLength, $url = null, &$excerpted = null) {
         return xg_excerpt($description, $maxLength, $url, $excerpted);

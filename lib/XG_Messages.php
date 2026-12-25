@@ -622,7 +622,8 @@ abstract class XG_Message_AdminWithCopy extends XG_Message_To_Administrators {
         if (! $this->_data['subject']) { $this->setDefaultSubject(); }
         $this->_data['sender'] = XN_Profile::current()->isLoggedIn() ? XN_Profile::current() : null;
         $this->_data['browser'] = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300);
-        $this->_sendToAdministrators(self::_replyTo(XN_Profile::current()));
+        $email = (string) ($this->_data['email'] ?? '');
+        $this->_sendToAdministrators($email === '' ? self::_replyTo(XN_Profile::current()) : array('replyTo' => $email));
     }
 
     abstract protected function setDefaultSubject();
@@ -640,7 +641,7 @@ class XG_Message_ReportThis extends XG_Message_AdminWithCopy {
     protected $_template = 'report-this';
     protected $_priority = 7;
 
-    /** @param $opts array  category, body, url (the page that the report is about) */
+    /** @param $opts array  category, body, url (the page that the report is about), email (of a visitor who would like an answer) */
     public static function create($opts) {
         return new XG_Message_ReportThis($opts);
     }
@@ -656,7 +657,7 @@ class XG_Message_ReportThis extends XG_Message_AdminWithCopy {
 class XG_Message_Feedback extends XG_Message_AdminWithCopy {
     protected $_template = 'feedback';
 
-    /** @param $opts array  heading, body */
+    /** @param $opts array  heading, body, email (of a visitor who would like an answer) */
     public static function create($opts) {
         return new XG_Message_Feedback($opts);
     }

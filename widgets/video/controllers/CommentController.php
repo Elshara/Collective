@@ -17,10 +17,8 @@ class Video_CommentController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_ContentHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_CommentHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_MessagingHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Video_TrackingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         Video_PrivacyHelper::checkMembership();
-        Video_TrackingHelper::insertHeader();
         XG_HttpHelper::trimGetAndPostValues();
     }
 

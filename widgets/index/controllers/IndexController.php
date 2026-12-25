@@ -8,6 +8,9 @@ XG_App::includeFileOnce('/lib/XG_FullNameHelper.php');
 
 class Index_IndexController extends XG_BrowserAwareController {
 
+    /** Characters of a message to the administrators. */
+    const LONGEST_MESSAGE = 10000;
+
     /**
      * Pokes a hole in the app-wide privacy mechanism.
      *
@@ -15,8 +18,8 @@ class Index_IndexController extends XG_BrowserAwareController {
      * @return boolean  Whether to bypass the privacy mechanism for the given action
      */
     public function action_overridePrivacy($action) {
-        if ($action == 'asyncJob') { return true; }
-        return false;
+        // Somebody who cannot sign in must be able to ask for help
+        return in_array($action, array('asyncJob', 'report', 'feedback'), true);
     }
 
     /**
@@ -136,127 +139,64 @@ class Index_IndexController extends XG_BrowserAwareController {
         $this->action_pending();
     }
 
-    public function action_summary() {
-        if (XG_App::appIsLaunched()) {
-            $this->_widget->dispatch('index');
-        }
-        $this->backLink = XG_App::getPreviousStepUrl();
-        $this->nextLink = XG_App::getNextStepUrl();
-        $this->steps = XG_App::getLaunchbarSteps();
-        $this->stateDisplayName = array(
-                'complete'   => xg_html('COMPLETE'),
-                'incomplete' => xg_html('INCOMPLETE')
-            );
-    }
-
-	/**
-	 * Allowing users to report abuse.
-	 * @param $_GET/$_POST['appTitle']  title of the opensocial app to report abuse on
-	 * @param $_GET/$_POST['appUrl']  url of the opensocial app to report abuse on
-	 */
-    public function action_reportAbuse() {
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $opts = array('category' => $_POST['category'],
-                          'appTitle' => $_POST['appTitle'],
-                          'appUrl' => $_POST['appUrl'],
-                          'body' => $_POST['issue'],
-                          'url' => Collective_Request::ownAddress($_POST['referrer']));
-            XG_Message_ReportThis::create($opts)->send($this->_user->screenName);
-            
-            // @TODO: OpenSocial_MetricsHelper::log($_POST['appUrl'], $_POST['appName'], $this->_user->screenName); 
-            // @TODO: OpenSocial_DirectoryHelper::log($_POST['appUrl'], $_POST['appName'], $this->_user->screenName); 
-            
-            //  Notify of success
-            $this->showNotification = true;
-            $this->notificationMessage = xg_text('THANK_YOU_YOUR_MESSAGE_HAS_BEEN_SENT');
-            $this->notificationClass = 'success';
-
-            $this->appTitle = $_POST['appTitle'];
-            $this->appUrl = $_POST['appUrl'];
-        } else {
-            $this->appTitle = $_GET['appTitle'];
-            $this->appUrl = $_GET['appUrl'];
-        }
-
-        // Define the form
-        $this->formTitle = xg_html('REPORT_ABUSE');
-        $this->formDescription = xg_html('USE_THIS_FORM_TO_REPORT_ABUSE', 'href="' . xnhtmlentities(W_Cache::getWidget('opensocial')->buildUrl('application', 'about', array('appUrl' => $this->appUrl))) . '"', xnhtmlentities($this->appTitle));
-        $this->formCategories = array(xg_text('BUG') => 'Bug', xg_text('FRAUD') => 'Fraud', xg_text('SPAM') => 'Spam', xg_text('OTHER') => 'Other');
-        $this->formHiddenElemNames = array('referrer', 'appUrl', 'appTitle');
-
-        $defaults = array();
-        $defaults['category'] = 'Other';
-        $defaults['referrer'] = $_SERVER['HTTP_REFERER'];
-        $defaults['appUrl'] = $this->appUrl;
-        $defaults['appTitle'] = $this->appTitle;
-        $this->form = new XNC_Form($defaults);
-
-        $this->render('report');
-    }
     
-    /**
-     * Allowing users to report an issue
-     */
+    /** The form for telling the administrators about a problem. */
     public function action_report() {
-        $this->ownerName = XG_FullNameHelper::fullName(XN_Application::load()->ownerName);
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $opts = array('category' => $_POST['category'],
-                          'body' => $_POST['issue'],
-                          'url' => Collective_Request::ownAddress($_POST['referrer']));
-			XG_Browser::execInEmailContext(array($this,'_sendReportMessage'), $opts);
-
-            //  Notify of success
-            $this->showNotification = true;
-            $this->notificationMessage = xg_text('THANK_YOU_YOUR_MESSAGE_HAS_BEEN_SENT');
-            $this->notificationClass = 'success';
-        }
-
-        // Define the form
-        $this->formTitle = xg_html('REPORT_AN_ISSUE');
-        $this->formDescription = xg_html('USE_THIS_FORM_TO_REPORT_ISSUE_TO_NC', 'href="' . xg_origin() . User::quickProfileUrl(XN_Application::load()->ownerName) . '"', xnhtmlentities($this->ownerName), 'href="' . xg_origin() . '"', xnhtmlentities(XN_Application::load()->name));
-        $this->formCategories = array(xg_text('ADULT') => 'Adult', xg_text('ABUSIVE') => 'Abusive', xg_text('BUG') => 'Bug', xg_text('FRAUD') => 'Fraud', xg_text('SPAM') => 'Spam', xg_text('OTHER') => 'Other');
-        $this->formHiddenElemNames = array('referrer');
-
-        $defaults = array();
-        $defaults['category'] = 'Other';
-        $defaults['referrer'] = $_SERVER['HTTP_REFERER'];
-        $this->form = new XNC_Form($defaults);
+        $this->contact('report');
     }
 
-	// callback for sending messages
-    public function _sendReportMessage($opts) { # void
-		XG_Message_ReportThis::create($opts)->send($this->_user->screenName);
-    }
-
-
+    /** The form for telling the administrators what one thinks of the network. */
     public function action_feedback() {
-        $this->ownerName = XG_FullNameHelper::fullName(XN_Application::load()->ownerName);
-        if (XN_Profile::current()->isLoggedIn()) {
-            $feedbackSenderName = XG_UserHelper::getFullName($this->_user);
-        } else {
-            $feedbackSenderName = xg_text('SOMEBODY');
-        }
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $heading = xg_text('X_PROVIDED_THE_FOLLOWING_FEEDBACK_ON_Y', $feedbackSenderName, XN_Application::load()->name);
-            $body = $_POST['feedback'];
-			XG_Browser::execInEmailContext(array($this, '_sendFeedbackMessage'), $body, $heading);
-
-            //  Notify of success
-            $this->showNotification = true;
-            $this->notificationMessage = xg_text('THANK_YOU_YOUR_MESSAGE_HAS_BEEN_SENT');
-            $this->notificationClass = 'success';
-        }
-        $this->form = new XNC_Form();
-        if (! $this->_user->isLoggedIn()) {
-            $signUrl = XG_AuthorizationHelper::signInUrl();
-            header("Location: $signUrl");
-            exit();
-        }
+        $this->contact('feedback');
     }
 
-	// callback for sending messages
-	public function _sendFeedbackMessage($body, $heading) { # void
-		XG_Message_Feedback::create(array('body' => $body, 'heading' => $heading))->send($this->_user->screenName);
+    /**
+     * Shows a form for writing to the administrators, and sends what has been entered. Visitors can use it as well: they may
+     * have problems signing in.
+     *
+     * @param $kind string  report or feedback
+     */
+    private function contact($kind) {
+        $isMember = $this->_user->isLoggedIn();
+        // Only our own pages are of interest; the browser may have come from anywhere
+        $page = $_POST['referrer'] ?? $_SERVER['HTTP_REFERER'] ?? '';
+        $this->page = is_string($page) && mb_strlen($page) < 1000 && strpos($page, xg_origin() . '/') === 0 ? $page : '';
+        $this->kind = $kind;
+        $this->categories = $kind == 'report' ? array('spam' => 'SPAM', 'abusive' => 'ABUSIVE', 'adult' => 'ADULT', 'fraud' => 'FRAUD', 'bug' => 'BUG', 'other' => 'OTHER') : array();
+        $this->form = new XNC_Form(array('category' => 'other', 'message' => '', 'email' => ''));
+        $this->errors = array();
+        $this->isSent = ! empty($_GET['sent']);
+        // The owner is only named where the pages of the members can be seen
+        $this->showsOwner = $isMember || XG_App::everythingIsVisible();
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $message = trim((string) $this->form->get('message'));
+            $email = $isMember ? '' : trim((string) $this->form->get('email'));
+            $category = $this->categories[(string) $this->form->get('category')] ?? 'OTHER';
+            list($sender, $limit, $seconds) = $isMember ? array($this->_user->screenName, 20, 86400) : array(Collective_Request::address(), 5, 3600);
+            if ($message === '') { $this->errors['message'] = xg_html('PLEASE_ENTER_A_MESSAGE'); }
+            if (mb_strlen($message) > self::LONGEST_MESSAGE) { $this->errors['message'] = xg_html('TEXT_TOO_LONG', mb_strlen($message), self::LONGEST_MESSAGE); }
+            if ($email !== '' && ! XG_ValidationHelper::isValidEmailAddress($email)) { $this->errors['email'] = xg_html('EMAIL_NOT_VALID'); }
+            if (! $this->errors) {
+                $captcha = $isMember ? null : XN_Auth_Captcha::create($_POST['captchaToken']);
+                if ($captcha) { $captcha->value = $_POST['captchaValue']; }
+                if (Collective_Session::tooMany('contact', $sender, $limit, $seconds)) { $this->errors[] = xg_html('TOO_MANY_ATTEMPTS'); }
+                elseif ($captcha && ! $captcha->isSolved()) { $this->errors[] = xg_html('COULD_NOT_CONFIRM_PERSON'); }
+            }
+            if (! $this->errors) {
+                Collective_Session::recordAttempt('contact', $sender);
+                $options = array('body' => $message, 'email' => $email);
+                if ($kind == 'report') { $mail = XG_Message_ReportThis::create($options + array('category' => xg_text($category), 'url' => $this->page)); }
+                else {
+                    $name = $isMember ? XG_UserHelper::getFullName($this->_user) : xg_text('SOMEBODY');
+                    $mail = XG_Message_Feedback::create($options + array('heading' => xg_text('X_PROVIDED_THE_FOLLOWING_FEEDBACK_ON_Y', $name, XN_Application::load()->name)));
+                }
+                $mail->send($isMember ? $this->_user->screenName : null);
+                $this->redirectTo($kind, 'index', array('sent' => 1));
+                return;
+            }
+        }
+        $this->captcha = $isMember || $this->isSent ? null : XN_Auth_Captcha::create();
+        $this->render('contact');
     }
 
     /**

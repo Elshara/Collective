@@ -32,40 +32,25 @@ class XG_Form {
     }
 
     /**
-     *  Initialize self date fields with prefix $idx to value of $date.
+     *  Sets the value of a date() field.
      *
-     *  @param      $idx	string	Prefix for the fields
+     *  @param      $name	string	Prefix for the fields
      *  @param		$date	string	yyyy-mm-dd
      *  @return     void
      */
-    public function setDate($idx, $date) {
-        list($y,$m,$d) = explode('-',$date,3);
-        $this->_values[$idx."Y"] = $y;
-        $this->_values[$idx."M"] = $m;
-        $this->_values[$idx."D"] = $d;
+    public function setDate($name, $date) {
+        $this->_values[$name . 'Date'] = $date;
     }
 
     /**
-     *  Initialize self time fields with prefix $idx to value of $time.
+     *  Sets the value of a time() field.
      *
-     *  @param      $idx	string	Prefix for the fields
+     *  @param      $name	string	Prefix for the fields
      *  @param		$time	string	hh:mm h=[0,23]
      *  @return     void
      */
-    public function setTime($idx, $time) {
-        list($h24,$i) = explode(':',$time,2);
-
-        if ($h24 == 12) {
-            list($h12,$r) = array(12,'pm');
-        } elseif ($h24 == 0) {
-            list($h12,$r) = array(12,'am');
-        } else {
-            list($h12,$r) = array($h24%12, intval($h24/12) ? 'pm' : 'am');
-        }
-        // localized date
-        $this->_values[$idx."H"] = $h12;
-        $this->_values[$idx."I"] = $i;
-        $this->_values[$idx."R"] = $r;
+    public function setTime($name, $time) {
+        $this->_values[$name . 'Time'] = $time;
     }
 
 //** Fields
@@ -100,62 +85,25 @@ class XG_Form {
     }
 
     /**
-     *  Display the date control (language dependant)
+     *  Returns a field for a date. The browser shows a calendar for it, in the language of the person.
      *
-     *  @param      $name   	string	Input name
-     *  @param		$fields		string	Any combination of "y","m","d"
-     *  								For "y" you can also specify ":MIN:MAX" for a range (inclusive):
-     *  								"y:0:3" - current year to current year+3.
-     *  								"y:-100:0" - current year-100 to current year
-     *  								Default is "-100:0"
-	 *  @param		$required  bool		Input is required
-	 *  @param		$html      string	Extra HTML to add to the tag
+     *  @param      $name   	string	Prefix for the name of the field
+     *  @param		$html      string	Extra HTML to add to the tag
      *  @return     string
      */
-    public function date($name, $fields, $required = 0, $html = '') {
-        //!!TODO language-specific format
-        $res	= '';
-        if (FALSE !== mb_stripos($fields,'m')) {
-            $months = array();
-            $res .= $this->select($name.'M', XG_DateHelper::monthsShort(), $required, $html);
-        }
-        if (FALSE !== mb_stripos($fields,'d')) { $res .= $this->select($name.'D', range(1,31), $required, $html); }
-        if (FALSE !== mb_stripos($fields,'y')) {
-            if (preg_match('/y:(-?\d+):(-?\d+)?/u', $fields, $m)) {
-                $min = $m[1];
-                $max = $m[2];
-            } else {
-                $min = -100;
-                $max = 0;
-            }
-            $year = date('Y');
-            $res .= $this->select($name.'Y', range($year+$min,$year+$max), $required, $html);
-        }
-        return $res;
+    public function date($name, $html = '') {
+        return '<input type="date" id="' . $name . '" name="' . $name . 'Date" value="' . xnhtmlentities($this->_values[$name . 'Date']) . '" placeholder="' . xg_html('YYYY_MM_DD') . '" ' . $html . ' />';
     }
 
     /**
-     *  Display the time control (language dependant)
+     *  Returns a field for a time.
      *
-     *  @param      $name      string		Input name
-     *  @param		$fields	   string		Any combination of "h","i"
-	 *  @param		$required  bool			Input is required
-	 *  @param		$html      string		Extra HTML to add to the tag
+     *  @param      $name      string		Prefix for the name of the field
+     *  @param		$html      string		Extra HTML to add to the tag
      *  @return     string
      */
-	public function time($name, $fields, $required = 0, $html = '') {
-        //!!TODO language-specific format
-        $res	= '';
-        if (FALSE !== mb_stripos($fields,'h')) {
-			$res .= $this->select($name.'H', range(1,12), $required, $html);
-        }
-		if (FALSE !== mb_stripos($fields,'i')) {
-			$minutes = array('00','15','30','45'); // for now this fine
-			$res .= ' : '.$this->select($name.'I', $minutes, $required, $html); }
-        if (FALSE !== mb_stripos($fields,'h')) {
-			$res .= $this->select($name.'R', array('am'=>xg_html('AM'), 'pm'=>xg_html('PM')), $required, $html);
-		}
-        return $res;
+	public function time($name, $html = '') {
+        return '<input type="time" name="' . $name . 'Time" value="' . xnhtmlentities($this->_values[$name . 'Time']) . '" placeholder="18:00" aria-label="' . xg_html('TIME') . '" ' . $html . ' />';
     }
 
     /**
@@ -167,8 +115,7 @@ class XG_Form {
      *  @return     string
      */
     public function text($name, $required = 0, $html = '') {
-        $css = 'textfield' . ($required ? ' required' : '');
-        return '<input type="text" id="'.$name.'" name="'.$name.'" class="'.$css.'" value="'.xg_xmlentities($this->_values[$name]).'"'.($html?' '.$html:'').' />';
+        return '<input type="text" id="' . $name . '" name="' . $name . '" class="textfield" value="' . xnhtmlentities((string) $this->_values[$name]) . '"' . ($required ? ' required' : '') . ($html ? ' ' . $html : '') . ' />';
     }
 
     /**
@@ -178,8 +125,7 @@ class XG_Form {
      *  @return     string
      */
     public function hidden($name) {
-        // TODO: Use xnhtmlentities instead of xg_xmlentities, which is intended for xml contexts [Jon Aquino 2008-04-02]
-        return '<input type="hidden" name="'.$name.'" value="'.xg_xmlentities($this->_values[$name]).'" />';
+        return '<input type="hidden" name="' . $name . '" value="' . xnhtmlentities((string) $this->_values[$name]) . '" />';
     }
 
     /**
@@ -187,7 +133,7 @@ class XG_Form {
      *  @return     string
      */
     public function radio($name,$value) {
-        return '<input class="radio" type="radio" name="'.$name.'" value="'.xg_xmlentities($value).'"'.($value == $this->_values[$name]?' checked="checked"':'').'>';
+        return '<input class="radio" type="radio" name="'.$name.'" value="' . xnhtmlentities($value) . '"'.($value == $this->_values[$name]?' checked="checked"':'').'>';
     }
 
     /**
@@ -222,69 +168,30 @@ class XG_Form {
     }
 
     /**
-     *  Returns the default form item code.
+     *  Returns a field with its label.
      *
-     *  @param      $description   	string	Language resource to return
-     *  @param		string|hash	...				If string, just displays it.
-     *  										If array, treats the first item as a name of method to call and the rest as the args
+     *  @param      $label      string	Language resource
+     *  @param      $name       string  ID of the field
+     *  @param      $fieldHtml  string  the field
+     *  @param      $help       string  an explanation, as HTML
      *  @return     string
      */
-    public function field($description /*..args..*/) {
-        $args = func_get_args();
-        $name = '';
-        for($i = 1, $max = count($args); $i<$max; $i++) {
-            if (is_string($args[$i])) {
-                $output .= $args[$i];
-            } else {
-                $method = array_shift($args[$i]);
-                if (!$name) {
-                    $name = $args[$i][0];
-                }
-                $output .= call_user_func_array(array($this,$method),(array) $args[$i]);
-            }
-        }
-        $err = isset($this->_errors[$name]) ? ' class="error"' : '';
-        return '<dt'.$err.'><label for="'.$name.'">'.xg_html($description).'</label></dt><dd'.$err.'>'.$output.'</dd>';
+    public function field($label, $name, $fieldHtml, $help = '') {
+        $html = XG_FormHelper::field($name, xg_text($label), $fieldHtml, $help);
+        return isset($this->_errors[$name]) ? str_replace('class="xg_field"', 'class="xg_field error"', $html) : $html;
     }
 
 //** Static
     /**
-     *  Parses date from the request in locale-specific format
+     *  Returns the time that was entered with a date() and a time() field of the same name.
      *
-     *  @param      $idx   string		Index in _REQUEST
-     *  @return     string(YYYY-MM-DD)
+     *  @param      $name   string              Prefix for the names of the fields
+     *  @return     string(YYYY-MM-DD HH:MM)    empty if the entry is not a date or not a time
      */
-    public static function parseDate($idx) {
-        if (!$y = $_REQUEST[$idx."Y"]) {
-            $y = date('Y');
-        }
-        if (!$m = $_REQUEST[$idx."M"]) {
-            $m = date('m');
-        }
-        if (!$d = $_REQUEST[$idx."D"]) {
-            $d = 1;
-        }
-        return checkdate($m,$d,$y) ? sprintf('%04d-%02d-%02d',$y,$m,$d) : '';
-    }
-
-    /**
-     *  Parses time from the request in locale-specifc format
-     *
-     *  @param      $idx   string		Index in _REQUEST
-     *  @return     string(HH:MM) H=[0,23]
-     */
-    public static function parseTime($idx) {
-        if ($r = $_REQUEST[$idx."R"]) {	// 12-hour
-            $h = $_REQUEST[$idx."H"];
-            $h = $h == 12 ? ($r == 'am' ? 0 : 12) : $h+($r=='am'?0:12);
-        } else {							// 24-hour
-            $h = $_REQUEST[$idx."H"];
-        }
-
-        if (!$m = $_REQUEST[$idx."I"]) {
-            $m = 0;
-        }
-        return sprintf('%02d:%02d',$h,$m);
+    public static function parseTimestamp($name) {
+        list($date, $time) = array($_POST[$name . 'Date'] ?? null, $_POST[$name . 'Time'] ?? null);
+        if (! is_string($date) || ! preg_match('@^(\d{4})-(\d\d?)-(\d\d?)$@', trim($date), $d) || ! checkdate((int) $d[2], (int) $d[3], (int) $d[1])) { return ''; }
+        if (! is_string($time) || ! preg_match('@^([01]?\d|2[0-3]):([0-5]\d)(:\d\d)?$@', trim($time), $t)) { return ''; }
+        return sprintf('%04d-%02d-%02d %02d:%02d', $d[1], $d[2], $d[3], $t[1], $t[2]);
     }
 }
-?>

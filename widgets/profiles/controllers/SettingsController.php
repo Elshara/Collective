@@ -132,7 +132,7 @@ class Profiles_SettingsController extends W_Controller {
      *     fullName - display name
      *     photo - (optional) uploaded avatar image
      *     aboutQuestionsShown - Y to save the gender, birthdate, location, and country
-     *     gender - (optional) (m)ale or (f)emale
+     *     gender - (optional) (m)ale, (f)emale or (x) for non-binary
      *     birthdateMonth - (optional) 1 for January, etc.
      *     birthdateDay - (optional) 1-31
      *     birthdateYear - (optional) four-digit year
@@ -195,7 +195,7 @@ class Profiles_SettingsController extends W_Controller {
         if (! $_POST['profileAddress']) {
             return $this->forwardTo('editProfileAddress', 'settings', array(array('profileAddress' => xg_html('PLEASE_ENTER_PAGE_ADDRESS'))));
         }
-        if (! preg_match('/^[0-9a-zA-Z_]+$/u', $_POST['profileAddress'])) {
+        if (! preg_match('/^[0-9a-zA-Z_-]+$/D', $_POST['profileAddress'])) {
             return $this->forwardTo('editProfileAddress', 'settings', array(array('profileAddress' => xg_html('PAGE_ADDRESS_NOT_VALID'))));
         }
         if (mb_strlen($_POST['profileAddress']) > User::MAX_PROFILE_ADDRESS_LENGTH) {

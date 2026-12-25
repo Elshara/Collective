@@ -134,14 +134,6 @@ class Video_UserHelper {
         Video_PrivacyHelper::addBlockedFilter($query);
         $friends = $query->execute();
         $numFriends = $query->getTotalCount();
-        if (isset($_GET['test_friend_count'])) {
-            $firstFriend = $friends[0];
-            $numFriends = $_GET['test_friend_count'];
-            $friends = array();
-            for ($i = 0; $i < min($n, $numFriends); $i++) {
-                $friends[] = $firstFriend;
-            }
-        }
         return $friends;
     }
 
@@ -188,7 +180,6 @@ class Video_UserHelper {
         }
         Video_PrivacyHelper::addBlockedFilter($query);
         $query->order($sort['attribute'], $sort['direction'], $sort['type']);
-        if (isset($_GET['test_user_count'])) { $usersPerPage = $end - $begin; $begin = 0; $end = 1; }
         $query->begin($begin);
         $query->end($end);
         $query->alwaysReturnTotalCount(true);
@@ -206,14 +197,6 @@ class Video_UserHelper {
 
         $users    = $query->execute();
         $numUsers = $query->getTotalCount();
-        if (isset($_GET['test_user_count']) && xg_count($users) > 0) {
-            $user = $users[0];
-            $numUsers = $_GET['test_user_count'];
-            $users = array();
-            for ($i = 0; $i < min($usersPerPage, $numUsers); $i++) {
-                $users[] = $user;
-            }
-        }
         return array('users' => $users, 'numUsers' => $numUsers);
     }
 

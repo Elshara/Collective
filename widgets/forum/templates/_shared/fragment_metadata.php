@@ -37,7 +37,6 @@ if ($topicOrComment->type == 'Topic') {
     } else {
         echo  xg_html('STARTED_T',  xg_elapsed_time($topic->createdDate));
     }
-    if ($_GET['test_lastEntryDate']) { echo '<p style="background:yellow">lastEntryDate: ' . $topic->my->lastEntryDate . '</p>'; }
 } else {
     $comment = $topicOrComment;
     if ($showContributorName) {

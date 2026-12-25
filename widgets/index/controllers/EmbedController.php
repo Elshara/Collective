@@ -28,9 +28,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
      *                                          hideNingbar: hides the bar at the top
      *                                          hideLaunchBar: hides the steps that lead to the launch of the network
      *                                          isPreview: whether the page is an example that also has to show the menu before the launch
-     *                                          noHead: whether the page works without the scripts of the program
-     *                                          forceDojo: whether the page needs Dojo itself
-     *                                          loadJQueryUi: whether the page needs jQuery UI
      */
     public function action_header($highlight = NULL, $title = NULL, $profileThemeCssUrl = NULL, $profileCustomCssUrl = NULL, $options = NULL) {
         XG_App::includeFileOnce('/lib/XG_HtmlLayoutHelper.php');
@@ -43,7 +40,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->isMember = $this->_user->isLoggedIn() && User::isMember($this->_user);
         $this->displayBar = ! $options['hideNingbar'];
         $this->displayHeader = ($isLaunched || ! empty($options['isPreview'])) && ($options['displayHeader'] ?? true);
-        $this->hideNavigation = isset($options['hideNavigation']);
+        $this->hideNavigation = ! empty($options['hideNavigation']);
         $this->displaySearch = $isLaunched && (XG_App::everythingIsVisible() || $this->isMember);
         $this->canSignUp = $isLaunched && (! XG_App::appIsPrivate() || XG_App::allowJoinByAll());
         $this->language = XG_LanguageHelper::code();
@@ -73,7 +70,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
 
         // Style sheets: the program's, then the theme, so that owners and members can override everything.
         // A member's theme replaces that of the network.
-        $this->headScript = XG_HtmlLayoutHelper::headScript($options);
         $this->themeCssUrls = array($profileThemeCssUrl ?: Index_AppearanceHelper::getThemeCssUrl());
         if ($profileThemeCssUrl || $profileCustomCssUrl) {
             if ($profileCustomCssUrl) { $this->themeCssUrls[] = $profileCustomCssUrl; }
@@ -123,8 +119,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
      * Prints the end of the page: the line at the bottom and the scripts.
      *
      * @param $extraHtml string  scripts or HTML to add at the very end
-     * @param $options array  displayFooter: whether to show the line at the bottom;
-     *         parseWidgets: whether the page has elements with a dojoType attribute. Setting it to false speeds up large pages without them.
+     * @param $options array  displayFooter: whether to show the line at the bottom
      */
     public function action_footer($extraHtml=null, $options = null) {
         $options = (array) $options;
@@ -132,7 +127,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->extraHtml = $extraHtml;
         $this->hideLinks = ! XG_App::appIsLaunched();
         $this->displayFooter = $options['displayFooter'] !== false;
-        $this->parseWidgets = $options['parseWidgets'] !== false;
         if ($this->displayFooter) {
             $this->ownerProfile = XG_Cache::profiles($this->app->ownerName);
             $isMember = $this->_user->isLoggedIn() && User::isMember($this->_user);
@@ -144,141 +138,50 @@ class Index_EmbedController extends XG_BrowserAwareController {
             $this->links[$this->_widget->buildUrl('authorization', 'termsOfService')] = xg_html('TERMS_OF_SERVICE');
         }
 
-        XG_App::includeFileOnce('/lib/XG_HtmlLayoutHelper.php');
-        if (XG_HtmlLayoutHelper::hasScripts()) {
-            XG_App::ningLoaderRequire('xg.shared.util', 'xg.index.panel');
-            $route = XG_App::getRequestedRoute();
-            $numberFormat = XG_LanguageHelper::getNumberFormat();
-            // Browsers keep the scripts until the program or its texts change
-            $this->scriptVersion = COLLECTIVE_VERSION . '_' . Collective_Scripts::version() . '_' . $this->_widget->config['languageVersion'];
-            $this->scriptSettings = array(
-                'token' => XG_SecurityHelper::getCsrfToken(),
-                'cdn' => '',
-                'version' => $this->scriptVersion,
-                'num_thousand_sep' => $numberFormat['thousand'],
-                'global' => array(
-                    'currentMozzle' => $route['widgetName'],
-                    'userCanInvite' => (bool) XG_App::canSeeInviteLinks($this->_user),
-                    'appIsLaunched' => (bool) XG_App::appIsLaunched(),
-                    'requestBase' => NF_BASE_URL,
-                    'locale' => XG_LOCALE));
-            $this->modulePrefixes = array('xg.custom.shared' => '/xn_resources/instances/shared/js', 'xg.shared' => '/xn_resources/widgets/shared/js', 'xg.index' => '/xn_resources/widgets/index/js');
-            foreach (XG_ModuleHelper::getAllModules() as $widget) {
-                if ($widget->dir == $widget->root) { $this->modulePrefixes["xg.$widget->dir"] = "/xn_resources/widgets/$widget->dir/js"; }
-            }
-        }
-
         /* BAZ-4567: sync some User objects with system profiles */
         XG_UserHelper::syncMapWithProfiles();
     }
 
-    /* For actions outside of the index mozzle (add profile) that
-     * need to render the back/next button
-     */
-    public function action_backNext($nextText = null) {
-        $this->backLink = XG_App::getPreviousStepUrl();
-        $this->nextLink = XG_App::getNextStepUrl();
-        $this->nextText = is_null($nextText) ? xg_html('NEXT') : $nextText;
-    }
-
     /**
-     * Renders the sitewide sidebar embeds.
+     * Prints the boxes in the right column. The box about the current user is always up to date. The others are kept for a
+     * while, except for administrators: they can change the boxes, with forms that lead back to the present page.
      *
-     * @param boolean $onlySitewide  render only the site-wide sidebar?
-     * @param boolean $isMemberProfilePage  are we rendering the user's profile page?
-     * @param boolean $onlyUserBox  render only the Hello, User box?
+     * @param $onlySitewide boolean  whether to leave out the boxes that are only on the main page
+     * @param $isMemberProfilePage boolean  not used anymore
+     * @param $onlyUserBox boolean  whether to show the box about the current user only
      */
     public function action_sidebar($onlySitewide = true, $isMemberProfilePage = false, $onlyUserBox = false) {
-        // render non-cacheable sidebar embeds (like hello,username and pending embeds)
-        ob_start();
         XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
+        ob_start();
         XG_LayoutHelper::renderNonCacheableSidebarEmbeds($this);
         $this->sidebarNonCacheableHtml = ob_get_clean();
-
-    if (! $onlyUserBox) {
-        // Administrators can change the boxes, with forms that lead back to the present page. For all others the sidebar is kept for a while.
-        $cacheKey = 'sidebar-' . XN_Profile::current()->screenName;
-        $sidebarCachingTtl = $this->_widget->privateConfig['sidebarCachingTtl'] ?? self::DEFAULT_SIDEBAR_CACHING_TTL;
-        $enableCaching = $sidebarCachingTtl >= self::MIN_SIDEBAR_CACHING_INTERVAL && ! XG_SecurityHelper::userIsAdmin();
-        $sidebarCache = null;
-
-        // try the cache first
-        if ($enableCaching) { $sidebarCache = XN_Cache::get($cacheKey, $sidebarCachingTtl); }
-
-        if (is_null($sidebarCache) || ! $enableCaching) {
-        // cache entry does not exist so rebuild it
-
-        // enable capturing of caching dependencies (ningLoaderRequire and addToSection)
-        XG_App::startSidebarRendering();
-
-        ob_start();
-        // render the sitewide modules
-        XG_LayoutHelper::renderSidebarEmbeds($this, true);
-        $sidebarSitewideHtml = ob_get_clean();
-        $sitewideDeps = XG_App::getSidebarCachingDependencies();
-
-        // end capturing
-        XG_App::endSidebarRendering();
-
-        // separate dependencies for sitewide vs. non-sitewide embeds
-        // enable capturing of caching dependencies (ningLoaderRequire and addToSection)
-        XG_App::startSidebarRendering();
-
-        ob_start();
-        // always render the non-sitewide modules so we can stuff the contents into the cache
-        XG_LayoutHelper::renderSidebarEmbeds($this, false);
-        $sidebarNonSitewideHtml = ob_get_clean();
-        $nonSitewideDeps = XG_App::getSidebarCachingDependencies();
-
-        // end capturing
-        XG_App::endSidebarRendering();
-
-        // cache the sidebar
-        $sidebarCache = array('sitewide' => array('html' => $sidebarSitewideHtml, 'deps' => $sitewideDeps),
-                      'nonSitewide' => array('html' => $sidebarNonSitewideHtml, 'deps' => $nonSitewideDeps));
-        if ($enableCaching) { XN_Cache::put($cacheKey, $sidebarCache); }
-        } else {
-        // cached
-
-        // deal with sitewide sidebar dependencies
-        foreach ((array)$sidebarCache['sitewide']['deps']['addToSection'] as $section) {
-            XG_App::addToSection($section);
-        }
-        foreach ((array)$sidebarCache['sitewide']['deps']['addToCssSection'] as $section) {
-            XG_App::addToCssSection($section);
-        }
-        call_user_func_array(array('XG_App', 'ningLoaderRequire'), (array) $sidebarCache['sitewide']['deps']['ningLoaderRequire']);
-
-        if (! $onlySitewide) {
-            // deal with non-sitewide sidebar dependencies
-            foreach ((array)$sidebarCache['nonSitewide']['deps']['addToSection'] as $section) {
-            XG_App::addToSection($section);
-            }
-            foreach ((array)$sidebarCache['nonSitewide']['deps']['addToCssSection'] as $section) {
-            XG_App::addToCssSection($section);
-            }
-            call_user_func_array(array('XG_App', 'ningLoaderRequire'), (array) $sidebarCache['nonSitewide']['deps']['ningLoaderRequire']);
-        }
-        }
-
-        $this->onlySitewide = $onlySitewide;
-
-        if (XG_App::membersCanCustomizeLayout() && $isMemberProfilePage) {
-        // all modules in the sidebar on frink member profile pages should have no_drag class
-        $sidebarCache['sitewide']['html'] = XG_LayoutHelper::modifyModuleEmbedClasses('+no_drag', $sidebarCache['sitewide']['html'], '<div class="xg_handle">No Drag</div>');
-        $sidebarCache['nonSitewide']['html'] = XG_LayoutHelper::modifyModuleEmbedClasses('+no_drag', $sidebarCache['nonSitewide']['html'], '<div class="xg_handle">No Drag</div>');
-        } else {
-        // remove the no_drag class from all other pages as its not needed
-        $sidebarCache['sitewide']['html'] = XG_LayoutHelper::modifyModuleEmbedClasses('-no_drag', $sidebarCache['sitewide']['html']);
-        $sidebarCache['nonSitewide']['html'] = XG_LayoutHelper::modifyModuleEmbedClasses('-no_drag', $sidebarCache['nonSitewide']['html']);
-        }
-        $this->sidebarSitewideHtml = $sidebarCache['sitewide']['html'];
-        $this->sidebarNonSitewideHtml = $sidebarCache['nonSitewide']['html'];
-    } else {
-        // case where only the user box is rendered
-        $this->onlySitewide = true;
+        $this->onlySitewide = $onlySitewide || $onlyUserBox;
         $this->sidebarSitewideHtml = $this->sidebarNonSitewideHtml = '';
-    }
+        if ($onlyUserBox) { return; }
+
+        $key = 'sidebar-' . XN_Profile::current()->screenName;
+        $maxAge = $this->_widget->privateConfig['sidebarCachingTtl'] ?? self::DEFAULT_SIDEBAR_CACHING_TTL;
+        $isKept = $maxAge >= self::MIN_SIDEBAR_CACHING_INTERVAL && ! XG_SecurityHelper::userIsAdmin();
+        $parts = $isKept ? XN_Cache::get($key, $maxAge) : null;
+        if (! is_array($parts)) {
+            $parts = array();
+            foreach (array('sitewide' => true, 'others' => false) as $name => $isSitewide) {
+                XG_App::startSidebarRendering();
+                ob_start();
+                XG_LayoutHelper::renderSidebarEmbeds($this, $isSitewide);
+                $parts[$name] = array('html' => ob_get_clean(), 'head' => XG_App::getSidebarCachingDependencies());
+            }
+            if ($isKept) { XN_Cache::put($key, $parts); }
+        } else {
+            // Links and style sheets that the boxes add to the head of the page
+            foreach ($parts as $name => $part) {
+                if ($name === 'others' && $this->onlySitewide) { continue; }
+                foreach ($part['head']['addToSection'] as $html) { XG_App::addToSection($html); }
+                foreach ($part['head']['addToCssSection'] as $html) { XG_App::addToCssSection($html); }
+            }
+        }
+        $this->sidebarSitewideHtml = $parts['sitewide']['html'];
+        $this->sidebarNonSitewideHtml = $parts['others']['html'];
     }
 
     /**
@@ -290,14 +193,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->_widget->includeFileOnce('/lib/helpers/Index_ManageHelper.php');
         $this->approvalLinks = Index_ManageHelper::approvalLinks();
         if (User::isMember($this->_user)) { $this->countNews(); }
-    }
-
-    /** For actions outside of the index mozzle that need to render the
-     * next button for the join-the-app flow
-     */
-    public function action_joinBackNext($backLabel = NULL, $nextLabel = NULL) {
-        $this->backLabel = $backLabel;
-        $this->nextLabel = $nextLabel;
     }
 
     public function action_embed1siteDescription() {

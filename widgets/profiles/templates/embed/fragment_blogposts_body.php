@@ -61,7 +61,6 @@ $showPromotionLinks = isset($showPromotionLinks) ? $showPromotionLinks : false; 
                         <?php
                         }
                         if ($showPromotionLinks) {
-                            $actionAfter = ($this->embed->getType() == 'homepage') ? 'dojo.html.hide(this.link); window.location.reload()' : '';
                             W_Cache::getWidget('main')->dispatch('promotion','link',array($post, 'post'));
                         } ?>
                     </p>

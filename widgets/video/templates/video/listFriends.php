@@ -1,41 +1,34 @@
-<?php xg_header(W_Cache::current('W_Widget')->dir, xg_text('VIDEOS')); ?>
+<?php
+/**
+ * The videos of the friends of the current user.
+ *
+ * @param $videos array  the Video objects of this page
+ * @param $numVideos integer  number of all videos
+ * @param $pageSize integer
+ * @param $sortOptions array  see XG_PageHelper::searchBar()
+ * @param $isSortRandom boolean
+ */
+xg_header(W_Cache::current('W_Widget')->dir, xg_text('MY_FRIENDS_VIDEOS')); ?>
 <div id="xg_body">
-    <div class="xg_colgroup">
-        <div class="xg_3col first-child">
-			<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
-			<?= xg_headline(xg_text('MY_FRIENDS_VIDEOS'), array('count' => $this->numVideos))?>
-            <div class="xg_colgroup">
-                <?php
-                $showSidebar = xg_count($this->friends);
-                if ($showSidebar) { ?>
-                    <div class="xg_1col first-child">
-                        <?php $this->renderPartial('fragment_friends', 'user', array('screenName' => $this->_user->screenName, 'friends' => $this->friends, 'showViewFriendsLink' => $this->numFriends > xg_count($this->friends))); ?>
-                    </div>
-                <?php
-                } ?>
-                <div class="xg_2col<?= $showSidebar ? '' : ' first-child' ?>">
-                    <?php
-                    if (xg_count($this->videos) == 0) { ?>
-                        <div class="xg_module">
-                            <div class="xg_module_head notitle"></div>
-                            <div class="xg_module_body">
-                                <p><?= xg_html('YOUR_FRIENDS_DO_NOT_HAVE_VIDEOS') ?></p>
-                            </div>
-                        </div>
-                    <?php
-                    } else {
-                        $this->renderPartial('fragment_grid_onecolumn', 'video', array(
-                                'videos' => $this->videos, 'changeUrl' => $this->pageUrl, 'sortParamName' => 'sort',
-                                'selectedSorting' => $this->sort, 'pageParamName' => 'page',
-                                'curPage' => $this->page, 'numPages' => $this->numPages));
-                    } ?>
-                </div>
-            </div>
-        </div>
-        <div class="xg_1col last-child">
-            <?php xg_sidebar($this); ?>
-        </div>
+    <div class="xg_column xg_span-16 first-child">
+        <?php
+        XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget));
+        XG_ListTemplateHelper::outputListPage(array(
+            'cssInfix' => 'video',
+            'isSortRandom' => $this->isSortRandom,
+            'titleHtml' => xg_headline(xg_text('MY_FRIENDS_VIDEOS'), array('count' => $this->numVideos)),
+            'objects' => $this->videos,
+            'numObjects' => $this->numVideos,
+            'rowSize' => 2,
+            'pageSize' => $this->pageSize,
+            'sortOptions' => $this->sortOptions,
+            'searchButtonText' => xg_text('SEARCH_VIDEOS'),
+            'searchUrl' => $this->_buildUrl('video', 'search'),
+            'extraTemplateArgs' => array(),
+            'noObjectsMessageHtml' => xg_html('YOUR_FRIENDS_DO_NOT_HAVE_VIDEOS'))); ?>
+    </div>
+    <div class="xg_column xg_span-4 last-child">
+        <?php xg_sidebar($this) ?>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.video.index._shared'); ?>
-<?php xg_footer(); ?>
+<?php xg_footer() ?>

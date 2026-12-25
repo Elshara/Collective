@@ -12,27 +12,21 @@ class Photo_HtmlHelper {
 	 *  @param      $add   	photo|album|none		What kind of "add content" link to show.
      *  @return     hash
      */
-	public static function subMenu($widget, $add = 'photo') {
-		$menu = array(
-			'allPhotos'	=> array( 'name' => xg_html('ALL_PHOTOS'), 'url' => $widget->buildUrl('index', 'index') ),
-			'allAlbums' => array( 'name' => xg_html('ALL_ALBUMS'), 'url' => $widget->buildUrl('album', 'list') ),
-			'myPhotos'	=> array( 'name' => xg_html('MY_PHOTOS'),  'url' => $widget->buildUrl('photo', 'listForContributor', array('screenName' => XN_Profile::current()->screenName)) ),
-			'myAlbums'	=> array( 'name' => xg_html('MY_ALBUMS'),  'url' => $widget->buildUrl('album', 'listForOwner', array('screenName' => XN_Profile::current()->screenName)) ),
-			'myFavs'	=> array( 'name' => xg_html('MY_FAVORITES'),'url'=> $widget->buildUrl('photo', 'listFavorites', array('screenName' => XN_Profile::current()->screenName)) ),
-		);
-		switch($add) {
-			case 'none': break;
-			case 'album':
-				$menu['add'] = array( 'name' => xg_html('ADD_AN_ALBUM'), 'url' => $widget->buildUrl('album', 'new'), 'add' => 1 );
-				break;
-			case 'photo':
-			default:
-				$menu['add'] = array( 'name' => xg_html('ADD_PHOTOS'), 'url' => $widget->buildUrl('photo', XG_MediaUploaderHelper::action()), 'add' => 1 );
-				break;
-		}
-		return $menu;
-	}
-
+    public static function subMenu($widget, $add = 'photo') {
+        $menu = array(
+            'allPhotos' => array('name' => xg_html('ALL_PHOTOS'), 'url' => $widget->buildUrl('index', 'index')),
+            'allAlbums' => array('name' => xg_html('ALL_ALBUMS'), 'url' => $widget->buildUrl('album', 'list')));
+        if (XN_Profile::current()->isLoggedIn()) {
+            $own = array('screenName' => XN_Profile::current()->screenName);
+            $menu['myPhotos'] = array('name' => xg_html('MY_PHOTOS'), 'url' => $widget->buildUrl('photo', 'listForContributor', $own));
+            $menu['myAlbums'] = array('name' => xg_html('MY_ALBUMS'), 'url' => $widget->buildUrl('album', 'listForOwner', $own));
+            $menu['myFavs'] = array('name' => xg_html('MY_FAVORITES'), 'url' => $widget->buildUrl('photo', 'listFavorites', $own));
+            $menu['friends'] = array('name' => xg_html('MY_FRIENDS_PHOTOS'), 'url' => $widget->buildUrl('photo', 'listFriends'));
+        }
+        if ($add === 'album') { $menu['add'] = array('name' => xg_html('ADD_AN_ALBUM'), 'url' => $widget->buildUrl('album', 'new'), 'add' => 1); }
+        elseif ($add !== 'none') { $menu['add'] = array('name' => xg_html('ADD_PHOTOS'), 'url' => $widget->buildUrl('photo', XG_MediaUploaderHelper::action()), 'add' => 1); }
+        return $menu;
+    }
     /**
 	 *  Returns the slideshow link.
      *

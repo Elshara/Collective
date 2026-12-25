@@ -1,87 +1,27 @@
-<?php /* Legacy code [Jon Aquino 2007-09-13] */ ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.profile.profileQuestionForm', 'xg.index.util.FormHelper'); ?>
 <?php
-$validations = array();
+/** The questions of the network. This is part of two pages: Create Your Profile, and My Settings. */
 foreach ($this->questions as $question) {
-    $questionFieldName = 'question_' . $question['questionCounter'];
-    $privateQuestion = $question['private'] ? '<small class="private">' . xg_html('PRIVATE') . '</small>' : '';
-    $safeTitle = xnhtmlentities($question['question_title']) . ($question['required'] ? ' *' : '');
-    if ($this->onlyShowRequired && !$question['required']) {
+    $name = Profiles_ProfileQuestionFormHelper::fieldName($question);
+    $label = $question['question_title'] . (empty($question['required']) ? '' : ' *');
+    $help = empty($question['private']) ? '' : '<span class="private">' . xg_html('PRIVATE') . '</span>';
+    $attributes = 'id="' . $name . '" class="textfield"' . (empty($question['required']) ? '' : ' required')
+            . (isset(Profiles_ProfileQuestionFormHelper::MAX_LENGTH[$question['answer_type']]) ? ' maxlength="' . Profiles_ProfileQuestionFormHelper::MAX_LENGTH[$question['answer_type']] . '"' : '');
+    $choices = Profiles_ProfileQuestionFormHelper::choices($question);
+    if ($question['answer_type'] == 'select' && ! empty($question['answer_multiple'])) { ?>
+        <fieldset class="xg_field<?= isset($this->errors[$name]) ? ' error' : '' ?>">
+            <legend><?= xnhtmlentities($label) ?></legend>
+            <?php foreach ($choices as $choice) { echo XG_FormHelper::box($this->form->checkbox($name . '[]', $choice), xnhtmlentities($choice)); } ?>
+            <?= $help ? "<small>$help</small>" : '' ?>
+        </fieldset>
+    <?php
         continue;
     }
-    if ($question['answer_type'] == 'text') { ?>
-        <p>
-            <label for="<?= $questionFieldName ?>"><?= $safeTitle ?></label><?= $privateQuestion ?><br />
-            <?= $this->form->text($questionFieldName,'class="textfield" id="'.$questionFieldName.'"') ?>
-            <?php if ($question['required']) { $validations[] = array('validateRequired',$questionFieldName,xg_html('PLEASE_ENTER_SOMETHING_FOR_X', $question['question_title'])); } ?>
-        </p>
-    <?php
-    } elseif ($question['answer_type'] == 'textarea') { ?>
-        <p>
-            <label for="<?= $questionFieldName ?>"><?= $safeTitle ?></label><?= $privateQuestion ?><br />
-            <?= $this->form->textarea($questionFieldName,'class="textarea" rows="5" id="'.$questionFieldName.'"') ?>
-            <?php if ($question['required']) { $validations[] = array('validateRequired',$questionFieldName,xg_html('PLEASE_ENTER_SOMETHING_FOR_X', $question['question_title'])); } ?>
-        </p>
-    <?php
-    } elseif ($question['answer_type'] == 'select') {
-        $inputTypeAndClass = $question['answer_multiple'] ? 'checkbox' : 'radio';
-        $choices = explode(',',$question['answer_choices']); ?>
-        <p class="label"><label><?= $safeTitle?><?= $privateQuestion ?></label></p>
-        <fieldset>
-        <?php if ($question['answer_multiple']) { ?>
-            <ul class="options">
-                <?php
-                if ($question['answer_multiple']) { $questionNameSuffix = '[]'; } else { $questionNameSuffix = ''; }
-                foreach ($choices as $i => $choice) {
-                    $optionFieldName = $questionFieldName . "_option$i";
-                    $choices[$i] = $choice = trim($choice); ?>
-                    <li><label for="<?= $optionFieldName ?>"><?= $this->form->{$inputTypeAndClass}($questionFieldName.$questionNameSuffix,$choice,'class="'.$inputTypeAndClass.'" id="'.$optionFieldName.'"') ?><?= xnhtmlentities($choice) ?></label></li>
-                <?php
-                } ?>
-            </ul>
-        <?php } else {
-            $singleSelectChoices = array_combine((array) $choices, (array) $choices);
-        ?>
-            <?= $this->form->select($questionFieldName, $singleSelectChoices); ?>
-        <?php } ?>
-        </fieldset>
-        <?php
-        if ($question['required']) { $validations[] = array('validateRequired',$questionFieldName.$questionNameSuffix,xg_html('PLEASE_SELECT_OPTION_FOR_X', $question['question_title'])); }
-    } elseif ($question['answer_type'] == 'url') { ?>
-        <p>
-            <label for="<?= $questionFieldName ?>"><?= $safeTitle ?></label><?= $privateQuestion ?><br />
-            <small>http://</small>&#160;<?= $this->form->text($questionFieldName,'class="textfield url" id="'.$questionFieldName.'"') ?>
-            <?php if ($question['required']) { $validations[] = array('validateRequired',$questionFieldName,xg_html('PLEASE_ENTER_SOMETHING_FOR_X', $question['question_title'])); } ?>
-        </p>
-    <?php
-    } elseif ($question['answer_type'] == 'date') { ?>
-        <p>
-            <label for="<?= $questionFieldName ?>_month"><?= $safeTitle ?></label><?= $privateQuestion ?><br />
-            <?= $this->form->select($questionFieldName.'_month', $this->months,false,'class="select date" id="'.$questionFieldName.'_month"'); ?>
-            <?= $this->form->text($questionFieldName.'_day', 'class="textfield date" size="2" maxlength="2"'); ?>
-            <?= $this->form->text($questionFieldName.'_year', 'class="textfield date" size="4" maxlength="4"'); ?>
-        </p>
-        <?php
-        if ($question['required']) {
-            $validations[] = array('validateRequiredDate', $questionFieldName, xg_html('PLEASE_PROVIDE_DATE_FOR_X', $question['question_title']), xg_html('PLEASE_PROVIDE_VALID_DATE_FOR_X', $question['question_title']));
-        } else {
-            $validations[] = array('validateDate', $questionFieldName, xg_html('PLEASE_PROVIDE_VALID_DATE_FOR_X', $question['question_title']));
-        } ?>
-    <?php
-    } ?>
-<?php
-} /* each question */ ?>
-<?php /* Emit the javascript for client-side validation */
-if (xg_count($validations)) { ?>
-    <script type="text/javascript">
-    xg.addOnRequire(function() {
-        <?php
-        $j = new NF_JSON();
-        foreach ($validations as $validation) {
-            $func = 'xg.index.util.FormHelper.'.array_shift($validation); ?>
-            xg.profiles.profile.profileQuestionForm.addValidation(<?= $func ?>, <?= $j->encode($validation) ?>);
-        <?php
-        } /* each validation */ ?>
-    });</script>
-<?php
-} /* validations? */?>
+    switch ($question['answer_type']) {
+        case 'select': $field = $this->form->select($name, array('' => xg_html('SELECT')) + array_combine($choices, array_map('xnhtmlentities', $choices)), false, $attributes); break;
+        case 'textarea': $field = $this->form->textarea($name, "rows=\"5\" $attributes"); break;
+        case 'date': $field = $this->form->text($name, "type=\"date\" $attributes"); break;
+        case 'url': $field = $this->form->text($name, "inputmode=\"url\" autocapitalize=\"none\" spellcheck=\"false\" placeholder=\"https://\" $attributes"); break;
+        default: $field = $this->form->text($name, $attributes);
+    }
+    echo XG_FormHelper::field($name, $label, $field, $help, isset($this->errors[$name]));
+} ?>
