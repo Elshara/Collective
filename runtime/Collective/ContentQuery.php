@@ -165,7 +165,8 @@ final class Collective_ContentQuery {
     private function idCondition(string $operator, $value): string {
         $ids = array();
         foreach (is_array($value) ? $value : array($value) as $id) {
-            if (is_scalar($id) && preg_match('/^\d{1,18}$/', (string) $id)) { $ids[] = (int) $id; }
+            $number = Collective_Content::toNumber($id);
+            if ($number) { $ids[] = $number; }
         }
         switch ($operator) {
             case '=': case 'eic': case 'in': case 'like':
@@ -232,7 +233,8 @@ final class Collective_ContentQuery {
                 // Search indexes such attributes as one word
                 $condition = $this->textCondition("$alias.text_key", $operator, $text, false);
             } else {
-                $condition = $this->wordCondition("COALESCE($alias.long_text, $alias.text_key)", $operator, $text, $isFreeText);
+                // The two columns are sorted differently, so MySQL has to be told how to compare the result
+                $condition = $this->wordCondition("COALESCE($alias.long_text, $alias.text_key)" . (Collective_Db::isMysql() ? ' COLLATE utf8mb4_unicode_ci' : ''), $operator, $text, $isFreeText);
             }
         } else {
             $condition = $this->valueCondition($alias, $operator, $value, $type);

@@ -553,10 +553,8 @@ class Events_EventController extends W_Controller {
                 'hideEnd'       => 1,
                 'privacy'       => 'anyone',
             ));
-            list(,,$h,$d,$m,$y) = localtime();
-            $start = date('Y-m-d H:i',mktime(18,0,0,$m+1,$d+7,$y));
-            $this->form->setDate('start', mb_substr($start,0,10));
-            $this->form->setTime('start', mb_substr($start,11,5));
+            $this->form->setDate('start', xg_date('Y-m-d', time() + 7 * 86400));
+            $this->form->setTime('start', '18:00');
         }
 
         $this->cancelTarget = $_GET['cancelTarget'] ? $_GET['cancelTarget'] : $this->_buildUrl('event','listUpcoming');
@@ -603,9 +601,6 @@ class Events_EventController extends W_Controller {
             return $this->redirectTo('listUpcoming','event');
         }
         $errors = $this->_checkForm();
-        if (!$this->_photo && !$errors['photo']) {
-            $errors['photo']= xg_html('NO_EVENT_IMAGE');
-        }
         if ($errors) {
             return $this->forwardTo('new','event',array($errors));
         }
@@ -619,8 +614,8 @@ class Events_EventController extends W_Controller {
             'location'      => $_POST['location'],
             'street'        => $_POST['street'],
             'city'          => $_POST['city'],
-            'photoId'       => $this->_photo->id,
-            'photoUrl'      => $this->_photo->fileUrl('data'),
+            'photoId'       => $this->_photo ? $this->_photo->id : null,
+            'photoUrl'      => $this->_photo ? $this->_photo->fileUrl('data') : null,
             'website'       => Events_EventHelper::url($_POST['website']),
             'contactInfo'   => $_POST['contact'],
             'organizedBy'   => xg_username($this->_user->screenName) == $_POST['organizedBy'] ? $this->_user->screenName : $_POST['organizedBy'],
@@ -725,6 +720,8 @@ class Events_EventController extends W_Controller {
         if ($this->_photo) {
             $changes['photoId'] = $this->_photo->id;
             $changes['photoUrl'] = $this->_photo->fileUrl('data');
+        } elseif ($_POST['photo_action'] == 'remove') {
+            $changes['photoId'] = $changes['photoUrl'] = null;
         }
         Event::update($event, $changes, true);
         $this->redirectTo('show','event',array('id'=>$event->id));
@@ -945,21 +942,13 @@ class Events_EventController extends W_Controller {
             }
         }
 
-        switch ($_POST['photo_action']) {
-            case 'keep':
-                $this->_photo = NULL;
-                break;
-            case 'add':
-            default:
-                if (!$_POST['photo']) {
-                    $errors['photo']= xg_html('NO_EVENT_IMAGE');
-                } elseif (!XG_FileHelper::isValidImageType('photo')) {
-                    $errors['photo'] = xg_html('EVENT_IMAGE_IS_NOT_IMAGE');
-                } else {
-                    // TODO: Do this outside of _checkForm, which should focus on validation only [Jon Aquino 2008-04-10]
-                    list($this->_photo) = XG_FileHelper::createUploadedFileObject('photo');
-                }
-                break;
+        $this->_photo = null;
+        if ($_POST['photo'] && $_POST['photo:status']) {
+            $errors['photo'] = XG_FileHelper::uploadErrorMessage($_POST['photo:status']);
+        } elseif ($_POST['photo'] && ! XG_FileHelper::isValidImageType('photo')) {
+            $errors['photo'] = xg_html('EVENT_IMAGE_IS_NOT_IMAGE');
+        } elseif ($_POST['photo'] && ! $errors) {
+            list($this->_photo) = XG_FileHelper::createUploadedFileObject('photo');
         }
         return $errors;
     }
@@ -1117,7 +1106,7 @@ class Events_EventController extends W_Controller {
                     $p->param('ORGANIZED',$event->my->organizedBy);
                 }
 
-                $p->param('ATTACH',$event->my->photoUrl,array('FMTTYPE'=>'image/jpeg'));
+                if ($event->my->photoUrl) { $p->param('ATTACH', Events_TemplateHelper::photoUrl($event, 640)); }
                 //!!CLASS:PRIVATE
 
                 $attrs = array('ROLE'=>'REQ-PARTICIPANT','PARTSTAT'=>'ACCEPTED','RSVP'=>'TRUE');

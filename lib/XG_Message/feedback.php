@@ -1,25 +1,16 @@
 <?php
 /**
- * Message template for a generic user feedback message
+ * A member tells the administrators what they think of the network.
  *
- * @param $body string The message from the user
- * @param $heading string The message heading
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $heading string  who has written
+ * @param $body string  the message
+ * @param $sender XN_Profile  the member; null if signed out
+ * @param $browser string  the name with which the member's browser introduces itself
  */
-$helpUrl = 'http://help.ning.com';
-$profileUrl = xg_absolute_url(User::profileUrl(XN_Profile::current()->screenName));
 
-?>
-    <div class="xg_body">
-        <h3><?= xnhtmlentities($heading) ?></h3>
-        <table width="100%">
-            <tr>
-                <td>
-                    <p><?= nl2br(xnhtmlentities($body)) ?></p>
-                    <p><?= xg_html('SEND_X_A_MESSAGE_HERE', xnhtmlentities($feedbackSenderName)) ?><br />
-						<a href=" <?= $profileUrl ?>"><?= $profileUrl ?></a></p>
-                </td>
-            </tr>
-        </table>
-        <p class="smallprint"><small><?= xg_html('FOR_ADDITIONAL_QUESTIONS_OR_TO_CONTACT_NING_PLEASE_CLICK_HERE') ?><br />
-			<a href="<?= $helpUrl ?>"><?= $helpUrl ?></a></small></p>
-    </div>
+$mail->heading($heading);
+$mail->quote($body, $sender);
+if ($sender) { $mail->button(W_Cache::getWidget('profiles')->buildUrl('message', 'new', array('screenName' => $sender->screenName)), xg_text('SEND_MESSAGE'), xg_text('SEND_X_A_MESSAGE_HERE', xg_username($sender))); }
+$mail->facts(array(xg_text('ADDITIONAL_INFORMATION_COLON') => $browser));

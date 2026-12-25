@@ -2,6 +2,7 @@
 <div id="xg_body">
     <form class="xg_module xg_lightborder account_card" action="<?= xnhtmlentities($this->_buildUrl('authorization', 'updatePassword')) ?>" method="post">
         <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+        <?= $this->form->hidden('reset') ?>
         <h1><?= xnhtmlentities($title) ?></h1>
         <p><?= xg_html('SET_NEW_PASSWORD') ?></p>
         <?php $this->renderPartial('fragment_errors', 'authorization', array('heading' => xg_html('A_PROBLEM_OCCURRED'), 'errors' => $this->errors)); ?>

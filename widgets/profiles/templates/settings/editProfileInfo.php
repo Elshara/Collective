@@ -39,14 +39,12 @@
                                 </dl>
                                 <?php W_Cache::getWidget('main')->dispatch('authorization', 'profileInfoForm', array(array(
                                         'errors' => $this->errors,
-                                        'showSimpleUploadField' => false,
                                         'aboutMeHtml' => null,
                                         'showBirthdateFields' => true,
                                         'showDisplayAgeCheckbox' => true,
                                         'showGenderField' => true,
                                         'showLocationField' => true,
                                         'showCountryField' => true,
-                                        'saveParentFormOnChange' => true,
                                         'indicateRequiredFields' => false))); ?>
 				<p class="small last-child ningid xg_lightfont">
 			            <?= xg_html('WE_USE_NING_ID', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('authorization', 'ningId', '?noBack=1')) . '" class="xg_lightfont" target="_blank"') ?>

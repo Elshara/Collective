@@ -1,5 +1,4 @@
 <?php xg_header(null, $title = xg_text('CREATE_YOUR_PROFILE', XN_Application::load()->name), null, array('displayHeader' => false, 'xgDivClass' => 'account', 'hideNingbar' => true)); ?>
-<?php XG_App::ningLoaderRequire('xg.index.authorization.newProfile'); ?>
 <div id="xg_body">
             <?php
             ob_start();
@@ -35,7 +34,6 @@
                         <?php
                         $this->_widget->dispatch('authorization', 'profileInfoForm', array(array(
                                 'errors' => $this->errors,
-                                'showSimpleUploadField' => $this->newNingUser,
                                 'aboutMeHtml' => $this->aboutMeHtml,
                                 'showBirthdateFields' => false,
                                 'showDisplayAgeCheckbox' => false,

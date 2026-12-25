@@ -188,7 +188,6 @@ class XG_LanguageHelper {
      * so call it only when necessary (i.e., only when the translation that changed is the current translation).
      */
     public static function updateLocaleConfig() {
-        error_log('updateLocaleConfig');
         // Not XG_LOCALE, as the current locale may have just changed [Jon Aquino 2007-08-09]
         $locale = W_Cache::getWidget('main')->config['locale'];
         W_Cache::getWidget('main')->config['localeHasCustomCatalog'] = file_exists(self::customPhpCatalogPath($locale)) ? 1 : 0;

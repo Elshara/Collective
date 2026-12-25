@@ -98,7 +98,6 @@ abstract class XG_CommentController extends XG_BrowserAwareController {
         $comment = Comment::createAndAttachTo($attachedTo, xg_scrub(xg_linkify(mb_substr($_POST['comment'], 0, 4000))));
         $comment->save();
         $attachedTo->save();
-        if ($_GET['xn_out'] != 'json') { return $this->redirectTo($_GET['target']); }
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
         XG_App::includeFileOnce('/lib/XG_CommentHelper.php');
         $route = XG_App::getRequestedRoute();
@@ -122,6 +121,7 @@ abstract class XG_CommentController extends XG_BrowserAwareController {
                 'viewActivity' => xg_text('TO_VIEW_THE_NEW_COMMENT_VISIT'),
                 'activity' => $this->getDescriptionForEmailNotification($attachedTo->title),
                 'content' => $attachedTo,
+                'comment' => $comment,
 				'url' => XG_CommentHelper::url($comment, $_GET['pageParamName'], $this->firstPageInNotification ? 0 : $_GET['pageSize']),
                 'unfollowLink' => XG_HttpHelper::addParameters($_GET['target'], array('unfollow' => '1')),
                 'type' => $this->getContentTypeForEmailNotification()));
@@ -130,6 +130,7 @@ abstract class XG_CommentController extends XG_BrowserAwareController {
             XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
             XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NEW_COMMENT, $this->getActivitySubCategory(), $comment->contributorName, array($attachedTo, $comment));
         }
+        if ($_GET['xn_out'] != 'json') { $this->redirectTo($_GET['target']); }
     }
 
     /**

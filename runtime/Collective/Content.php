@@ -14,6 +14,21 @@ final class Collective_Content {
     const KEY_LENGTH = 191;
 
     /**
+     * Returns the ID by which the application knows the object in a row of the table.
+     *
+     * The letter matters: PHP turns array keys such as "25" into integers, which array_merge(), array_slice() and others
+     * renumber, but the application keeps many objects in arrays that are keyed by their IDs.
+     */
+    public static function toId($number): string {
+        return "c$number";
+    }
+
+    /** Returns the number of the row that belongs to an ID, or 0 if it is not one. */
+    public static function toNumber($id): int {
+        return is_scalar($id) && preg_match('/^c?([1-9]\d{0,17})$/D', (string) $id, $match) ? (int) $match[1] : 0;
+    }
+
+    /**
      * Loads objects by ID.
      *
      * @return array  the objects that exist, in the order of the IDs
@@ -21,7 +36,8 @@ final class Collective_Content {
     public static function load(array $ids): array {
         $numbers = array();
         foreach ($ids as $id) {
-            if (is_scalar($id) && preg_match('/^[1-9]\d{0,17}$/', (string) $id)) { $numbers[(int) $id] = (int) $id; }
+            $number = self::toNumber($id);
+            if ($number) { $numbers[$number] = $number; }
         }
         $found = array();
         foreach (array_chunk($numbers, 500) as $chunk) {
@@ -43,7 +59,7 @@ final class Collective_Content {
     public static function save(XN_Content $content): void {
         $row = Collective_Db::transaction(static function () use ($content) {
             $now = time();
-            $id = $content->id;
+            $id = self::toNumber($content->id);
             $row = array(
                     'type' => $content->type, 'title' => $content->title, 'title_key' => self::key((string) $content->title),
                     'description' => $content->description, 'contributor' => (string) $content->contributorName,
@@ -55,7 +71,7 @@ final class Collective_Content {
                 $row['id'] = Collective_Db::insert('content', $row);
                 self::writeAttributes($row['id'], $values, array(), true);
             } else {
-                $stored = Collective_Db::row('SELECT attributes, created, file_token, revision FROM {content} WHERE id = ?' . (Collective_Db::isMysql() ? ' FOR UPDATE' : ''), array((int) $id));
+                $stored = Collective_Db::row('SELECT attributes, created, file_token, revision FROM {content} WHERE id = ?' . (Collective_Db::isMysql() ? ' FOR UPDATE' : ''), array($id));
                 if (! $stored) { throw new XN_Exception("Object $id ({$content->type}) no longer exists"); }
                 list($values) = self::decode($stored['attributes']);
                 $current = $content->my->_all();
@@ -66,7 +82,7 @@ final class Collective_Content {
                 }
                 $row['attributes'] = self::encode($values, $content->_file());
                 $row['revision'] = $stored['revision'] + 1;
-                Collective_Db::update('content', $row, array('id' => (int) $id));
+                Collective_Db::update('content', $row, array('id' => $id));
                 self::writeAttributes($id, $changed, $removed, false);
                 if ($stored['file_token'] !== '' && $stored['file_token'] !== $row['file_token']) { Collective_Files::delete($stored['file_token']); }
                 $row['id'] = $id;
@@ -80,7 +96,7 @@ final class Collective_Content {
 
     /** Deletes objects together with their tags and files. */
     public static function delete(array $ids): void {
-        $ids = array_map('intval', $ids);
+        $ids = array_values(array_filter(array_map(array(self::class, 'toNumber'), $ids)));
         foreach (array_chunk($ids, 200) as $chunk) {
             $marks = Collective_Db::marks($chunk);
             $tokens = Collective_Db::column("SELECT file_token FROM {content} WHERE id IN ($marks) AND file_token <> ''", $chunk);

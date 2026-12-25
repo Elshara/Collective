@@ -184,6 +184,7 @@ class Profiles_BlogController extends W_Controller {
             $this->redirectTo('new');
             return;
         }
+        self::noteButton();
         try {
             $this->_widget->includeFileOnce('/lib/helpers/Profiles_CacheHelper.php');
             if (! isset($_GET['id'])) { throw new Exception("No post specified to edit"); }
@@ -286,6 +287,7 @@ class Profiles_BlogController extends W_Controller {
             BlogArchive::instance()->my->buildStatus = BlogArchive::COMPLETE;
             BlogArchive::instance()->save();
         }
+        self::noteButton();
         $data = self::parseBlogPostFormSubmission($_POST);
         $post = BlogPost::createWith($data);
 
@@ -338,6 +340,13 @@ class Profiles_BlogController extends W_Controller {
                 $this->forwardTo('new');
             }
         }
+    }
+
+    /** Sets post_action to draft, preview, delete or publish. A script does that in the browser, but not everybody lets scripts run. */
+    private static function noteButton() {
+        if ($_POST['post_action']) { return; }
+        $_POST['post_action'] = 'publish';
+        foreach (array('draft', 'preview', 'delete') as $action) { if (isset($_POST["post_action_$action"])) { $_POST['post_action'] = $action; } }
     }
 
     protected static function parseBlogPostFormSubmission($submittedData) {

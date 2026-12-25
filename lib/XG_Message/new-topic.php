@@ -1,24 +1,15 @@
 <?php
 /**
- * Notification that a discussion has been started
+ * Somebody has started a discussion.
  *
- * @param $topic XN_Content|W_Content  the discussion topic
- * @param $url string  the URL of the discussion
- * @param $unsubscribeUrl string  the URL of the page for stopping this notification
- * @param $message array  basic predefined values
- */ ?>
-<div class="xg_body">
-    <h3><?= xg_html('X_STARTED_THE_DISCUSSION_Y', xnhtmlentities(XG_UserHelper::getFullName(XG_Cache::profiles($topic->contributorName))), xnhtmlentities($topic->title)) ?></h3>
-    <table width="100%">
-        <tr>
-            <td>
-                <p><?= xg_html('TO_VIEW_THIS_DISCUSSION_GO_TO'); ?><br />
-					<a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url); ?></a></p>
-            </td>
-        </tr>
-    </table>
-    <p class="smallprint"><small>
-        <?= xg_html('TO_STOP_BEING_NOTIFIED_OF_NEW_DISCUSSIONS_GO_TO') ?><br />
-			<a href="<?= $unsubscribeUrl ?>"><?= $unsubscribeUrl ?></a>
-    </small></p>
-</div>
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $topic XN_Content|W_Content  the discussion
+ * @param $url string  its address
+ * @param $unfollowUrl string  the page on which the recipient can stop these e-mails
+ */
+
+$mail->heading(xg_text('X_STARTED_THE_DISCUSSION_Y', xg_username($topic->contributorName), $topic->title));
+$mail->quote(XG_MessageHelper::excerpt($topic->description), $topic->contributorName);
+$mail->button($url, xg_text('VIEW_THIS_DISCUSSION'), xg_text('TO_VIEW_THIS_DISCUSSION_GO_TO'));
+$mail->link($unfollowUrl, xg_text('STOP_FOLLOWING'), xg_text('TO_STOP_BEING_NOTIFIED_OF_NEW_DISCUSSIONS_GO_TO'));

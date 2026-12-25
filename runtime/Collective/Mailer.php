@@ -31,7 +31,10 @@ final class Collective_Mailer {
             list($replyName, $replyAddress) = self::parse($options['replyTo']);
             if (self::normalizeAddress($replyAddress)) { $headers['Reply-To'] = self::format($replyName, self::normalizeAddress($replyAddress)); }
         }
-        if (! empty($options['unsubscribeUrl'])) { $headers['List-Unsubscribe'] = '<' . str_replace(array("\r", "\n", '<', '>'), '', $options['unsubscribeUrl']) . '>'; }
+        if (! empty($options['unsubscribeUrl'])) {
+            $headers['List-Unsubscribe'] = '<' . str_replace(array("\r", "\n", '<', '>'), '', $options['unsubscribeUrl']) . '>';
+            $headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'; // the page also accepts a request from the mail program (RFC 8058)
+        }
         Collective_Db::insert('mail_queue', array('priority' => (int) ($options['priority'] ?? 5), 'recipient' => self::format($name, $address), 'subject' => trim(preg_replace('/\s+/u', ' ', $subject)),
                 'headers' => json_encode($headers), 'body' => $body, 'run_after' => time(), 'created' => time()));
         Collective_Jobs::noteWork();
@@ -73,7 +76,7 @@ final class Collective_Mailer {
         list($name, $address) = self::parse($mail['recipient']);
         $transport = Collective_Config::get('mail.transport', 'mail');
         if ($transport === 'log') { // for tests and local development
-            file_put_contents(Collective_Config::get('mail.path', NF_APP_BASE . '/xn_private/xn_volatile/mail.log'), json_encode(array('to' => $mail['recipient'], 'subject' => $mail['subject'], 'headers' => $headers, 'body' => $mail['body']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(Collective_Config::get('mail.path', Collective_Config::volatilePath('mail.log')), json_encode(array('to' => $mail['recipient'], 'subject' => $mail['subject'], 'headers' => $headers, 'body' => $mail['body']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
             return;
         }
         if ($transport === 'smtp') {
@@ -89,6 +92,12 @@ final class Collective_Mailer {
         }
     }
 
+    /** Returns how many e-mails with at most this priority are still waiting. */
+    public static function waiting(int $priority = 9): int {
+        return (int) Collective_Db::value('SELECT COUNT(*) FROM {mail_queue} WHERE sent = 0 AND priority <= ?', array($priority));
+    }
+
+    /** Forgets e-mails that were sent, or given up, two days ago. */
     public static function clean(): void {
         Collective_Db::exec('DELETE FROM {mail_queue} WHERE sent <> 0 AND created < ?', array(time() - 172800));
     }
@@ -130,11 +139,12 @@ final class Collective_Mailer {
         return preg_match('/^[\x20-\x7e]*$/', $text) ? $text : mb_encode_mimeheader($text, 'UTF-8', 'B', "\r\n");
     }
 
-    /** Returns "Name" <address>. */
+    /** Returns Name <address>, with the name in quotes or encoded if necessary. */
     public static function format(?string $name, string $address): string {
         $name = trim(preg_replace('/[\x00-\x1f\x7f]+/', ' ', (string) $name));
         if ($name === '') { return $address; }
-        $name = preg_match('/^[\x20-\x7e]*$/', $name) ? '"' . addcslashes($name, '"\\') . '"' : self::encodeText($name);
+        if (preg_match('/[^\x20-\x7e]/', $name)) { $name = self::encodeText($name); }
+        elseif (preg_match('/[^\w !#$%&\'*+\/=?^`{|}~-]/', $name)) { $name = '"' . addcslashes($name, '"\\') . '"'; }
         return "$name <$address>";
     }
 

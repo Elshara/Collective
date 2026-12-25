@@ -145,7 +145,7 @@ class XN_Query {
         }
         if ($this->subject === 'Search') {
             list($sql, $parameters) = $query->select('c.id, c.type, c.title', $this->limit(), $this->begin);
-            return array_map(static fn ($row) => new XN_SearchResult((string) $row['id'], $row['type'], $row['title']), Collective_Db::all($sql, $parameters));
+            return array_map(static fn ($row) => new XN_SearchResult(Collective_Content::toId($row['id']), $row['type'], $row['title']), Collective_Db::all($sql, $parameters));
         }
         list($sql, $parameters) = $query->select('c.*', $this->limit(), $this->begin);
         return array_map(array('XN_Content', '_fromRow'), Collective_Db::all($sql, $parameters));
@@ -179,6 +179,7 @@ class XN_Query {
             if (! isset($columns[$name])) { throw new XN_IllegalArgumentException("Cannot filter tags by $name"); }
             if ($columns[$name][0] === 'c') { $join = ' JOIN {content} c ON c.id = t.content_id'; }
             $values = array_values(array_map('strval', (array) $value));
+            if ($name === 'contentid') { $values = array_values(array_filter(array_map(array('Collective_Content', 'toNumber'), $values))); }
             if (! $values) { $this->totalCount = 0; return array(); }
             $where[] = $columns[$name] . ' IN (' . Collective_Db::marks($values) . ')';
             array_push($parameters, ...$values);
@@ -191,7 +192,7 @@ class XN_Query {
             return array_map('intval', $rows);
         }
         $rows = Collective_Db::all("SELECT t.* $from ORDER BY t.id$page", $parameters);
-        return array_map(static fn ($row) => new XN_Tag($row['raw_name'], $row['owner'], (string) $row['content_id'], XN_Attribute::formatDate($row['created'])), $rows);
+        return array_map(static fn ($row) => new XN_Tag($row['raw_name'], $row['owner'], Collective_Content::toId($row['content_id']), XN_Attribute::formatDate($row['created'])), $rows);
     }
 
     /** Returns the filters as name => array(operator, value, type). For subjects whose filters cannot be combined. */

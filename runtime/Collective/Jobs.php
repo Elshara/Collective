@@ -210,7 +210,7 @@ final class Collective_Jobs {
         Collective_Tokens::deleteExpired();
         XN_Cache::_clean();
         Collective_Mailer::clean();
-        foreach (glob(NF_APP_BASE . '/xn_private/xn_volatile/tmp/*') ?: array() as $file) {
+        foreach (glob(Collective_Config::volatilePath('tmp/*')) ?: array() as $file) {
             if (is_file($file) && @filemtime($file) < $now - 86400) { @unlink($file); }
         }
         XN_Event::fire('collective/maintenance', array($end));

@@ -3,9 +3,9 @@
  * Generic message
  */
 class XG_Message_Generic extends XG_Message {
-    public function send($to, $from, $addlHeaders = NULL) {
-    	parent::_sendProper($to, $from, $addlHeaders);
-	}
+    public function send($to) {
+        return $this->_sendProper($to);
+    }
 }
 
 /**
@@ -13,17 +13,18 @@ class XG_Message_Generic extends XG_Message {
  */
 class XG_Message_Broadcast extends XG_Message {
     protected $_template = 'broadcast';
+    protected $_preference = 'emailSiteBroadcastPref';
+    protected $_priority = 2;
 
     public function __construct($subject, $body, $fromProfile) {
         parent::__construct($subject, $body);
-        $app = XN_Application::load();
-        $this->_data['from'] =  self::siteReturnAddress();
+        $this->_data['fromProfile'] = $fromProfile;
         // Include network name in subject (BAZ-1716)
-        $this->_data['subject'] = xg_text('ON_X_COLON', $app->name) . ' ' . $this->_data['subject'];
+        $this->_data['subject'] = xg_text('ON_X_COLON', XN_Application::load()->name) . ' ' . $this->_data['subject'];
     }
 
     public function send($to) {
-        $this->_sendProper($to, $this->from, array('X-XN_ALLOW_ADMIN_ONLY' => 1));
+        return $this->_sendProper($to);
     }
 
 }
@@ -33,6 +34,8 @@ class XG_Message_Broadcast extends XG_Message {
  */
 class XG_Message_Group_Broadcast extends XG_Message {
     protected $_template = 'group-broadcast';
+    protected $_preference = 'emailGroupBroadcastPref';
+    protected $_priority = 3;
 
     /**
      * @param $subject string
@@ -41,20 +44,16 @@ class XG_Message_Group_Broadcast extends XG_Message {
      * @param $group XN_Content - Group object
      */
     public function __construct($subject, $body, $fromProfile, $group) {
-        $args = func_get_args();
         parent::__construct($subject, $body);
-        $app = XN_Application::load();
         $this->_data['fromProfile'] = $fromProfile;
-        $this->_data['from'] =  self::siteReturnAddress();
-        $this->_data['app'] = $app;
         $this->_data['group'] = $group;
         $this->_data['groupUrl'] = W_Cache::getWidget('groups')->buildUrl('group', 'show', array('id' => $group->id));
         // Include network name in subject (BAZ-1716)
-        $this->_data['subject'] = xg_text('ON_X_COLON', $this->app->name) . ' ' . $this->_data['subject'];
+        $this->_data['subject'] = xg_text('ON_X_COLON', XN_Application::load()->name) . ' ' . $this->_data['subject'];
     }
 
     public function send($to) {
-        $this->_sendProper($to, self::siteReturnAddress());
+        return $this->_sendProper($to, array('fromName' => XG_UserHelper::getFullName($this->fromProfile)));
     }
 
 }
@@ -64,6 +63,8 @@ class XG_Message_Group_Broadcast extends XG_Message {
  */
 class XG_Message_Event_Broadcast extends XG_Message {
     protected $_template = 'event-broadcast';
+    protected $_preference = 'emailEventBroadcastPref';
+    protected $_priority = 3;
 
     /**
      * @param $subject string
@@ -72,31 +73,76 @@ class XG_Message_Event_Broadcast extends XG_Message {
      * @param $event XN_Content - Event object
      */
     public function __construct($subject, $body, $fromProfile, $event) {
-        $args = func_get_args();
         parent::__construct($subject, $body);
-        $app = XN_Application::load();
         $this->_data['fromProfile'] = $fromProfile;
-        $this->_data['from'] =  self::siteReturnAddress();
-        $this->_data['app'] = $app;
         $this->_data['event'] = $event;
         $this->_data['eventUrl'] = W_Cache::getWidget('events')->buildUrl('event', 'show', array('id' => $event->id));
         // Include network name in subject (BAZ-1716)
-        $this->_data['subject'] = xg_text('ON_X_COLON', $this->app->name) . ' ' . $this->_data['subject'];
+        $this->_data['subject'] = xg_text('ON_X_COLON', XN_Application::load()->name) . ' ' . $this->_data['subject'];
         // TODO: The subject line, like all sentences, should be a single message;
         // otherwise it is hard to translate into some languages [Jon Aquino 2008-04-01]
     }
 
     public function send($to) {
-        $this->_sendProper($to, self::siteReturnAddress());
+        return $this->_sendProper($to, array('fromName' => XG_UserHelper::getFullName($this->fromProfile)));
     }
 
 }
 
 /**
+ * A message that a member sends to people who may not be members themselves. Answers go to that member.
+ */
+abstract class XG_Message_From_Member extends XG_Message {
+    protected $_priority = 4;
+
+    protected static $cacher;
+
+    /** Screen name of the member */
+    protected $_from;
+
+    protected function _getCachedMessage($to) {
+        if (! self::$cacher) { self::$cacher = new XG_MessageCacher(); }
+        return self::$cacher->getMessage($this->_template . ' ' . $this->_from, $this->_data);
+    }
+
+    protected function _setCachedMessage($to, $message) {
+        return self::$cacher->setMessage($this->_template . ' ' . $this->_from, $message, $this->_data);
+    }
+
+    protected function _initTemplateData($to) {
+        $this->_data = array_merge($this->_data, XG_MessageHelper::initAboutNetwork());
+    }
+
+    /**
+     * @param $to string  e-mail address or screen name of the recipient
+     * @param $from string  screen name of the sender
+     */
+    protected function _sendFrom($to, $from) {
+        $profile = XG_Cache::profiles($from);
+        $name = XG_UserHelper::getFullName($profile);
+        $this->_from = $profile->screenName;
+        $this->_data['fromProfile'] = $profile;
+        return $this->_sendProper($to, array('fromName' => $name, 'replyTo' => Collective_Mailer::format($name, $profile->email)));
+    }
+
+    /**
+     * Returns the plain text without sending it, for people who use their own mail program instead.
+     */
+    public function build() {
+        $this->_initCommonData(null);
+        $this->_data += array('fromProfile' => null);
+        return $this->_build()->toText();
+    }
+}
+
+/**
  * A message that is an invitation may have a URL in it
  */
-class XG_Message_Invitation extends XG_Message {
-	protected $_template = 'invitation';
+class XG_Message_Invitation extends XG_Message_From_Member {
+    protected $_template = 'invitation';
+
+    /** How many members the invitation shows */
+    const MEMBERS = 5;
 
     public function __construct($subject, $body = null, $url = null) {
         parent::__construct($subject, $body);
@@ -105,81 +151,34 @@ class XG_Message_Invitation extends XG_Message {
         }
     }
 
-	protected static $cacher;
-	protected $_from;
+    protected function _initTemplateData($to) {
+        parent::_initTemplateData($to);
+        $this->_data['members'] = $this->_data['sparse'] ? array() : self::members($this->_from);
+    }
 
-    protected function _getCachedMessage($to, $from) {
-		if (!self::$cacher) { self::$cacher = new XG_MessageCacher; }
-    	return self::$cacher->getMessage($to, $from, $this->_data);
-	}
-
-	protected function _setCachedMessage($to, $from, $data) {
-		return self::$cacher->setMessage($to, $from, $data, $this->_data);
-	}
-
-    protected function _initTemplateData($to, $from) {
-		$this->_data += XG_MessageHelper::initAboutNetwork();
-		$this->_data['counters'] = XG_MessageHelper::getUserCounters($this->_from);
-
-		if (!$this->_data['sparse']) {
-			$max = 5;
-			$this->_data['members'] = array();
-			// Friends
-			W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
-			$friends = Profiles_UserHelper::findFriendsOf($this->_from, 0, $max);
-			foreach ($friends['friends'] as $user) {
-				$this->_data['members'][$user->title] = $user;
-				$max--;
-			}
-			// Promoted (ignore duplicates)
-			if ($max > 0) {
-				$members = Profiles_UserHelper::getPromotedUsers(5);
-				foreach ($members as $user) {
-					if (isset($this->_data['members'][$user->title])) { continue; }
-					$this->_data['members'][$user->title] = $user;
-					if(--$max == 0) { break; }
-				}
-			}
-			// Random (ignore duplicates)
-			if ($max > 0) {
-				W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserSort.php');
-				W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_FriendListHelper.php');
-				$members = Profiles_UserSort::get('random')->findUsers(array(), 0, 5, true, new Profiles_FriendListHelper());
-				foreach ($members['users'] as $user) {
-					if (isset($this->_data['members'][$user->title])) { continue; }
-					$this->_data['members'][$user->title] = $user;
-					if(--$max == 0) { break; }
-				}
-			}
-		}
-        $this->_data['fromProfile'] = XG_Cache::profiles($this->_from);
-	}
+    /** Returns the screen names of members to show: friends of the sender, then featured members, then any. */
+    private static function members($screenName) {
+        W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
+        W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserSort.php');
+        W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_FriendListHelper.php');
+        $sources = array(
+                static fn () => Profiles_UserHelper::findFriendsOf($screenName, 0, self::MEMBERS)['friends'],
+                static fn () => Profiles_UserHelper::getPromotedUsers(self::MEMBERS),
+                static fn () => Profiles_UserSort::get('random')->findUsers(array(), 0, self::MEMBERS, true, new Profiles_FriendListHelper())['users']);
+        $members = array();
+        foreach ($sources as $source) {
+            foreach ($source() as $user) { $members[$user->title] = true; }
+            if (count($members) >= self::MEMBERS) { break; }
+        }
+        return array_map('strval', array_slice(array_keys($members), 0, self::MEMBERS));
+    }
 
     public function summary() {
         return parent::summary() . "[$this->url]";
     }
 
-	public function build($to, $from, $isHtml) {
-		if ($to !== NULL || $from !== NULL) {
-			throw new Exception("Calling ".__METHOD__."() with to/from != NULL is not allowed anymore.");
-		}
-		if ($isHtml != false) {
-			throw new Exception("Calling ".__METHOD__."() for HTML emails is allowed anymore.");
-		}
-		$this->_initCommonData($to, $from);
-		return $this->_build($isHtml ? 'html' : 'text');
-	}
-
     public function send($to, $from, $requested = false) {
-    	$this->_forceHtml = true;
-		$this->_from = $from;
-        $addlHeaders = array();
-        if ($requested) {
-        	$addlHeaders['X-XN_ALLOW_ADMIN_ONLY'] = 1;
-		}
-        $addlHeaders['From'] = XG_Message::localEmail(XG_UserHelper::getFullName($from),'invitations');
-        $addlHeaders['Reply-To'] = XG_Message::formatEmailAddress(XG_Cache::profiles($from)->email);
-        $this->_sendProper($to, self::siteReturnAddress(), $addlHeaders);
+        return $this->_sendFrom($to, $from);
     }
 }
 
@@ -187,126 +186,67 @@ class XG_Message_Invitation extends XG_Message {
  * A share-with-friends message is an invitation that may also reference
  * a content object
  */
-class XG_Message_Invitation_Share extends XG_Message {
-	protected $_template = 'share';
+class XG_Message_Invitation_Share extends XG_Message_From_Member {
+    protected $_template = 'share';
+
     /**
-     *  @param      $itemInfo	struct{description, share_url, share_title, share_thumb, share_type, share_raw_description, share_raw_type}
+     *  @param      $itemInfo	struct{share_url, share_title, share_thumb, share_type, share_raw_description, share_raw_type, share_content_author}
      */
     public function __construct($subject, $body = null, $itemInfo = null) {
-		parent::__construct($subject, $body);
-		foreach($itemInfo as $k=>$v) {
-			$this->_data[$k] = $v;
-		}
-
-		// Backward compatibility with old templates:
-		$this->_data['url'] = $itemInfo['share_url'];
-		$this->_data['title'] = $itemInfo['share_title'];
-		$this->_data['thumb'] = $itemInfo['share_thumb'];
-		$this->_data['type'] = $itemInfo['share_type'];
-
-		$this->_data['share'] = true;
+        parent::__construct($subject, $body);
+        $optional = array('share_title' => null, 'share_thumb' => null, 'share_raw_description' => null, 'share_raw_type' => null, 'share_content_author' => null, 'counters' => array());
+        $this->_data = array('subject' => $this->subject, 'body' => $this->body, 'url' => $itemInfo['share_url']) + $itemInfo + $optional;
     }
 
-	protected static $cacher;
-	protected $_from;
-
-    protected function _getCachedMessage($to, $from) {
-		if (!self::$cacher) { self::$cacher = new XG_MessageCacher; }
-    	return self::$cacher->getMessage($to, $from, $this->_data);
-	}
-
-	protected function _setCachedMessage($to, $from, $data) {
-		return self::$cacher->setMessage($to, $from, $data, $this->_data);
-	}
-
-    protected function _initTemplateData($to, $from) {
-		$this->_data += XG_MessageHelper::initAboutNetwork();
-		XG_Cache::profiles($this->_from, $this->_data['share_content_author']);
-		if ($this->share_raw_type == 'user') {
-			$this->_data['counters'] = XG_MessageHelper::getUserCounters($this->_data['share_content_author']);
-		}
-        $this->_data['fromProfile'] = XG_Cache::profiles($this->_from);
-	}
-
-	public function build($to, $from, $isHtml) {
-		if ($to !== NULL || $from !== NULL) {
-			throw new Exception("Calling ".__METHOD__."() with to/from != NULL is not allowed anymore.");
-		}
-		if ($isHtml != false) {
-			throw new Exception("Calling ".__METHOD__."() for HTML emails is allowed anymore.");
-		}
-		$this->_initCommonData($to, $from);
-		return $this->_build($isHtml ? 'html' : 'text');
-	}
+    protected function _initTemplateData($to) {
+        parent::_initTemplateData($to);
+        if ($this->share_raw_type == 'user') {
+            $this->_data['counters'] = XG_MessageHelper::getUserCounters($this->_data['share_content_author']);
+        }
+    }
 
     public function send($to, $from, $requested = false) {
-    	$this->_forceHtml = true;
-		$this->_from = $from;
-        $addlHeaders = array();
-        if ($requested) {
-        	$addlHeaders['X-XN_ALLOW_ADMIN_ONLY'] = 1;
-		}
-        $addlHeaders['From'] = XG_Message::localEmail(XG_UserHelper::getFullName($from),'share');
-        $addlHeaders['Reply-To'] = XG_Message::formatEmailAddress(XG_Cache::profiles($from)->email);
-        $this->_sendProper($to, self::siteReturnAddress(), $addlHeaders);
+        return $this->_sendFrom($to, $from);
     }
 }
 
 /**
  * An invitation to a group
  */
-class XG_Message_Group_Invitation extends XG_Message {
+class XG_Message_Group_Invitation extends XG_Message_From_Member {
     /** Name of the template file */
     protected $_template = 'group-invitation';
-	protected $_group, $_from;
 
     public function __construct($subject, $body = null, $url = null) {
         parent::__construct($subject, $body);
         if (isset($url)) {
             $this->_data['url'] = $url;
         }
+    }
 
-	}
-
-	protected static $cacher;
-    protected function _getCachedMessage($to, $from) {
-		if (!self::$cacher) { self::$cacher = new XG_MessageCacher; }
-    	return self::$cacher->getMessage($to, $from, $this->_data);
-	}
-
-	protected function _setCachedMessage($to, $from, $data) {
-		return self::$cacher->setMessage($to, $from, $data, $this->_data);
-	}
-
-    protected function _initTemplateData($to, $from) {
-		$this->_data += XG_MessageHelper::initAboutNetwork();
-
-		W_Cache::getWidget('groups')->includeFileOnce('/controllers/GroupController.php');
-		$options = Groups_GroupController::getGroupDisplayOptions($this->_group);
-		if (!$this->_data['sparse']) {
-			$th = 0;
-			// Fetch counters
-			W_Cache::getWidget('forum')->includeFileOnce('/lib/helpers/Forum_Filter.php');
-			// Kludge for the wierd Forum + XG_GroupHelper link...
-			$discussionsQuery = XN_Query::create('Content')
-				->filter('owner')
-				->filter('type','=','Topic')
-				->filter('my.xg_forum_deleted','=',null)
-				->filter('my.groupId','=',$this->_group->id)
-				->end(1)
-				->alwaysReturnTotalCount(TRUE);
-			$discussionsQuery->execute();
-	        $this->_data['counters'] = array_filter( array(
-				'members' => $this->_group->my->memberCount > $th ? xg_text('N_MEMBERS', $this->_group->my->memberCount) : '',
-				'discussions' => $options['forum']=='yes' && $discussionsQuery->getTotalCount() > $th ? xg_text('N_DISCUSSIONS', $discussionsQuery->getTotalCount()) : '',
-				'comments' => $options['groups']=='yes' && $this->_group->my->xg_groups_commentCount > $th ? xg_text('N_COMMENTS_LC', $this->_group->my->xg_groups_commentCount) : '',
-			) );
-		}
-
-        $this->_data['fromProfile'] = XG_Cache::profiles($this->_from);
-        $this->_data['group'] = $this->_group;
-		$this->_data['groupName'] = $this->_group->title;
-	}
+    protected function _initTemplateData($to) {
+        parent::_initTemplateData($to);
+        W_Cache::getWidget('groups')->includeFileOnce('/controllers/GroupController.php');
+        $group = $this->_data['group'];
+        $options = Groups_GroupController::getGroupDisplayOptions($group);
+        $discussionCount = 0;
+        if ($options['forum'] == 'yes') {
+            $query = XN_Query::create('Content')
+                    ->filter('owner')
+                    ->filter('type', '=', 'Topic')
+                    ->filter('my.xg_forum_deleted', '=', null)
+                    ->filter('my.groupId', '=', $group->id)
+                    ->end(1)
+                    ->alwaysReturnTotalCount(true);
+            $query->execute();
+            $discussionCount = $query->getTotalCount();
+        }
+        $commentCount = $options['groups'] == 'yes' ? (int) $group->my->xg_groups_commentCount : 0;
+        $this->_data['counters'] = array_filter(array(
+                $group->my->memberCount > 1 ? xg_text('N_MEMBERS', $group->my->memberCount) : '',
+                $discussionCount ? xg_text('N_DISCUSSIONS', $discussionCount) : '',
+                $commentCount ? xg_text('N_COMMENTS_LC', $commentCount) : ''));
+    }
 
     /**
      * Sends the email.
@@ -316,36 +256,18 @@ class XG_Message_Group_Invitation extends XG_Message {
      * @param $group XN_Content|W_Content  the group
      */
     public function send($to, $from, $group) {
-    	$this->_forceHtml = true;
-    	$this->_group = $group;
-		$this->_from = $from;
-        $addlHeaders = array();
-        $addlHeaders['From'] = XG_Message::localEmail(XG_UserHelper::getFullName($from),'invitations');
-        $addlHeaders['Reply-To'] = XG_Message::formatEmailAddress(XG_Cache::profiles($from)->email);
-        $this->_sendProper($to, $from, $addlHeaders);
+        $this->_data['group'] = $group;
+        return $this->_sendFrom($to, $from);
     }
 }
 
 /**
  * An invitation to a event
  */
-class XG_Message_Event_Invitation extends XG_Message {
+class XG_Message_Event_Invitation extends XG_Message_From_Member {
     /** Name of the template file */
     protected $_template = 'event-invitation';
 
-	protected static $cacher;
-    protected function _getCachedMessage($to, $from) {
-		if (!self::$cacher) { self::$cacher = new XG_MessageCacher; }
-    	return self::$cacher->getMessage($to, $from, $this->_data);
-	}
-
-	protected function _setCachedMessage($to, $from, $data) {
-		return self::$cacher->setMessage($to, $from, $data, $this->_data);
-	}
-
-    protected function _initTemplateData($to, $from) {
-		$this->_data += XG_MessageHelper::initAboutNetwork();
-	}
     /**
      * Sends the email.
      *
@@ -354,15 +276,27 @@ class XG_Message_Event_Invitation extends XG_Message {
      * @param $event XN_Content|W_Content  the event
      */
     public function send($to, $from, $event) {
-    	$this->_forceHtml = true;
-		W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_EventHelper.php');
+        W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_EventHelper.php');
         W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_TemplateHelper.php');
-        $this->_data['fromProfile'] = XG_Cache::profiles($from);
         $this->_data['event'] = $event;
-        $addlHeaders = array();
-        $addlHeaders['From'] = XG_Message::localEmail(XG_UserHelper::getFullName($from),'events');
-        $addlHeaders['Reply-To'] = XG_Message::formatEmailAddress(XG_Cache::profiles($from)->email);
-        $this->_sendProper($to, $from, $addlHeaders);
+        return $this->_sendFrom($to, $from);
+    }
+}
+
+/**
+ * A message to the owner and the administrators of the network.
+ */
+abstract class XG_Message_To_Administrators extends XG_Message {
+    protected function _sendToAdministrators(array $options = array()) {
+        // The owner is in the list returned by getAdministrators
+        foreach ((array) XG_SecurityHelper::getAdministrators() as $administrator) {
+            $this->_sendProper($administrator->contributorName, $options);
+        }
+    }
+
+    /** Lets administrators answer somebody directly, whose address they may see anyway. */
+    protected static function _replyTo($profile) {
+        return array('replyTo' => $profile && $profile->isLoggedIn() ? Collective_Mailer::format(xg_username($profile), $profile->email) : '');
     }
 }
 
@@ -370,37 +304,23 @@ class XG_Message_Event_Invitation extends XG_Message {
  * An invitation request message is a request for an invitation, it is not
  * a subclass of XG_Message_Invitation
  */
-class XG_Message_Request_Invitation extends XG_Message {
+class XG_Message_Request_Invitation extends XG_Message_To_Administrators {
     protected $_template = 'request-invitation';
 
     public static function create($opts) {
          return new XG_Message_Request_Invitation($opts);
     }
 
+    /**
+     * @param $from XN_Profile|array  the person who would like to join, or that person's name and e-mail address
+     */
     public function send($from) {
-        if ($from instanceof XN_Profile) {
-            $this->_data['fromName'] = xg_username($from);
-            $this->_data['thumbUrl'] = XG_UserHelper::getThumbnailUrl($from,96,96);
-        } else {
-            $this->_data['fromName'] = $from[0];
-            $this->_data['thumbUrl'] = null;
-        }
-        $this->_data['fromAddress'] = self::siteReturnAddress();
-        // BAZ-2418 - Send user to sign in because they won't be allowed to see
-        //   anything if signed out!
-        $manageUrl = W_Cache::getWidget('main')->buildUrl('membership', 'listRequested');
-        $this->_data['inviteUrl'] = XG_AuthorizationHelper::signInUrl($manageUrl);
-        $app = XN_Application::load();
-        $this->_data['subject'] = xg_text('X_WOULD_LIKE_TO_JOIN_X', $this->_data['fromName'], $app->name);
-
-        // Send to each administrator if there are any
-        $admins = XG_SecurityHelper::getAdministrators();
-        if (xg_count($admins) > 0) {
-            foreach ($admins as $admin) {
-                $this->_sendProper($admin->contributorName, $this->_data['fromAddress'],
-                    array('X-XN_ALLOW_ADMIN_ONLY' => 1));
-            }
-        }
+        $isProfile = $from instanceof XN_Profile;
+        $this->_data['requester'] = $isProfile ? $from : null;
+        $this->_data['fromName'] = $isProfile ? xg_username($from) : $from[0];
+        $this->_data['inviteUrl'] = XG_AuthorizationHelper::signInUrl(W_Cache::getWidget('main')->buildUrl('membership', 'listRequested')); // BAZ-2418
+        $this->_data['subject'] = xg_text('X_WOULD_LIKE_TO_JOIN_X', $this->fromName, XN_Application::load()->name);
+        $this->_sendToAdministrators($isProfile ? self::_replyTo($from) : array('replyTo' => Collective_Mailer::format($from[0], (string) ($from[1] ?? ''))));
     }
 }
 
@@ -430,25 +350,16 @@ class XG_Message_Request_Group_Invitation extends XG_Message {
      * @param $message string  optional message provided by the person requesting the invitation
      */
     public function send($group, $name, $usernameOrEmailAddress, $message) {
+        $profile = XG_Cache::profiles($usernameOrEmailAddress);
+        $this->_data['subject'] = xg_text('USER_HAS_REQUESTED_MEMBERSHIP_OF_GROUP_ON_X', $name, $group->title, XN_Application::load()->name);
+        $this->_data['body'] = (string) $message;
+        $this->_data['fromName'] = $name;
+        $this->_data['requester'] = $profile;
+        $this->_data['manageUrl'] = XG_GroupHelper::buildUrl('groups', 'user', 'editInvitationRequests', array('groupId' => $group->id));
+        // The addresses of members stay private
+        $options = array('fromName' => $name, 'replyTo' => $profile ? '' : Collective_Mailer::format($name, $usernameOrEmailAddress));
         // Keep it down to 20 to avoid possible timeouts [Jon Aquino 2007-04-26]
-        foreach (Group::adminProfiles($group) as $admin) {
-            try {
-                $this->_data['subject'] = xg_text('USER_HAS_REQUESTED_MEMBERSHIP_OF_GROUP_ON_X', $name, $group->title, XN_Application::load()->name);
-                $this->_data['body'] = $message;
-                $this->_data['fromName'] = $name;
-                $this->_data['thumbUrl'] = mb_strpos($usernameOrEmailAddress, '@') !== false ? null : XG_UserHelper::getThumbnailUrl(XG_Cache::profiles($usernameOrEmailAddress),96,96);
-                $this->_data['manageUrl'] = XG_GroupHelper::buildUrl('groups', 'user','editInvitationRequests', array('groupId' => $group->id));
-                $this->_data['groupName'] = $group->title;
-                $this->_data['profileUrl'] = xg_absolute_url(User::profileUrl(XN_Profile::current()->screenName));
-                $profile = XG_Cache::profiles($usernameOrEmailAddress);
-                $addlHeaders = array();
-                $addlHeaders['From'] = $addlHeaders['Reply-To'] = XG_Message::formatEmailAddress($profile ? $profile->email : $usernameOrEmailAddress);
-                $this->_sendProper($admin->screenName, $usernameOrEmailAddress, $addlHeaders);
-            } catch (Exception $e) {
-                if (XN_Application::load()->ownerName == 'NingDev') { xg_echo_and_throw($e->getMessage(), true); }
-                error_log($e->getMessage() . ' (1535765397)');
-            }
-        }
+        foreach (Group::adminProfiles($group) as $admin) { $this->_sendProper($admin->screenName, $options); }
     }
 }
 
@@ -456,7 +367,7 @@ class XG_Message_Request_Group_Invitation extends XG_Message {
  * A message to the owner from a banned user, presumably petitioning to be un-
  *   banned
  */
-class XG_Message_From_Banned extends XG_Message {
+class XG_Message_From_Banned extends XG_Message_To_Administrators {
     protected $_template = 'from-banned';
 
     public static function create($opts) {
@@ -464,20 +375,10 @@ class XG_Message_From_Banned extends XG_Message {
     }
 
     public function send($from) {
-        $this->_data['fromName'] = xg_username($from);
-        $this->_data['fromAddress'] = self::siteReturnAddress();
-        $this->_data['thumbUrl'] = XG_UserHelper::getThumbnailUrl($from,96,96);
+        $this->_data['fromProfile'] = $from;
         $this->_data['unblockUrl'] = W_Cache::getWidget('main')->buildUrl('membership','listBanned');
-        $app = XN_Application::load();
-        $this->_data['subject'] = xg_text('A_BANNED_MEMBER_HAS_SENT_YOU_A_MESSAGE_ON_X', $app->name);
-        //  Network creator is in the list returned by getAdministrators
-        $admins = XG_SecurityHelper::getAdministrators();
-        if (xg_count($admins) > 0) {
-            foreach ($admins as $admin) {
-                $this->_sendProper($admin->contributorName, $this->_data['fromAddress'],
-                    array('X-XN_ALLOW_ADMIN_ONLY' => 1));
-            }
-        }
+        $this->_data['subject'] = xg_text('A_BANNED_MEMBER_HAS_SENT_YOU_A_MESSAGE_ON_X', XN_Application::load()->name);
+        $this->_sendToAdministrators(self::_replyTo($from));
     }
 }
 
@@ -515,16 +416,57 @@ class XG_Message_Notification extends XG_Message {
     const EVENT_PENDING_ACCEPTED = 'accepted';
     /** Notification that an OpenSocial application message has been sent */
     const EVENT_OSAPP_NOTIFICATION = 'osapp-notification';
-    
-    /**
-     * An array of additional headers to include when sending.
-     */
-    private $addlHeaders;
 
-    public function __construct($event, $opts, $addlHeaders = null) {
+    /**
+     * What create() needs to know for each event:
+     *
+     *     EVENT_ACTIVITY: 'activity' => , // A description of the activity: There is a new comment on your photo 'Nice pants.'
+     *             'content' => , // The content object on which there was activity
+     *             'comment' => , // optional The Comment object, if its text may be shown
+     *             'thumb' => , // optional URL to a thumbnail image to include in the message
+     *             'type' => , // optional What type there was activity, to go in the sentence "There was new activity on a X of yours." If left out, the lowercased $content->type is used
+     *             'url' => , // optional The target URL for the message; defaults to the content object's detail page
+     *             'reason' => , // optional The reason why the message was sent: somebody commented on a photo you've added to The Group Name
+     *     EVENT_FOLLOW_ACTIVITY: the same, and 'unfollowLink' => , // The URL that stops notifications about the object
+     *     EVENT_MODERATION_NEW: 'content' => , // The content object that needs moderating
+     *             'moderationUrl' => , // The URL where the moderation can happen
+     *             'reason', 'thumb', 'type'
+     *     EVENT_MODERATION_DECISION: 'content' => , // The content object that was moderated
+     *             'thumb', 'type'
+     *     EVENT_MODERATION_MEMBER: 'joiner' => , // the screen name or User object or XN_Profile object of the user that wants to join
+     *     EVENT_JOIN: 'joiner' => , // the screen name or User object or XN_Profile object of the user that joined
+     *     EVENT_USER_MESSAGE: 'profile' => , // the screen name or User object or XN_Profile object of the message sender
+     *     EVENT_FRIEND_REQUEST: 'profile' => , // the screen name or User object or XN_Profile object of the friend requester
+     *     EVENT_FRIEND_ACCEPTED: 'profile' => , // the screen name or User object or XN_Profile object of the friend request accepter
+     *     EVENT_WELCOME: 'profile' => , // the screen name or User object or XN_Profile object of the person to welcome
+     *     EVENT_GROUP_WELCOME: 'profile' => , 'group' => , // the screen name or User object or XN_Profile object of the person to welcome
+     *     EVENT_PENDING_ACCEPTED: 'profile' => , // the screen name or User object or XN_Profile object of the user that was accepted
+     *
+     * "preference" is the attribute of the User object with which members choose whether they want it.
+     */
+    protected static $eventOpts = array(
+            self::EVENT_ACTIVITY => array('must' => array('activity', 'content'), 'template' => 'notify-activity', 'preference' => 'emailActivityPref'),
+            self::EVENT_FOLLOW_ACTIVITY => array('must' => array('activity', 'content', 'unfollowLink'), 'template' => 'notify-follow-activity'),
+            self::EVENT_MODERATION_NEW => array('must' => array('content', 'moderationUrl'), 'template' => 'notify-moderate', 'preference' => 'emailApprovalPref'),
+            self::EVENT_MODERATION_DECISION => array('must' => array('content'), 'template' => 'notify-moderate-decision', 'preference' => 'emailModeratedPref'),
+            self::EVENT_MODERATION_MEMBER => array('must' => array('joiner'), 'template' => 'notify-moderate-member', 'preference' => 'emailApprovalPref'),
+            self::EVENT_JOIN => array('must' => array('joiner'), 'template' => 'invitee-join', 'preference' => 'emailInviteeJoinPref'),
+            self::EVENT_USER_MESSAGE => array('must' => array('profile'), 'template' => 'user-message', 'preference' => 'emailNewMessagePref', 'priority' => 6),
+            self::EVENT_FRIEND_REQUEST => array('must' => array('profile'), 'template' => 'friend-request', 'preference' => 'emailFriendRequestPref'),
+            self::EVENT_FRIEND_ACCEPTED => array('must' => array('profile'), 'template' => 'friend-accepted', 'preference' => 'emailFriendRequestPref'),
+            self::EVENT_WELCOME => array('must' => array('profile'), 'template' => 'welcome', 'priority' => 8),
+            self::EVENT_GROUP_WELCOME => array('must' => array('profile', 'group'), 'template' => 'group-welcome'),
+            self::EVENT_PENDING_ACCEPTED => array('must' => array('profile'), 'template' => 'accepted', 'priority' => 8),
+            self::EVENT_OSAPP_NOTIFICATION => array('must' => array('profile', 'osAppTitle', 'viewOSAppUrl'), 'template' => 'osapp-notification', 'preference' => 'emailViaApplicationsPref'));
+
+    public function __construct($event, $opts) {
         parent::__construct($opts);
         $this->_data['event'] = $event;
-        $this->addlHeaders = $addlHeaders;
+        $this->_template = self::$eventOpts[$event]['template'];
+        $this->_preference = self::$eventOpts[$event]['preference'] ?? '';
+        // Comments have a setting of their own
+        if ($event == self::EVENT_MODERATION_NEW && in_array(mb_strtolower((string) $this->type), array('comment', 'chatter'))) { $this->_preference = 'emailCommentApprovalPref'; }
+        $this->_priority = self::$eventOpts[$event]['priority'] ?? $this->_priority;
     }
 
     public function summary() {
@@ -535,115 +477,33 @@ class XG_Message_Notification extends XG_Message {
      * Check notification-specific sending preferences
      */
     protected function canSendMessage($user) {
-        // Don't send notifications if throttling has been turned on in the configuration
-        if (W_Cache::getWidget('main')->privateConfig['notifications'] == 'off') {
-            self::logMessage("Not sending {$this->summary()} because throttling is on");
-            return false;
-        }
-
-        // If the message is being sent to an alias, allow it - there's nothing
-        //   to check
-        if (mb_substr($user, -6) == '@lists') {
-            return TRUE;
-        }
-
-        // Don't send the message if the global settings forbid it
-        if (! parent::canSendMessage($user)) {
-            return false;
-        }
-
-        if ((($user instanceof XN_Content) || ($user instanceof W_Content)) && ($user->type == 'User')) {
-          $userObject = $user;
-        } else {
-          $userObject = User::load($user);
-        }
-        $canSend = false;
-        // What events might the user care about?
-        switch ($this->event) {
-            case self::EVENT_ACTIVITY:
-                $canSend = ($userObject->my->emailActivityPref == 'activity');
-                break;
-            case self::EVENT_MODERATION_NEW:
-                $type = mb_strtolower($this->_data['type']);
-                if (in_array($type, array('comment', 'chatter'))
-                        && mb_strlen($userObject->my->emailCommentApprovalPref)) {
-                    $canSend = ($userObject->my->emailCommentApprovalPref != 'N');
-                } else {
-                    $canSend = ($userObject->my->emailApprovalPref != 'N');
-                }
-            break;
-            case self::EVENT_MODERATION_DECISION:
-                $canSend = ($userObject->my->emailModeratedPref == 'each');
-                break;
-            case self::EVENT_MODERATION_MEMBER:
-                $canSend = ($userObject->my->emailApprovalPref != 'N');
-                break;
-            case self::EVENT_JOIN:
-                $canSend = ($userObject->my->emailInviteeJoinPref != 'N');
-                break;
-            case self::EVENT_USER_MESSAGE:
-                $canSend = ($userObject->my->emailNewMessagePref != 'N');
-                break;
-            case self::EVENT_FRIEND_REQUEST:
-                $canSend = ($userObject->my->emailFriendRequestPref != 'N');
-                break;
-            case self::EVENT_FRIEND_ACCEPTED:
-                /* BAZ-1591 -- no alerts on acceptance for now */
-                $canSend = false;
-                break;
-            case self::EVENT_WELCOME:
-            case self::EVENT_PENDING_ACCEPTED:
-                $canSend = true;
-                break;
-            case self::EVENT_GROUP_WELCOME:
-                $canSend = true;
-                break;
-            case self::EVENT_OSAPP_NOTIFICATION:
-                $canSend = ($userObject->my->emailViaApplicationsPref != 'N');
-                break;
-            default:
-                throw new Exception("Unknown event: $this->event");
-        }
-        self::logMessage("Can send notification {$this->summary()} to {$userObject->contributorName} ? " . intval($canSend));
-        return $canSend;
-     }
+        // Don't send notifications if they have been turned off in the configuration
+        return W_Cache::getWidget('main')->privateConfig['notifications'] != 'off' && parent::canSendMessage($user);
+    }
 
     /**
      * Send the notification message to the specified user
      *
      * @param $user User|XN_Profile|string The user to potentially send the notification to.
-     * @param $copyToAdmins boolean Send a copy to each administrator?
+     * @param $sendToAdmins boolean Send a copy to each administrator?
      */
     public function send($user, $sendToAdmins = FALSE) {
-        if ((($user instanceof XN_Content) || ($user instanceof W_Content)) && ($user->type == 'User')) {
-          $userObject = $user;
-        } else {
-          $userObject = User::load($user);
-        }
-        if ($userObject) {
-			$to = $userObject->contributorName ? $userObject->contributorName : $userObject->title; // if contributorName is empty, use title BAZ-8509 [Andrey 2008-07-22]
-            // log if userObject->title != userObject->contributorName (EOC-192) [ywh 2008-07-28]
-            if ($userObject->title !== $userObject->contributorName) {
-                error_log('EOC-192: User [' . $userObject->id . '] has title [' . $userObject->title . '] but contributorName [' . $userObject->contributorName . ']');
-            }
-        }
-        else {
+        if (is_string($user)) {
             $to = $user;
+        } elseif ($user instanceof XN_Profile) {
+            $to = $user->screenName;
+        } else {
+            $to = $user->contributorName ? $user->contributorName : $user->title; // if contributorName is empty, use title BAZ-8509 [Andrey 2008-07-22]
         }
-
-        $from = self::siteReturnAddress();
-
+        $options = array('fromName' => $this->_data['fromName'] ?? '');
         //  BAZ-732: Send copies to administrators if requested
         if ($sendToAdmins) {
-            $admins = XG_SecurityHelper::getAdministrators();
-            if (xg_count($admins) > 0) {
-                foreach ($admins as $admin) {
-                    if ($to == $admin->contributorName) { continue; }
-                    $this->_sendProper($admin->contributorName, $from, $this->addlHeaders);
-                }
+            foreach ((array) XG_SecurityHelper::getAdministrators() as $admin) {
+                if ($to == $admin->contributorName) { continue; }
+                $this->_sendProper($admin->contributorName, $options);
             }
         }
-        return $this->_sendProper($to, $from, $this->addlHeaders);
+        return $this->_sendProper($to, $options);
     }
 
     /**
@@ -652,159 +512,88 @@ class XG_Message_Notification extends XG_Message {
      *
      * @param $event string The event that the notification is for. Should be one of the
      *    XG_Message_Notification::EVENT_* constants.
-     * @param $opts array An array of event-specific options and data to include in the message:
-     * @param ... The rest of the parameters vary based on event type:
-     *         EVENT_ACTIVITY: array('viewActivity' => , // Introduction to a link to the activity
-     *             'activity' => , // A description of the activity: There is a new comment on your photo 'Nice pants.'
-     *             'content' => , // The content object on which there was activity
-     *             'thumb' => , // optional URL to a thumbnail image to include in the message
-     *             'type' => , // optional What type there was activity, to go in the sentence "There was new activity on a X of yours." If left out, the lowercased $content->type is used
-     *             'url' => , // optional The target URL for the message; defaults to the content object's detail page
-     *             'reason' => ) // The reason why the message was sent: somebody commented on a photo you've added to The Group Name
-     *         EVENT_MODERATION_NEW: array('content' => , // The content object that needs moderating
-     *             'reason' => , // the reason why the message was sent: somebody has uploaded a photo to The Group Name
-     *             'moderationUrl' => , // The URL where the moderation can happen
-     *             'thumb' => , // optional URL to a thumbnail image to include in the message
-     *             'type' => ) // optional What type to moderate, to go in the sentence "You have a new X to moderate!" If left out, the lowercased $content->type is used
-     *         EVENT_MODERATION_DECISION: array('content' => , // The content object that was moderated
-     *             'thumb' => , // optional URL to a thumbnail image to include in the message
-     *             'type' => ) //  optional What type was moderated, to go in the sentence "Your X was approved/deleted." If left out, the lowercased $content->type is used
-     *         EVENT_MODERATION_MEMBER: array('joiner' => ) // the screen name or User object or XN_Profile object of the user that wants to join
-     *         EVENT_JOIN: array('joiner' => ) // the screen name or User object or XN_Profile object of the user that joined
-     *         EVENT_USER_MESSAGE: array('profile' => ) // the screen name or User object or XN_Profile object of the message sender
-     *         EVENT_FRIEND_REQUEST: array('profile' => ) // the screen name or User object or XN_Profile object of the friend requester
-     *         EVENT_FRIEND_ACCEPTED: array('profile' => ) // the screen name or User object or XN_Profile object of the friend request accepter
-     *         EVENT_WELCOME: array('profile' => ) // the screen name or User object or XN_Profile object of the person to welcome
-     *         EVENT_GROUP_WELCOME: array('profile' => , 'group' =>) // the screen name or User object or XN_Profile object of the person to welcome
-     *         EVENT_PENDING_ACCEPTED: array('profile' =>) // the screen name or User object or XN_Profile object of the user that was accepted
+     * @param $opts array An array of event-specific options and data to include in the message: see $eventOpts
      */
-
-    protected static $eventOpts = array(
-            self::EVENT_ACTIVITY => array('must' => array('viewActivity', 'activity','content','reason'), 'may' => array('thumb','type', 'url'), 'template' => 'notify-activity'),
-            self::EVENT_FOLLOW_ACTIVITY => array('must' => array('activity','content','unfollowLink','viewActivity'), 'may' => array('thumb', 'type', 'url'), 'template' => 'notify-follow-activity'),
-            self::EVENT_MODERATION_NEW => array('must' => array('content','reason','moderationUrl'), 'may'  => array('thumb','type'), 'template' => 'notify-moderate'),
-            self::EVENT_MODERATION_DECISION => array('must' => array('content'), 'may' => array('thumb','type'), 'template' => 'notify-moderate-decision'),
-            self::EVENT_MODERATION_MEMBER => array('must' => 'joiner', 'template' => 'notify-moderate-member'),
-            self::EVENT_JOIN => array('must' => 'joiner', 'template' => 'invitee-join'),
-            self::EVENT_USER_MESSAGE => array('must' => 'profile', 'template' => 'user-message'),
-            self::EVENT_FRIEND_REQUEST => array('must' => 'profile', 'template' => 'friend-request'),
-            self::EVENT_FRIEND_ACCEPTED => array('must' => 'profile', 'template' => 'friend-accepted'),
-            self::EVENT_WELCOME => array('must' => 'profile', 'template' => 'welcome'),
-            self::EVENT_GROUP_WELCOME => array('must' => array('profile', 'group'), 'template' => 'group-welcome'),
-            self::EVENT_PENDING_ACCEPTED => array('must' => 'profile', 'template' => 'accepted'),
-            self::EVENT_OSAPP_NOTIFICATION => array('must' => array('profile', 'osAppTitle', 'viewOSAppUrl'), 'template' => 'osapp-notification')
-            );
-
     public static function create($event, $opts) {
         // Make sure we know about the event
         if (! isset(self::$eventOpts[$event])) {
             throw new Exception("Unknown notification event: $event");
         }
         // Make sure all mandatory opts are present
-        if (is_array(self::$eventOpts[$event]['must'])) {
-            foreach (self::$eventOpts[$event]['must'] as $mandatory) {
-                if (! isset($opts[$mandatory])) {
-                    throw new Exception("Event $event missing $mandatory, needs " . implode(',',(array) self::$eventOpts[$event]['must']));
-                }
+        foreach (self::$eventOpts[$event]['must'] as $mandatory) {
+            if (! isset($opts[$mandatory])) {
+                throw new Exception("Event $event missing $mandatory, needs " . implode(',', self::$eventOpts[$event]['must']));
             }
         }
-
-        // Fixup thumb URLs
-        if (isset($opts['thumb'])) {
-            $opts['thumb'] = XG_Message::prepareThumbnailUrl($opts['thumb']);
+        $opts += array('subject' => null, 'type' => null, 'url' => null, 'thumb' => null, 'comment' => null);
+        $opts['thumb'] = XG_Message::prepareThumbnailUrl($opts['thumb']);
+        foreach (array('joiner', 'profile') as $person) {
+            if (isset($opts[$person])) { $opts[$person] = self::profileFromAnySource($opts[$person]); }
         }
-
-        $app = XN_Application::load();
+        $appName = XN_Application::load()->name;
+        $userName = xg_username(XN_Profile::current());
 
         // Do any additional event-specific work
-        if ($event == self::EVENT_ACTIVITY) {
-            if (! isset($opts['type'])) { $opts['type'] = mb_strtolower($opts['content']->type); }
-            if (! isset($opts['subject'])) {
-                $opts['subject'] = xg_text('USER_COMMENTED_ON_YOUR_OBJECT_ON_X', xg_username(XN_Profile::current()), $opts['type'], $app->name);
-            }
-            if (! isset($opts['url'])) { $opts['url'] = xg_origin() . '/xn/detail/' . $opts['content']->id; }
-        }
-        else if ($event == self::EVENT_FOLLOW_ACTIVITY) {
-            if (! isset($opts['type'])) { $opts['type'] = mb_strtolower($opts['content']->type); }
-            if (! isset($opts['subject'])) {
-                if (in_array(mb_strtolower($opts['type']), array('discussion', 'topic'))) {
-                    $opts['subject'] = xg_text('USER_REPLIED_TO_A_DISCUSSION_ON_Y',
-                            xg_username(XN_Profile::current()), $app->name);
-                    $opts['viewActivity'] = xg_text('TO_VIEW_THE_NEW_REPLY_VISIT');
-                } else if (in_array(mb_strtolower($opts['type']), array('blog post'))) {
-                    $opts['subject'] = xg_text('X_ADDED_A_COMMENT_TO_A_BLOG_POST_ON_Y',
-                            xg_username(XN_Profile::current()), $app->name);
-                    $opts['viewActivity'] = xg_text('TO_VIEW_THE_NEW_COMMENT_VISIT');
-                } else {
-                    $opts['subject'] = xg_text('USER_COMMENTED_ON_A_TYPE_ON_APPNAME',
-                            xg_username(XN_Profile::current()), $opts['type'], $app->name, $opts['content']->title ? $opts['content']->title : xg_text('UNTITLED'));
-                    $opts['viewActivity'] = xg_text('TO_VIEW_THE_NEW_COMMENT_VISIT');
+        switch ($event) {
+            case self::EVENT_ACTIVITY:
+                $opts['type'] = $opts['type'] ?? mb_strtolower($opts['content']->type);
+                $opts['subject'] = $opts['subject'] ?? xg_text('USER_COMMENTED_ON_YOUR_OBJECT_ON_X', $userName, $opts['type'], $appName);
+                $opts['url'] = $opts['url'] ?? xg_origin() . '/xn/detail/' . $opts['content']->id;
+                break;
+            case self::EVENT_FOLLOW_ACTIVITY:
+                $opts['type'] = $opts['type'] ?? mb_strtolower($opts['content']->type);
+                $opts['isReply'] = $opts['content']->type == 'Topic';
+                if ($opts['subject'] === null) {
+                    if ($opts['isReply']) {
+                        $opts['subject'] = xg_text('USER_REPLIED_TO_A_DISCUSSION_ON_Y', $userName, $appName);
+                    } elseif ($opts['content']->type == 'BlogPost') {
+                        $opts['subject'] = xg_text('X_ADDED_A_COMMENT_TO_A_BLOG_POST_ON_Y', $userName, $appName);
+                    } else {
+                        $opts['subject'] = xg_text('USER_COMMENTED_ON_A_TYPE_ON_APPNAME', $userName, $opts['type'], $appName, $opts['content']->title ? $opts['content']->title : xg_text('UNTITLED'));
+                    }
                 }
-            }
-            if (! isset($opts['url'])) { $opts['url'] = xg_origin() . '/xn/detail/' . $opts['content']->id; }
+                $opts['url'] = $opts['url'] ?? xg_origin() . '/xn/detail/' . $opts['content']->id;
+                break;
+            case self::EVENT_MODERATION_NEW:
+                $opts['type'] = $opts['type'] ?? mb_strtolower($opts['content']->type);
+                $opts['subject'] = xg_text('YOU_HAVE_A_NEW_X_TO_APPROVE_ON_Y', $opts['type'], $appName);
+                break;
+            case self::EVENT_MODERATION_DECISION:
+                $opts['type'] = $opts['type'] ?? mb_strtolower($opts['content']->type);
+                $opts['subject'] = xg_text('YOUR_X_ON_Y_HAS_BEEN_APPROVED', $opts['type'], $appName);
+                break;
+            case self::EVENT_MODERATION_MEMBER:
+                $opts['subject'] = xg_text('YOU_HAVE_A_NEW_MEMBER_TO_APPROVE_ON_X', $appName);
+                break;
+            case self::EVENT_JOIN:
+                $opts['subject'] = xg_text('X_IS_NOW_A_MEMBER_OF_Y', xg_username($opts['joiner']), $appName);
+                break;
+            case self::EVENT_USER_MESSAGE:
+                // BAZ-1737: If the user has specified a subject, use it.
+                if ((string) $opts['subject'] === '') { $opts['subject'] = xg_text('USER_HAS_SENT_YOU_A_MESSAGE_ON_X', xg_username($opts['profile']), $appName); }
+                $opts['fromName'] = XG_UserHelper::getFullName($opts['profile']);
+                break;
+            case self::EVENT_FRIEND_REQUEST:
+                $opts['subject'] = xg_text('X_HAS_ADDED_YOU_AS_A_FRIEND_ON_Y', xg_username($opts['profile']), $appName);
+                $opts['fromName'] = XG_UserHelper::getFullName($opts['profile']);
+                break;
+            case self::EVENT_FRIEND_ACCEPTED:
+                $opts['subject'] = xg_text('X_HAS_ACCEPTED_YOUR_FRIEND_REQUEST', xg_username($opts['profile']), $appName);
+                break;
+            case self::EVENT_WELCOME:
+                $opts['subject'] = xg_text('WELCOME_TO_X', $appName);
+                break;
+            case self::EVENT_GROUP_WELCOME:
+                $opts['subject'] = xg_text('WELCOME_TO_GROUP_X_ON_Y', $opts['group']->title, $appName);
+                break;
+            case self::EVENT_PENDING_ACCEPTED:
+                $opts['subject'] = xg_text('YOUR_X_MEMBERSHIP_HAS_BEEN_APPROVED', $appName);
+                break;
+            case self::EVENT_OSAPP_NOTIFICATION:
+                if ((string) $opts['subject'] === '') { $opts['subject'] = xg_text('MESSAGE_VIA_APPNAME', $opts['osAppTitle']); }
+                break;
         }
-        else if ($event == self::EVENT_MODERATION_NEW) {
-            $opts['contentAdder'] = XG_Cache::profiles($opts['content']->contributorName);
-            if (! isset($opts['type'])) { $opts['type'] = mb_strtolower($opts['content']->type); }
-            $opts['subject'] = xg_text('YOU_HAVE_A_NEW_X_TO_APPROVE_ON_Y', $opts['type'], $app->name);
-        }
-        else if ($event == self::EVENT_MODERATION_DECISION) {
-            if (! isset($opts['type'])) { $opts['type'] = mb_strtolower($opts['content']->type); }
-            $opts['subject'] = xg_text('YOUR_X_ON_Y_HAS_BEEN_APPROVED', $opts['type'], $app->name);
-        }
-        else if ($event == self::EVENT_MODERATION_MEMBER) {
-            $opts['joiner'] = self::profileFromAnySource($opts['joiner']);
-            $opts['subject'] = xg_text('YOU_HAVE_A_NEW_MEMBER_TO_APPROVE_ON_X', $app->name);
-        }
-        else if ($event == self::EVENT_JOIN) {
-            $opts['joiner'] = self::profileFromAnySource($opts['joiner']);
-            $opts['subject'] = xg_text('X_IS_NOW_A_MEMBER_OF_Y', xg_username($opts['joiner']), $app->name);
-        }
-        else if ($event == self::EVENT_USER_MESSAGE) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            // BAZ-1737: If the user has specified a subject, use it.
-            if (! (isset($opts['subject']) && mb_strlen($opts['subject']))) {
-                $opts['subject'] = xg_text('USER_HAS_SENT_YOU_A_MESSAGE_ON_X', xg_username($opts['profile']), $app->name);
-            }
-            $addlHeaders = array();
-            $addlHeaders['From'] = XG_Message::localEmail(XG_UserHelper::getFullName($opts['profile']));
-        }
-        else if ($event == self::EVENT_FRIEND_REQUEST) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            $opts['isMember'] = self::userIsMember($opts['profile']);
-            $opts['subject'] = xg_text('X_HAS_ADDED_YOU_AS_A_FRIEND_ON_Y', xg_username($opts['profile']), $app->name);
-            $addlHeaders = array();
-			$addlHeaders['From'] = XG_Message::localEmail(XG_UserHelper::getFullName($opts['profile']));
-        }
-        else if ($event == self::EVENT_FRIEND_ACCEPTED) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            $opts['subject'] = xg_text('X_HAS_ACCEPTED_YOUR_FRIEND_REQUEST', xg_username($opts['profile']), $app->name);
-        }
-        else if ($event == self::EVENT_WELCOME) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            $opts['subject'] = xg_text('WELCOME_TO_X', XN_Application::load()->name);
-        }
-        else if ($event == self::EVENT_GROUP_WELCOME) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            $opts['subject'] = xg_text('WELCOME_TO_GROUP_X_ON_Y', $opts['group']->title, XN_Application::load()->name);
-        }
-        else if ($event == self::EVENT_PENDING_ACCEPTED) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            $opts['subject'] = xg_text('YOUR_X_MEMBERSHIP_HAS_BEEN_APPROVED', XN_Application::load()->name);
-        }
-        else if ($event == self::EVENT_OSAPP_NOTIFICATION) {
-            $opts['profile'] = self::profileFromAnySource($opts['profile']);
-            if (!isset($opts['subject']) || !mb_strlen($opts['subject'])) {
-                $opts['subject'] = xg_text("MESSAGE_VIA_APPNAME", $opts['osAppTitle']);
-            }
-        }
-        
-        $msg = new XG_Message_Notification($event, $opts, $addlHeaders);
-
-        // Set the template
-        $msg->setTemplate(self::$eventOpts[$event]['template']);
-
-        return $msg;
+        return new XG_Message_Notification($event, $opts);
     }
 
     /**
@@ -814,117 +603,33 @@ class XG_Message_Notification extends XG_Message {
      * @return XN_Profile
      */
     protected static function profileFromAnySource($source) {
-        try {
-            $profile = null;
-            if ((($source instanceof XN_Content) || ($source instanceof W_Content)) && ($source->type == 'User')) {
-                $profile = XG_Cache::profiles($source->contributorName);
-            }
-            else if ($source instanceof XN_Profile) {
-                $profile = $source;
-            }
-            else {
-                $profile = XG_Cache::profiles((string) $source);
-            }
-        } catch (Exception $e) {
-        }
-        if (! $profile) {
-            throw new Exception("Can't turn $source into an XN_Profile object");
-        }
+        if ($source instanceof XN_Profile) { return $source; }
+        $screenName = $source instanceof XN_Content || $source instanceof W_Content ? $source->contributorName : (string) $source;
+        $profile = XG_Cache::profiles($screenName);
+        if (! $profile) { throw new Exception("Can't turn $screenName into an XN_Profile object"); }
         return $profile;
-    }
-
-    /**
-     * Determine if the user is a member of the network
-     *
-     * @param $user
-     * @return boolean
-     */
-    protected static function userIsMember($user) {
-        try {
-            $isMember = User::isMember($user);
-            if ($isMember == true) {
-                return true;
-            } else {
-                return false;
-            }
-        } catch(Exception $e) {
-            // return false if the user object can't be loaded.
-            return false;
-        }
     }
 
 }
 
 /**
- * XG_Message_AdminWithCopy is for administrative messages that
- * get sent to the app administrators and a system address
+ * A message from a member to the administrators: what is wrong, or how they like the network.
  */
-class XG_Message_AdminWithCopy extends XG_Message {
-    protected $_reportCopyTo = 'support@ning.com';
-
-    public function __construct() {
-         $args = func_get_args();
-         call_user_func_array(array('parent','__construct'), $args);
-         $this->_data['to'] = XN_Application::load()->ownerName;
-         if(!$this->_data['subject']) {
-            $this->setDefaultSubject();
-         }
-    }
+abstract class XG_Message_AdminWithCopy extends XG_Message_To_Administrators {
+    protected $_preference = 'emailAdminMessagesPref';
 
     public function send($from) {
-        // Send to each administrator if there are any
-        $admins = XG_SecurityHelper::getAdministrators();
-        if (xg_count($admins) > 0) {
-            foreach ($admins as $admin) {
-                $this->_sendProper($admin->contributorName, $from, array('X-XN_ALLOW_ADMIN_ONLY' => 1));
-            }
-        }
-
-        // DON'T send a copy to Ning for now...  (BAZ-4416)
-        // $this->_sendProper($this->_reportCopyTo, $from, array('X-XN_ALLOW_ADMIN_ONLY' => 1));
-        
-        // send copy now only if sendBccTo is passed in the params
-        if (isset($this->_data['sendBccTo']))
-            $this->_sendProper($this->_data['sendBccTo'], $from, array('X-XN_ALLOW_ADMIN_ONLY' => 1));
+        if (! $this->_data['subject']) { $this->setDefaultSubject(); }
+        $this->_data['sender'] = XN_Profile::current()->isLoggedIn() ? XN_Profile::current() : null;
+        $this->_data['browser'] = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300);
+        $this->_sendToAdministrators(self::_replyTo(XN_Profile::current()));
     }
 
-    public function canSendMessage($user) {
-        if ((($user instanceof XN_Content) || ($user instanceof W_Content)) && ($user->type == 'User')) {
-            $userObject = $user;
-        } else {
-            $userObject = User::load($user);
-        }
-        if (! parent::canSendMessage($user)) {
-            return false;
-        }
-        return ($userObject->my->emailAdminMessagesPref != 'N');
-    }
+    abstract protected function setDefaultSubject();
 
-    protected function setDefaultSubject() {
-        if (XN_Profile::current()->isLoggedIn()) {
-            $name = xg_username(XN_Profile::current());
-        } else {
-            $name = xg_text('SOMEBODY');
-        }
-        if (XN_Profile::current()->isLoggedIn()) {
-            $name = xg_username(XN_Profile::current());
-        }
-        $this->_data['subject'] = xg_text('X_REPORTED_AN_ISSUE_ON_Y', $name, XN_Application::load()->name);
-    }
-
-    /**
-     * Returns metadata such as network name, user's name, email, and user-agent.
-     *
-     * @return string  metadata suitable for inclusion as part of the message body.
-     */
-    protected static function additionalInformation() {
-        $name = XG_UserHelper::getFullName(XN_Profile::current());
-        $name .= $name ? ' (' . XN_Profile::current()->screenName . ')' : XN_Profile::current()->screenName;
-        return "\n"
-                . "\nNetwork:    " . XN_Application::load()->relativeUrl
-                . "\nUser:       " . $name
-                . "\nEmail:      " . XN_Profile::current()->email
-                . "\nUser-Agent: " . $_SERVER['HTTP_USER_AGENT'];
+    /** Returns the name of the current user, or "Somebody". */
+    protected static function senderName() {
+        return XN_Profile::current()->isLoggedIn() ? xg_username(XN_Profile::current()) : xg_text('SOMEBODY');
     }
 }
 
@@ -933,11 +638,15 @@ class XG_Message_AdminWithCopy extends XG_Message {
  */
 class XG_Message_ReportThis extends XG_Message_AdminWithCopy {
     protected $_template = 'report-this';
-    protected $_reportCopyTo = 'support@ning.com';
+    protected $_priority = 7;
 
+    /** @param $opts array  category, body, url (the page that the report is about) */
     public static function create($opts) {
-        $opts['body'] .= self::additionalInformation();
-         return new XG_Message_ReportThis($opts);
+        return new XG_Message_ReportThis($opts);
+    }
+
+    protected function setDefaultSubject() {
+        $this->_data['subject'] = xg_text('X_REPORTED_AN_ISSUE_ON_Y', self::senderName(), XN_Application::load()->name);
     }
 }
 
@@ -946,20 +655,14 @@ class XG_Message_ReportThis extends XG_Message_AdminWithCopy {
  */
 class XG_Message_Feedback extends XG_Message_AdminWithCopy {
     protected $_template = 'feedback';
-    protected $_reportCopyTo = 'feedback@ning.com';
 
+    /** @param $opts array  heading, body */
     public static function create($opts) {
-        $opts['body'] .= self::additionalInformation();
         return new XG_Message_Feedback($opts);
     }
+
     protected function setDefaultSubject() {
-       //TODO this pattern appears in a lot of places - create some shared code.
-       if (XN_Profile::current()->isLoggedIn()) {
-           $name = xg_username(XN_Profile::current());
-       } else {
-           $name = xg_text('SOMEBODY');
-       }
-       $this->_data['subject'] = xg_text('X_PROVIDED_FEEDBACK_ON_Y', $name, XN_Application::load()->name);
+        $this->_data['subject'] = xg_text('X_PROVIDED_FEEDBACK_ON_Y', self::senderName(), XN_Application::load()->name);
     }
 }
 
@@ -970,6 +673,7 @@ class XG_Message_New_Topic extends XG_Message {
 
     /** Name of the template file */
     protected $_template = 'new-topic';
+    protected $_priority = 3;
 
     /**
      * Sends the email.
@@ -977,14 +681,14 @@ class XG_Message_New_Topic extends XG_Message {
      * @param $to string  e-mail address or screen name of the recipient
      * @param $topic XN_Content|W_Content  the Topic
      * @param $url string  the URL of the discussion
-     * @param $unsubscribeUrl string  the URL of the page for stopping this notification
+     * @param $unfollowUrl string  the URL of the page for stopping this notification
      */
-    public function send($to, $topic, $url, $unsubscribeUrl) {
+    public function send($to, $topic, $url, $unfollowUrl) {
         $this->_data['subject'] = xg_text('X_STARTED_DISCUSSION_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($topic->contributorName)), XN_Application::load()->name);
         $this->_data['topic'] = $topic;
         $this->_data['url'] = $url;
-        $this->_data['unsubscribeUrl'] = $unsubscribeUrl;
-        $this->_sendProper($to, self::siteReturnAddress(), array('X-XN_ALLOW_ADMIN_ONLY' => 1));
+        $this->_data['unfollowUrl'] = $unfollowUrl;
+        return $this->_sendProper($to);
     }
 }
 
@@ -995,6 +699,7 @@ class XG_Message_New_Group_Activity extends XG_Message {
 
     /** Name of the template file */
     protected $_template = 'new-group-activity';
+    protected $_priority = 3;
 
     /**
      * Sends the email.
@@ -1003,26 +708,16 @@ class XG_Message_New_Group_Activity extends XG_Message {
      * @param $object XN_Content|W_Content  the new activity object (member, discussion topic, or comment wall comment)
      * @param $group XN_Content|W_Content the group object for the activity
      * @param $url string  the URL of the activity
-     * @param $unsubscribeUrl string  the URL of the page for stopping this notification
+     * @param $unfollowUrl string  the URL of the page for stopping this notification
      */
-    public function send($to, $object, $group, $url, $unsubscribeUrl) {
-        $groupName = preg_replace('/&#039;/u', '\'', xnhtmlentities($group->title));
-        switch($object->type) {
-            case 'Topic':
-                $this->_data['subject'] = xg_text('X_STARTED_DISCUSSION_IN_GROUP_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), $groupName, XN_Application::load()->name);
-                break;
-            case 'Comment':
-                $this->_data['subject'] = xg_text('X_LEFT_COMMENT_IN_GROUP_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), $groupName, XN_Application::load()->name);
-                break;
-            case 'GroupMembership':
-                $this->_data['subject'] = xg_text('X_JOINED_GROUP_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), $groupName, XN_Application::load()->name);
-                break;
-        }
+    public function send($to, $object, $group, $url, $unfollowUrl) {
+        $sentences = array('Topic' => 'X_STARTED_DISCUSSION_IN_GROUP_ON_APPNAME', 'Comment' => 'X_LEFT_COMMENT_IN_GROUP_ON_APPNAME', 'GroupMembership' => 'X_JOINED_GROUP_ON_APPNAME');
+        $this->_data['subject'] = xg_text($sentences[$object->type], XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), $group->title, XN_Application::load()->name);
         $this->_data['object'] = $object;
         $this->_data['group'] = $group;
         $this->_data['url'] = $url;
-        $this->_data['unfollowUrl'] = $unsubscribeUrl;
-        $this->_sendProper($to, self::siteReturnAddress());
+        $this->_data['unfollowUrl'] = $unfollowUrl;
+        return $this->_sendProper($to);
     }
 }
 
@@ -1034,16 +729,37 @@ class XG_Message_ChangedEmailAddress extends XG_Message {
 
     /** Name of the template file */
     protected $_template = 'changed-email-address';
+    protected $_priority = 9;
+    protected $_isOptional = false;
 
     /**
      * Sends the email.
      *
-     * @param $to string  the old e-mail address
+     * @param $to string  the old or the new e-mail address
+     * @param $undoUrl string  for the old address: the page that changes it back
      */
-    public function send($to) {
+    public function send($to, $undoUrl = null) {
         $this->_data['subject'] = xg_text('YOU_CHANGED_YOUR_EMAIL_ON_X', XN_Application::load()->name);
-        $this->_data['contactUsUrl'] = 'http://help.ning.com';
+        $this->_data['undoUrl'] = $undoUrl;
         $this->_data['signInUrl'] = W_Cache::getWidget('main')->buildUrl('authorization', 'signIn');
-        $this->_sendProper($to, self::siteReturnAddress());
+        return $this->_sendProper($to);
+    }
+}
+
+/**
+ * A link for choosing a new password. XN_Profile::resetPassword() sends it, as only that function knows the link.
+ */
+class XG_Message_Reset_Password extends XG_Message {
+    protected $_template = 'reset-password';
+
+    /** @param $fullName string  the name of the member who has asked for it */
+    public function __construct($fullName) {
+        parent::__construct(array('subject' => xg_text('RESET_PASSWORD_EMAIL_SUBJECT'), 'fullName' => $fullName));
+    }
+
+    /** @return array  the e-mail as text and as HTML, with #{URL} in place of the link */
+    public function templates() {
+        $message = $this->_renderMessage(null, '');
+        return array($message['text_body'], $message['html_body']);
     }
 }

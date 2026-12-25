@@ -215,7 +215,7 @@ class Index_SearchController extends W_Controller {
       * @param $userB XN_Content an XN_Content object of type User
       * @return integer nominating the correct ordering for the two submitted objects
       */
-     private function sortUserObjects($userA, $userB) {
+     private static function sortUserObjects($userA, $userB) {
          return (strtotime($userA->updatedDate) > strtotime($userB->updatedDate)) ? -1 : 1;
      }
 

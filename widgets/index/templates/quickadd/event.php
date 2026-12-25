@@ -8,10 +8,8 @@ XG_App::includeFileOnce('/lib/XG_Form.php');
 XG_App::includeFileOnce('/lib/XG_DateHelper.php');
 
 $form = new XG_Form();
-list(,,$h,$d,$m,$y) = localtime();
-$start = date('Y-m-d H:i',mktime(18,0,0,$m+1,$d+7,$y));
-$form->setDate('start', mb_substr($start,0,10));
-$form->setTime('start', mb_substr($start,11,5));
+$form->setDate('start', xg_date('Y-m-d', time() + 7 * 86400));
+$form->setTime('start', '18:00');
 
 ?>
 <div class="xg_floating_module" style="display:none">
@@ -29,9 +27,9 @@ $form->setTime('start', mb_substr($start,11,5));
 
 				<div class="msg" id="xg_quickadd_event_notify" style="display:none"></div>
 				<p><label><?=xg_html('NAME')?><br /><input type="text" name="title" class="textfield wide"/></label></p>
-				<p id="xg_quickadd_event_img"><label><?=xg_html('EVENT_IMAGE')?></label><br /><?=$form->image('photo')?></p>
+				<p><label for="photo"><?=xg_html('EVENT_IMAGE')?></label><br /><?=$form->image('photo')?></p>
 				<p><label><?=xg_html('DESCRIPTION')?><br /><textarea cols="30" rows="6" name="description" class="wide"></textarea></label></p>
-				<p><label><?=xg_html('EVENT_TYPE')?><br /><input id="xg_qa_event_type" type="text" name="type" name="type" class="textfield wide"/></label></p>
+				<p><label><?=xg_html('EVENT_TYPE')?><br /><input id="xg_qa_event_type" type="text" name="type" class="textfield wide"/></label></p>
 				<p><label><?=xg_html('START_TIME')?><br /></label><?=$form->date('start','y:0:2md',0,'style="width:auto;"').$form->time('start','hi',0,'style="width:auto;"')?></p>
 				<p><label><?=xg_html('LOCATION')?><br /><input type="text" name="location" class="textfield wide"/></label></p>
 				<?php if (XG_SecurityHelper::userIsAdmin()) { ?>

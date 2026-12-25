@@ -124,13 +124,13 @@ class XG_ListTemplateHelper {
 		echo '</div>';
     }
 
-	public function _renderFeaturedItem ($args) { # void
+	public static function _renderFeaturedItem ($args) { # void
 		$object = $args['object'];
 		$args[XG_LangHelper::lcfirst($object->type)] = $object;
 		W_Content::create($object)->render('featuredListItem', $args);
 	}
 
-    public function _renderItem ($args) { # void
+    public static function _renderItem ($args) { # void
 		$object = $args['object'];
 		$args[XG_LangHelper::lcfirst($object->type)] = $object;
 		W_Content::create($object)->render('listItem', $args);

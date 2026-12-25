@@ -2,7 +2,6 @@
  * 	Quick Add Event dialog scripting
  */
 dojo.provide('xg.index.quickadd.event');
-dojo.require('xg.shared.BazelImagePicker'); /** @explicit for quickadd/event.php */
 (function(){
     var qa = xg.index.quickadd;
 
@@ -11,9 +10,6 @@ dojo.require('xg.shared.BazelImagePicker'); /** @explicit for quickadd/event.php
 
         var validate = function() {
             var errors = {};
-            if (f.photo.value == '') {
-                errors.photo = xg.events.nls.html('pleaseChooseImage');
-            }
             if (dojo.string.trim(f.title.value).length == 0) {
                 errors.title = xg.events.nls.html('pleaseEnterTitle');
             }
@@ -48,8 +44,6 @@ dojo.require('xg.shared.BazelImagePicker'); /** @explicit for quickadd/event.php
 
     xg.index.quickadd.listen('event', 'open', function(){
         qa.resetForm(dojo.byId('xg_quickadd_event'));
-        var picker = dojo.byId('xg_quickadd_event_img').nextSibling;
-        dojo.widget.manager.byNode(picker).clearImage();
     });
 
 })();

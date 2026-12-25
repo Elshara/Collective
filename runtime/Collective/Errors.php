@@ -5,6 +5,7 @@
 final class Collective_Errors {
 
     private static $failed = false;
+    private static $hasLogged = false;
 
     /**
      * Decides what PHP reports.
@@ -29,7 +30,7 @@ final class Collective_Errors {
     }
 
     public static function logPath(): string {
-        return NF_APP_BASE . '/xn_private/xn_volatile/error.log';
+        return Collective_Config::volatilePath('error.log');
     }
 
     /** Logs an unhandled problem and ends the request with the error page. */
@@ -42,12 +43,18 @@ final class Collective_Errors {
 
     /** Writes the problem, where it happened and how the code got there to the log. */
     public static function log(Throwable $e): void {
+        self::$hasLogged = true;
         $message = '';
         for ($cause = $e; $cause; $cause = $cause->getPrevious()) {
             $message .= ($message ? "\nCaused by " : '') . get_class($cause) . ': ' . $cause->getMessage()
                     . ' in ' . $cause->getFile() . ':' . $cause->getLine() . "\n" . $cause->getTraceAsString();
         }
         error_log(($_SERVER['REQUEST_METHOD'] ?? 'CLI') . ' ' . strtok($_SERVER['REQUEST_URI'] ?? '', '?') . "\n" . $message);
+    }
+
+    /** Whether a part of the page could not be made. */
+    public static function hasLogged(): bool {
+        return self::$hasLogged;
     }
 
     /** PHP ends a request without calling the exception handler when memory or time runs out. */
@@ -64,6 +71,11 @@ final class Collective_Errors {
             return;
         }
         while (ob_get_level()) { @ob_end_clean(); }
+        echo self::html($code, $title, $text);
+    }
+
+    /** Sets the headers for the error page and returns it. */
+    public static function html(int $code, ?string $title = null, ?string $text = null): string {
         if (! headers_sent()) {
             http_response_code($code);
             header('Content-Type: text/html; charset=utf-8');
@@ -75,7 +87,7 @@ final class Collective_Errors {
         }
         $title = htmlspecialchars($title ?? 'Sorry, something went wrong');
         $text = $text ?? 'Please try again in a moment. If this keeps happening, tell the person who runs this site; the cause has been logged.';
-        echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
                 . '<title>' . $title . '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f5f6;color:#26323a;'
                 . 'font:1rem/1.6 system-ui,sans-serif}main{max-width:34rem;margin:1rem;padding:2rem;background:#fff;border-radius:.75rem;'
                 . 'box-shadow:0 1px 3px #0002}h1{margin:0 0 .5rem;font-size:1.4rem;line-height:1.3}a{color:#0b5d85}</style></head><body><main><h1>'

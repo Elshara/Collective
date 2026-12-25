@@ -6,6 +6,8 @@ class NF {
     const NF_DISPLAY_TIMING = 'NF_DISPLAY_TIMING';
     /** Pass to NF_Controller::invalidateCache() to remove the cached output of all actions. */
     const INVALIDATE_ALL = 'nf-all-cached-output';
+    /** Pass to NF_Controller::invalidateCache() when anything that members have posted has changed. */
+    const CONTENT_CHANGED = 'nf-output-of-content';
 
     public static function logException($e) {
         if ($e instanceof NF_Exception_Cache_Hit) { return; }

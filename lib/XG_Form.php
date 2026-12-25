@@ -219,19 +219,13 @@ class XG_Form {
     }
 
     /**
-     *  Returns image picker code.
+     *  Returns a field for choosing a picture. The value is the address of the present picture.
      *
-	 *  @param		$name  	   string		Input name
-	 *  @param		$required  bool			Input is required
+     *  @param      $name       string      Input name
      *  @return     string
      */
-    public function image($name, $required = 0) {
-        XG_App::ningLoaderRequire('xg.shared.BazelImagePicker');
-        return '<div class="swatch_group nofloat'.($required?' required':'').'" dojoType="BazelImagePicker" fieldname="'.$name.'"
-            showUseNoImage="0" trimUploadsOnSubmit="0" allowTile="0"
-            swatchWidth="23px" swatchHeight="21px"
-            cssClass="swatch_group nofloat'.($required?' required':'').'"
-            currentImagePath="'.xg_xmlentities($this->_values[$name]).'"></div>'.($required?'':'<br class="clear" />');
+    public function image($name) {
+        return XG_FileHelper::pictureField($name, $this->_values[$name], (bool) $this->_values[$name]);
     }
 
     /**

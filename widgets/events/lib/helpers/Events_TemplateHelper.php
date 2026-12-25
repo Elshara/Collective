@@ -123,10 +123,26 @@ class Events_TemplateHelper {
      *
      *  @param      $event  W_Content   The Event
      *  @param      $size   integer     Width and height in pixels
-     *  @return     string              The URL of the image, which will be square-cropped
+     *  @return     string              The URL of the image, which will be square-cropped, or an empty string if the event has none
      */
     public static function photoUrl($event, $size) { # string
-        return $event->my->photoUrl."?size=$size&crop=1:1";
+        return $event->my->photoUrl ? XG_HttpHelper::addParameters($event->my->photoUrl, array('size' => $size, 'crop' => '1:1')) : '';
+    }
+
+    /**
+     *  Returns the square image of an event. An event without one gets a leaf of a calendar that shows its day.
+     *
+     *  @param      $event  W_Content   The Event
+     *  @param      $size   integer     Width and height in pixels
+     *  @return     string              HTML
+     */
+    public static function picture($event, $size) {
+        if ($event->my->photoUrl) {
+            return '<img class="xg_event_picture" src="' . xnhtmlentities(self::photoUrl($event, $size)) . '" width="' . $size . '" height="' . $size . '" alt="" loading="lazy" />';
+        }
+        $start = strtotime($event->my->startDate);
+        // The date stands next to it as text, so it does not have to be read out twice
+        return '<span class="xg_event_day" style="--size:' . $size . 'px" aria-hidden="true"><b>' . xnhtmlentities(XG_DateHelper::monthsShort(date('n', $start))) . '</b><i>' . date('j', $start) . '</i></span>';
     }
 
     /**

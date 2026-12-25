@@ -384,7 +384,7 @@ class Forum_CommentHelper {
         $commentIdsWithChildComments = array();
         $n = min($commentsPerPage, xg_count($commentsPlusOne));
         for ($i = 0; $i < $n; $i++) {
-            if ($commentsPlusOne[$i+1] && in_array(end(self::getCommentTimestamps($commentsPlusOne[$i])), (array) self::getCommentTimestamps($commentsPlusOne[$i+1]))) {
+            if ($commentsPlusOne[$i+1] && in_array(array_slice(self::getCommentTimestamps($commentsPlusOne[$i]), -1)[0], (array) self::getCommentTimestamps($commentsPlusOne[$i+1]))) {
                 $commentIdsWithChildComments[$commentsPlusOne[$i]->id] = $commentsPlusOne[$i]->id;
             }
         }

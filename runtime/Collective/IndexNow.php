@@ -60,7 +60,7 @@ final class Collective_IndexNow {
         $types = array_diff(XG_SeoHelper::TYPES, array('User'));
         $ids = Collective_Db::column('SELECT id FROM {content} WHERE type IN (' . Collective_Db::marks($types) . ') AND created >= ? AND is_private = 0 ORDER BY id DESC LIMIT 500', array_merge(array_values($types), array($since)));
         $commented = Collective_Db::column("SELECT DISTINCT a.text_key FROM {content} c JOIN {content_attribute} a ON a.content_id = c.id AND a.name IN ('attachedTo', 'topicId') WHERE c.type IN ('Comment') AND c.created >= ? LIMIT 500", array($since));
-        return array_values(array_unique(array_filter(array_map('intval', array_merge($ids, $commented)))));
+        return array_values(array_unique(array_filter(array_map(array('Collective_Content', 'toNumber'), array_merge($ids, $commented)))));
     }
 
     /** Whether the network has a real address, unlike one that is being tried out on the owner's computer. */

@@ -52,7 +52,7 @@ if (Forum_SecurityHelper::currentUserCanTag($this->topic)) {
     ob_start(); ?>
     <li dojoType="TagLink"
         _actionUrl="<?= xnhtmlentities($this->_buildUrl('topic', 'tag', array('id' => $this->topic->id, 'xn_out' => 'json'))); ?>"
-        _tags="<?= xnhtmlentities($this->currentUserTagString); ?>"">
+        _tags="<?= xnhtmlentities($this->currentUserTagString); ?>">
         <a class="desc <?= $addOrEdit ?>" href="#"><?= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') ?></a>
     </li>
     <?php

@@ -49,7 +49,7 @@ class XN_Tag {
     /** Adds tags by the current user to an object. */
     public static function addTags($object, $tagString) {
         $owner = XN_Profile::current()->screenName;
-        $id = (int) (is_object($object) ? $object->id : $object);
+        $id = Collective_Content::toNumber(is_object($object) ? $object->id : $object);
         if (! $owner || ! $id) { throw new XN_Exception('Only signed-in members can tag stored objects'); }
         foreach (self::parseTagString($tagString) as $tag) {
             $tag = mb_substr($tag, 0, 120);
@@ -61,7 +61,7 @@ class XN_Tag {
     /** Removes tags that the current user gave to an object. */
     public static function deleteTags($object, $tagString) {
         $owner = XN_Profile::current()->screenName;
-        $id = (int) (is_object($object) ? $object->id : $object);
+        $id = Collective_Content::toNumber(is_object($object) ? $object->id : $object);
         foreach (self::parseTagString($tagString) as $tag) {
             Collective_Db::exec('DELETE FROM {content_tag} WHERE content_id = ? AND owner = ? AND name = ?', array($id, $owner, mb_substr($tag, 0, 120)));
         }

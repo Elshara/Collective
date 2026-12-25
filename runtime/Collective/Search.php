@@ -21,9 +21,9 @@ final class Collective_Search {
             $value = strncmp($name, 'my.', 3) === 0 ? $content->my->raw(substr($name, 3)) : $content->$name;
             if (is_string($value) && $value !== '') { $texts[] = Collective_Text::fromHtml($value); }
         }
-        $tags = Collective_Db::column('SELECT DISTINCT name FROM {content_tag} WHERE content_id = ?', array((int) $content->id));
+        $tags = Collective_Db::column('SELECT DISTINCT name FROM {content_tag} WHERE content_id = ?', array(Collective_Content::toNumber($content->id)));
         $body = mb_substr(implode("\n", array_unique(array_merge($texts, $tags))), 0, self::LONGEST_BODY);
-        Collective_Db::upsert('content_search', array('content_id' => (int) $content->id, 'type' => $content->type, 'body' => $body), array('content_id'));
+        Collective_Db::upsert('content_search', array('content_id' => Collective_Content::toNumber($content->id), 'type' => $content->type, 'body' => $body), array('content_id'));
     }
 
     /** Names of the attributes whose words are searchable; empty if the type is not searchable at all. */

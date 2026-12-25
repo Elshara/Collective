@@ -633,6 +633,13 @@ class Video_VideoController extends W_Controller {
             $this->render('error', 'index');
             return;
         }
+        if ($_POST['picture'] && ! $_POST['picture:status'] && XG_FileHelper::isValidImageType('picture')) {
+            $earlier = $video->my->previewFrame;
+            $previewFrame = VideoPreviewFrame::create($video, 'picture');
+            $previewFrame->save();
+            $video->my->previewFrame = $previewFrame->id;
+            if ($earlier) { XN_Content::delete($earlier); }
+        }
         $this->updateWithPostValuesAndSave($video, $_POST);
        	Video_VideoHelper::updateVideoCount(Video_UserHelper::load($video->contributorName), true);
         $this->redirectTo('show', 'video', array('id' => $_GET['id']));

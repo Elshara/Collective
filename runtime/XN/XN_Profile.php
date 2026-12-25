@@ -133,7 +133,7 @@ class XN_Profile {
     /**
      * Sends a link with which a member can choose a new password.
      *
-     * @param string $template  text of the e-mail, in which #{URL} stands for the link
+     * @param string|array $template  the e-mail as text, or array(text, HTML); #{URL} stands for the link
      * @param string $url  the page with the form for a new password
      * @return true|array  see signIn()
      */
@@ -149,7 +149,8 @@ class XN_Profile {
         }
         $token = Collective_Tokens::create('reset-password', $profile->screenName, 3600);
         $link = $url . (strpos($url, '?') === false ? '?' : '&') . 'reset=' . $token;
-        Collective_Mailer::send($profile->email, $subject, str_replace(array('#{URL}', '%23{URL}'), $link, $template), array('priority' => 9));
+        list($text, $html) = (array) $template + array('', '');
+        Collective_Mailer::send($profile->email, $subject, str_replace('#{URL}', $link, $text), array('html' => str_replace('#{URL}', xnhtmlentities($link), $html), 'priority' => 9));
         return true;
     }
 
@@ -169,8 +170,51 @@ class XN_Profile {
             Collective_Session::recordAttempt('reset-link', $address);
             return false;
         }
-        Collective_Session::start($found['subject']);
+        if ($found['subject'] !== Collective_Session::screenName()) { Collective_Session::start($found['subject']); }
         return true;
+    }
+
+    /** Whether the token from resetPassword() allows the current user to choose a new password without the old one. */
+    public static function isResetToken($token) {
+        $found = Collective_Tokens::find('reset-password', is_string($token) ? $token : null);
+        return $found && $found['subject'] === Collective_Session::screenName();
+    }
+
+    /** For how long somebody can undo a change of the e-mail address */
+    const RESTORE_DAYS = 7;
+
+    /**
+     * Returns a token that gives the account its former e-mail address back, to be sent to that address.
+     *
+     * Somebody who has got into an account changes the address first of all, and that must not lock out the owner.
+     */
+    public static function createRestoreToken($screenName, $formerAddress) {
+        return Collective_Tokens::create('restore-email', (string) $screenName, self::RESTORE_DAYS * 86400, (string) $formerAddress, true);
+    }
+
+    /** Returns the e-mail address that a token from createRestoreToken() restores, or null if the token is not valid. */
+    public static function formerAddress($token) {
+        $found = Collective_Tokens::find('restore-email', is_string($token) ? $token : null);
+        return $found && self::find('screen_name', array($found['subject'])) ? $found['data'] : null;
+    }
+
+    /**
+     * Gives an account its former e-mail address back.
+     *
+     * The password stops working and everybody is signed out, as somebody else knows the password. Tokens for
+     * later changes stop working too, but those for earlier ones do not: whoever had the address first wins.
+     *
+     * @return string|false  a token for choosing a new password: see resetPassword()
+     */
+    public static function restoreAddress($token) {
+        $found = Collective_Tokens::find('restore-email', is_string($token) ? $token : null);
+        if (! $found || Collective_Db::value('SELECT 1 FROM {account} WHERE email = ? AND screen_name <> ?', array($found['data'], $found['subject']))) { return false; }
+        Collective_Db::transaction(static function () use ($found) {
+            Collective_Db::update('account', array('email' => $found['data'], 'password' => password_hash(Collective_Crypto::token(32), PASSWORD_DEFAULT), 'updated' => time()), array('screen_name' => $found['subject']));
+            Collective_Db::exec('DELETE FROM {account_session} WHERE screen_name = ?', array($found['subject']));
+            Collective_Tokens::deleteFor('restore-email', $found['subject'], (int) $found['expires']);
+        });
+        return Collective_Tokens::create('reset-password', $found['subject'], 3600);
     }
 
     /** Whether this sign-in needs no further confirmation. */
@@ -311,10 +355,8 @@ class XN_Profile {
         } elseif ($this->changes) {
             Collective_Db::update('account', $this->changes + array('updated' => $now), array('id' => $this->values['id']));
             $this->values = $this->changes + $this->values;
-            if (isset($this->changes['password'])) {
-                Collective_Session::endOthers($this->screenName);
-                Collective_Tokens::deleteFor('reset-password', $this->screenName);
-            }
+            if (isset($this->changes['password'])) { Collective_Session::endOthers($this->screenName); }
+            if (isset($this->changes['password']) || isset($this->changes['email'])) { Collective_Tokens::deleteFor('reset-password', $this->screenName); }
         }
         if ($oldPicture && isset($this->changes['picture']) && $oldPicture !== $this->changes['picture'] && preg_match('@/files/[\w-]{2}/([\w-]{20,64})/@', $oldPicture, $match)) {
             Collective_Files::delete($match[1]);

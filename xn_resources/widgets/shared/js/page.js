@@ -5,6 +5,12 @@
 (function() {
     'use strict';
 
+    // Buttons that ask first. This comes before everything else that listens to clicks.
+    document.addEventListener('click', function(event) {
+        var element = event.target.closest ? event.target.closest('[data-confirm]') : null;
+        if (element && ! window.confirm(element.getAttribute('data-confirm'))) { event.preventDefault(); event.stopImmediatePropagation(); }
+    }, true);
+
     // The menu on phones
     var button = document.querySelector('.xg_bar_menu');
     if (button) {
@@ -28,6 +34,20 @@
             menu.querySelector('summary').focus();
         });
         if (button && document.body.classList.contains('xg_menu_open')) { button.click(); button.focus(); }
+    });
+
+    // A chosen picture is shown at once, before it is uploaded
+    document.addEventListener('change', function(event) {
+        var field = event.target.type === 'file' && event.target.closest ? event.target.closest('.xg_picture_field') : null;
+        if (! field || ! window.URL) { return; }
+        var image = field.querySelector('img'), file = event.target.files[0];
+        if (! image.hasAttribute('data-original')) { image.setAttribute('data-original', image.getAttribute('src') || ''); }
+        if (image.src.indexOf('blob:') === 0) { URL.revokeObjectURL(image.src); }
+        image.src = file ? URL.createObjectURL(file) : image.getAttribute('data-original');
+        image.hidden = ! image.getAttribute('src');
+        image.onerror = function() { image.hidden = true; };
+        var remove = field.querySelector('input[type=checkbox]');
+        if (remove && file) { remove.checked = false; }
     });
 
     // Phones, and some browsers on computers, have a dialog of their own for sharing; elsewhere the button copies the address

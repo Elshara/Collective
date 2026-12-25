@@ -128,6 +128,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
 		$opts = array('viewActivity' => xg_text('TO_VIEW_THE_NEW_COMMENT_VISIT'),
 					'activity' => mb_strtoupper(mb_substr($commentReason,0,1)) . mb_substr($commentReason,1),
 					'content' => $this->attachedToContent,
+					'comment' => $this->comment,
 					'type' => $activityType,
 					'subject' => $activityMessageSubject,
 					'url' => XG_HttpHelper::addParameter(Profiles_CommentHelper::url($this->comment), XG_App::SIGN_IN_IF_SIGNED_OUT, 1),
@@ -263,6 +264,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
             if (!$moderationNotification) {
                 $this->_widget->includeFileOnce('/lib/helpers/Profiles_CommentHelper.php');
                 $opts = array('content' => $attachedToContent,
+                              'comment' => $comment,
                               'type' => $activityType,
                               'url' => Profiles_CommentHelper::url($comment));
                 if ($attachedToType == 'BlogPost') {

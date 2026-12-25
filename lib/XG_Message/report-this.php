@@ -1,36 +1,19 @@
 <?php
 /**
- * Message template for a "report this" user report message
+ * Somebody reports a problem to the administrators.
  *
- * @param $category string The report category (Adult, etc.)
- * @param $body string The message from the user
- * @param $url string The URL on which the issue occurred
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $category string  what kind of problem
+ * @param $body string  the message
+ * @param $url string  the page with the problem
+ * @param $sender XN_Profile  the member; null if signed out
+ * @param $browser string  the name with which the member's browser introduces itself
  */
-if (XN_Profile::current()->isLoggedIn()) {
-    $profileUrl = xnhtmlentities(xg_absolute_url(User::profileUrl(XN_Profile::current()->screenName)));
-    $name = xnhtmlentities(xg_username(XN_Profile::current()));
-} else {
-    $name = xg_html('SOMEBODY');
-}
-?>
-<div class="xg_body">
-    <h3><?= xg_html('X_REPORTED_THE_FOLLOWING_ISSUE_ON_Y', xnhtmlentities($name), $message['appName']) ?></h3>
-    <table width="100%">
-        <tr>
-            <td>
-                <p><strong><?= xg_html('URL_REPORTED_COLON') ?></strong> <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></p>
-                <p><strong><?= xg_html('ISSUE_COLON') ?></strong> <?= xnhtmlentities($category)?></p>
-                <p><strong><?= xg_html('ADDITIONAL_INFORMATION_COLON') ?></strong></p>
-                <p><?= nl2br(xnhtmlentities($body)) ?></p>
-                <?php if (isset($profileUrl)) { ?>
-                    <p><?= xg_html('SEND_X_A_MESSAGE_HERE', xnhtmlentities($name)) ?><br />
-                        <a href="<?= $profileUrl ?>"><?= $profileUrl ?></a></p>
-                <?php } ?>
-                <p><?= xg_html('FOR_ADDITIONAL_QUESTIONS_OR_TO_CONTACT_NING_PLEASE_CLICK_HERE') ?><br />
-                    <a href="http://help.ning.com/">http://help.ning.com</a></p>
 
-            </td>
-        </tr>
-    </table>
-</div>
-
+$mail->heading(xg_text('X_REPORTED_THE_FOLLOWING_ISSUE_ON_Y', $sender ? xg_username($sender) : xg_text('SOMEBODY'), $message['appName']));
+$mail->facts(array(xg_text('ISSUE_COLON') => $category, xg_text('URL_REPORTED_COLON') => $url));
+$mail->quote($body, $sender);
+if ($url) { $mail->button($url, xg_text('VIEW_PAGE')); }
+if ($sender) { $mail->link(W_Cache::getWidget('profiles')->buildUrl('message', 'new', array('screenName' => $sender->screenName)), xg_text('SEND_MESSAGE'), xg_text('SEND_X_A_MESSAGE_HERE', xg_username($sender))); }
+$mail->facts(array(xg_text('ADDITIONAL_INFORMATION_COLON') => $browser));

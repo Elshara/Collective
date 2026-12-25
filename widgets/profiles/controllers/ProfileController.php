@@ -232,6 +232,8 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
     }
 
     public function action_clearFollowList() {
+        XG_SecurityHelper::redirectIfNotMember();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { $this->redirectTo('emailSettings', 'profile'); return; }
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
         Index_NotificationHelper::stopAllFollowing();
         $this->redirectTo('emailSettings', 'profile', array('cleared' => true));
@@ -426,13 +428,13 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
         $user = User::load($this->_user);
 
+        $before = array();
+        foreach (Index_NotificationHelper::SETTINGS as $setting => $values) { $before[$setting] = Index_NotificationHelper::isWanted($user, $setting); }
+
         foreach (array('emailActivityPref','emailModeratedPref') as $f) {
             $user->my->{$f} = (isset($_POST[$f]) && mb_strlen($_POST[$f])) ? $_POST[$f] : 'none';
         }
 
-        $oldEmailGroupBroadcastPref = $user->my->emailGroupBroadcastPref;
-        $oldEmailEventBroadcastPref = $user->my->emailEventBroadcastPref;
-        
         // Use the preference if it is defined, default is N
         foreach (array('emailApprovalPref','emailInviteeJoinPref','emailNeverPref',
                 'emailFriendRequestPref','emailNewMessagePref', 'emailAllFriendsPref',
@@ -449,41 +451,13 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         
         $user->save();
 
-        // If the site broadcast alias exists, adjust it
-        if ($set = XN_ProfileSet::load(Index_NotificationHelper::SITE_BROADCAST_ALIAS_NAME)) {
-            if ($user->my->emailSiteBroadcastPref == 'Y') {
-                $set->addMembers($user->contributorName);
-            } else {
-                $set->removeMember($user->contributorName);
-            }
+        $changed = array();
+        foreach ($before as $setting => $wasWanted) {
+            if ($wasWanted !== Index_NotificationHelper::isWanted($user, $setting)) { $changed[] = $setting; }
         }
+        Index_NotificationHelper::updateLists($user, $changed);
 
-        if ($user->my->emailGroupBroadcastPref !== $oldEmailGroupBroadcastPref) {
-            W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_BroadcastHelper.php');
-            if ($user->my->emailGroupBroadcastPref == 'Y') {
-                // TODO: Do this in an async job. Get the groupIds by querying the person's GroupMemberships. [Jon Aquino 2008-04-01]
-                foreach (GroupMembership::groupIds($user) as $groupId) {
-                    $groupBroadcastProfileSet = XN_ProfileSet::load(Groups_BroadcastHelper::profileSetId($groupId));
-                    if ($groupBroadcastProfileSet) { $groupBroadcastProfileSet->addMembers($user->contributorName); }
-                }
-            } else {
-                XN_ProfileSet::removeMemberByLabel($user->contributorName, Groups_BroadcastHelper::GROUP_BROADCAST_LABEL);
-            }
-        }
-
-        if ($user->my->emailEventBroadcastPref !== $oldEmailEventBroadcastPref) {
-            EventWidget::init();
-            if ($user->my->emailEventBroadcastPref == 'Y') {
-                Events_BroadcastHelper::allowBroadcasts($user->title);
-            } else {
-                XN_ProfileSet::removeMemberByLabel($user->title, Events_BroadcastHelper::EVENT_BROADCAST_LABEL);
-            }
-        }
-
-        if ($_POST['emailNeverPref'] == 'Y') {
-            W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
-            Index_NotificationHelper::stopAllFollowing();
-        }
+        if ($_POST['emailNeverPref'] == 'Y') { Index_NotificationHelper::stopAllFollowing(); }
 
         // Invalidate pages (such as the blog post detail page) that depend on user settings
 

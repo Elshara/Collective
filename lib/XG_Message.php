@@ -4,34 +4,37 @@ XG_App::includeFileOnce('/lib/XG_HttpHelper.php');
 XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
 
 /**
- * The XG_Message class represents a message that the site would like to send
- * to a user. An XG_Message instance just contains the content (subject, body)
- * of a message -- the source and destination info are supplied when the message
- * is sent.
+ * An e-mail that the network sends. An instance contains just the content; the recipient is supplied when
+ * the message is sent.
+ *
+ * XG_MessageLayout turns the template in lib/XG_Message into a plain text and an HTML version. E-mails
+ * always come from the network's own address, as receivers reject those that claim to come from somebody
+ * else's, and leave after the page has been sent: see Collective_Mailer.
  */
 abstract class XG_Message {
 //** Static part
-    /** This is controlled by the logMessaging config variable in the admin
-      * widget. Set that config variable to 1 to enable message logging (BAZ-1936) */
-    protected static $_log = null;
-
-    /** Whether the message tester is being used. */
+    /** Whether the message tester is being used: everything goes to the current user. */
     public static $testing = false;
 
     /** Whether to store messages (for testing) instead of sending them. */
     public static $storeInsteadOfSend = false;
-    public static $saveMessages = false;
     public static $allowCaching = true;
 
-    /** Messages stored for the message tester. */
+    /** Messages stored for the message tester: arrays with to, subject, headers, text_body and html_body. */
     public static $storedMessages = array();
+
+    /** Stands for each recipient's own link in a message that goes to a list. */
+    const UNSUBSCRIBE_LINK = '<@unsubscribe_link@>';
+
+    /** How many members of a list are served at once, and how many e-mails may be waiting before the next ones are added. */
+    const LIST_PORTION = 100;
+    const LIST_QUEUE = 200;
 
     /**
      * Returns a To header based on the given screen-name or email address.
      *
-     * @param $screenNameOrEmail string  an email address or Ning username
+     * @param $screenNameOrEmail string  an email address or username
      * @return string  a To header, e.g., "Jonathan Aquino" <jon@example.com>
-     * @see "New Solution for No-Reply Emails" in Clearspace
      */
     public static function formatEmailAddress($screenNameOrEmail) {
         return self::formatEmailAddressProper($screenNameOrEmail, XG_Cache::profiles($screenNameOrEmail));
@@ -39,18 +42,18 @@ abstract class XG_Message {
 
     /**
      * Returns whether the given email address looks like a screen-name-based
-     * pseudo-email-address of the form screenname@users. The messaging core
+     * pseudo-email-address of the form screenname@users. Collective_Mailer
      * converts these email addresses to real email addresses.
      *
      * @param $emailAddress  the email address to check
      * @return boolean  whether the email address is of the form screenname@users
      */
     public static function isPseudoEmailAddress($emailAddress) {
-        return mb_substr($emailAddress, -6) == '@users';
+        return mb_substr((string) $emailAddress, -6) == '@users';
     }
 
     /**
-     * Converts the screen name to a pseudo-email-address that the messaging core
+     * Converts the screen name to a pseudo-email-address that Collective_Mailer
      * knows to convert to a real email address.
      *
      * @param $screenName string  the screen name of the recipient
@@ -60,98 +63,32 @@ abstract class XG_Message {
         return $screenName . '@users';
     }
 
-    // TODO: Perhaps someday turn this class into a small messaging service, rather than
-    // a large repository of all emails. See Martin's www app for an example. [Jon Aquino 2007-10-04]
-    protected static function logMessage($s) {
-        if (is_null(self::$_log)) {
-            try {
-                $w = W_Cache::getWidget('admin');
-                if ($w) {
-                    self::$_log = ($w->config['logMessaging'] == 1);
-                } else {
-                    self::$_log = false;
-                }
-            } catch (Exception $e) {
-                self::$_log = false;
-            }
-        }
-        if (self::$_log) { error_log($s); }
-    }
-
     /**
      * Returns a To header based on a profile.
      *
-     * @param $screenNameOrEmail string  an email address or Ning username
+     * @param $screenNameOrEmail string  an email address or username
      * @param XN_Profile  the corresponding profile object, if any
      * @return string  a To header, e.g., "Jonathan Aquino" <jon@users>
      */
     protected static function formatEmailAddressProper($screenNameOrEmail, $profile) {
         $email = mb_strpos($screenNameOrEmail, '@') === false ? self::pseudoEmailAddress($screenNameOrEmail) : $screenNameOrEmail;
         if (! $profile) { return $email; }
-        if (get_class($profile) == 'TestProfile') {
-            $fullName = $profile->fullName;
-        } else {
-            $fullName = XG_UserHelper::getFullName($profile);
-        }
-        $screenName = $profile->screenName;
-        if (! $fullName || $fullName == $screenName) { return $email; }
-        $hasAt = (false !== mb_strpos($email, '@'));
-        list($mbox, $domain) = $hasAt ? explode('@', $email, 2) : array('x','x.com');
-        $addr = imap_rfc822_write_address($mbox, $domain, mb_encode_mimeheader($fullName,'utf-7','Q'));
-        if (!$hasAt) {
-            $addr = str_replace('x@x.com', $email, $addr);
-        }
-        return $addr;
+        $fullName = $profile instanceof XN_Profile ? XG_UserHelper::getFullName($profile) : $profile->fullName;
+        return $fullName == $profile->screenName ? $email : Collective_Mailer::format($fullName, $email);
     }
 
     /**
-     * Returns a properly formatted email address which points to the current server
+     * Returns the address that e-mails of the network come from.
      *
-     * @param $name 	string  	a descriptive name of the sender
-     * @param $mailbox	string 		mailbox on the current server. Default is "mail"
-     * @return string  the From header, e.g., "John Smith" <mail@networkname.ning.com>
+     * @param $name string  the name to show with it, or null for "<network> Notifications"
+     * @return string  the From header, e.g., "Knitters Notifications" <noreply@example.com>
      */
-    public static function localEmail($name, $mailbox = 'mail') {
-        return imap_rfc822_write_address($mailbox, preg_replace('@^www\.@u','',$_SERVER['HTTP_HOST']), mb_encode_mimeheader($name,'utf-7','Q'));
-    }
-
-    /** Allow passing in an optional name for easier testing */
     public static function siteReturnAddress($name = null) {
-        return self::localEmail($name === NULL ? XN_Application::load()->name . ' ' . xg_text('NOTIFICATIONS') : $name, 'noreply');
+        return Collective_Mailer::format($name === null ? XN_Application::load()->name . ' ' . xg_text('NOTIFICATIONS') : $name, Collective_Mailer::sender());
     }
 
-    protected static function prepareLogoImageUrl($url, $maxWidth, $maxHeight) {
-        $images = XG_Query::create('Content')
-                      ->filter('owner')
-                      ->filter('type','eic','ProfileCustomizationImage')
-                      ->filter('title','=','logoImage')
-                      ->filter('contributorName','=',XN_Application::load()->ownerName)
-                      ->order('createdDate', 'desc')
-                      ->end(1)
-                      ->setCaching(XG_Cache::key('type','ProfileCustomizationImage'))
-                      ->execute();
-        if (xg_count($images) > 0) {
-            $image = $images[0];
-            list($width,$height) = $image->imageDimensions('data');
-            $widthScale = $width / $maxWidth;
-            $heightScale = $height / $maxHeight;
-            // Only add a scaling parameter if at least one dimension is too big
-            if (($widthScale > 1) || ($heightScale > 1)) {
-                $scaleToUse = max($widthScale, $heightScale);
-                $newHeight = $height / $scaleToUse;
-                $newWidth = $width / $scaleToUse;
-                $url = XG_HttpHelper::addParameter($url, 'width',(integer) $newWidth);
-                $url = XG_HttpHelper::addParameter($url, 'height',(integer) $newHeight);
-            }
-        }
-        return $url;
-    }
-
-    protected static function prepareThumbnailUrl($url, $width = 150) {
-        if (isset($url)) {
-            $url = XG_HttpHelper::addParameters($url, array('width' => $width, 'xn_auth' => 'no'));
-        }
-        return $url;
+    protected static function prepareThumbnailUrl($url, $width = 240) {
+        return isset($url) ? XG_HttpHelper::addParameter($url, 'width', $width) : null;
     }
 
 //** Dynamic part
@@ -166,17 +103,17 @@ abstract class XG_Message {
      */
     protected $_template = 'message';
 
-    protected $_includedImages;
-
     /**
-     * 	Forces mail to be rendered in HTML + alternative text copy.
-     * 	This parameter could be redefined in sub-classes.
-     * 	When "ignoreForceHtml" parameter is present in the private config and has true value, this flag is ignored and old logic
-     * 	is used (when the format depends on "sendHtmlMessages" flag).
-     *
-     *  @var  bool
+     * The attribute of the User object with which members choose whether they want this kind of message.
+     * One-click unsubscribe links switch it off. Empty if there is no such choice.
      */
-    protected $_forceHtml = false;
+    protected $_preference = '';
+
+    /** How soon the e-mail is sent if many are waiting: 0 (last) to 9 (at once). See Collective_Mailer. */
+    protected $_priority = 5;
+
+    /** Whether recipients can turn off this kind of e-mail. False for those about the security of an account. */
+    protected $_isOptional = true;
 
     /**
      * Build a new message. At a minimum a message needs a subject and a body
@@ -185,16 +122,14 @@ abstract class XG_Message {
      */
     public function __construct($subjectOrParams = array(), $body = null) {
         if (is_array($subjectOrParams)) {
-            foreach ($subjectOrParams as $k => $v) {
-                $this->_data[$k] = $subjectOrParams[$k];
-            }
+            $this->_data = array_merge($this->_data, $subjectOrParams);
         } else {
             $this->_data['subject'] = $subjectOrParams;
             $this->_data['body'] = $body;
         }
         // BAZ-2399
-        $this->_data['body'] = html_entity_decode($this->_data['body'],ENT_QUOTES, 'UTF-8');
-        $this->_data['subject'] = html_entity_decode($this->_data['subject'],ENT_QUOTES, 'UTF-8');
+        $this->_data['body'] = html_entity_decode((string) $this->_data['body'], ENT_QUOTES, 'UTF-8');
+        $this->_data['subject'] = html_entity_decode((string) $this->_data['subject'], ENT_QUOTES, 'UTF-8');
     }
 
     /**
@@ -208,6 +143,11 @@ abstract class XG_Message {
             throw new Exception("Unknown " . get_class($this) . "property: $property");
         }
     }
+
+    public function __isset($property) {
+        return isset($this->_data[$property]);
+    }
+
     /**
      * Produce a nice, stringified version useful in error messages
      */
@@ -220,57 +160,24 @@ abstract class XG_Message {
     }
 
     /**
-     *  Adds image data from URL. Depends on the settings, data can be either linked or embedded.
-     *  Returns value that must be used as <img src>.
-     *  (already html encoded)
+     * Returns whether the recipient wants to get this message.
      *
-     *  @param      $url   string	Source URL.
-     *  @return     string
+     * @param $user XN_Content|W_Content|string  a User object, screen name or e-mail address
      */
-    public function addImageByUrl($url) {
-        if (1) {
-            return xnhtmlentities($url);
-        } else {
-            if (isset($this->_includedImages[$url])) {
-                return $this->_includedImages[$url]['name'];
-            }
-            $name = uniqid();
-            $ch = curl_init();
-            curl_setopt_array($ch, array(CURLOPT_URL => $url, CURLOPT_HEADER => 0, CURLOPT_SSL_VERIFYPEER => 0, CURLOPT_RETURNTRANSFER => 1));
-            $content = curl_exec($ch);
-            if (!strlen($content)) {
-                curl_close($ch);
-                return xnhtmlentities($url); // cannot fetch it, return as is
-            }
-            $type = strtolower(curl_getinfo($ch, CURLINFO_CONTENT_TYPE));
-            curl_close($ch);
-            // Basic types support is enough..
-            if (!strncmp($type,'image/jpeg',10)) { $name .= '.jpg'; }
-            elseif (!strncmp($type,'image/gif',9)) { $name .= '.gif'; }
-            elseif (!strncmp($type,'image/png',9)) { $name .= '.png'; }
-            elseif (!strncmp($type,'image/bmp',9)) { $name .= '.bmp'; }
-            $this->_includedImages[$url] = array('content' => $content, 'type' => $type, 'name' => $name);
-            return $name;
-        }
-    }
-
     protected function canSendMessage($user) {
-        if ((($user instanceof XN_Content) || ($user instanceof W_Content)) && ($user->type == 'User')) {
-            $userObject = $user;
-        } else {
-            // If the destination appears to be an e-mail address, send the message
-            if (mb_strpos($user, '@') !== false) {
-                self::logMessage("Can send {$this->summary()} to email $user");
-                return true;
-            }
-            $userObject = User::load($user);
-        }
-
-        // Don't send the message if the user's preference says not to
-        $canSend = ($userObject->my->emailNeverPref != 'Y');
-        self::logMessage("Can send {$this->summary()} to {$userObject->contributorName} ? " . intval($canSend));
-        return $canSend;
+        // If the destination is not a member, all we know is whether the address has been blocked
+        if (! $userObject = $this->_userFor($user)) { return true; }
+        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
+        return $userObject->my->emailNeverPref != 'Y' && Index_NotificationHelper::isWanted($userObject, $this->_preference);
     }
+
+    /** Returns the User object for a User object, screen name or e-mail address, or null if there is none. */
+    protected function _userFor($user) {
+        if ($user instanceof XN_Content || $user instanceof W_Content) { return $user; }
+        $profile = $user instanceof XN_Profile ? $user : XG_Cache::profiles($user);
+        return $profile ? User::load($profile) : null;
+    }
+
 //** Overloads
     /** public function send() -- implement it with any arguments. See examples in XG_Messages.php */
 
@@ -279,10 +186,9 @@ abstract class XG_Message {
      *  You can post-process cached message (for example you can do str_replace()).
      *
      *	@param		$to		string
-     *	@param		$from	string
-     *	@return		struct{headers,text_body,html_body,images}
+     *	@return		struct{text_body,html_body}
      */
-    protected function _getCachedMessage($to, $from) {
+    protected function _getCachedMessage($to) {
         // do nothing.
     }
 
@@ -291,11 +197,10 @@ abstract class XG_Message {
      *  After adding message to cache message can be post-processed.
      *
      *	@param		$to		string
-     *	@param		$from	string
-     *	@param		$message struct{headers,text_body,html_body,images}
-     *  @return     struct{headers,text_body,html_body,images}
+     *	@param		$message struct{text_body,html_body}
+     *  @return     struct{text_body,html_body}
      */
-    protected function _setCachedMessage($to, $from, $message) {
+    protected function _setCachedMessage($to, $message) {
         return $message;
     }
 
@@ -303,10 +208,9 @@ abstract class XG_Message {
      *  Initialize Message-specific data. Overload it if you need to prepare some data for templates.
      *
      *	@param		$to		string
-     *	@param		$from	string
      *  @return     void
      */
-    protected function _initTemplateData($to, $from) {
+    protected function _initTemplateData($to) {
         // do nothing.
     }
 
@@ -317,275 +221,187 @@ abstract class XG_Message {
      *
      *  @return     void
      */
-    protected function _initCommonData($to, $from) {
-        $this->_message['to'] = $to;
-        $this->_message['from'] = $from;
-        $this->_message['appDescription'] = XG_MetatagHelper::appDescription();
-        $this->_message['appName'] = XN_Application::load()->name;
-        $this->_message['appTagline'] = XG_MetatagHelper::appTagline();
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-        Index_AppearanceHelper::getAppearanceSettings(null, $this->_message['cssDefaults'], $this->_message['imagePaths']);
-        foreach ($this->_message['imagePaths'] as $__k => $__v) {
-            $this->_message['imagePaths'][$__k] = XG_HttpHelper::addParameter($__v, 'xn_auth','no');
-        }
-        // If a custom logo image is set, figure out its dimensions so it can
-        // be scaled properly (BAZ-1471)
-        if (isset($this->_message['imagePaths']['logoImage'])) {
-            $this->_message['imagePaths']['logoImage'] = self::prepareLogoImageUrl($this->_message['imagePaths']['logoImage'], 480, 120);
-        }
+    protected function _initCommonData($to) {
+        $this->_message = array(
+                'to' => $to,
+                'appName' => XN_Application::load()->name,
+                'appTagline' => XG_MetatagHelper::appTagline(),
+                'appDescription' => XG_MetatagHelper::appDescription());
     }
 
     /**
      *  Renders message.
      *
-     *  @param      $to 	string	Recipient
-     *  @param		$from	string	Sender
-     *  @return     struct{headers,text_body,html_body,images}
+     *  @param      $to              string	 Recipient
+     *  @param      $unsubscribeUrl  string  Where the recipient can turn off e-mails
+     *  @return     struct{text_body,html_body}
      */
-    protected function _renderMessage($to, $from) {
-    	$this->_message = array();
-		// unsubscribeUrl MUSTN'T be included into the cached message and must be updated every time
-		$this->_data['unsubscribeUrl'] = BlockedContactList::isAlias($to)
-			? W_Cache::getWidget('profiles')->buildUrl('profile','emailSettings')
-			: xg_url('/') . '?xgo='. BlockedContactList::createOptoutCode($to, XN_Profile::current()->screenName);
-
-        if (self::$allowCaching && $cached = $this->_getCachedMessage($to, $from)) {
-            return $cached;
-        }
-        $this->_includedImages = array();
-        $this->_initCommonData($to, $from);
-        $this->_initTemplateData($to, $from);
-
-		$this->_message['unsubscribeUrl'] = $this->_data['unsubscribeUrl']; // small hack because unsubscribeUrl can be replaced inside the caching logic
-
-        $message = array('html_body' => '', 'text_body' => '');
-
-        // If new "_forceHtml" logic is used, build both text and html parts [Andrey 2008-04-14]
-        if ($this->_forceHtml && !W_Cache::getWidget('main')->privateConfig['ignoreForceHtml']) {
-            $message['text_body'] = $this->_build('text', 'new');
-            $message['html_body'] = $this->_build('html', 'new');
-        } else {
-            if (W_Cache::getWidget('main')->privateConfig['sendHtmlMessages'] == 'Y') {
-                $message['html_body'] = $this->_build('html');
-            } else {
-                $message['text_body'] = $this->_build('text');
+    protected function _renderMessage($to, $unsubscribeUrl) {
+        $data = $this->_data;
+        try {
+            // unsubscribeUrl MUSTN'T be included into the cached message and must be updated every time
+            $this->_data['unsubscribeUrl'] = $unsubscribeUrl;
+            if (self::$allowCaching && $cached = $this->_getCachedMessage($to)) {
+                return $cached;
             }
+            $this->_initCommonData($to);
+            $this->_initTemplateData($to);
+            $layout = $this->_build();
+            // The link may have been replaced by the caching logic
+            $footer = array('unsubscribeUrl' => $this->_data['unsubscribeUrl'], 'reason' => $this->_data['reason'] ?? '');
+            $message = array('text_body' => $layout->toText($footer), 'html_body' => $layout->toHtml($this->subject, $footer));
+            return self::$allowCaching ? $this->_setCachedMessage($to, $message) : $message;
+        } finally {
+            $this->_data = $data;
         }
-        $message['html_body'] = preg_replace('@…@u', '...',$message['html_body']);
-        $message['text_body'] = preg_replace('@…@u', '...',$message['text_body']);
-        $message['images'] = $this->_includedImages;
-        $this->_includedImages = array();
-        return self::$allowCaching ? $this->_setCachedMessage($to, $from, $message) : $message;
     }
 
     /**
-     * Send! By default, a sender and a recipient must be specified
-     * @param $to string
-     * @param $from string
-     * @see "New Solution for No-Reply Emails" in Clearspace
+     * Executes the message's template.
+     *
+     * @return XG_MessageLayout  the content of the message
      */
-    protected function _sendProper($to, $from, $addlHeaders = NULL) {
-        $defaultFrom = self::localEmail(XN_Application::load()->name);
-        $defaultReplyTo = self::localEmail('','do-not-reply');
+    protected function _build() {
+        $__file = NF_APP_BASE . '/lib/XG_Message/' . $this->_template . '.php';
+        if (! is_readable($__file)) { throw new Exception("Can't load template file $__file"); }
+        extract($this->_data);      // Bring the variables defined in $this->_data into local scope
+        $message = $this->_message; // Set up local variables that we want the templates to have access to
+        $mail = new XG_MessageLayout();
+        include $__file;            /* No XG_App::includeFile() -- need to preserve scope */
+        return $mail;
+    }
+
+    /**
+     * Send!
+     *
+     * @param $to string  screen name, e-mail address, or name of a member list followed by @lists
+     * @param $options array  fromName (name of the member on whose behalf it is sent), replyTo (that member's address)
+     * @return boolean  whether the message will be sent
+     */
+    protected function _sendProper($to, array $options = array()) {
         if (self::$testing) { $to = XN_Profile::current()->screenName; }
+        $network = XN_Application::load()->name;
+        $envelope = array(
+                'subject' => trim(preg_replace('/\s+/u', ' ', (string) $this->subject)),
+                'fromName' => empty($options['fromName']) ? $network : xg_text('X_VIA_Y', $options['fromName'], $network),
+                'replyTo' => $options['replyTo'] ?? '',
+                'priority' => $this->_priority);
+        if (BlockedContactList::isAlias($to)) { return $this->_sendToList(mb_substr(trim($to), 0, -6), $envelope); }
+        $sender = XN_Profile::current();
+        if ($this->_isOptional && ! self::$testing && (BlockedContactList::isSenderBlocked($to, array($sender->screenName, $sender->email)) || ! $this->canSendMessage($to))) { return false; }
+        $unsubscribeUrl = $this->_isOptional ? self::unsubscribeUrl($to, $sender->screenName, $this->_preference) : '';
+        return self::_deliver($to, $envelope + $this->_renderMessage($to, $unsubscribeUrl), $unsubscribeUrl);
+    }
 
-        // For BAZ-4702, I don't have time to check whether all the From addresses are correctly set,
-        // so just force the From to the default (current behavior) and override the From header in the few
-        // places where needed. [Jon Aquino 2007-10-10]
-        $from = $defaultFrom;
-        if (is_array($addlHeaders) && $addlHeaders['From']) {
-            $from = $addlHeaders['From'];
-        }
+    /** Returns the address of the page on which a recipient can turn off e-mails, and to which mail programs send one-click requests. */
+    protected static function unsubscribeUrl($to, $sender, $kind) {
+        return xg_absolute_url('/unsubscribe?code=' . BlockedContactList::createOptoutCode($to, $sender, $kind));
+    }
 
-		if ($fromEmail = imap_rfc822_parse_adrlist($from,'')) {
-			$fromEmail = $fromEmail[0]->mailbox.'@'.$fromEmail[0]->host;
-		} else {
-			$fromEmail = $from;
-		}
-
-		if (BlockedContactList::isSenderBlocked($to, array(XN_Profile::current()->screenName, XN_Profile::current()->email))) {
-			return false;
-		}
-        // Don't send the message if the user's pref's forbid it
-		if (! self::$testing && ! $this->canSendMessage($to)) {
-            return false;
-        }
-
-        $headers = array(
-            'From' => $from,
-            'To' => self::formatEmailAddress($to),
-            'Subject' => $this->subject,
-            'Reply-To' => $defaultReplyTo,
-            'X-XN_SECURITY_TOKEN' => XN_REST::$SECURITY_TOKEN,
-        );
-        if (is_array($addlHeaders)) {
-            $headers = array_merge((array) $headers, (array) $addlHeaders);
-        }
-
-        XG_App::includeFileOnce('Mail.php', false);
-        XG_App::includeFileOnce('Mail/mime.php', false);
-        $message = $this->_renderMessage($to, $from);
-        $mime = new Mail_mime();
-        if ($message['text_body']) {
-            $mime->setTXTBody($message['text_body']);
-        }
-        if ($message['html_body']) {
-            $mime->setHTMLBody($message['html_body']);
-        }
-        foreach($message['images'] as $img) {
-            $mime->addHTMLImage($img['content'], $img['type'], $img['name'], false);
-		}
-        $body = $mime->get(array('html_charset' => 'UTF-8', 'text_charset' => 'UTF-8', 'head_charset' => 'UTF-8'));
-
-        $headers['Subject'] = preg_replace('/[\r\n]+/u',' ',preg_replace('@…@u', '...', $headers['Subject']));
-
-        $headers = $mime->headers($headers);
-        if (self::$saveMessages) {
-            $hdrString = '';
-            foreach($headers as $k=>$v) {
-                $hdrString .= "$k: $v\r\n";
-            }
-            file_put_contents(NF_APP_BASE . '/xn_private/'.date('Ymdhis').'-'.$this->_template.'-'.intval(rand(0,1000)).'.msg', $hdrString . "\r\n" . $body);
-        }
+    /** Hands a finished message to the mailer. */
+    private static function _deliver($to, array $message, $unsubscribeUrl) {
         if (self::$storeInsteadOfSend) {
-            self::$storedMessages[] = array(
-                'body' => $body,
-                'headers' => $headers,
-                'text_body' => $message['text_body'],
-                'html_body' => $message['html_body'],
-            );
-        } else {
-            self::logMessage("Sending {$this->summary()} to $to from $from");
-			// See DOC-2026 for the log lines format. Syncronize this document with the actual message format.
-			self::logSendAttempt(array(
-				'##%##',
-				date('c'),
-				$fromEmail,
-				$to,
-				urlencode($this->subject),
-				XN_Application::load()->relativeUrl,
-				XN_Profile::current()->screenName,
-				'', // status
-				get_class($this),
-			));
-            $smtp = Mail::factory('smtp', array('host' => 'xnsmtp' . XN_AtomHelper::$DOMAIN_SUFFIX, 'port' => 9025, 'auth' => false));
-            $res = $smtp->send(self::formatEmailAddress($to), $headers, $body);
-            if (PEAR::isError($res)) {
-				self::logSendResult("ERROR:".$res->getMessage());
-                /* BAZ-2257: don't throw exception on messaging error, just return false */
-                error_log("Couldn't send {$this->summary()}} from $from to $to: " . $res->getMessage());
-                return false;
-			} else {
-				self::logSendResult("OK");
-			}
+            self::$storedMessages[] = $message + array('to' => $to, 'headers' => array('From' => self::siteReturnAddress($message['fromName']), 'To' => self::formatEmailAddress($to), 'Reply-To' => $message['replyTo'], 'Subject' => $message['subject'], 'List-Unsubscribe' => $unsubscribeUrl));
+            return true;
         }
+        return Collective_Mailer::send(self::formatEmailAddress($to), $message['subject'], $message['text_body'], array(
+                'html' => $message['html_body'],
+                'fromName' => $message['fromName'],
+                'replyTo' => $message['replyTo'],
+                'unsubscribeUrl' => $unsubscribeUrl,
+                'priority' => $message['priority']));
+    }
+
+    // Lists ----------------------------------------------------------------------------------------
+
+    /**
+     * Sends the message to the members of a list, except to the current user.
+     *
+     * @param $list string  the name of an XN_ProfileSet
+     */
+    private function _sendToList($list, array $envelope) {
+        $message = $envelope + $this->_renderMessage($list . '@lists', self::UNSUBSCRIBE_LINK) + array('kind' => $this->_preference ?: $list . '@lists');
+        if (self::$storeInsteadOfSend) { return self::_deliver($list . '@lists', $message, self::UNSUBSCRIBE_LINK); }
+        if (! XN_ProfileSet::_membersAfter($list, '', 1)) { return false; }
+        XG_App::includeFileOnce('/lib/XG_JobHelper.php');
+        XG_JobHelper::create(array(array(array(__CLASS__, 'task_sendToList'), $list, '', $message)));
         return true;
     }
 
-	static protected $logMsg = NULL, $catcherInited = 0;
-
     /**
-	 *  Saves the current message information but doesn't log it until logSendResult() is called
-	 *
-	 *  See DOC-2026 for the log lines format.
+     * Sends a message to the next members of a list, and arranges for the rest. Called by an asynchronous job.
      *
-     *  @param      $messageParts   list    Log line.
-     *  @return     void
-     */
-	static public function logSendAttempt($messageParts) { # void
-		if (!self::$catcherInited) {
-			XG_App::includeFileOnce('/lib/XG_LogHelper.php');
-			register_shutdown_function(array(__CLASS__,'failuresCatcher'));
-			self::$catcherInited = 1;
-		}
-		self::$logMsg = $messageParts;
-    }
-
-    /**
-	 *  Writes the log line set by the last call of logSendAttempt() with the result equal to the passed value.
-	 *
-	 *  See DOC-2026 for the log lines format.
+     * Hosts limit both the length of a request and the number of e-mails per hour, so a list is served in
+     * portions, and the next one waits until most of the earlier e-mails have left.
      *
-	 *  @param      $result   string	Message send status
-     *  @return     void
+     * @param $list string  the name of an XN_ProfileSet
+     * @param $previous string  the last member who has been served
+     * @param $message array  the result of _renderMessage() and the envelope
      */
-	static public function logSendResult($result) { # void
-		self::$logMsg[7] = $result;
-		XG_LogHelper::logCentrally(join("\t", self::$logMsg), false);
-		self::$logMsg = NULL;
-    }
-
-	static public function failuresCatcher() { # void
-		if (NULL !== self::$logMsg) {
-			self::logSendResult('SCRIPT_DIED');
-		}
-    }
-
-    /**
-     * Construct a message body from the data stored in the message and the
-     * object's message template
-     *
-     * @param $__displayMode text|html 	whether to create an HTML message or a plain-text message
-     * @param $__subDir		 string		Additional subdirectory for templates
-     */
-    protected function _build($__displayMode, $__subDir = '') {
-        $__templateDir  = W_INCLUDE_PREFIX . '/lib/XG_Message' . ($__subDir ? "/$__subDir" : "");
-        $__templateFile = $this->_template . ($__displayMode == 'html' ? '' : '_text') . '.php';
-        if (! is_readable($__templateDir . '/' . $__templateFile)) {
-            throw new Exception("Can't load template file $__templateDir/$__templateFile");
+    public static function task_sendToList($list, $previous, array $message) {
+        if (Collective_Mailer::waiting(4) > self::LIST_QUEUE) {
+            XG_JobHelper::create(array(array(array(__CLASS__, 'task_sendToList'), $list, $previous, $message)), '', 300);
+            return;
         }
-        extract($this->_data);		// Bring the variables defined in $this->_data into local scope
-        $helper = $__displayMode == 'html' ? new XG_MessageHelperHtml($this, $this->_message) : new XG_MessageHelperText($this, $this->_message);
-        $message = $this->_message; // Set up local variables that we want the templates to have access to
-        $msgtype = $this->_template . (!empty($type) ? ('.'.$type) : ''); // type of message: 'share.photo' etc. $type set above from $this->_data
+        $screenNames = XN_ProfileSet::_membersAfter($list, $previous, self::LIST_PORTION);
+        // All or nothing, so that nobody gets the message twice if the job is interrupted and repeated
+        Collective_Db::transaction(static function () use ($list, $screenNames, $message) {
+            foreach ($screenNames as $screenName) { self::_sendToListMember($screenName, $message); }
+            if (count($screenNames) === self::LIST_PORTION) {
+                XG_JobHelper::create(array(array(array(__CLASS__, 'task_sendToList'), $list, end($screenNames), $message)));
+            }
+        });
+    }
 
-        ob_start();
-        if ($__displayMode == 'html') {
-            include $__templateDir . '/_header.php'; 		/* No XG_App::includeFile() -- need to preserve scope */
-            include $__templateDir . "/$__templateFile"; 	/* No XG_App::includeFile() -- need to preserve scope */
-            include $__templateDir . '/_footer.php'; 		/* No XG_App::includeFile() -- need to preserve scope */
-        } else {
-            include $__templateDir . "/$__templateFile"; 	/* No XG_App::includeFile() -- need to preserve scope */
-        }
-        return ob_get_clean();
+    private static function _sendToListMember($screenName, array $message) {
+        $sender = XN_Profile::current();
+        if ($screenName === $sender->screenName) { return; }
+        $user = User::load($screenName);
+        if (! $user || $user->my->emailNeverPref == 'Y' || ! User::isMember($screenName)) { return; }
+        if (BlockedContactList::isSenderBlocked($screenName, array($sender->screenName, $sender->email))) { return; }
+        $link = self::unsubscribeUrl($screenName, $sender->screenName, $message['kind']);
+        $message['text_body'] = str_replace(self::UNSUBSCRIBE_LINK, $link, $message['text_body']);
+        $message['html_body'] = str_replace(xnhtmlentities(self::UNSUBSCRIBE_LINK), xnhtmlentities($link), $message['html_body']);
+        self::_deliver($screenName, $message, $link);
     }
 }
 
 /**
- * An in-memory cache to avoid making lots of API requests when
- * several messages are sent.
+ * An in-memory cache to avoid making lots of queries when
+ * the same message is sent to several people.
  */
 class XG_MessageCacher {
     protected $cache = array();
-	protected $stubs = array('url' => '<@invite_link@>', 'unsubscribeUrl' => '<@unsubscribe_link@>');
-	protected $values = array();
+    protected $stubs = array('url' => '<@invite_link@>', 'unsubscribeUrl' => '<@unsubscribe_link@>');
+    protected $values = array();
 
-    public function getMessage($to, $from, array&$data) {
-        // $data['body'] is not the whole message body but a custom message specified by the user. [Jon Aquino 2008-06-19]
-        $key = md5($data['subject'] . ':' . $data['body'] . ':' . $from);
-
+    public function getMessage($from, array &$data) {
+        $key = self::key($from, $data);
         // Replace some attributes with stubs
-		foreach($this->stubs as $k=>$v) {
-			$this->values[$k] = $data[$k];
-			$data[$k] = $v;
-		}
-
+        foreach ($this->stubs as $name => $stub) {
+            $this->values[$name] = $data[$name];
+            $data[$name] = $stub;
+        }
         return isset($this->cache[$key]) ? $this->_postProcessMessage($this->cache[$key]) : NULL;
     }
 
-    public function setMessage($to, $from, $message, array&$data) {
-        $key = md5($data['subject'] . ':' . $data['body'] . ':' . $from);
-        $this->cache[$key] = $message;
+    public function setMessage($from, $message, array &$data) {
+        $this->cache[self::key($from, $data)] = $message;
         return $this->_postProcessMessage($message);
     }
 
-    protected function _postProcessMessage($message) { # void
-		$s = array_values((array) $this->stubs);
-		$v = array_values((array) $this->values);
+    /** $data['body'] is not the whole message body but a custom message specified by the user. [Jon Aquino 2008-06-19] */
+    private static function key($from, array $data) {
+        $about = $data['group'] ?? $data['event'] ?? null;
+        return md5(implode("\0", array($data['subject'], $data['body'], $from, $data['share_url'] ?? '', $about ? $about->id : '')));
+    }
 
-		$message['html_body'] = str_replace( array_merge($s, array_map('xnhtmlentities', $s)), array_merge($v, array_map('xnhtmlentities', $v)), $message['html_body']);
-        $message['text_body'] = str_replace( $s, $v, $message['text_body']);
-        return $message;
+    protected function _postProcessMessage($message) { # struct
+        $stubs = array_values($this->stubs);
+        $values = array_map('strval', array_values($this->values));
+        return array(
+                'text_body' => str_replace($stubs, $values, $message['text_body']),
+                'html_body' => str_replace(array_map('xnhtmlentities', $stubs), array_map('xnhtmlentities', $values), $message['html_body']));
     }
 }
 XG_App::includeFileOnce('/lib/XG_Messages.php');

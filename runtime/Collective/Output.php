@@ -15,7 +15,12 @@ final class Collective_Output {
         if ($phase & PHP_OUTPUT_HANDLER_CLEAN) { return ''; }
         // Feeds and JSON are not valid with blank lines in front, which source files tend to produce
         $output = ltrim($output);
-        if ($output === '') { return ''; }
+        if ($output === '') {
+            if (http_response_code() !== 200 || headers_sent()) { return ''; }
+            if (Collective_Errors::hasLogged()) { return Collective_Errors::html(500); }
+            http_response_code(204); // not a page, so no search engine should list it as an empty one
+            return '';
+        }
         $output = self::useOneOrigin($output);
         try {
             $output = Collective_Routes::shortenLinks($output);

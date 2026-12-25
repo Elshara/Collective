@@ -18,15 +18,9 @@ $url = $this->_buildUrl('event','show',"?id=$event->id");
 $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this->rsvp[$event->id]);
 ?>
 <li>
-  <div class="ib>">
-    <a href="<?=xnhtmlentities($url)?>">
-        <?php if ($featuredMode) {
-            echo $event->my->photoUrl ? '<img src="'.Events_TemplateHelper::photoUrl($event,180).'" alt="" />' : '';
-        } else if (!isset($showImage) || $showImage) { ?>
-			<span class="image"<?=$event->my->photoUrl ? ' style="background-image:url(\''.Events_TemplateHelper::photoUrl($event,isset($imageSize) ? $imageSize : 100).'\');"': ''?>><!-- --></span>
-        <?php } ?>
-    </a>
-  </div>
+    <?php if ($featuredMode || ! isset($showImage) || $showImage) { ?>
+        <div class="ib"><a href="<?= xnhtmlentities($url) ?>" tabindex="-1"><?= Events_TemplateHelper::picture($event, $featuredMode ? 180 : ($imageSize ?? 100)) ?></a></div>
+    <?php } ?>
     <?php if (!isset($showWrap) || $showWrap) {?><div class="tb"><?php }?>
         <h3><a href="<?=$url?>"><?=xnhtmlentities($event->title)?></a></h3>
         <p>

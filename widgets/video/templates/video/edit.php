@@ -5,7 +5,7 @@
 		<?= xg_headline($title)?>
         <div class="xg_module">
             <dl class="errordesc msg" id="edit_video_form_notify" style="display: none"></dl>
-            <form id="edit_video_form" action="<?php echo $this->_buildUrl('video', 'update', '?id=' . $this->video->id); ?>" method="post">
+            <form id="edit_video_form" action="<?php echo $this->_buildUrl('video', 'update', '?id=' . $this->video->id); ?>" method="post" enctype="multipart/form-data">
                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                 <div class="xg_module_body">
                     <?php if ($_GET['new']) { ?>
@@ -17,10 +17,10 @@
                 <div class="xg_module_body nopad">
                     <fieldset>
                         <div class="xg_column xg_span-5">
-                            <p class="pad5 align-center">
-                                <?= $this->renderPartial('fragment_thumbnailProper', array('video' => $this->video, 'thumbWidth' => 218)); ?>
-                                <?= $this->filename ? xnhtmlentities($this->filename) : ''; ?>
-                            </p>
+                            <div class="pad5">
+                                <?php $this->renderPartial('fragment_thumbnailProper', 'video', array('video' => $this->video, 'thumbWidth' => 218)); ?>
+                                <p><label for="picture"><?= xg_html('IMAGE') ?></label><br /><?= XG_FileHelper::pictureField('picture') ?></p>
+                            </div>
                         </div>
                         <div class="xg_column xg_span-6">
                             <div class="pad5">

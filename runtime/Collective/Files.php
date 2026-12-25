@@ -27,7 +27,7 @@ final class Collective_Files {
     private static $uploads = array();
 
     public static function root(): string {
-        return NF_APP_BASE . '/files';
+        return getenv('COLLECTIVE_FILES') ?: NF_APP_BASE . '/files';
     }
 
     // Uploads --------------------------------------------------------------------------------------
@@ -118,7 +118,7 @@ final class Collective_Files {
     }
 
     public static function temporaryDirectory(): string {
-        $directory = NF_APP_BASE . '/xn_private/xn_volatile/tmp';
+        $directory = Collective_Config::volatilePath('tmp');
         self::makeDirectory($directory);
         return $directory;
     }

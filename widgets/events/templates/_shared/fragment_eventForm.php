@@ -42,7 +42,7 @@
                         <dl>
 <?php
 echo $form->field('EVENT_NAME',			array('text', 'title', 1, 'style="width:95%" size="40" maxlength="'.Event::MAX_TITLE_LENGTH.'"'));
-echo $form->field('EVENT_IMAGE',			array('image', 'photo', 1), '<p class="small clear">'.xg_html('EVENT_IMAGE_HINT').'</p>');
+echo $form->field('EVENT_IMAGE',			array('image', 'photo'), '<p class="small clear">'.xg_html('EVENT_IMAGE_HINT').'</p>');
 echo $form->field('DESCRIPTION',	array('editor', 'description', 1, '_maxlength="'.Event::MAX_DESCRIPTION_LENGTH.'" rows="8" cols="50"'));
 echo $form->field('EVENT_TYPE',		array('text', 'type', 1, 'size="50" style="width:95%" maxlength="'.Event::MAX_EVENT_TYPE_LENGTH.'"'), '<p class="small">'.xg_html('DEFINE_EVENT_TYPE').'</p>');
 echo $form->field('START_TIME',

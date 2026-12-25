@@ -249,8 +249,8 @@ class Photo_PhotoHelper {
      *       accessing
      */
     public static function getNextPhoto($profile, $photo, $context, $photoIds) {
-        $return = reset(Photo_PhotoHelper::adjacentPhotos($profile, '<', $photo,NULL,0,1, $context, $photoIds));
-        return $return;
+        $photos = Photo_PhotoHelper::adjacentPhotos($profile, '<', $photo, null, 0, 1, $context, $photoIds);
+        return reset($photos);
     }
 
     /**
@@ -268,8 +268,8 @@ class Photo_PhotoHelper {
      *       accessing
      */
     public static function getPreviousPhoto($profile, $photo, $context, $photoIds) {
-        $return = reset(Photo_PhotoHelper::adjacentPhotos($profile, '>', $photo,NULL,0,1, $context, $photoIds));
-        return $return;
+        $photos = Photo_PhotoHelper::adjacentPhotos($profile, '>', $photo, null, 0, 1, $context, $photoIds);
+        return reset($photos);
     }
 
     /**

@@ -62,7 +62,7 @@ abstract class NF_Controller {
         $method = new ReflectionMethod($callback[0], $callback[1]);
         $arguments = array_values((array) $args);
         if ($method->getNumberOfRequiredParameters() > count($arguments)) { throw new NF_Exception("The action $action cannot be requested directly"); }
-        $this->_disposition = array('_doRender', substr($callback[1], strlen('action_')), $this->_controllerToUrl($method->getDeclaringClass()->getName()));
+        $this->_disposition = array('_doRender', substr($callback[1], strlen('action_')), $this->_controllerToUrl($method->getDeclaringClass()->getName()), null, null, true);
         return call_user_func_array($callback, $arguments);
     }
 
@@ -119,7 +119,7 @@ abstract class NF_Controller {
         $key = $this->_cacheKey($caller['class'], $caller['function'], $labels);
         $output = XN_Cache::get($key, $maxAge);
         if ($output !== null) { $this->_showCached($output); }
-        $labels[] = NF::INVALIDATE_ALL;
+        array_push($labels, NF::INVALIDATE_ALL, NF::CONTENT_CHANGED);
         $this->_disposition = array('_doRender', substr($caller['function'], strlen('action_')), $this->_controllerToUrl($caller['class']), array(self::CACHE_AT_LOCATION => array($key, $labels)));
     }
 
@@ -150,8 +150,14 @@ abstract class NF_Controller {
         return in_array($strategy, array('json', 'htmljson'), true) ? $strategy : 'html';
     }
 
-    protected function _doRender($template, $controller, $behaviors = null, $args = null) {
+    /** @param bool $isImplied  whether the action has not said what to show. If there is no template of its name then, there is nothing to show */
+    protected function _doRender($template, $controller, $behaviors = null, $args = null, $isImplied = false) {
+        if (PHP_SAPI !== 'cli' && preg_grep('/^Location:/i', headers_list())) { exit; } // the action has sent the browser elsewhere by itself
         $strategy = self::_getRenderingStrategy();
+        if ($isImplied && $strategy !== 'json' && $this->_templatePath($controller, $template) === null) {
+            if ($strategy === 'html') { return null; }
+            $strategy = 'json';
+        }
         $isCached = isset($behaviors[self::CACHE_AT_LOCATION]);
         $level = ob_get_level();
         ob_start();
@@ -222,7 +228,7 @@ abstract class NF_Controller {
             throw $e;
         }
         ob_end_flush();
-        return $result;
+        return $result === 1 ? null : $result; // 1 means that the template returned nothing. Some callers print the result
     }
 
     /** Returns the controller to whose templates the file that called renderPartial() belongs. */

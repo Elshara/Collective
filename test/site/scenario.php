@@ -11,13 +11,19 @@ class Scenario {
     /** Addresses of things that were made: name => address */
     public $made = array();
     private $run;
+    /** The network's error log and the file with its e-mails, if they can be read here */
+    private $log, $mails;
+    private $logPosition = 0;
 
     const PASSWORD = 'violets and roses';
 
     /** Parts that others cannot do without */
     const NEEDED = array('launch', 'members');
 
-    public function __construct($url, $email, $password) {
+    public function __construct($url, $email, $password, $log = null, $mails = null) {
+        $this->log = $log;
+        $this->mails = $mails;
+        $this->logPosition = $log && is_file($log) ? filesize($log) : 0;
         $this->url = $url;
         $this->email = $email;
         $this->password = $password;
@@ -35,9 +41,12 @@ class Scenario {
             $start = microtime(true);
             try {
                 $this->$name();
-                printf("ok     %-16s %.1f s\n", $name, microtime(true) - $start);
+                $seconds = microtime(true) - $start;
+                if ($problems = $this->newProblems()) { throw new RuntimeException("works, but the error log has new entries:\n" . $problems); }
+                printf("ok     %-16s %.1f s\n", $name, $seconds);
             } catch (Throwable $e) {
                 $failures++;
+                if ($problems = $this->newProblems()) { $e = new RuntimeException($e->getMessage() . "\nError log:\n" . $problems, 0, $e); }
                 printf("FAILED %-16s %s\n       %s:%d\n", $name, str_replace("\n", "\n       ", $e->getMessage()), basename($e->getTrace()[0]['file'] ?? $e->getFile()), $this->line($e));
                 if (in_array($name, self::NEEDED)) { echo "       The other parts need this one.\n"; break; }
             }
@@ -50,6 +59,51 @@ class Scenario {
         if ($e->getFile() === __FILE__) { return $e->getLine(); }
         foreach ($e->getTrace() as $frame) { if (($frame['file'] ?? '') === __FILE__) { return $frame['line']; } }
         return $e->getLine();
+    }
+
+    /** Returns what has been added to the error log. A part of a page can fail without the page failing. */
+    private function newProblems() {
+        clearstatcache();
+        if (! $this->log || ! is_file($this->log)) { return ''; }
+        $text = (string) file_get_contents($this->log, false, null, $this->logPosition);
+        $this->logPosition += strlen($text);
+        return trim(self::shorten($text));
+    }
+
+    private static function shorten($text) {
+        $lines = array();
+        foreach (explode("\n", $text) as $line) {
+            if (preg_match('/^#(\d+) /', $line, $match) && $match[1] > 5) { continue; }
+            $lines[] = mb_substr(str_replace(dirname(__DIR__, 2) . '/', '', $line), 0, 400);
+        }
+        return implode("\n", array_slice($lines, 0, 60));
+    }
+
+    /** Waits for an e-mail to the given address whose subject contains the given words, and returns it: to, subject, headers, text, html. */
+    private function mail($to, $words) {
+        if (! $this->mails) { return null; }
+        $found = null;
+        $this->eventually("The e-mail “{$words}” to $to", function () use ($to, $words, &$found) {
+            foreach (is_file($this->mails) ? file($this->mails) : array() as $line) {
+                $mail = json_decode($line, true);
+                if (strpos($mail['to'], $to) !== false && mb_stripos($mail['subject'], $words) !== false) { $found = $mail; }
+            }
+            return $found !== null;
+        });
+        return $found + self::parts($found);
+    }
+
+    /** Returns the text and the HTML of an e-mail. */
+    private static function parts(array $mail) {
+        if (! preg_match('/boundary="?([^";\s]+)/', implode("\n", (array) $mail['headers']), $match)) { return array('text' => $mail['body'], 'html' => ''); }
+        $parts = array('text' => '', 'html' => '');
+        foreach (explode('--' . $match[1], $mail['body']) as $part) {
+            list($headers, $body) = explode("\n\n", str_replace("\r\n", "\n", ltrim($part)), 2) + array('', '');
+            if (stripos($headers, 'quoted-printable') !== false) { $body = quoted_printable_decode($body); }
+            if (stripos($headers, 'base64') !== false) { $body = base64_decode($body); }
+            foreach (array('text' => 'text/plain', 'html' => 'text/html') as $name => $type) { if (stripos($headers, $type) !== false) { $parts[$name] = $body; } }
+        }
+        return $parts;
     }
 
     private function same($expected, $actual, $what) {
@@ -168,7 +222,16 @@ class Scenario {
 
     public function videos() {
         $this->ben->open('/video/video/new')->submit('add_video_form', array('file' => $this->file('clip.mp4', 'video/mp4')));
-        $this->ben->submit('updateMultiple', array());
+        $this->ben->submit('video/update', array('title' => 'Bees in the Lavender', 'description' => 'Filmed this morning.', 'tags' => 'bees', 'picture' => $this->picture('Bees', 'jpeg', 1280, 720)));
+        $this->made['video'] = $this->ben->url;
+        $this->guest->open('/video')->sees('Bees in the Lavender');
+        $page = $this->guest->open($this->made['video'])->sees('Filmed this morning.')->document();
+        $source = $page->query('//video/source');
+        $this->ok($source->length === 1, 'The page of the video has no player');
+        $this->guest->open($source[0]->getAttribute('src'));
+        $this->same('video/mp4', $this->guest->headers['content-type'], 'type of the video file');
+        $this->ada->open($this->made['video'])->submit('comment/create', array('comment' => 'So peaceful.'));
+        $this->guest->open($this->made['video'])->sees('So peaceful.');
     }
 
     public function music() {

@@ -138,7 +138,7 @@ class Index_AdminController extends W_Controller {
                 // what can nonregistered users see?
                 $this->_widget->config['nonregVisibility'] =
                         (isset($_POST['nonregVisibility']) && isset(self::$nonregVisibilityChoices[$_POST['nonregVisibility']])) ?
-                        $_POST['nonregVisibility'] : reset(array_keys(self::$nonregVisibilityChoices));
+                        $_POST['nonregVisibility'] : array_key_first(self::$nonregVisibilityChoices);
             }
             $this->_widget->config['moderate'] = (isset($_POST['moderate']) && ($_POST['moderate'] == 'yes')) ? 'yes' : 'no';
         }

@@ -202,13 +202,13 @@ class Index_ActivityController extends W_Controller {
         	$events = array();
 	        XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
 			EventWidget::init();
-			if ($list = end(Event::getEventsByDate(xg_date('Y-m-d')))->getList()) {
+			if ($list = Event::getEventsByDate(xg_date('Y-m-d'))[1]->getList()) {
 				$events[]   = array(
                 	'label' => xg_text('EVENT_X_IS_HAPPENING_TODAY', xnhtmlentities(xg_excerpt($list[0]->title,20))),
                     'type' => XG_ActivityHelper::SUBCATEGORY_FACT_TODAY_EVENT,
                     'content' => $list[0]->id);
 			}
-			if ($list = end(Event::getEventsByDate(xg_date('Y-m-d',time()+86400)))->getList()) {
+			if ($list = Event::getEventsByDate(xg_date('Y-m-d', time() + 86400))[1]->getList()) {
 				$events[]   = array(
                 	'label' => xg_text('EVENT_X_IS_HAPPENING_TOMORROW', xnhtmlentities(xg_excerpt($list[0]->title,20))),
                     'type' => XG_ActivityHelper::SUBCATEGORY_FACT_TOMORROW_EVENT,

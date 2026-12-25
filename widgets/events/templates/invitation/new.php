@@ -25,7 +25,7 @@
                 <div class="xg_module_body pad">
                     <div class="share_preview">
                         <div class="share_thumbnail">
-                            <img src="<?= xnhtmlentities(Events_TemplateHelper::photoUrl($this->event, 110)) ?>" width="110" />
+                            <?= Events_TemplateHelper::picture($this->event, 110) ?>
                         </div>
                         <div class="share_description">
                             <p>

@@ -79,6 +79,19 @@ class XG_UserHelper {
     }
 
     /**
+     * Takes a person's picture away, so that the default picture of the network is shown.
+     *
+     * @param $profile XN_Profile  the person, who is saved by the caller
+     */
+    public static function removeThumbnail($profile) {
+        $user = User::loadOrRetrieveIfLoaded($profile);
+        $profile->thumbnailUrl = null;
+        if (! $user) { return; }
+        if ($user->my->thumbnailId) { $user->my->previousThumbnailId = $user->my->thumbnailId; } // Deleted when the User object is saved
+        $user->my->thumbnailUrl = $user->my->thumbnailId = null;
+    }
+
+    /**
      * Adds the profile photo update
      *
      * @param $user the user with the new profile photo

@@ -20,7 +20,7 @@
   				<li>
   				  <div class="bd">
   				    <div class="ib">
-  				      <a href="<?=$this->_buildUrl('event','show',"?id=$event->id")?>"><img src="<?=$event->my->photoUrl ? Events_TemplateHelper::photoUrl($event,139) . '"': ''?>" height="139" width="139" alt="<?=xnhtmlentities($event->title)?>" class="xg_lightborder" /></a>
+  				      <a href="<?=$this->_buildUrl('event','show',"?id=$event->id")?>"><?= Events_TemplateHelper::picture($event, 139) ?></a>
   				    </div>
   				    <div class="tb">
   				      <h3><a href="<?=$this->_buildUrl('event','show',"?id=$event->id")?>"><?=xnhtmlentities($event->title)?></a></h3>

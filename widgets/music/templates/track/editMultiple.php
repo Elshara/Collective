@@ -52,11 +52,8 @@
                                                 </dd>
                                             </dl>
                                             <div class="artwork">
-                                                <p class="left"><label for="artwork" style="font-weight:normal"><?= xg_html('TRACK_ARTWORK') ?></label></p>
-                                                <div dojoType="BazelImagePicker" trimUploadsOnSubmit="1" fieldName="track<?= $index ?>-artwork" allowTile="0" onChange=""
-                                                <?php
-                                                    echo 'swatchWidth="100px" swatchHeight="100px" currentImagePath ="' . $track->my->artworkUrl . '"';
-                                                ?>></div>
+                                                <p class="left"><label for="track<?= $index ?>-artwork" style="font-weight:normal"><?= xg_html('TRACK_ARTWORK') ?></label></p>
+                                                <?= XG_FileHelper::pictureField("track$index-artwork", $track->my->artworkUrl, (bool) $track->my->artworkUrl) ?>
                                             </div>
                                         </fieldset>
                                         <fieldset class="nolegend">
@@ -122,5 +119,5 @@
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.shared.BazelImagePicker', 'xg.music.track.editMultiple'); ?>
+<?php XG_App::ningLoaderRequire('xg.music.track.editMultiple'); ?>
 <?php xg_footer(); ?>

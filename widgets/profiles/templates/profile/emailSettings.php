@@ -63,7 +63,7 @@
                                         <?php
                                         if (XG_SecurityHelper::userIsAdmin()) { ?>
                                             <li><label><?= $this->form->checkbox('emailApprovalPref','Y','class="checkbox email-optin"') ?><?= xg_html('I_HAVE_NEW_NETWORK_CONTENT') ?></label></li>
-                                            <li><label><?= $this->form->checkbox('emailAdminMessagesPref','Y','classß="checkbox email-optin"') ?> <?= xg_html('FEEDBACK_AND_PROBLEM_REPORTS') ?></label></li>
+                                            <li><label><?= $this->form->checkbox('emailAdminMessagesPref','Y','class="checkbox email-optin"') ?> <?= xg_html('FEEDBACK_AND_PROBLEM_REPORTS') ?></label></li>
                                         <?php
                                         } ?>
                                     </ul>
@@ -71,17 +71,13 @@
                                 <fieldset>
                                     <div class="legend"><?= xg_html('FOLLOWING_DISCUSSIONS_AND_BLOG_POSTS') ?></div>
                                     <ul class="options">
-                                        <li><label><?= $this->form->checkbox('emailActivityPref','activity', 'class="checkbox email-optin"') ?><?= xg_html('FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_ADD') ?></label><br/>
+                                        <li><label><?= $this->form->checkbox('emailActivityPref','activity', 'class="checkbox email-optin"') ?><?= xg_html('FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_ADD') ?></label></li>
                                         <li><label><?= $this->form->checkbox('autoFollowOnReplyPref','Y', 'class="checkbox email-optin email-follow"') ?><?= xg_html('FOLLOW_DISCUSSIONS_AND_BLOG_POSTS_I_REPLY_TO') ?></label></li>
-                            <?php XG_App::ningLoaderRequire('xg.index.bulk'); ?>
-                                        <small class="clear_follow_list"><a dojoType="PostLink" class="button" style="font-size:0.95em;" href="#"
-                                            _url="<?= $this->_buildUrl('profile', 'clearFollowList',  array('clearFollowList' => true)) ?>"
-                                            _confirmTitle="<?= xg_html('CLEAR_MY_FOLLOW_LIST') ?>"
-                                            _confirmQuestion="<?= xg_html('ARE_YOU_SURE_STOP_RECEIVING_EMAILS_DISCUSSIONS_BLOG_POSTS',  xg_html('OK')) ?>"
-                                            ><?= xg_html('CLEAR_MY_FOLLOW_LIST') ?></a></small><br />
-                                        <small><?= xg_html('IF_YOU_CLICK_X_YOU_WILL_STOP_FOLLOWING', xg_html('CLEAR_MY_FOLLOW_LIST'))?></small>
-                                        </li>
                                     </ul>
+                                    <p class="clear_follow_list">
+                                        <button type="submit" form="clear_follow_list" class="button" data-confirm="<?= xnhtmlentities(xg_text('ARE_YOU_SURE_STOP_RECEIVING_EMAILS_DISCUSSIONS_BLOG_POSTS', xg_text('OK'))) ?>"><?= xg_html('CLEAR_MY_FOLLOW_LIST') ?></button>
+                                        <small><?= xg_html('IF_YOU_CLICK_X_YOU_WILL_STOP_FOLLOWING', xg_html('CLEAR_MY_FOLLOW_LIST')) ?></small>
+                                    </p>
                                 </fieldset>
                                 <ul class="options never_email">
                                     <li><label><?= $this->form->checkbox('emailNeverPref','Y','class="checkbox"') ?><strong><?= xg_html('NONE_I_DO_NOT_WANT',xnhtmlentities(XN_Application::load()->name)) ?></strong></label></li>
@@ -92,6 +88,7 @@
                     </div>
                 </div>
             </form>
+            <form id="clear_follow_list" action="<?= xnhtmlentities($this->_buildUrl('profile', 'clearFollowList')) ?>" method="post"><?= XG_SecurityHelper::csrfTokenHiddenInput() ?></form>
         </div>
         <div class="xg_1col last-child">
             <?php xg_sidebar($this); ?>

@@ -5,20 +5,8 @@
         <dd><?= $this->form->text('fullName', 'id="fullname" class="textfield" maxlength="' . User::MAX_FULL_NAME_LENGTH . '"') ?></dd>
     </dl>
     <dl<?= $this->errors['photo'] ? ' class="error easyclear"' : ' class="easyclear" style="margin-bottom:0"' ?>>
-        <dt><label for="signup_avatar"><?= xg_html('PROFILE_PHOTO') ?></label></dt>
-        <dd>
-            <?php
-            if ($this->showSimpleUploadField) { ?>
-                <?= $this->form->file('photo', 'class="file' . ($this->errors['photo'] ? ' error' : '') . '" id="signup_avatar"') ?>
-            <?php
-            } else { ?>
-                <?php XG_App::ningLoaderRequire('xg.shared.BazelImagePicker'); ?>
-                <div dojoType="BazelImagePicker" trimUploadsOnSubmit="1" fieldname="photo" showUseNoImage="0" allowTile="0" swatchWidth="23px" swatchHeight="21px" currentImagePath="<?= xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->_user, 64, 64,true)) ?>" saveParentFormOnChange="<?= $this->saveParentFormOnChange ? '1' : '0' ?>"></div>
-                <?php //profile image above is slightly wider than tall because the picker overlaps the image by a few pixels ?>
-                <br class="clear" />
-            <?php
-            } ?>
-        </dd>
+        <dt><label for="photo"><?= xg_html('PROFILE_PHOTO') ?></label></dt>
+        <dd><?= XG_FileHelper::pictureField('photo', XG_UserHelper::getThumbnailUrl($this->_user, 128, 128), $this->_user->hasPicture()) ?></dd>
     </dl>
     <input type="hidden" id="aboutQuestionsShown" name="aboutQuestionsShown" value="Y" />
     <p id="aboutSection" class="last-child" style="display:none">

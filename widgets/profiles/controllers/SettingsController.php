@@ -56,8 +56,9 @@ class Profiles_SettingsController extends W_Controller {
                 return $this->forwardTo('editEmailAddress', 'settings', array(Index_AuthorizationHelper::errorMessage(key($result), 'editEmailAddress', null, W_Cache::getWidget('profiles')->buildUrl('settings', 'editProfileInfo'))));
             }
             XG_App::includeFileOnce('/lib/XG_Message.php');
+            $undoUrl = W_Cache::getWidget('main')->buildUrl('authorization', 'restoreEmailAddress', array('code' => XN_Profile::createRestoreToken($this->_user->screenName, $oldEmailAddress)));
             $msg = new XG_Message_ChangedEmailAddress();
-            $msg->send($oldEmailAddress);
+            $msg->send($oldEmailAddress, $undoUrl);
             $msg = new XG_Message_ChangedEmailAddress();
             $msg->send($this->_user->email);
         }
@@ -155,10 +156,12 @@ class Profiles_SettingsController extends W_Controller {
         Profiles_ProfileQuestionFormHelper::write($user = User::load($this->_user));
         $user->save();
         // tidy up old profile image object. BAZ-5374
-        if ($user->my->previousThumbnailId && $_POST['photo'] && ! $_POST['photo:status']) {
+        if ($user->my->previousThumbnailId) {
             try {
                 XN_Content::delete($user->my->previousThumbnailId);
             } catch (Exception $e) {}
+            $user->my->previousThumbnailId = null;
+            $user->save();
         }
 
         W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ActivityLogHelper.php');

@@ -1,36 +1,16 @@
 <?php
-/** Message template for an invitation request
+/**
+ * Somebody would like to join a group. Goes to the administrators of the group.
  *
- * @param $body string  the message from the sender
- * @param $fromName string  the name of the sender
- * @param $thumbUrl string  optional profile thumbnail url for logged-in users that are requesting
- * @param $inviteUrl string  URL for the group admin to invite the person  TODO reinstate this once we have prettier looking invite URLs (not so long)
- * @param $groupName string  the name of the group
- * @param $profileUrl string URL of the requestor's profile.
- * @param $manageUrl string URL of the Manage Requested Invites page.
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $subject string  who would like to join what
+ * @param $body string  the message of that person
+ * @param $fromName string  the person's name
+ * @param $requester XN_Profile  the person, if there is an account
+ * @param $manageUrl string  the page on which the administrators decide
  */
-?>
-<div class="xg_body">
-    <h3><?= xg_html('USER_HAS_REQUESTED_MEMBERSHIP_OF_GROUP_ON_X', xnhtmlentities($fromName), xnhtmlentities($groupName), xnhtmlentities($message['appName'])) ?></h3>
-    <table width="100%">
-        <tr>
-            <td>
-                <p><?= nl2br(xnhtmlentities($body)) ?></p>
-                <p><?= xg_html('TO_APPROVE_OR_DENY_USER_REQUEST', xnhtmlentities($fromName)) ?><br />
-                    <a href="<?= xnhtmlentities($manageUrl) ?>"><?= $manageUrl ?></a></p>
 
-                <p><?= xnhtmlentities($message['appName']) ?></p>
-            </td>
-            <?php
-            if (isset($thumbUrl)) { ?>
-                <td><img align="right" width="96" height="96" src="<?= xnhtmlentities($thumbUrl) ?>" alt="<?= xnhtmlentities($fromName) ?>"></td>
-            <?php
-            } ?>
-        </tr>
-    </table>
-    <p class="smallprint"><small>
-        <?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-        <?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
-        <a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
-    </small></p>
-</div>
+$mail->heading($subject);
+$mail->quote($body, $requester);
+$mail->button($manageUrl, xg_text('VIEW_REQUEST'), xg_text('TO_APPROVE_OR_DENY_USER_REQUEST', $fromName));

@@ -1,31 +1,18 @@
 <?php
-/** Message template for a notification that somebody has sent you a message
+/**
+ * A member has sent the recipient a message.
  *
- * @param $profile XN_Profile The profile of the message sender
- * @param $body string The message from the user
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $profile XN_Profile  the sender
+ * @param $body string  the message; empty if the administrators do not want it in e-mails
  */
-?>
-<div class="xg_body">
-    <h3><?= xg_html('USER_HAS_SENT_YOU_A_MESSAGE_ON_X', xnhtmlentities(xg_username($profile)), xnhtmlentities($message['appName'])) ?></h3>
-    <table width="100%">
-        <tr>
-            <td>
-                <?php
-                $recipientProfile = XG_Cache::profiles($message['to']);
-                if ($recipientProfile && User::isMember($recipientProfile)) {
-                    $url = W_Cache::getWidget('profiles')->buildUrl('message', 'listInbox');
-                } else {
-                    $url = XG_AuthorizationHelper::signUpUrl(xg_absolute_url('/'), NULL, $message['to']);
-                } ?>
-                <p><big><?= nl2br(xnhtmlentities($body)) ?></big></p>
-                <p><a href="<?= $url ?>"><?= $url ?></a></p>
-            </td>
-            <td><img align="right" width="96" height="96" src="<?= xnhtmlentities(XG_HttpHelper::addParameter(XG_UserHelper::getThumbnailUrl($profile,96,96),'xn_auth','no')) ?>" alt="<?= xnhtmlentities(xg_username($profile)) ?>"></td>
-        </tr>
-    </table>
-    <p class="smallprint"><small>
-            <?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-            <?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
-            <a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
-    </small></p>
-</div>
+
+$mail->heading(xg_text('USER_HAS_SENT_YOU_A_MESSAGE_ON_X', xg_username($profile), $message['appName']));
+$mail->quote($body, $profile);
+$recipient = XG_Cache::profiles($message['to']);
+if ($recipient && User::isMember($recipient)) {
+    $mail->button(W_Cache::getWidget('profiles')->buildUrl('message', 'listInbox'), xg_text('REPLY'), xg_text('TO_REPLY_CLICK_HERE_COLON'));
+} else {
+    $mail->button(XG_AuthorizationHelper::signUpUrl(xg_absolute_url('/'), null, $message['to']), xg_text('JOIN_NOW'), xg_text('TO_JOIN_CLICK_HERE'));
+}

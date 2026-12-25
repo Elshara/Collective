@@ -1,133 +1,53 @@
 <?php
 /**
- * @param $types	list
- * @param $opts
- * @param $selected
- * @param $command
+ * Shows the e-mails that the network sends.
+ *
+ * @param $types array  names of the e-mails
+ * @param $form XNC_Form  type, sparse and custom_msg
+ * @param $message array  subject, headers, text_body and html_body of the chosen e-mail
+ * @param $sentTo string  the address to which it was just sent, or null
  */
-function cb($self, $name, $default = 0){
-    $v = $self->command ? $self->opts[$name] : $default;
-    return '<input class="checkbox" type="checkbox" name="opts['.$name.']" value="1" '.($v?'checked':'').'>';
-}
-?>
-<h2>Test messages</h2>
-<form method="get" action="" style="margin:0;padding:0">
-<table>
-<tr valign="top">
-    <td>
-        <b>Types:</b>
-        <div style="background-color:#E7E7E7">
-            <select name="type[]" size="10" multiple="1">
-<?php
-                sort($this->types);
-                foreach($this->types as $t) {
-                    echo '<option value="',$t,'"',isset($this->selected[$t])?" selected":"",'>',$t,'</option>';
-                }
-?>
-            </select>
+xg_header('manage', $title = xg_text('EMAIL_EXAMPLES')); ?>
+<div id="xg_body">
+    <h1><?= xnhtmlentities($title) ?></h1>
+    <?php
+    if ($this->sentTo) { ?>
+        <dl class="success msg"><dt><?= xg_html('SENT') ?></dt><dd><p><?= xg_html('EXAMPLE_SENT_TO_X', xnhtmlentities($this->sentTo)) ?></p></dd></dl>
+    <?php
+    } ?>
+    <div class="xg_module">
+        <form class="xg_module_body xg_choice" method="get" action="<?= xnhtmlentities($this->_buildUrl('index', 'testMessages')) ?>">
+            <label for="type"><?= xg_html('EMAIL') ?></label>
+            <?= $this->form->select('type', array_combine($this->types, $this->types), false, 'id="type"') ?>
+            <label><?= $this->form->checkbox('custom_msg', '1', 'class="checkbox"') ?> <?= xg_html('WITH_PERSONAL_MESSAGE') ?></label>
+            <label><?= $this->form->checkbox('sparse', '1', 'class="checkbox"') ?> <?= xg_html('AS_ON_NEW_NETWORK') ?></label>
+            <button type="submit" class="button"><?= xg_html('SHOW') ?></button>
+        </form>
+    </div>
+    <div class="xg_module">
+        <div class="xg_module_body">
+            <dl class="xg_facts">
+                <?php
+                foreach ($this->message['headers'] as $name => $value) { ?>
+                    <dt><?= xnhtmlentities($name) ?></dt><dd><?= xnhtmlentities($value) ?></dd>
+                <?php
+                } ?>
+            </dl>
+            <form method="post" action="<?= xnhtmlentities($this->_buildUrl('index', 'testMessages')) ?>">
+                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                <?= $this->form->hidden('type') ?>
+                <?= $this->form->hidden('custom_msg') ?>
+                <?= $this->form->hidden('sparse') ?>
+                <p class="buttongroup"><button type="submit" class="button"><?= xg_html('SEND_EXAMPLE_TO_ME') ?></button></p>
+            </form>
         </div>
-    </td>
-    <td>
-        <b>Options:</b>
-        <div style="background-color:#D7D7D7;padding:5px">
-            <?=cb($this,'custom_msg',1)?>With user message<br>
-            <?=cb($this,'no_custom_msg')?>Without user message<br>
-            <br>
-            <?=cb($this,'non_sparse',1)?>Non-sparse view (only fmt=combined)<br>
-            <?=cb($this,'sparse')?>Sparse view (only fmt=combined)<br>
-            <br>
-            <?=cb($this,'save_msgs')?>Save MIME messages in xn_private/<br>
-            <?=cb($this,'count_queries')?>Dump/count queries(not implemented)<br>
-        </div>
-    </td>
-    <td>
-        <b>Formats:</b>
-        <div style="background-color:#E0E0E0;padding:5px">
-            <?=cb($this,'fmt_text',1)?>TEXT format<br>
-            <?=cb($this,'fmt_html')?>HTML format<br>
-            <?=cb($this,'fmt_combined')?>New combined format (HTML+TEXT)<br>
-        </div>
-        <br><br>
-        <div style="text-align:center">
-            <input class="submit" type="submit" name="display" style="font-size:150%" value="Display!">
-            &nbsp;&nbsp;
-            <input class="submit" type="submit" name="send" style="font-size:150%;font-weight:bold" value="Send!" onclick="if(!confirm('Sure?'))return false;">
-        </div>
-    </td>
-</tr>
-</table>
-</form>
-<hr>
-<?php
-if( !$this->command ) {
-    return;
-}
-//
-// Render/send messages
-//
-
-$formats = array();
-if ($this->opts['fmt_text']) $formats[] = 'text';
-if ($this->opts['fmt_html']) $formats[] = 'html';
-if ($this->opts['fmt_combined']) $formats[] = 'combined';
-
-$custom_msgs = array();
-if ($this->opts['custom_msg']) $custom_msgs['custom_msg'] = true;
-if ($this->opts['no_custom_msg']) $custom_msgs['no_custom_msg'] = false;
-
-$sparse_types = array();
-if ($this->opts['sparse']) $sparse_types['sparse'] = true;
-if ($this->opts['non_sparse']) $sparse_types['non_sparse'] = false;
-
-$opts = array(
-    'count_queries' => $this->opts['count_queries'],
-    'save_msgs' => $this->opts['save_msgs'],
-);
-
-?>
-<h2><a name="toc">TOC</a><h2>
-<table width="100%" border="0" cellspacing="2" cellpadding="2">
-<tr>
-<?php
-$i = 0;
-foreach (array_keys((array) $this->selected) as $type) {
-    foreach ($formats as $format) {
-        foreach ($sparse_types as $sparse_type=>$sparse_value) {
-            foreach ($custom_msgs as $custom_msg_n=>$custom_msg_v) {
-                if ($i && !($i%2)) echo '</tr><tr>';
-                echo "<td><a href=\"#$type:$format:$sparse_type:$custom_msg_n\">$type($custom_msg_n/$sparse_type)&nbsp;<b>".mb_strtoupper($format)."</b></a><td>";
-                $i++;
-            }
-        }
-    }
-}
-?>
-</tr>
-</table>
-<h2>MESSAGES<h2>
-<table width="100%" border="0" cellspacing="2" cellpadding="2">
-<tr valign="top">
-<?php
-$i = 0;
-foreach (array_keys((array) $this->selected) as $type) {
-    foreach ($formats as $format) {
-        $opts['format'] = $format;
-        foreach ($sparse_types as $sparse_type=>$sparse_value) {
-            $opts['sparse'] = $sparse_value;
-            foreach ($custom_msgs as $custom_msg_n=>$custom_msg_v) {
-                if ($i && !($i%2)) echo '</tr><tr valign="top">';
-
-                echo '<td width="50%">';
-                echo "<div style='background-color:#777;color:#FFF;padding:5px'><a name=\"$type:$format:$sparse_type:$custom_msg_n\">$type($custom_msg_n/$sparse_type)&nbsp;<b>".mb_strtoupper($format)."</b></a> [<a href=\"#toc\">top</a>]</div>";
-
-                $opts['custom_msg'] = $custom_msg_v;
-                Admin_MessageHelper::sendMessage($type, $this->command, $opts);
-                echo '</td>';
-                $i++;
-            }
-        }
-    }
-}
-?>
-</tr>
-</table>
+    </div>
+    <div class="xg_module">
+        <iframe class="xg_mail_preview" title="<?= xnhtmlentities($this->message['subject']) ?>" sandbox="" srcdoc="<?= xnhtmlentities($this->message['html_body']) ?>"></iframe>
+    </div>
+    <details class="xg_fold xg_module">
+        <summary><?= xg_html('PLAIN_TEXT') ?></summary>
+        <pre class="xg_code"><?= xnhtmlentities($this->message['text_body']) ?></pre>
+    </details>
+</div>
+<?php xg_footer() ?>

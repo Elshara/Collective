@@ -78,7 +78,6 @@ class Index_InvitationHelper {
      */
     private static function processInvitationProper() {
         XG_App::includeFileOnce('/lib/XG_LangHelper.php');
-        XG_App::includeFileOnce('/lib/XG_LogHelper.php');
         XG_App::includeFileOnce('/lib/XG_Message.php');
         if (! $_GET[self::KEY]) { return null; }
         $profile = XN_Profile::current();
@@ -91,7 +90,6 @@ class Index_InvitationHelper {
         } elseif (User::isMember($profile) || User::isPending($profile)) {
             return null; // BAZ-6608 [Jon Aquino 2008-03-31]
         } else {
-            XG_LogHelper::logBasicFlows('Invitation error.', array('invite-key' => $_GET[self::KEY]));
             return 'error';
         }
         $inviteeAlreadySignedIn = $profile->isLoggedIn() && $profile->email == $invitationMetadata['recipient'];
@@ -104,7 +102,6 @@ class Index_InvitationHelper {
             if ($invitationExists && ! $willShowCreateProfilePage) {
                 $result = self::consume($invitation);
                 if (self::isErrorArray($result)) {
-                    XG_LogHelper::logBasicFlows('Invitation error.', array('status' => $result['xn:status']));
                     return 'error';
                 }
             }

@@ -151,13 +151,32 @@ class Index_AppearanceHelper {
 
     /** Returns #222 or #fff, whichever can be read better on the given color. */
     public static function textColorOn($color) {
+        $luminance = self::luminance($color);
+        return $luminance !== null && $luminance > 0.3 ? '#222' : '#fff';
+    }
+
+    /**
+     * Returns how well a text can be read on a background: 1 (not at all) to 21 (black on white).
+     * Text needs at least 4.5.
+     *
+     * @param $color string  e.g., #17352a
+     * @param $background string  e.g., #fff
+     * @return float  the contrast ratio as defined by the Web Content Accessibility Guidelines
+     */
+    public static function contrast($color, $background) {
+        $values = array((float) self::luminance($color), (float) self::luminance($background));
+        return (max($values) + 0.05) / (min($values) + 0.05);
+    }
+
+    /** Returns how bright a color looks: 0 (black) to 1 (white), or null if it is not a color. */
+    private static function luminance($color) {
         $color = preg_replace('/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i', '$1$1$2$2$3$3', trim(strip_tags((string) $color)));
-        if (! preg_match('/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $color, $parts)) { return '#fff'; }
+        if (! preg_match('/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $color, $parts)) { return null; }
         list($red, $green, $blue) = array_map(function ($part) {
             $value = hexdec($part) / 255;
             return $value <= 0.04045 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
         }, array_slice($parts, 1));
-        return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue > 0.3 ? '#222' : '#fff';
+        return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue;
     }
 
     public static function setThemeCss($user, $css) {

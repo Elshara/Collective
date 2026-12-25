@@ -1,29 +1,15 @@
 <?php
-/** Message template for an invitation request
+/**
+ * Somebody would like to be invited to the network. Goes to the administrators.
  *
- * @param $body string The message from the sender
- * @param $fromName string The name of the sender
- * @param $thumbUrl string optional profile thumbnail url for logged-in users that are requesting
- * @param $inviteUrl string URL for the app owner to invite the person
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $body string  the message of that person
+ * @param $fromName string  the person's name
+ * @param $requester XN_Profile  the person, if there is an account
+ * @param $inviteUrl string  the page on which the administrators invite the person
  */
-?>
-	<div class="xg_body">
-		<h3><?= xg_html('X_HAS_REQUESTED_AN_INVITATION', xnhtmlentities($fromName), xnhtmlentities($message['appName'])) ?></h3>
-		<table width="100%">
-			<tr>
-				<td>
-					<p><big><?= nl2br(xnhtmlentities($body)) ?></big></p>
-					<p><big><a href="<?= xnhtmlentities($inviteUrl) ?>"><?= xg_html('SEND_AN_INVITATION_TO_X',xnhtmlentities($fromName)) ?></a></big></p>
-				</td>
-			<?php if (isset($thumbUrl)) { ?>
-				<td><img align="right" width="96" height="96" src="<?= xnhtmlentities($thumbUrl) ?>" alt="<?= xnhtmlentities($fromName) ?>"></td>
-			<?php } ?>
-			</tr>
-		</table>
 
-		<p class="smallprint"><small>
-			<?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-			<?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
-			<a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
-		</small></p>
-	</div>
+$mail->heading(xg_text('X_HAS_REQUESTED_AN_INVITATION', $fromName, $message['appName']));
+$mail->quote($body, $requester);
+$mail->button($inviteUrl, xg_text('SEND_INVITE'), xg_text('SEND_AN_INVITATION_TO_X', $fromName) . ':');

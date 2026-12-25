@@ -1,26 +1,12 @@
 <?php
 /**
- * Message template for notifying someone that their pending membership has
- * been approved
+ * The administrators have approved somebody's membership.
  *
- * @param $profile XN_Profile The profile for the user that's trying to join
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $profile XN_Profile  the new member
  */
- XG_App::includeFileOnce('/lib/XG_HttpHelper.php');
-?>
-<div class="xg_body">
-    <h3><?= xg_html('CONGRATULATIONS_BANG_YOUR_X_MEMBERSHIP_HAS_BEEN_APPROVED', xnhtmlentities($message['appName'])) ?></h3>
-	<table width="100%">
-		<tr>
-			<td>
-		        <p><?= xg_html('YOU_CAN_NOW_SIGN_IN_USING_YOUR_EMAIL_ADDRESS_HERE') ?><br />
-					<?php $url = xg_origin() . User::profileUrl($profile->screenName); ?>
-					<a href="<?= $url ?>"><?= $url ?></a></p>
-				<p><?= xnhtmlentities($message['appName']) ?></p>
-			</td>
-		</tr>
-	</table>
-	<?php if (mb_strlen($message['appDescription'])) { ?>
-	    <p><?= $message['appName'] ?><br />
-	       <?= $message['appDescription'] ?></p>
-	<?php } ?>
-</div>
+
+$mail->heading(xg_text('CONGRATULATIONS_BANG_YOUR_X_MEMBERSHIP_HAS_BEEN_APPROVED', $message['appName']));
+$mail->button('/?' . XG_App::SIGN_IN_IF_SIGNED_OUT . '=1', xg_text('SIGN_IN'), xg_text('YOU_CAN_NOW_SIGN_IN_USING_YOUR_EMAIL_ADDRESS_HERE'));
+$mail->aboutNetwork();

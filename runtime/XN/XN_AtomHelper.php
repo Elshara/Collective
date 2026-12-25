@@ -15,7 +15,7 @@ class XN_AtomHelper {
 
     /** Returns the object that XN_REST::post() has created. */
     public static function loadFromAtomFeed($xml, $class) {
-        if ($class !== 'XN_Content' || ! preg_match('@<id>(\d+)</id>@', (string) $xml, $match)) { throw new XN_Exception('Unexpected answer'); }
+        if ($class !== 'XN_Content' || ! preg_match('@<id>(\w+)</id>@', (string) $xml, $match)) { throw new XN_Exception('Unexpected answer'); }
         return XN_Content::load($match[1]);
     }
 }

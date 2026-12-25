@@ -28,6 +28,7 @@ class Video_MessagingHelper {
                                 : xg_text('USER_COMMENTED_ON_YOUR_OBJECT_ON_X',xg_username(XN_Profile::current()),
                                 $video->type, $app->name),
                       'content' => $video,
+                      'comment' => $comment,
                       'reason' => xg_text('SOMEBODY_COMMENTED_VIDEO_ADDED_TO_X',$app->name),
                       'url' => W_Cache::current('W_Widget')->buildUrl('video', 'show', array('id' => $video->id)),
                       'thumb' => $thumbUrl);

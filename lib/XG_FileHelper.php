@@ -44,6 +44,24 @@ class XG_FileHelper {
     }
 
     /**
+     * Returns a form field for a picture: the present picture, the button for choosing another one and, on request, a box for removing it.
+     * Works without scripts; page.js shows the chosen picture right away. The server receives the file as $name, and "remove" as {$name}_action.
+     *
+     * @param $name string  name and ID of the field
+     * @param $url string  address of the present picture, or null
+     * @param $isRemovable boolean  whether to offer to remove the picture
+     * @return string  HTML
+     */
+    public static function pictureField($name, $url = null, $isRemovable = false) {
+        // HEIC is missing on purpose, because iPhones turn their photos into JPEG files then
+        $types = implode(',', array_diff(self::$imageTypes, array('image/bmp')));
+        return '<span class="xg_picture_field"><img ' . ($url ? 'src="' . xnhtmlentities($url) . '"' : 'hidden') . ' alt="" width="64" height="64" />'
+                . '<span><input type="file" class="file" id="' . $name . '" name="' . $name . '" accept="' . $types . '" />'
+                . ($isRemovable ? '<label><input type="checkbox" class="checkbox" name="' . $name . '_action" value="remove" />' . xg_html('REMOVE') . '</label>' : '')
+                . '</span></span>';
+    }
+
+    /**
      * Removes the path from the given filename. Works for both Windows- and Unix-style paths.
      *
      * @param $filename string  A filename, which may be qualified with a path.
@@ -98,11 +116,11 @@ class XG_FileHelper {
      */
     public static function filePutContentsWithBackup($filename, $data, $rollingBackupCount = 5) {
         file_put_contents($filename, $data);
-        @mkdir(NF_APP_BASE . '/xn_private/xn_volatile/backups', 0777, true);
+        @mkdir(Collective_Config::volatilePath('backups'), 0755, true);
         $oldestFile = '';
         $oldestFileTime = null;
         for ($i = 1; $i <= $rollingBackupCount; $i++) {
-            $backupFilename = NF_APP_BASE . '/xn_private/xn_volatile/backups/' . basename($filename) . '.' . $i;
+            $backupFilename = Collective_Config::volatilePath('backups/') . basename($filename) . '.' . $i;
             if (file_exists($backupFilename)) {
                 if (is_null($oldestFileTime) || filemtime($backupFilename) < $oldestFileTime) {
                     $oldestFile = $backupFilename;

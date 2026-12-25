@@ -301,6 +301,18 @@ class Group extends W_Model {
     }
 
     /**
+     * Makes an address that is still free from the name of a group: "Balcony Gardeners" becomes balcony-gardeners.
+     *
+     * @param $title string  the name of the group
+     * @return string  the group-identifying component in the path of the group's URL; empty if the name has no letters
+     */
+    public static function urlFor($title) {
+        $start = $url = mb_substr(Collective_Text::slug($title), 0, Group::MAX_URL_LENGTH - 4);
+        for ($i = 2; $url !== '' && $i < 100 && self::urlTaken($url); $i++) { $url = "$start-$i"; }
+        return $url;
+    }
+
+    /**
      * Truncates the given externalWebsiteUrl
      *
      * @param $externalWebsiteUrl string  The Group externalWebsiteUrl

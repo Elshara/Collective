@@ -16,7 +16,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      */
     protected function _before() {
         $this->_widget->includeFileOnce('/lib/helpers/Index_AuthorizationHelper.php');
-        XG_App::includeFileOnce('/lib/XG_LogHelper.php');
         XG_HttpHelper::trimGetAndPostValues();
     }
 
@@ -27,7 +26,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @return boolean  Whether to bypass the privacy mechanism for the given action
      */
     public function action_overridePrivacy($action) {
-        if (in_array($action, array('signIn', 'doSignIn', 'signOut', 'redirectToSignOut', 'invitationOnly', 'termsOfService', 'privacyPolicy', 'problemsSigningIn', 'requestPasswordReset', 'doRequestPasswordReset', 'passwordResetSent', 'editPassword', 'updatePassword', 'invitationOnly_iphone'))) {
+        if (in_array($action, array('signIn', 'doSignIn', 'signOut', 'redirectToSignOut', 'invitationOnly', 'termsOfService', 'privacyPolicy', 'problemsSigningIn', 'requestPasswordReset', 'doRequestPasswordReset', 'passwordResetSent', 'editPassword', 'updatePassword', 'restoreEmailAddress', 'invitationOnly_iphone'))) {
             return true;
         }
         if (! XG_App::appIsPrivate()) { return true; }
@@ -50,7 +49,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_signIn($errors = array()) {
-        self::log($errors);
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
         $this->groupToJoin = $_GET['groupToJoin'];
         $this->form = new XNC_Form(array('emailAddress' => $_GET['emailAddress']));
@@ -180,7 +178,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_signUpNingUser($errors = array()) {
-        self::log($errors);
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
         $this->invitation = $this->associatedInvitation();
         $this->groupToJoin = $_GET['groupToJoin'];
@@ -214,7 +211,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_signUp($errors = array()) {
-        self::log($errors);
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
         $this->invitation = $this->associatedInvitation();
         $this->groupToJoin = $_GET['groupToJoin'];
@@ -397,7 +393,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_requestPasswordReset($errors = array()) {
-        self::log($errors);
         $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
         $this->form = new XNC_Form(array('previousUrl' => $this->previousUrl));
         $this->errors = $errors;
@@ -418,13 +413,9 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         // resetPassword() reports unknown addresses; it also limits how many can be tried
         $profile = XG_Cache::profiles($_POST['emailAddress']);
         $fullName = $profile ? XG_UserHelper::getFullName($profile) : '';
-        $app = XN_Application::load();
-        $appName = $app->name;
-
-        $messageSubject = xg_text('RESET_PASSWORD_EMAIL_SUBJECT');
-        $messageTemplate = xg_text('RESET_PASSWORD_EMAIL_BODY', $fullName, $appName);
-
-        if (is_array($result = XN_Profile::resetPassword($_POST['emailAddress'], $messageSubject, $messageTemplate, $this->_buildUrl('authorization', 'editPassword')))) {
+        XG_App::includeFileOnce('/lib/XG_Message.php');
+        $message = new XG_Message_Reset_Password($fullName);
+        if (is_array($result = XN_Profile::resetPassword($_POST['emailAddress'], $message->subject, $message->templates(), $this->_buildUrl('authorization', 'editPassword')))) {
             return $this->forwardTo('requestPasswordReset', 'authorization', array(
                     Index_AuthorizationHelper::errorMessage(key($result), 'requestPasswordReset', $this->associatedInvitation(), null, null, $_POST['emailAddress'])));
         }
@@ -453,15 +444,14 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_editPassword($errors = array()) {
-        self::log($errors);
-        if ($_GET['reset']) {
-            // The token stays valid until the password is changed, as some mail programs open links before people do
-            header('Referrer-Policy: no-referrer');
-            if (XN_Profile::signInWithToken($_GET['reset'])) { return $this->redirectTo('editPassword', 'authorization'); }
+        header('Referrer-Policy: no-referrer');
+        if ($_GET['reset'] && ! XN_Profile::signInWithToken($_GET['reset'])) {
             return $this->forwardTo('requestPasswordReset', 'authorization', array(array(xg_html('PASSWORD_LINK_EXPIRED'))));
         }
         XG_SecurityHelper::redirectToSignInPageIfSignedOut();
-        $this->form = new XNC_Form();
+        $token = $_GET['reset'] ? $_GET['reset'] : $_POST['reset'];
+        if (! XN_Profile::isResetToken($token)) { return $this->redirectTo(W_Cache::getWidget('profiles')->buildUrl('settings', 'editPassword')); } // that page asks for the current password
+        $this->form = new XNC_Form(array('reset' => $token));
         $this->errors = $errors;
     }
 
@@ -470,10 +460,11 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      *
      * Expected POST variables:
      *     password - the new password
+     *     reset - token from an email for people who have forgotten their password
      */
     public function action_updatePassword() {
         XG_SecurityHelper::redirectToSignInPageIfSignedOut();
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { $this->redirectTo('editPassword', 'authorization'); return; }
+        if ($_SERVER['REQUEST_METHOD'] != 'POST' || ! XN_Profile::isResetToken($_POST['reset'])) { $this->redirectTo('editPassword', 'authorization'); return; }
         if (! $_POST['password']) {
             return $this->forwardOrRedirect('editPassword', null, null, null, array('password' => xg_html('CHOOSE_NEW_PASSWORD')));
         }
@@ -482,6 +473,21 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
             return $this->forwardOrRedirect('editPassword', null, null, null, Index_AuthorizationHelper::errorMessage(key($result), 'editPassword', $this->associatedInvitation()));
         }
         $this->forwardOrRedirect('editPassword', XN_Profile::current()->email, null, null);
+    }
+
+    /**
+     * Gives an account its former email address back, for people whose address somebody else has changed.
+     *
+     * Expected GET variables:
+     *     code - token from the email that was sent to the former address: see XN_Profile::createRestoreToken()
+     */
+    public function action_restoreEmailAddress() {
+        header('Referrer-Policy: no-referrer');
+        $this->code = is_string($_GET['code']) ? $_GET['code'] : '';
+        $this->address = XN_Profile::formerAddress($this->code);
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return; }
+        if ($token = XN_Profile::restoreAddress($this->code)) { return $this->redirectTo('editPassword', 'authorization', array('reset' => $token)); }
+        $this->address = null;
     }
 
     /**
@@ -495,7 +501,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_newProfile($errors = array()) {
-        self::log($errors);
         XG_SecurityHelper::redirectToSignUpPageIfSignedOut();
         $this->errors = $errors;
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
@@ -570,7 +575,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * Displays the form for editing basic profile info. Called by the Create Profile and Edit Profile pages.
      *
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
-     * @param $showSimpleUploadField boolean  whether to show a file upload control instead of a BazelImagePicker
      * @param $aboutMeHtml string  HTML to display in place of the fields; if null or empty, the fields will be displayed
      * @param $showBirthdateFields boolean  whether to display the Month, Day, and Year fields in the About Me section
      * @param $showDisplayAgeCheckbox boolean  whether to show the "Don't Display My Age" checkbox after the birthdate fields
@@ -694,15 +698,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
             $invitation = Index_InvitationHelper::getUnusedInvitation($_GET['target']);
         }
         return $invitation;
-    }
-
-    /**
-     * Logs the error messages.
-     */
-    private static function log($errors) {
-        if (! $errors) { return; }
-        $route = XG_App::getRequestedRoute();
-        XG_LogHelper::logBasicFlows($route['actionName'] . '.', $errors);
     }
 
 }

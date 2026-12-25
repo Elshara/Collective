@@ -20,7 +20,7 @@
         <h2><?=xg_html('EVENT_DETAILS')?></h2>
     </div>
     <div class="xg_module_body nopad">
-        <div class="xg_column xg_span-4 <?=$compact?'eventDetailsShorten':''?>"><?php if ($event->my->photoUrl){?><div class="pad5"><img src="<?=Events_TemplateHelper::photoUrl($event,180)?>" alt="" class="" /></div><?php }?></div>
+        <div class="xg_column xg_span-4 <?=$compact?'eventDetailsShorten':''?>"><div class="pad5"><?= Events_TemplateHelper::picture($event, 180) ?></div></div>
         <div class="xg_column xg_span-8 last-child">
             <div class="pad5">
                 <p>

@@ -52,6 +52,7 @@ class Photo_MessagingHelper {
                                 : xg_text('USER_COMMENTED_ON_YOUR_OBJECT_ON_X',xg_username(XN_Profile::current()),
                                 $photo->type, $app->name),
                       'content' => $photo,
+                      'comment' => $comment,
                       'reason' => xg_text('SOMEBODY_COMMENTED_PHOTO_ADDED_TO_X',$app->name),
                       'url' => W_Cache::current('W_Widget')->buildUrl('photo', 'show', array('id' => $photo->id)),
                       'thumb' => $thumbUrl);

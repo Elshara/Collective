@@ -1,33 +1,19 @@
 <?php
 /**
- * An invitation to a group
+ * A member has invited somebody to a group.
  *
- * @param $url string the target URL for the message
- * @param $body string  the message from the sender
- * @param $fromProfile XN_Profile  the person sending the invitation
- * @param $groupName string  name of the group
- * @param $groupDescription string  description of the group (optional)
- */ 
-$username = xg_username($fromProfile->screenName);
-?>
-<div class="xg_body">
-    <table width="100%">
-        <tr>
-            <td>
-                <h3><?= xg_html('USER_HAS_INVITED_YOU_TO_JOIN_GROUP', xnhtmlentities($username), xnhtmlentities($groupName)) ?></h3>
-                <?php if ($body) { ?>
-                    <p><big><?= nl2br(xnhtmlentities($body)) ?></big></p>
-                <?php } ?>
-                <p><?= xg_html('CLICK_HERE_TO_JOIN') ?><br />
-                    <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></p>
-                <p><?= xnhtmlentities($username) ?></p>
-            </td>
-            <td class="picture"><img align="right" width="96" height="96" src="<?= xnhtmlentities(XG_HttpHelper::addParameter(XG_UserHelper::getThumbnailUrl($fromProfile,96,96), 'xn_auth','no')) ?>" alt="<?= xnhtmlentities(xg_username($fromProfile)) ?>"></td>
-        </tr>
-    </table>
-    <p class="smallprint"><small>
-        <?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-        <?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
-        <a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
-    </small></p>
-</div>
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $fromProfile XN_Profile  the member
+ * @param $body string  the member's own words; a standard text is used if empty
+ * @param $url string  the address that accepts the invitation
+ * @param $group XN_Content|W_Content  the group
+ * @param $counters array  what there is in the group
+ * @param $contents array  what there is on the network
+ */
+
+$mail->heading(xg_text('USER_HAS_INVITED_YOU_TO_JOIN_GROUP_ON_X', xg_username($fromProfile), $group->title, $message['appName']));
+$mail->quote($body ?: xg_text('COME_JOIN_ME_ON_X_ON_Y', $group->title, $message['appName']), $fromProfile);
+$mail->card(array('title' => $group->title, 'url' => $url, 'picture' => Group::iconUrl($group, 240), 'author' => $group->contributorName, 'notes' => $counters, 'text' => XG_MessageHelper::excerpt($group->description, 300)));
+$mail->button($url, xg_text('JOIN_NOW'), xg_text('CHECK_OUT_X_ON_Y_COLON', $group->title, $message['appName']));
+$mail->aboutNetwork($contents);

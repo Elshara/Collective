@@ -96,6 +96,7 @@ class Index_ProfileInfoFormHelper {
      * Expected POST variables:
      *     fullName - display name
      *     photo - (optional) uploaded avatar image
+     *     photo_action - (optional) "remove" to use the default picture again
      *     aboutQuestionsShown - Y to save the gender, birthdate, location, and country
      *     gender - (optional) (m)ale or (f)emale
      *     birthdateMonth - (optional) 1 for January, etc.
@@ -115,8 +116,10 @@ class Index_ProfileInfoFormHelper {
         // The code in this function is similar to User::syncWithProfile [Jon Aquino 2007-10-02]
         // The account and the User object always have the same values, because the account belongs to this network alone
         XG_UserHelper::setFullName($profile, $_POST['fullName'], true);
-        if ($_POST['photo'] && ! $_POST['photo:status']) { // Works with both simple file field and BazelImagePicker [Jon Aquino 2007-09-21]
+        if ($_POST['photo'] && ! $_POST['photo:status']) {
             XG_UserHelper::setThumbnailFromPostParameter($profile, 'photo', ! $newAppUser);
+        } elseif ($_POST['photo_action'] == 'remove') {
+            XG_UserHelper::removeThumbnail($profile);
         } else {
             // only set image if it doesn't already exist
             if (!$user->my->thumbnailUrl) { // [skip-Syntax7Test]

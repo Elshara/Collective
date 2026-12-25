@@ -18,10 +18,7 @@ dojo.require('xg.shared.util');
         if (form.description.value.length > form.description.getAttribute('_maxlength')) {
             errors.description = xg.groups.nls.html('descriptionTooLong', form.description.value.length, form.description.getAttribute('_maxlength'));
         }
-        if (urlField && dojo.string.trim(urlField.value).length == 0) {
-            errors.url = xg.groups.nls.html('pleaseChooseAUrl');
-        }
-        if (urlField && ! dojo.string.trim(urlField.value).match(/^[a-z0-9_]*$/i)) {
+        if (urlField && ! dojo.string.trim(urlField.value).match(/^[a-z0-9_-]*$/i)) {
             errors.url = xg.groups.nls.html('urlCanContainOnlyLetters');
         }
         return errors;
@@ -66,7 +63,9 @@ dojo.require('xg.shared.util');
         var generatedValue = '';
         dojo.event.connect(form.title, 'onkeyup', function(event) {
             if (urlField.value != generatedValue) { return; }
-            urlField.value = generatedValue = form.title.value.replace(/[^a-z0-9_]/ig, '').toLowerCase();
+            var title = form.title.value;
+            if (title.normalize) { title = title.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+            urlField.value = generatedValue = title.toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '');
         });
     }
     form.title.focus();

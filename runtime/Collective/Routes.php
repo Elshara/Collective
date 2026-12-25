@@ -31,6 +31,7 @@ final class Collective_Routes {
         'activity' => 'activity/log/list',
         'sign-in' => 'main/authorization/signIn',
         'sign-up' => 'main/authorization/signUp',
+        'unsubscribe' => 'main/optout/index',
         'terms' => 'main/authorization/termsOfService',
         'privacy' => 'main/authorization/privacyPolicy');
 
@@ -50,7 +51,7 @@ final class Collective_Routes {
         if ($first === '') { return null; }
         if (! W_Cache::hasWidget($first)) {
             if ($first === 'friends' && isset($parts[1])) { return self::route('profiles/friend/list', array('user' => $parts[1])); }
-            if ($first === 'blog' && isset($parts[1])) { return preg_match('/^(\d+)(?:-|$)/', $parts[1], $match) ? self::route('profiles/blog/show', array('id' => $match[1])) : null; }
+            if ($first === 'blog' && isset($parts[1])) { return preg_match('/^(\d+)(?:-|$)/', $parts[1], $match) ? self::route('profiles/blog/show', array('id' => Collective_Content::toId($match[1]))) : null; }
             return count($parts) === 1 && isset(self::PAGES[$first]) ? self::route(self::PAGES[$first]) : null;
         }
         $root = W_Cache::getWidget($first)->root;
@@ -59,7 +60,7 @@ final class Collective_Routes {
             $rest = implode('/', array_slice($parts, 1));
             if ($prefix !== '' && strncmp($rest, $prefix, strlen($prefix)) !== 0) { continue; }
             if (preg_match('@^(\d+)(?:-[^/]*)?$@', substr($rest, strlen($prefix)), $match)) {
-                return array('widgetName' => $first) + self::route($page, array('id' => $match[1]));
+                return array('widgetName' => $first) + self::route($page, array('id' => Collective_Content::toId($match[1])));
             }
         }
         return null;
@@ -82,11 +83,11 @@ final class Collective_Routes {
         $attributes = array();
         foreach (array('groupId', 'url', 'noteKey', 'mozzle', 'profileAddress', 'visibility', 'approved', 'publishStatus') as $name) { $attributes[$name] = (string) $content->my->$name; }
         $groupUrl = '';
-        if ($attributes['groupId'] !== '') { $groupUrl = self::groupUrls(array($attributes['groupId']))[$attributes['groupId']] ?? ''; }
-        return self::compose((string) $content->id, (string) $content->type, (string) $content->title, $attributes, $groupUrl);
+        if ($attributes['groupId'] !== '') { $groupUrl = self::groupUrls(array($attributes['groupId']))[Collective_Content::toNumber($attributes['groupId'])] ?? ''; }
+        return self::compose(Collective_Content::toNumber($content->id), (string) $content->type, (string) $content->title, $attributes, $groupUrl);
     }
 
-    private static function compose(string $id, string $type, string $title, array $attributes, string $groupUrl): ?string {
+    private static function compose(int $number, string $type, string $title, array $attributes, string $groupUrl): ?string {
         switch ($type) {
             case 'User': return '/profile/' . rawurlencode(($attributes['profileAddress'] ?? '') !== '' ? $attributes['profileAddress'] : $title);
             case 'Group': return ($attributes['url'] ?? '') === '' ? null : '/group/' . rawurlencode($attributes['url']);
@@ -100,7 +101,7 @@ final class Collective_Routes {
             }
             // Blog posts are at /blog/5-title unless the owner has a tab with that name
             $start = $type === 'BlogPost' && ! W_Cache::hasWidget('blog') ? '/' : '/' . self::widget($attributes, strtok($page, '/')) . '/';
-            return ($groupUrl === '' ? '' : '/group/' . rawurlencode($groupUrl)) . $start . $prefix . $id . ($slug === '' ? '' : "-$slug");
+            return ($groupUrl === '' ? '' : '/group/' . rawurlencode($groupUrl)) . $start . $prefix . $number . ($slug === '' ? '' : "-$slug");
         }
         return null;
     }
@@ -110,21 +111,21 @@ final class Collective_Routes {
         return $directory !== '' && W_Cache::hasWidget($directory) ? $directory : $default;
     }
 
-    /** @return string[]  the last part of each group's address, by the group's ID */
+    /** @return string[]  the last part of each group's address, by the number of the group */
     private static function groupUrls(array $ids): array {
         static $urls = array();
-        $missing = array_diff(array_unique(array_filter(array_map('intval', $ids))), array_keys($urls));
+        $missing = array_diff(array_unique(array_filter(array_map(array('Collective_Content', 'toNumber'), $ids))), array_keys($urls));
         if ($missing) {
             $urls += array_fill_keys($missing, '');
-            foreach (self::attributes($missing, array('url')) as $id => $attributes) { $urls[$id] = $attributes['url']; }
+            foreach (self::attributes($missing, array('url')) as $number => $attributes) { $urls[$number] = $attributes['url']; }
         }
         return $urls;
     }
 
-    /** @return array  values of the given attributes, by object ID and name */
-    private static function attributes(array $ids, array $names): array {
+    /** @return array  values of the given attributes, by the number of the object and name */
+    private static function attributes(array $numbers, array $names): array {
         $found = array();
-        foreach (array_chunk(array_values($ids), 300) as $chunk) {
+        foreach (array_chunk(array_values($numbers), 300) as $chunk) {
             $rows = Collective_Db::all('SELECT content_id, name, text_key FROM {content_attribute} WHERE content_id IN (' . Collective_Db::marks($chunk) . ') AND name IN (' . Collective_Db::marks($names) . ')',
                     array_merge($chunk, $names));
             foreach ($rows as $row) { $found[$row['content_id']][$row['name']] = (string) $row['text_key']; }
@@ -173,11 +174,11 @@ final class Collective_Routes {
                 $name = rawurldecode($match[2]);
                 $names[mb_strtolower($name)] = $name;
                 $wanted[$address] = array($match[1], $name, $query, $anchor);
-            } elseif (preg_match('@^/xn/detail/(\d+)$@', $path, $match)) {
-                $wanted[$address] = array('content', $match[1], $query, $anchor);
+            } elseif (preg_match('@^/xn/detail/(c?\d+)$@', $path, $match)) {
+                $wanted[$address] = array('content', Collective_Content::toId(ltrim($match[1], 'c')), $query, $anchor);
             } elseif (preg_match('@^(?:/group/[^/]+)?/(\w+)/(\w+)/show$@', $path, $match) && isset($query['id']) && is_string($query['id']) && W_Cache::hasWidget($match[1])
-                    && isset(self::DETAILS[W_Cache::getWidget($match[1])->root . "/$match[2]/show"]) && ctype_digit($query['id'])) {
-                $id = $query['id'];
+                    && isset(self::DETAILS[W_Cache::getWidget($match[1])->root . "/$match[2]/show"]) && Collective_Content::toNumber($query['id'])) {
+                $id = Collective_Content::toId(Collective_Content::toNumber($query['id']));
                 unset($query['id'], $query['groupId'], $query['groupUrl']);
                 $wanted[$address] = array('content', $id, $query, $anchor);
             } elseif (($short = self::shortenPage($path, $query)) !== null) {
@@ -221,16 +222,16 @@ final class Collective_Routes {
 
     /** @return string[]  path of the page about each object that has one, by ID */
     public static function pathsOf(array $ids): array {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
-        if (! $ids) { return array(); }
-        $attributes = self::attributes($ids, array('groupId', 'url', 'noteKey', 'mozzle', 'profileAddress', 'visibility', 'approved', 'publishStatus'));
+        $numbers = array_values(array_unique(array_filter(array_map(array('Collective_Content', 'toNumber'), $ids))));
+        if (! $numbers) { return array(); }
+        $attributes = self::attributes($numbers, array('groupId', 'url', 'noteKey', 'mozzle', 'profileAddress', 'visibility', 'approved', 'publishStatus'));
         $groupUrls = self::groupUrls(array_column($attributes, 'groupId'));
         $paths = array();
-        foreach (array_chunk($ids, 300) as $chunk) {
+        foreach (array_chunk($numbers, 300) as $chunk) {
             foreach (Collective_Db::all('SELECT id, type, title_key AS title FROM {content} WHERE id IN (' . Collective_Db::marks($chunk) . ')', $chunk) as $row) {
                 $own = $attributes[$row['id']] ?? array();
-                $path = self::compose((string) $row['id'], $row['type'], (string) $row['title'], $own, $groupUrls[(int) ($own['groupId'] ?? 0)] ?? '');
-                if ($path !== null) { $paths[$row['id']] = $path; }
+                $path = self::compose((int) $row['id'], $row['type'], (string) $row['title'], $own, $groupUrls[Collective_Content::toNumber($own['groupId'] ?? '')] ?? '');
+                if ($path !== null) { $paths[Collective_Content::toId($row['id'])] = $path; }
             }
         }
         return $paths;

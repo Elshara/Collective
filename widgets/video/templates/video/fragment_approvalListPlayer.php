@@ -21,7 +21,7 @@
     </p>
     <dl class="approval_item">
         <dt>
-            <?= $this->renderPartial('fragment_thumbnailProper', array('video' => $video, 'thumbWidth' => 150, 'imgClass' => 'left')); ?>
+            <?php $this->renderPartial('fragment_thumbnailProper', 'video', array('video' => $video, 'thumbWidth' => 150, 'imgClass' => 'left')); ?>
             <a href="<?= xnhtmlentities($this->_buildUrl('video', 'show', array('id' => $video->id))) ?>">
                 <?= $video->title ? xnhtmlentities($video->title) : '<em>' . xg_html('NO_TITLE') . '</em>' ?>
             </a>

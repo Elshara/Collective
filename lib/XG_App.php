@@ -388,10 +388,6 @@ class XG_App extends XG_ConfigCachingApp {
             }
             XG_GroupHelper::convertGroupUrlToGroupId();
             Index_InvitationHelper::processInvitation();
-            if (isset($_GET['xgo']) && $_SERVER['PATH_INFO'] == '/') { // BAZ-8465: Shorten opt-out links [Andrey 2008-07-15]
-                header("Location: /main/optout/?code=".urlencode($_GET['xgo']));
-                exit;
-            }
             // Note that in the logic below, the isPending check does not stop the sign-out action,
             // for which privacyRouteIsAllowed returns true. [Jon Aquino 2007-09-20]
             if (! self::privacyRouteIsAllowed($route)) {
@@ -1259,6 +1255,8 @@ class XG_App extends XG_ConfigCachingApp {
                 }
             }
         }
+        // Visitors and feed readers see a new or deleted post at once, not only when the cached page has expired
+        if ($types) { NF_Controller::invalidateCache(NF::CONTENT_CHANGED); }
         $keys = array_keys($types);
         foreach ($keys as $type) {
             if (XG_Query::getCacheStorage() == 'file') {

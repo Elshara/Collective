@@ -174,7 +174,7 @@ class EventWidget extends W_Model {
         }
         $widget = array('x'=>'EventWidget:cache');
         if (Events_EventHelper::fillFromCache($widget)) {
-            if ($widget['x'] = reset(Events_EventHelper::query('EventWidget')->execute())) {
+            if ($widget['x'] = Events_EventHelper::query('EventWidget')->uniqueResult()) {
                 Events_EventHelper::cachePut('EventWidget:cache', $widget['x'], 'EventWidget');
             }
         }

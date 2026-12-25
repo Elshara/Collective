@@ -80,7 +80,8 @@ class Events_EventCommand {
         }
 
         // Try to obtain all locks
-        sort($locks = array_keys((array) $args[0]->_locks),SORT_STRING);
+        $locks = array_keys((array) $args[0]->_locks);
+        sort($locks, SORT_STRING);
         for ($i = 0; $i<count($locks); $i++) {
             if (!XG_LockHelper::lock( $locks[$i] )) {
                 for($j = $i-1; $j>=0; $j--) {
@@ -93,7 +94,7 @@ class Events_EventCommand {
         // Exec "on" handlers
         $ex = NULL;
         try { foreach ($handlers['on'] as &$h) { if ($h) call_user_func_array($h,$args); }
-        } catch(Exception $e) { $ex = $e; }
+        } catch(Throwable $e) { $ex = $e; }
         foreach ($locks as $l) {
 			XG_LockHelper::unlock($l);
         }

@@ -44,9 +44,8 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->title); ?>
                                     <dt <?= $this->errors['title'] ? 'class="error"' : '' ?>><label for="groupname"><?= xg_html('NAME') ?></label></dt>
                                     <dd><?= $this->form->text('title','id="groupname" class="required textfield" size="40" style="width:95%" maxlength="' . Group::MAX_TITLE_LENGTH . '"') ?></dd>
 
-                                    <?php XG_App::ningLoaderRequire('xg.shared.BazelImagePicker'); ?>
-                                    <dt <?= $this->errors['icon'] ? 'class="error"' : '' ?>><label for="groupimage"><?= xg_html('IMAGE') ?></label></dt>
-                                    <dd><div class="swatch_group nofloat required" dojoType="BazelImagePicker" fieldname="icon" allowTile="0" cssClass="swatch_group nofloat required" showUseNoImage="0" trimUploadsOnSubmit="0" currentImagePath="<?= xnhtmlentities(Group::iconUrlProper($this->group)) ?>"></div></dd>
+                                    <dt <?= $this->errors['icon'] ? 'class="error"' : '' ?>><label for="icon"><?= xg_html('IMAGE') ?></label></dt>
+                                    <dd><?= XG_FileHelper::pictureField('icon', $this->group ? Group::iconUrl($this->group, 128) : null, $this->group && Group::hasIcon($this->group)) ?></dd>
                                     <dt><label for="groupdescription"><?= xg_html('DESCRIPTION') ?></label></dt>
                                     <dd><?= $this->form->textarea('description','id="groupdescription" rows="3" cols="40" style="width:95%" _maxlength="' . Group::MAX_DESCRIPTION_LENGTH . '"') ?></dd>
                                     <?php

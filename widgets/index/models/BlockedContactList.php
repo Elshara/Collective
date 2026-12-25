@@ -140,7 +140,7 @@ class BlockedContactList extends W_Model {
         if (($profile = XG_Cache::profiles($recipient)) && ($user = User::load($profile->screenName))) {
             // For registered users also update the corresponding user attribute
             W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
-            Index_NotificationHelper::stopAllFollowing();
+            Index_NotificationHelper::stopAllFollowing($profile->screenName);
             $user->my->emailNeverPref = 'Y';
             $user->save();
         }
@@ -241,36 +241,34 @@ class BlockedContactList extends W_Model {
 
     
     /**
-     *  Creates ciphered out-out code that expires after some time.
+     *  Creates the code for an unsubscribe link, with which the recipient of an e-mail can choose what to get
+     *  without signing in. It keeps working, because people look at old e-mails when they have had enough.
      *
      *  @param      $recipient		string		Recipient's email/screenName
-     *  @param		$sender			string		Senders' email
+     *  @param		$sender			string		Screen name of the person who caused the e-mail
+     *  @param		$kind			string		What one click switches off: see Index_NotificationHelper::turnOff(); empty for all e-mails
      *  @return     string
      */
-    public static function createOptoutCode($recipient, $sender) {
-        $keys = self::_getCipherKeys();
-        return Collective_Crypto::seal(pack('N', time()) . "$recipient\0$sender\0yo", reset($keys));
+    public static function createOptoutCode($recipient, $sender, $kind = '') {
+        return Collective_Crypto::seal(pack('N', time()) . implode("\0", array($recipient, $sender, $kind)), Collective_Config::key('unsubscribe'));
     }
 
     /**
-     *  Parses the opt-out code. Returns false if code is wrong or expired. Returns struct{recipient,sender} if code is ok.
-     *  Recipient and sender are the same as for createOptoutCode().
+     *  Parses the opt-out code. Returns false if the code is wrong or expired.
+     *  Recipient, sender and kind are the same as for createOptoutCode().
      *
-     *  @param      $code   string    Ciphered opt-out code
-     *  @return     struct{recipient, sender}
+     *  @param      $code   string    Opt-out code
+     *  @param      $expire int       Seconds after which the code is not valid any more; null if it does not expire
+     *  @return     struct{recipient, sender} and kind, if it is about one kind of e-mail
      */
-    public static function parseOptoutCode($code, $expire = 604800 /* 7*86400 */) {
-        // Try all existing keys
-        foreach (self::_getCipherKeys() as $key) {
-            $decrypted = Collective_Crypto::open($code, $key);
-            if ($decrypted === false || strlen($decrypted) < 5) { continue; }
-            list(, $time) = unpack('N', substr($decrypted, 0, 4));
-            $data = array_values(array_filter(explode("\0", substr($decrypted, 4))));
-            if (count($data) == 3 && $data[2] == 'yo' && $time > (time() - $expire)) {
-                return array('recipient' => $data[0], 'sender' => $data[1]);
-            }
-        }
-        return false;
+    public static function parseOptoutCode($code, $expire = null) {
+        $data = is_string($code) ? Collective_Crypto::open($code, Collective_Config::key('unsubscribe')) : false;
+        if ($data === false || strlen($data) < 6) { return false; }
+        list(, $time) = unpack('N', substr($data, 0, 4));
+        if ($expire !== null && $time <= time() - $expire) { return false; }
+        list($recipient, $sender, $kind) = explode("\0", substr($data, 4)) + array('', '', '');
+        if ($recipient === '') { return false; }
+        return array('recipient' => $recipient, 'sender' => $sender) + ($kind === '' ? array() : array('kind' => $kind));
     }
 
     // Canonical recipient name
@@ -280,62 +278,6 @@ class BlockedContactList extends W_Model {
             return $recipient . '@users';
         }
         return ($profile = XG_Cache::profiles($recipient)) ? $profile->screenName . '@users' : $recipient;
-    }
-
-    protected static function _getCipherKeys() {
-        $keys = self::_getCipherKeysProper(W_Cache::getWidget('main'), 'optOutCipher', 86400*14, 3, 300, new XG_Cache, new XN_Cache);
-        return $keys;
-    }
-
-    /**
-     *  Returns the list of valid keys. The first key is the current key and the rest of the list is
-     *  the previous keys. New keys are generated automatically.
-     *
-     *	@param		$widget			W_Widget	Current widget
-     *	@param		$configParam    string		Configuration parameter to save the keys
-     *	@param		$maxAge			int			Period when keys expire
-     *	@param		$keysToKeep		int			Number of old keys to keep
-     *	@param		$locker			object      Locker (testing purposes)
-     *	@param		$cacher			object		Cacher (testing purposes)
-     *  @return     list<key>
-     */
-    protected static function _getCipherKeysProper($widget, $configParam, $maxAge, $keysToKeep, $lockMaxAge, $locker, $cacher) {
-        $keyInfo = unserialize($widget->privateConfig[$configParam]);
-        if ($keyInfo && $keyInfo['tm'][0] > time() - $maxAge) {
-            return $keyInfo['keys'];
-        }
-        $cacheKey = "cipher-key-$configParam-$keysToKeep-$maxAge";
-        if ( !$locker->lock("$cacheKey:lock", $lockMaxAge) ) { // Cannot obtain the write lock
-            if ($keyInfo) { // Use staled key, it's ok
-                return $keyInfo['keys'];
-            }
-            // Because of NFS caching/latency it's possible that data is already in the config file
-            // but config is not synced yet, so we use cache to get the new values immediately
-            if ( !$newKey = $cacher->get($cacheKey, $lockMaxAge) ) {
-                usleep(250*1000); // Give them another chance
-                $newKey = $cacher->get($cacheKey, $lockMaxAge);
-            }
-            if ($newKey) { // We have the new key
-                $keyInfo['keys'] = $keyInfo['keys'] ? array_slice((array) $keyInfo['keys'], 0, $keysToKeep-1) : array();
-                array_unshift($keyInfo['keys'], $newKey);
-                return $keyInfo['keys'];
-            }
-            // No new key in the cache, generate new one...
-        }
-
-        $newKey = md5(uniqid(rand(), true));
-
-        $keyInfo['tm'] = $keyInfo['tm'] ? array_slice((array) $keyInfo['tm'], 0, $keysToKeep-1) : array();
-        array_unshift($keyInfo['tm'], time());
-
-        $keyInfo['keys'] = $keyInfo['keys'] ? array_slice((array) $keyInfo['keys'], 0, $keysToKeep-1) : array();
-        array_unshift($keyInfo['keys'], $newKey);
-
-        $widget->privateConfig[$configParam] = serialize($keyInfo);
-        $widget->saveConfig();
-
-        $cacher->put($cacheKey, $newKey); // Put it into cache
-        return $keyInfo['keys'];
     }
 
 /** xn-ignore-end 2365cb7691764f05894c2de6698b7da0 **/

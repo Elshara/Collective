@@ -115,13 +115,14 @@ class XG_PagingList implements IteratorAggregate, Countable, ArrayAccess {
             $this->page		= 0;
         } else {
             $this->pageParam= $this->pageParam === NULL ? 'page' : $this->pageParam;
-            $this->page		= (string) ($_REQUEST[$this->pageParam] ?? '');
+            $page           = $_REQUEST[$this->pageParam] ?? '';
+            $this->page     = is_numeric($page) || ! is_string($page) || $page === '' ? (is_array($page) ? 0 : (int) $page) : $page;
             // TODO: Set the _url's page parameter using XG_HttpHelper::addParameter [Jon Aquino 2008-04-08]
             $this->_url		= preg_replace("/([?&])$this->pageParam=[^&]*(&|$)/u",'$1',XG_HttpHelper::currentUrl());
             $this->_url		= preg_replace('/[?&]$/u','',$this->_url);
             $this->_url		.= (false === mb_strpos($this->_url,'?')) ? '?' : '&';
         }
-        if (is_numeric($this->page) && $this->page > 0) {
+        if (is_int($this->page) && $this->page > 0) {
             $this->page--;
         }
         $this->begin 		= 0;

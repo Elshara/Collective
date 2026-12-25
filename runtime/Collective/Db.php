@@ -204,16 +204,16 @@ final class Collective_Db {
     public static function transaction(callable $function) {
         $pdo = self::pdo();
         for ($attempt = 1; ; $attempt++) {
-            if (self::$depth === 0) { $pdo->beginTransaction(); }
+            if (self::$depth === 0) { self::begin($pdo); }
             self::$depth++;
             try {
                 $result = $function();
                 self::$depth--;
-                if (self::$depth === 0) { $pdo->commit(); }
+                if (self::$depth === 0) { self::$driver === 'mysql' ? $pdo->commit() : $pdo->exec('COMMIT'); }
                 return $result;
             } catch (Throwable $e) {
                 self::$depth--;
-                if (self::$depth === 0 && $pdo->inTransaction()) { $pdo->rollBack(); }
+                if (self::$depth === 0) { self::rollBack($pdo); }
                 $code = $e instanceof PDOException ? ($e->errorInfo[1] ?? 0) : 0;
                 if (self::$depth === 0 && $attempt < 4 && self::$driver === 'mysql' && ($code == 1213 || $code == 1205)) {
                     usleep(random_int(20000, 80000) * $attempt);
@@ -222,6 +222,19 @@ final class Collective_Db {
                 throw $e;
             }
         }
+    }
+
+    private static function begin(PDO $pdo): void {
+        if (self::$driver === 'mysql') { $pdo->beginTransaction(); return; }
+        // Say at once that something will be written. SQLite gives up without waiting if a transaction that began by reading wants to write while others do.
+        $pdo->exec('BEGIN IMMEDIATE');
+    }
+
+    private static function rollBack(PDO $pdo): void {
+        try {
+            if (self::$driver !== 'mysql') { $pdo->exec('ROLLBACK'); }
+            elseif ($pdo->inTransaction()) { $pdo->rollBack(); }
+        } catch (PDOException $e) { } // the database has done so by itself
     }
 
     /** Waits for a named lock shared by all requests; returns whether it was obtained in time. */

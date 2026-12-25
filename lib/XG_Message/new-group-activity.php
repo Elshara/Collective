@@ -1,39 +1,18 @@
 <?php
 /**
- * Notification of new group activity
+ * Something new has happened in a group that the recipient follows.
  *
- * @param $object XN_Content|W_Content  the new activity object for the group; a topic, comment wall comment, or new group member
- * @param $group XN_Content|W_Content the group object
- * @param $url string  the URL of the activity
- * @param $unsubscribeUrl string  the URL of the page for stopping this notification
- * @param $message array  basic predefined values
- */ 
-switch($object->type) {
-    case 'Topic':
-        $title = xg_text('X_STARTED_DISCUSSION_IN_GROUP_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), xnhtmlentities($group->title), XN_Application::load()->name);
-        break;
-    case 'Comment':
-        $title = xg_text('X_LEFT_COMMENT_IN_GROUP_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), xnhtmlentities($group->title), XN_Application::load()->name);
-        break;
-    case 'GroupMembership':
-        $title = xg_text('X_JOINED_GROUP_ON_APPNAME', XG_UserHelper::getFullName(XG_Cache::profiles($object->contributorName)), xnhtmlentities($group->title), XN_Application::load()->name);
-        break;
-}?>
-<div class="xg_body">
-    <h3><?= $title ?></h3>
-    <table width="100%">
-        <tr>
-            <td>
-                <p><?= xg_html('TO_VIEW_THIS_ACTIVITY_GO_TO'); ?><br />
-                    <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url); ?></a></p>
-            </td>
-        </tr>
-    </table>
-    <p class="smallprint"><small>
-        <?= xg_html('TO_STOP_FOLLOWING_GROUP_GO_TO') ?><br />
-            <a href="<?= $unfollowUrl ?>"><?= $unfollowUrl ?></a><br/>
-            <?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?><br/><br/>
-            <?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
-            <a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
-    </small></p>
-</div>
+ * @param $mail XG_MessageLayout  the e-mail to add parts to
+ * @param $message array  to (the recipient), appName, appTagline and appDescription
+ * @param $subject string  what has happened, in one sentence
+ * @param $object XN_Content|W_Content  the new Topic, Comment or GroupMembership
+ * @param $group XN_Content|W_Content  the group
+ * @param $url string  where to see it
+ * @param $unfollowUrl string  the page on which the recipient can stop following the group
+ */
+
+$mail->heading($subject);
+if ($object->type == 'Topic') { $mail->card(array('title' => $object->title, 'url' => $url, 'author' => $object->contributorName, 'text' => XG_MessageHelper::excerpt($object->description))); }
+else { $mail->quote($object->type == 'Comment' ? XG_MessageHelper::excerpt($object->description) : '', $object->contributorName); }
+$mail->button($url, xg_text('VIEW'), xg_text('TO_VIEW_THIS_ACTIVITY_GO_TO'));
+$mail->link($unfollowUrl, xg_text('STOP_FOLLOWING'), xg_text('TO_STOP_FOLLOWING_GROUP_GO_TO'));

@@ -165,8 +165,7 @@ class Index_IndexController extends XG_BrowserAwareController {
                           'appTitle' => $_POST['appTitle'],
                           'appUrl' => $_POST['appUrl'],
                           'body' => $_POST['issue'],
-                          'url' => $_POST['referrer'],
-                          'sendBccTo' => "misc@ning.com");
+                          'url' => Collective_Request::ownAddress($_POST['referrer']));
             XG_Message_ReportThis::create($opts)->send($this->_user->screenName);
             
             // @TODO: OpenSocial_MetricsHelper::log($_POST['appUrl'], $_POST['appName'], $this->_user->screenName); 
@@ -208,7 +207,7 @@ class Index_IndexController extends XG_BrowserAwareController {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $opts = array('category' => $_POST['category'],
                           'body' => $_POST['issue'],
-                          'url' => $_POST['referrer']);
+                          'url' => Collective_Request::ownAddress($_POST['referrer']));
 			XG_Browser::execInEmailContext(array($this,'_sendReportMessage'), $opts);
 
             //  Notify of success

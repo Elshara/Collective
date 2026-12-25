@@ -16,6 +16,11 @@ final class Collective_Config {
         return $override ? $override : NF_APP_BASE . '/xn_private/collective-config.php';
     }
 
+    /** Returns the path of a file or directory that the program writes for itself, next to the settings, where no browser can get it. */
+    public static function volatilePath(string $name): string {
+        return dirname(self::path()) . '/xn_volatile/' . $name;
+    }
+
     /** Whether the installer has finished. */
     public static function installed(): bool {
         return (bool) self::get('installed');

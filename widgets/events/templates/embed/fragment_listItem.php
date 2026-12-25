@@ -22,11 +22,7 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
     <?php if($showImage) { ?>
     <div class="ib">
         <a href="<?=xnhtmlentities($url)?>">
-            <?php if ($featuredMode) {
-                echo $event->my->photoUrl ? '<img src="'.Events_TemplateHelper::photoUrl($event,180).'" alt="" />' : '';
-            } else if (!isset($showImage) || $showImage) { ?>
-    			<span class="image"<?=$event->my->photoUrl ? ' style="background-image:url(\''.Events_TemplateHelper::photoUrl($event,isset($imageSize) ? $imageSize : 100).'\');"': ''?>><!-- --></span>
-            <?php } ?>
+            <?= Events_TemplateHelper::picture($event, $featuredMode ? 180 : ($imageSize ?? 100)) ?>
         </a>
     </div>
     <?php } ?>

@@ -115,6 +115,7 @@ class Forum_CommentController extends XG_GroupEnabledController {
         $opts = array('viewActivity' => xg_text('TO_VIEW_THE_NEW_REPLY_VISIT'),
                       'activity' => xg_text('USER_REPLIED_TO_DISCUSSION_TITLE_ON_APPNAME', xg_username($this->_user), $topic->title, $app->name),
                       'content' => $topic,
+                      'comment' => $comment,
                       'url' => Forum_CommentHelper::url($comment),
                       'unfollowLink' => $unfollowLink,
                       'type' => mb_strtolower(xg_text('DISCUSSION')));

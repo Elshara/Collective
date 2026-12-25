@@ -335,22 +335,16 @@ class Groups_GroupController extends XG_GroupEnabledController {
         if (! $_POST['title']) { $errors['title'] = xg_text('PLEASE_ENTER_NAME_FOR_GROUP'); }
         if (Group::nameTaken(Group::cleanTitle($_POST['title']), $group->id)) { $errors['title'] = xg_text('NAME_TAKEN'); }
         if (! $group->id) {
+            if (! $_POST['url']) { $_POST['url'] = Group::urlFor($_POST['title']); }
             if (! $_POST['url']) { $errors['url'] = xg_text('PLEASE_ENTER_URL_FOR_GROUP'); }
-            if (! preg_match('@^[a-z0-9_]*$@iu', $_POST['url'])) { $errors['url'] = xg_text('URL_CAN_CONTAIN_ONLY_LETTERS'); }
+            if (! preg_match('@^[a-z0-9_-]*$@iu', $_POST['url'])) { $errors['url'] = xg_text('URL_CAN_CONTAIN_ONLY_LETTERS'); }
             if (Group::urlTaken(Group::cleanUrl($_POST['url']))) { $errors['url'] = xg_text('URL_TAKEN'); }
         }
-        if ($_POST['icon_action'] == 'add') {
+        $groupIcon = null;
+        if ($_POST['icon']) {
             if ($_POST['icon:status']) { $errors['icon'] = XG_FileHelper::uploadErrorMessage($_POST['icon:status']); }
-            else {
-                try {
-                    $groupIcon = GroupIcon::create('icon');
-                } catch (Exception $e) {
-                    $errors['icon'] = xg_text('PROBLEM_WITH_ICON'); // BAZ-3304 [JonAquino 2007-06-07]
-                }
-            }
-        }
-        if (!$groupIcon && !Group::hasIcon($group)) {
-            $errors['icon'] = xg_text('PLEASE_PROVIDE_GROUP_IMAGE');
+            elseif (! XG_FileHelper::isValidImageType('icon')) { $errors['icon'] = xg_text('PHOTO_MUST_BE_TYPE'); }
+            elseif (! $errors) { $groupIcon = GroupIcon::create('icon'); }
         }
         if (count($errors)) {
             $this->forwardTo($actionOnError, 'group', array($errors));
@@ -366,7 +360,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $group->my->externalWebsiteUrl = Group::cleanExternalWebsiteUrl($_POST['externalWebsiteUrl']);
         $group->my->allowMemberMessaging = $_POST['allowMemberMessaging'] == 'yes' ? 'Y' : 'N';
         $group->my->location = Group::cleanLocation($_POST['groupLocation']);
-        if ($groupIcon) { Group::setIcon($group, $groupIcon); }
+        if ($groupIcon || $_POST['icon_action'] == 'remove') { Group::setIcon($group, $groupIcon); }
         $group->save();
         self::setGroupDisplayOptions($group, $_POST);
         if($actionOnError == 'new' && !Groups_SecurityHelper::moderatedForThisUser()){

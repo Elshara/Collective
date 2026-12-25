@@ -196,7 +196,7 @@ class XN_Content {
 
     /** @internal  Takes over what is stored now. */
     public function _restore(array $row): void {
-        $this->id = (string) $row['id'];
+        $this->id = Collective_Content::toId($row['id']);
         $this->type = $row['type'];
         $this->title = $row['title'];
         $this->description = $row['description'];
