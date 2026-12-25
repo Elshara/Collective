@@ -1,0 +1,3 @@
+<?php
+return ['title' => 'Add a person', 'said' => 'Added', 'button' => 'Add', 'about' => 'Makes an account. The person gets a letter with a link for choosing a password', 'icon' => 'user-plus', 'group' => 'people', 'on' => 'nothing', 'who' => ['administrator'], 'inner' => true, 'isNetwork' => true,
+    'fields' => ['title' => ['title' => 'Name', 'required' => true, 'most' => 100], 'email' => ['type' => 'email', 'title' => 'E-mail address', 'required' => true], 'role' => ['type' => 'choice', 'title' => 'Role', 'options' => ['' => 'Member', 'moderator' => 'Moderator', 'administrator' => 'Administrator'], 'default' => ''], 'letter' => ['type' => 'yes', 'title' => 'Send a letter', 'default' => true]]];

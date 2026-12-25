@@ -23,6 +23,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'show' => static func
     if ($space->guidelines) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('Rules of the space')), Html::div(['class' => 'prose'], Html::raw((string) $space->guidelines))); }
     if ($tab === 'about') { return Html::join([$head, Html::section(['class' => 'card'], $space->contents('about'), $space->contents('facts'), Html::p(['class' => 'muted'], t('Started on {date} by {name}', ['date' => Time::date($space->created, t('j F Y')), 'name' => $space->author()->title])))]); }
     if ($tab === 'manage') { if (! $isGuide) { throw new Problem(t('You are not allowed to see this page.'), '', $person->id ? 403 : 401); } $page->isIndexed = false; return Html::join([$head, Space::board($space, $page)]); }
+    if ($tab === 'rules') { if (! $person->may('set_space_rules', $space)) { throw new Problem(t('You are not allowed to see this page.'), '', $person->id ? 403 : 401); } $page->isIndexed = false; return Html::join([$head, Rule::page($page, "$url/rules", (string) ($page->rest[1] ?? ''), $space)]); }
     if ($tab === 'members') {
         if (! $maySeeInside) { throw new Problem(t('Only members of the space can see this.'), '', $person->id ? 403 : 401); }
         $page->isIndexed = false;

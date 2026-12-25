@@ -26,7 +26,7 @@ return function (Space $space, Page $page): Html {
         }, $asks))) : null,
         Html::section(['class' => 'card'], Html::div(['class' => 'row'], Html::h2(t('People who look after the space'), ['class' => 'grow']), $isHost ? Html::a(t('Settings of the space'), ['href' => "/do/edit?about=$space->id", 'class' => 'button small-button']) : null),
             Html::ul(['class' => 'lines'], array_map(static fn ($one) => Html::li(['class' => 'line'], $one->avatar(), Html::div(['class' => 'grow'], Html::a($one->title, ['href' => $one->url(), 'class' => 'title']), Html::div(t(['host' => 'Host', 'guide' => 'Guide'][$space->roleOf($one)] ?? 'Member'), ['class' => 'muted'])), $isHost && $one->id !== $space->person ? Html::a(t('Change'), ['href' => "/do/appoint?about=$one->id&place=$space->id", 'class' => 'button small-button', 'data-does' => 'ask']) : null), $guides)),
-            $isHost ? Html::p(Html::a(t('Give somebody a task'), ['href' => "/do/appoint_member?place=$space->id", 'data-does' => 'ask']), ' · ', Html::a(t('Who may do what here'), ['href' => "/manage/rules?place=$space->id"]), ' · ', Html::a(t('Arrange the front page'), ['href' => "/build?about=$space->id"]), ' · ', Html::a(t('Look'), ['href' => "/settings/look?about=$space->id"])) : null),
+            $isHost ? Html::p(Html::a(t('Give somebody a task'), ['href' => "/do/appoint_member?place=$space->id", 'data-does' => 'ask']), ' · ', Html::a(t('Who may do what here'), ['href' => $space->url() . '/rules']), ' · ', Html::a(t('Arrange the front page'), ['href' => "/build?about=$space->id"]), ' · ', Html::a(t('Look'), ['href' => "/do/set_own_look?about=$space->id"])) : null),
         Html::h2(t('Everything in this space')), $waiting->show(),
     ]);
 };

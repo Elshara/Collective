@@ -34,7 +34,7 @@ return function (Person $person, string $action, Thing|string|null $about = null
     $place = $thing ? ($thing instanceof Space ? $thing : ($thing->place ? Thing::get($thing->place) : null)) : null;
     if ($place && ! in_array('administrator', $roles, true) && Rule::says('never', $strict, $action, $kind, (array) $place->rules)) { return false; }
     if ($word->choice && $thing && ! $person->allowed($action, $thing, $roles)) { return false; }
-    if ($place && Rule::says('allow', $roles, $action, $kind, (array) $place->rules)) { return true; }
+    if ($place && ! $word->isNetwork && Rule::says('allow', $roles, $action, $kind, (array) $place->rules)) { return true; }
     if (Rule::says('allow', $roles, $action, $kind)) { return true; }
     $who = (array) ($kind !== '' ? (Kinds::find($kind)?->who[$action] ?? $word->who) : $word->who);
     return in_array('visitor', $who, true) || (bool) array_intersect($who, $roles);

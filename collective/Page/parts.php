@@ -11,7 +11,7 @@ namespace Collective;
  */
 return function (string $part, ?Person $person = null): array {
     $person ??= Person::current();
-    $words = array_filter(Pages::all(), static fn ($word) => $word->part === $part && array_intersect((array) $word->who, $person->roles()));
+    $words = array_filter(Pages::all(), static fn ($word) => $word->part === $part && array_intersect((array) $word->who, ['visitor', ...$person->roles()]));
     uasort($words, static fn ($a, $b) => $a->order <=> $b->order);
     $groups = [];
     foreach ($words as $name => $word) { $groups[(string) $word->group]['/' . strtr($name, '_', '/')] = $word; }

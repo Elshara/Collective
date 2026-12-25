@@ -22,10 +22,16 @@ final class Collective_Front {
         Collective_Request::rejectForeignForms();
         self::sendSecurityHeaders();
         self::upgrade();
-        Collective_Output::start();
+        $isNew = Collective_Settings::get('edition') === 'new';
+        Collective_Output::start($isNew);
         register_shutdown_function(array('Collective_Jobs', 'afterPage'));
         if (Collective_Styles::serve($path) || Collective_Uploads::serve($path)) { return; }
-        require NF_APP_BASE . '/lib/index.php';
+        if ($isNew) {
+            require_once NF_APP_BASE . '/collective/start.php';
+            Collective\Page::serve($path);
+            return;
+        }
+        require NF_APP_BASE . '/lib/index.php'; // the edition of 2008
     }
 
     private static function notInstalled(): void {

@@ -12,7 +12,7 @@ namespace Collective;
  */
 return function (Page $page): mixed {
     $person = Person::current();
-    if (! array_intersect((array) $page->word->who, $person->rank())) {
+    if (! array_intersect((array) $page->word->who, ['visitor', ...$person->rank()])) {
         throw $person->id ? new Problem(t('You are not allowed to see this page.'), '', 403) : new Problem(t('Please sign in first.'), '', 401);
     }
     if (! $person->id && Setting::get('privacy') === 'members' && ! $page->word->open) { throw new Problem(t('Only members can see this network.'), '', 401); }

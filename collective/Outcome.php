@@ -20,6 +20,8 @@ final class Outcome {
     public ?string $go = null;
     /** Anything else that the action has found out */
     public mixed $result = null;
+    /** For actions without a thing: values before and after, for the history */
+    public ?array $was = null, $became = null;
     public string $message = '';
 
     public function __construct(public readonly Word $action) { }

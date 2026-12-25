@@ -21,7 +21,7 @@ return function (Find $find): array {
     }
     $measure = Measures::find($sort) ?? Measures::get('newest');
     $isDown = ($measure->down !== false) !== $isTurned;
-    $sql = strtr(Measure::sql($measure), ['{now}' => (string) time(), '{random}' => Db::isMysql() ? 'RAND()' : 'RANDOM()']);
+    $sql = strtr(Measure::sql($measure), ['{now}' => (string) time(), '{me}' => (string) (int) $find->person->id, '{random}' => Db::isMysql() ? 'RAND()' : 'RANDOM()']);
     $values = [];
     if (str_contains($sql, '{match}')) {
         // Words in the title count more than words in the text

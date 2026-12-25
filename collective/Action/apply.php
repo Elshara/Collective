@@ -33,6 +33,6 @@ return function (Word $action, Thing|array|null $about, array $values, Outcome $
         if (! $action->silent) { History::add($person, $things ? 'publish' : $action->name, $made, null, null, $via); }
     }
     if ($action->silent) { return; }
-    if (! $changes) { History::add($person, $action->name, null, null, null, $via); $changes = [[null, []]]; }
+    if (! $changes) { History::add($person, $action->name, null, $outcome->was, $outcome->became, $via); $changes = [[null, []]]; }
     foreach ($changes as [$thing, $changed]) { Happening::tell($action, $thing, $person, $values, $via, $changed); }
 };

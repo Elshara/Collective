@@ -18,7 +18,7 @@
 .frame { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr) 19rem; gap: 1.75rem; max-inline-size: 86rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; align-items: start; }
 .frame.without-beside { grid-template-columns: 15.5rem minmax(0, 1fr); }
 .frame.alone { grid-template-columns: minmax(0, 32rem); justify-content: center; }
-.side { position: sticky; top: 5rem; max-block-size: calc(100vh - 6rem); overflow-y: auto; scrollbar-width: thin; padding: 0; background: none; border: 0; color: inherit; }
+.side { position: sticky; inset: 5rem auto auto; inline-size: auto; margin: 0; max-block-size: calc(100vh - 6rem); overflow-y: auto; scrollbar-width: thin; padding: 0; background: none; border: 0; color: inherit; }
 .side ul { list-style: none; margin: 0; padding: 0; }
 .side a { display: flex; align-items: center; gap: .8rem; min-block-size: 2.7rem; padding: .4rem .8rem; border-radius: var(--round-small); color: var(--ink); font-weight: 550; text-decoration: none; }
 .side a > .icon { color: var(--soft); } .side a:hover { background: var(--sunken); }
@@ -27,7 +27,7 @@
 .side a > span:not(.count, .avatar) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-title { margin: 1.1rem 0 .2rem; padding: 0 .8rem; font-size: .8rem; font-weight: 700; color: var(--soft); letter-spacing: 0; }
 .side details > summary { min-block-size: 2.7rem; display: flex; align-items: center; gap: .8rem; padding: .4rem .8rem; cursor: pointer; font-weight: 550; list-style: none; border-radius: var(--round-small); } .side details > summary:hover { background: var(--sunken); }
-#main { min-inline-size: 0; } #main:focus { outline: none; }
+#main { min-inline-size: 0; } #main:focus { outline: none; } #main > .card + *, #main > * + .card { margin-block-start: var(--gap); }
 .beside { position: sticky; top: 5rem; } .beside > * + * { margin-block-start: var(--gap); }
 .beside h2 { font-size: 1rem; margin-block-end: .75rem; }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block-end: 1.25rem; }

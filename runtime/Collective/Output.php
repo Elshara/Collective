@@ -5,8 +5,12 @@
  */
 final class Collective_Output {
 
+    /** Whether the pages come from collective/, whose addresses are short already. */
+    private static bool $isNew = false;
+
     /** Collects the output of the whole request, so that an error page can take its place at any time. */
-    public static function start(): void {
+    public static function start(bool $isNew = false): void {
+        self::$isNew = $isNew;
         ob_start(array(__CLASS__, 'finish'));
     }
 
@@ -22,6 +26,7 @@ final class Collective_Output {
             return '';
         }
         $output = self::useOneOrigin($output);
+        if (self::$isNew) { return self::linkToFinishedCopies($output); }
         try {
             $output = Collective_Routes::shortenLinks($output);
         } catch (Throwable $e) {

@@ -143,6 +143,14 @@ final class Collective_Installer {
             Collective_Settings::set($name, $value);
         }
 
+        if (($input['edition'] ?? 'classic') === 'new') {
+            require_once NF_APP_BASE . '/collective/start.php';
+            try { Collective\Network::found($input); }
+            catch (Collective\Problem $problem) { return array($problem->field ?: 'general' => $problem->getMessage()); }
+            Collective_Config::save(array('installed' => true, 'started' => false));
+            return array();
+        }
+        Collective_Settings::set('edition', 'classic');
         $owner = XN_Profile::create($input['email'], $input['password']);
         $owner->setFullName($input['owner']);
         $result = $owner->save();
