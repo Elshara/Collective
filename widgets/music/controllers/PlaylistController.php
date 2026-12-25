@@ -2,8 +2,6 @@
 
 class Music_PlaylistController extends W_Controller {
 
-    const CACHE_MAX_MINUTES     = 15;
-
     public function _before() {
         $this->_widget->includeFileOnce('/lib/helpers/Music_TrackHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Music_PlaylistHelper.php');
@@ -21,41 +19,44 @@ class Music_PlaylistController extends W_Controller {
      * @return boolean  Whether to bypass the privacy mechanism for the given action
      */
     public function action_overridePrivacy($action) {
-        return isset($_GET['fmt']) && in_array($action, array('show'));
+        // The page for frames checks the access code itself
+        return $action == 'embeddable' || (isset($_GET['fmt']) && $action == 'show');
     }
 
-    //Add an existing track to an user playlist
-    /** @deprecated  This action is no longer used */
+    /**
+     * Adds a song to a playlist of the current member.
+     *
+     * Expected parameters:
+     *     id - ID of the Track
+     *     playlistId - ID of the Playlist; if it is missing, the song goes to the member's own page
+     *     xn_out - "json"
+     */
     public function action_addTrack() {
         XG_SecurityHelper::redirectIfNotMember();
-        if (! isset($_POST['id'])) { throw new Exception("No track specified"); }
-        if(!$_REQUEST['playlistId']) {
-            //use default playlist for that user
-            $playlistData = Music_PlaylistHelper::loadOrCreateDefaultUserPlaylist($this->_user);
-            $playlist = $playlistData['playlist'];
-        } else {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
+        if (! $_REQUEST['id']) { throw new Exception('No track specified'); }
+        if ($_REQUEST['playlistId']) {
             $playlist = Playlist::load($_REQUEST['playlistId']);
             if ($this->error = XG_SecurityHelper::checkCurrentUserContributedOrIsAdmin($this->_user, $playlist)) {
                 $this->render('error', 'index');
                 return;
             }
-        }
-        $track = Track::load($_POST['id']);
-        if($track->my->enableProfileUsage) {
-            $duplicate = (mb_strpos($playlist->my->tracks, $track->id) !== false);
-            if(!$duplicate) {
-                $playlist->my->set('tracks', $track->id.','.$playlist->my->tracks , XN_Attribute::STRING);
-                $playlist->my->set('trackCount', $playlist->my->trackCount + 1 , XN_Attribute::NUMBER);
-                $playlist->save();
-            }
         } else {
-             throw new Exception("This track cannot be added to user pages, ask the owner to check the 'Allow people to put this song on their pages' checkbox");
+            $playlistData = Music_PlaylistHelper::loadOrCreateDefaultUserPlaylist($this->_user);
+            $playlist = $playlistData['playlist'];
         }
-        if ($_GET['fmt'] == 'flashlv') {
-            echo '&added=1&duplicate='.$duplicate;
-            $this->render('blank');
+        $track = Track::load($_REQUEST['id']);
+        if (! $track->my->enableProfileUsage && $track->contributorName != $this->_user->screenName) {
+            throw new Exception("This track cannot be added to user pages, ask the owner to check the 'Allow people to put this song on their pages' checkbox");
         }
-
+        $trackIds = array_filter(explode(',', (string) $playlist->my->tracks));
+        if (! in_array($track->id, $trackIds) && ! Music_PlaylistHelper::limitReached($playlist)) {
+            array_unshift($trackIds, $track->id);
+            $playlist->my->set('tracks', implode(',', $trackIds), XN_Attribute::STRING);
+            $playlist->my->set('trackCount', count($trackIds), XN_Attribute::NUMBER);
+            $playlist->save();
+        }
+        $this->success = in_array($track->id, $trackIds);
     }
 
     public function action_edit() {
@@ -91,22 +92,6 @@ class Music_PlaylistController extends W_Controller {
         $this->playlistLimit = Music_PlaylistHelper::PLAYLIST_TRACK_LIMIT;
     }
 
-    /**
-     * Proxy an external playlist (to bypass Flash crossdomain.xml requirements)
-     * external feeds are cached for 15 minutes
-     **/
-    public function action_showExternal(){
-        $url = $_GET['url'];
-        $id = 'playlist-' . md5($url);
-        $data = XN_REST::get($url);
-        // we want to limit the use of this proxy to rss, xspf and m3u urls only
-        if (! Music_PlaylistHelper::looksLikeSupportedFormat($data, XN_REST::getLastResponseHeaders())) { throw new Exception("Content is not a playlist."); }
-        if (! XG_Cache::outputCacheStart($id, 60 * self::CACHE_MAX_MINUTES)) {
-            echo $data;
-            XG_Cache::outputCacheEnd($id); 
-        }
-    }
-    
     /*
      * Replace the track order of the playlist section from $begin to $end
      * with the given trackList (a comma separated track ids list)
@@ -134,9 +119,6 @@ class Music_PlaylistController extends W_Controller {
             header('Location: ' . W_Cache::getWidget('profiles')->buildUrl('profile', 'show','?id='.$playlist->contributorName));
         }
     }
-
-    /* renders the music player 100% x 100% on a page, used by the detach button*/
-    public function action_popup() { }
 
     public function action_show($playlistId = null, $playlistFormat = null) {
         $begin       = isset($_GET['begin'])?$_GET['begin']:0;
@@ -169,6 +151,8 @@ class Music_PlaylistController extends W_Controller {
         }
 
         $this->tracks = $tracks;
+        $this->playlist = $playlist;
+        $this->begin = (int) $begin;
         $this->listDescription = $playlist->description;
         $this->listPage = $this->_buildUrl('playlist', 'show', array('id' => $this->playlist->id));
         $this->feedLink = $this->_buildUrl('playlist', 'show', array('id' => $this->playlist->id, 'xn_auth' => 'no', 'fmt' => 'xspf'));
@@ -177,7 +161,7 @@ class Music_PlaylistController extends W_Controller {
         $this->title = $playlist->title;
         $this->creator = $playlist->contributorName;
         //use the first track album image as playlist image in case the playlist doesnt have one
-        $this->playlistImage = ($playlist->my->artworkUrl)?$playlist->my->artworkUrl:$tracks[0]->my->artworkUrl;
+        $this->playlistImage = $playlist->my->artworkUrl ? $playlist->my->artworkUrl : ($tracks ? $tracks[0]->my->artworkUrl : null);
 
         try{
             $user = Music_UserHelper::load($this->_user);
@@ -211,68 +195,31 @@ class Music_PlaylistController extends W_Controller {
     }
 
     /**
-     * Returns the embed code for the music player, and the embed code for its preview.
+     * Shows the music player inside a frame, on this network or on another website, or in a window of its own.
      *
      * Expected GET parameters:
-     *     -
+     *     list - ID of a Playlist, or most_recent, featured or highest_rated; the playlist of the network if it is missing
+     *     autoplay, shuffle - "true" or "false"
+     *     showPlaylist - "false" to show only the song that is playing
+     *     popup - 1 if the player has been opened from a page of the network
+     *     x - access code, for networks that are not public
+     *     and settings for a preview: see XG_EmbeddableHelper::startPage() and brand()
      */
-    public function action_embeddableWithPreview() {
+    public function action_embeddable() {
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        ob_start();
-        $this->_widget->dispatch('playlist', 'embeddable', array(array_merge($_GET, array('includeFooterLink' => true))));
-        $this->embedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-        ob_start();
-        $this->_widget->dispatch('playlist', 'embeddable', array($_GET));
-        $this->previewEmbedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-    }
-
-    /**
-     * Displays the Flash object for the player.
-     *
-     * Expected GET parameters:
-     *     Any of the $args parameters can also be passed as GET parameters
-     *
-     * @param $args array  parameters:
-     *     -
-     */
-    public function action_embeddable($args = array()) {
-        $args = array_merge($_GET, (array) $args);
-        if (array_key_exists('logoImage', $args) && $args['logoImage']!== 'none') {
-            if (!array_key_exists('logoImageWidth', (array) $args)) {
-                if (preg_match('@\Wwidth=(\d+)@u', $args['logoImage'], $matches)) {
-                    $args['logoImageWidth'] = $matches[1];
-                }
-            }
-            if (!array_key_exists('logoImageHeight', (array) $args)) {
-                if (preg_match('@\Wheight=(\d+)@u', $args['logoImage'], $matches)) {
-                    $args['logoImageHeight'] = $matches[1];
-                }
-            }
-        }
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        foreach ($args as $key => $value) { $this->{$key} = $value; }
-        $flashVars = array(
-                'autoplay'              => $this->autoplay=='true',
-                'width'                 => $this->width,
-                'showplaylist'          => $this->showPlaylist=='true',
-                'playlist_url'          => $this->playlistUrl,
-                'logo_link'             => $this->embedLogoLink,
-                'display_add_links'     => 'off',
-                'display_contributor'   => $this->displayContributor,
-                'embed'                 => true,
-                'bgcolor'               => $this->bgColor,
-                'bgimage'               => $this->bgImage,
-                'brand'                 => $this->brand,
-                'logoImage'             => $this->logoImage,
-                'logoImageWidth'        => $this->logoImageWidth,
-                'logoImageHeight'       => $this->logoImageHeight,
-                'networkNameCss' => $this->brand ? 'h1 { font-family: ' . XG_EmbeddableHelper::getNetworkNameFontFamily() . '; color: #ffffff; }' : null,
-                'includeFooterLink' => $this->includeFooterLink,
-                'noMusicMessage' => $this->noMusicMessage,
-        );
-        $this->flashVars = $flashVars;
+        $list = $_GET['list'] ? $_GET['list'] : $this->_widget->privateConfig['mainPlaylist'];
+        $isAllowed = Music_SecurityHelper::canAccessEmbeddableData($_GET) || User::isMember($this->_user);
+        $this->tracks = $isAllowed ? Music_PlaylistHelper::tracks($list) : array();
+        $this->options = $_GET;
+        $isMember = $_GET['popup'] && User::isMember($this->_user);
+        $this->playerOptions = array(
+                'external' => true,
+                'autoplay' => $_GET['autoplay'] == 'true',
+                'shuffle' => $_GET['shuffle'] == 'true',
+                'showPlaylist' => $_GET['showPlaylist'] != 'false',
+                'showContributor' => in_array($list, array('most_recent', 'featured', 'highest_rated')),
+                'canRate' => $isMember,
+                'canAdd' => $isMember);
     }
 
     /**

@@ -206,7 +206,6 @@ class XN_Profile {
         switch ($name) {
             case 'id': return $this->screenName;
             case 'thumbnailUrl': return $this->thumbnailUrl();
-            case 'uploadEmailAddress': return $this->uploadEmailAddress();
             case 'createdDate': return isset($this->values['created']) ? XN_Attribute::formatDate($this->values['created']) : null;
             case 'lastSeen': return isset($this->values['last_seen']) ? (int) $this->values['last_seen'] : null;
             case 'isVerified': return ! empty($this->values['verified']);
@@ -258,14 +257,6 @@ class XN_Profile {
         return $picture . ($parameters && $this->picture ? (strpos($picture, '?') === false ? '?' : '&') . http_build_query($parameters) : '');
     }
 
-    /** Address for sending photos and posts by e-mail; null, because shared hosting cannot receive them reliably. */
-    private function uploadEmailAddress() {
-        return null;
-    }
-
-    public function getNewUploadEmailAddress() {
-        return null;
-    }
 
     // Saving ---------------------------------------------------------------------------------------
 

@@ -203,6 +203,8 @@ function xg_icon($name) {
         'comment' => 'M4 5h16v11H10l-4 4v-4H4z',
         'plus' => 'M12 5v14M5 12h14',
         'close' => 'M6 6l12 12M18 6 6 18',
+        'music' => 'M9 18V6l10-2v11.500M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
+        'image' => 'M4 5h16v14H4zM4 16l4.500-4.500 4 4 3-3L20 17M9 9.200a1.200 1.200 0 1 1-2.400 0 1.200 1.200 0 0 1 2.400 0z',
         'play' => 'M7 4.5v15l12-7.5z');
     return '<svg class="xg_icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' . ($paths[$name] ?? '') . '"/></svg>';
 }

@@ -18,10 +18,6 @@ class Photo_IndexController extends XG_BrowserAwareController {
          $this->forwardTo('index', 'photo');
     }
 
-    public function action_acceptEmailContent() {
-        return $this->_widget->dispatch('photo', 'uploadByMail');
-    }
-
     public function action_blank() {
     }
 

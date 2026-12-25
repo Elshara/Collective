@@ -276,8 +276,8 @@ class Music_TrackHelper {
      * @return boolean  whether the MIME type is a supported audio type
      */
     public static function isMimeTypeSupported($mimeType) {
-        // TODO: Fix: this check would say that text/plain is a supported audio type.  [Jon Aquino 2008-01-08]
-        return ! in_array($mimeType, array('audio/aac', 'audio/aiff', 'audio/mid', 'audio/midi', 'audio/mod', 'audio/wav', 'audio/x-aiff', 'audio/x-m4a', 'audio/x-m4b', 'audio/x-m4p', 'audio/x-ms-wma', 'audio/x-ms-wax', 'audio/x-wav', 'application/octet-stream'));
+        // The formats that browsers can play
+        return in_array($mimeType, array('audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/opus', 'audio/webm', 'audio/wav', 'audio/x-wav', 'audio/flac', 'audio/x-flac', 'application/ogg'));
     }
 
     /**
@@ -295,7 +295,7 @@ class Music_TrackHelper {
         if ($_POST["$name:status"] || ! self::isMimeTypeSupported($_POST["$name:type"])) {
             return null;
         }
-        $trackTitle = preg_replace('/\.(mp3|ogg|wav)$/ui', '', $filename);
+        $trackTitle = preg_replace('/\.(mp3|m4a|mp4|aac|ogg|oga|opus|weba|webm|wav|flac)$/ui', '', $filename);
         // Also remove initial directory paths that IE may insert
         if (mb_strpos($trackTitle, '\\') !== false) {
             $trackTitle = preg_replace('@^.*\\\\([^\\\\]+)$@u', '$1', $trackTitle);

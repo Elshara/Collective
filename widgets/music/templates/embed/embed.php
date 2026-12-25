@@ -1,8 +1,8 @@
-<?php XG_App::addToCssSection('<link rel="stylesheet" type="text/css" media="screen,projection" href="'.xnhtmlentities(XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/module.css'))).'" />');
+<?php
 if (! $this->embed->isOwnedByCurrentUser()) {
-    if (($this->trackCount>0)||($this->playlistSet=='podcast')){
-        ?>
+    if ($this->tracks) { ?>
 <div class="xg_module music xg_module_music column_<?=($this->columnCount)?>">
+    <div class="xg_module_head"><h2><?= xnhtmlentities($this->title) ?></h2></div>
     <?php $this->renderPartial('fragment_moduleBodyAndFooter', array('columnCount' => $this->columnCount)) ?>
 </div>
 <?php

@@ -7,29 +7,27 @@ class Music_RatingController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Music_ContentHelper.php');
     }
 
-    public function action_updateFromPlayer() {
-        if (!$this->_user->isLoggedIn()) {
-            return;
-        }
-        try {
-            $track = Track::load($_REQUEST['trackId']);
-            $newRating = intval($_POST['rating']);
-            if (!isset($_POST['rating'])) {
-                throw new Exception("Missing rating");
-            }
-            if (($newRating < 1) || ($newRating > 5)) {
-                throw new Exception("Rating must be between 1 and 5");
-            }
-            $user = Music_UserHelper::load($this->_user);
-            $oldRating = Music_UserHelper::getRating($user, $track->id);
-            Music_TrackHelper::addRating($track, $oldRating, $newRating);
-            $track->save();
-            Music_UserHelper::setRating($user, $track->id, $newRating);
-            $user->save();
-            header('Content-Type: text/plain');
-            $this->ratingAverage = $track->my->ratingAverage;
-        } catch (Exception $e) {
-            error_log('(4648228798249686) action_updateFromPlayer, rating failed:'.$e->getMessage());
-        }
+    /**
+     * Saves how the current person rates a song.
+     *
+     * Expected GET parameters:
+     *     trackId - ID of the Track
+     *     xn_out - "json"
+     *
+     * Expected POST parameters:
+     *     rating - number of stars, from 1 to 5
+     */
+    public function action_update() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
+        if (! $this->_user->isLoggedIn()) { throw new Exception('Not signed in'); }
+        $rating = (int) $_POST['rating'];
+        if ($rating < 1 || $rating > 5) { throw new Exception('Rating must be between 1 and 5'); }
+        $track = Track::load($_GET['trackId']);
+        $user = Music_UserHelper::load($this->_user);
+        Music_TrackHelper::addRating($track, Music_UserHelper::getRating($user, $track->id), $rating);
+        $track->save();
+        Music_UserHelper::setRating($user, $track->id, $rating);
+        $user->save();
+        $this->rating = (float) $track->my->ratingAverage;
     }
 }

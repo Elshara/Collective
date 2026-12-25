@@ -20,8 +20,6 @@ class Music_EmbedController extends W_Controller {
             $this->playlist_options = array(array('label' => xg_text('PLAYLIST'), 'value' => 'userplaylist'),
                                             array('label' => xg_text('PODCAST'), 'value' => 'podcast'));
             $defaultPlaylistSet = 'userplaylist';
-            $this->addToMainPlaylist = null;
-            $this->embedLogoLink = xg_absolute_url('/');
         } else {
             $this->playlist_options = array(array('label' => xg_text('PLAYLIST'), 'value' => 'homeplaylist'),
                                             array('label' => xg_text('MOST_RECENT_TRACKS'), 'value' => 'recent'),
@@ -29,31 +27,13 @@ class Music_EmbedController extends W_Controller {
                                             array('label' => xg_text('HIGHEST_RATED_TRACKS'), 'value' => 'highestrated'),
                                             array('label' => xg_text('PODCAST'), 'value' => 'podcast'));
             $defaultPlaylistSet = 'homeplaylist';
-            $this->addToMainPlaylist = 'yes';
-            $this->embedLogoLink = xg_absolute_url('/');
         }
         $embed->set('autoplay', $embed->get('autoplay') ? $embed->get('autoplay') : '');
         $embed->set('shuffle', $embed->get('shuffle') ? $embed->get('shuffle') : '');
         $embed->set('playlistSet', $embed->get('playlistSet') ? $embed->get('playlistSet') : $defaultPlaylistSet);
-        list($this->playlistUrl, $this->trackCount) = self::getSelectedPlaylist($embed);
-        if (!$embed->get('playlistUrl')) { // fix for BAZ-6476
-            $embed->set('playlistUrl', $this->playlistUrl);
-        }
         $embed->set('showPlaylist', $embed->get('showPlaylist') ? $embed->get('showPlaylist') : 'true');
-        // @todo Possibly remove all these instance variables by accessing them through $this->embed [Jon Aquino 2007-05-31]
-        $this->autoplay                 = $embed->get('autoplay');
-        $this->shuffle                  = $embed->get('shuffle');
-        $this->showPlaylist             = $embed->get('showPlaylist');
-        $this->playlistId               = $embed->get('playlistId');
-        $this->playlistSet              = $embed->get('playlistSet');
-        $this->columnCount              = $columnCount;
-        $this->displayContributor       = (($embed->get('playlistSet') !='homeplaylist')&&($embed->get('playlistSet') !='userplaylist')&&($embed->get('playlistSet') !='podcast'));
-        $this->displayAddToMineLinks    = ( ($embed->get('playlistSet')=='podcast')|| (!$this->_user->isLoggedIn()) || ($embed->isOwnedByCurrentUser()&&($embed->getType() == 'profiles')))?'off':null;
-        if ($this->playlistId) { $this->playlist = Playlist::load($this->playlistId); }
-        $this->userCanAddTracks = $this->currentUserCanAddTracks($embed);
-        $this->userCanEditPlaylist = $this->currentUserCanEditPlaylist($embed, $this->playlist);
-        $this->embed = $embed;
-        $this->displayEmbedLink         = true;
+        $this->columnCount = $columnCount;
+        $this->prepareBody($embed);
         $this->title = xg_text('MUSIC');
         if ($embed->getType() == 'profiles' && $this->embed->isOwnedByCurrentUser()) { $this->title = xg_text('MY_MUSIC'); }
         $this->render('embed');
@@ -62,35 +42,17 @@ class Music_EmbedController extends W_Controller {
     public function action_setValues() {
         $embed = XG_Embed::load($_GET['id']);
         if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner.'); }
-        $embed->set('autoplay'      , $_POST['autoplay']        );
-        $embed->set('shuffle'       , $_POST['shuffle']        );
-        $embed->set('showPlaylist'  , $_POST['showPlaylist']    );
-        $embed->set('playlistSet'   , $_POST['playlistSet']     );
-        if($embed->get('playlistSet')=='podcast'){
-            if (Music_PlaylistHelper::hostHasCrossdomainFile($_POST['playlistUrl'])) {
-                $embed->set('playlistUrl', $_POST['playlistUrl'] );
-            } else {
-                $embed->set('playlistUrl', $this->_buildUrl('playlist', 'showExternal', '?url='.urlencode($_POST['playlistUrl'])) );
-            }
+        $embed->set('autoplay', $_POST['autoplay'] == 'true' ? 'true' : 'false');
+        $embed->set('shuffle', $_POST['shuffle'] == 'true' ? 'true' : 'false');
+        $embed->set('showPlaylist', $_POST['showPlaylist'] == 'false' ? 'false' : 'true');
+        $embed->set('playlistSet', in_array($_POST['playlistSet'], array('homeplaylist', 'userplaylist', 'recent', 'featured', 'highestrated', 'podcast')) ? $_POST['playlistSet'] : 'homeplaylist');
+        if ($embed->get('playlistSet') == 'podcast') {
+            $url = trim((string) $_POST['playlistUrl']);
+            $embed->set('playlistUrl', preg_match('@^https?://\S+$@i', $url) ? $url : '');
         }
-        list($this->playlistUrl, $this->trackCount) = self::getSelectedPlaylist($embed);
-        $embed->set('playlistUrl', $this->playlistUrl);
-        $this->addToMainPlaylist = ($embed->getType() == 'profiles')?null:'yes';
-        // @todo Possibly remove all these instance variables by accessing them through $this->embed [Jon Aquino 2007-05-31]
-        $this->playlistUrl  = $embed->get('playlistUrl');
-        $this->playlistId   = $embed->get('playlistId');
-        $this->showPlaylist = $embed->get('showPlaylist');
-        $this->autoplay     = $embed->get('autoplay');
-        $this->shuffle      = $embed->get('shuffle');
-        $this->playlistSet  = $embed->get('playlistSet');
-        $this->embed = $embed;
-        $this->displayContributor       = (($embed->get('playlistSet') !='homeplaylist')&&($embed->get('playlistSet') !='userplaylist')&&($embed->get('playlistSet') !='podcast'));
-        if ($this->playlistId) { $this->playlist = Playlist::load($this->playlistId); }
-        $this->userCanAddTracks = $this->currentUserCanAddTracks($embed);
-        $this->userCanEditPlaylist = $this->currentUserCanEditPlaylist($embed, $this->playlist);
-        $columnCount =  $_POST['columnCount'];
+        $this->prepareBody($embed);
         ob_start();
-        $this->renderPartial('fragment_moduleBodyAndFooter', array('columnCount' => $columnCount));
+        $this->renderPartial('fragment_moduleBodyAndFooter', array('columnCount' => (int) $_POST['columnCount']));
         $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
         ob_end_clean();
 
@@ -123,52 +85,54 @@ class Music_EmbedController extends W_Controller {
     }
 
     /**
-     * Returns a playlist and track count
+     * Returns the songs that the module plays.
      *
      * @param $embed XG_Embed  stores the module data.
-     * @return array  an array containing the playlist url (string) and the number of tracks in the playlist (int)
+     * @return array  Track objects, or arrays for the songs of a podcast
      */
-    private function getSelectedPlaylist($embed) {
+    private function getSelectedTracks($embed) {
+        $embed->set('playlistId', null);
         switch ($embed->get('playlistSet')) {
             case 'homeplaylist':
-                $playlistId = $this->_widget->privateConfig['mainPlaylist'];
-                if(mb_strlen($playlistId)) {
-                    $homeTracks = W_Cache::getWidget('music')->dispatch('playlist', 'show', array($playlistId,'internal'));
-                    $embed->set('playlistId', $playlistId);
-                    return array($this->_buildUrl('playlist', 'show', array('fmt' => 'xspf', 'id' => $playlistId)), xg_count($homeTracks));
-                } else {
-                    $embed->set('playlistId', null);
-                    return array(null, 0);
-                }
+                $embed->set('playlistId', $this->_widget->privateConfig['mainPlaylist'] ? $this->_widget->privateConfig['mainPlaylist'] : null);
+                return Music_PlaylistHelper::tracks($embed->get('playlistId'));
             case 'userplaylist':
-                $user = User::load($embed->getOwnerName());
-                $playlistId = Music_PlaylistHelper::get($user, 'defaultPlaylist');
-                if($playlistId) {
-                    $userTracks = W_Cache::getWidget('music')->dispatch('playlist', 'show', array($playlistId,'internal'));
-                    $embed->set('playlistId', $playlistId);
-                    return array($this->_buildUrl('playlist', 'show', array('fmt' => 'xspf', 'id' => $playlistId)), xg_count($userTracks));
-                } else {
-                    $embed->set('playlistId', null);
-                    return array(null, 0);
-                }
-            case 'recent':
-                $recentTracks = W_Cache::getWidget('music')->dispatch('track', 'list');
-                $embed->set('playlistId', null);
-                return array($this->_buildUrl('track', 'list', array('fmt' => 'xspf')), xg_count($recentTracks));
-            case 'featured':
-                $featuredTracks = W_Cache::getWidget('music')->dispatch('track', 'listPromoted');
-                $embed->set('playlistId', null);
-                return array($this->_buildUrl('track', 'listPromoted', array('fmt' => 'xspf')), xg_count($featuredTracks));
-            case 'highestrated':
-                $highestRatedTracks = W_Cache::getWidget('music')->dispatch('track', 'listHighestRated');
-                $embed->set('playlistId', null);
-                return array($this->_buildUrl('track', 'listHighestRated', array('fmt' => 'xspf')), xg_count($highestRatedTracks));
-            case 'podcast':
-                return array($embed->get('playlistUrl'), 1);
-            default:
-                return array(null, 0);
+                $embed->set('playlistId', Music_PlaylistHelper::get(User::load($embed->getOwnerName()), 'defaultPlaylist'));
+                return Music_PlaylistHelper::tracks($embed->get('playlistId'));
+            case 'recent': return Music_PlaylistHelper::tracks('most_recent');
+            case 'featured': return Music_PlaylistHelper::tracks('featured');
+            case 'highestrated': return Music_PlaylistHelper::tracks('highest_rated');
+            case 'podcast': return $embed->get('playlistUrl') ? Music_PlaylistHelper::externalTracks($embed->get('playlistUrl')) : array();
+            default: return array();
         }
     }
 
+    /**
+     * Sets the variables that the module's template needs.
+     *
+     * @param $embed XG_Embed  stores the module data.
+     */
+    private function prepareBody($embed) {
+        $this->embed = $embed;
+        $this->tracks = $this->getSelectedTracks($embed);
+        $this->playlistSet = $embed->get('playlistSet');
+        $this->playlistId = $embed->get('playlistId');
+        $this->playlist = $this->playlistId ? Playlist::load($this->playlistId) : null;
+        $this->addToMainPlaylist = $embed->getType() == 'profiles' ? null : 'yes';
+        $this->userCanAddTracks = $this->currentUserCanAddTracks($embed);
+        $this->userCanEditPlaylist = $this->currentUserCanEditPlaylist($embed, $this->playlist);
+        $isOwnPage = $embed->getType() == 'profiles' && $embed->isOwnedByCurrentUser();
+        $isPodcast = $this->playlistSet == 'podcast';
+        $lists = array('recent' => 'most_recent', 'featured' => 'featured', 'highestrated' => 'highest_rated');
+        $this->playerOptions = array(
+                'autoplay' => $embed->get('autoplay') == 'true',
+                'shuffle' => $embed->get('shuffle') == 'true',
+                'showPlaylist' => $embed->get('showPlaylist') != 'false',
+                'showContributor' => isset($lists[$this->playlistSet]),
+                'canRate' => $this->_user->isLoggedIn() && ! $isPodcast,
+                'canAdd' => User::isMember($this->_user) && ! $isPodcast && ! $isOwnPage,
+                'canFeature' => XG_SecurityHelper::userIsAdmin() && ! $isPodcast && $embed->getType() == 'profiles',
+                'popupUrl' => $isPodcast ? null : $this->_widget->buildUrl('playlist', 'embeddable', array('list' => $lists[$this->playlistSet] ?? $this->playlistId, 'popup' => 1)));
+    }
 
 }

@@ -1,49 +1,56 @@
 <?php
 
 /**
- * Dispatches requests pertaining to the Media Uploaderr.
+ * Dispatches requests pertaining to the uploader for many photos, videos, or songs.
  */
 class Index_MediauploaderController extends W_Controller {
 
     /**
-     * Outputs the parent element for the Media Uploader.
+     * Outputs the uploader.
      *
-     * @param $acceptedFormatsMessageHtml string  HTML for the message about the file formats we accept
-     * @param $helpMessageHtml string  HTML for the instructions about what to do if problems occur
-     * @param $javaRequiredMessageHtml string  HTML for notice that Java is required
+     * @param $args array
+     *         type - photos, videos, or music
+     *         uploadUrl - address that receives each file and its title (see createWithUploader of each widget)
+     *         successUrl - page to go to afterwards
+     *         simpleUrl - page with the form for browsers without JavaScript
+     *         maxItems - how many files can be added (optional)
+     *         visibility - who may see new items by default: all, friends, or me (photos and videos)
      */
     public function action_container($args) {
         foreach ($args as $key => $value) { $this->{$key} = $value; }
-    }
-
-    /**
-     * Code for the bottom of the Media Uploader page.
-     *
-     * @param $type string  the type of uploader: videos, photos, or music
-     * @param $uploadUrl string  the endpoint to which to post the files
-     * @param $successUrl string  the URL to redirect to after the upload
-     */
-    public function action_footer($args) {
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        foreach ($args as $key => $value) { $this->{$key} = $value; }
+        $megabytes = XG_MediaUploaderHelper::largestFileInMegabytes();
+        switch ($this->type) {
+            case 'photos':
+                $this->dropHtml = xg_html('DROP_PHOTOS_OR_CHOOSE');
+                $this->formatsHtml = xg_html('PHOTO_FORMATS_AND_SIZE', $megabytes);
+                $this->helpHtml = xg_html('HAVING_PROBLEMS_WITH_PHOTO_UPLOADER', 'href="' . xnhtmlentities($this->simpleUrl) . '"');
+                $this->buttonText = xg_text('ADD_PHOTOS');
+                $this->visibilityHtml = xg_html('WHO_CAN_VIEW_PHOTOS');
+                break;
+            case 'videos':
+                $this->dropHtml = xg_html('DROP_VIDEOS_OR_CHOOSE');
+                $this->formatsHtml = xg_html('VIDEO_FORMATS_AND_SIZE', $megabytes);
+                $this->helpHtml = xg_html('HAVING_PROBLEMS_WITH_VIDEO_UPLOADER', 'href="' . xnhtmlentities($this->simpleUrl) . '"');
+                $this->buttonText = xg_text('ADD_VIDEOS');
+                $this->visibilityHtml = xg_html('WHO_CAN_VIEW_VIDEOS');
+                break;
+            default:
+                $this->dropHtml = xg_html('DROP_SONGS_OR_CHOOSE');
+                $this->formatsHtml = xg_html('SONG_FORMATS_AND_SIZE', $this->maxItems, $megabytes);
+                $this->helpHtml = xg_html('HAVING_PROBLEMS_WITH_MUSIC_UPLOADER', 'href="' . xnhtmlentities($this->simpleUrl) . '"');
+                $this->buttonText = xg_text('ADD_MUSIC');
+                $this->canOfferDownloads = W_Cache::getWidget('main')->config['disableMusicDownload'] != 'yes';
+        }
         $this->uploadUrl = XG_SecurityHelper::addCsrfToken($this->uploadUrl);
-        $this->appletUrl = xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('jar/uploader.jar'));
-        if ($_GET['xn_debug_applet']) { $this->appletUrl = XG_HttpHelper::addParameter($this->appletUrl, 't', filemtime($_SERVER['DOCUMENT_ROOT'] . '/xn_resources/widgets/index/jar/uploader.jar')); }
-        if ($_GET['xn_debug_show_disabled_files']) { $this->showDisabledFiles = true; }
-        if (in_array($_GET['xn_debug_file_browser_type'], array('TREE', 'TREE_AUTO_EXPAND', 'LIST', 'LIST_AUTO_EXPAND'))) { $this->fileBrowserType = $_GET['xn_debug_file_browser_type']; }
-        if (W_Cache::getWidget('main')->config['disableMusicDownload']!='yes') { $this->disableMusicDownload = true; }
     }
 
     /**
-     * Redirects to the Media Uploader or the simple uploader, depending on the
-     * capabilities of the browser. The current GET parameters will be preserved.
+     * Redirects to the page for adding items. Old links lead here.
      */
     public function action_chooseUploader() {
         $route = XG_App::getRequestedRoute();
-        $this->mediaUploaderUrl = XG_HttpHelper::addParameters(W_Cache::getWidget($route['widgetName'])->buildUrl($route['controllerName'], 'newWithUploader'), $_GET);
-        $this->simpleUploaderUrl = XG_HttpHelper::addParameters(W_Cache::getWidget($route['widgetName'])->buildUrl($route['controllerName'], 'new'), $_GET);
+        header('Location: ' . XG_HttpHelper::addParameters(W_Cache::getWidget($route['widgetName'])->buildUrl($route['controllerName'], XG_MediaUploaderHelper::action()), $_GET));
+        exit;
     }
 
 }
-
-

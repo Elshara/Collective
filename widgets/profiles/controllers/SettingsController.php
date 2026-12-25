@@ -120,13 +120,6 @@ class Profiles_SettingsController extends W_Controller {
         XG_SecurityHelper::redirectIfNotMember(null, true);
         $this->errors = $errors;
         $this->displaySavedNotification = $_GET['saved'];
-        // Catch a possible exception if there is a backend error
-        // retrieving the upload email address (BAZ-4668)
-        try {
-            $this->uploadEmailAddress = $this->_user->uploadEmailAddress;
-        } catch (Exception $e) {
-            $this->uploadEmailAddress = '';
-        }
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
         $this->numQuestions = xg_count(Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles')));
     }

@@ -350,51 +350,39 @@ class Music_TrackController extends W_Controller {
         $this->redirectTo('edit', 'playlist',array('id'=>$_REQUEST['playlistId'], 'trackCountChange' => $_GET['trackCountChange']));
     }
 
-    //Add an existing track to the featured tracks playlist
+    /**
+     * Adds a song to the featured songs.
+     *
+     * Expected parameters:
+     *     id - ID of the Track
+     *     xn_out - "json"
+     */
     public function action_feature() {
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
-        if (! isset($_POST['id'])) { throw new Exception("No track specified"); }
-        $track = Track::load($_POST['id']);
-        if(XG_PromotionHelper::currentUserCanPromote($track)) {
-            XG_PromotionHelper::promote($track);
-            XG_PromotionHelper::addActivityLogItem(XG_ActivityHelper::SUBCATEGORY_MUSIC, $track);
-            $track->save();
-            if ($_POST['fmt'] == 'flashlv') {
-                echo '&featured=1';
-                $this->render('blank');
-            }
-        } else {
-             if ($_POST['fmt'] == 'flashlv') {
-                 echo '&error=1';
-                 $this->render('blank');
-             } else
-                 throw new Exception("This track cannot be featured by this user (8830421824865777)");
-        }
+        $this->setFeatured(true);
     }
 
-    //Remove an existing track of the featured tracks playlist
+    /**
+     * Removes a song from the featured songs. Its parameters are those of action_feature().
+     */
     public function action_unfeature() {
-        // TODO: This action duplicates code from action_feature(). We should extract the
-        // common code into a function [Jon Aquino 2008-01-23]
+        $this->setFeatured(false);
+    }
+
+    private function setFeatured($isFeatured) {
         XG_SecurityHelper::redirectIfNotMember();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
-        if (! isset($_POST['id'])) { throw new Exception("No track specified"); }
-        $track = Track::load($_POST['id']);
-        if(XG_PromotionHelper::currentUserCanPromote($track)) {
-            XG_PromotionHelper::remove($track);
-            $track->save();
-            if ($_POST['fmt'] == 'flashlv') {
-                echo '&featured=0';
-                $this->render('blank');
-            }
+        if (! $_REQUEST['id']) { throw new Exception('No track specified'); }
+        $track = Track::load($_REQUEST['id']);
+        if (! XG_PromotionHelper::currentUserCanPromote($track)) { throw new Exception('This track cannot be featured by this user (8830421824865777)'); }
+        if ($isFeatured) {
+            XG_PromotionHelper::promote($track);
+            XG_PromotionHelper::addActivityLogItem(XG_ActivityHelper::SUBCATEGORY_MUSIC, $track);
         } else {
-             if ($_POST['fmt'] == 'flashlv') {
-                 echo '&error=1';
-                 $this->render('blank');
-             } else
-                 throw new Exception("This track cannot be featured by this user (6217032349164168)");
+            XG_PromotionHelper::remove($track);
         }
+        $track->save();
+        $this->success = true;
     }
 
     /**

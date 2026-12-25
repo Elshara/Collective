@@ -91,8 +91,8 @@ class Photo_SlideshowEmbedType extends Photo_AbstractPhotoEmbedType {
      * @override
      */
     public function getData($embed, $columnCount) {
-        list($feedUrl, $itemsExist) = Photo_SlideshowHelper::feedUrl($embed->get('photoSet'), $embed->getOwnerName(), true, $embed->get('random'));
-        return array('feedUrl' => $feedUrl, 'items' => array(), 'itemsExist' => $itemsExist);
+        $photos = Photo_SlideshowHelper::photos($embed->get('photoSet'), $embed->getOwnerName(), array('random' => $embed->get('random'), 'limit' => 50));
+        return array('items' => $photos, 'itemsExist' => count($photos));
     }
 
     /**
@@ -109,28 +109,12 @@ class Photo_SlideshowEmbedType extends Photo_AbstractPhotoEmbedType {
         if (! $data['itemsExist'] && $embed->getType() == 'profiles') { return; }
         if ($data['itemsExist']) { ?>
             <div class="xg_module_body body_slideshow">
-                <?php
-                $fullsize_url = W_Cache::getWidget('photo')->buildUrl('photo','slideshow','?feed_url='.urlencode($data['feedUrl']));
-                ob_start();
-                $controller->renderPartial('fragment_slideshowPlayer', 'photo', array(
-                        // Set wmode to opaque so action dialogs will appear above the player [Jon Aquino 2007-02-13]
-                        'feed' => urlencode($data['feedUrl']),
-                        'slideshow_width' => $maxEmbedWidth,
-                        'slideshow_height' => round($maxEmbedWidth * 0.784),
-                        'wmode' => 'transparent',
-                        'layout' => 'within_app',
-                        'fullsize_url'=>urlencode($fullsize_url.'&back_url='.urlencode((Photo_HttpHelper::currentUrl())))));
-                $playerHtml = trim(ob_get_contents());
-                ob_end_clean();
-                ?>
-                <p class="loading"><?= xg_html('LOADING') ?></p>
-                <input type="hidden" id="playerHtml" value="<?php echo xnhtmlentities(preg_replace('/\s+/u', ' ', $playerHtml)) ?>" />
+                <?= XG_PlayerHelper::slideshow($data['items'], array('width' => $maxEmbedWidth, 'autoplay' => true, 'fullUrl' => Photo_SlideshowHelper::url($embed->get('photoSet'), in_array($embed->get('photoSet'), array('for_contributor', 'favorites')) ? $embed->getOwnerName() : null))) ?>
             </div>
             <?php
             $controller->renderPartial('fragment_footer', 'embed', array('embed' => $embed, 'viewAllUrl' => $this->viewAllUrl($embed),
                                                                          'addPhotosUrl' => $this->addPhotosUrl($embed, $data['itemsExist'])));
             ?>
-            <script src="<?= xg_cdn('/xn_resources/widgets/photo/js/photo/slideshow.js') ?>" type="text/javascript"></script>
         <?php
         } else {
             echo $this->getNoItemsHtml($embed, $data);

@@ -9,10 +9,7 @@
                         <div class="xg_module_body pad">
                             <h3><?= xg_html('UPLOAD_MUSIC_FROM_YOUR_COMPUTER') ?></h3>
                             <?php
-                            W_Cache::getWidget('main')->dispatch('mediauploader', 'container', array(array(
-                                    'acceptedFormatsMessageHtml' => xg_html('YOU_CAN_ADD_100_SONGS'),
-                                    'helpMessageHtml' => xg_html('HAVING_PROBLEMS_WITH_MUSIC_UPLOADER', 'href="' . xnhtmlentities($this->_widget->buildUrl('track', 'new', array('isMainPlaylist'=>$this->addToMainPlaylist, 'playlistId' => $this->playlistId))) . '"'),
-                                    'javaRequiredMessageHtml' => xg_html('MUSIC_UPLOADER_REQUIRES_JAVA', 'href="http://java.com"', 'href="' . xnhtmlentities($this->_widget->buildUrl('track', 'new', array('isMainPlaylist'=>$this->addToMainPlaylist, 'playlistId' => $this->playlistId))) . '"')))); ?>
+                            W_Cache::getWidget('main')->dispatch('mediauploader', 'container', array($this->musicUploaderArgs)); ?>
                         </div>
                     </div>
                 </div>
@@ -35,6 +32,4 @@
         </div>
     </div>
 </div>
-<?php
-W_Cache::getWidget('main')->dispatch('mediauploader', 'footer', array($this->musicUploaderArgs)); ?>
 <?php xg_footer(); ?>

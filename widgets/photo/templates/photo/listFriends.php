@@ -10,11 +10,11 @@
                     <div class="xg_1col first-child">
                         <?php
                         if (xg_count($this->photos)) {
-                            list($slideshowUrl, $feed_url) = Photo_SlideshowHelper::urls(array('friends' => true, 'sort' => $_GET['sort'])); ?>
+                            $slideshowUrl = Photo_SlideshowHelper::url('friends', null, $_GET['sort']); ?>
                             <div class="xg_module">
                                 <div class="xg_module_body">
                                     <p><?= xg_html('VIEW_PHOTOS_IN_SLIDESHOW') ?></p>
-                                    <p class="slideshow"><a class="play desc" href="<?= $slideshowUrl ?>"><?= xg_html('START_SLIDESHOW') ?></a></p>
+                                    <p class="slideshow"><a class="play desc" href="<?= xnhtmlentities($slideshowUrl) ?>"><?= xg_html('START_SLIDESHOW') ?></a></p>
                                 </div>
                             </div>
                         <?php

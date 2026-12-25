@@ -163,6 +163,7 @@ final class Collective_Request {
      * $_POST['file:status'], 'file:size' and 'file:type' tell how the upload went.
      */
     private static function prepareUploads(): void {
+        self::addUploadsInParts();
         foreach ($_FILES as $field => $file) {
             if (is_array($file['name'])) { continue; } // name[] fields are read from $_FILES
             if ($file['error'] === UPLOAD_ERR_NO_FILE) {
@@ -174,6 +175,19 @@ final class Collective_Request {
             $_POST[$field . ':status'] = $_REQUEST[$field . ':status'] = $file['error'];
             $_POST[$field . ':size'] = $file['size'];
             $_POST[$field . ':type'] = $file['error'] === UPLOAD_ERR_OK ? Collective_Files::detectType($file['tmp_name'], $file['name']) : $file['type'];
+        }
+    }
+
+    /** Adds the files that were sent in parts to $_FILES. The form names them: uploaded[field] = key, uploadedName[field] = name. */
+    private static function addUploadsInParts(): void {
+        $keys = $_POST['uploaded'] ?? null;
+        $names = $_POST['uploadedName'] ?? null;
+        unset($_POST['uploaded'], $_POST['uploadedName'], $_REQUEST['uploaded'], $_REQUEST['uploadedName']);
+        if (! is_array($keys)) { return; }
+        foreach ($keys as $field => $key) {
+            if (! is_string($key) || ! preg_match('/^\w+$/D', (string) $field)) { continue; }
+            $name = is_array($names) && is_string($names[$field] ?? null) ? $names[$field] : 'file';
+            $_FILES[$field] = Collective_Uploads::take($key, $name) ?? array('name' => $name, 'type' => '', 'tmp_name' => '', 'error' => UPLOAD_ERR_PARTIAL, 'size' => 0);
         }
     }
 }

@@ -11,9 +11,11 @@
                             <h3><?= xg_html('UPLOAD_VIDEOS_FROM') ?></h3>
                             <?php
                             W_Cache::getWidget('main')->dispatch('mediauploader', 'container', array(array(
-                                    'acceptedFormatsMessageHtml' => xg_html('EACH_VIDEO_MAY_BE_100MB'),
-                                    'helpMessageHtml' => xg_html('HAVING_PROBLEMS_WITH_VIDEO_UPLOADER', 'href="' . xnhtmlentities($this->_widget->buildUrl('video', 'new')) . '"'),
-                                    'javaRequiredMessageHtml' => xg_html('VIDEO_UPLOADER_REQUIRES_JAVA', 'href="http://java.com"', 'href="' . xnhtmlentities($this->_widget->buildUrl('video', 'new')) . '"')))); ?>
+                                    'type' => 'videos',
+                                    'uploadUrl' => $this->_widget->buildUrl('video', 'createWithUploader'),
+                                    'successUrl' => $this->_widget->buildUrl('video', 'listForContributor', array('screenName' => $this->_user->screenName, 'uploaded' => 1)),
+                                    'simpleUrl' => $this->_widget->buildUrl('video', 'new'),
+                                    'visibility' => Video_UserHelper::load($this->_user)->my->defaultVisibility))); ?>
                         </div>
                     </div>
                 </div>
@@ -43,9 +45,4 @@
         </div>
     </div>
 </div>
-<?php
-W_Cache::getWidget('main')->dispatch('mediauploader', 'footer', array(array(
-        'type' => 'videos',
-        'uploadUrl' => $this->_widget->buildUrl('video', 'createWithUploader'),
-        'successUrl' => $this->_widget->buildUrl('video', 'listForContributor', array('screenName' => XN_Profile::current()->screenName, 'uploaded' => 1))))); ?>
 <?php xg_footer(); ?>

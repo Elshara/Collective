@@ -49,10 +49,6 @@ class Video_IndexController extends W_Controller {
                                                      XN_Filter('my.conversionStatus','!like','in progress'),
                                                      XN_Filter('my.conversionStatus','!like','failed'))));
     }
-    
-    public function action_acceptEmailContent() {
-        return $this->_widget->dispatch('video', 'uploadByMail');
-    }
 
     /**
      * Displays the detail page for the specified content object.

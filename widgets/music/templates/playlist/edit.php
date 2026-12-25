@@ -68,14 +68,9 @@
                                         <?php
                                         }
                                         if($myTrack || XG_SecurityHelper::userIsAdmin() || ($track->my->enableProfileUsage) ){
-                                            if($myTrack || XG_SecurityHelper::userIsAdmin() || ($track->my->enableDownloadLink) ){ ?>
-                                            <a href="<?= xnhtmlentities($track->my->audioUrl) ?>" class="left play-button"><?php
-                                            } else { ?>
-                                            <a href="#" _href="<?= xnhtmlentities($track->my->audioUrl) ?>" class="left play-button"><?php
-                                            }
-                                        ?><img alt="<?= xg_html('PLAY') ?>" src="<?= xg_cdn('/xn_resources/widgets/music/gfx/miniplayer.gif') ?>" width="21" height="16"/></a><?php
+                                            echo XG_PlayerHelper::playButton($track, 'left');
                                         } ?>
-                                            <span class="time"><?= $track->my->duration ?></span>
+                                            <span class="time"><?= XG_PlayerHelper::duration($track) ?></span>
                                             <span class="song"><?= xnhtmlentities($track->my->artist) ?><?= ($track->my->artist && $track->my->trackTitle)?' &mdash;':'' ?>
                                             <?= xnhtmlentities($track->my->trackTitle) ?></span>
                                         </li><?php
@@ -124,6 +119,5 @@
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.music.playlist.edit', 'xg.music.shared.buttonplayer'); ?>
-<!--[if gt IE 5.5]><script src="<?= xg_cdn('/xn_resources/widgets/shared/js/setInnerHtmlFromExternalScript.js') ?>"></script><![endif]-->
+<?php XG_App::ningLoaderRequire('xg.music.playlist.edit'); ?>
 <?php xg_footer(); ?>

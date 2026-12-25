@@ -1,38 +1,34 @@
-dojo.provide('xg.index.embeddable.list');
+/**
+ * The page with badges and players: changes the preview and the code when an option changes.
+ */
+(function() {
+    'use strict';
 
-dojo.require('dojo.lfx.*');
-
-xg.index.embeddable.list = {
-    updateIndividualBadge: function(updateUrl) {
-        var fieldset = dojo.byId('xg_individual_badge_fieldset');
-        var inputs = fieldset.getElementsByTagName('input');
-        var customTextInput = inputs[0];
-        var embedCodeInput = inputs[1];
-        var containers = dojo.html.getElementsByClass('badge-container', fieldset);
-        var previewDiv = (containers.length == 0 ? fieldset.getElementsByTagName('div')[1] : containers[0]);
-        dojo.io.bind({
-            url: updateUrl + '&customText=' + encodeURIComponent(customTextInput.value),
-            preventCache: true,
-            sync: true,
-            encoding: 'utf-8',
-            mimetype: 'text/javascript',
-            load: dojo.lang.hitch(this, function(type, data, event){
-                embedCodeInput.value = data.embedCode;
-                previewDiv.innerHTML = data.previewEmbedCode;
-				dojo.lfx.highlight(embedCodeInput, /*#ff6*/[255,255,102], 300).play(600);
-            })
-        });
-    },
-    
-    postToMySpace: function(T, C, U, L) {
-        var targetUrl = 'http://www.myspace.com/index.cfm?fuseaction=postto&' + 't=' + encodeURIComponent(T)
-        + '&c=' + encodeURIComponent(C) + '&u=' + encodeURIComponent(U) + '&l=' + L;
-        window.open(targetUrl);
-    },
-    
-    postToFacebook: function(fbUrl) {
-        u=location.href;
-        window.open(fbUrl,'sharer','toolbar=0,status=0,width=626,height=436');
-        return false;
+    function escape(text) {
+        return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     }
-};
+
+    document.querySelectorAll('.xg_embed_card').forEach(function(card) {
+        var frame = card.querySelector('iframe'), code = card.querySelector('textarea');
+
+        function update() {
+            var url = new URL(frame.src), size = card.querySelector('[data-size]'), text = card.querySelector('[data-parameter]'), source = card.querySelector('[data-parameters]');
+            if (text) {
+                if (text.value.trim() === text.defaultValue) { url.searchParams.delete(text.dataset.parameter); } else { url.searchParams.set(text.dataset.parameter, text.value.trim()); }
+            }
+            if (source) {
+                Array.from(source.options).forEach(function(option) { new URLSearchParams(option.value).forEach(function(value, name) { url.searchParams.delete(name); }); });
+                new URLSearchParams(source.value).forEach(function(value, name) { url.searchParams.set(name, value); });
+            }
+            if (size) {
+                var parts = size.value.split('x');
+                frame.width = parts[0];
+                frame.height = parts[1];
+            }
+            if (frame.src !== url.href) { frame.src = url.href; }
+            code.value = code.value.replace(/ src="[^"]*"/, function() { return ' src="' + escape(url.href) + '"'; })
+                    .replace(/ width="[^"]*"/, ' width="' + frame.width + '"').replace(/ height="[^"]*"/, ' height="' + frame.height + '"');
+        }
+        card.addEventListener('change', update);
+    });
+})();

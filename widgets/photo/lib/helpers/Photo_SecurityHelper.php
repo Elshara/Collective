@@ -304,24 +304,15 @@ class Photo_SecurityHelper {
         return XG_HttpHelper::signUpUrl($target);
     }
 
-    private static function randomString($length){
-       $characters = array('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-       for (; mb_strlen($randomString) < $length;){
-           $randomString .= $characters[mt_rand(0, count($characters)-1)];
-       }
-       return $randomString;
-    }
-
+    /** Returns the code with which people who are not members see the players and feeds of a private network. */
     public static function embeddableAccessCode() {
-        $widget = W_Cache::getWidget('photo');
-        if (! $widget->privateConfig['embeddableAccessCode']) {
-            $widget->privateConfig['embeddableAccessCode'] = self::randomString(32);
-            $widget->saveConfig();
-        }
-        return $widget->privateConfig['embeddableAccessCode'];
+        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
+        return XG_EmbeddableHelper::accessCode();
     }
 
+    /** Whether a player or feed may show its content. @param $urlParameters array  x - access code */
     public static function canAccessEmbeddableData($urlParameters) {
-        return Photo_PrivacyHelper::getPrivacyType() == 'public' || $urlParameters['x'] == self::embeddableAccessCode();
+        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
+        return XG_EmbeddableHelper::isAllowed($urlParameters);
     }
 }

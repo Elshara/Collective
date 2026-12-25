@@ -5,11 +5,8 @@
     </div>
     <div class="xg_module_body">
         <?php
-        if(User::isMember(XN_Profile::current())) {
-            $this->_widget->dispatch('profile', 'embeddable', array(array('username' => XN_Profile::current()->screenName,'internal'=>1)));
-        }else {
-			W_Cache::getWidget('main')->dispatch('embeddable', 'embeddable', array(array('large' => false, 'includeFooterLink' => false, 'internal'=>1)));
-        } ?>
+        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
+        echo XG_EmbeddableHelper::card(User::isMember(XN_Profile::current()) ? XG_EmbeddableHelper::memberBadge(XN_Profile::current()->screenName) : XG_EmbeddableHelper::networkBadge(false)); ?>
     </div>
     <div class="xg_module_foot">
         <p class="right"><a href="<?= xnhtmlentities($galleryUrl) ?>"><?= xg_html('GET_MORE_BADGES') ?></a></p>

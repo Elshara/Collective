@@ -25,7 +25,7 @@ if ($this->myOwnFavorites) {
 				'titleHtml' => xg_headline($titleHtml,array(
 					'count' => $this->numPhotos,
 					'avatarUser' => $this->user,
-					'byline2Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink(array('owner' => $this->user->title, 'favorites' => true, 'sort' => $_GET['sort'])) : NULL)),
+					'byline2Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink('favorites', $this->user->title, $_GET['sort']) : NULL)),
                 'objects' => $this->photos,
                 'numObjects' => $this->numPhotos,
                 'rowSize' => 5,

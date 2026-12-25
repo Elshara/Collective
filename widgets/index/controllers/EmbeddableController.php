@@ -1,367 +1,141 @@
 <?php
 
 /**
- * Dispatches requests pertaining to <embed> elements that can be put
- * on MySpace pages and other external sites.
+ * Pages with the badges and players that people can put on other websites.
  */
 class Index_EmbeddableController extends W_Controller {
 
+    /** Pictures that the owner can choose: name of the form field => setting. */
+    private static $images = array('bgImage' => 'embeds_backgroundImageUrl', 'badgeFgImage' => 'embeds_badgeLogoImageUrl', 'playerLogoImage' => 'embeds_playerLogoImageUrl');
+
+    protected function _before() {
+        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
+        XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
+    }
+
+    public function action_overridePrivacy($action) {
+        // The page for frames checks the access code itself
+        return $action == 'embeddable';
+    }
+
     /**
-     * Displays the form for customizing the embeddables.
+     * Displays the badges and players that the network offers, with the code for other websites.
+     */
+    public function action_list() {
+        $modules = XG_ModuleHelper::getEnabledModules();
+        $isMember = User::isMember($this->_user);
+        $screenName = $this->_user->screenName;
+        $name = xnhtmlentities(XN_Application::load()->name);
+        $sizes = array();
+        foreach (XG_EmbeddableHelper::sizes() as $size => $dimensions) { $sizes[] = array('label' => xg_text(mb_strtoupper($size) . '_N_PIXELS_WIDE', $dimensions[0]), 'width' => $dimensions[0], 'height' => $dimensions[1]); }
+        $this->badges = array();
+        $this->players = array();
+        if ($isMember) {
+            $this->badges[] = array('title' => xg_text('MEMBER_BADGE'), 'textHtml' => xg_html('WEAR_IT_WITH_PRIDE', $name), 'hasCustomText' => true,
+                    'url' => W_Cache::getWidget('profiles')->buildUrl('profile', 'embeddable', array('username' => $screenName)), 'width' => 280, 'height' => 70,
+                    'linkUrl' => User::quickProfileUrl($screenName), 'linkHtml' => xg_html('VIEW_PAGE_ON_APPNAME', $name));
+        }
+        if (! XG_App::appIsPrivate()) {
+            foreach (array('LARGE' => 260, 'SMALL' => 70) as $size => $height) {
+                $this->badges[] = array('title' => xg_text('NETWORK_BADGE_' . $size), 'textHtml' => xg_html('SPREAD_THE_WORD_NETWORK_BADGE_' . $size, $name),
+                        'url' => $this->_buildUrl('embeddable', 'embeddable', $size == 'LARGE' ? array('large' => 1) : array()), 'width' => 280, 'height' => $height,
+                        'linkUrl' => '/', 'linkHtml' => xg_html('VISIT_APPNAME', $name));
+            }
+        }
+        if ($modules['photo']) {
+            W_Cache::getWidget('photo')->includeFileOnce('/lib/helpers/Photo_AlbumHelper.php');
+            $sources = array(xg_text('FROM_THE_BAZEL') => array('photoSet' => 'all'), xg_text('FEATURED') => array('photoSet' => 'promoted'));
+            if ($isMember) {
+                $sources = array(xg_text('MY_MOST_RECENT') => array('photoSet' => 'for_contributor', 'contributorName' => $screenName)) + $sources;
+                foreach (array_slice(Photo_AlbumHelper::getAllAvailableAlbums($screenName), 0, 100, true) as $id => $title) { $sources[$title] = array('photoSet' => 'album_' . $id); }
+            }
+            $this->players[] = array('title' => xg_text('PHOTO_SLIDESHOW_PROPER'), 'textHtml' => xg_html('DISPLAY_SELECTION_OF_PHOTOS'), 'sources' => $sources, 'sizes' => $sizes,
+                    'url' => W_Cache::getWidget('photo')->buildUrl('photo', 'embeddable'), 'linkUrl' => W_Cache::getWidget('photo')->buildUrl('photo', 'index'), 'linkHtml' => xg_html('FIND_MORE_PHOTOS_LIKE_THIS', $name));
+        }
+        if ($modules['music']) {
+            W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_PlaylistHelper.php');
+            $sources = array(xg_text('NETWORK_PLAYLIST') => array(), xg_text('MOST_RECENT') => array('list' => 'most_recent'), xg_text('FEATURED_TRACKS') => array('list' => 'featured'), xg_text('HIGHEST_RATED') => array('list' => 'highest_rated'));
+            $playlistId = $isMember ? Music_PlaylistHelper::get(User::load($this->_user), 'defaultPlaylist') : null;
+            if ($playlistId) { $sources = array(xg_text('MY_PLAYLIST') => array('list' => $playlistId)) + $sources; }
+            $this->players[] = array('title' => xg_text('MUSIC_PLAYER'), 'textHtml' => xg_html('PLAY_MUSIC_ON_WEBSITE'), 'sources' => $sources, 'sizes' => array_slice($sizes, 1),
+                    'url' => W_Cache::getWidget('music')->buildUrl('playlist', 'embeddable'), 'linkUrl' => '/', 'linkHtml' => xg_html('FIND_MORE_MUSIC_LIKE_THIS', $name));
+        }
+        if ($modules['video']) {
+            $sources = array(xg_text('MOST_RECENT') => array('list' => 'most_recent'), xg_text('HIGHEST_RATED') => array('list' => 'highest_rated'), xg_text('FEATURED') => array('list' => 'promoted'));
+            if ($isMember) { $sources += array(xg_text('MY_MOST_RECENT') => array('list' => 'most_recent', 'contributorName' => $screenName)); }
+            $this->players[] = array('title' => xg_text('VIDEO_PLAYER'), 'textHtml' => xg_html('ADD_A_VIDEO_MORE_OPTIONS', xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'index')), $name), 'sources' => $sources, 'sizes' => $sizes,
+                    'url' => W_Cache::getWidget('video')->buildUrl('video', 'embeddable'), 'linkUrl' => W_Cache::getWidget('video')->buildUrl('video', 'index'), 'linkHtml' => xg_html('FIND_MORE_VIDEOS_LIKE_THIS', $name));
+        }
+    }
+
+    /**
+     * Shows the badge of the network inside a frame, on this network or on another website.
+     *
+     * Expected GET parameters:
+     *     large - 1 to show pictures of members, too
+     *     x - access code, for networks that are not public
+     *     and settings for a preview: see XG_EmbeddableHelper::startPage() and memberBadge()
+     */
+    public function action_embeddable() {
+        $this->options = $_GET;
+        $this->isLarge = $_GET['large'] && XG_EmbeddableHelper::isAllowed($_GET);
+    }
+
+    /**
+     * Displays the form for the colors and logos of the badges and players.
      */
     public function action_edit() {
         XG_SecurityHelper::redirectIfNotAdmin();
-
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-
-        $defaults = array(
-            'submitAction' => 'save',
-            'badgeBranding' => (XG_EmbeddableHelper::getBadgeLogoUrl() ? 'logo' : 'name'),
-            'badgePreview' => 'profile',
-            'bgColor' => XG_EmbeddableHelper::getBackgroundColor(),
-            'badgeFgColor' => XG_EmbeddableHelper::getNetworkNameColor(),
-            'playerBranding' => XG_EmbeddableHelper::getPlayerBrandFormat(),
-        );
-        $this->enabledModules = XG_ModuleHelper::getEnabledModules();
-        $defaults['playerPreview'] = ($this->enabledModules['video'] ? 'video'
-                : ($this->enabledModules['photo'] ? 'photo' : 'music'));
-
-        $this->imageUrls = array(
-            'bgImage' => XG_EmbeddableHelper::getBackgroundImageUrl(),
-            'bgOriginalImage' => XG_EmbeddableHelper::getBackgroundOriginalImageUrl(),
-            'badgeFgImage' => XG_EmbeddableHelper::getBadgeLogoUrl(),
-            'playerLogoImage' => XG_EmbeddableHelper::getPlayerLogoUrl(),
-        );
-
-        //  Form may have been submitted for preview or save
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            if ($_POST['submitAction'] == 'preview') {
-                //  Form was submitted because an image was selected.  This image
-                //    should be saved just to update the preview - it's not final.
-                foreach (array('bgImage', 'badgeFgImage', 'playerLogoImage') as $name) {
-                    switch($_POST[$name . '_action']) {
-                        case 'add':
-                            switch($name) {
-                                case 'badgeFgImage':
-                                    $defaults['badgeBranding'] = 'logo';
-                                    break;
-                                case 'playerLogoImage':
-                                    $defaults['playerBranding'] = 'logo';
-                                    break;
-                            }
-
-                            if ($name == 'bgImage') {
-                                $this->imageUrls['bgImage'] = $this->imageUrls['bgOriginalImage'] = self::addCustomizationImage('bgImage', $_POST);
-                            } else {
-                                $this->imageUrls[$name] = self::addCustomizationImage($name, $_POST);
-                            }
-                            break;
-                        case 'keep':
-                            $this->imageUrls[$name] = $_POST[$name . '_currentUrl'];
-                            break;
-                    }
-                }
-
-                //  Some settings on the page are not automatically maintained across
-                //    the reload - reset them
-                if (!array_key_exists('bgOriginalImage', (array) $this->imageUrls)) {
-                    $this->imageUrls['bgOriginalImage'] = $_POST['bgOriginalImage_currentUrl'];
-                }
-                $defaults['badgePreview'] = $_POST['badgePreview'];
-                $defaults['playerPreview'] = $_POST['playerPreview'];
-                $defaults['bgColor'] = $_POST['bgColor'];
-                $defaults['badgeFgColor'] = $_POST['badgeFgColor'];
-            }
-            else if ($_POST['submitAction'] == 'save') {
-                $this->forwardTo('update');
-                return;
-            }
-        }
-
-        W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_PlaylistHelper.php');
-        W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_TrackHelper.php');
-
-        $networkPlaylistInfo = Music_PlaylistHelper::loadOrCreateDefaultNetworkPlaylist();
-        $networkPlaylist = $networkPlaylistInfo['playlist'];
-        $this->defaultPlaylistUrl = Music_PlaylistHelper::getUrl($networkPlaylist->id);
-
-        $this->form = new XNC_Form($defaults);
-        $this->defaults = $defaults;
+        $this->imageUrls = array();
+        foreach (self::$images as $name => $setting) { $this->imageUrls[$name] = $this->_widget->privateConfig[$setting]; }
+        $this->form = new XNC_Form(array(
+                'badgeBranding' => $this->imageUrls['badgeFgImage'] ? 'logo' : 'name',
+                'playerBranding' => XG_EmbeddableHelper::getPlayerBrandFormat()));
+        $this->colors = array('bgColor' => XG_EmbeddableHelper::getBackgroundColor(), 'badgeFgColor' => XG_EmbeddableHelper::getNetworkNameColor());
+        $modules = XG_ModuleHelper::getEnabledModules();
+        $this->badgePreviews = array(
+                xg_text('MEMBER_BADGE') => W_Cache::getWidget('profiles')->buildUrl('profile', 'embeddable', array('username' => $this->_user->screenName)),
+                xg_text('LARGE_NETWORK_BADGE') => $this->_buildUrl('embeddable', 'embeddable', array('large' => 1)),
+                xg_text('SMALL_NETWORK_BADGE') => $this->_buildUrl('embeddable', 'embeddable'));
+        $this->playerPreviews = array();
+        if ($modules['photo']) { $this->playerPreviews[xg_text('PHOTO_SLIDESHOW_PROPER')] = W_Cache::getWidget('photo')->buildUrl('photo', 'embeddable'); }
+        if ($modules['video']) { $this->playerPreviews[xg_text('VIDEO_PLAYER')] = W_Cache::getWidget('video')->buildUrl('video', 'embeddable'); }
+        $this->playerPreviews[xg_text('MUSIC_PLAYER')] = W_Cache::getWidget('music')->buildUrl('playlist', 'embeddable');
     }
 
     /**
-     * Processes the form for customizing the embeddables.
+     * Processes the form for the colors and logos of the badges and players.
+     *
+     * Expected POST parameters:
+     *     bgColor, badgeFgColor - colors, such as #336699
+     *     badgeBranding - "name" or "logo"
+     *     playerBranding - "none", "name" or "logo"
+     *     bgImage, badgeFgImage, playerLogoImage - uploaded pictures (optional)
+     *     bgImage_remove, badgeFgImage_remove, playerLogoImage_remove - whether to remove the present picture
      */
     public function action_update() {
         XG_SecurityHelper::redirectIfNotAdmin();
-
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('edit', 'embeddable'); }
         $settings = array();
-        $settings['embeds_backgroundColor'] = mb_substr($_POST['bgColor'], 1);
-        if ($_POST['bgImage_action'] == 'keep') {
-            $settings['embeds_backgroundOriginalImageUrl'] = $_POST['bgOriginalImage_currentUrl'];
-            $settings['embeds_backgroundImageUrl'] = $_POST['bgImage_currentUrl'];
-        } else {
-            $settings['embeds_backgroundOriginalImageUrl'] = '';
-            $settings['embeds_backgroundImageUrl'] = '';
+        foreach (array('bgColor' => 'embeds_backgroundColor', 'badgeFgColor' => 'embeds_networkNameColor') as $name => $setting) {
+            if (preg_match('/^#?([0-9a-f]{6})$/i', (string) $_POST[$name], $matches)) { $settings[$setting] = mb_strtoupper($matches[1]); }
         }
-        if ($_POST['badgeBranding'] == 'logo' && $_POST['badgeFgImage_action'] != 'remove') {
-            $settings['embeds_badgeLogoImageUrl'] = $_POST['badgeFgImage_currentUrl'];
-        } else {
-            $settings['embeds_badgeLogoImageUrl'] = '';
+        foreach (self::$images as $name => $setting) {
+            if ($_POST[$name] && ! $_POST["$name:status"]) {
+                if (! in_array($_POST["$name:type"], array('image/jpeg', 'image/png', 'image/gif', 'image/webp'))) { continue; }
+                $image = XN_Content::create('PlayerCustomizationImage');
+                $image->set('data', $_POST[$name], XN_Attribute::UPLOADEDFILE);
+                $image->save();
+                $settings[$setting] = $image->fileUrl('data');
+            } elseif ($_POST[$name . '_remove']) {
+                $settings[$setting] = '';
+            }
         }
-        if ($_POST['playerBranding'] == 'logo'&& $_POST['playerLogoImage_action'] != 'remove') {
-            $settings['embeds_playerLogoImageUrl'] = $_POST['playerLogoImage_currentUrl'];
-        } else  {
-            $settings['embeds_playerLogoImageUrl'] = '';
-        }
-                
-        $settings['embeds_displayNameInPlayer'] = ($_POST['playerBranding'] == 'name' ? 'Y' : '');
-        $settings['embeds_networkNameColor'] = mb_substr($_POST['badgeFgColor'], 1);
-
+        if ($_POST['badgeBranding'] == 'name') { $settings['embeds_badgeLogoImageUrl'] = ''; }
+        if ($_POST['playerBranding'] != 'logo') { $settings['embeds_playerLogoImageUrl'] = ''; }
+        $settings['embeds_displayNameInPlayer'] = $_POST['playerBranding'] == 'name' ? 'Y' : '';
         XG_EmbeddableHelper::setEmbedCustomization($settings);
-
-        //  TODO: delete any player customization images not currently selected?
-
-        // Redirect to gallery page
         $this->redirectTo('edit', 'embeddable', array('saved' => 1));
     }
 
-    /**
-    * Displays a list of <embed> elements offered by the network: badges, slideshow, etc.
-     */
-    public function action_list() {
-
-        XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-
-        $this->json = new NF_JSON();
-        $enabledModules = XG_ModuleHelper::getEnabledModules();
-
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        $defaultSizes = array(
-                    array('label' => xg_text('LARGE_N_PIXELS_WIDE', XG_EmbeddableHelper::LARGE_SLIDESHOW_WIDTH), 'width' => XG_EmbeddableHelper::LARGE_SLIDESHOW_WIDTH, 'height' => XG_EmbeddableHelper::LARGE_SLIDESHOW_HEIGHT),
-                    array('label' => xg_text('MEDIUM_N_PIXELS_WIDE', 300), 'width' => 300, 'height' => 253, 'selected' => true),
-                    array('label' => xg_text('SMALL_N_PIXELS_WIDE', XG_EmbeddableHelper::SMALL_SLIDESHOW_WIDTH), 'width' => XG_EmbeddableHelper::SMALL_SLIDESHOW_WIDTH, 'height' => XG_EmbeddableHelper::SMALL_SLIDESHOW_HEIGHT));
-        // Photos
-        if ($enabledModules['photo']) {
-            W_Cache::getWidget('photo')->includeFileOnce('/lib/helpers/Photo_AlbumHelper.php');
-            $this->photoSlideshowSourceOptions = array();
-            if (User::isMember($this->_user)) {
-                $this->photoSlideshowSourceOptions[] = array('label' => xg_text('MY_MOST_RECENT'), 'photoSet' => 'for_contributor', 'selected' => true, 'noPhotosMessage' => xg_text('PERSON_DOES_NOT_HAVE_PHOTOS'));
-            }
-            $this->photoSlideshowSourceOptions[] = array('label' => xg_text('FROM_THE_BAZEL'), 'photoSet' => 'all', 'selected' => ! $this->photoSlideshowSourceOptions, 'noPhotosMessage' => xg_text('NETWORK_DOES_NOT_HAVE_PHOTOS'));
-            foreach(Photo_AlbumHelper::getAllAvailableAlbums($this->_user->screenName) as $id => $name) {
-                $this->photoSlideshowSourceOptions[] = array('label' => $name, 'photoSet' => 'album_' . $id, 'noPhotosMessage' => xg_text('ALBUM_DOES_NOT_HAVE_PHOTOS'));
-            }
-            foreach ($this->photoSlideshowSourceOptions as $option) {
-                if ($option['selected']) { $this->defaultPhotoSlideshowSourceOption = $option; }
-            }
-            $this->photoSlideshowSizeOptions = $defaultSizes;
-            foreach ($this->photoSlideshowSizeOptions as $option) {
-                if ($option['selected']) { $this->defaultPhotoSlideshowSizeOption = $option; }
-            }
-        }
-        //the correspondence table between the dropdown values of /main/facebook/setup and /main/embeddable/list
-        $this->facebookPhotoSourceReference = array(
-            'default' => 'all'
-            );
-
-
-        // Music
-        W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_PlaylistHelper.php');
-        W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_TrackHelper.php');
-        $this->musicPlayerSourceOptions = array();
-        $networkPlaylistInfo = Music_PlaylistHelper::loadOrCreateDefaultNetworkPlaylist();
-        $networkPlaylist = $networkPlaylistInfo['playlist'];
-        $this->musicPlayerSourceOptions[] = array('label' => xg_html('NETWORK_PLAYLIST'),
-                'playlist' => 'network',
-                'url' => urlencode(Music_PlaylistHelper::getUrl($networkPlaylist->id)),
-                'selected' => !User::isMember($this->_user),
-                'displayContributor' => 0,
-                'noMusicMessage' => xg_text('NETWORK_DOES_NOT_HAVE_MUSIC'));
-        $this->musicPlayerSourceOptions[] = array('label' => xg_html('MOST_RECENT'),
-                'playlist' => 'recent',
-                'url' => urlencode(Music_PlaylistHelper::getUrl('most_recent')),
-                'displayContributor' => 1,
-                'noMusicMessage' => xg_text('NETWORK_DOES_NOT_HAVE_MUSIC'));
-        $this->musicPlayerSourceOptions[] = array('label' => xg_html('FEATURED_TRACKS'),
-                'playlist' => 'promoted',
-                'url' => urlencode(Music_PlaylistHelper::getUrl('featured')),
-                'displayContributor' => 1,
-                'noMusicMessage' => xg_text('NO_FEATURED_TRACKS'));
-        $this->musicPlayerSourceOptions[] = array('label' => xg_html('HIGHEST_RATED'),
-                'playlist' => 'rated',
-                'url' => urlencode(Music_PlaylistHelper::getUrl('highest_rated')),
-                'displayContributor' => 1,
-                'noMusicMessage' => xg_text('NETWORK_DOES_NOT_HAVE_MUSIC'));
-        if (User::isMember($this->_user)) {
-            $userPlaylistInfo = Music_PlaylistHelper::loadOrCreateDefaultUserPlaylist($this->_user);
-            $userPlaylist = $userPlaylistInfo['playlist'];
-            $this->musicPlayerSourceOptions[] = array('label' => xg_html('MY_PLAYLIST'),
-                    'url' => urlencode(Music_PlaylistHelper::getUrl($userPlaylist->id)),
-                    'playlist' => 'user',
-                    'selected' => true, 'userOwned' => true,
-                    'displayContributor' => 0,
-                    'noMusicMessage' => xg_text('PERSON_DOES_NOT_HAVE_MUSIC'));
-        }
-        foreach ($this->musicPlayerSourceOptions as $option) {
-            if ($option['selected']) { $this->defaultMusicPlayerSourceOption = $option; }
-        }
-        $this->musicPlayerSizeOptions = $defaultSizes;
-        foreach ($this->musicPlayerSizeOptions as $option) {
-            if ($option['selected']) { $this->defaultMusicPlayerSizeOption = $option; }
-        }
-        $this->displayMusicContributor = $this->defaultMusicPlayerSourceOption['displayContributor'];
-        //the correspondence table between the dropdown values of /main/facebook/setup and /main/embeddable/list
-        $this->facebookMusicSourceReference = array(
-            'default'   => 'recent',
-            'rated'     => 'rated',
-            'promoted'  => 'promoted'
-            );
-
-        // Video
-        if ($enabledModules['video']) {
-            $this->videoPlayerSourceOptions = array();
-            $this->videoPlayerSourceOptions[] = array('label' => xg_html('MOST_RECENT'),
-                    'videoID' => 'most_recent', 'selected' => true, 'noVideosMessage' => xg_text('NETWORK_DOES_NOT_HAVE_VIDEOS'));
-            $this->videoPlayerSourceOptions[] = array('label' => xg_html('HIGHEST_RATED'),
-                    'videoID' => 'highest_rated', 'noVideosMessage' => xg_text('NETWORK_DOES_NOT_HAVE_VIDEOS'));
-            $this->videoPlayerSourceOptions[] = array('label' => xg_html('FEATURED'),
-                    'videoID' => 'promoted', 'noVideosMessage' => xg_text('NETWORK_DOES_NOT_HAVE_FEATURED_VIDEOS'));
-            if (User::isMember($this->_user)) {
-                $this->videoPlayerSourceOptions[] = array('label' => xg_html('MOST_RECENT'),
-                        'videoID' => 'user_most_recent', 'userOwned' => true, 'noVideosMessage' => xg_text('PERSON_DOES_NOT_HAVE_VIDEOS'));
-                $this->videoPlayerSourceOptions[] = array('label' => xg_html('HIGHEST_RATED'),
-                        'videoID' => 'user_highest_rated', 'userOwned' => true, 'noVideosMessage' => xg_text('PERSON_DOES_NOT_HAVE_VIDEOS'));
-            }
-            $this->defaultVideoPlayerSourceOption = $this->videoPlayerSourceOptions[0];
-            $this->facebookVideoSourceReference = array(
-                'default'   => 'most_recent',
-                'promoted'  => 'promoted',
-                'rated'     => 'highest_rated'
-                );
-        }
-    }
-
-    /**
-     * Displays the Flash object for the network badge.
-     *
-     * Expected GET parameters:
-     *     Any of the $args parameters can also be passed as GET parameters
-     *
-     * @param $args array  parameters:
-     *     large - whether to show the large badge or the small badge
-     *     customText - optional replacement for the "I'm a member of" text (applies to the user badge)
-     *     fgColor - optional network-name color to override the value in badge-config.xml, e.g., FF0000
-     *     fgImage - optional brand-logo URL to override the value in badge-config.xml; use "none" to specify no image
-     *     fgImageWidth - optional brand-logo width to override the value in badge-config.xml
-     *     fgImageHeight - optional brand-logo height to override the value in badge-config.xml
-     *     bgColor - optional background color to override the value in badge-config.xml, e.g., 333333
-     *     bgImage - optional background image URL to override the value in badge-config.xml; use "none" to specify no image
-     *     includeFooterLink - whether to add a link back to the app
-     *     internal - asking for internal badge
-     */
-    public function action_embeddable($args = array()) {
-        $this->args = array_merge($_GET, $args);
-        $this->args['panel'] = $this->args['large'] ? 'network_large' : 'network_small';
-        if ($this->args['includeFooterLink']) {
-            $this->args['footerLinkUrl'] = xg_absolute_url('/');
-            $this->args['footerLinkHtml'] = xg_html('VISIT_APPNAME', XN_Application::load()->name);
-        }
-        $this->forwardTo('embeddableProper', 'embeddable', array($this->args));
-    }
-
-    /**
-     * Displays the Flash object for the user or network badge.
-     *
-     * @param $args array  parameters:
-     *     panel - which faceplate to display: "network_large", "network_small", or "user"
-     *     username - the screen name, if this is a user badge
-     *     customText - optional replacement for the "I'm a member of" text (applies to the user badge)
-     *     fgColor - optional network-name color to override the value in badge-config.xml, e.g., FF0000
-     *     fgImage - optional brand-logo URL to override the value in badge-config.xml; use "none" to specify no image
-     *     fgImageWidth - optional brand-logo width to override the value in badge-config.xml
-     *     fgImageHeight - optional brand-logo height to override the value in badge-config.xml
-     *     bgColor - optional background color to override the value in badge-config.xml, e.g., 333333
-     *     bgImage - optional background image URL to override the value in badge-config.xml; use "none" to specify no image
-     *     footerLinkUrl - URL for the link back to the app, or null to not have the link
-     *     footerLinkHtml - text for the footer link
-     *     internal - asking for internal badge
-     */
-    public function action_embeddableProper($args) {
-        if (array_key_exists('fgImage', (array) $args) && $args['fgImage']!== 'none') {
-            if (!array_key_exists('fgImageWidth', (array) $args)) {
-                if (preg_match('@\Wwidth=(\d+)@u', $args['fgImage'], $matches)) {
-                    $args['fgImageWidth'] = $matches[1];
-                }
-            }
-            if (!array_key_exists('fgImageHeight', (array) $args)) {
-                if (preg_match('@\Wheight=(\d+)@u', $args['fgImage'], $matches)) {
-                    $args['fgImageHeight'] = $matches[1];
-                }
-            }
-        }
-        if (array_key_exists('embedId', (array) $args)) $this->embedId = $args['embedId'];
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        $this->width = (isset($args['internal']) && $args['internal']) ? '100%' : '206';
-        // Keep these heights in sync with the values in Config.as in the ActionScript [Jon Aquino 2007-06-28]
-        $heights = array('network_large' => 242, 'network_small' => 104, 'user' => 64);
-        $this->height = $heights[$args['panel']];
-        $this->flashVars = array(
-                'networkUrl' => xg_absolute_url('/'),
-                'panel' => $args['panel'],
-                // If overrides are unset, leave them unset - don't set them to any default values,
-                // which will override badge-config.xml values [Jon Aquino 2007-06-28]
-                'backgroundColor' => $args['bgColor'],
-                'backgroundImageUrl' => $args['bgImage'],
-                'networkNameCss' => $args['fgColor'] ? 'h1 { font-family: ' . XG_EmbeddableHelper::getNetworkNameFontFamily() . '; color: #' . $args['fgColor'] . '; }' : null,
-                'logoUrl' => $args['fgImage'],
-                'logoWidth' => $args['fgImageWidth'],
-                'logoHeight' => $args['fgImageHeight']);
-        //TODO In changing the way the sidebar is rendered I've broken this.  $args['username'] used to always be set when we reached here.
-        if ($args['panel'] == 'user' && $args['username']) {
-            $this->flashVars['username'] = ($args['username'] ? $args['username'] : $this->_user->screenName);
-            $this->flashVars['avatarUrl'] = XG_UserHelper::getThumbnailUrl(XG_Cache::profiles($this->flashVars['username']), 48, 48);
-            $this->flashVars['iAmMemberText'] = $args['customText'];
-        }
-        $this->swfUrl = xg_cdn($this->_widget->buildResourceUrl('swf/badge.swf'));
-        $this->flashVars['configXmlUrl'] = XG_EmbeddableHelper::addGenerationTimeParameter(xg_cdn('/xn_resources/instances/main/embeddable/badge-config.xml', FALSE));
-        $this->footerLinkUrl = $args['footerLinkUrl'];
-        $this->footerLinkHtml = $args['footerLinkHtml'];
-        $this->internal = $args['internal'];
-    }
-
-    /**
-     * Saves an uploaded image so that it can be shown in the preview swfs and
-     *   potentially set permanently
-     *
-     * @param $name string Name of image to save
-     * @param $post array Post data
-     * @return string File API URL for newly saved image
-     */
-    protected function addCustomizationImage($name, $post) {
-        //  Save the uploaded file into a content object
-        $mimeType = $post[$name . ':type'];
-        $newImage = XN_Content::create('PlayerCustomizationImage');
-        $newImage->set('data', $post[$name], XN_Attribute::UPLOADEDFILE);
-        $newImage->save();
-        $newImageUrl = $newImage->fileUrl('data');
-
-        //  Ensure that the URL has correct dimensions and some additional info
-        $newImageDimensions = $newImage->imageDimensions('data');
-        if (is_array($newImageDimensions) && isset($newImageDimensions[0]) && isset($newImageDimensions[1])) {
-            $newImageUrl = XG_HttpHelper::addParameter($newImageUrl, 'width', $newImageDimensions[0]);
-            $newImageUrl = XG_HttpHelper::addParameter($newImageUrl, 'height', $newImageDimensions[1]);
-        }
-        $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'xn_auth','no');
-        $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'id', urlencode($newImage->id));
-        if (preg_match('@image/(.*)@u', $mimeType, $matches)) {
-            $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'type',$matches[1]);
-        }
-
-        return $newImageUrl;
-    }
 }

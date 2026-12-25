@@ -168,7 +168,7 @@ class Index_AppearanceHelper {
     }
 
     /** Returns #222 or #fff, whichever can be read better on the given color. */
-    private static function textColorOn($color) {
+    public static function textColorOn($color) {
         $color = preg_replace('/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i', '$1$1$2$2$3$3', trim(strip_tags((string) $color)));
         if (! preg_match('/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $color, $parts)) { return '#fff'; }
         list($red, $green, $blue) = array_map(function ($part) {

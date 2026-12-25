@@ -36,16 +36,13 @@ class Photo_HtmlHelper {
     /**
 	 *  Returns the slideshow link.
      *
-     *  @param      $args	hash	Options
+     *  @param      $photoSet string  see Photo_SlideshowHelper
+     *  @param      $contributorName string  screen name, for some of the sets
+     *  @param      $sort string  alias of a sorting order
      *  @return     string
      */
-    public static function slideshowLink($args) {
-		if ($args['feed_url']) {
-			$url = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshow', array('feed_url' => $args['feed_url']));
-		} else {
-			list ($url,$feedUrl) = Photo_SlideshowHelper::urls($args);
-		}
-		return '<a href="' . qh($url) . '" class="desc play">' . xg_html('VIEW_SLIDESHOW') . '</a>';
+    public static function slideshowLink($photoSet, $contributorName = null, $sort = null) {
+		return '<a href="' . qh(Photo_SlideshowHelper::url($photoSet, $contributorName, $sort)) . '" class="desc play">' . xg_html('VIEW_SLIDESHOW') . '</a>';
     }
 
 

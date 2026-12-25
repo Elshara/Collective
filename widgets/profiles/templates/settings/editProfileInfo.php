@@ -1,5 +1,5 @@
 <?php xg_header('profile', $title = xg_text('MY_SETTINGS') . ' - ' . xg_text('PROFILE'), null); ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.settings.editProfileInfo'); ?>
+
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
@@ -64,18 +64,6 @@
                                         <br/><small><a href="<?= $this->_buildUrl('settings', 'editProfileAddress') ?>"><?= xg_html('CHANGE') ?></a></small>
                                     </dd>
                                 </dl>
-                                <?php if (mb_strlen($this->uploadEmailAddress)) { ?>
-                                <dl>
-                                    <dt><?= xg_html('ADD_BY_PHONE') ?></dt>
-                                    <dd>
-                                        <?= xg_html('ADD_PHOTOS_AND_VIDEOS_TO_APPNAME_FROM_PHONE', xnhtmlentities(XN_Application::load()->name)) ?><br />
-                                        <strong><a id="xg_profiles_settings_email_show" href="mailto:<?= xnhtmlentities($this->uploadEmailAddress) ?>"><?= xnhtmlentities($this->uploadEmailAddress) ?></a></strong><br/>
-                                        <small>
-                                            <a href="#" id="xg_profiles_settings_email_generate"><?= xg_html('GENERATE_NEW_EMAIL_ADDRESS') ?></a>
-                                        </small>
-                                    </dd>
-                                </dl>
-                                <?php } ?>
                             </fieldset>
                             <p class="buttongroup">
                                     <?php

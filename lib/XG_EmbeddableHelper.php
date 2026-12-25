@@ -1,39 +1,215 @@
 <?php
 
 /**
- * Useful functions for working with <embed> embeddables.
+ * Badges and players that members and visitors can put on other websites.
+ *
+ * What they copy is the code of a frame, which shows a small page of this network. Its colors and logos are chosen by
+ * the owner; the addresses of the previews contain settings that have not been saved yet.
  */
 class XG_EmbeddableHelper {
 
-    /** Width of the small slideshow, in pixels */
-    const SMALL_SLIDESHOW_WIDTH = 160;
+    /** Sizes of the players: label => width and height in CSS pixels. */
+    public static function sizes() {
+        return array('large' => array(560, 470), 'medium' => array(400, 350), 'small' => array(280, 260));
+    }
 
-    /** Height of the small slideshow, in pixels */
-    const SMALL_SLIDESHOW_HEIGHT = 148;
+    /**
+     * Returns the HTML of a frame that shows a badge or player.
+     *
+     * @param $url string  the page to show
+     * @param $title string  plain text that says what it is, for people who cannot see it
+     * @param $width integer|string  in CSS pixels, or 100%
+     * @param $height integer  in CSS pixels
+     */
+    public static function frame($url, $title, $width, $height) {
+        if (XG_App::appIsPrivate()) { $url = XG_HttpHelper::addParameter($url, 'x', self::accessCode()); }
+        return '<iframe src="' . xnhtmlentities(xg_absolute_url($url)) . '" title="' . xnhtmlentities($title) . '" width="' . xnhtmlentities($width) . '" height="' . (int) $height
+                . '" style="border:0;max-width:100%" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+    }
 
-    /** Width of the large slideshow, in pixels */
-    const LARGE_SLIDESHOW_WIDTH = 425;
+    /**
+     * Returns the code that people copy: the frame, with a link to the network below it.
+     *
+     * @param $linkUrl string  address of a page with more of the same kind
+     * @param $linkHtml string  its label
+     */
+    public static function code($url, $title, $width, $height, $linkUrl, $linkHtml) {
+        return self::frame($url, $title, $width, $height) . '<br><small><a href="' . xnhtmlentities(xg_absolute_url($linkUrl)) . '">' . $linkHtml . '</a></small>';
+    }
 
-    /** Height of the large slideshow, in pixels */
-    const LARGE_SLIDESHOW_HEIGHT = 346;
+    /**
+     * Returns the box with the code of a badge or player, for a page of the network.
+     *
+     * @param $code string  see code()
+     * @param $isOpen boolean  whether the code is visible from the start, or appears after a click
+     */
+    public static function codeField($code, $isOpen = false) {
+        static $number = 0;
+        $id = 'xg_code_' . ++$number . substr(md5($code), 0, 6);
+        $field = '<span class="xg_code"><textarea id="' . $id . '" rows="3" readonly aria-label="' . xg_html('HTML_EMBED_CODE') . '">' . xnhtmlentities($code) . '</textarea>'
+                . '<button type="button" class="button" data-copy="' . $id . '" data-copied="' . xg_html('COPIED') . '">' . xg_html('COPY') . '</button></span>';
+        return $isOpen ? $field : '<details class="xg_code_box"><summary class="desc embed">' . xg_html('GET_EMBED_CODE') . '</summary>' . $field . '</details>';
+    }
 
-    /** The default width in pixels for uploaded videos */
-    const VIDEO_WIDTH = 448;
+    /** Returns the code with which people who are not members see the badges and players of a private network. */
+    public static function accessCode() {
+        return Collective_Crypto::sign('frames', 'embeddable');
+    }
 
-    /** The default height in pixels for uploaded videos */
-    const VIDEO_HEIGHT = 336;
+    /**
+     * Whether the page inside a frame may show content of the network.
+     *
+     * @param $parameters array  the parameters of its address; x - access code
+     */
+    public static function isAllowed($parameters) {
+        return ! XG_App::appIsPrivate() || Collective_Crypto::verify('frames', 'embeddable', is_string($parameters['x'] ?? null) ? $parameters['x'] : '');
+    }
 
-    /** The height in pixels of the internal video player controls bar*/
-    const VIDEO_PLAYER_CONTROLS_HEIGHT_INTERNAL = 24;
+    // Badges ---------------------------------------------------------------------------------------
 
-    /** The height in pixels of the external video player controls bar*/
-    const VIDEO_PLAYER_CONTROLS_HEIGHT_EXTERNAL = 28;
+    /**
+     * Returns the badge that says that somebody is a member of the network.
+     *
+     * @param $screenName string  the member
+     * @param $text string  replaces "I'm a member of"
+     * @param $options array  see brandLabel()
+     * @return string  HTML
+     */
+    public static function memberBadge($screenName, $text = null, $options = array()) {
+        $profile = XG_Cache::profiles($screenName);
+        $text = mb_strlen(trim((string) $text)) ? mb_substr(trim($text), 0, 100) : xg_text('IM_A_MEMBER_OF');
+        return '<a class="xg_badge" href="' . xnhtmlentities(xg_absolute_url(User::quickProfileUrl($screenName))) . '"><img src="' . xnhtmlentities(XG_UserHelper::getThumbnailUrl($profile, 96, 96)) . '" width="48" height="48" alt="' . xnhtmlentities(xg_username($screenName)) . '">'
+                . '<span><small>' . xnhtmlentities($text) . '</small>' . self::brandLabel($options) . '</span></a>';
+    }
 
-    /** Width of the video player when embedded on another website */
-    const EXTERNAL_VIDEO_PLAYER_WIDTH = 448;
+    /**
+     * Returns the badge of the network.
+     *
+     * @param $isLarge boolean  whether to show pictures of its members, too
+     * @param $options array  see brandLabel()
+     * @return string  HTML
+     */
+    public static function networkBadge($isLarge, $options = array()) {
+        $people = User::find(array(), 0, 8, 'createdDate', 'desc', true);
+        $icon = Collective_Seo::iconUrl(96);
+        $html = '<a class="xg_badge" href="' . xnhtmlentities(xg_absolute_url('/')) . '">' . ($icon ? '<img src="' . xnhtmlentities($icon) . '" width="48" height="48" alt="">' : '')
+                . '<span>' . self::brandLabel($options) . '<small>' . xg_html('N_MEMBERS', $people['numUsers']) . '</small></span></a>';
+        if ($isLarge) {
+            $html .= '<ul class="xg_badge_people">';
+            foreach (XG_Cache::profiles(array_map(function ($user) { return $user->title; }, $people['users'])) as $profile) {
+                $html .= '<li><a href="' . xnhtmlentities(xg_absolute_url(User::quickProfileUrl($profile->screenName))) . '"><img src="' . xnhtmlentities(XG_UserHelper::getThumbnailUrl($profile, 96, 96)) . '" width="48" height="48" alt="' . xnhtmlentities(xg_username($profile)) . '" loading="lazy"></a></li>';
+            }
+            $html .= '</ul>';
+        }
+        return $html;
+    }
 
-    /** Height of the video player when embedded on another website */
-    const EXTERNAL_VIDEO_PLAYER_HEIGHT = 364;
+    /**
+     * Returns the name or logo of the network as badges show it.
+     *
+     * @param $options array  settings that replace those of the owner in a preview: logo - address of a picture; brand - logo or name
+     */
+    private static function brandLabel($options) {
+        $logo = array_key_exists('logo', $options) ? self::ownFile($options['logo']) : self::getBadgeLogoUrl();
+        $name = xnhtmlentities(XN_Application::load()->name);
+        return '<strong>' . ($logo && ($options['brand'] ?? 'logo') == 'logo' ? '<img src="' . xnhtmlentities($logo) . '" alt="' . $name . '">' : $name) . '</strong>';
+    }
+
+    /** Returns a badge for a page of the network itself, with the colors that the owner has chosen. */
+    public static function card($badge) {
+        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
+        $background = self::color(self::getBackgroundColor());
+        return '<div class="xg_badge_card" style="background-color:#' . $background . ';color:' . Index_AppearanceHelper::textColorOn($background) . ';--xg-badge-name:#' . self::color(self::getNetworkNameColor(), 'EEEEEE') . '">' . $badge . '</div>';
+    }
+
+    // The page inside the frame --------------------------------------------------------------------
+
+    /**
+     * Starts a page that is shown inside a frame, possibly on another website.
+     *
+     * @param $title string  plain text
+     * @param $options array  settings that replace those of the owner in a preview: bgColor, bgImage, fgColor, logo; class - CSS class of the body
+     */
+    public static function startPage($title, $options = array()) {
+        // Unlike all other pages, these may be shown by every website
+        header("Content-Security-Policy: frame-ancestors *; base-uri 'self'; object-src 'none'");
+        header_remove('X-Frame-Options');
+        header('X-Robots-Tag: noindex');
+        $background = self::color($options['bgColor'] ?? null, self::getBackgroundColor(), '3F484B');
+        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
+        $image = array_key_exists('bgImage', $options) ? self::ownFile($options['bgImage']) : self::getBackgroundImageUrl(); ?>
+<!DOCTYPE html>
+<html lang="<?= xnhtmlentities(str_replace('_', '-', XG_LOCALE)) ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?= xnhtmlentities($title) ?></title>
+<base target="_blank">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;background:#<?= $background ?><?= $image ? ' url(' . xnhtmlentities(str_replace(array('(', ')', '"', "'", '\\'), array('%28', '%29', '%22', '%27', '%5C'), $image)) . ') center/cover' : '' ?>;color:<?= Index_AppearanceHelper::textColorOn($background) ?>;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--xg-link:currentColor}
+a{color:inherit}
+img{max-width:100%}
+.xg_frame_head{display:flex;align-items:center;gap:8px;flex:none;margin:0;padding:7px 10px;font-weight:600}
+.xg_frame_head a{overflow:hidden;color:#<?= self::color($options['fgColor'] ?? null, self::getNetworkNameColor(), 'EEEEEE') ?>;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}
+.xg_frame_head img{display:block;max-height:30px;width:auto}
+.xg_frame_body{flex:1 1 0;min-height:0;overflow:auto}
+.xg_empty{padding:20px;text-align:center}
+.xg_slideshow{display:flex;flex-direction:column;height:100%;border-radius:0;background:none;color:inherit}
+.xg_slideshow ol{flex:1 1 0;min-height:0}
+.xg_slideshow li{display:flex;flex-direction:column;height:100%}
+.xg_slideshow li>a{flex:1 1 0;min-height:0}
+.xg_slideshow li img{height:100%;aspect-ratio:auto}
+.xg_slideshow li p a,.xg_slideshow li p small{color:inherit!important}
+.xg_player ol{max-height:none}
+.xg_video,.collective_embed{height:100%!important;aspect-ratio:auto!important;border-radius:0}
+body{--xg-badge-name:#<?= self::color($options['fgColor'] ?? null, self::getNetworkNameColor(), 'EEEEEE') ?>}
+</style>
+<link rel="stylesheet" href="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/css/players.css')) ?>">
+<script src="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/js/players.js')) ?>" defer></script>
+<script src="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/js/page.js')) ?>" defer></script>
+</head>
+<body class="<?= xnhtmlentities($options['class'] ?? '') ?>">
+<?php
+    }
+
+    /** Ends a page that has been started with startPage(). */
+    public static function endPage() {
+        echo '</body></html>';
+    }
+
+    /**
+     * Returns the line with the name or logo of the network above a player, as the owner has chosen.
+     *
+     * @param $options array  see startPage(); brand - logo, name or none
+     */
+    public static function brand($options = array()) {
+        $logo = array_key_exists('logo', $options) ? self::ownFile($options['logo']) : self::getPlayerLogoUrl();
+        $brand = $options['brand'] ?? self::getPlayerBrandFormat();
+        if ($brand == 'none') { return ''; }
+        $name = xnhtmlentities(XN_Application::load()->name);
+        return '<p class="xg_frame_head"><a href="' . xnhtmlentities(xg_absolute_url('/')) . '">' . ($brand == 'logo' && $logo ? '<img src="' . xnhtmlentities($logo) . '" alt="' . $name . '">' : $name) . '</a></p>';
+    }
+
+    /** Returns the first valid color, as six hexadecimal digits. */
+    private static function color(...$colors) {
+        foreach ($colors as $color) {
+            $color = ltrim(trim((string) $color), '#');
+            if (preg_match('/^[0-9a-f]{3}$/i', $color)) { $color = preg_replace('/./', '$0$0', $color); }
+            if (preg_match('/^[0-9a-f]{6}$/i', $color)) { return $color; }
+        }
+        return '3F484B';
+    }
+
+    /** Returns the address if it is that of a file of this network. A preview may not show pictures of other websites. */
+    public static function ownFile($url) {
+        $path = preg_replace('@^' . preg_quote(xg_origin(), '@') . '(?=/)@', '', (string) $url);
+        return preg_match('@^/files/[\w./-]+(?:\?[\w=&%.-]*)?$@', $path) ? $path : null;
+    }
+
+    // Settings of the owner ------------------------------------------------------------------------
 
     /**
      * Returns the color to use for the badge and player background.
@@ -49,26 +225,12 @@ class XG_EmbeddableHelper {
     }
 
     /**
-     * Returns the URL for the badge and player background image. It must be large
-     * enough to cover the various embeddables, because Flash does not have a way to tile
-     * images without re-requesting the image for each tile (inefficient).
+     * Returns the URL for the badge and player background image.
      *
      * @return the URL, or null if no background image has been specified
      */
     public static function getBackgroundImageUrl() {
         return W_Cache::getWidget('main')->privateConfig['embeds_backgroundImageUrl'];
-    }
-
-    /**
-     * Returns the URL of the original (untiled) badge and player background image
-     */
-    public static function getBackgroundOriginalImageUrl() {
-        //  If there's no original image URL, return the potentially processed one
-        $url = W_Cache::getWidget('main')->privateConfig['embeds_backgroundOriginalImageUrl'];
-        if (!$url) {
-            return W_Cache::getWidget('main')->privateConfig['embeds_backgroundImageUrl'];
-        }
-        return $url;
     }
 
     /**
@@ -81,24 +243,6 @@ class XG_EmbeddableHelper {
     }
 
     /**
-     * Returns the font families to use for the network name (if a network logo is not given).
-     *
-     * @return the list of font families e.g., '"Helvetica Neue", Arial, Helvetica, sans-serif'
-     */
-    public static function getNetworkNameFontFamily() {
-        $widget = W_Cache::getWidget('main');
-        if (array_key_exists('headingFont', (array) $widget->config)) {
-            return $widget->config['headingFont'];
-        } else {
-            $widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-            $defaults = array();
-            $imagePaths = array();
-            Index_AppearanceHelper::getAppearanceSettings(NULL, $defaults, $imagePaths);
-            return $defaults['headingFont'];
-        }
-    }
-
-    /**
      * Returns the URL for the (unscaled) badge logo.
      *
      * @return the URL, or null if no logo has been specified
@@ -108,68 +252,12 @@ class XG_EmbeddableHelper {
     }
 
     /**
-     * Returns the unscaled width of the badge logo.
-     *
-     * @return the width, or any value if no logo has been specified
-     */
-    public static function getBadgeLogoWidth() {
-        $badgeLogoUrl = W_Cache::getWidget('main')->privateConfig['embeds_badgeLogoImageUrl'];
-        if (preg_match('@\Wwidth=(\d+)@u', $badgeLogoUrl, $matches)) {
-            return $matches[1];
-        } else {
-            return NULL;
-        }
-    }
-
-    /**
-     * Returns the unscaled height of the badge logo.
-     *
-     * @return the height, or any value if no logo has been specified
-     */
-    public static function getBadgeLogoHeight() {
-        $badgeLogoUrl = W_Cache::getWidget('main')->privateConfig['embeds_badgeLogoImageUrl'];
-        if (preg_match('@\Wheight=(\d+)@u', $badgeLogoUrl, $matches)) {
-            return $matches[1];
-        } else {
-            return NULL;
-        }
-    }
-
-    /**
      * Returns the URL for the (unscaled) player logo.
      *
      * @return the URL, or null if no logo has been specified
      */
     public static function getPlayerLogoUrl() {
         return W_Cache::getWidget('main')->privateConfig['embeds_playerLogoImageUrl'];
-    }
-
-    /**
-     * Returns the unscaled width of the player logo.
-     *
-     * @return the width, or any value if no logo has been specified
-     */
-    public static function getPlayerLogoWidth() {
-        $playerLogoUrl = W_Cache::getWidget('main')->privateConfig['embeds_playerLogoImageUrl'];
-        if (preg_match('@\Wwidth=(\d+)@u', $playerLogoUrl, $matches)) {
-            return $matches[1];
-        } else {
-            return NULL;
-        }
-    }
-
-    /**
-     * Returns the unscaled height of the player logo.
-     *
-     * @return the height, or any value if no logo has been specified
-     */
-    public static function getPlayerLogoHeight() {
-        $playerLogoUrl = W_Cache::getWidget('main')->privateConfig['embeds_playerLogoImageUrl'];
-        if (preg_match('@\Wheight=(\d+)@u', $playerLogoUrl, $matches)) {
-            return $matches[1];
-        } else {
-            return NULL;
-        }
     }
 
     /**
@@ -196,7 +284,6 @@ class XG_EmbeddableHelper {
      * @param $settings array - An array with any of the following keys:
      * 		embeds_backgroundColor
      * 		embeds_backgroundImageUrl
-     * 		embeds_backgroundOriginalImageUrl
      * 		embeds_badgeLogoImageUrl
      * 		embeds_playerLogoImageUrl
      * 		embeds_displayNameInPlayer
@@ -206,8 +293,7 @@ class XG_EmbeddableHelper {
         $widget = W_Cache::getWidget('main');
         $options = array('embeds_backgroundColor', 'embeds_backgroundImageUrl',
                 'embeds_badgeLogoImageUrl', 'embeds_playerLogoImageUrl',
-                'embeds_displayNameInPlayer', 'embeds_networkNameColor',
-                'embeds_backgroundOriginalImageUrl');
+                'embeds_displayNameInPlayer', 'embeds_networkNameColor');
         foreach ($options as $name) {
             if (isset($settings[$name])) {
                 $widget->privateConfig[$name] = $settings[$name];

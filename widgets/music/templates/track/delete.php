@@ -12,8 +12,8 @@
                         <h3><?= xg_html('ARE_YOU_SURE_DELETE_THIS_TRACK') ?></h3>
                             <ol class="playlist" id="playlist">
                                 <li>
-                                    <a href="<?= xnhtmlentities($this->track->my->audioUrl) ?>" class="left play-button"><img alt="<?= xg_html('PLAY') ?>" src="<?= xg_cdn('/xn_resources/widgets/music/gfx/miniplayer.gif') ?>" width="21" height="16" /></a>
-                                    <span class="time"><?= $this->track->my->duration ?></span>
+                                    <?= XG_PlayerHelper::playButton($this->track, 'left') ?>
+                                    <span class="time"><?= XG_PlayerHelper::duration($this->track) ?></span>
                                     <span class="song"><?= xnhtmlentities($this->track->title) ?><?= ($this->track->my->artist && $this->track->title)?' &mdash;':'' ?>
                                     <?= xnhtmlentities($this->track->my->artist) ?></span>
                                 </li>
@@ -33,5 +33,4 @@
             </div>
         </div>
     </div>
-<?php XG_App::ningLoaderRequire('xg.music.shared.buttonplayer'); ?>
 <?php xg_footer(); ?>

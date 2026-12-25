@@ -1,79 +1,103 @@
 <?php
 
 /**
- * Useful functions for working with the photo slideshow embeddable.
+ * Chooses the photos of slideshows, and the addresses of the pages that show them.
+ *
+ * A set of photos is one of these: all, popular, promoted, owner (by the owner of the network), album_[ID],
+ * for_contributor, favorites (the last two with a screen name), friends, tag_[tag].
  */
 class Photo_SlideshowHelper {
 
+    /** The largest number of photos in a slideshow. */
+    const MAX_PHOTOS = 100;
+
     /**
-     * @param $args owner, favorites, friends, albumId, sort
+     * Returns the address of the page with a large slideshow.
+     *
+     * @param $photoSet string  see above
+     * @param $contributorName string  screen name, for the sets for_contributor and favorites
+     * @param $sort string  alias of a sorting order (optional)
      */
-    public static function urls($args) {
-        extract($args);
-        $url = W_Cache::current('W_Widget')->buildUrl('photo', 'slideshow');
-        if ($owner) {
-            $url = Photo_HtmlHelper::addParamToUrl($url,  $favorites ? 'favoritesOf' : 'screenName', $owner, false);
-            $action = $favorites ?'slideshowFeedFavorites':'slideshowFeedForContributor';
-        } else if ($friends) {
-            $url = Photo_HtmlHelper::addParamToUrl($url, 'friends', 'true', false);
-            $action = 'slideshowFeedFriends';
-        } else if ($albumId) {
-            $url = Photo_HtmlHelper::addParamToUrl($url, 'albumId', $albumId, false);
-            $action = 'slideshowFeedAlbum';
-        } else {
-            $action = 'slideshowFeed';
-        }
-        if ($sort) {
-            $url = Photo_HtmlHelper::addParamToUrl($url,  'sort', $sort, false);
-        }
-        $feed_url = urlencode(W_Cache::current('W_Widget')->buildUrl('photo',$action, '?sort='.$sort.'&screenName='.$owner.'&id='.$albumId.'&tag='.$tag));
-        return array($url, $feed_url);
+    public static function url($photoSet, $contributorName = null, $sort = null) {
+        return W_Cache::getWidget('photo')->buildUrl('photo', 'slideshow', array_filter(array('photoSet' => $photoSet, 'screenName' => $contributorName, 'sort' => $sort), 'mb_strlen'));
     }
 
     /**
-     * Determines the URL for the slideshow feed for the given photoSet
+     * Returns the photos of a slideshow that the current person may see.
      *
-     * @param $photoSet string  the set of photos to display: all, promoted, for_contributor, popular, owner, album_[id]
-     * @param $contributorName string  username of the contributor, if $photoSet is "for_contributor"
-     * @param $checkIfPhotosExist boolean  whether to check that the slideshow is not empty. Alters the return value.
-     * @param $random boolean  whether to shuffle the photos
-     * @return the URL, or if $checkIfPhotosExist, an array with the URL and a boolean indicating whether it contains any photos
+     * @param $photoSet string  see above
+     * @param $contributorName string  screen name, for the sets for_contributor and favorites
+     * @param $options array  sort - alias of a sorting order; random - whether to shuffle the photos; limit
+     * @return array  Photo objects
      */
-    public static function feedUrl($photoSet, $contributorName, $checkIfPhotosExist = false, $random = false) {
-        if ($photoSet == 'all') {
-            $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSortedPhotos(XN_Profile::current(), array(), null, 0, 1) : null;
-            // Slideshow player seems to need the "?"; otherwise it won't display anything. [Jon Aquino 2007-05-28]
-            $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeed', '?');
-        } elseif ($photoSet == 'promoted') {
-            $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSortedPhotos(XN_Profile::current(), array('promoted' => true), null, 0, 1) : null;
-            $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeed') . '?promoted=true';
-        } elseif ($photoSet == 'for_contributor') {
-            $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSortedPhotos(XN_Profile::current(), array('contributor' => $contributorName), null, 0, 1) : null;
-            $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeedForContributor', array('screenName' => $contributorName));
-        } elseif ($photoSet == 'popular') {
-            $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSortedPhotos(XN_Profile::current(), null, Photo_PhotoHelper::getMostPopularSortingOrder(), 0, 1) : null;
-            $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeed') . '?popular=true';
-        } elseif ($photoSet == 'owner') { // here
-            $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSortedPhotos(XN_Profile::current(), array('contributor' => XN_Application::load()->ownerName), null, 0, 1) : null;
-            $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeed') . '?owner=true';
-        } elseif (preg_match('/album_(.+)/u', $photoSet, $matches)) {
-            try{
-                $album = Photo_AlbumHelper::load($matches[1]);
-                $photoIds   = Photo_ContentHelper::ids($album, 'photos');
-                $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSpecificPhotos(XN_Profile::current(), $photoIds, null, 0, 1) : null;
-                $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeedAlbum', array('id' => $matches[1]));
-            }catch (Exception $e) {
-                //if the album was deleted or failed to load, display promoted photos [BAZ-700]
-            }
-            if(! $album->my->photoCount) {
-                $photosData = $checkIfPhotosExist ? Photo_PhotoHelper::getSortedPhotos(XN_Profile::current(), array('promoted' => true), null, 0, 1) : null;
-                $feedUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshowFeed') . '?promoted=true';
-            }
-        } else {
-            xg_echo_and_throw('Unrecognized photoSet: ' . $photoSet . ' (1847711400)');
+    public static function photos($photoSet, $contributorName = null, $options = array()) {
+        $widget = W_Cache::getWidget('photo');
+        foreach (array('Photo_PhotoHelper', 'Photo_AlbumHelper', 'Photo_ContentHelper', 'Photo_UserHelper', 'Photo_SecurityHelper') as $helper) { $widget->includeFileOnce('/lib/helpers/' . $helper . '.php'); }
+        $profile = XN_Profile::current();
+        $limit = min(self::MAX_PHOTOS, $options['limit'] ?? self::MAX_PHOTOS);
+        $random = ! empty($options['random']);
+        $sorts = Photo_PhotoHelper::getKnownSortingOrders();
+        $sort = $random ? Photo_PhotoHelper::getRandomSortingOrder() : ($sorts[$options['sort'] ?? ''] ?? Photo_PhotoHelper::getMostRecentSortingOrder());
+        $photoSet = (string) $photoSet;
+        $filters = array();
+        if ($photoSet == 'promoted') { return array_values(Photo_PhotoHelper::getPromotedPhotos($limit, $random ? $sort : null)); }
+        if ($photoSet == 'popular') { $sort = $random ? $sort : Photo_PhotoHelper::getMostPopularSortingOrder(); }
+        if ($photoSet == 'owner') { $filters['contributor'] = XN_Application::load()->ownerName; }
+        if ($photoSet == 'for_contributor') { $filters['contributor'] = $contributorName; }
+        if ($photoSet == 'friends') { $filters['friends'] = true; }
+        if (mb_substr($photoSet, 0, 4) == 'tag_') { $filters['tag'] = mb_substr($photoSet, 4); }
+        if ($photoSet == 'for_contributor' && ! mb_strlen((string) $contributorName)) { return array(); }
+        $ids = null;
+        if ($photoSet == 'favorites') {
+            $user = User::load($contributorName);
+            $ids = $user ? Photo_ContentHelper::ids(Photo_UserHelper::load($contributorName), Photo_UserHelper::attributeName('favorites')) : array();
+        } elseif (mb_substr($photoSet, 0, 6) == 'album_') {
+            try { $album = Photo_AlbumHelper::load(mb_substr($photoSet, 6)); } catch (Exception $e) { $album = null; }
+            $ids = $album && ! self::isHidden($album) ? Photo_ContentHelper::ids($album, 'photos') : array();
         }
-        if ($random) { $feedUrl = XG_HttpHelper::addParameter($feedUrl, 'random', 1); }
-        return $checkIfPhotosExist ? array($feedUrl, $photosData['numPhotos']) : $feedUrl;
+        if (! is_null($ids)) {
+            $ids = array_values(array_filter((array) $ids));
+            if ($random) { shuffle($ids); }
+            $ids = array_slice($ids, 0, $limit);
+            if (! $ids) { return array(); }
+            $data = Photo_PhotoHelper::getSpecificPhotos($profile, $ids, null, 0, $limit);
+            Photo_ContentHelper::sortByAttribute($data['photos'], $ids);
+        } else {
+            $data = Photo_PhotoHelper::getSortedPhotos($profile, $filters, $sort, 0, $limit);
+        }
+        return array_values($data['photos']);
+    }
+
+    /** Whether the current person may not see an album. */
+    private static function isHidden($album) {
+        return $album->my->hidden == 'Y' && $album->contributorName != XN_Profile::current()->screenName && ! XG_SecurityHelper::userIsAdmin();
+    }
+
+    /**
+     * Returns the title of a slideshow, and the page with the same photos.
+     *
+     * @return array  title and address
+     */
+    public static function titleAndUrl($photoSet, $contributorName = null) {
+        $widget = W_Cache::getWidget('photo');
+        $photoSet = (string) $photoSet;
+        $isOwn = $contributorName && $contributorName == XN_Profile::current()->screenName;
+        if (mb_substr($photoSet, 0, 6) == 'album_') {
+            try {
+                $album = Photo_AlbumHelper::load(mb_substr($photoSet, 6));
+                if ($album && ! self::isHidden($album)) { return array($album->title, $widget->buildUrl('album', 'show', array('id' => $album->id))); }
+            } catch (Exception $e) { /* it has been deleted */ }
+        }
+        if (mb_substr($photoSet, 0, 4) == 'tag_') { return array(xg_text('ALL_PHOTOS_TAGGED_X', mb_substr($photoSet, 4)), $widget->buildUrl('photo', 'listTagged', array('tag' => mb_substr($photoSet, 4)))); }
+        switch ($photoSet) {
+            case 'owner': $contributorName = XN_Application::load()->ownerName; // continue with the next case
+            case 'for_contributor': return array($isOwn ? xg_text('MY_PHOTOS') : xg_text('XS_PHOTOS', xg_username($contributorName)), $widget->buildUrl('photo', 'listForContributor', array('screenName' => $contributorName)));
+            case 'favorites': return array($isOwn ? xg_text('MY_FAVORITES') : xg_text('XS_FAVORITES', xg_username($contributorName)), $widget->buildUrl('photo', 'listFavorites', array('screenName' => $contributorName)));
+            case 'friends': return array(xg_text('MY_FRIENDS_PHOTOS'), $widget->buildUrl('photo', 'listFriends'));
+            case 'popular': return array(xg_text('POPULAR_PHOTOS'), $widget->buildUrl('photo', 'index', array('sort' => 'mostPopular')));
+            case 'promoted': return array(xg_text('FEATURED_PHOTOS'), $widget->buildUrl('photo', 'listFeatured'));
+            default: return array(xg_text('ALL_PHOTOS'), $widget->buildUrl('photo', 'index'));
+        }
     }
 
 }

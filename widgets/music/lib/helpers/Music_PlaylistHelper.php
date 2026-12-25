@@ -65,48 +65,119 @@ class Music_PlaylistHelper {
         return (self::PLAYLIST_TRACK_LIMIT - $playlist->my->trackCount);
     }
 
-    public static function hostHasCrossdomainFile($url){
-        $parsedUrl = parse_url($url);
-        $xmlUrl = $parsedUrl['scheme'].'://'.$parsedUrl['host'].'/crossdomain.xml';
-        try{
-            $data = XN_REST::get($xmlUrl);
-        } catch (Exception $e){} //no need to bring the error page, let flash handle that [Zuardi -- Feb 5, 2008]
-        if (XN_REST::getLastResponseCode()==200){
-            $return = (strstr($data, 'cross-domain-policy') != false);
-        } else {
-            $return = false;
-        }
-        return $return;
-    }
-    
     /**
-    * Analyse a file content and return false in case the data is clearly not supported
-    * Used by the external podcast proxy in order to prevent it to be used as a general purpose proxy
-    **/
-    public static function looksLikeSupportedFormat($data, $headers){
-        //@TODO implement a better check
-        
-        //mime type check
-        if ($headers){
-            //whitelist of the most common mime types we should care about
-            $supportedContentTypes = array(
-                                            '@text/xml@ui',
-                                            '@application/rss+xml@ui',
-                                            '@text/html@ui', //yes, people publish rss with this mime type :(
-                                            '@application/xspf+xml@ui',
-                                            '@audio/x-mpegurl@ui',
-                                            '@audio/mpeg-url@ui'
-                                                    );
-            $responseType = $headers['Content-Type'];
-            if (preg_replace($supportedContentTypes, '', $responseType) == $responseType) return false;
+     * Returns the songs of a playlist that the current person may play.
+     *
+     * @param $id string  the ID of a Playlist, or 'most_recent', 'featured' or 'highest_rated'
+     * @param $limit integer  maximum number of songs
+     * @return array  Track objects
+     */
+    public static function tracks($id, $limit = self::PLAYLIST_TRACK_LIMIT) {
+        $widget = W_Cache::getWidget('music');
+        $widget->includeFileOnce('/lib/helpers/Music_TrackHelper.php');
+        switch ((string) $id) {
+            case '': return array();
+            case 'most_recent': $data = Music_TrackHelper::getRecentTracks(0, min($limit, 20)); break;
+            case 'featured': $data = Music_TrackHelper::getPromotedTracks(min($limit, 50)); break;
+            case 'highest_rated': $data = Music_TrackHelper::getHighestRatedTracks(min($limit, 50)); break;
+            default:
+                try { $playlist = Playlist::load($id); } catch (Exception $e) { return array(); }
+                if (! $playlist || ! mb_strlen(trim((string) $playlist->my->tracks, ', '))) { return array(); }
+                $data = Music_TrackHelper::getSpecificTracks(XN_Profile::current(), array_values(array_filter(explode(',', $playlist->my->tracks))), null, 0, $limit);
+                // A song that may not be put on the pages of others is played only in the playlist of the member who has added it
+                return array_values(array_filter($data['tracks'], function ($track) use ($playlist) {
+                    return $track->my->enableProfileUsage == 'on' || $track->contributorName == $playlist->contributorName;
+                }));
         }
-        
-        //don't proxy html documents
-        if (preg_match('@</.*html>@ui', $data, $matches)) return false;
-        
-        //the content don't fit any of the exclusion cases, so it might be a supported playlist
-        return true;
+        return array_values($data['tracks']);
     }
+
+    /**
+     * Returns the episodes of a podcast, or the songs of a playlist on another website.
+     *
+     * @param $url string  address of an RSS or Atom feed, or of an XSPF or M3U playlist
+     * @return array  the songs, in the form that XG_PlayerHelper::music() takes
+     */
+    public static function externalTracks($url, $limit = 50) {
+        $cacheId = 'music-external-' . md5((string) $url);
+        $tracks = XN_Cache::get($cacheId, 15 * 60);
+        if (is_array($tracks)) { return array_slice($tracks, 0, $limit); }
+        try {
+            $response = Collective_Http::fetch((string) $url, array('timeout' => 8, 'maxSize' => 5000000));
+            $tracks = $response['status'] == 200 ? self::parsePlaylist($response['body'], $response['url']) : array();
+        } catch (Exception $e) {
+            error_log('Cannot read the playlist ' . $url . ': ' . $e->getMessage());
+            $tracks = array();
+        }
+        XN_Cache::put($cacheId, $tracks);
+        return array_slice($tracks, 0, $limit);
+    }
+
+    /**
+     * Finds the songs in a feed or playlist.
+     *
+     * @param $data string  contents of the file
+     * @param $baseUrl string  its address
+     */
+    public static function parsePlaylist($data, $baseUrl) {
+        $tracks = array();
+        $add = function ($url, $title, $artist = '', $artwork = '', $duration = '') use (&$tracks) {
+            $url = trim((string) $url);
+            if (! preg_match('@^https?://@i', $url) || count($tracks) >= 200) { return; }
+            $seconds = 0;
+            foreach (explode(':', trim((string) $duration)) as $part) { $seconds = $seconds * 60 + (int) $part; }
+            $title = trim(strip_tags((string) $title));
+            $tracks[] = array('url' => $url, 'title' => $title === '' ? rawurldecode(basename((string) parse_url($url, PHP_URL_PATH))) : $title, 'artist' => trim(strip_tags((string) $artist)),
+                    'artwork' => preg_match('@^https://@i', trim((string) $artwork)) ? trim((string) $artwork) : '', 'duration' => $seconds);
+        };
+        if (preg_match('/^\s*(?:\xEF\xBB\xBF)?\s*</', $data)) {
+            $previous = libxml_use_internal_errors(true);
+            $xml = simplexml_load_string(ltrim($data, "\xEF\xBB\xBF \t\r\n"), 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+            if (! $xml) { return array(); }
+            if (isset($xml->trackList)) {
+                foreach ($xml->trackList->track as $track) { $add($track->location, $track->title, $track->creator, $track->image, (float) $track->duration / 1000); }
+                return $tracks;
+            }
+            $itunes = 'http://www.itunes.com/dtds/podcast-1.0.dtd';
+            $channel = $xml->channel;
+            $author = $channel ? (string) $channel->children($itunes)->author : '';
+            $picture = $channel && $channel->children($itunes)->image ? (string) $channel->children($itunes)->image->attributes()->href : '';
+            foreach ($channel ? $channel->item : array() as $item) {
+                $enclosure = $item->enclosure;
+                if (! $enclosure || ! self::isAudio($enclosure['type'], $enclosure['url'])) { continue; }
+                $own = $item->children($itunes);
+                $add($enclosure['url'], $item->title, (string) $own->author ? $own->author : $author, $own->image ? $own->image->attributes()->href : $picture, $own->duration);
+            }
+            foreach ($xml->entry as $entry) {
+                foreach ($entry->link as $link) {
+                    if ((string) $link['rel'] === 'enclosure' && self::isAudio($link['type'], $link['href'])) { $add($link['href'], $entry->title, $entry->author->name); }
+                }
+            }
+            return $tracks;
+        }
+        // A list of addresses, each perhaps after a line like "#EXTINF:123,Artist - Title"
+        $title = '';
+        $duration = 0;
+        foreach (preg_split('/\R/', $data) as $line) {
+            $line = trim($line);
+            if (preg_match('/^#EXTINF:\s*(-?\d+)[^,]*,(.*)$/', $line, $match)) { list(, $duration, $title) = $match; continue; }
+            if ($line === '' || $line[0] === '#') { continue; }
+            if (! preg_match('@^https?://@i', $line)) { $line = Collective_Http::resolve($line, $baseUrl); }
+            if (preg_match('/[\x00-\x1f<>]/', $line)) { continue; }
+            $add($line, $title, '', '', max(0, (int) $duration));
+            $title = '';
+            $duration = 0;
+        }
+        return $tracks;
+    }
+
+    /** Whether a file is one that browsers play as sound. */
+    private static function isAudio($type, $url) {
+        return preg_match('@^audio/@i', trim((string) $type)) || preg_match('/\.(?:mp3|m4a|aac|ogg|oga|opus|wav|flac)(?:$|\?)/i', (string) $url);
+    }
+
     public static function get($user, $name) {
         return $user->my->raw(self::attributeName($name));
     }
@@ -198,32 +269,6 @@ class Music_PlaylistHelper {
             }
         }
         return $result;
-    }
-
-    /**
-     * Returns the playlist URL for the playlist with the specified ID
-     *
-     * @param $id string The ID of a specific playlist, or 'most_recent' or
-     *     'highest_rated' for these virtual playlists
-     */
-    public static function getUrl($id) {
-        $widget = W_Cache::getWidget('music');
-        switch ($id) {
-            case 'most_recent':
-                $url = $widget->buildUrl('track', 'list');
-                break;
-            case 'featured':
-                $url = $widget->buildUrl('track', 'listPromoted');
-                break;
-            case 'highest_rated':
-                $url = $widget->buildUrl('track', 'listHighestRated');
-                break;
-            default:
-                $url = W_Cache::getWidget('music')->buildUrl('playlist', 'show', array(
-                        'id' => $id));
-        }
-        $url = XG_HttpHelper::addParameter($url, 'fmt', 'xspf');
-        return $url;
     }
 
     /**

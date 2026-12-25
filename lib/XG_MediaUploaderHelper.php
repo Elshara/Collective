@@ -8,31 +8,48 @@ class XG_MediaUploaderHelper {
     /**
      * Returns the name of the action to use for new photos, videos, and music.
      *
-     * @return string  new, newWithUploader, or chooseUploader
+     * @return string  new or newWithUploader
      */
     public static function action() {
-        if ($_COOKIE[self::getCookieName()] == 'Y') { return 'newWithUploader'; }
-        if ($_COOKIE[self::getCookieName()] == 'N') { return 'new'; }
-        return 'chooseUploader';
+        return W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes' ? 'new' : 'newWithUploader';
     }
 
     /**
-     * Returns the name of the cookie that stores whether the current user last used
-     * the simple uploader or the media uploader [Jon Aquino 2008-01-08]
+     * Returns the size of the largest file that can be added, in megabytes.
      */
-    private static function getCookieName() {
-        return 'using_media_uploader_' . XN_Profile::current()->screenName;
+    public static function largestFileInMegabytes() {
+        return (int) floor(Collective_Uploads::largestFile() / 1048576);
     }
 
     /**
-     * Stores whether the user is using the Media Uploader or the simple uploader.
+     * Returns what uploads.js needs to know, as an HTML attribute for a form with file fields or for an xg-uploader.
+     */
+    public static function settings() {
+        XG_HtmlLayoutHelper::addScript('/xn_resources/widgets/shared/js/uploads.js');
+        return ' data-upload="' . xnhtmlentities(json_encode(array(
+                'address' => Collective_Uploads::ADDRESS,
+                'part' => Collective_Uploads::partSize(),
+                'largest' => Collective_Uploads::largestFile(),
+                'texts' => array(
+                        'waiting' => xg_text('WAITING_TO_UPLOAD'), 'uploading' => xg_text('UPLOADING'), 'sent' => xg_text('UPLOADED'), 'adding' => xg_text('ADDING'), 'added' => xg_text('ADDED'),
+                        'finishing' => xg_text('ADDING_WHEN_UPLOADED'), 'failed' => xg_text('UPLOAD_DID_NOT_WORK'), 'tooLarge' => xg_text('FILE_LARGER_THAN_N_MB', self::largestFileInMegabytes()),
+                        'diskFull' => xg_text('NO_SPACE_LEFT_FOR_FILE'), 'signedOut' => xg_text('YOU_MUST_BE_SIGNED'), 'wrongType' => xg_text('FILE_TYPE_NOT_SUPPORTED'),
+                        'cannotPlay' => xg_text('VIDEO_CANNOT_BE_PLAYED_HERE'), 'tooMany' => xg_text('CANNOT_ADD_MORE_ITEMS'))), JSON_UNESCAPED_UNICODE)) . '"';
+    }
+
+    /**
+     * Returns the value of the "accept" attribute of a file field.
      *
-     * @param $usingMediaUploader boolean  true, if using the Media Uploader; false, the simple uploader
+     * Phones convert pictures and videos to one of the listed types if necessary.
+     *
+     * @param $type string  photos, videos, or music
      */
-    public static function setUsingMediaUploader($usingMediaUploader) {
-        // 2147483647 is largest epoch timestamp that fits in a 32-bit integer.
-        // See "PHP Cookbook", Setting Cookies, p. 230 (2nd ed.) [Jon Aquino 2007-12-18]
-        setcookie(self::getCookieName(), $usingMediaUploader ? 'Y' : 'N', 2147483647, '/');
+    public static function acceptedTypes($type) {
+        $types = array(
+                'photos' => 'image/jpeg,image/png,image/gif,image/webp,image/avif',
+                'videos' => 'video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.m4v,.webm,.ogv,.mov',
+                'music' => 'audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/flac,audio/wav,audio/webm,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.wav,.weba');
+        return $types[$type];
     }
 
     /**

@@ -254,6 +254,22 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
      * Message names and texts. Use UTF-8 byte sequences instead of HTML entities, e.g., & instead of &amp;, … instead of &hellip;
      */
     private static $messages = array(
+        'BACKGROUND_IMAGE' => 'Background Image',
+        'COPIED' => 'Copied',
+        'COPY' => 'Copy',
+        'OPEN_IN_WINDOW' => 'Open in a separate window',
+        'N_STARS_OUT_OF_M' => '%s stars out of %s',
+        'SAVED' => 'Saved',
+        'STOP_FEATURING' => 'Stop featuring',
+        'FEATURE' => 'Feature',
+        'ADDED' => 'Added',
+        'DOWNLOAD' => 'Download',
+        'CANNOT_BE_PLAYED' => 'This file cannot be played.',
+        'REPEAT' => 'Repeat',
+        'SHUFFLE' => 'Play in random order',
+        'PLAY_X' => 'Play %s',
+        'PAUSE_BUTTON' => 'Pause',
+        'PLAY_BUTTON' => 'Play',
         'ABOUT_BLOGS_OF_X' => 'The latest blog posts by the members of %s.',
         'ABOUT_MEMBERS_OF_X' => 'The members of %s and their profile pages.',
         'ABOUT_GROUPS_OF_X' => 'Groups on %s, each with its own members, discussions and comments.',
@@ -519,7 +535,7 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
         'FIND_MORE_VIDEOS_LIKE_THIS' => 'Find more videos like this on <em>%s</em>',
         'SEE_VIDEO_ON_NETWORK' => 'See this video on %s',
         'GET_EMBED_CODE_SENTENCE_CASE' => 'Get embed code',
-        'GET_EMBED_CODE' => 'Get Embed Code',
+        'GET_EMBED_CODE' => 'Get embed code',
 
         //music player
         'FEATURING_ELLIPSIS' => 'Featuring…',

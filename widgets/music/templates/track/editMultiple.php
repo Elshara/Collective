@@ -31,7 +31,7 @@
                                     <input name="track<?= $index ?>-id" id="track-<?= $index ?>-id" type="hidden" value="<?= $track->id ?>"/>
                                     <div class="edit_item clear">
                                         <h4>
-                                            <a href="<?= xnhtmlentities($track->my->audioUrl) ?>" class="play-button"><img src="<?= xg_cdn('/xn_resources/widgets/music/gfx/miniplayer.gif') ?>" width="21" height="16" alt="" /></a>&nbsp;
+                                            <?= XG_PlayerHelper::playButton($track) ?>
                                             <?= xnhtmlentities($track->my->filename); ?>
                                         </h4>
                                         <fieldset class="nolegend">
@@ -122,5 +122,5 @@
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.music.shared.buttonplayer','xg.shared.BazelImagePicker', 'xg.music.track.editMultiple'); ?>
+<?php XG_App::ningLoaderRequire('xg.shared.BazelImagePicker', 'xg.music.track.editMultiple'); ?>
 <?php xg_footer(); ?>

@@ -17,6 +17,9 @@ class XG_HtmlLayoutHelper {
     /** Whether the page has scripts at all. */
     private static $hasScripts = false;
 
+    /** Addresses of the scripts that only this page needs. */
+    private static $scripts = array();
+
     /**
      * Returns the script that has to be there before the contents of the page, because scripts within the page
      * refer to it.
@@ -59,14 +62,23 @@ class XG_HtmlLayoutHelper {
     }
 
     /**
-     * Returns the libraries, for the end of the page.
+     * Adds a script to this page. It runs when the page is complete, and does not depend on the libraries.
+     *
+     * @param $path string  e.g., /xn_resources/widgets/shared/js/uploads.js
+     */
+    public static function addScript($path) {
+        self::$scripts[$path] = '<script src="' . xnhtmlentities(xg_cdn($path)) . "\" defer></script>\n";
+    }
+
+    /**
+     * Returns the libraries and the scripts of this page, for the end of the page.
      *
      * @return string  HTML
      */
     public static function footerScripts() {
-        if (! self::$hasScripts) { return ''; }
+        if (! self::$hasScripts) { return implode('', self::$scripts); }
         $directory = '/xn_resources/widgets/lib/js';
-        $html = '';
+        $html = implode('', self::$scripts);
         if (self::$includeDojo) {
             $html .= self::script("$directory/jquery/jquery.min.js") . self::script("$directory/jquery/jquery.json.min.js") . "<script>window.x$ = jQuery.noConflict();</script>\n" . self::script("$directory/dojo/dojo.js");
         } else {

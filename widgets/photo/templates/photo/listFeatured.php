@@ -13,7 +13,7 @@
                 'viewAllFeaturedUrl' => null,
 				'titleHtml' => xg_headline(xg_text('FEATURED_PHOTOS'),array(
 					'count' => $this->numPhotos,
-					'byline2Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink(array('feed_url' => Photo_SlideshowHelper::feedUrl('promoted', null))) : NULL)),
+					'byline2Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink('promoted') : NULL)),
                 'objects' => $this->photos,
                 'numObjects' => $this->numPhotos,
                 'rowSize' => 5,

@@ -7,29 +7,13 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     const NUM_THUMBS_FOURCOLUMNVIEW = 16; // 8 rows with 4 columns. Keep in sync with AlbumContoller::action_show [Jon Aquino 2007-07-07]
     /** The number of photo thumbs on a six column view. */
     const NUM_THUMBS_SIXCOLUMNVIEW = 12; // 3 rows with 6 columns
-    /** The number of photos for slideshows outside Ning and fullscreen pages*/
-    const NUM_PHOTOS_EMBEDDABLE  = 100;
-    /** The number of photos for slideshows outside Ning and fullscreen pages*/
-    const NUM_PHOTOS_FULLSCREEN  = 100;
-    /** The number of photos for slideshows outside Ning and fullscreen pages*/
-    const NUM_PHOTOS_SLIDESHOW_ALBUM  = 100;
     /** The number of photos for the rss feeds */
     const NUM_THUMBS_RSS = 10;
-    /** The ttl for slideshow feeds, in seconds */
-    const SLIDESHOW_FEED_CACHE_LIFETIME = 1800; //30 minutes
 
     public function action_overridePrivacy($action) {
         return
-            // Slideshow feeds implement their own privacy mechanism [Jon Aquino 2006-12-09]
-            $action == 'slideshowFeed' ||
-            $action == 'slideshowFacebookFeed' ||
-            $action == 'slideshowFeedForContributor' ||
-            $action == 'slideshowFeedAlbum' ||
-            $action == 'slideshowFeedFriends' ||
-            $action == 'slideshowFeedFavorites' ||
-            $action == 'slideshowFeedTagged' ||
-            $action == 'showPlayerConfig' ||
-
+            // This page checks the access code itself
+            $action == 'embeddable' ||
             (! XG_App::appIsPrivate() && $action == 'rss') ||
             (! XG_App::appIsPrivate() && $action == 'listFavorites' && $_GET['rss'] == 'yes') ||
             (! XG_App::appIsPrivate() && $action == 'listForContributor' && $_GET['rss'] == 'yes') ||
@@ -121,7 +105,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                 array_pop($this->featuredPhotos);
             }
         }
-        $this->slideshowLink = $this->numPhotos ? Photo_HtmlHelper::slideshowLink(array('sort' => $_GET['sort'])) : NULL;
+        $this->slideshowLink = $this->numPhotos ? Photo_HtmlHelper::slideshowLink('all', null, $_GET['sort']) : NULL;
         $this->subMenuItem = 'allPhotos';
         $this->title = xg_text('ALL_PHOTOS');
         $this->pageTitle = xg_text('PHOTOS');
@@ -326,367 +310,48 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     }
 
     /**
-     * generate slideshow feeds specific for Facebook-embedded photo slideshow player
-     * based on Facebook app configuration; dispatches to slideshowFeed with the appropriate
-     * parameters.
-     */
-    public function action_slideshowFacebookFeed() {
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception('Not Allowed (2983478234)'); }
-        XG_App::includeFileOnce('/lib/XG_FacebookHelper.php');
-        $dispType = XG_FacebookHelper::getFacebookDisplayType('photo');
-        $params = in_array($dispType, array('promoted', 'popular')) ?
-                      array($dispType => 'true') :
-                      array();
-
-        $this->_widget->dispatch('photo', 'slideshowFeed', array(array_merge($_GET, (array) $params)));
-    }
-
-    public function action_slideshowFeed($args = array()) {
-        foreach ($args as $k => $v) { $_GET[$k] = $v; }
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        list($viewerProfile, $shouldCache) = $this->prepareSlideshowFeed();
-        if ($_GET['internalView'] != 'true') { header("Content-Type: text/xml"); }
-        if ($shouldCache) {
-            $expiryConditions = array('photo-photo-slideshowFeed-' . md5(XG_HttpHelper::currentUrl()));
-            if ($_GET['promoted']) { $expiryConditions[] = XG_CacheExpiryHelper::promotedObjectsChangedCondition('Photo'); }
-            if ($_GET['owner']) { $expiryConditions[] = XG_CacheExpiryHelper::photoAddedCondition(XN_Application::load()->ownerName); }
-            $this->setCaching($expiryConditions, self::SLIDESHOW_FEED_CACHE_LIFETIME);
-        }
-        $numPhotos = ($_GET['fullscreen'] ? self::NUM_PHOTOS_FULLSCREEN : self::NUM_PHOTOS_EMBEDDABLE);
-        if ($_GET['random']) $this->sort = Photo_PhotoHelper::getRandomSortingOrder();
-        if ($_GET['promoted']) {
-            // Invalidation conditions don't account for promoted state, so don't cache.
-            // Reinstate caching once BAZ-713 is resolved (simplifying the cache design) [Jon Aquino 2006-12-14]
-            $this->photos = Photo_PhotoHelper::getPromotedPhotos($numPhotos, $this->sort);
-        } elseif ($_GET['owner']) {
-            self::handleSortingAndPagination($viewerProfile, array('contributor' => XN_Application::load()->ownerName), $numPhotos, null);
-        } elseif ($_GET['popular']) {
-            if (!$_GET['random']) $this->sort = Photo_PhotoHelper::getMostPopularSortingOrder();
-            self::handleSortingAndPagination($viewerProfile, null, $numPhotos, null);
-        } else {
-            self::handleSortingAndPagination($viewerProfile, null, $numPhotos, null);
-        }
-        $this->useTags = $_GET['useTags'];
-        $this->render($this->useTags ? 'rss' : 'rssCompact');
-    }
-
-    public function action_slideshowFeedForContributor() {
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        list($viewerProfile, $shouldCache) = $this->prepareSlideshowFeed();
-        if (isset($_GET['screenName']) && User::isMember($_GET['screenName'])) {
-            // make sure the requested screenName is a member of the app otherwise we'll create xn_anonymous User objects (BAZ-8401) [ywh 2008-07-22]
-            $this->user = Photo_UserHelper::load($_GET['screenName']);
-        } else {
-            // allow anonymous users here? [ywh 2008-07-22]
-            $this->user = Photo_UserHelper::load($viewerProfile);
-        }
-        if (!$this->user) {
-            //@TODO error xml if screenName is not there
-            return;
-        }
-        header("Content-Type: text/xml");
-        if ($shouldCache) { $this->setCaching(array(XG_CacheExpiryHelper::photoAddedCondition($this->user->title), 'photo-photo-slideshowFeedForContributor-' . md5(XG_HttpHelper::currentUrl())), self::SLIDESHOW_FEED_CACHE_LIFETIME); }
-        $myOwnPhotos = ($this->user->title == $viewerProfile->screenName);
-        if ($myOwnPhotos) {
-            $this->sort = $_GET['sort'] ? $this->sort : $this->sorts[Photo_PhotoHelper::SORT_ORDER_MOSTRECENT];
-        }
-        $numPhotos = ($_GET['fullscreen'] ? self::NUM_PHOTOS_FULLSCREEN : self::NUM_PHOTOS_EMBEDDABLE);
-        self::handleSortingAndPagination($viewerProfile, array('contributor' => $this->user->title), $numPhotos);
-        if ($_GET['random']) { shuffle($this->photos); }
-        $this->useTags = $_GET['useTags'];
-        $this->render($this->useTags ? 'rss' : 'rssCompact');
-    }
-
-    public function action_slideshowFeedFavorites() {
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        list($viewerProfile, $shouldCache) = $this->prepareSlideshowFeed();
-        if (isset($_GET['screenName']) && User::isMember($_GET['screenName'])) {
-            // make sure the requested screenName is a member of the app otherwise we'll create xn_anonymous User objects (BAZ-8401) [ywh 2008-07-22]
-            $this->user = Photo_UserHelper::load($_GET['screenName']);
-        } else {
-            // allow anonymous users here? [ywh 2008-07-22]
-            $this->user = Photo_UserHelper::load($viewerProfile);
-        }
-        if (!$this->user) {
-            //@TODO error xml if screenName is not there
-            return;
-        }
-        header("Content-Type: text/xml");
-        if ($shouldCache) { $this->setCaching(array(XG_CacheExpiryHelper::favoritePhotosChangedCondition($this->user->title), 'photo-photo-slideshowFeedFavorites-' . md5(XG_HttpHelper::currentUrl())), self::SLIDESHOW_FEED_CACHE_LIFETIME); }
-        $myOwnFavorites = ($this->user->title == $viewerProfile->screenName);
-        $begin          = 0;
-        $numPerPage     = ($_GET['fullscreen'] ? self::NUM_PHOTOS_FULLSCREEN : self::NUM_PHOTOS_EMBEDDABLE);
-        if (preg_match('@^[.0-9]+$@u', $_GET['page']) && ($_GET['page'] > 0)) {
-            $begin = ($_GET['page'] - 1) * $numPerPage;
-        }
-        $favoritesIds  = Photo_ContentHelper::ids($this->user, Photo_UserHelper::attributeName('favorites'));
-        if ($_GET['small'] || $_GET['fullscreen']) {
-            $this->small   = true;
-            $favoritesData = Photo_PhotoHelper::getSpecificPhotos($viewerProfile, $favoritesIds, $this->sort, $begin, $begin + $numPerPage);
-            $this->photos = $favoritesData['photos'];
-        } else {
-            $favoritesData = Photo_PhotoHelper::getSpecificPhotos($viewerProfile, $favoritesIds, $this->sort, $begin, $begin + $numPerPage);
-            $this->photos   = $favoritesData['photos'];
-            $this->page     = 1 + (int)($begin / $numPerPage);
-            $this->numPages = $favoritesData['numPhotos'] == 0 ? 1 : 1 + (int)(($favoritesData['numPhotos'] - 1) / $numPerPage);
-        }
-        if ($_GET['random']) { shuffle($this->photos); }
-        $this->useTags = $_GET['useTags'];
-        $this->render($this->useTags ? 'rss' : 'rssCompact');
-    }
-
-    public function action_slideshowFeedAlbum() {
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        list($viewerProfile, $shouldCache) = $this->prepareSlideshowFeed();
-        header("Content-Type: text/xml");
-        if ($shouldCache) { $this->setCaching(array(XG_CacheExpiryHelper::albumChangedCondition($_GET['id']), 'photo-photo-slideshowFeedAlbum-' . md5(XG_HttpHelper::currentUrl())), self::SLIDESHOW_FEED_CACHE_LIFETIME); }
-        if (isset($_GET['id'])) {
-            try {
-                $this->album = Photo_AlbumHelper::load($_GET['id']);
-            } catch (Exception $e) {
-                $this->album = null;
-            }
-        }
-        if (!$this->album) {
-            $this->photos = array();
-            $this->render($this->useTags ? 'rss' : 'rssCompact');
-            return;
-        }
-        $photoIds   = Photo_ContentHelper::ids($this->album, 'photos');
-        if ($_GET['small'] || $_GET['fullscreen']) {
-            $this->small = true;
-        }
-        $numPerPage = self::NUM_PHOTOS_SLIDESHOW_ALBUM;
-        $photosData = Photo_PhotoHelper::getSpecificPhotos($viewerProfile, $photoIds, null, 0, $numPerPage);
-        $this->photos = $photosData['photos'];
-
-        Photo_ContentHelper::sortByAttribute($this->photos, $photoIds);
-        if ($_GET['random']) { shuffle($this->photos); }
-        $this->useTags = $_GET['useTags'];
-        $this->render($this->useTags ? 'rss' : 'rssCompact');
-    }
-
-    public function action_slideshowFeedFriends() {
-        $numPhotos = ($_GET['fullscreen'] ? self::NUM_PHOTOS_FULLSCREEN : self::NUM_PHOTOS_EMBEDDABLE);
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        list($viewerProfile, $shouldCache) = $this->prepareSlideshowFeed();
-        header("Content-Type: text/xml");
-        if ($shouldCache) { $this->setCaching(array('photo-photo-slideshowFeedFriends-' . $this->_user->screenName . '-' . md5(XG_HttpHelper::currentUrl())), self::SLIDESHOW_FEED_CACHE_LIFETIME); }
-        self::handleSortingAndPagination($viewerProfile, array('friends' => true), $numPhotos);
-        if ($_GET['random']) { shuffle($this->photos); }
-        $this->useTags = $_GET['useTags'];
-        $this->render($this->useTags ? 'rss' : 'rssCompact');
-    }
-
-    public function action_slideshowFeedTagged() {
-        header("Content-Type: text/xml");
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        list($viewerProfile, $shouldCache) = $this->prepareSlideshowFeed();
-        $this->tag = $_GET['tag'];
-        if (isset($_GET['screenName']) && User::isMember($_GET['screenName'])) {
-            // make sure the requested screenName is a member of the app otherwise we'll create xn_anonymous User objects (BAZ-8401) [ywh 2008-07-22]
-            $this->user = Photo_UserHelper::load($_GET['screenName']);
-        } else {
-            // allow anonymous users here? [ywh 2008-07-22]
-            $this->user = Photo_UserHelper::load($viewerProfile);
-        }
-        if (!$this->tag) { return; } //@TODO error xml if screenName is not there
-        $numPhotos = ($_GET['fullscreen'] ? self::NUM_PHOTOS_FULLSCREEN : self::NUM_PHOTOS_EMBEDDABLE);
-        self::handleSortingAndPagination($viewerProfile, array('tag' => $this->tag, 'contributor'=> $this->user->title), $numPhotos);
-        if ($_GET['random']) { shuffle($this->photos); }
-        $this->useTags = $_GET['useTags'];
-        $this->render($this->useTags ? 'rss' : 'rssCompact');
-    }
-
-    /**
-     * Returns data for slideshow feeds.
+     * Shows a large slideshow.
      *
-     * Expected GET variables
-     *     - internalView - whether a Facebook feed is being generated
-     *
-     * @return array  an array containing the XN_Profile to use for the current user,
-     *         and a boolean indicating whether to cache the feed.
+     * Expected GET parameters:
+     *     photoSet - see Photo_SlideshowHelper. Older links have one of these instead: albumId, favoritesOf, friends, tag, screenName
+     *     screenName - whose photos or favorites to show
+     *     sort - alias of a sorting order
      */
-    protected function prepareSlideshowFeed() {
-        $viewerProfile = $_GET['internalView'] ? Photo_UserHelper::createAnonymousProfile() : $this->_user;
-        // Don't cache if current user is logged in, so that she sees Friends-only photos (BAZ-6183) [Jon Aquino 2008-03-06]
-        // TODO: Allow caching when logged in, but use XG_QueryHelper::setMaxAgeForFriendsQuery [Jon Aquino 2008-09-17]
-        $shouldCache = ! $viewerProfile->isLoggedIn();
-        return array($viewerProfile, $shouldCache);
-    }
-
     public function action_slideshow() {
-        $this->displayHeader = true;
-        $this->hideNavigation = true;
-        if (isset($_GET['favoritesOf'])){
-            $username = $_GET['favoritesOf'];
-        } else if(isset($_GET['friends'])) {
-            $username = $this->_user->screenName;
-        } else if(isset($_GET['screenName']) && User::isMember($_GET['screenName'])) {
-            $username = $_GET['screenName'];
-        } else{
-            $username = null;
+        $photoSet = (string) $_GET['photoSet'];
+        $screenName = (string) $_GET['screenName'];
+        if (! mb_strlen($photoSet)) {
+            if ($_GET['albumId']) { $photoSet = 'album_' . $_GET['albumId']; }
+            elseif ($_GET['favoritesOf']) { $photoSet = 'favorites'; $screenName = $_GET['favoritesOf']; }
+            elseif ($_GET['friends']) { $photoSet = 'friends'; }
+            elseif ($_GET['tag']) { $photoSet = 'tag_' . $_GET['tag']; }
+            else { $photoSet = mb_strlen($screenName) ? 'for_contributor' : 'all'; }
         }
-        if ($username) {
-            $this->user = Photo_UserHelper::load($username);
-            Photo_FullNameHelper::initialize(array($this->user));
-            $my = $this->user->title == $this->_user->screenName;
-            $this->myOwnPhotos = ($this->user->title == $this->_user->screenName);
-            if (!$this->user) {
-                $this->error = array('title'      => xg_text('OUR_APOLOGIES'),
-                                    'subtitle'    => '',
-                                    'description' => xg_text('WE_DO_NOT_KNOW_USER'));
-                $this->render('error', 'index');
-                return;
-            }
-            if ($_GET['friends']){
-                $this->action = 'slideshowFeedFriends';
-                $this->parentPage = $this->_buildUrl('photo','listFriends');
-                //@TODO change to 's if user have only one friend
-                $this->pageTitle .= $my ? xg_text('MY_FRIENDS_PHOTOS') : xg_text('XS_FRIENDS_PHOTOS', Photo_FullNameHelper::fullName($this->user->title));
-            } else if (isset($_GET['favoritesOf'])){
-                $this->action = 'slideshowFeedFavorites';
-                $this->pageTitle .= $my ? xg_text('MY_FAVORITES') : xg_text('XS_FAVORITES', Photo_FullNameHelper::fullName($this->user->title));
-                $this->parentPage = $this->_buildUrl('photo','listFavorites', '?screenName='.$username);
-            } else {
-                $this->action = 'slideshowFeedForContributor';
-                $this->pageTitle .= $my ? xg_text('MY_PHOTOS') : xg_text('XS_PHOTOS', Photo_FullNameHelper::fullName($this->user->title));
-                $this->parentPage = $this->_buildUrl('photo','listForContributor', '?screenName='.$username);
-            }
-        } else if (isset($_GET['albumId'])){
-            $album = Photo_AlbumHelper::load($_GET['albumId']);
-            $this->action = 'slideshowFeedAlbum';
-            $this->pageTitle = $album->title;
-            $this->parentPage = $this->_buildUrl('album','show','?id='.$_GET['albumId']);
-        } else if (isset($_GET['tag'])){
-            $this->action = 'slideshowFeedTagged';
-            $this->pageTitle = xg_text('ALL_PHOTOS_TAGGED_X', $_GET['tag']);
-            $this->parentPage = $this->_buildUrl('photo','listTagged','?tag='.$_GET['tag']);
-        } else {
-            if($_GET['feed_url']){
-                $feedUrl = $_GET['feed_url'];
-                if(preg_match('@slideshowFeedAlbum(.*)id=([^&]*)@u', $feedUrl, $matches)) {
-                    $album = Photo_AlbumHelper::load(urldecode($matches[2]));
-                    $this->action = 'slideshowFeedAlbum';
-                    $this->pageTitle = $album->title;
-                    $this->parentPage = $this->_buildUrl('album','show','?id='.$matches[2]);
-                } else if(preg_match('@slideshowFeed(.*)owner=true@u', $feedUrl, $matches)) {
-                    $username = XN_Application::load()->ownerName;
-                    $this->action = 'slideshowFeedForContributor';
-                    $this->pageTitle .= $username === $this->_user->screenName ? xg_text('MY_PHOTOS') : xg_text('XS_PHOTOS', Photo_FullNameHelper::fullName($username));
-                    $this->parentPage = $this->_buildUrl('photo','listForContributor', '?screenName='.$username);
-                } else if(preg_match('@slideshowFeedForContributor(.*)screenName=([^&]*)@u', $feedUrl, $matches)) {
-                    $username = $matches[2];
-                    $this->action = 'slideshowFeedForContributor';
-                    $this->pageTitle .= $username === $this->_user->screenName ? xg_text('MY_PHOTOS') : xg_text('XS_PHOTOS', Photo_FullNameHelper::fullName($username));
-                    $this->parentPage = $this->_buildUrl('photo','listForContributor', '?screenName='.$username);
-                } else if(preg_match('@slideshowFeed(.*)popular=true@u', $feedUrl, $matches)) {
-                    $this->action = 'slideshowFeed';
-                    $this->pageTitle = xg_text('POPULAR_PHOTOS');
-                    $this->parentPage = $this->_buildUrl('photo','index', '?sort=mostPopular');
-                } else if(preg_match('@slideshowFeed(.*)promoted=true@u', $feedUrl, $matches)) {
-                    $this->action = 'slideshowFeed';
-                    $this->pageTitle = xg_text('FEATURED_PHOTOS');
-                    $this->parentPage = '/';
-                } else {
-                    $this->action = 'slideshowFeed';
-                    $this->pageTitle = xg_text('ALL_PHOTOS');
-                    $this->parentPage = $this->_buildUrl('photo','index');
-                    $this->parentLinkText = xg_text('RETURN_TO_PHOTOS_HOME');
-                }
-            } else {
-                $this->action = 'slideshowFeed';
-                $this->pageTitle = xg_text('ALL_PHOTOS');
-                $this->parentPage = $this->_buildUrl('photo','index');
-                $this->parentLinkText = xg_text('RETURN_TO_PHOTOS_HOME');
-            }
+        if (mb_strlen($screenName) && ! User::isMember($screenName)) {
+            W_Cache::getWidget('main')->dispatch('error', '404');
+            exit;
         }
-        $this->useTags = 1;
-        if (! $this->parentLinkText) { $this->parentLinkText = xg_text('RETURN_TO_X', $this->pageTitle); }
+        $this->photos = Photo_SlideshowHelper::photos($photoSet, $screenName, array('sort' => $_GET['sort']));
+        list($this->pageTitle, $this->parentPage) = Photo_SlideshowHelper::titleAndUrl($photoSet, $screenName);
+        $this->start = max(0, (int) $_GET['start']);
+        $this->isAlbum = mb_substr($photoSet, 0, 6) == 'album_' ? mb_substr($photoSet, 6) : null;
     }
 
     /**
-     * Returns the embed code for the photo slideshow, and the embed code for its preview.
+     * Shows a small slideshow inside a frame, on this network or on another website.
      *
      * Expected GET parameters:
-     *     -
+     *     photoSet - see Photo_SlideshowHelper
+     *     contributorName - whose photos or favorites to show
+     *     x - access code, for networks whose photos are not public
+     *     and settings for a preview: see XG_EmbeddableHelper::startPage() and brand()
      */
-    // @todo Document the parameters
-    public function action_embeddableWithPreview() {
+    public function action_embeddable() {
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        ob_start();
-        $this->_widget->dispatch('photo', 'embeddable', array(array_merge($_GET, array('includeFooterLink' => true))));
-        $this->embedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-        ob_start();
-        $this->_widget->dispatch('photo', 'embeddable', array(array_merge($_GET, array('externalPreview' => true))));
-        $this->previewEmbedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-    }
-
-    /**
-     * Displays the Flash object for the slideshow player.
-     *
-     * Expected GET parameters:
-     *     Any of the $args parameters can also be passed as GET parameters
-     *
-     * @param $args array  parameters:
-     *      -
-     */
-    // @todo Document the parameters
-    public function action_embeddable($args = array()) {
-        $this->args = array_merge($_GET, $args);
-        if (array_key_exists('logoImage', (array) $this->args) && $this->args['logoImage']!== 'none') {
-            if (!array_key_exists('logoImageWidth', (array) $this->args)) {
-                if (preg_match('@\Wwidth=(\d+)@u', $this->args['logoImage'], $matches)) {
-                    $this->args['logoImageWidth'] = $matches[1];
-                }
-            }
-            if (!array_key_exists('logoImageHeight', (array) $this->args)) {
-                if (preg_match('@\Wheight=(\d+)@u', $this->args['logoImage'], $matches)) {
-                    $this->args['logoImageHeight'] = $matches[1];
-                }
-            }
-        }
-        if (!isset($this->args['photoSet'])) {
-            $this->args['photoSet'] = 'recent';
-        }
-        $this->args['feed'] = urlencode(Photo_SlideshowHelper::feedUrl($this->args['photoSet'], $this->args['contributorName']));
-        $this->args['fullsize_url'] = urlencode($this->_widget->buildUrl('photo', 'slideshow',
-                '?feed_url=' . $this->args['feed']));
-        $this->args['slideshow_width'] = $this->args['width'];
-        $this->args['slideshow_height'] = $this->args['height'];
-        foreach ($this->args as $key => $value) { $this->{$key} = $value; }
-        $this->args['bgcolor'] = $this->bgColor;
-        $this->args['bgimage'] = $this->bgImage;
-        $this->args['brand'] = $this->brand;
-        $this->args['logoImage'] = $this->logoImage;
-        $this->args['logoImageWidth'] = $this->logoImageWidth;
-        $this->args['logoImageHeight'] = $this->logoImageHeight;
-        $this->args['externalPreview'] = $this->externalPreview;
-        $this->args['includeFooterLink'] = $this->includeFooterLink;
-    }
-
-    public function action_showPlayerConfig() {
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        if (! Photo_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception(); }
-        if ($_GET['internalView'] != 'true') {
-            header("Content-Type: text/xml");
-        }
-        $widget = W_Cache::getWidget('main');
-        if (array_key_exists('headingFont', (array) $widget->config) &&
-            array_key_exists('siteLinkColor', (array) $widget->config)) {
-            $this->selectedFont = $widget->config['headingFont'];
-            $this->selectedLinkColor = $widget->config['siteLinkColor'];
-        } else {
-            $defaults = self::getMainAppearanceSettings();
-            $this->selectedFont = $defaults['headingFont'];
-            $this->selectedLinkColor = $defaults['siteLinkColor'];
-        }
-        ob_start();
-        $this->renderPartial('fragment_embeddableFooter');
-        $this->footerHtml = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
+        $photoSet = mb_strlen((string) $_GET['photoSet']) ? $_GET['photoSet'] : 'all';
+        $this->photos = Photo_SecurityHelper::canAccessEmbeddableData($_GET) && $photoSet != 'friends' ? Photo_SlideshowHelper::photos($photoSet, $_GET['contributorName'], array('limit' => 50)) : array();
+        $this->fullUrl = Photo_SlideshowHelper::url($photoSet, $_GET['contributorName']);
+        $this->options = $_GET;
     }
 
     public function action_listFriends() {
@@ -1068,12 +733,10 @@ class Photo_PhotoController extends XG_BrowserAwareController {
 
     public function action_new() {
         XG_SecurityHelper::redirectIfNotMember();
-        $curWidget = W_Cache::getWidget('photo');
         if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) {
             $this->render('error', 'index');
             return;
         }
-        XG_MediaUploaderHelper::setUsingMediaUploader(false);
         $this->hideBulkUploaderReferences = W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes';
         $this->user = Photo_UserHelper::load($this->_user);
         $this->approvalRequired = Photo_SecurityHelper::isApprovalRequired() &&
@@ -1083,82 +746,24 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         // we might have come here because the previous upload failed
         $this->sizeLimitError = $_GET['sizeLimitError'];
         $this->failedFiles    = $_GET['failedFiles'];
-        $this->flickrEnabled = $curWidget->privateConfig['flickrEnabled'];
-        if (($this->flickrEnabled != 'Y') && ($curWidget->privateConfig['promptOwnerForFlickr'] != 'N')) {
-            $this->showFlickrToOwner = 'Y';
-        }
-        $app = XN_Application::load();
-        $this->appName = $app->name;
     }
 
     /**
-     * Displays the applet-based uploader.
+     * Displays the uploader for many photos.
      */
     public function action_newWithUploader() {
         if (W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes') {
             $this->redirectTo('new');
         }
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
         XG_SecurityHelper::redirectIfNotMember();
         if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) { return $this->render('error', 'index'); }
-        XG_MediaUploaderHelper::setUsingMediaUploader(true);
-        $this->flickrEnabled = $this->_widget->privateConfig['flickrEnabled'];
-        if ($this->flickrEnabled != 'Y' && $this->_widget->privateConfig['promptOwnerForFlickr'] != 'N') {
-            $this->showFlickrToOwner = 'Y';
-        }
     }
 
     /**
-     * Redirects to the Media Uploader or the simple uploader, depending on the
-     * capabilities of the browser. The current GET parameters will be preserved.
+     * Redirects to the page for adding photos.
      */
     public function action_chooseUploader() {
         W_Cache::getWidget('main')->dispatch('mediauploader', 'chooseUploader');
-    }
-
-    public function action_addByPhone() {
-        XG_SecurityHelper::redirectIfNotMember();
-        $curWidget = W_Cache::getWidget('photo');
-        if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->user = Photo_UserHelper::load($this->_user);
-        $this->approvalRequired = Photo_SecurityHelper::isApprovalRequired() &&
-                                  Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user));
-        if ($_GET['test_approval_required']) { $this->approvalRequired = $_GET['test_approval_required'] == 'yes'; }
-        $this->tags = XG_TagHelper::getTagsForUser($this->_user->screenName, 25);
-        $this->flickrEnabled = $curWidget->privateConfig['flickrEnabled'];
-        if (($this->flickrEnabled != 'Y') && ($curWidget->privateConfig['promptOwnerForFlickr'] != 'N')) {
-            $this->showFlickrToOwner = 'Y';
-        }
-        $app = XN_Application::load();
-        $this->appName = $app->name;
-    }
-
-    public function action_flickr() {
-        XG_SecurityHelper::redirectIfNotMember();
-        $curWidget = W_Cache::getWidget('photo');
-        if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->user = Photo_UserHelper::load($this->_user);
-        $this->approvalRequired = Photo_SecurityHelper::isApprovalRequired() &&
-                                  Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user));
-        if ($_GET['test_approval_required']) { $this->approvalRequired = $_GET['test_approval_required'] == 'yes'; }
-        if (Photo_UserHelper::get($this->user, 'flickrAuthentication') == 'Y') {
-            $this->redirectTo('index', 'flickr');
-        } else {
-            XG_App::includeFileOnce('/lib/XG_TagHelper.php');
-            $this->tags = XG_TagHelper::getTagsForUser($this->_user->screenName, 25);
-            $this->flickrEnabled = $curWidget->privateConfig['flickrEnabled'];
-            if (($this->flickrEnabled != 'Y') && ($curWidget->privateConfig['promptOwnerForFlickr'] != 'N')) {
-                $this->showFlickrToOwner = 'Y';
-            }
-            $app = XN_Application::load();
-            $this->appName = $app->name;
-        }
     }
 
     /**
@@ -1357,7 +962,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
             $user->save();
 
             self::invalidateRssFeeds($this, $user->title);
-            self::invalidateSlideshowFeeds($this, $user->title);
             if($dispatched) {
                 return $photoIds;
             }
@@ -1391,24 +995,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         }
     }
 
-
-    public function action_createTestPhotos() {
-        if (XN_Profile::current()->screenName != 'JonathanAquino' && ! XG_SecurityHelper::userIsAdmin()) { throw new Exception(); }
-        for ($i = 0; $i < $_GET['n']; $i++) {
-            $response = XN_REST::post( '/content?binary=true&type=Photo', file_get_contents( 'http://yubnub.org/images/xml_button.gif' ), 'image/gif');
-            $photoObject = XN_AtomHelper::loadFromAtomFeed( $response, 'XN_Content');
-            $photo = W_Content::load($photoObject);
-            Photo_PhotoHelper::initialize($photo);
-            $photo->setApproved(Photo_SecurityHelper::passed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) || !Photo_SecurityHelper::isApprovalRequired() ? 'Y' : 'N');
-            $photo->my->mimeType = 'image/png';
-            $photo->setVisibility(Photo_UserHelper::get(Photo_UserHelper::load($this->_user), 'defaultVisibility'));
-            $photo->save();
-            $photo->title = $photo->id;
-            $photo->save();
-            echo $photo->debugHTML();
-        }
-        echo 'Done';
-    }
 
     /**
      * Updates multiple photos.
@@ -1445,7 +1031,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         }
         Photo_PhotoHelper::updatePhotoCount(User::load($this->_user));
         self::invalidateRssFeeds($this, $this->_user->screenName);
-        self::invalidateSlideshowFeeds($this,$this->_user->screenName);
 
 
         if (xg_count($photos['photos']) == 1) {
@@ -1453,30 +1038,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
             return;
         }
         $this->redirectTo('listForContributor', 'photo', array('screenName' => $this->_user->screenName));
-    }
-
-    /**
-     * Endpoint for uploading photos by mail. To enable it, you have to
-     * define this URL mapping for the pattern '/xn/content(?:\?(.*))?' :
-     *
-     * /index.php/main/photo/uploadByMail
-     *
-     * @return whether this action can handle the given content
-     */
-    public function action_uploadByMail() {
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-        // TODO: Fix: The check (isAppBlockingCurrentUser) does not seem to match
-        // the error message (uploadedToPrivateApp)  [Jon Aquino 2008-01-04]
-        if (Photo_PrivacyHelper::isAppBlockingCurrentUser()) {
-            Photo_MessagingHelper::uploadedToPrivateApp($this->_user, $_POST['subject']);
-            return false;
-        }
-        if (! Photo_PhotoHelper::imageMimeType($_POST['content:type'], $_POST['content'])) { return false; }
-        $user = Photo_UserHelper::load(XN_Profile::current());
-        $body = strip_tags(xg_scrub($_POST['body'])); // Validate html and then remove it. BAZ-10093 [Andrey 2008-09-17]
-        Photo_PhotoHelper::upload('content', $_POST['subject'], $body, Photo_UserHelper::get($user, 'defaultVisibility'), null);
-        return true;
     }
 
     /**
@@ -1574,7 +1135,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         }
         if ($_GET['save']) { $photo->save(); }
         self::invalidateRssFeeds($this, $photo->contributorName);
-        self::invalidateSlideshowFeeds($this, $photo->contributorName);
         if ($_GET['xn_out'] == 'json') {
             Photo_HtmlHelper::getImageUrlAndDimensions($photo, $imgUrl, $realWidth, $realHeight);
             Photo_HtmlHelper::fitImageIntoThumb($photo, $_GET['maxWidth'], $_GET['maxHeight'], $imgUrl, $width, $height);
@@ -1612,7 +1172,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                 Photo_PhotoHelper::delete($photo);
 
                 self::invalidateRssFeeds($this, $photo->contributorName);
-                self::invalidateSlideshowFeeds($this, $photo->contributorName);
 
                 // Output something; otherwise dojo.io.bind does not seem to get a response
                 // (something to do with the v2 layout?) [Jon Aquino 2006-12-03]
@@ -1672,69 +1231,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     }
 
 
-    /**
-     * Displays the form for uploading a logo image.
-     *
-     * @param $error string  An error message to display.
-     */
-    public function action_customizePlayer($error = null) {
-        if ($this->error = Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        if ($this->_widget->privateConfig['playerLogoType'] == 'header_image') {
-            $this->currentLogo = $this->_widget->privateConfig['playerImageUrl'];
-        }
-        else {
-            $this->currentLogo = NULL;
-        }
-        $this->error = $error;
-    }
-
-    /**
-     * Processes the form for uploading a logo image.
-     */
-    public function action_doCustomizePlayer() {
-        if ($this->error = Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-
-        switch($_POST['header_logo_file_action']) {
-            case 'add':
-                if ($_POST['header_logo_file:status'] > 0) {
-                    $this->forwardTo('customizePlayer', 'photo', array(XG_FileHelper::uploadErrorMessage($_POST['header_logo_file:status'])));
-                    return;
-                }
-                else if ($_POST['header_logo_file']) {
-                    $this->_widget->privateConfig['playerImageUrl'] = SlideshowPlayerImage::updateWithPostValues('header_logo_file');
-                    $this->_widget->privateConfig['playerLogoType'] = 'header_image';
-                } else {
-                    throw new Exception('Action is add but header_logo_file not specified.');
-                }
-                break;
-            case 'remove':
-                $this->_widget->privateConfig['playerImageUrl'] = "";
-                $this->_widget->privateConfig['playerLogoType'] = 'header_text';
-                break;
-        }
-        $this->_widget->privateConfig['playerHeaderBackground'] = $_POST['player_header_background'];
-
-        $this->_widget->saveConfig();
-        header('Location: ' . self::getUrlForPostPlayerLogoCustomization());
-    }
-
-    /**
-     * Returns the URL to go to after the site owner changes or removes the logo for the player.
-     *
-     * @return string  The URL to redirect to.
-     */
-    private function getUrlForPostPlayerLogoCustomization() {
-        return $this->_buildUrl('photo', 'index');
-    }
-
     /** @see "Handling Uploaded Files", http://documentation.ning.com/post.php?Post:slug=FileUpload */
     private static function uploadErrorMessage($status) {
         switch ($status) {
@@ -1760,30 +1256,12 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         // $object->invalidateCache(Photo_PhotoHelper::PHOTO_RSS_CONTRIBUTOR.$username);
     }
 
-    private static function invalidateSlideshowFeeds($object, $username, $tags=null, $albums=null, $favorites=null){
-        //@FUTURE invalidate cache of tag feeds for all tags of this photo
-        //@FUTURE invalidate cache of favorites feeds of all users that have this photo
-        //@FUTURE invalidate cache of albums feeds containing this photo
-        // $object->invalidateCache(Photo_PhotoHelper::PHOTO_SLIDESHOW.'SMALL');
-        // $object->invalidateCache(Photo_PhotoHelper::PHOTO_SLIDESHOW.'MINI');
-        // $object->invalidateCache(Photo_PhotoHelper::PHOTO_SLIDESHOW_CONTRIBUTOR.'SMALL_'.$username);
-        // $object->invalidateCache(Photo_PhotoHelper::PHOTO_SLIDESHOW_CONTRIBUTOR.'MINI_'.$username);
-    }
-
     /**
      * Returns a string to uniquely identify a cache in the current action. Can be used anywhere to invalidate the cache.
      */
     private function invalidationConditionForCurrentAction($qualifier = null) {
         $names = XG_App::getRequestedRoute();
         return $names['widgetName'] . '-' . $names['controllerName'] . '-' . $names['actionName'] . ($qualifier ? '-' . $qualifier : '');
-    }
-
-    private static function getMainAppearanceSettings(){
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-        $defaults = array();
-        $imagePaths = array();
-        Index_AppearanceHelper::getAppearanceSettings(NULL, $defaults,$imagePaths);
-        return $defaults;
     }
 
 }

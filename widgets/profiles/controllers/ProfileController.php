@@ -3,6 +3,11 @@ W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserHelpe
 
 class Profiles_ProfileController extends XG_BrowserAwareController {
 
+    public function action_overridePrivacy($action) {
+        // The page for frames checks the access code itself
+        return $action == 'embeddable';
+    }
+
     protected function _before() {
 		W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_HtmlHelper.php');
 	}
@@ -485,30 +490,6 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         $this->redirectTo('emailSettings', 'profile', array('saved' => 1));
     }
 
-    /**
-     * This action should only be invoked via xn_out=json
-     */
-    public function action_newUploadEmailAddress() {
-        // Make sure the current user is a member
-        XG_App::enforceMembership('profile','settings');
-
-        // Make sure this is a POST
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $this->_user->getNewUploadEmailAddress();
-        }
-
-        $this->uploadEmailAddress = $this->_user->uploadEmailAddress;
-    }
-
-    public function action_acceptEmailContent() {
-        XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-        foreach(XG_ModuleHelper::getEnabledModules() as $module) {
-            if (in_array('index', (array) $module->getControllerNames()) && $module->controllerHasAction('index', 'acceptEmailContent')) {
-                if ($module->dispatch('index', 'acceptEmailContent')) { break; }
-            }
-		}
-    }
-
     public function action_setPageTitle() {
         if (!isset($_POST['screenName']) || $_POST['screenName'] != $this->_user->screenName) {
             $this->error = xg_text('NOT_ALLOWED');
@@ -522,47 +503,18 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
     }
 
     /**
-     * Returns the embed code for the user badge, and the embed code for its preview.
+     * Shows a member's badge inside a frame, on this network or on another website.
      *
      * Expected GET parameters:
-     *     xn_out - set this to xn_json
-     *     customText - replacement for the "I'm a member of" text
+     *     username - screen name of the member
+     *     customText - optional replacement for the "I'm a member of" text
+     *     x - access code, for networks that are not public
+     *     and settings for a preview: see XG_EmbeddableHelper::startPage() and memberBadge()
      */
-    public function action_embeddableWithPreview() {
-        ob_start();
-        $this->_widget->dispatch('profile', 'embeddable', array(array('username' => XN_Profile::current()->screenName, 'customText' => $_GET['customText'],'includeFooterLink' => true)));
-        $this->embedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-        ob_start();
-        $this->_widget->dispatch('profile', 'embeddable', array(array('username' => XN_Profile::current()->screenName, 'customText' => $_GET['customText'])));
-        $this->previewEmbedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-    }
-
-    /**
-     * Displays the Flash object for the profile badge
-     *
-     * Expected GET parameters:
-     *     Any of the $args parameters can also be passed as GET parameters
-     *
-     * @param $args array  parameters:
-     *     username - screen name of the person to focus on
-     *     customText - optional replacement for the "I'm a member of" text (applies to the user badge)
-     *     fgColor - optional network-name color to override the value in badge-config.xml, e.g., FF0000
-     *     fgImage - optional brand-logo URL to override the value in badge-config.xml; use "none" to specify no image
-     *     fgImageWidth - optional brand-logo width to override the value in badge-config.xml
-     *     fgImageHeight - optional brand-logo height to override the value in badge-config.xml
-     *     bgColor - optional background color to override the value in badge-config.xml, e.g., 333333
-     *     bgImage - optional background image URL to override the value in badge-config.xml; use "none" to specify no image
-     *     includeFooterLink - whether to add a link back to the app
-     */
-    public function action_embeddable($args = array()) {
-        $this->args = array_merge($_GET, $args);
-        $this->args['panel'] = 'user';
-        if ($this->args['includeFooterLink']) {
-            $this->args['footerLinkUrl'] = xg_absolute_url(User::quickProfileUrl($args['username']));
-            $this->args['footerLinkHtml'] = xg_html('VIEW_PAGE_ON_APPNAME', XN_Application::load()->name);
-        }
+    public function action_embeddable() {
+        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
+        $this->options = $_GET;
+        $this->screenName = XG_EmbeddableHelper::isAllowed($_GET) && User::isMember((string) $_GET['username']) ? $_GET['username'] : null;
     }
 
     /**

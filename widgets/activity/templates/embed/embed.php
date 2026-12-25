@@ -33,7 +33,5 @@ if ($this->embed->isOwnedByCurrentUser()) {
 </div>
 <?php
 XG_App::ningLoaderRequire('xg.activity.embed.embed');
-//@TODO only call if there is music tracks in the activity list
-XG_App::ningLoaderRequire('xg.music.shared.buttonplayer');
 }
 ?>

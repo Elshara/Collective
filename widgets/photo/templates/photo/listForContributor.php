@@ -25,7 +25,7 @@ if ($this->myOwnPhotos) {
 				'titleHtml' => xg_headline($titleHtml,array(
 					'count' => $this->numPhotos,
 					'avatarUser' => $this->user,
-					'byline2Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink(array('feed_url' => Photo_SlideshowHelper::feedUrl('for_contributor', $this->user->title))) : NULL,
+					'byline2Html' => $this->numPhotos ? Photo_HtmlHelper::slideshowLink('for_contributor', $this->user->title, $_GET['sort']) : NULL,
 				)),
                 'objects' => $this->photos,
                 'numObjects' => $this->numPhotos,

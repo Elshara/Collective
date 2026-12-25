@@ -48,7 +48,7 @@ final class Collective_Files {
     /** Returns the entry of $_FILES for the value of a form field, or null if nothing was uploaded under that name. */
     public static function upload(?string $value): ?array {
         $file = self::$uploads[(string) $value] ?? null;
-        return $file && $file['error'] === UPLOAD_ERR_OK && (is_uploaded_file($file['tmp_name']) || PHP_SAPI === 'cli') ? $file : null;
+        return $file && $file['error'] === UPLOAD_ERR_OK && (! empty($file['isInParts']) || is_uploaded_file($file['tmp_name']) || PHP_SAPI === 'cli') ? $file : null;
     }
 
     // Storing --------------------------------------------------------------------------------------
@@ -70,7 +70,9 @@ final class Collective_Files {
         $directory = self::directory($token);
         self::makeDirectory($directory);
         $path = "$directory/$name";
-        if (! @copy($source, $path)) { throw new Exception('Could not store the file in ' . dirname($directory)); }
+        // A file that was sent in parts gets a second name instead of being copied, which would take as much space again
+        $isOwn = strncmp($source, self::temporaryDirectory() . '/', strlen(self::temporaryDirectory()) + 1) === 0 && function_exists('link');
+        if (! ($isOwn && @link($source, $path)) && ! @copy($source, $path)) { throw new Exception('Could not store the file in ' . dirname($directory)); }
         @chmod($path, 0644);
         $width = $height = 0;
         if (strncmp($type, 'image/', 6) === 0) {
