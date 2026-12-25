@@ -13,7 +13,7 @@ class Index_MessageCatalogReader {
     /**
      * Constructor.
      */
-    public function Index_MessageCatalogReader() {
+    public function __construct() {
         $this->json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
     }
 

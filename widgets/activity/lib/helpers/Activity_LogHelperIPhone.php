@@ -24,7 +24,7 @@ abstract class ActivityRendererIPhone {
      * @param ActivityLogItem $item activity item to be displayed
      * @return ActivityRendererIPhone
      */
-    public function ActivityRendererIPhone($item) {
+    public function __construct($item) {
         $this->item = $item;
         $this->members = explode(',',$item->my->members);
         $this->contentIds = explode(',',$item->my->contents);

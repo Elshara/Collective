@@ -33,7 +33,7 @@ class XG_Tab {
      *
      * @return XG_Tab  the tab
      */
-    function XG_Tab($tabKey, $url, $label, $visibility = self::TAB_VISIBILITY_ALL, $windowTarget = null, $isSubTab = false, $pageId = null) {
+    function __construct($tabKey, $url, $label, $visibility = self::TAB_VISIBILITY_ALL, $windowTarget = null, $isSubTab = false, $pageId = null) {
         $this->tabKey = $tabKey;
         $this->url = $url;
         $this->label = $label;
@@ -111,7 +111,7 @@ class XG_TabLayout {
      *
      * @return XG_TabLayout  the layout object
      */
-    function XG_TabLayout($tabs, $subTabColors) {
+    function __construct($tabs, $subTabColors) {
         $this->tabs = $tabs;
         $this->subTabColors = $subTabColors;
     }

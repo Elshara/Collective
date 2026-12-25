@@ -289,7 +289,7 @@ class XG_ModuleHelper {
 class XG_ModuleSortWrapper {
     private $ordering = array();
 
-    function XG_ModuleSortWrapper($ordering) {
+    function __construct($ordering) {
         $this->ordering = $ordering;
     }
 

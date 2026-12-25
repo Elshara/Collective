@@ -172,7 +172,7 @@ class XG_TagHelper {
  */
 class XG_TagSortWrapper {
     private $_tags;
-    public function XG_TagSortWrapper($tags) {
+    public function __construct($tags) {
         $this->_tags = $tags;
     }
     // sort by tag count, then by tag name

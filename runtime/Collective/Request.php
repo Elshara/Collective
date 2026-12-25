@@ -1,0 +1,145 @@
+<?php
+/**
+ * Works out the address of the current request, and presents it to the application the way Ning's front
+ * end did.
+ */
+final class Collective_Request {
+
+    /** Prepares $_SERVER and $_POST. Called once, before the application starts. */
+    public static function prepare(): void {
+        foreach (array('HTTP_USER_AGENT', 'HTTP_REFERER', 'HTTP_ACCEPT_LANGUAGE', 'QUERY_STRING', 'REMOTE_ADDR') as $name) {
+            if (! isset($_SERVER[$name])) { $_SERVER[$name] = ''; }
+        }
+        if (! isset($_SERVER['REQUEST_METHOD'])) { $_SERVER['REQUEST_METHOD'] = 'GET'; }
+        $uri = $_SERVER['REQUEST_URI'] ?? '/';
+        if (preg_match('@^https?://[^/]+(/.*)?$@i', $uri, $match)) { $uri = $match[1] ?? '/'; } // absolute form, as sent to proxies
+        if ($uri === '' || $uri[0] !== '/') { $uri = '/' . $uri; }
+        $_SERVER['REQUEST_URI'] = $_SERVER['HTTP_X_NING_REQUEST_URI'] = $uri;
+        $_SERVER['PATH_INFO'] = rawurldecode(strtok($uri, '?'));
+        $_SERVER['DOCUMENT_ROOT'] = NF_APP_BASE;
+        $host = self::host();
+        $_SERVER['HTTP_HOST'] = $host;
+        $_SERVER['SERVER_NAME'] = preg_replace('/:\d+$/', '', $host);
+        $_SERVER['SCRIPT_URI'] = self::origin() . $_SERVER['PATH_INFO'];
+        if (self::isSecure()) { $_SERVER['HTTPS'] = 'on'; }
+        self::prepareUploads();
+    }
+
+    /**
+     * Returns the host name, with the port if it is unusual.
+     *
+     * It comes from the configuration, not from what the browser sent, because it ends up in links and
+     * e-mails: otherwise anyone could have password-reset links made that point to their own server.
+     */
+    public static function host(): string {
+        $configured = parse_url((string) Collective_Config::get('url'));
+        if (! empty($configured['host'])) {
+            return strtolower($configured['host']) . (isset($configured['port']) ? ':' . $configured['port'] : '');
+        }
+        return self::sentHost();
+    }
+
+    /** Returns the host name the browser asked for. */
+    public static function sentHost(): string {
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost'));
+        return preg_match('/^(\[[0-9a-f:.]+\]|[a-z0-9_.-]+)(:\d{1,5})?$/', $host) ? $host : 'localhost';
+    }
+
+    /** Whether the visitor's browser is using HTTPS, also when a proxy such as Cloudflare is in between. */
+    public static function sentSecurely(): bool {
+        if (! empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') { return true; }
+        if (($_SERVER['SERVER_PORT'] ?? '') == 443) { return true; }
+        $protocol = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+        if ($protocol !== '') { return $protocol === 'https'; }
+        if (strtolower($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '') === 'on') { return true; }
+        return strpos($_SERVER['HTTP_CF_VISITOR'] ?? '', '"https"') !== false;
+    }
+
+    /** Whether the network's own address starts with https. */
+    public static function isSecure(): bool {
+        $url = (string) Collective_Config::get('url');
+        return $url === '' ? self::sentSecurely() : stripos($url, 'https://') === 0;
+    }
+
+    /** Returns the start of every address of the network, e.g., https://example.com. */
+    public static function origin(): string {
+        return (self::isSecure() ? 'https://' : 'http://') . self::host();
+    }
+
+    /**
+     * Sends browsers and search engines that use another spelling of the address (http instead of https,
+     * with www instead of without) to the configured one, so that every page has a single address.
+     */
+    public static function redirectToCanonicalHost(): void {
+        if (! Collective_Config::get('url') || PHP_SAPI === 'cli' || ! empty($_SERVER['HTTP_X_COLLECTIVE_JOB'])) { return; }
+        $sameHost = self::sentHost() === self::host();
+        if ($sameHost && (self::sentSecurely() || ! self::isSecure())) { return; }
+        if (! in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD'), true)) {
+            // A redirected form would lose its fields, so accept it as it is if the host is right
+            if ($sameHost) { return; }
+            Collective_Errors::page(421, 'This form was sent to the wrong address', 'Please open <a href="' . htmlspecialchars(self::origin()) . '/">' . htmlspecialchars(self::host()) . '</a> and try again.');
+            exit;
+        }
+        // A host that is not a variant of the network's own name is somebody's scan or a wrong DNS entry; it is redirected too
+        header('Location: ' . self::origin() . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+        header('Cache-Control: max-age=3600');
+        exit;
+    }
+
+    /**
+     * Refuses forms that another website submits on behalf of a signed-in member.
+     *
+     * The application adds a token to its own forms but only logged when it was missing. Browsers name
+     * the page that a form comes from, which protects every form, including those without a token.
+     */
+    public static function rejectForeignForms(): void {
+        if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD', 'OPTIONS'), true)) { return; }
+        if (PHP_SAPI === 'cli' || ! empty($_SERVER['HTTP_X_COLLECTIVE_JOB'])) { return; }
+        $site = strtolower($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
+        if ($site === 'same-origin') { return; }
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        if ($origin === '' && ! empty($_SERVER['HTTP_REFERER'])) { $origin = $_SERVER['HTTP_REFERER']; }
+        if ($origin === '' && $site === '') { return; } // not a browser, so it carries no member's cookie either
+        $parts = parse_url($origin);
+        $host = isset($parts['host']) ? strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '') : '';
+        if ($host !== '' && ($host === self::host() || $host === self::sentHost())) { return; }
+        if (empty($_COOKIE[Collective_Session::cookieName()])) { return; } // signed out: nothing to protect
+        error_log('Refused a form from another site: ' . substr($origin, 0, 200) . ' to ' . ($_SERVER['REQUEST_URI'] ?? ''));
+        Collective_Errors::page(403, 'This form came from another site', 'For your safety it was not accepted.');
+        exit;
+    }
+
+    /** The visitor's address, as far as it can be trusted. Used to limit attempts. */
+    public static function address(): string {
+        $address = $_SERVER['REMOTE_ADDR'] ?? '';
+        $header = (string) Collective_Config::get('client_address_header', '');
+        if ($header !== '') {
+            $sent = trim(explode(',', $_SERVER['HTTP_' . strtoupper(str_replace('-', '_', $header))] ?? '')[0]);
+            if (filter_var($sent, FILTER_VALIDATE_IP)) { $address = $sent; }
+        }
+        // A household or server normally controls a whole /64 of IPv6 addresses
+        if (strpos($address, ':') !== false && ($packed = @inet_pton($address)) !== false) {
+            $address = inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
+        }
+        return $address;
+    }
+
+    /**
+     * Describes uploaded files the way the application expects: $_POST['file'] is the original name, and
+     * $_POST['file:status'], 'file:size' and 'file:type' tell how the upload went.
+     */
+    private static function prepareUploads(): void {
+        foreach ($_FILES as $field => $file) {
+            if (is_array($file['name'])) { continue; } // name[] fields are read from $_FILES
+            if ($file['error'] === UPLOAD_ERR_NO_FILE) {
+                $_POST[$field] = '';
+                $_POST[$field . ':status'] = UPLOAD_ERR_NO_FILE;
+                continue;
+            }
+            $_POST[$field] = $_REQUEST[$field] = Collective_Files::registerUpload($file);
+            $_POST[$field . ':status'] = $_REQUEST[$field . ':status'] = $file['error'];
+            $_POST[$field . ':size'] = $file['size'];
+            $_POST[$field . ':type'] = $file['error'] === UPLOAD_ERR_OK ? Collective_Files::detectType($file['tmp_name'], $file['name']) : $file['type'];
+        }
+    }
+}

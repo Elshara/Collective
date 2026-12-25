@@ -277,7 +277,7 @@ class Index_ColorHelper {
 	    //protected $r,$g,$b;
 	    var $r,$g,$b;
 	
-	    function color() {
+	    function __construct() {
 	    }
 	
 	    // rempli la classe

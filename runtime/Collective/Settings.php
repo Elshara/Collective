@@ -1,0 +1,47 @@
+<?php
+/**
+ * Settings that are kept in the database because they change while the network is running.
+ *
+ * All of them are read with one query and remembered for the rest of the request.
+ */
+final class Collective_Settings {
+
+    /** @var array|null */
+    private static $values = null;
+
+    public static function get(string $name, $default = null) {
+        self::load();
+        return self::$values[$name] ?? $default;
+    }
+
+    /** Returns the settings whose names start with the given text, without that text. */
+    public static function startingWith(string $prefix): array {
+        self::load();
+        $found = array();
+        foreach (self::$values as $name => $value) {
+            if (strncmp($name, $prefix, strlen($prefix)) === 0) { $found[substr($name, strlen($prefix))] = $value; }
+        }
+        return $found;
+    }
+
+    /** Saves a setting; null deletes it. */
+    public static function set(string $name, $value): void {
+        self::load();
+        if ($value === null) {
+            Collective_Db::exec('DELETE FROM {setting} WHERE name = ?', array($name));
+            unset(self::$values[$name]);
+            return;
+        }
+        Collective_Db::upsert('setting', array('name' => $name, 'value' => (string) $value), array('name'));
+        self::$values[$name] = (string) $value;
+    }
+
+    public static function forget(): void {
+        self::$values = null;
+    }
+
+    private static function load(): void {
+        if (self::$values !== null) { return; }
+        self::$values = Collective_Db::pairs('SELECT name, value FROM {setting}');
+    }
+}
