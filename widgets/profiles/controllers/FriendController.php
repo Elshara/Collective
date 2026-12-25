@@ -42,35 +42,6 @@ class Profiles_FriendController extends XG_BrowserAwareController {
         }
     }
 
-    /**
-     * Update friends list dynamically
-     *
-     * Expected GET parameter:
-     * - xn_out string  must be 'json'
-     * - user string  user's whose friends list is being updated
-     * - sort string  current sort method
-     * - page string  page number of the current display (optional)
-     */
-    public function action_updateFriendList() {
-        if (! XN_Profile::current()->isLoggedIn()) { throw new Exception('Not logged in (87382938742)'); }
-
-        // refactor with above
-        $screenName = $_GET['user'] ? User::loadByProfileAddress($_GET['user'])->title : null;
-        if (isset($screenName)) {
-            $this->profile = XG_Cache::profiles($screenName);
-            $this->_widget->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
-            $user = User::load($this->profile);
-            $this->tab = $user->title == $this->_user->screenName ? 'profile' : 'members';
-            $this->pageTitle = $user->title == $this->_user->screenName ? xg_text('MY_FRIENDS') : xg_text('XS_FRIENDS', xg_username($user->title));
-
-            unset($_GET['xn_out']);
-            list(,$this->listHtml) = $this->_widget->capture('friend', 'listColumn', array($this->profile));
-            $_GET['xn_out'] = 'json';
-        } else {
-            $this->error = 1;
-        }
-    }
-
     public function action_list_iphone($nav = null) { # void
         if ($_GET['my']) {
             XG_SecurityHelper::redirectToSignInPageIfSignedOut(XG_HttpHelper::currentUrl());
@@ -285,19 +256,6 @@ class Profiles_FriendController extends XG_BrowserAwareController {
      */
     public function action_listColumnProper($args) {
         foreach ($args as $key => $value) { $this->{$key} = $value; }
-    }
-
-    /**
-     * Create a block relationship between the current user and the specified user
-     *   Called via a dojo PostLink
-     */
-    public function action_block() {
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
-        if (!isset($_GET['blocked'])) {
-            error_log('in profiles/friend/block, \'blocked\' not specified!');
-            return;
-        }
-        Profiles_UserHelper::createRelationshipBlock($this->_user->screenName, $_GET['blocked']);
     }
 
     /**

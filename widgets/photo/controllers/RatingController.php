@@ -9,13 +9,13 @@ class Photo_RatingController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PhotoHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_UserHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_ContentHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PrivacyHelper.php');
         Photo_PrivacyHelper::checkMembership();
-        Photo_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
     public function action_update() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         if (!$this->_user->isLoggedIn()) {

@@ -14,7 +14,7 @@ class Video_FavoriteController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         Video_PrivacyHelper::checkMembership();
         Video_TrackingHelper::insertHeader();
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
     // TODO: Move this to user/favorite  [Jon Aquino 2006-07-31]
@@ -66,6 +66,7 @@ class Video_FavoriteController extends W_Controller {
     }
 
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         try {
             XG_SecurityHelper::redirectIfNotMember();
             XG_JoinPromptHelper::joinGroupOnDelete();

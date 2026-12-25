@@ -86,6 +86,7 @@
                         <?php
                         $tagUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'listTagged'); ?>
                         <span data-part="tags"><?php if ($this->tags) { ?><?= xg_html('TAGS') ?> <?= xg_tag_links($this->tags, $tagUrl, 5, true) ?><br/><?php } ?></span>
+                        <span data-part="albums">
                         <?php
                         if ($this->albums) {
                             $links = array();
@@ -96,6 +97,7 @@
                             <br/>
                         <?php
                         } ?>
+                        </span>
                         <?= xg_html('VIEWS') ?> <?= xnhtmlentities($this->photo->my->viewCount + 1) ?><br/>
                         <span data-part="favorite"><?php if ($this->photo->my->favoritedCount) { ?><?= xg_html('FAVORITE_OF_N_PEOPLE', $this->photo->my->favoritedCount) ?><br/><?php } ?></span>
                         <?php
@@ -119,6 +121,7 @@
                             <span data-part="favorite"><?= XG_ActionHelper::button($this->_buildUrl('user', $isFavorite ? 'defavorize' : 'favorize', array('photoId' => $this->photo->id)), xg_html($isFavorite ? 'REMOVE_FROM_FAVORITES' : 'ADD_TO_FAVORITES'),
                                     array('class' => 'desc ' . ($isFavorite ? 'favorite-remove' : 'favorite-add'), 'back' => true, 'part' => 'favorite')) ?></span>
                             <?php W_Cache::getWidget('main')->dispatch('promotion', 'link', array($this->photo, 'photo')); ?>
+                            <?= Photo_AlbumHelper::addPhotoForm($this->photo) ?>
                         <?php
                         } ?>
                     </div>

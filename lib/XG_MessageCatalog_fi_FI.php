@@ -771,7 +771,7 @@ class XG_MessageCatalog_fi_FI extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Lisää yksi tai useampia sähköpostiosoitteita.',
         'ENTER_EMAIL_ADDRESSES' => 'Lisää sähköpostiosoitteet',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Erottele useammat osoitteet pilkuilla',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Viestisi</label> (Valinnainen)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Viestisi (Valinnainen)',
         'SEND_INVITATIONS' => 'Lähetä kutsut',
         'WEB_ADDRESS_BOOK' => 'Web osoitekirja',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail tai AOL Mail',

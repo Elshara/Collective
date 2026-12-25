@@ -51,7 +51,7 @@ class Video_VideoController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         Video_PrivacyHelper::checkMembership();
         Video_TrackingHelper::insertHeader();
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
         Video_AppearanceHelper::updateFilesIfNecessary();
         Video_UserHelper::autoCreateAppOwnerUserObject();
 
@@ -514,31 +514,8 @@ class Video_VideoController extends W_Controller {
         }
     }
 
-    public function action_setTitle() {
-        try {
-            XG_SecurityHelper::redirectIfNotMember();
-            XG_JoinPromptHelper::joinGroupOnSave();
-            $video = Video_ContentHelper::findByID('Video', $_POST['id']);
-            if ($this->error = Video_SecurityHelper::checkCurrentUserContributedOrIsAdmin($this->_user, $video)) {
-                $this->render('error', 'index');
-                return;
-            }
-            $title = mb_ereg_replace("[[:space:]]*(.*)[[:space:]]*", "\\1", $_POST['value']);
-            if (mb_strlen($title) == 0) {
-                $video->setTitle('untitled');
-            } else {
-                $video->setTitle(mb_substr($title, 0, 200));
-            }
-            $video->save();
-            Video_JsonHelper::outputAndExit(array('html' => xnhtmlentities($video->title)));
-        } catch (Exception $e) {
-            Video_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
-
-
     public function action_tag() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         try {
             $video = Video_ContentHelper::findByID('Video', $_GET['id']);
@@ -580,41 +557,6 @@ class Video_VideoController extends W_Controller {
         }
     }
 
-
-
-    public function action_setDescription() {
-        try {
-            XG_SecurityHelper::redirectIfNotMember();
-            XG_JoinPromptHelper::joinGroupOnSave();
-            $video = Video_ContentHelper::findByID('Video', $_POST['id']);
-            if ($this->error = Video_SecurityHelper::checkCurrentUserContributedOrIsAdmin($this->_user, $video)) {
-                $this->render('error', 'index');
-                return;
-            }
-            $video->setDescription(mb_substr($_POST['value'], 0, 4000));
-            $video->save();
-            // Don't wrap the description in xnhtmlentities, as we want to display the raw HTML  [Jon Aquino 2006-07-17]
-            Video_JsonHelper::outputAndExit(array('html' => xg_nl2br(xg_resize_embeds($video->description, 737))));
-        } catch (Exception $e) {
-            Video_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
-
-
-    public function action_getDescription() {
-        try {
-            $video = Video_ContentHelper::findByID('Video', $_GET['id']);
-            if ($this->error = Video_SecurityHelper::checkVisibleToCurrentUser($this->_user, $video)) {
-                $this->render('error', 'index');
-                return;
-            }
-            Video_JsonHelper::outputAndExit(array('html' => xg_nl2br($video->description)));
-        } catch (Exception $e) {
-            Video_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
     public function action_edit() {
         XG_SecurityHelper::redirectIfNotMember();
         $this->video = Video_ContentHelper::findByID('Video', $_GET['id']);
@@ -627,6 +569,7 @@ class Video_VideoController extends W_Controller {
     }
 
     public function action_update() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         $video = Video_ContentHelper::findByID('Video', $_GET['id']);
@@ -673,13 +616,6 @@ class Video_VideoController extends W_Controller {
     }
 
     /**
-     * Redirects to the page for adding videos.
-     */
-    public function action_chooseUploader() {
-        W_Cache::getWidget('main')->dispatch('mediauploader', 'chooseUploader');
-    }
-
-    /**
      * Displays the form for adding a video of another website.
      *
      * @param $error string  An error message to display (optional).
@@ -693,26 +629,6 @@ class Video_VideoController extends W_Controller {
         $this->errors = $error ? array($error) : NULL;
         $this->embedCode = $_REQUEST['embedCode'];
     }
-
-    /**
-     * AJAX action for accessing the internal geocoder.
-     *
-     * @param _GET['address'] The address to geocode
-     * @return A JSON-encoded array containing 'lat' and 'lng' or nothing if the
-     *         address could not be geocoded
-     */
-    public function action_geocode() {
-        if ($this->_user->isLoggedIn()) {
-            $result = Video_GeocodingHelper::geocode($_GET['address']);
-
-            try {
-                Video_JsonHelper::outputAndExit($result);
-            } catch (Exception $e) {
-                Video_JsonHelper::handleExceptionInAjaxCall($e);
-            }
-        }
-    }
-
 
     /**
      * Adds a video that has been uploaded, or that another website shows.
@@ -870,6 +786,7 @@ class Video_VideoController extends W_Controller {
      * Deletes a video. Note that this action should only be called by doing a POST via AJAX as it returns nothing.
      */
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
         $video = Video_ContentHelper::findByID('Video', $_POST['id']);
@@ -912,31 +829,4 @@ class Video_VideoController extends W_Controller {
         Video_JsonHelper::outputAndExit(array());
     }
 
-
-    /**
-     * Supply an 'add content' form for the site and user setup.
-     * If the request method is POST, attempt to save any provided info
-     * If the request method is GET, just render the template. No error
-     * messages are returned to speed the setup/join process
-     *
-     * @see Bazel Code Structure: The Add Content Page
-     */
-    public function action_addContent() {
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-        if (Video_SecurityHelper::failed(Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user))) { throw new Exception('Current user is not allowed to add videos'); }
-        $this->prefix = W_Cache::current('W_Widget')->dir;
-        try {
-            if (($_SERVER['REQUEST_METHOD'] == 'POST') && isset($_POST[$this->prefix]) && is_array($_POST[$this->prefix])) {
-                $uploadName = $this->prefix . '_file';
-                $input = $_POST[$this->prefix];
-                if (! $_POST[$uploadName] && ! $input['embedCode']) { return; }
-                $video = $this->createVideo($uploadName, $input);
-                if (! $video) { error_log("$this->prefix addContent: $this->problem"); }
-            }
-        } catch (Exception $e) {
-            error_log("$this->prefix addContent error: {$e->getMessage()}");
-            Video_LogHelper::log($e->getTraceAsString(), true);
-        }
-    }
 }

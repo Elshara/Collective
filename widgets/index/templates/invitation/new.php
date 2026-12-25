@@ -27,7 +27,7 @@ $title = xg_text('INVITE_TO_APPNAME', XN_Application::load()->name); ?>
             </div>
             <?php
             if ($this->canShareAddress) {
-                $address = XG_HttpHelper::signUpUrl(xg_absolute_url('/')); ?>
+                $address = xg_absolute_url('/sign-up'); ?>
                 <div class="xg_module">
                     <div class="xg_module_body pad">
                         <p><label for="sign_up_address"><?= xg_html('ANYONE_CAN_JOIN_WITH_LINK') ?></label>

@@ -955,7 +955,7 @@ class XG_MessageCatalog_ko_KR extends XG_AbstractMessageCatalog  {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => '한 개 혹은 그 이상의 이메일 주소를 입력하세요.',
         'ENTER_EMAIL_ADDRESSES' => '이메일 주소 입력',
         'SEPARATE_MULTIPLE_ADDRESSES' => '여러 개의 주소를 입력하실 경우 쉼표로 분리하세요',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>회원님의 메시지</label>(선택사항)',
+        'YOUR_MESSAGE_OPTIONAL' => '회원님의 메시지 (선택사항)',
         'SEND_INVITATIONS' => '초대장 전송',
         'WEB_ADDRESS_BOOK' => '웹 주소록',
         'YAHOO_MAIL_HOTMAIL' => '야후 메일, 핫메일, G메일, 또는 AOL 메일',

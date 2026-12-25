@@ -983,7 +983,7 @@ class XG_MessageCatalog_pl_PL extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Wprowadź jeden lub więcej adresów e-mail.',
         'ENTER_EMAIL_ADDRESSES' => 'Wprowadź adresy e-mail',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Oddzielaj kolejne adresy przecinkami',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Twoja wiadomość</label> (opcja)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Twoja wiadomość (opcja)',
         'SEND_INVITATIONS' => 'Wyślij zaproszenia',
         'WEB_ADDRESS_BOOK' => 'Internetowa książka adresowa',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail lub AOL Mail',

@@ -20,7 +20,7 @@ class Video_UserController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         Video_PrivacyHelper::checkMembership();
         Video_TrackingHelper::insertHeader();
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
     /**

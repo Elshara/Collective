@@ -1,6 +1,8 @@
 <?php
-if (XG_PromotionHelper::currentUserCanPromote($this->content)) { ?>
-    <span data-part="feature_<?= $this->content->id ?>"><?= XG_ActionHelper::button($this->_buildUrl('promotion', $this->action, array('src' => 'link', 'id' => $this->content->id, 'type' => $this->type)), xnhtmlentities($this->linkText),
-            array('class' => "desc $this->linkClass", 'part' => 'feature_' . $this->content->id, 'back' => true)) ?></span>
+if (XG_PromotionHelper::currentUserCanPromote($this->content)) {
+    $id = $this->content->id; ?>
+    <span data-part="feature_<?= $id ?>"><?= XG_ActionHelper::button($this->_buildUrl('promotion', $this->isFeatured ? 'remove' : 'promote', array('id' => $id, 'type' => $this->type)),
+            xg_html($this->isFeatured ? 'REMOVE_FROM_HOME' : 'FEATURE_ON_HOME'),
+            array('class' => 'desc ' . ($this->isFeatured ? 'feature-remove' : 'feature-add'), 'part' => 'feature_' . $id, 'back' => true)) ?></span>
 <?php
 }

@@ -947,7 +947,7 @@ class XG_MessageCatalog_ro_RO extends XG_AbstractMessageCatalog {
         'PLEASE_CONFIRM_EMAIL_ADDRESS' => 'Te rugăm să confirmi adresa ta de email.',
         'ENTER_EMAIL_ADDRESSES' => 'Introdu adresele de email',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Separă prin virgule adresele multiple',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Mesajul tău</label> (Opţional)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Mesajul tău (Opţional)',
         'SEND_INVITATIONS' => 'Trimitere invitaţii',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Importare agendă web',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail sau AOL Mail',

@@ -53,6 +53,7 @@ class Index_MembershipController extends W_Controller {
     }
 
     public function action_saveQuestions() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotAdmin();
 
         $profilesWidget = W_Cache::getWidget('profiles');
@@ -282,6 +283,7 @@ class Index_MembershipController extends W_Controller {
      *     user_<screen name> - for each member
      */
     public function action_saveMembers() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         // Only the owner is allowed to do that, not the other administrators
         XG_SecurityHelper::redirectIfNotOwner();
         if (! ($ids = $this->checkedIds('user_', 'listMembers'))) { return; }
@@ -293,6 +295,7 @@ class Index_MembershipController extends W_Controller {
      * Makes the checked administrators ordinary members.
      */
     public function action_saveAdministrators() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotOwner();
         if (! ($ids = $this->checkedIds('user_', 'listAdministrators'))) { return; }
         if ($_POST['operation'] === 'demote') { $this->setAdministrators($ids, false); }
@@ -312,6 +315,7 @@ class Index_MembershipController extends W_Controller {
      * Lets the checked people come back.
      */
     public function action_saveBanned() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotAdmin();
         if (! ($ids = $this->checkedIds('user_', 'listBanned'))) { return; }
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
@@ -340,6 +344,7 @@ class Index_MembershipController extends W_Controller {
      *     inv_<ID> - for each invitation
      */
     public function action_saveInvited() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotAdmin();
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
         if (! ($ids = $this->checkedIds('inv_', 'listInvited'))) { return; }
@@ -360,6 +365,7 @@ class Index_MembershipController extends W_Controller {
      *     user_<screen name> - for each person
      */
     public function action_savePending() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotAdmin();
         $this->_widget->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
         if (! ($ids = $this->checkedIds('user_', 'listPending'))) { return; }
@@ -472,6 +478,7 @@ class Index_MembershipController extends W_Controller {
      * This action is designed to be the endpoint of an XN_Job.
      */
     public function action_addMemberStatus() {
+        if (! Collective_Jobs::isRunning()) { throw new Exception('Not allowed: this address is only for background jobs'); }
         header('HTTP/1.0 500 Internal Error');
         XG_App::includeFileOnce('/lib/XG_JobHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');

@@ -489,6 +489,7 @@ class Events_EventController extends W_Controller {
      *  @param    $target       string    URL to redirect to
      */
     public function action_deleteAttendee() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         if (!$event = Event::byId($_GET['id'])) { return $this->redirectTo(W_Cache::getWidget('main')->buildUrl('error', '404')); }
         if (!Events_SecurityHelper::currentUserCanDeleteAttendees($event)) { throw new Exception('Not allowed (600378279)'); }
         $screenName = $_GET['screenName'];
@@ -581,6 +582,7 @@ class Events_EventController extends W_Controller {
      *  @param  $featureOnMain	bool		feature event
      */
     public function action_create() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         if (!Events_SecurityHelper::currentUserCanCreateEvent()) {
             return $this->redirectTo('listUpcoming','event');
@@ -672,6 +674,7 @@ class Events_EventController extends W_Controller {
      *  @param    $id       string      Event-ID
      */
     public function action_update() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         XG_SecurityHelper::redirectIfNotMember();
         $id = $_REQUEST['id'];
@@ -735,6 +738,7 @@ class Events_EventController extends W_Controller {
      *  @param    $set      int         0 - reset, 1 - set. Must be admin to do it.
      */
     public function action_setFeatured() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotAdmin();
         XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
         if ($event = Event::byId($_REQUEST['id'])) {
@@ -757,6 +761,7 @@ class Events_EventController extends W_Controller {
      *  @param    $rsvp     string      attending|might_attend|not_attending  ( ! but not not_rsvped )
      */
     public function action_rsvp() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         if (!$this->_user->isLoggedIn()) {
             return $this->redirectTo('show','event',array('id'=>$_REQUEST['id']));
         }

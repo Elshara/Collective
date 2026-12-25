@@ -193,7 +193,10 @@
             if (list !== entry.parentNode) { moveTo(entry, list, null); }
             return;
         }
-        var box = other.getBoundingClientRect(), next = event.clientY < box.top + box.height / 2 ? other : other.nextElementSibling;
+        var box = other.getBoundingClientRect(), neighbour = other.nextElementSibling || other.previousElementSibling;
+        var isGrid = neighbour && neighbour.offsetTop === other.offsetTop; // entries next to each other, e.g., photos
+        var isBefore = isGrid ? event.clientX < box.left + box.width / 2 : event.clientY < box.top + box.height / 2;
+        var next = isBefore ? other : other.nextElementSibling;
         if (next !== entry) { moveTo(entry, list, next); }
     });
     document.addEventListener('drop', function(event) {

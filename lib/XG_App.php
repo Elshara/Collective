@@ -112,7 +112,6 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'feedback'),
         array('widgetName' => 'admin', 'controllerName' => 'index', 'actionName' => 'manage'),
         array('widgetName' => 'admin', 'controllerName' => 'index', 'actionName' => 'log'),
-        array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'getLocale'),
         array('widgetName' => 'main', 'controllerName' => 'membership', 'actionName' => 'questions'), // BAZ-7608  [Jon Aquino 2008-05-13]
     );
 
@@ -123,7 +122,6 @@ class XG_App extends XG_ConfigCachingApp {
      */
     protected static $publicNonregHomepageRoutes = array(
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'index'),
-        array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'getLocale'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'banned'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'pending'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
@@ -140,7 +138,6 @@ class XG_App extends XG_ConfigCachingApp {
      * displayed properly.
      */
     protected static $publicNonregMessageRoutes = array(
-        array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'getLocale'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'banned'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'pending'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
@@ -160,7 +157,6 @@ class XG_App extends XG_ConfigCachingApp {
      * Which routes are allowed for all in private apps?
      */
     protected static $privateRoutes = array(
-        array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'getLocale'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'banned'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'pending'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
@@ -1394,6 +1390,7 @@ class XG_App extends XG_ConfigCachingApp {
                 $status = self::refusalStatus($e);
                 if (! $status) { throw $e; }
                 if ($status === 403) { return self::showForbidden(); }
+                if ($status === 405) { self::redirectToForm($requestedWidget, $route['controllerName'], $route['actionName']); }
                 error_log('Page not shown: ' . $e->getMessage() . ' @ ' . $_SERVER['REQUEST_URI']);
                 return self::showNotFound($status);
             }
@@ -1419,6 +1416,18 @@ class XG_App extends XG_ConfigCachingApp {
         if ($e instanceof XN_Exception) { return 404; }
         if (preg_match('/^(Not an? |No [\w ]+ (specified|supplied|found)|Nothing specified|Missing |No such |Empty |Invalid |Expected |Unknown |Error loading |Couldn\'t find |Couldn\'t load |(Track|Playlist|Group) (not found|deleted))/i', $message)) { return 404; }
         return null;
+    }
+
+    /**
+     * Shows the empty form if the address that takes the filled-in form is opened like a page, e.g., after signing in.
+     */
+    private static function redirectToForm($widget, $controllerName, $actionName) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET' || isset($_GET['xn_out'])) { return; }
+        $forms = array('create' => 'new', 'createMultiple' => 'new', 'send' => 'new', 'update' => 'edit', 'save' => 'edit', 'updateMultiple' => 'editMultiple');
+        $form = $forms[$actionName] ?? null;
+        if (! $form || ! $widget->controllerHasAction($controllerName, $form)) { return; }
+        header('Location: ' . $widget->buildUrl($controllerName, $form, $_GET));
+        exit;
     }
 
     /** Says that the person may not do that, or asks visitors to sign in first. */

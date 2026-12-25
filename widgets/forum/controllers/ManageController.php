@@ -45,6 +45,7 @@ class Forum_ManageController extends XG_GroupEnabledController {
      * Processes the form for editing forum options.
      */
     public function action_update() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         $this->_widget->includeFileOnce('/lib/helpers/Forum_SecurityHelper.php');
         XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');

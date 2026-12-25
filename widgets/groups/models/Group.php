@@ -414,7 +414,7 @@ class Group extends W_Model {
         } catch (Exception $e) {
             // BAZ-3303 [Jon Aquino 2007-06-05]
         }
-        return xg_cdn(W_Cache::getWidget('groups')->buildResourceUrl('gfx/avatar-group.png'));
+        return xg_cdn(W_Cache::getWidget('groups')->buildResourceUrl('gfx/avatar-group.svg'));
     }
 
     /**

@@ -34,6 +34,7 @@ class Profiles_BulkController extends W_Controller {
      * @return array Information about content deleted and content remaining
      */
     public function action_removeByUser($limit = null, $user = null) {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         if (is_null($limit) || is_null($user)) {
             throw new Exception("This action cannot be called directly.");
         }

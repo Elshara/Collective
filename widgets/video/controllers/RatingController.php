@@ -16,12 +16,13 @@ class Video_RatingController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         Video_PrivacyHelper::checkMembership();
         Video_TrackingHelper::insertHeader();
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
 
 
     public function action_update() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         try {
             XG_SecurityHelper::redirectIfNotMember();
             XG_JoinPromptHelper::joinGroupOnSave();

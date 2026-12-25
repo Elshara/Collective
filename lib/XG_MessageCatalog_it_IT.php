@@ -767,7 +767,7 @@ class XG_MessageCatalog_it_IT extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Inserisci uno o più indirizzi di posta elettronica.',
         'ENTER_EMAIL_ADDRESSES' => 'Inserisci indirizzi e-mail',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Separa indirizzi multipli con la virgola',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Tuo messaggio</label> (opzionale)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Tuo messaggio (opzionale)',
         'SEND_INVITATIONS' => 'Invia inviti',
         'WEB_ADDRESS_BOOK' => 'Rubrica web',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail o AOL Mail',

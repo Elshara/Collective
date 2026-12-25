@@ -3,7 +3,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/test/test_header.php';
 XG_App::includeFileOnce('/widgets/photo/lib/helpers/Photo_HtmlHelper.php');
 XG_App::includeFileOnce('/lib/XG_Cache.php');
 XG_App::includeFileOnce('/widgets/photo/lib/helpers/Photo_FullNameHelper.php');
-XG_App::includeFileOnce('/widgets/photo/lib/helpers/Photo_HttpHelper.php');
 
 class Photo_HtmlHelperTest extends UnitTestCase {
 

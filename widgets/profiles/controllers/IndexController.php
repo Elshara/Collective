@@ -111,32 +111,4 @@ class Profiles_IndexController extends XG_BrowserAwareController {
         }
     }
 
-    /**
-     * Supply an 'add content' form for the site and user setup.
-     * If the request method is POST, attempt to save any provided info
-     * If the request method is GET, just render the template. No error
-     * messages are returned to speed the setup/join process
-     */
-    public function action_addContent() {
-        $this->prefix = W_Cache::current('W_Widget')->dir;
-        try {
-            if (($_SERVER['REQUEST_METHOD'] == 'POST') && isset($_POST[$this->prefix]) && is_array($_POST[$this->prefix])) {
-                $input = $_POST[$this->prefix];
-                $subject = isset($input['subject']) ? trim($input['subject']) : null;
-                $entry   = isset($input['entry']) ? trim($input['entry']) : null;
-                if (mb_strlen($subject) && mb_strlen($entry)) {
-                    $data = array('title' => $subject, 'description' => xg_nl2br($entry));
-                    $post = BlogPost::createWith($data);
-                    $post->save();
-                }
-            }
-        } catch (Exception $e) {
-            error_log("$this->prefix addContent error: {$e->getMessage()}");
-            if (is_callable(array($e,'getErrorsAsString'))) {
-                error_log($e->getErrorsAsString());
-            }
-        }
-    }
-
-
 }

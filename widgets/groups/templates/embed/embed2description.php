@@ -28,6 +28,10 @@
                         <?= xg_html('LATEST_ACTIVITY_COLON_TIME', '<strong>' . xg_elapsed_time($this->group->my->lastActivityOn) . '</strong>') ?>
                     <?php } ?>
                 </p>
+                <?php if (! Group::isPrivate($this->group) && Groups_SecurityHelper::currentUserCanSeeShareLinks($this->group)) { ?>
+                    <div class="xg_actions"><?= XG_ShareHelper::menu($this->_buildUrl('group', 'show', array('id' => $this->group->id)), $this->group->title,
+                            array('id' => $this->group->id, 'image' => Group::hasIcon($this->group) ? Group::iconUrl($this->group, 1200) : null)) ?></div>
+                <?php } ?>
             </div>
         </div>
     </div>

@@ -44,13 +44,4 @@ class Index_MediauploaderController extends W_Controller {
         $this->uploadUrl = XG_SecurityHelper::addCsrfToken($this->uploadUrl);
     }
 
-    /**
-     * Redirects to the page for adding items. Old links lead here.
-     */
-    public function action_chooseUploader() {
-        $route = XG_App::getRequestedRoute();
-        header('Location: ' . XG_HttpHelper::addParameters(W_Cache::getWidget($route['widgetName'])->buildUrl($route['controllerName'], XG_MediaUploaderHelper::action()), $_GET));
-        exit;
-    }
-
 }

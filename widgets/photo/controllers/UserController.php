@@ -11,7 +11,6 @@ class Photo_UserController extends W_Controller {
     protected function _before() {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_JsonHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_ContentHelper.php');
@@ -20,7 +19,7 @@ class Photo_UserController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PrivacyHelper.php');
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         Photo_PrivacyHelper::checkMembership();
-        Photo_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
     /**
@@ -37,19 +36,6 @@ class Photo_UserController extends W_Controller {
     public function action_settings() {
         header('Location: ' . W_Cache::getWidget('profiles')->buildUrl('profile','settings'));
         exit();
-    }
-
-    public function action_isFavorite() {
-        try {
-            if ($this->_user->isLoggedIn()) {
-                $photoId = $_GET['photoId'];
-                return Photo_JsonHelper::outputAndExit(array('success'=>1,'msg'=>(Photo_UserHelper::hasFavorite(Photo_UserHelper::load($this->_user), $photoId))));
-            } else {
-                return Photo_JsonHelper::outputAndExit(array('error'=>1,'msg'=>"please login"));
-            }
-        } catch (Exception $e) {
-            Photo_JsonHelper::handleExceptionInAjaxCall($e);
-        }
     }
 
     public function action_favorize() {

@@ -22,7 +22,7 @@ $online = XG_PresenceHelper::canShowPresenceIndicator(XG_Cache::profiles($user->
 				echo '<span class="online">'.xg_html('ONLINE').'</span>';
 			}
 			if (XG_SecurityHelper::userIsAdmin()) {
-				W_Cache::getWidget('main')->dispatch('promotion','link',array($user, null, null, true));
+				W_Cache::getWidget('main')->dispatch('promotion','link',array($user));
 			}
 			if ($myFriends) { ?>
 				<span><?= XG_ActionHelper::button(XG_HttpHelper::addParameter($deleteUrl, 'user', $user->title), xg_html('DELETE'), array('class' => 'smalldelete', 'confirm' => xg_text('ARE_YOU_SURE_YOU_WANT_TO_REMOVE_X', xg_username($user->title)), 'back' => true)) ?></span>

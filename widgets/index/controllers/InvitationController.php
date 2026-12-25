@@ -165,6 +165,7 @@ class Index_InvitationController extends W_Controller {
      *     retry - whether to retry if errors occur
      */
     public function action_send() {
+        if (! Collective_Jobs::isRunning()) { throw new Exception('Not allowed: this address is only for background jobs'); }
         header('HTTP/1.0 500 Internal Error');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1013274105)'); }
         if (! User::isMember(XN_Profile::current())) { throw new Exception('Not a member (1209116584)'); }

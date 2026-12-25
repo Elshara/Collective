@@ -802,7 +802,7 @@ class XG_MessageCatalog_el_GR extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Παρακαλώ εισάγετε μια ή περισσότερες διευθύνσεις ηλεκτρονικού ταχυδρομείου.',
         'ENTER_EMAIL_ADDRESSES' => 'Εισάγετε διευθύνσεις ηλεκτρονικού ταχυδρομείου',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Διαχωρίστε πολλαπλές διευθύνσεις με κόμμα',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Το μήνυμά σας</label> (Προαιρετικό)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Το μήνυμά σας (Προαιρετικό)',
         'SEND_INVITATIONS' => 'Αποστολή προσκλήσεων',
         'WEB_ADDRESS_BOOK' => 'Βιβλίο διευθύνσεων Web',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail ή AOL Mail',

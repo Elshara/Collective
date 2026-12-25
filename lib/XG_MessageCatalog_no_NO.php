@@ -772,7 +772,7 @@ class XG_MessageCatalog_no_NO extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Legg inn én eller flere e-postadresser.',
         'ENTER_EMAIL_ADDRESSES' => 'Legg inn e-postadresser',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Adskill hver adresse med et komma',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Din melding</label> (valgfritt)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Din melding (valgfritt)',
         'SEND_INVITATIONS' => 'Send invitasjoner',
         'WEB_ADDRESS_BOOK' => 'Nettbasert adressebok',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail eller AOL Mail',

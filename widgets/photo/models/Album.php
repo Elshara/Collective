@@ -131,7 +131,7 @@ class Album extends W_Model {
      * @param description The new description
      */
     public function setDescription($description) {
-        $this->description = mb_substr(html_entity_decode(Photo_HtmlHelper::cleanText($description)), 0, 4000);
+        $this->description = mb_substr(Photo_HtmlHelper::cleanText($description), 0, 4000);
     }
 
 /** xn-ignore-end 2365cb7691764f05894c2de6698b7da0 **/

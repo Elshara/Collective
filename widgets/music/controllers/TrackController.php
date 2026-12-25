@@ -87,14 +87,6 @@ class Music_TrackController extends W_Controller {
             'successUrl' => $this->_buildUrl('playlist', 'edit', array('id' => $playlist->id, 'uploaded' => 1)));
     }
 
-    /**
-     * Redirects to the Media Uploader or the simple uploader, depending on the
-     * capabilities of the browser. The current GET parameters will be preserved.
-     */
-    public function action_chooseUploader() {
-        W_Cache::getWidget('main')->dispatch('mediauploader', 'chooseUploader');
-    }
-
     public function action_newLink() {
         XG_SecurityHelper::redirectIfNotMember();
         if ($this->error = Music_SecurityHelper::checkCurrentUserCanAddMusic($this->_user)) {
@@ -121,6 +113,7 @@ class Music_TrackController extends W_Controller {
      * @return array  the track IDs if $dispatched is true; otherwise, null
      */
     public function action_createMultiple($dispatched = false) {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         return $this->createMultiple($dispatched, $this->getUploadHelpers());
     }
 
@@ -297,6 +290,7 @@ class Music_TrackController extends W_Controller {
      * Updates multiple tracks.
      */
     public function action_updateMultiple() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         // we first gather the values
         $trackData = array();
@@ -362,22 +356,6 @@ class Music_TrackController extends W_Controller {
         }
         $track->save();
         $this->success = true;
-    }
-
-    /**
-     * wrapper function for facebook apps that considers the app display
-     * type when returning feeds.
-     */
-    public function action_listFacebook() {
-        XG_App::includeFileOnce('/lib/XG_FacebookHelper.php');
-        $dispType = XG_FacebookHelper::getFacebookDisplayType('music');
-        if ($dispType === 'promoted') {
-            self::action_listPromoted();
-        } else if ($dispType === 'rated') {
-            self::action_listHighestRated();
-        } else {
-            self::action_list();
-        }
     }
 
     public function action_list()               { return self::getTrackList(self::LIST_OPTION_NAME_RECENT); }

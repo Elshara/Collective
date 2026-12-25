@@ -947,7 +947,7 @@ class XG_MessageCatalog_ja_JP extends XG_AbstractMessageCatalog {
         'PLEASE_CONFIRM_EMAIL_ADDRESS' => 'メール アドレスを確認してください。',
         'ENTER_EMAIL_ADDRESSES' => 'メール アドレスを入力',
         'SEPARATE_MULTIPLE_ADDRESSES' => '複数のアドレスはコンマで区切ってください。',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>メッセージ (任意)</label>',
+        'YOUR_MESSAGE_OPTIONAL' => 'メッセージ (任意)',
         'SEND_INVITATIONS' => '招待状を送信',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Web アドレス帳からインポート',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo メール、Hotmail、GMail、AOL メール',

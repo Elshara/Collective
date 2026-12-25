@@ -2,90 +2,51 @@
 
 XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
 
+/**
+ * Features things on the main page, or takes them off again.
+ */
 class Index_PromotionController extends W_Controller {
 
     /**
-     * Displays a link for promoting (or unpromoting) a content object
+     * Displays a button for featuring (or no longer featuring) a content object
      *
      * @param $content XN_Content  The content object
-     * @param $type string  The type of the object being promoted or unpromoted
-     * @param $afterAction string  JavaScript to execute after promoting or unpromoting the object.
+     * @param $type string  What the activity list calls the object, e.g., "post"; null for the type of the object
      */
-    // type doesn't seemed to be used for anything? [Jon Aquino 2007-02-28]
-    public function action_link($content, $type = null, $afterAction = null) {
+    public function action_link($content, $type = null) {
         $this->content = $content;
-        $this->action = is_null(XG_PromotionHelper::promotedOn($content)) ? 'promote' : 'remove';
-        $this->setLinkTextAndClass($this->action);
+        $this->isFeatured = ! is_null(XG_PromotionHelper::promotedOn($content));
         $this->type = is_null($type) ? mb_strtolower($content->type) : $type;
-        $this->afterAction = $afterAction;
     }
 
+    /**
+     * Features the object.
+     * Expected GET variables: id, type
+     */
     public function action_promote() {
-        $src = isset($_GET['src']) ? $_GET['src'] : 'icon';
-        $this->promoteOrRemove('promote', $src);
+        $content = $this->requestedContent();
+        XG_PromotionHelper::promote($content);
+        XG_PromotionHelper::addActivityLogItem((string) $_GET['type'], $content);
+        $content->save();
+        $this->message = xg_text('ITEM_WILL_APPEAR');
     }
 
+    /**
+     * No longer features the object.
+     * Expected GET variables: id
+     */
     public function action_remove() {
-        $src = isset($_GET['src']) ? $_GET['src'] : 'icon';
-        $this->promoteOrRemove('remove', $src);
+        $content = $this->requestedContent();
+        XG_PromotionHelper::remove($content);
+        $content->save();
+        $this->message = xg_text('ITEM_WILL_NO_LONGER_APPEAR');
     }
 
-    protected function setTextAndImgSrc($action) {
-        switch ($action) {
-            case 'promote':
-                $this->iconText = xg_text('ACTION_BUTTON_FEATURE');
-                $this->imgSrc = xg_cdn($this->_widget->buildResourceUrl('gfx/actionbar/promote-add.png'));
-                $this->tooltip = xg_text('FEATURE_THIS_ON_YOUR');
-                break;
-            case 'remove':
-                $this->iconText = xg_text('ACTION_BUTTON_REMOVE');
-                $this->imgSrc = xg_cdn($this->_widget->buildResourceUrl('gfx/actionbar/promote-remove.png'));
-                $this->tooltip = xg_text('REMOVE_THIS_FROM_YOUR');
-                break;
-        }
+    private function requestedContent() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
+        $content = XN_Content::load($_GET['id']);
+        if (! XG_PromotionHelper::currentUserCanPromote($content)) { throw new Exception('Not allowed to feature this'); }
+        return $content;
     }
 
-    protected function setLinkTextAndClass($action) {
-        switch ($action) {
-            case 'promote':
-                $this->linkText = xg_text('FEATURE_ON_HOME');
-                $this->linkClass = 'feature-add';
-                break;
-            case 'remove':
-                $this->linkText = xg_text('REMOVE_FROM_HOME');
-                $this->linkClass = 'feature-remove';
-                break;
-        }
-    }
-
-    protected function promoteOrRemove($action, $src) {
-        try {
-            XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
-            if (! XG_SecurityHelper::userIsAdmin()) {
-                throw new Exception("Only the owner can $action!");
-            }
-            if (! isset($_POST['id'])) {
-                throw new Exception("No content specified!");
-            }
-            $content = XN_Content::load($_POST['id']);
-            if ($action == 'promote') {
-                XG_PromotionHelper::promote($content);
-                XG_PromotionHelper::addActivityLogItem($_POST['type'], $content);
-            } elseif ($action == 'remove') {
-                XG_PromotionHelper::remove($content);
-            } else {
-                throw new Exception("Unknown action: $action");
-            }
-            $content->save();
-            $actionForSet = ($action == 'promote') ? 'remove' : 'promote';
-            if ($src == 'link') {
-                $this->setLinkTextAndClass($actionForSet);
-            } else {
-                $this->setTextAndImgSrc($actionForSet);
-            }
-            $this->message = $action == 'promote' ? xg_html('ITEM_WILL_APPEAR') : xg_html('ITEM_WILL_NO_LONGER_APPEAR');
-        } catch (Exception $e) {
-            $this->message = $e->getMessage();
-        }
-    }
 }

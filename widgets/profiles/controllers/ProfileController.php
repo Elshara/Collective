@@ -380,17 +380,19 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         $this->moderationAttributeName = XG_App::widgetAttributeName(W_Cache::getWidget('profiles'), 'moderateBlogComments');
         $this->commentWallModerationAttributeName = XG_App::widgetAttributeName(W_Cache::getWidget('profiles'), 'moderateChatters');
         $user = User::load($this->_user);
-        foreach (array('defaultVisibility','addCommentPermission',$this->moderationAttributeName, $this->commentWallModerationAttributeName) as $f) {
-            if (isset($_POST[$f])) { $user->my->{$f} = $_POST[$f]; }
+        $people = array('all', 'friends', 'me');
+        $choices = array('defaultVisibility' => $people, 'addCommentPermission' => $people, $this->moderationAttributeName => array('Y', 'N'), $this->commentWallModerationAttributeName => array('Y', 'N'));
+        foreach ($choices as $name => $values) {
+            if (in_array($_POST[$name], $values, true)) { $user->my->{$name} = $_POST[$name]; }
         }
-        foreach (array('activityNewContent','activityNewComment','activityProfileUpdate','blogPingPermission','activityFriendships') as $f) {
-            $user->my->{$f} = (isset($_POST[$f]) && mb_strlen($_POST[$f])) ? $_POST[$f] : 'N';
+        foreach (array('activityNewContent','activityNewComment','activityProfileUpdate','blogPingPermission','activityFriendships') as $name) {
+            $user->my->{$name} = $_POST[$name] ? 'Y' : 'N';
         }
 
         XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
         $enabledModules = XG_ModuleHelper::getEnabledModules();
         if ($enabledModules['events']) {
-            $user->my->viewEventsPermission = $_POST['viewEventsPermission'];
+            if (in_array($_POST['viewEventsPermission'], $people, true)) { $user->my->viewEventsPermission = $_POST['viewEventsPermission']; }
             $user->my->activityEvents = $_POST['activityEvents'] ? 'Y' : 'N';
         }
 
@@ -526,6 +528,7 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
      * Reset the theme and layout of the current user's profile page to the network's default.
      */
     public function action_resetProfilePage() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
         XG_SecurityHelper::redirectToSignInPageIfSignedOut();
         $user = User::load($this->_user);

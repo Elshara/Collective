@@ -17,6 +17,7 @@ class Page_CommentController extends W_Controller {
      *     page - ID of the Page object
      */
     public function action_create() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         if (! $_POST['comment']) { throw new Exception('Empty comment (1175663871)'); }
         $page = W_Content::load($_GET['page']);

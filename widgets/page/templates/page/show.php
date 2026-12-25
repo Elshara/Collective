@@ -72,5 +72,5 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->page->title, null, array('ab
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.page.page.show'); ?>
+<span data-count-view="<?= xnhtmlentities($this->_buildUrl('page', 'registershown', array('id' => $this->page->id))) ?>"></span>
 <?php xg_footer(); ?>

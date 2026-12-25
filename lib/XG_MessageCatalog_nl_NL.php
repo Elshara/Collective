@@ -783,7 +783,7 @@ class XG_MessageCatalog_nl_NL extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Voer een of meer e-mailadressen in.',
         'ENTER_EMAIL_ADDRESSES' => 'Voer e-mailadressen in',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Scheid meerdere adressen door middel van komma\'s',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Jouw bericht</label> (optioneel)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Jouw bericht (optioneel)',
         'SEND_INVITATIONS' => 'Uitnodigingen verzenden',
         'WEB_ADDRESS_BOOK' => 'Webadresboek',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail of AOL Mail',

@@ -948,7 +948,7 @@ class XG_MessageCatalog_sk_SK extends XG_AbstractMessageCatalog {
         'PLEASE_CONFIRM_EMAIL_ADDRESS' => 'Potvrďte vašu e-mailovú adresu.',
         'ENTER_EMAIL_ADDRESSES' => 'Zadať e-mailovú adresu',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Adresy oddeľte čiarkou',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Správa</label> (voliteľné)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Správa (voliteľné)',
         'SEND_INVITATIONS' => 'Poslať pozvánky',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Importovať z webového adresára',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail alebo AOL Mail',

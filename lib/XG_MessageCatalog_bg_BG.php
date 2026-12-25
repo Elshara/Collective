@@ -948,7 +948,7 @@ class XG_MessageCatalog_bg_BG extends XG_AbstractMessageCatalog {
         'PLEASE_CONFIRM_EMAIL_ADDRESS' => 'Моля, потвърдете Вашите адреси на е-поща.',
         'ENTER_EMAIL_ADDRESSES' => 'Въведете Адреси на е-поща',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Разделете отделните адреси със запетаи',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Вашето съобщение</label> (опция)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Вашето съобщение (опция)',
         'SEND_INVITATIONS' => 'Изпрати покани',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Импортирай от уеб-базирана адресна книга',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail или AOL Mail',

@@ -254,6 +254,17 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
      * Message names and texts. Use UTF-8 byte sequences instead of HTML entities, e.g., & instead of &amp;, … instead of &hellip;
      */
     private static $messages = array(
+        'CHOOSE_AN_ALBUM' => 'Album',
+        'PHOTO_IS_NOW_IN_ALBUM_X' => 'The photo is now in the album "%s".',
+        'TITLE_OF_NEW_ALBUM' => 'Title of the new album',
+        'NEW_ALBUM' => 'New album',
+        'ADD_TO_ALBUM' => 'Add to Album',
+        'NO_MORE_PHOTOS_HERE' => 'There are no more photos to choose from here.',
+        'MOVE_BACK' => 'Move back',
+        'MOVE_FORWARD' => 'Move forward',
+        'ALBUM_COVER' => 'Cover',
+        'CHOOSE_PHOTOS_FOR_ALBUM_BELOW' => 'Choose photos from the ones below to add them to your album.',
+        'PLEASE_ENTER_A_TITLE' => 'Please enter a title.',
         'INVITED_GUEST' => 'Invited guest',
         'ANYONE_CAN_JOIN_WITH_LINK' => 'Anyone can join with this link:',
         'ADDRESSES_NOT_SHOWN' => 'All addresses that are not shown here (%s)',
@@ -1272,7 +1283,7 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
         'PLEASE_CONFIRM_EMAIL_ADDRESS' => 'Please confirm your email address.',
         'ENTER_EMAIL_ADDRESSES' => 'Enter Email Addresses',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Separate multiple addresses with commas',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Your Message</label> (Optional)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Your Message (Optional)',
         'SEND_INVITATIONS' => 'Send Invitations',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Import from Web Address Book',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail or AOL Mail',

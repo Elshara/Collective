@@ -160,14 +160,6 @@ class Groups_EmbedController extends XG_GroupEnabledController {
         $this->group = XG_GroupHelper::currentGroup();
     }
 
-
-    /**
-     * Displays a module showing a forum summary
-     */
-    public function action_embed2forum() {
-        $this->group = XG_GroupHelper::currentGroup();
-    }
-
     /**
      * Displays a module showing group members.
      */
@@ -182,13 +174,6 @@ class Groups_EmbedController extends XG_GroupEnabledController {
         $this->groupMemberCount = $query->getTotalCount();
         $this->inviteUrl = Groups_SecurityHelper::currentUserCanSeeInviteLinks($this->group) ? $this->_buildUrl('invitation','new', array('groupId' => $this->group->id)) : null;
         $this->viewAllUrl = $this->groupMemberCount > xg_count($this->profiles) ? $this->_buildUrl('user','list', array('groupId' => $this->group->id)) : null;
-    }
-
-    /**
-     * Displays a module showing the group creator.
-     */
-    public function action_embed1creator() {
-        $this->group = XG_GroupHelper::currentGroup();
     }
 
 }

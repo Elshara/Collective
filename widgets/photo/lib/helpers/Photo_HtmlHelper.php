@@ -79,7 +79,7 @@ class Photo_HtmlHelper {
         $vars = $_GET;
         unset($vars['popDownMessage']);
         unset($vars['page']);
-        $path = preg_replace('/\?.*/u', '', Photo_HttpHelper::currentUrl());
+        $path = preg_replace('/\?.*/u', '', XG_HttpHelper::currentUrl());
         $path .= '?' . http_build_query($vars);
         $path = preg_replace('/&$/u', '', $path);
         $pageCount = ceil($total / $pageSize);

@@ -776,6 +776,7 @@ class Profiles_BlogController extends W_Controller {
     }
 
     public function action_managePostsDelete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_App::enforceMembership('blog','managePosts');
         // For each of the posts for which deletion is requested, delete it (and all attached
         // comments) if the current user is allowed to delete the post
@@ -851,6 +852,7 @@ class Profiles_BlogController extends W_Controller {
     }
 
     public function action_manageCommentsSubmit() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_App::enforceMembership('blog','manageComments');
 
         // For each of the comments for which action is required, delete or approve it
@@ -899,17 +901,6 @@ class Profiles_BlogController extends W_Controller {
          * by the next bot run */
         Profiles_BlogPostingHelper::task_publishPosts($maxToPublish, true);
     }
-
-    /**
-     * Does nothing. Used to cancel an IFrame-based upload.
-     * Set xn_out to json.
-     */
-    public function action_noOp() {
-        // Output something just in case, to prevent possible 400 errors [Jon Aquino 2007-04-13]
-        $this->x = 1;
-        // @todo Remove the above line (and retest cancelling an upload), as xn_out=json always outputs something [Jon Aquino 2007-04-25]
-    }
-
 
     private static function getAttachedTo($attachedToType, $attachedTo) {
         if ($attachedToType == 'BlogPost') {

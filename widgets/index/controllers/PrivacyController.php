@@ -55,6 +55,7 @@ class Index_PrivacyController extends W_Controller {
      *  allowRequests = yes (or var not present for no)
      */
     public function action_save() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotOwner();
         Index_PrivacyHelper::setPrivacySettings($_POST);
     }

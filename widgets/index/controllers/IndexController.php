@@ -51,11 +51,6 @@ class Index_IndexController extends XG_BrowserAwareController {
     }
 
     /** @deprecated 2.0  Use XG_AuthorizationHelper::signUpUrl instead */
-    public function action_sign() {
-        header('Location: ' . XG_AuthorizationHelper::signUpUrl($this->getSuccessTarget(), $_GET['groupToJoin']));
-    }
-
-    /** @deprecated 2.0  Use XG_AuthorizationHelper::signUpUrl instead */
     public function action_signUp() {
         header('Location: ' . XG_AuthorizationHelper::signUpUrl($this->getSuccessTarget(), $_GET['groupToJoin']));
     }
@@ -335,13 +330,6 @@ class Index_IndexController extends XG_BrowserAwareController {
         header('Location: ' . XG_AuthorizationHelper::signOutUrl($_GET['target'] ? $_GET['target'] : xg_absolute_url('/')));
     }
 
-    /**
-     * Outputs the app's locale string - should be called with ?xn_auth=no
-     */
-    public function action_getLocale() {
-        echo $this->_widget->config['locale'];
-    }
-
     protected function getSuccessTarget() {
         $target = NULL;
         if ($_GET['target']) {
@@ -376,19 +364,6 @@ class Index_IndexController extends XG_BrowserAwareController {
         User::addPendingFilter($query, true);
          /* Exclude unfinished users (BAZ-8509) */
         User::addUnfinishedFilter($query, true);
-    }
-
-    /**
-     * Log an error message for BAZ-8252
-     */
-    public function action_logBaz8252() {
-        if ($_POST['marker']) {
-            if (is_null(XN_Cache::get($_POST['marker']))) {
-                error_log('BAZ-8252 [AJAX]; marker:[' . $_POST['marker'] . '] not replaced on [' . getenv('HTTP_REFERER') . ']; User: [' . XN_Profile::current()->screenName . ']');
-            }
-            XN_Cache::put($_POST['marker'], '1');
-        }
-        $this->render('blank');
     }
 
     /**

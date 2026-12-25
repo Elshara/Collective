@@ -948,7 +948,7 @@ class XG_MessageCatalog_hu_HU extends XG_AbstractMessageCatalog {
         'PLEASE_CONFIRM_EMAIL_ADDRESS' => 'Kérjük, igazolja az e-mail címeit.',
         'ENTER_EMAIL_ADDRESSES' => 'Adja meg az e-mail címeket',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Ha több cím van, vesszővel válassza el őket',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Az Ön üzenete</label> (opcionális)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Az Ön üzenete (opcionális)',
         'SEND_INVITATIONS' => 'Meghívók küldése',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Töltse be a webes címjegyzékből.',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail vagy AOL Mail',

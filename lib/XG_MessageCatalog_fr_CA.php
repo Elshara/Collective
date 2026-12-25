@@ -854,7 +854,7 @@ class XG_MessageCatalog_fr_CA extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Veuillez entrer une adresse courriel ou plus.',
         'ENTER_EMAIL_ADDRESSES' => 'Entrer l\'adresse courriel',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Séparez d’une virgule les adresses multiples',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Votre message</label> (au choix)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Votre message (au choix)',
         'SEND_INVITATIONS' => 'Envoyer invitations',
         'IMPORT_FROM_WEB_ADDRESS_BOOK' => 'Importer du carnet d’adresses en ligne',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail ou AOL Mail',

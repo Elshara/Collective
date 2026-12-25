@@ -26,7 +26,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SlideshowHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_JsonHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_ContentHelper.php');
@@ -44,7 +43,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
         Photo_PrivacyHelper::checkMembership();
-        Photo_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
         Photo_AppearanceHelper::updateFilesIfNecessary();
         Photo_UserHelper::autoCreateAppOwnerUserObject();
 
@@ -73,7 +72,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     }
 
     public function action_gfx() {
-        Photo_LogHelper::log('debug: ' . Photo_HttpHelper::currentUrl());
+        Photo_LogHelper::log('debug: ' . XG_HttpHelper::currentUrl());
         Photo_LogHelper::log('referrer: ' . $_SERVER['HTTP_REFERER']);
     }
 
@@ -592,26 +591,8 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         }
     }
 
-    public function action_setTitle() {
-        // TODO: Delete this action - does not seem to be called anywhere [Jon Aquino 2008-05-05]
-        try {
-            XG_SecurityHelper::redirectIfNotMember();
-            XG_JoinPromptHelper::joinGroupOnSave();
-            $photo = Photo_PhotoHelper::load($_POST['id']);
-            if ($this->error = XG_SecurityHelper::userIsNotContributorError($this->_user, $photo)) {
-                $this->render('error', 'index');
-                return;
-            }
-            $photo->setTitle($_POST['value']);
-            $photo->save();
-            self::invalidateRssFeeds($this, $photo->contributorName);
-            Photo_JsonHelper::outputAndExit(array('html' => xnhtmlentities($photo->title)));
-        } catch (Exception $e) {
-            Photo_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
     public function action_tag() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         try {
             $photo = Photo_PhotoHelper::load($_GET['id']); // needs to be $_GET. [Phil McCluskey 2006-09-22]
@@ -646,28 +627,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                 return;
             }
             Photo_JsonHelper::outputAndExit(array('html' => xnhtmlentities($photo->title)));
-        } catch (Exception $e) {
-            Photo_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
-    public function action_setDescription() {
-        // TODO: Delete this action - does not seem to be called anywhere [Jon Aquino 2008-05-05]
-        try {
-            XG_SecurityHelper::redirectIfNotMember();
-            XG_JoinPromptHelper::joinGroupOnSave();
-            $photo = Photo_PhotoHelper::load($_POST['id']);
-            if ($this->error = XG_SecurityHelper::userIsNotContributorError($this->_user, $photo)) {
-                $this->render('error', 'index');
-                return;
-            }
-            $photo->setDescription($_POST['value']);
-            $photo->save();
-
-            self::invalidateRssFeeds($this, $photo->contributorName);
-
-            // Don't wrap the description in xnhtmlentities, as we want to display the raw HTML  [Jon Aquino 2006-07-17]
-            Photo_JsonHelper::outputAndExit(array('html' => xg_nl2br(xg_resize_embeds($photo->description, 737))));
         } catch (Exception $e) {
             Photo_JsonHelper::handleExceptionInAjaxCall($e);
         }
@@ -760,13 +719,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     }
 
     /**
-     * Redirects to the page for adding photos.
-     */
-    public function action_chooseUploader() {
-        W_Cache::getWidget('main')->dispatch('mediauploader', 'chooseUploader');
-    }
-
-    /**
      * AJAX action for accessing the internal geocoder.
      *
      * @param _GET['address'] The address to geocode
@@ -786,55 +738,11 @@ class Photo_PhotoController extends XG_BrowserAwareController {
 
     //will dispatch the form values to action_createMultiple if it is a POST
     //otherwise just set the template variables to the add content module
-    public function action_addContent() {
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-        if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->user = Photo_UserHelper::load($this->_user);
-        $this->approvalRequired = Photo_SecurityHelper::isApprovalRequired() &&
-                                  Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user));
-        if ($_GET['test_approval_required']) { $this->approvalRequired = $_GET['test_approval_required'] == 'yes'; }
-        // we might have come here because the previous upload failed
-        $this->sizeLimitError = $_GET['sizeLimitError'];
-        $this->failedFiles    = $_GET['failedFiles'];
-        $this->prefix = W_Cache::current('W_Widget')->dir;
-        $this->defaultTitle = xg_html('DEFAULT_TITLE');
-        $this->defaultDescription = xg_html('DEFAULT_DESCRIPTION');
-        $widget = W_Cache::current('W_Widget');
-
-        try {
-            if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-                // TODO: For now we determine whether the file size limit was exceeded, via a hidden input (see PHO-543)
-                if (!isset($_POST['uploadMarker'])) {
-                    $this->sizeLimitError = xg_text('UPLOAD_LIMIT_EXCEEDED');
-                    return;
-                }
-                $photoIds = $widget->dispatch('photo','createMultiple',array('dispatched'=>true));
-                foreach($photoIds as $photoId) {
-                    $photo = W_Content::load($photoId);
-                    if ($_POST[$this->prefix.'_title']!=$this->defaultTitle) {
-                        $photo->setTitle($_POST[$this->prefix.'_title']);
-                    }
-                    if($_POST[$this->prefix.'_description']!=$this->defaultDescription) {
-                        $photo->setDescription($_POST[$this->prefix.'_description']);
-                    }
-                    $photo->save();
-                }
-            }
-        } catch (Exception $e) {
-            error_log("$this->prefix addContent error: {$e->getMessage()}");
-            if (is_callable(array($e,'getErrorsAsString'))) {
-                error_log($e->getErrorsAsString());
-            }
-        }
-    }
 
     // handler for the "quick post" feature
 
     public function action_createMultiple($dispatched = false) {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) {
@@ -964,6 +872,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
      * Updates multiple photos.
      */
     public function action_updateMultiple() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         // we first gather the values
@@ -1124,6 +1033,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
      * Deletes a photo. Note that this action should only be called by doing a POST via AJAX as it returns nothing.
      */
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         // TODO: Is this action still called? If not, we should delete it. [Jon Aquino 2008-04-01]
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();

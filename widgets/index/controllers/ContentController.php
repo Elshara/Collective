@@ -37,56 +37,6 @@ class Index_ContentController extends W_Controller {
         W_Cache::getWidget('profiles')->dispatch('settings','editProfileInfo', array($this->_buildUrl('content','profile')));
     }
 
-    /**
-     * For the app owner to add initial pieces of content on app setup, or for
-     * individual users to add initial content when joining the app
-     *
-     */
-    public function action_content() {
-        if (! $this->_user->isLoggedIn()) {
-            $this->redirectTo('index','index');
-            return;
-        }
-
-        /* get content entry form fragments from each mozzle */
-        /* As new mozzles come online before 1.0, add them to the list here.
-         * In the future, we'll determine this dynamically */
-        $widgets = array('profiles','photo');
-
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $this->forwardTo('saveContent','content',array($widgets));
-            return;
-        }
-
-        $this->fragments = array();
-        foreach ($widgets as $widgetName) {
-            try {
-                $widget = W_Cache::getWidget($widgetName);
-                if ($widget && $widget->controllerHasAction('index','addContent')) {
-                    list($r, $html) = $widget->capture('index','addContent');
-                    $this->fragments[] = $html;
-                }
-            } catch (Exception $e) {
-                error_log('Add content error: ' . $e->getMessage());
-            }
-        }
-
-        // setup appropriate target if it's not prelaunch, but joinflow
-        $joinTarget = isset($_GET['joinTarget']) ? $_GET['joinTarget'] : ( isset($_POST['joinTarget']) ? $_POST['joinTarget'] : null);
-        if (isset($joinTarget)) {
-            $this->inJoinFlow = true;
-            $defaults['joinTarget'] = $joinTarget;
-        } else {
-            $this->inJoinFlow = false;
-        }
-
-        $this->form = new XNC_Form($defaults);
-
-        /* Sets instance variables: manage, prelaunchSteps, requestedStep, backLink
-         * if app is not launched yet */
-        $this->setupPrelaunchBacklink();
-    }
-
    public function action_saveContent($widgets = null) {
         // Save the content as appropriate
         if (is_array($widgets)) {

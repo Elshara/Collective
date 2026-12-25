@@ -226,12 +226,58 @@ class Scenario {
         $this->ok(strpos($this->guest->headers['content-type'], 'image/') === 0, 'The photo is not a picture');
         $this->ben->open($this->made['photo'])->submit('comment', array('comment' => 'What a lovely colour!'));
         $this->guest->open($this->made['photo'])->sees('What a lovely colour!');
+        $this->ok(! $this->ben->hasButton('Feature'), 'Members can feature photos');
+        $this->olivia->open($this->made['photo'])->press('Feature')->sees('This item will now appear');
+        $this->ada->open('/activity')->sees('was featured');
+        $this->olivia->press('Stop Featuring')->sees('This item will no longer appear');
+        $this->guest->open('/main/promotion/promote?id=c1&type=photo', 405);
     }
 
     private function fieldsOf(Visitor $person, $form) {
         $names = array();
         foreach ($person->document()->query('.//*[@name]', $person->form($form)) as $field) { $names[$field->getAttribute('name')] = true; }
         return $names;
+    }
+
+    public function albums() {
+        $photos = array();
+        foreach (array('Red Tulips', 'Blue Asters', 'White Lilies') as $title) {
+            $this->ada->open('/photo')->follow($title);
+            preg_match('~/photo/(\d+)~', $this->ada->url, $match);
+            $photos[$title] = 'c' . $match[1];
+        }
+        list($tulips, $asters, $lilies) = array_values($photos);
+        $order = function () { return array_map(function ($field) { return $field->getAttribute('value'); }, $this->ada->find('//ul[@data-sortable="photos"]//input[@type="checkbox"]')); };
+
+        // Buttons for other photos and for the order keep what has been entered; nothing is saved
+        $this->ada->open('/photo/album/new')->submit('xg_album_form', array('title' => 'Spring Colours', 'photos[]' => array($tulips, $lilies)), 200, 'from=all:1');
+        $this->same(array($tulips, $lilies), $order(), 'The chosen photos are not in the album');
+        $this->same('Spring Colours', $this->ada->find('//input[@name="title"]')[0]->getAttribute('value'), 'The title is lost');
+        $this->ada->submit('xg_album_form', array('photos[]' => array($tulips, $lilies)), 200, 'move=' . $lilies . ':-1');
+        $this->same(array($lilies, $tulips), $order(), 'The order has not changed');
+        $this->ada->submit('xg_album_form', array('title' => ''))->sees('Please enter a title.');
+        $this->ada->submit('xg_album_form', array('title' => 'Spring Colours', 'description' => 'From &lt;script&gt;bad()&lt;/script&gt; my <b>garden</b>', 'cover' => $tulips));
+        $this->ada->sees('Spring Colours')->sees('Red Tulips')->sees('White Lilies')->doesNotSee('Blue Asters');
+        $this->ok(! $this->ada->find('//script[normalize-space(.) = "bad()"]'), 'The description of the album contains a script');
+        $this->ok($this->ada->find('//b[.="garden"]'), 'The description has lost its bold text');
+        $album = $this->ada->url;
+        $this->made['album'] = $album;
+
+        // From the page of a photo
+        $this->ada->open('/photo')->follow('Blue Asters');
+        $this->ada->submit('addPhoto', array('albumId' => $this->ada->find('//select[@name="albumId"]/option[normalize-space(.)="Spring Colours"]')[0]->getAttribute('value')))->sees('The photo is now in the album "Spring Colours".')->sees('Spring Colours');
+        $this->ada->submit('addPhoto', array('newAlbumName' => 'Blue Things'));
+        $this->guest->open($album)->sees('Blue Asters')->sees('Ada Moss');
+        $this->guest->open('/photo/album/list')->sees('Spring Colours')->sees('Blue Things');
+
+        // Only by the owner of the album
+        $this->ada->open($album)->follow('Edit Album');
+        $form = $this->ada->form('xg_album_form')->getAttribute('action');
+        $this->ben->open(parse_url($this->ada->url, PHP_URL_PATH) . '?' . parse_url($this->ada->url, PHP_URL_QUERY), 403);
+        $this->ben->post($form, array('title' => 'Mine'), 403);
+        $this->ada->submit('xg_album_form', array('photos[]' => array($asters)))->sees('Blue Asters')->doesNotSee('Red Tulips');
+        $this->ada->press('Delete Album');
+        $this->guest->open('/photo/album/list')->doesNotSee('Spring Colours')->sees('Blue Things');
     }
 
     public function videos() {

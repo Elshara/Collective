@@ -11,7 +11,7 @@ class Video_EmbedController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_HtmlHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_UserHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_SecurityHelper.php');
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
     public function action_embed1($args) { $this->renderEmbed($args['embed'], 1); }
     public function action_embed2($args) { $this->renderEmbed($args['embed'], 2); }

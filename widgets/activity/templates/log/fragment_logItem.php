@@ -725,7 +725,7 @@ try {
             $item->title    = xg_text('DID_YOU_KNOW');  ?>
             <h5 class="xg_lightfont"><?= xg_html('DID_YOU_KNOW') ?></h5> <?php
             if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE) { ?>
-                <span class="message"><?= html_entity_decode($item->description) ?></span><?php
+                <span class="message"><?= xg_scrub($item->description) ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION) { ?>
                 <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_PHOTOS', '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'index')).'">', '</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION) { ?>

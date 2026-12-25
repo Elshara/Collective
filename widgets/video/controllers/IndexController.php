@@ -82,11 +82,4 @@ class Video_IndexController extends W_Controller {
         }
     }
 
-    /**
-     * @see Video_Controller's addContent action
-     */
-    public function action_addContent() {
-        $this->forwardTo('addContent', 'video');
-    }
-
 }

@@ -8,7 +8,7 @@ class Video_HttpHelperTest extends UnitTestCase {
         $_GET['name'] = '  Jon  ';
         $_POST['id'] = '  12345  ';
         $_POST['foods'] = array('burger', 'chips');
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
         $this->assertEqual('Jon', $_GET['name']);
         $this->assertEqual('12345', $_POST['id']);
         $this->assertEqual(2, count($_POST['foods']));

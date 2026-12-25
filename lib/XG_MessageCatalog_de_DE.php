@@ -2395,7 +2395,7 @@ class XG_MessageCatalog_de_DE extends XG_AbstractMessageCatalog {
         'YOUR_MESSAGE_HAS_BEEN_SENT_GROUP' => 'Ihre Nachricht wurde an alle Mitglieder Ihrer Gruppe gesendet.',
         'YOUR_MESSAGE_HAS_BEEN_SENT_TITLE_CASE' => 'Ihre Nachricht wurde gesendet.',
         'YOUR_MESSAGE_IS_BEING_SENT' => 'Ihre Nachricht wird gesendet. Bitte haben Sie etwas Geduld, dies kann einige Minuten dauern.',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Ihre Nachricht</label> (optional)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Ihre Nachricht (optional)',
         'YOUR_MESSAGE_SENT' => 'Ihre Nachricht wurde erfolgreich gesendet.',
         'YOUR_PHOTO' => 'Ihr Foto',
         'YOUR_PHOTO_COULD_NOT_BE_ADDED' => 'Ihr Foto konnte nicht zu %s hinzugefügt werden',

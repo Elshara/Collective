@@ -3,14 +3,13 @@ class Photo_EmbedController extends W_Controller {
     protected function _before() {
         XG_App::includeFileOnce('/lib/XG_Embed.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_EmbedType.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_UserHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_AlbumHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PhotoHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SlideshowHelper.php');
-        Photo_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
     public function action_embed1($args) { $this->renderEmbed($args['embed'], 1, $args['maxEmbedWidth']); }
     public function action_embed2($args) { $this->renderEmbed($args['embed'], 2, $args['maxEmbedWidth']); }

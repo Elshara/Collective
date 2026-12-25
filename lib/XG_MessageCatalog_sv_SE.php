@@ -954,7 +954,7 @@ class XG_MessageCatalog_sv_SE extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Ange en eller flera e-postadresser.',
         'ENTER_EMAIL_ADDRESSES' => 'Ange E-postadresser',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Avdela multipla adresser med kommatecken',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Ditt Meddelande</label> (Valfritt)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Ditt Meddelande (Valfritt)',
         'SEND_INVITATIONS' => 'Skicka inbjudningar',
         'WEB_ADDRESS_BOOK' => 'Webb-adressbok',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail eller AOL Mail',

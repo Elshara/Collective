@@ -93,6 +93,12 @@ class Index_SharingHelper {
         return self::getItemInfoProper($item);
     }
 
+    /** Returns the beginning of the item's description as a paragraph of HTML without any formatting. */
+    private static function excerpt($item) {
+        $text = Collective_Text::excerpt(Collective_Text::fromHtml((string) $item->description), 400);
+        return $text === '' ? '' : '<p>' . xnhtmlentities($text) . '</p>';
+    }
+
     /**
      *  Get relevant sharing information for the object with the specified ID.
      *
@@ -107,7 +113,7 @@ class Index_SharingHelper {
                 $photoWidget = W_Cache::getWidget('photo');
                 $photoWidget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
                 Photo_HtmlHelper::getImageUrlAndDimensions($item, $thumbUrl, $width, $height);
-                $itemInfo['description'] = '<p>' . xnhtmlentities($item->description) . '</p>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = $photoWidget->buildUrl('photo', 'show', array('id' => $item->id));
                 $itemInfo['share_type'] = xg_text('PHOTO');
@@ -119,7 +125,7 @@ class Index_SharingHelper {
                 $photoWidget = W_Cache::getWidget('photo');
                 $photoWidget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
                 $photoWidget->includeFileOnce('/lib/helpers/Photo_AlbumHelper.php');
-                $itemInfo['description'] = '<p>' . xnhtmlentities(xg_excerpt($item->description, 400)) . '</p>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = $photoWidget->buildUrl('album', 'show', array('id' => $item->id));
                 $coverPhotos = Photo_AlbumHelper::getCoverPhotos(array($item));
@@ -134,7 +140,7 @@ class Index_SharingHelper {
             case 'Video':
                 $videoWidget = W_Cache::getWidget('video');
                 $videoWidget->includeFileOnce('/lib/helpers/Video_VideoHelper.php');
-                $itemInfo['description'] = '<p>' . xnhtmlentities(xg_excerpt($item->description, 400)) . '</p>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = $videoWidget->buildUrl('video', 'show', array('id' => $item->id));
 				// for video 'in-progress' we display a generic image
@@ -145,7 +151,7 @@ class Index_SharingHelper {
                 break;
             case 'Topic':
                 $forumWidget = W_Cache::getWidget('forum');
-                $itemInfo['description'] = '<blockquote style="margin:0"><p>' . xnhtmlentities(xg_excerpt($item->description, 400)) . '</p></blockquote>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 if ($item->my->groupId) {
                     XG_App::includeFileOnce('/lib/XG_GroupHelper.php');
@@ -164,7 +170,7 @@ class Index_SharingHelper {
             case 'BlogPost':
                 $profilesWidget = W_Cache::getWidget('profiles');
                 //$x = $forumWidget->findInclude('lib/helpers/Forum_
-                $itemInfo['description'] = '<blockquote style="margin:0"><p>' . xg_excerpt($item->description, 400) . '</p></blockquote>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = BlogPost::getTextTitle($item);
                 $itemInfo['share_url'] = $profilesWidget->buildUrl('blog', 'show', array('id' => $item->id));
                 $user = XG_Cache::profiles($item->contributorName);
@@ -186,7 +192,7 @@ class Index_SharingHelper {
                 break;
             case 'Event':
                 W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_TemplateHelper.php');
-                $itemInfo['description'] = '<p>' . xnhtmlentities(Events_TemplateHelper::startDate($item, true)) . '<br />' . xnhtmlentities($item->my->location) . '</p><p>' . xg_excerpt($item->description, 400) . '</p>';
+                $itemInfo['description'] = '<p>' . xnhtmlentities(Events_TemplateHelper::startDate($item, true)) . '<br />' . xnhtmlentities($item->my->location) . '</p>' . self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = W_Cache::getWidget('events')->buildUrl('event', 'show', array('id' => $item->id));
                 $itemInfo['share_thumb'] = Events_TemplateHelper::photoUrl($item, 110);
@@ -196,36 +202,21 @@ class Index_SharingHelper {
                 break;
             case 'Note':
                 W_Cache::getWidget('notes')->includeFileOnce('/lib/Notes_UrlHelper.php');
-                $itemInfo['description'] = '<p>' . xg_excerpt($item->description, 400) . '</p>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = xg_absolute_url(Notes_UrlHelper::noteUrl($item));
                 $itemInfo['share_type'] = xg_text('NOTE');
                 $itemInfo['share_raw_type'] = 'note';
                 break;
             case 'Group':
-                $itemInfo['description'] = '<p>' . xnhtmlentities(xg_excerpt($item->description, 400)) . '</p>';
+                $itemInfo['description'] = self::excerpt($item);
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = xg_absolute_url('/group/' . $item->my->url);
                 $itemInfo['share_thumb'] = Group::iconUrl($item, 110);
                 $itemInfo['share_type'] = xg_text('GROUP');
                 break;
             default:
-				try {
-					$type = $item->shareType;
-				} catch(Exception $e) {
-					$type = '';
-				}
-				switch ($type) {
-					case 'url':
-						$itemInfo['share_title'] = $item->docTitle;
-		                $itemInfo['share_url'] = $item->docUrl;
-		                $itemInfo['share_type'] = xg_text('URL');
-		                $itemInfo['share_raw_type'] = 'url';
-						break;
-					default:
-		                error_log('Unrecognized type: ' . $item->type . ' at ' . __FILE__ . ':' . __LINE__);
-		                return null;
-				}
+                return null;
         }
         if ($itemInfo['share_thumb']) {
             XG_App::includeFileOnce('/lib/XG_FileHelper.php');

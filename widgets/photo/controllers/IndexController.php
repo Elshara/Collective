@@ -5,7 +5,6 @@ class Photo_IndexController extends XG_BrowserAwareController {
     protected function _before() {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_ContentHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_UserHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PhotoHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PrivacyHelper.php');
@@ -78,10 +77,4 @@ class Photo_IndexController extends XG_BrowserAwareController {
         }
     }
 
-     /**
-     * @see Photo_Controller's addContent action
-     */
-    public function action_addContent() {
-        $this->forwardTo('addContent', 'photo');
-    }
 }

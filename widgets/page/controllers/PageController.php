@@ -55,20 +55,17 @@ class Page_PageController extends W_Controller {
      * AJAX POST action that increments the view count of a specific page.
      */
     public function action_registershown() {
-        try {
-            $this->page = W_Content::load($_POST['id']);
-            if ($this->page && (!$this->_user->isLoggedIn() || ($this->_user->screenName != $this->page->contributorName))) {
-                $this->page->incrementViewCount();
-                // BAZ-1507: Don't invalidate cache here, or the cache gets blown away on each detail view
-                XG_App::setInvalidateFromHooks(false);
-                $this->page->save();
-                XG_App::setInvalidateFromHooks(true);
-            }
-        } catch (Exception $e) {
-            // pass
-        }
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
+        $page = W_Content::load($_REQUEST['id']);
+        if ($page->type != 'Page') { throw new Exception('Not a Page'); }
+        if ($this->_user->isLoggedIn() && $this->_user->screenName == $page->contributorName) { return $this->renderNothing(); }
+        $page->incrementViewCount();
+        // Views do not change what the page shows, so cached pages may stay
+        XG_App::setInvalidateFromHooks(false);
+        $page->save();
+        XG_App::setInvalidateFromHooks(true);
+        $this->renderNothing();
     }
-
     /**
      * Displays the detail page for a page.
      *

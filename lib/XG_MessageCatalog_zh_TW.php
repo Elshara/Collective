@@ -772,7 +772,7 @@ class XG_MessageCatalog_zh_TW extends XG_AbstractMessageCatalog  {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => '請輸入一個或多個電子郵件地址。',
         'ENTER_EMAIL_ADDRESSES' => '輸入電子郵件地址',
         'SEPARATE_MULTIPLE_ADDRESSES' => '用逗號將多項地址分開',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>您的信息</label> (可選)',
+        'YOUR_MESSAGE_OPTIONAL' => '您的信息 (可選)',
         'SEND_INVITATIONS' => '發送邀請信',
         'WEB_ADDRESS_BOOK' => '網絡通訊簿',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail、 Hotmail、GMail 或 AOL Mail',

@@ -896,7 +896,7 @@ class XG_MessageCatalog_cs_CZ extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => 'Zadejte jednu či více emailových adres.',
         'ENTER_EMAIL_ADDRESSES' => 'Zadejte emailové adresy',
         'SEPARATE_MULTIPLE_ADDRESSES' => 'Zadáváte-li více adres, oddělte je čárkami',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>Vaše zpráva</label> (volitelné)',
+        'YOUR_MESSAGE_OPTIONAL' => 'Vaše zpráva (volitelné)',
         'SEND_INVITATIONS' => 'Odeslat pozvánky',
         'WEB_ADDRESS_BOOK' => 'Webový adresář',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail, Hotmail, GMail nebo AOL Mail',

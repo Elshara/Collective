@@ -212,7 +212,7 @@ class Photo extends W_Model {
      * @param description The new description
      */
     public function setDescription($description) {
-        $this->description = mb_substr(html_entity_decode(Photo_HtmlHelper::cleanText($description), ENT_QUOTES, 'UTF-8'), 0, 4000);
+        $this->description = mb_substr(Photo_HtmlHelper::cleanText($description), 0, 4000);
     }
 
     /**

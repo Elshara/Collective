@@ -114,19 +114,6 @@ class Profiles_UserHelper {
     }
 
     /**
-      *  Block relationship with a user - block friend requests and messages.
-      *
-      *  NOTE: Will fail if no blocking user is logged in!
-      *
-      *  @param $blocking - screen name of user blocking
-      *  @param $blocked - screen name of user to be blocked
-      */
-    public static function createRelationshipBlock($blocking, $blocked) {
-        XN_Profile::load($blocking)->setContactStatus($blocked, XN_Profile::BLOCK);
-        XG_ContactHelper::clearContactsCache($blocking, $blocked);
-    }
-
-    /**
      * Returns the age, sex, and location of the given user profile
      *
      * @param XN_Profile $profile the user

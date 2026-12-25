@@ -5,11 +5,6 @@ class Video_HttpHelper {
         return xg_origin() . $_SERVER['REQUEST_URI'];
     }
 
-    public static function trimGetAndPostValues() {
-        XG_App::includeFileOnce('/lib/XG_HttpHelper.php');
-        XG_HttpHelper::trimGetAndPostValues();
-    }
-
     /**
      * Adds or replaces the given parameter.
      * @param $parameter foo=bar, or foo= to remove a parameter

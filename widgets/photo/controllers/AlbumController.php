@@ -6,7 +6,9 @@ class Photo_AlbumController extends W_Controller {
     /** The number of photo thumbs on a two column view. */
     const NUM_THUMBS_TWOCOLUMNVIEW = 10; // 5 rows with 2 columns
     /** The number of photo thumbs on the make/edit album view. */
-    const NUM_THUMBS_ALBUMEDITVIEW = 20; // 5 rows with 4 columns
+    const NUM_THUMBS_ALBUMEDITVIEW = 24;
+    /** The largest number of photos in an album. */
+    const MAX_PHOTOS = 100;
     /** The cahe lifetime for RSS feeds */
     const TIME_CACHE_RSS = 1200;
 
@@ -19,7 +21,6 @@ class Photo_AlbumController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SlideshowHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_JsonHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_ContentHelper.php');
@@ -29,11 +30,11 @@ class Photo_AlbumController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_LogHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PrivacyHelper.php');
         Photo_PrivacyHelper::checkMembership();
-        Photo_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
     public function action_gfx() {
-        Photo_LogHelper::log('debug: ' . Photo_HttpHelper::currentUrl());
+        Photo_LogHelper::log('debug: ' . XG_HttpHelper::currentUrl());
         Photo_LogHelper::log('referrer: ' . $_SERVER['HTTP_REFERER']);
     }
 
@@ -52,89 +53,31 @@ class Photo_AlbumController extends W_Controller {
     }
 
     /**
-     * AJAX action that returns the albums of the current user to which the indicated photo
-     * can still be added to.
-     */
-    public function action_getAvailableAlbumsFor() {
-        try {
-            if (!$this->_user->isLoggedIn()) {
-                Photo_JsonHelper::outputAndExit(array());
-            }
-
-            $albums = Photo_AlbumHelper::getAllAvailableAlbums($this->_user->screenName, $_GET['photoId']);
-
-            Photo_JsonHelper::outputAndExit(array('albums' => $albums));
-        } catch (Exception $e) {
-            Photo_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
-    /**
-     * AJAX POST action that adds a photo to an album, and creates the album in the
-     * process if necessary. If $_POST['render'] == 'bar', the action also renders
-     * the updated "album bar" for the provided photo. You should probably supply
-     * $_GET['xn_out'] = 'htmljson' with that so as to get the HTML back in a nice,
-     * digestible form.
+     * Adds a photo to one of the person's albums, or to a new one.
+     * Expected GET variables: photoId
+     * Expected POST variables: albumId, or newAlbumName
      */
     public function action_addPhoto() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
-        if (!$this->_user->isLoggedIn()) {
-            header("HTTP/1.0 403 Forbidden");
-            return;
-        }
-
-        $photo = Photo_PhotoHelper::load($_POST['photoId']);
-        if ($_POST['newAlbumName'] && (mb_strlen($_POST['newAlbumName']) > 0)) {
-            $album        = Photo_AlbumHelper::create();
-            $album->title = $_POST['newAlbumName'];
-        } else if ($_POST['albumId']) {
-            $album = Photo_AlbumHelper::load($_POST['albumId']);
-        }
-
-        if (!$photo || !$album || (($album->contributorName != null) && ($album->contributorName != $this->_user->screenName))) {
-            header("HTTP/1.0 403 Forbidden");
-            return;
-        }
-        Photo_AlbumHelper::addPhoto($this->_user, $album, $photo);
-        header("HTTP/1.0 200 OK");
-
-        if (isset($_POST['render']) && ($_POST['render'] == 'bar')) {
-            $albumData = Photo_AlbumHelper::getAlbums(array('photoId' => $photo->id),
-                                                      0,
-                                                      7);
-            $this->albums      = $albumData['albums'];
-            $this->coverPhotos = Photo_AlbumHelper::getCoverPhotos($this->albums);
-        }
-    }
-
-    /**
-     * AJAX action that removes a photo from an album.
-     */
-    public function action_removePhoto() {
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnDelete();
-        if (!$this->_user->isLoggedIn()) {
-            header("HTTP/1.0 403 Forbidden");
-            return;
-        }
-
-        $photo = Photo_PhotoHelper::load($_POST['photoId']);
+        $photo = Photo_PhotoHelper::load($_GET['photoId']);
+        if (! $photo) { throw new Exception('No such photo'); }
+        if (Photo_SecurityHelper::failed(Photo_SecurityHelper::checkVisibleToCurrentUser($this->_user, $photo))) { throw new Exception('Not allowed to see this photo'); }
         if ($_POST['albumId']) {
-            $album = Photo_AlbumHelper::load($_POST['albumId']);
-        } else if ($_POST['newAlbumName']) {
-            $album        = Photo_AlbumHelper::create();
-            $album->title = $_POST['newAlbumName'];
+            $_GET['id'] = $_POST['albumId'];
+            $album = $this->requestedAlbum();
+        } else {
+            $title = trim((string) $_POST['newAlbumName']);
+            if ($title === '') { $this->errorMessage = xg_text('PLEASE_ENTER_A_TITLE'); return; }
+            $album = Photo_AlbumHelper::create();
+            $album->setTitle($title);
         }
-
-        if (!$photo || !$album || ($album->contributorName != $this->_user->screenName)) {
-            header("HTTP/1.0 403 Forbidden");
-            return;
-        }
-        Photo_AlbumHelper::removePhoto($this->_user, $album, $photo);
-        header("HTTP/1.0 200 OK");
+        $isNew = ! $album->id;
+        Photo_AlbumHelper::addPhoto($this->_user, $album, $photo);
+        if ($isNew) { Photo_AlbumHelper::logAlbumCreation($album); }
+        $this->message = xg_text('PHOTO_IS_NOW_IN_ALBUM_X', $album->title);
     }
-
     /**
      * Shows the albums of a particular owner.
      */
@@ -235,19 +178,6 @@ class Photo_AlbumController extends W_Controller {
         }
     }
 
-    /**
-     * Shows the albums that contain a specific photo.
-     */
-    public function action_listContaining() {
-        if (isset($_GET['photoId'])) { $this->photo = Photo_PhotoHelper::load($_GET['photoId']); }
-        if (! $this->photo) {
-            // TODO: Throw exception instead - simpler, consistent with other mozzles [Jon Aquino 2008-02-19]
-            $this->error = array('title' => xg_text('SLOW_DOWN_THERE_CHIEF'), 'subtitle' => '', 'description' => xg_text('I_DO_NOT_HAVE_PHOTO'));
-            return $this->render('error', 'index');
-        }
-        self::handleSortingAndPagination(array('photoId' => $this->photo->id), self::getSortDescriptor());
-    }
-
     private function handleSortingAndPagination($filters, $sort) {
         $this->pageSize = 20;
         // TODO: Use XG_PaginationHelper::computeStart(). [Jon Aquino 2008-02-16]
@@ -287,20 +217,21 @@ class Photo_AlbumController extends W_Controller {
             $this->setCaching(array('photos-album-show-' . md5(XG_HttpHelper::currentUrl())), 1800);
             if ($_GET['test_caching']) { var_dump('Not cached'); }
         }
-        $this->pageSize = 16;
+        $this->pageSize = 24;
         $begin = 0;
         if (preg_match('@^[.0-9]+$@u', $_GET['page']) && ($_GET['page'] > 0)) {
             $begin = ($_GET['page'] - 1) * $this->pageSize;
         }
         $this->coverPhoto = Photo_AlbumHelper::getCoverPhotos(array($this->album));
         $photoIds = Photo_ContentHelper::ids($this->album, 'photos');
-        $photosData = Photo_PhotoHelper::getSpecificPhotos($this->isOwner ? null : $this->_user, $photoIds, null, $begin, $begin + $this->pageSize);
-        $this->photos = $photosData['photos'];
+        // The order is that of the album, which the database does not know
+        $photosData = Photo_PhotoHelper::getSpecificPhotos($this->isOwner ? null : $this->_user, $photoIds, null, 0, self::MAX_PHOTOS);
+        Photo_ContentHelper::sortByAttribute($photosData['photos'], $photoIds);
+        $this->photos = array_slice(array_values($photosData['photos']), (int) $begin, $this->pageSize);
         // For the non-owner, $album->my->photoCount might be wrong due to removed/no longer visible
         // photos; hence we store the real number of photos for use in the template
         $this->numPhotos = $photosData['numPhotos'];
         Photo_FullNameHelper::initialize(array_merge(array($this->album), (array) $this->photos));
-        Photo_ContentHelper::sortByAttribute($this->photos, $photoIds);
         if ($this->isOwner && $this->album->my->photoCount != $this->numPhotos) {
             $this->album->my->photoCount = $this->numPhotos;
             $this->album->save();
@@ -311,7 +242,7 @@ class Photo_AlbumController extends W_Controller {
             $this->title = htmlspecialchars($this->album->title, ENT_COMPAT, 'UTF-8');
             $this->description = xg_xmlentities(xg_text('ALBUM_BY_X_ON_X', $this->album->contributorName, $appname));
             $this->link = $this->_buildUrl('album','show', '?id=' . $this->album->id);
-            if ($this->my->coverPhotoId) {
+            if ($this->album->my->coverPhotoId && $this->coverPhoto[0]) {
                 Photo_HtmlHelper::fitImageIntoThumb($this->coverPhoto[0], 50, 50, $imgUrl, $imgWidth, $imgHeight);
                 $this->feedImageUrl = $imgUrl;
                 $this->feedImageHeight = 50;
@@ -322,33 +253,33 @@ class Photo_AlbumController extends W_Controller {
     }
 
     /**
-     * Retrieve just the HTML fragment for an album that shows what the cover is. This is retrieved via
-     * AJAX in the photo detail page to update a cover fragment after the current image changes (for example,
-     * it is rotated) if the current image is a displayed album cover.
+     * Displays a form for making an album.
      */
-    public function action_showCoverFragment() {
-        if (isset($_GET['id'])) {
-            $this->album = Photo_AlbumHelper::load($_GET['id']);
-        }
-        if (! $this->album) {
-           // @todo render some error via javascript
-        }
-
-        $coverPhotos = Photo_AlbumHelper::getCoverPhotos(array($this->album));
-        if (xg_count($coverPhotos) == 1) {
-            $this->coverPhoto = $coverPhotos[0];
-        } else {
-            $this->coverPhoto = null;
-        }
+    public function action_new() {
+        XG_SecurityHelper::redirectIfNotMember();
+        $this->prepareForm(null, array('title' => '', 'description' => '', 'photos' => array(), 'cover' => ''));
     }
 
     /**
-     * Deletes an album. Note that this action should only be called by doing a POST via AJAX as it returns nothing.
+     * Displays a form for changing an album.
+     * Expected GET variables: id
+     */
+    public function action_edit() {
+        XG_SecurityHelper::redirectIfNotMember();
+        $album = $this->requestedAlbum();
+        $this->updateAlbum($album);
+        $this->prepareForm($album, array('title' => $album->title, 'description' => $album->description,
+                'photos' => Photo_ContentHelper::ids($album, 'photos'), 'cover' => $album->my->coverPhotoId));
+    }
+
+    /**
+     * Deletes an album. The photos in it are kept.
+     * Expected GET variables: id; target - page to go to afterwards
      */
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         $album = Photo_AlbumHelper::load($_GET['id']);
         if (Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserCanDeleteAlbum($this->_user, $album))) { throw new Exception('Not allowed'); }
         Photo_AlbumHelper::delete($album);
@@ -356,212 +287,110 @@ class Photo_AlbumController extends W_Controller {
         header('Location: ' . $_GET['target']);
     }
 
-    public function action_new() {
-        XG_SecurityHelper::redirectIfNotMember();
-    }
-
-    public function action_edit() {
-        XG_SecurityHelper::redirectIfNotMember();
-
-        if (isset($_GET['id'])) {
-            $this->album = Photo_AlbumHelper::load($_GET['id']);
-        }
-        if (!$this->album) {
-            $this->error = array('title'       => xg_text('SLOW_DOWN_THERE_CHIEF'),
-                                 'subtitle'    => '',
-                                 'description' => xg_text('I_DO_NOT_HAVE_ALBUM'));
-            $this->render('error', 'index');
-            return;
-        }
-        if ($this->error = Photo_SecurityHelper::checkCurrentUserCanEditAlbum($this->_user, $this->album)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->updateAlbum($this->album);
-
-        $photoIds   = Photo_ContentHelper::ids($this->album, 'photos');
-        $photosData = Photo_PhotoHelper::getSpecificPhotos(null, $photoIds); // TODO: Should null be $this->_user? [Jon Aquino 2008-03-18]
-        $this->albumPhotos = $photosData['photos'];
-        Photo_ContentHelper::sortByAttribute($this->albumPhotos, $photoIds);
-    }
-
-    public function action_getAvailablePhotos() {
-        try {
-            if (!$this->_user->isLoggedIn()) {
-                Photo_JsonHelper::outputAndExit(array());
-            }
-
-            $filters = array();
-
-            if ($_GET['origin'] == 'my') {
-                $filters['contributor'] = $this->_user->screenName;
-            }
-            if (isset($_GET['tags'])) {
-                $filters['tags'] = XN_Tag::parseTagString($_GET['tags']);
-            }
-
-            $begin = 0;
-            if (preg_match('@^[.0-9]+$@u', $_GET['page']) && ($_GET['page'] > 0)) {
-                $begin = ($_GET['page'] - 1) * self::NUM_THUMBS_ALBUMEDITVIEW;
-            }
-
-            $photosData = Photo_PhotoHelper::getSortedPhotos($this->_user,
-                                                             $filters,
-                                                             Photo_PhotoHelper::getMostRecentSortingOrder(),
-                                                             $begin,
-                                                             $begin + self::NUM_THUMBS_ALBUMEDITVIEW);
-
-            if (($begin >= $photosData['numPhotos']) && ($photosData['numPhotos'] > 0)) {
-                $begin      = ((int)($photosData['numPhotos'] - 1) / self::NUM_THUMBS_ALBUMEDITVIEW) * self::NUM_THUMBS_ALBUMEDITVIEW;
-                $photosData = Photo_PhotoHelper::getSortedPhotos($this->_user,
-                                                                 $filters,
-                                                                 Photo_PhotoHelper::getMostRecentSortingOrder(),
-                                                                 $begin,
-                                                                 $begin + self::NUM_THUMBS_ALBUMEDITVIEW);
-            }
-
-            $page            = 1 + (int)($begin / self::NUM_THUMBS_ALBUMEDITVIEW);
-            $numPages        = $photosData['numPhotos'] == 0 ? 1 : 1 + (int)(($photosData['numPhotos'] - 1) / self::NUM_THUMBS_ALBUMEDITVIEW);
-            $photoUrlsById   = array();
-            $photoTitlesById = array();
-
-            foreach ($photosData['photos'] as $photo) {
-                Photo_HtmlHelper::getImageUrlAndDimensions($photo, $imgUrl, $width, $height);
-                // PHO-590: If the image (for some reason) was not properly saved, then the fileUrl will be
-                //          empty which means that imgUrl will be null
-                //          Since we don't want these to show up in the album page, we'll simply filter them here
-                if ($imgUrl) {
-                    $photoUrlsById[$photo->id]   = $imgUrl;
-                    $photoTitlesById[$photo->id] = $photo->title;
-                }
-            }
-            Photo_JsonHelper::outputAndExit(array('page'            => $page,
-                                                  'numPages'        => $numPages,
-                                                  'photoUrlsById'   => $photoUrlsById,
-                                                  'photoTitlesById' => $photoTitlesById));
-        } catch (Exception $e) {
-            Photo_JsonHelper::handleExceptionInAjaxCall($e);
-        }
-    }
-
-    // AJAX POST action that saves the indicated album
+    /**
+     * Saves a new or changed album. The other buttons of the form show it again with other photos to choose from,
+     * or with the photos in another order; nothing is saved then.
+     *
+     * Expected GET variables: id - the album; none for a new one
+     * Expected POST variables:
+     *     title, description
+     *     photos - IDs of the photos, in their order in the album
+     *     cover - ID of the photo for the cover
+     *     source - where the photos to choose from are taken from, e.g., "my:2" for the second page of the person's own photos
+     *     from - the same, if other photos are to be shown
+     *     move - e.g., "c12:-1" to put the photo c12 one place nearer to the beginning
+     */
     public function action_saveAlbum() {
-        try {
-            XG_SecurityHelper::redirectIfNotMember();
-            XG_JoinPromptHelper::joinGroupOnSave();
-            if (!$this->_user->isLoggedIn()) {
-                header("HTTP/1.0 403 Forbidden");
-                return;
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo($_GET['id'] ? 'edit' : 'new', 'album', $_GET['id'] ? array('id' => $_GET['id']) : array()); }
+        XG_SecurityHelper::redirectIfNotMember();
+        XG_JoinPromptHelper::joinGroupOnSave();
+        $album = $_GET['id'] ? $this->requestedAlbum() : null;
+        $values = array(
+                'title' => trim((string) $_POST['title']),
+                'description' => (string) $_POST['description'],
+                'photos' => array_values(array_unique(array_filter(is_array($_POST['photos'] ?? null) ? $_POST['photos'] : array(), 'is_string'))),
+                'cover' => (string) $_POST['cover']);
+        if (is_string($_POST['move'] ?? null) && preg_match('/^(\w+):(-?1)$/', $_POST['move'], $match)) {
+            $place = array_search($match[1], $values['photos'], true);
+            $other = $place + (int) $match[2];
+            if ($place !== false && isset($values['photos'][$other])) {
+                list($values['photos'][$place], $values['photos'][$other]) = array($values['photos'][$other], $values['photos'][$place]);
             }
-            if (isset($_POST['albumId']) && (mb_strlen($_POST['albumId']) > 0)) {
-                try {
-                    $album = Photo_AlbumHelper::load($_POST['albumId']);
-                } catch (Exception $e) {
-                    $album = null;
-                }
-                if (($album == null) || Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserCanEditAlbum($this->_user, $album))) {
-                    header("HTTP/1.0 403 Forbidden");
-                    return;
-                }
-            } else {
-                $newAlbum = true;
-                $album = Photo_AlbumHelper::create();
-            }
-            $album->setTitle($_POST['title']);
-            $album->setDescription($_POST['description']);
-            $album->my->coverPhotoId = null;
-            if (isset($_POST['photos']) && (mb_strlen(trim($_POST['photos'])) > 0)) {
-                $photoIds  = explode(' ', $_POST['photos']);
-                $photoData = Photo_PhotoHelper::getSpecificPhotos($this->_user, $photoIds, null, 0, 100, true);
-                $photos    = $photoData['photos'];
-                Photo_ContentHelper::sortByAttribute($photos, $photoIds);
-                if (isset($_POST['coverPhotoId']) && (mb_strlen($_POST['coverPhotoId']) > 0)) {
-                    $coverPhotoId = $_POST['coverPhotoId'];
-                    foreach ($photos as $photo) {
-                        if ($photo->id == $coverPhotoId) {
-                            $album->my->coverPhotoId = $photo->id;
-                            break;
-                        }
-                    }
-                }
-                Photo_AlbumHelper::setPhotos($album, $photos);
-            } else {
-                Photo_AlbumHelper::setPhotos($album, array());
-            }
-            if ($newAlbum) {
-                Photo_AlbumHelper::logAlbumCreation($album);
-            }
-            Photo_JsonHelper::outputAndExit(array('target' => $this->_buildUrl('album', 'show', '?id=' . $album->id)));
-        } catch (Exception $e) {
-            header("HTTP/1.0 403 Forbidden");
+            return $this->showFormAgain($album, $values);
         }
+        if (is_string($_POST['from'] ?? null)) { return $this->showFormAgain($album, $values, array(), $_POST['from']); }
+        if ($values['title'] === '') { return $this->showFormAgain($album, $values, array(xg_html('PLEASE_ENTER_A_TITLE'))); }
+
+        $isNew = ! $album;
+        if ($isNew) { $album = Photo_AlbumHelper::create(); }
+        $album->setTitle($values['title']);
+        $album->setDescription($values['description']);
+        $photos = $this->photos($values['photos']);
+        $album->my->coverPhotoId = null;
+        foreach ($photos as $photo) {
+            if ($photo->id === $values['cover']) { $album->my->coverPhotoId = $photo->id; }
+        }
+        Photo_AlbumHelper::setPhotos($album, $photos);
+        if ($isNew) { Photo_AlbumHelper::logAlbumCreation($album); }
+        $this->redirectTo('show', 'album', array('id' => $album->id));
+    }
+
+    /**
+     * Returns the album whose ID is in the address, if the person may change it.
+     */
+    private function requestedAlbum() {
+        $album = Photo_AlbumHelper::load($_GET['id']);
+        if (! $album || $album->type !== 'Album') { throw new Exception('No such album'); }
+        if (Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserCanEditAlbum($this->_user, $album))) { throw new Exception('Not allowed to edit this album'); }
+        return $album;
+    }
+
+    /**
+     * Loads photos that the person may see.
+     *
+     * @param $ids array  IDs, in the wanted order; those of photos that do not exist are left out
+     */
+    private function photos($ids) {
+        if (! $ids) { return array(); }
+        $data = Photo_PhotoHelper::getSpecificPhotos($this->_user, array_slice($ids, 0, self::MAX_PHOTOS), null, 0, self::MAX_PHOTOS, true);
+        $photos = $data['photos'];
+        Photo_ContentHelper::sortByAttribute($photos, $ids);
+        return array_values($photos);
+    }
+
+    /**
+     * Prepares the form for making or changing an album.
+     *
+     * @param $album XN_Content|W_Content  the album, or null for a new one
+     * @param $values array  title, description, photos (IDs), cover (ID)
+     * @param $errors array  HTML error messages
+     * @param $source string  where the photos to choose from are taken from: "my" or "all", a colon, and the page
+     */
+    private function prepareForm($album, $values, $errors = array(), $source = null) {
+        $this->album = $album;
+        $this->values = $values;
+        $this->errors = $errors;
+        $this->albumPhotos = $this->photos($values['photos']);
+        $parts = explode(':', (string) ($source ?? $_POST['source'] ?? ''));
+        $this->source = $parts[0] === 'all' ? 'all' : 'my';
+        $this->page = max(1, (int) ($parts[1] ?? 1));
+        $filters = $this->source === 'my' ? array('contributor' => $this->_user->screenName) : array();
+        $begin = ($this->page - 1) * self::NUM_THUMBS_ALBUMEDITVIEW;
+        $data = Photo_PhotoHelper::getSortedPhotos($this->_user, $filters, Photo_PhotoHelper::getMostRecentSortingOrder(), $begin, $begin + self::NUM_THUMBS_ALBUMEDITVIEW);
+        $this->pages = max(1, (int) ceil($data['numPhotos'] / self::NUM_THUMBS_ALBUMEDITVIEW));
+        $chosen = array_map(function ($photo) { return $photo->id; }, $this->albumPhotos);
+        $this->choice = array_filter($data['photos'], function ($photo) use ($chosen) { return ! in_array($photo->id, $chosen, true); });
+    }
+
+    private function showFormAgain($album, $values, $errors = array(), $source = null) {
+        $this->prepareForm($album, $values, $errors, $source);
+        $this->render($album ? 'edit' : 'new', 'album');
     }
 
     // AJAX POST action from editable text areas
-    public function action_setTitle() {
-        // TODO: Delete this action - does not seem to be called anywhere [Jon Aquino 2008-05-05]
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-        $this->html = '';
-
-        if (!$this->_user->isLoggedIn()) {
-                header("HTTP/1.0 403 Forbidden");
-                return;
-        }
-        if (isset($_POST['id']) && (mb_strlen($_POST['id']) > 0) && isset($_POST['value'])) {
-            if (mb_strlen($_POST['value']) == 0) {
-                $_POST['value'] = 'untitled';
-            }
-            try {
-                $album = Photo_AlbumHelper::load($_POST['id']);
-                if ($album && XG_SecurityHelper::userIsContributor($this->_user, $album)) {
-                    $album->title = $_POST['value'];
-                    $album->save();
-                    Photo_JsonHelper::outputAndExit(array('html' => xnhtmlentities($album->title)));
-                } else {
-                    $album = null;
-                }
-            } catch (Exception $e) {
-                $album = null;
-            }
-            if (! $album) {
-                header("HTTP/1.0 403 Forbidden");
-                return;
-            }
-        }
-    }
 
     // AJAX POST action from editable text areas
     // udpated to allow empty descriptions; set json array as return var [Phil McCluskey 2006-09-24]
-    public function action_setDescription() {
-        // TODO: Delete this action - does not seem to be called anywhere [Jon Aquino 2008-05-05]
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-        $this->html = '';
-
-        if (!$this->_user->isLoggedIn()) {
-                header("HTTP/1.0 403 Forbidden");
-                return;
-        }
-        if (isset($_POST['id']) && (mb_strlen($_POST['id']) > 0) && isset($_POST['value'])) {
-            try {
-                $album = Photo_AlbumHelper::load($_POST['id']);
-                if ($album && XG_SecurityHelper::userIsContributor($this->_user, $album)) {
-                    $album->setDescription($_POST['value']);
-                    $album->save();
-                    Photo_JsonHelper::outputAndExit(array('html' => xg_nl2br(xg_resize_embeds($album->description, 171))));
-                } else {
-                    $album = null;
-                }
-            } catch (Exception $e) {
-                $album = null;
-            }
-            if (! $album) {
-                header("HTTP/1.0 403 Forbidden");
-                return;
-            }
-        }
-    }
 
     /**
      * Updates the given album and stores the number of removed photos in $this->removedPhotoCount

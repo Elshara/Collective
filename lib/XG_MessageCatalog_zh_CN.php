@@ -767,7 +767,7 @@ class XG_MessageCatalog_zh_CN extends XG_AbstractMessageCatalog {
         'PLEASE_ENTER_EMAIL_ADDRESSES' => '请输入一个或多个电邮地址。',
         'ENTER_EMAIL_ADDRESSES' => '输入电邮地址',
         'SEPARATE_MULTIPLE_ADDRESSES' => '用逗号把多个地址隔开',
-        'YOUR_MESSAGE_OPTIONAL' => '<label>您的信息</label>（可选）',
+        'YOUR_MESSAGE_OPTIONAL' => '您的信息 （可选）',
         'SEND_INVITATIONS' => '发送邀请',
         'WEB_ADDRESS_BOOK' => '网站通讯簿',
         'YAHOO_MAIL_HOTMAIL' => 'Yahoo Mail、Hotmail、Gmail或AOL Mail',

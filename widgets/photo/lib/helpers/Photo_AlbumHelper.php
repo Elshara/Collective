@@ -236,37 +236,17 @@ class Photo_AlbumHelper {
      */
     public static function getAllAvailableAlbums($screenName, $excludedPhotoId = null) {
         if (! $screenName) { return array(); }
-        $allAlbumsFilter = array('owner' => $screenName, 'includeHidden' => true);
-
-        if (isset($excludedPhotoId)) {
-            $photoAlbumsFilter = array('owner'   => $screenName, 'includeHidden' => true,
-                                       'photoId' => $excludedPhotoId);
-
-            // For now, we have to use two (rolling) queries to get the albums that don't contain the photo
-            $photoAlbums = array();
-            $begin       = 0;
-            do {
-                $photoAlbumsData = Photo_AlbumHelper::getAlbums($photoAlbumsFilter, $begin, $begin + 100);
-                $photoAlbums     = array_merge((array) $photoAlbums, (array) $photoAlbumsData['albums']);
-                $begin           = $begin + 100;
-            } while ($photoAlbumsData['numAlbums'] > $begin);
-        }
-
-        $albums = array();
-        $begin  = 0;
+        $titles = array();
+        $begin = 0;
         do {
-            $allAlbumsData = Photo_AlbumHelper::getAlbums($allAlbumsFilter, $begin, $begin + 100);
-            $albums        = array_merge((array) $albums, (array) ($photoAlbums ? array_diff((array) $allAlbumsData['albums'], $photoAlbums) : $allAlbumsData['albums']));
-            $begin         = $begin + 100;
-        } while ($allAlbumsData['numAlbums'] > $begin);
-
-        $result = array();
-        foreach ($albums as $album) {
-            $result[$album->id] = $album->title;
-        }
-        return $result;
+            $data = self::getAlbums(array('owner' => $screenName, 'includeHidden' => true), $begin, $begin + 100);
+            foreach ($data['albums'] as $album) {
+                if ($excludedPhotoId === null || ! Photo_ContentHelper::has($excludedPhotoId, $album, 'photos')) { $titles[$album->id] = $album->title; }
+            }
+            $begin += 100;
+        } while ($data['numAlbums'] > $begin);
+        return $titles;
     }
-
     /**
      * Retrieves the cover photos for the given albums
      *
@@ -276,26 +256,26 @@ class Photo_AlbumHelper {
     public static function getCoverPhotos($albums) {
         if (! $albums) { return array(); }
         W_Cache::getWidget('photo')->includeFileOnce('/lib/helpers/Photo_PhotoHelper.php');
-        $photoIds = array();
-        foreach ($albums as $album) {
-            if ($album->my->coverPhotoId) {
-                $photoIds[] = $album->my->coverPhotoId;
-            }
+        $coverIds = $photoIds = array();
+        foreach ($albums as $i => $album) {
+            // Without a chosen cover, the first photo that the person may see serves as one
+            $coverIds[$i] = array_filter(array_merge(array($album->my->coverPhotoId), array_slice(Photo_ContentHelper::ids($album, 'photos'), 0, 3)));
+            $photoIds = array_merge($photoIds, array_values($coverIds[$i]));
         }
         $photos = array();
-        if (count($photoIds) > 0) {
-            $photoData = Photo_PhotoHelper::getSpecificPhotos(XN_Profile::current(), $photoIds);
-            foreach ($photoData['photos'] as $photo) {
-                $photos[$photo->id] = $photo;
-            }
+        foreach (array_chunk(array_values(array_unique($photoIds)), 100) as $ids) {
+            $photoData = Photo_PhotoHelper::getSpecificPhotos(XN_Profile::current(), $ids);
+            foreach ($photoData['photos'] as $photo) { $photos[$photo->id] = $photo; }
         }
         $result = array();
-        foreach ($albums as $album) {
-            $result[] = $album->my->coverPhotoId ? $photos[$album->my->coverPhotoId] : null;
+        foreach ($coverIds as $ids) {
+            $result[] = null;
+            foreach ($ids as $id) {
+                if (isset($photos[$id])) { $result[count($result) - 1] = $photos[$id]; break; }
+            }
         }
         return $result;
     }
-
     /** Whether to update the current user's album count after the next save. */
     private static $updateAlbumCountAfterSave = FALSE;
 
@@ -307,6 +287,7 @@ class Photo_AlbumHelper {
     public static function beforeSave($content) {
         if ($content->type == 'Photo' && $content->id && $content->my->approved == 'Y' && $content->my->visibility != 'me') {
             foreach (XN_Query::create('Content')->filter('owner')->filter('type', '=', 'Album')->filter('my->photos', 'like', $content->id . " ")->filter('my->hidden', '=', 'Y')->execute() as $album) {
+                if (! Photo_ContentHelper::has($content->id, $album, 'photos')) { continue; } // the search also finds longer IDs with the same beginning
                 $album->my->hidden = null; // null rather than 'N', for backwards compatibility with 1.6 [Jon Aquino 2007-05-22]
                 $album->my->excludeFromPublicSearch = 'N';
                 $album->save();
@@ -358,6 +339,22 @@ class Photo_AlbumHelper {
             $album->my->endDate = $photo->createdDate;
         }
         $album->save();
+    }
+
+    /**
+     * Returns the HTML of a popup for adding a photo to one of the signed-in person's albums, or to a new one.
+     */
+    public static function addPhotoForm($photo) {
+        $widget = W_Cache::getWidget('photo');
+        $optionsHtml = '';
+        foreach (self::getAllAvailableAlbums(XN_Profile::current()->screenName, $photo->id) as $id => $title) {
+            $optionsHtml .= '<option value="' . xnhtmlentities($id) . '">' . xnhtmlentities($title) . '</option>';
+        }
+        return XG_ActionHelper::popupForm($widget->buildUrl('album', 'addPhoto', array('photoId' => $photo->id)), xg_html('ADD_TO_ALBUM'),
+                ($optionsHtml ? '<p><label for="xg_album">' . xg_html('CHOOSE_AN_ALBUM') . '</label><br/><select id="xg_album" name="albumId" class="wide" data-shows="xg_new_album" data-shows-for="">' . $optionsHtml
+                        . '<option value="">' . xg_html('NEW_ALBUM') . '</option></select></p>' : '')
+                . '<p id="xg_new_album"><label for="xg_new_album_name">' . xg_html('TITLE_OF_NEW_ALBUM') . '</label><br/><input type="text" id="xg_new_album_name" class="textfield wide" name="newAlbumName" maxlength="200"/></p>',
+                array('class' => 'desc album', 'submit' => xg_text('ADD_TO_ALBUM'), 'back' => true, 'part' => 'albums'));
     }
 
     /**
@@ -471,8 +468,8 @@ class Photo_AlbumHelper {
                     $album->my->coverPhotoId = null;
                 }
             }
-            $album->my->startDate  = $photos[xg_count($photos)]->createdDate;
-            $album->my->endDate    = $photos[0]->createdDate;
+            $album->my->startDate  = $photos ? end($photos)->createdDate : null;
+            $album->my->endDate    = $photos ? reset($photos)->createdDate : null;
             $album->my->photoCount = Photo_ContentHelper::count($album, 'photos');
         } else {
             $album->my->startDate    = null;

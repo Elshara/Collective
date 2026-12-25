@@ -1,11 +1,6 @@
 <?php
-// TODO: This logic appears in a few places. Extract it to a helper function. [Jon Aquino 2008-02-20]
-if ($this->coverPhoto[0] && $this->coverPhoto[0]->my->approved != 'N') {
-    Photo_HtmlHelper::fitImageIntoThumb($this->coverPhoto[0], 165, 165, $coverPhotoUrl, $coverPhotoWidth, $coverPhotoHeight, true);
-} else {
-    $coverPhotoUrl = xg_cdn(W_Cache::getWidget('photo')->buildResourceUrl('gfx/albums/default_cover_120x120.gif'));
-}
-XG_App::includeFileOnce('/lib/XG_ShareHelper.php');
+$isVisible = $this->coverPhoto[0] && $this->coverPhoto[0]->my->approved != 'N';
+if ($isVisible) { Photo_HtmlHelper::getImageUrlAndDimensions($this->coverPhoto[0], $coverPhotoUrl, $coverPhotoWidth, $coverPhotoHeight); }
 xg_header(W_Cache::current('W_Widget')->dir, $this->album->title, NULL, array('about' => $this->album, 'metaDescription' => $this->album->description));
 if (! XG_App::appIsPrivate()) { Photo_HtmlHelper::outputFeedAutoDiscoveryLink($this->_buildUrl('album','show', '?rss=yes&xn_auth=no&id=' . $this->album->id), $this->album->title); }
 ?><div id="xg_body">
@@ -32,54 +27,48 @@ if (! XG_App::appIsPrivate()) { Photo_HtmlHelper::outputFeedAutoDiscoveryLink($t
 					'byline2Html' => xg_message_and_friend_links($this->album->contributorName, $this->_buildUrl('album', 'listForOwner', array('screenName' => $contributor->screenName)), xg_text('VIEW_ALBUMS')),
 				));
 			?>
-            <div class="xg_module_body nopad body_albumdetail_main">
-                <div class="xg_column xg_span-4">
-                    <div class="albuminfo pad5">
-                        <div style="background-image:url(<?= xnhtmlentities($coverPhotoUrl) ?>)" class="albumcover">
-                            <?= xnhtmlentities($this->album->title) ?>
-                        </div>
-                        <?php
-                        if (mb_strlen($this->album->description)) { ?>
-                            <p><?= xg_nl2br(xg_resize_embeds($this->album->description, 171)) ?></p>
-                        <?php
-                        }
-                        $links = array();
-                        if (xg_count($this->photos) > 0) {
-                            $links[] = '<a class="play desc" href="' . xnhtmlentities(Photo_SlideshowHelper::url('album_' . $this->album->id, null, $_GET['sort'])) . '">' . xg_html('VIEW_SLIDESHOW') . '</a>';
-                        }
-                        if (Photo_SecurityHelper::passed(Photo_SecurityHelper::checkCurrentUserCanEditAlbum($this->_user, $this->album))) {
-                            $links[] = '<a class="desc edit" href="' . xnhtmlentities($this->_buildUrl('album', 'edit') . '?id=' . $this->album->id) . '">' . xg_html('EDIT_ALBUM') . '</a>';
-                        }
-                        if (Photo_SecurityHelper::passed(Photo_SecurityHelper::checkCurrentUserCanDeleteAlbum($this->_user, $this->album))) {
-                            $links[] = XG_ActionHelper::button($this->_buildUrl('album', 'delete', array('id' => $this->album->id, 'target' => $this->_buildUrl('album', 'listForOwner', array('screenName' => $this->album->contributorName)))),
-                                    xg_html('DELETE_ALBUM'), array('class' => 'desc delete', 'confirm' => xg_text('DELETE_THIS_ALBUM')));
-                        }
-                        if ($links) {
-                            echo '<p class="relative">' . implode('<br />', (array) $links) . '</p>';
-                        }
-                        ?>
-                        <div class="xg_actions">
-                            <?php
-                            if (Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->album)) {
-                                echo XG_ShareHelper::menu($this->_buildUrl('album', 'show', array('id' => $this->album->id)), $this->album->title, array('id' => $this->album->id, 'image' => $this->coverPhoto[0] ? $coverPhotoUrl : null));
-                            }
-                            W_Cache::getWidget('main')->dispatch('promotion', 'link', array($this->album, 'album')); ?>
-                        </div>
-                    </div>
+            <div class="xg_module_body pad">
+                <?php
+                if (mb_strlen($this->album->description)) { ?>
+                    <div class="xg_user_generated"><?= xg_nl2br(xg_resize_embeds($this->album->description, 700)) ?></div>
+                <?php
+                } ?>
+                <div class="xg_actions">
+                    <?php
+                    if ($this->photos) { ?>
+                        <a class="play desc" href="<?= xnhtmlentities(Photo_SlideshowHelper::url('album_' . $this->album->id, null, $_GET['sort'])) ?>"><?= xg_html('VIEW_SLIDESHOW') ?></a>
+                    <?php
+                    }
+                    if (Photo_SecurityHelper::passed(Photo_SecurityHelper::checkCurrentUserCanEditAlbum($this->_user, $this->album))) { ?>
+                        <a class="desc edit" href="<?= xnhtmlentities($this->_buildUrl('album', 'edit', array('id' => $this->album->id))) ?>"><?= xg_html('EDIT_ALBUM') ?></a>
+                    <?php
+                    }
+                    if (Photo_SecurityHelper::passed(Photo_SecurityHelper::checkCurrentUserCanDeleteAlbum($this->_user, $this->album))) {
+                        echo XG_ActionHelper::button($this->_buildUrl('album', 'delete', array('id' => $this->album->id, 'target' => $this->_buildUrl('album', 'listForOwner', array('screenName' => $this->album->contributorName)))),
+                                xg_html('DELETE_ALBUM'), array('class' => 'desc delete', 'confirm' => xg_text('DELETE_THIS_ALBUM')));
+                    }
+                    if (Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->album)) {
+                        echo XG_ShareHelper::menu($this->_buildUrl('album', 'show', array('id' => $this->album->id)), $this->album->title, array('id' => $this->album->id, 'image' => $isVisible ? $coverPhotoUrl : null));
+                    }
+                    W_Cache::getWidget('main')->dispatch('promotion', 'link', array($this->album, 'album')); ?>
                 </div>
-                <div class="xg_column xg_span-12 last-child">
-                    <ul class="clist">
-                        <?php
-                        foreach ($this->photos as $photo) {
-                            Photo_HtmlHelper::fitImageIntoThumb($photo, 124, 124, $imgUrl, $imgWidth, $imgHeight); ?>
-                            <li><a href="<?= xnhtmlentities($this->_buildUrl('photo', 'show', array('id' => $photo->id, 'context' => 'album', 'albumId' => $this->album->id)  )) ?>"><img width="<?= $imgWidth ?>" height="<?= $imgHeight ?>" src="<?= xnhtmlentities($imgUrl) ?>" alt="<?= xnhtmlentities(Photo_HtmlHelper::alternativeText($photo)) ?>" loading="lazy" /></a></li>
-                        <?php
-                        } ?>
-                    </ul>
-                    <?php XG_PaginationHelper::outputPagination($this->numPhotos, $this->pageSize, 'easyclear'); ?>
-                </div>
+                <?php
+                if (! $this->photos) { ?>
+                    <p><?= xg_html('ALBUM_DOES_NOT_HAVE_PHOTOS') ?></p>
+                <?php
+                } ?>
+                <ul class="xg_pictures xg_gallery">
+                    <?php
+                    foreach ($this->photos as $photo) {
+                        Photo_HtmlHelper::getImageUrlAndDimensions($photo, $url, $width, $height); ?>
+                        <li><a href="<?= xnhtmlentities($this->_buildUrl('photo', 'show', array('id' => $photo->id, 'context' => 'album', 'albumId' => $this->album->id))) ?>">
+                            <img src="<?= xnhtmlentities(XG_HttpHelper::addParameters($url, array('width' => 480, 'crop' => '1:1'))) ?>" width="240" height="240" alt="<?= xnhtmlentities(Photo_HtmlHelper::alternativeText($photo)) ?>" loading="lazy"/>
+                            <?php if (mb_strlen($photo->title)) { ?><span><?= xnhtmlentities($photo->title) ?></span><?php } ?></a></li>
+                    <?php
+                    } ?>
+                </ul>
+                <?php XG_PaginationHelper::outputPagination($this->numPhotos, $this->pageSize, 'easyclear'); ?>
             </div>
-
         </div>
         <?php
         XG_App::includeFileOnce('/lib/XG_CommentHelper.php');

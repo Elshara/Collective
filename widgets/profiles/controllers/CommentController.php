@@ -5,6 +5,7 @@ XG_App::includeFileOnce('/lib/XG_Message.php');
 class Profiles_CommentController extends XG_BrowserAwareController {
 
     public function action_create() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         // TODO: Simplify the logic of this complicated method. But back
         // any refactoring with thorough unit tests (perhaps using mock objects) [Jon Aquino 2008-02-01]
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
@@ -163,6 +164,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
      * @see XG_CommentHelper
      */
     public function action_createForBlogPost() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         // TODO: Simplify the logic of this complicated method. But back
         // any refactoring with thorough unit tests (perhaps using mock objects) [Jon Aquino 2008-02-01]
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
@@ -509,44 +511,6 @@ class Profiles_CommentController extends XG_BrowserAwareController {
         $url = User::profileUrl($attachedTo)."#".$fragment;
         $this->redirectTo($url);
     }
-
-     /**
-      * Sets a user's moderation preference for a type of comment.
-      *
-      * @deprecated  3.6  Use Profiles_EmbedController::action_setValues instead
-      */
-	public function action_setModeration() {
-         try {
-             if (! (isset($_POST['attachedToType']) && isset($_POST['moderate']))) {
-                 throw new Exception('No type + moderation preference specified.');
-             }
-             if ($_POST['attachedToType'] == 'BlogPost') {
-                 $moderationAttributeName = XG_App::widgetAttributeName($this->_widget, 'moderateBlogComments');
-             }
-             else if ($_POST['attachedToType'] == 'User') {
-                 $moderationAttributeName = XG_App::widgetAttributeName($this->_widget, 'moderateChatters');
-             }
-             else {
-                 throw new Exception("Unknown type: {$_POST['attachedToType']}");
-             }
-             if ($_POST['moderate'] == 'Y') {
-                 $moderate = 'Y';
-             }
-             else if ($_POST['moderate'] == 'N') {
-                 $moderate = 'N';
-             }
-             else {
-                 throw new Exception("moderate value must be Y or N");
-             }
-             $user = User::load($this->_user);
-             $user->my->set($moderationAttributeName, $moderate);
-             $user->save();
-             // Invalidate this user's cached pages to take care of embeds, etc.
-         } catch (Exception $e) {
-             header('HTTP/1.0 403 Forbidden');
-             $this->errorMessages = $e->getMessage();
-         }
-     }
 
     public function action_thread() {
         if (!$_GET['screenName']) {

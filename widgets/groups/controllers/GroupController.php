@@ -741,6 +741,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
      * This action is designed to be the endpoint of an XN_Job.
      */
     public function action_denormalizeFullName() {
+        if (! Collective_Jobs::isRunning()) { throw new Exception('Not allowed: this address is only for background jobs'); }
         header('HTTP/1.0 500 Internal Error');
         $json = new NF_JSON();
         error_log('denormalizeFullName: ' . XG_HttpHelper::currentUrl() . ' ' . $json->encode($_POST));
@@ -761,6 +762,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
      *   fullName   full name to update GroupMemberships with.
      */
     public function action_setFullName() {
+        if (! Collective_Jobs::isRunning()) { throw new Exception('Not allowed: this address is only for background jobs'); }
         header('HTTP/1.0 500 Internal Error');
         // If further calls are required, they are set up in setFullName.
         GroupMembership::setFullName($_POST['screenName'], $_POST['fullName']);

@@ -300,15 +300,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->nextLabel = $nextLabel;
     }
 
-    /** A message for just-logged-out folks */
-    public function action_justLoggedOut() {
-        if (XG_App::getLogoutCookie()) {
-            XG_App::setLogoutCookie(false);
-        } else {
-            $this->render('blank');
-        }
-    }
-
     public function action_embed1siteDescription() {
         $this->description = XG_MetatagHelper::appDescription();
     }

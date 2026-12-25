@@ -10,7 +10,6 @@ class Photo_CommentController extends W_Controller {
     protected function _before() {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_FullNameHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_CommentHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PhotoHelper.php');
@@ -20,10 +19,11 @@ class Photo_CommentController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_MessagingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PrivacyHelper.php');
         Photo_PrivacyHelper::checkMembership();
-        Photo_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
     public function action_create() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         if (! $_POST['comment']) { throw new Exception('Empty comment (1175663871)'); }
@@ -74,6 +74,7 @@ class Photo_CommentController extends W_Controller {
      *         - id - ID of the Comment to delete
      */
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
         $comment = Photo_CommentHelper::load($_REQUEST['id']);

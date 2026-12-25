@@ -8,7 +8,7 @@
                     <div class="share_preview">
                         <?php
                         if ($this->itemInfo['display_thumb']) { ?>
-                            <div class="share_thumbnail"><img src="<?= $this->itemInfo['display_thumb'] ?>" /></div>
+                            <div class="share_thumbnail"><img src="<?= xnhtmlentities($this->itemInfo['display_thumb']) ?>" alt=""/></div>
                         <?php
                         } ?>
                         <div class="share_description"><?= $this->itemInfo['description'] ?></div>
@@ -21,12 +21,13 @@
                     <h3><?= xg_html('YOU_CAN_SHARE_TYPE_TWO_WAYS', $type) ?></h3>
                     <ol class="share">
                         <li>
-                            <?= xg_html('SHARE_THIS_LINK') ?><br />
-                            <input onfocus="this.select();" type="text" class="textfield" size="50" value="<?= $this->itemInfo['share_url'] ?>"/>
+                            <label for="share_address"><?= xg_html('SHARE_THIS_LINK') ?></label><br/>
+                            <input type="text" class="textfield" id="share_address" size="50" value="<?= xnhtmlentities($this->itemInfo['share_url']) ?>" readonly/>
+                                <button type="button" class="button" data-copy="share_address" data-copied="<?= xg_html('COPIED') ?>" hidden data-needs-script><?= xg_html('COPY_LINK') ?></button>
                         </li>
                         <li class="last-child">
-                            <?= xg_html('SEND_WITH_EMAIL_PROGRAM') ?><br />
-                            <big><a href="<?= xnhtmlentities($this->mailToLink) ?>"><?= xg_html('EMAIL_THIS') ?></a></big>
+                            <?= xg_html('SEND_WITH_EMAIL_PROGRAM') ?><br/>
+                            <a href="<?= xnhtmlentities($this->mailToLink) ?>"><?= xg_html('EMAIL_THIS') ?></a>
                         </li>
                     </ol>
                 </div>

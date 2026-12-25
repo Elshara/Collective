@@ -139,6 +139,6 @@ class Admin_MessageHelper {
     }
 
     private static function picture() {
-        return xg_absolute_url(xg_cdn(W_Cache::getWidget('groups')->buildResourceUrl('gfx/avatar-group.png')));
+        return xg_absolute_url(xg_cdn(W_Cache::getWidget('groups')->buildResourceUrl('gfx/avatar-group.svg')));
     }
 }

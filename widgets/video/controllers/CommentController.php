@@ -21,11 +21,12 @@ class Video_CommentController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
         Video_PrivacyHelper::checkMembership();
         Video_TrackingHelper::insertHeader();
-        Video_HttpHelper::trimGetAndPostValues();
+        XG_HttpHelper::trimGetAndPostValues();
     }
 
 
     public function action_create() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         if (! $_POST['comment']) { throw new Exception('Empty comment (1175663871)'); }
         $video = Video_ContentHelper::findByID('Video', $_GET['videoId']);
@@ -66,6 +67,7 @@ class Video_CommentController extends W_Controller {
      *         - id - ID of the Comment to delete
      */
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
         $comment = Video_CommentHelper::load($_REQUEST['id']);
