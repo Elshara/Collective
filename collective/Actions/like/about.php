@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Like', 'icon' => 'heart', 'who' => ['member'], 'order' => 1];
+return ['title' => 'Like', 'said' => 'Liked', 'undone' => 'No longer liked', 'icon' => 'heart', 'order' => 1, 'group' => 'react', 'relation' => 'likes', 'value' => '❤️', 'who' => ['member'], 'choice' => true, 'quick' => true, 'states' => ['public'], 'limit' => [300, 600]];

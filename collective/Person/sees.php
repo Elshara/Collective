@@ -14,7 +14,7 @@ namespace Collective;
  *     [ben()->sees($waiting), cora()->sees($waiting)]  →  [false, true]
  */
 return function (Person $person, Thing $thing): bool {
-    if ($person->id && $thing->person === $person->id && $thing->state !== 'deleted') { return true; }
+    if ($person->id && $thing->person === $person->id) { return true; }
     $roles = $person->roles($thing);
     $isKeeper = (bool) array_intersect(['moderator', 'guide', 'host'], $roles);
     if (in_array($thing->audience, ['me', 'people'], true) && ! in_array('invited', $roles, true)) { return false; }

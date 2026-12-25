@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Publish', 'said' => 'Published', 'about' => 'Post something new', 'icon' => 'send', 'order' => 5, 'group' => 'make', 'on' => 'kind', 'takes' => ['kind'], 'who' => ['member'], 'limit' => [40, 600]];

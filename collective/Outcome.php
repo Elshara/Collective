@@ -1,0 +1,37 @@
+<?php
+namespace Collective;
+
+/** What an action has led to. Pages, the API, automations and the assistant all get the same answer. */
+final class Outcome {
+
+    /** Numbers of the things with which it worked */
+    public array $done = [];
+    /** Things with which it did not work, and why: number => reason */
+    public array $refused = [];
+    /** What has to be filled in differently: field => what is wrong */
+    public array $problems = [];
+    /** Whether the action has questions that have not been answered */
+    public bool $asks = false;
+    /** How many things are dealt with later, because there are many */
+    public int $later = 0;
+    /** The thing that has been made, if one has */
+    public ?Thing $made = null;
+    /** Where to go next */
+    public ?string $go = null;
+    /** Anything else that the action has found out */
+    public mixed $result = null;
+    public string $message = '';
+
+    public function __construct(public readonly Word $action) { }
+
+    /** Returns whether everything has worked. */
+    public function isGood(): bool {
+        return ! $this->refused && ! $this->problems && ! $this->asks;
+    }
+
+    /** Returns what programs need to know. */
+    public function toArray(): array {
+        return array_filter(['action' => $this->action->name, 'ok' => $this->isGood(), 'done' => $this->done, 'refused' => (object) $this->refused, 'problems' => (object) $this->problems, 'later' => $this->later,
+            'made' => $this->made?->id, 'address' => $this->made?->id ? $this->made->url(true) : null, 'message' => $this->message, 'result' => $this->result], static fn ($value) => $value !== null && $value !== '' && $value !== 0);
+    }
+}

@@ -167,6 +167,7 @@ final class Collective_Jobs {
         Collective_Session::impersonate($job['owner'] === '' ? null : $job['owner']);
         @set_time_limit(300);
         ob_start();
+        if (strncmp($job['url'], 'collective:', 11) === 0) { self::serveNative($job, is_array($content) ? $content : array()); }
         register_shutdown_function(static function () use ($job) {
             $error = error_get_last();
             $hasDied = $error && in_array($error['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR), true);
@@ -178,6 +179,16 @@ final class Collective_Jobs {
     }
 
     /** Records how a job went: removes it, or schedules another attempt. */
+    /** Does a job of the newer part of the program, see collective/Jobs. */
+    private static function serveNative(array $job, array $content): void {
+        require_once NF_APP_BASE . '/collective/start.php';
+        $error = null;
+        try { Collective\Job::work(substr($job['url'], 11), $content); }
+        catch (Throwable $e) { $error = $e->getMessage() . ' @ ' . basename(dirname($e->getFile())) . '/' . basename($e->getFile()) . ':' . $e->getLine(); Collective_Errors::log($e); }
+        self::finish($job, $error);
+        exit;
+    }
+
     private static function finish(array $job, ?string $error): void {
         if ($error === null) {
             Collective_Db::exec('DELETE FROM {job} WHERE id = ?', array((int) $job['id']));

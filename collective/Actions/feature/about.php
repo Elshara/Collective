@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Recommend', 'said' => 'Recommended', 'about' => 'Show it among the recommendations of the network', 'icon' => 'star', 'order' => 42, 'quick' => true, 'kinds' => ['content', 'person', 'space'], 'states' => ['public'], 'who' => ['moderator'], 'switch' => 'featured'];

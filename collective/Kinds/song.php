@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Song', 'plural' => 'Music', 'about' => 'Music, a podcast episode or any other recording', 'icon' => 'music', 'address' => 'music', 'order' => 6, 'display' => 'playlist', 'schema' => 'AudioObject', 'activity' => 'Audio', 'many' => 'audio',
+return ['title' => 'Song', 'plural' => 'Music', 'about' => 'Music, a podcast episode or any other recording', 'icon' => 'music', 'address' => 'music', 'ratings' => true, 'order' => 6, 'display' => 'playlist', 'schema' => 'AudioObject', 'activity' => 'Audio', 'many' => 'audio',
     'fields' => [
         'title' => ['title' => 'Title', 'required' => true],
         'sound' => ['type' => 'sound', 'title' => 'Recording', 'required' => true, 'show' => 'head', 'order' => 2, 'main' => true],

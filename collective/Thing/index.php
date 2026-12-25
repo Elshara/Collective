@@ -12,7 +12,7 @@ return function (Thing $thing): void {
     $fields = Field::all($thing->kind);
     $rows = [];
     $words = [$thing->title, $thing->name, Text::plain($thing->text), $thing->summary];
-    foreach ($thing->data as $name => $value) {
+    foreach (['tags' => $thing->tags()] + $thing->data as $name => $value) {
         if (! isset($fields[$name])) { continue; }
         $position = 0;
         foreach ($fields[$name]->index($value) as [$text, $number]) {

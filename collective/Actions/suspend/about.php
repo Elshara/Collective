@@ -1,0 +1,3 @@
+<?php
+return ['title' => 'Suspend', 'said' => 'Suspended', 'about' => 'The person cannot sign in any more, for some time or for good', 'icon' => 'user-x', 'order' => 81, 'group' => 'people', 'kinds' => ['person'], 'who' => ['moderator'], 'states' => ['public'], 'isDangerous' => true,
+    'fields' => ['until' => ['type' => 'moment', 'title' => 'Until when?', 'help' => 'Leave it empty to suspend the person for good'], 'why' => ['type' => 'line', 'title' => 'Why?', 'help' => 'The person reads this', 'most' => 500], 'posts' => ['type' => 'yes', 'title' => 'Hide everything that the person has posted']]];

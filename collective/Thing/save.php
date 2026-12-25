@@ -21,6 +21,7 @@ return function (Thing $thing): Thing {
     $thing->title = mb_substr(preg_replace('/\s+/u', ' ', trim($thing->title)) ?? '', 0, 250);
     $thing->name = mb_substr($thing->name, 0, 190);
     $thing->revision = $thing->revision + 1;
+    Thing::derive($thing);
     Thing::place($thing);
     if ($thing->score === null) { $thing->score = Thing::score($thing); }
     Db::transaction(static function () use ($thing, $isNew) {
@@ -35,5 +36,6 @@ return function (Thing $thing): Thing {
     });
     Thing::known($thing->id, $thing);
     if (in_array($thing->kind, Words::KINDS, true)) { Words::forget(); }
+    if ($thing->kind === 'person') { Person::forgetRoles(); }
     return $thing;
 };

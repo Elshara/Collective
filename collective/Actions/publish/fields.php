@@ -1,0 +1,15 @@
+<?php
+namespace Collective;
+
+/**
+ * The fields of the kind that is chosen, and when it is to appear.
+ *
+ *     array_key_exists('time', (Actions::get('publish')->part('fields'))([], ['kind' => 'event']))  →  true
+ *     (Actions::get('publish')->part('fields'))([], ['kind' => 'nonsense'])  →  throws
+ */
+return function (array $things, array $values): array {
+    $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : 'post') ?? throw new Problem(t('There is no such kind of content.'), '', 404);
+    $more = ['state' => ['type' => 'choice', 'title' => 'Save it as', 'options' => ['public' => 'Published', 'draft' => 'A draft that only I can see'], 'default' => 'public', 'order' => 96, 'group' => 'More'],
+        'published' => ['type' => 'moment', 'title' => 'Publish it later', 'help' => 'Leave it empty to publish it now', 'order' => 97, 'group' => 'More']];
+    return Field::asked($kind->name) + ($kind->group === 'building' ? [] : Field::list($more));
+};

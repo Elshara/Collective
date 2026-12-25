@@ -5,7 +5,7 @@ namespace Collective;
  * Returns the fields of a kind of things in their order: name => Field. Those that all things have come from the kind
  * "any"; a kind can change them, or leave them out.
  *
- *     array_keys(Field::all('quote'))  →  ['text', 'by', 'tags', 'audience', 'place', 'language']
+ *     array_slice(array_keys(Field::all('quote')), 0, 6)  →  ['text', 'by', 'tags', 'audience', 'place', 'language']
  *     Field::all('article')['title']->title  →  'Headline'
  *     Field::all('article')['title']->most  →  250
  */
