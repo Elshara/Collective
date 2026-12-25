@@ -11,7 +11,7 @@
 </div>
 <div class="xg_module_body pad">
     <div class="search_results">
-<?php if (count($content)) {
+<?php if (xg_count($content)) {
     foreach($content as $c) {
         $typeName = isset($this->contentTypeNameMap[$c->type]) ? $this->contentTypeNameMap[$c->type] : $c->type;
         $profile = $this->profiles[$c->contributorName];

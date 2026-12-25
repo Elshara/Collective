@@ -614,10 +614,10 @@ class User extends W_Model {
         $query->filter('title', 'eic', $screenName);
         $query->order('createdDate', 'asc', XN_Attribute::DATE);
         $results = $query->execute();
-        if (count($results) > 0) {
+        if (xg_count($results) > 0) {
             $user = W_Content::create($results[0]);
             // Workaround for VID-706  [Jon Aquino 2006-10-04]
-            for ($i = 1; $i < count($results); $i++) {
+            for ($i = 1; $i < xg_count($results); $i++) {
                 try {
                     XN_Content::delete($results[$i]);
                 } catch (Exception $e) {
@@ -817,7 +817,7 @@ class User extends W_Model {
 
         /* If there are arbitrary filters specified and we shouldn't be
          * caching "order N" queries (@see BAZ-2969), then turn caching off */
-        if ((count($filters) > 0) && (! XG_Cache::cacheOrderN())) {
+        if ((xg_count($filters) > 0) && (! XG_Cache::cacheOrderN())) {
             $caching = false;
         }
         $query = XG_QueryHelper::applyFilters($query, $filters);
@@ -1228,7 +1228,7 @@ class User extends W_Model {
         /* First, start off with anything marked with @feature indexing */
         $indexing = XG_ShapeHelper::indexingFromAnnotationForModel('User');
         /* Make sure the defaults are included */
-        $indexing = array_merge(XG_ShapeHelper::defaultIndexing(), $indexing);
+        $indexing = array_merge((array) XG_ShapeHelper::defaultIndexing(), (array) $indexing);
         /* Include the user status so we can filter on blocked/banned users (BAZ-4024) */
         $indexing['my.xg_index_status'] = 'phrase';
         /* Add all the profile question attribute names */
@@ -1403,7 +1403,7 @@ class User extends W_Model {
                 $nonUserArgs[] = $arg;
             }
         }
-        foreach (array_chunk(self::screenNames($nonUserArgs), XG_App::constant('User::LOAD_MULTIPLE_CHUNK_SIZE')) as $screenNamesChunk) {
+        foreach (array_chunk((array) self::screenNames($nonUserArgs), XG_App::constant('User::LOAD_MULTIPLE_CHUNK_SIZE')) as $screenNamesChunk) {
             foreach (self::loadMultipleProper($screenNamesChunk) as $user) {
                 $users[$user->title] = $user;
                 self::$screenNameToUserMap[mb_strtolower($user->title)] = $user;
@@ -1427,7 +1427,7 @@ class User extends W_Model {
      * @return  An array of XN_Content User objects
      */
     private static function loadMultipleProper($screenNames) {
-        if (count($screenNames) == 0) { return array(); }
+        if (xg_count($screenNames) == 0) { return array(); }
         $query = XN_Query::create('Content');
         $query->filter('owner');
         $query->filter('type', '=', 'User');

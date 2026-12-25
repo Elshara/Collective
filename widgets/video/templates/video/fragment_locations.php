@@ -70,7 +70,7 @@ xg.addOnRequire(function() {
 
         <?php
 
-        if (count($videos) > 0) { ?>
+        if (xg_count($videos) > 0) { ?>
             var bounds = new GLatLngBounds();
             var latLng;
 
@@ -90,7 +90,7 @@ xg.addOnRequire(function() {
                 addMarker(map, latLng, "<?= str_replace('"', '\\"', $markerContent) ?>", "<?= $video->id ?>");
                 <?php
             }
-            if (count($videos) > 1) { ?>
+            if (xg_count($videos) > 1) { ?>
                 map.setZoom(map.getBoundsZoomLevel(bounds)-1);
             <?php
             } else { ?>

@@ -39,7 +39,7 @@ class Page_InstanceController extends W_Controller {
         $data = $json->decode($_POST['data']);
         $this->_widget->includeFileOnce('/lib/helpers/Page_InstanceHelper.php');
         $this->errors = Page_InstanceHelper::save($data);
-        $this->success = count($this->errors) == 0;
+        $this->success = xg_count($this->errors) == 0;
     }
 
 }

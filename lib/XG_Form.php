@@ -253,7 +253,7 @@ class XG_Form {
                 if (!$name) {
                     $name = $args[$i][0];
                 }
-                $output .= call_user_func_array(array($this,$method),$args[$i]);
+                $output .= call_user_func_array(array($this,$method),(array) $args[$i]);
             }
         }
         $err = isset($this->_errors[$name]) ? ' class="error"' : '';

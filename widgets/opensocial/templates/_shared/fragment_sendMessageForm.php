@@ -4,7 +4,7 @@ $opensocial = W_Cache::getWidget('opensocial');
 
 $opensocial->includeFileOnce('/lib/helpers/OpenSocial_PersonHelper.php');
 
-$friendDataUrl = XG_SecurityHelper::addCsrfToken($this->_buildUrl('message', 'friendData', array('appUrl' => $appUrl, 'ownerId' => $ownerId, 'viewerId' => $viewerId, 'ids' => join(',',$ids), 'xn_out' => 'json')));
+$friendDataUrl = XG_SecurityHelper::addCsrfToken($this->_buildUrl('message', 'friendData', array('appUrl' => $appUrl, 'ownerId' => $ownerId, 'viewerId' => $viewerId, 'ids' => join(',',(array) $ids), 'xn_out' => 'json')));
 ?>
 <div class="xg_floating_module" style="display:none">
     <div class="xg_floating_container xg_floating_container_wide xg_module">
@@ -28,7 +28,7 @@ $friendDataUrl = XG_SecurityHelper::addCsrfToken($this->_buildUrl('message', 'fr
                     <?php if ($showFriends) { ?>
                         <?=xg_html('SELECT_RECIPIENTS_FROM_MY')?>
                     <?php } ?>
-                    <input type="hidden" name="ids" value="<?=join(',',$ids)?>" />
+                    <input type="hidden" name="ids" value="<?=join(',',(array) $ids)?>" />
                     <input type="hidden" name="subject" value="<?=xnhtmlentities($subject)?>" />
                     <input type="hidden" name="message" value="<?=xnhtmlentities($message)?>" />
                     <input type="hidden" name="numFriends" value="<?=$this->numUsers?>" />

@@ -139,7 +139,7 @@ class Profiles_CachedCountHelper {
     public function updateCounts($otherScreenNames, $newRelationship, $oldRelationship) {
         XG_App::includeFileOnce('/lib/XG_CacheHelper.php');
         foreach ($this->updateCountsProper($otherScreenNames, $newRelationship, $oldRelationship, XG_App::constant('Profiles_CachedCountHelper::MAX_USERS_FOR_UPDATE')) as $putArgs) {
-            call_user_func_array(array('XG_CacheHelper', 'put'), $putArgs);
+            call_user_func_array(array('XG_CacheHelper', 'put'), (array) $putArgs);
         }
     }
 
@@ -158,19 +158,19 @@ class Profiles_CachedCountHelper {
     protected function updateCountsProper($otherScreenNames, $newRelationship, $oldRelationship, $maxOtherUsersToUpdate) {
         if ($newRelationship == XN_Profile::FRIEND && $oldRelationship == XN_Profile::NOT_FRIEND) {
             // Sending friend requests [Jon Aquino 2008-09-13]
-            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(+count($otherScreenNames), 0, 0, 0), array(0, +1, 0, 0));
+            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(+xg_count($otherScreenNames), 0, 0, 0), array(0, +1, 0, 0));
         } elseif ($newRelationship == XN_Profile::FRIEND && $oldRelationship == XN_Profile::GROUPIE) {
             // Accepting received friend requests [Jon Aquino 2008-09-13]
-            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(0, -count($otherScreenNames), +count($otherScreenNames), +count($otherScreenNames)), array(-1, 0, 1, 1));
+            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(0, -xg_count($otherScreenNames), +xg_count($otherScreenNames), +xg_count($otherScreenNames)), array(-1, 0, 1, 1));
         } elseif ($newRelationship == XN_Profile::NOT_FRIEND && $oldRelationship == XN_Profile::FRIEND) {
             // Defriending [Jon Aquino 2008-09-13]
-            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(0, 0, -count($otherScreenNames), -count($otherScreenNames)), array(0, 0, -1, -1));
+            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(0, 0, -xg_count($otherScreenNames), -xg_count($otherScreenNames)), array(0, 0, -1, -1));
         } elseif ($newRelationship == XN_Profile::NOT_FRIEND && $oldRelationship == XN_Profile::FRIEND_PENDING) {
             // Withdrawing sent friend requests [Jon Aquino 2008-09-13]
-            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(-count($otherScreenNames), 0, 0, 0), array(0, -1, 0, 0));
+            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(-xg_count($otherScreenNames), 0, 0, 0), array(0, -1, 0, 0));
         } elseif ($newRelationship == XN_Profile::NOT_FRIEND && $oldRelationship == XN_Profile::GROUPIE) {
             // Ignoring received friend requests [Jon Aquino 2008-09-13]
-            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(0, -count($otherScreenNames), 0, 0), array(-1, 0, 0, 0));
+            return $this->updateCountsProperProper($otherScreenNames, $maxOtherUsersToUpdate, array(0, -xg_count($otherScreenNames), 0, 0), array(-1, 0, 0, 0));
         } else {
             error_log('Unrecognized transition: ' . $newRelationship . ' <= ' . $oldRelationship . ' (1133633623)');
             return array();
@@ -195,7 +195,7 @@ class Profiles_CachedCountHelper {
             if (is_null($count)) { continue; }
             $result[] = array($this->cacheId($countName, XN_Profile::current()->screenName), array($countName), XG_App::constant('Profiles_CachedCountHelper::MAX_AGE'), max(0, $count + $currentUserDeltas[$i]));
         }
-        if (count($otherScreenNames) > $maxOtherUsersToUpdate) { return $result; }
+        if (xg_count($otherScreenNames) > $maxOtherUsersToUpdate) { return $result; }
         foreach ($otherScreenNames as $otherScreenName) {
             foreach ($countNames as $i => $countName) {
                 if ($otherUserDeltas[$i] == 0) { continue; }
@@ -237,7 +237,7 @@ class Profiles_CachedCountHelper {
      * @return mixed
      */
     public function __get($name) {
-        if (! array_key_exists($name, $this->readOnlyProperties)) { throw new Exception('Unknown property: ' . $name . ' (732688229)'); }
+        if (! array_key_exists($name, (array) $this->readOnlyProperties)) { throw new Exception('Unknown property: ' . $name . ' (732688229)'); }
         return $this->readOnlyProperties[$name];
     }
 

@@ -238,14 +238,14 @@ class Music_PlaylistController extends W_Controller {
      *     -
      */
     public function action_embeddable($args = array()) {
-        $args = array_merge($_GET, $args);
+        $args = array_merge($_GET, (array) $args);
         if (array_key_exists('logoImage', $args) && $args['logoImage']!== 'none') {
-            if (!array_key_exists('logoImageWidth', $args)) {
+            if (!array_key_exists('logoImageWidth', (array) $args)) {
                 if (preg_match('@\Wwidth=(\d+)@u', $args['logoImage'], $matches)) {
                     $args['logoImageWidth'] = $matches[1];
                 }
             }
-            if (!array_key_exists('logoImageHeight', $args)) {
+            if (!array_key_exists('logoImageHeight', (array) $args)) {
                 if (preg_match('@\Wheight=(\d+)@u', $args['logoImage'], $matches)) {
                     $args['logoImageHeight'] = $matches[1];
                 }

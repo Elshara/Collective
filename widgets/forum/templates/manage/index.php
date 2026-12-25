@@ -35,7 +35,7 @@
                     <div id="category_container" class="xg_module_body">
                         <h3><?= xg_html('CATEGORIES') ?></h3>
                         <?php
-                        for ($i = 0; $i < count($this->categories); $i++) {
+                        for ($i = 0; $i < xg_count($this->categories); $i++) {
                             $this->renderPartial('fragment_categoryEditor', 'manage', array('category' => $this->categories[$i], 'topicCount' => $this->topicCounts[$i]));
                         } ?>
                         <p class="buttongroup">

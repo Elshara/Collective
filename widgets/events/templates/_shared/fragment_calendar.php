@@ -28,7 +28,7 @@ if ($showUser) {
 	list($min,$max) = EventWidget::getMinMaxEventDates();
 }
 
-sort($months = array_keys($calendar));
+sort($months = array_keys((array) $calendar));
 
 $first	= XG_DateHelper::strToYm(reset($months));
 $last	= XG_DateHelper::strToYm(end($months));

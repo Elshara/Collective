@@ -1,4 +1,4 @@
-<?php if(count($this->activeProfiles) > 0) { ?>
+<?php if(xg_count($this->activeProfiles) > 0) { ?>
 <div class="xg_module_body<?= (($this->smallthumbs) ? ' body_small' : ' body_large') ?>">
     <ul class="clist">
         <?php
@@ -19,7 +19,7 @@
         } ?>
     </ul>
 </div>
-<?php } elseif(count($this->activeProfiles) == 0 && $this->sortSet == 'featured') { 
+<?php } elseif(xg_count($this->activeProfiles) == 0 && $this->sortSet == 'featured') { 
     $this->inviteUrl = false;
     $this->viewAllUrl = false;
     ?>
@@ -36,7 +36,7 @@
             <li class="left"><a href="<?= xnhtmlentities($this->inviteUrl) ?>" class="desc add"><?= xg_html('INVITE_MORE') ?></a></li>
         <?php
         }
-        if ($this->viewAllUrl && count($this->activeProfiles) > 0) { ?>
+        if ($this->viewAllUrl && xg_count($this->activeProfiles) > 0) { ?>
             <li class="right"><a href="<?= xnhtmlentities($this->viewAllUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></li>
         <?php
         } ?>

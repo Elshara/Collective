@@ -34,9 +34,9 @@ XG_IPhoneHelper::header(W_Cache::current('W_Widget')->dir,  $this->topic->title,
 
             </div>
         </li>
-        <li class="title"  <?php if (!count($this->comments)) { echo 'style="display:none"';} ?>><?= xg_html('REPLIES_TO_THIS_DISCUSSION') ?></li>
+        <li class="title"  <?php if (!xg_count($this->comments)) { echo 'style="display:none"';} ?>><?= xg_html('REPLIES_TO_THIS_DISCUSSION') ?></li>
         <?php
-        if (count($this->comments)) { ?>
+        if (xg_count($this->comments)) { ?>
         <?php
         foreach ($this->comments as $comment) {
             $this->renderPartial('fragment_comment_iphone', 'topic', array('topic' => $this->topic, 'comment' => $comment, 'highlight' => $comment->id == $this->currentCommentId, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'hasChildComments' => $this->commentIdsWithChildComments[$comment->id], 'threaded' => $this->threadingModel == 'threaded'));

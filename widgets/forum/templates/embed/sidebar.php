@@ -1,6 +1,6 @@
 <div class="xg_column xg_span-5">
     <?php
-    if (count($this->showCategories) > 0) { ?>
+    if (xg_count($this->showCategories) > 0) { ?>
         <div class="xg_module">
           <div class="xg_module_head notitle"></div>
             <div class="xg_module_body categories">
@@ -19,8 +19,8 @@
         </div>
     <?php } ?>
    <div class="xg_module">
-        <?php if (count($this->mostActiveUsers) > 1) {
-            $this->renderPartial('fragment_mostActiveUsersModule', 'embed', array('users' => $this->mostActiveUsers, 'showViewUsersLink' => $this->numActiveUsers > count($this->mostActiveUsers)));
+        <?php if (xg_count($this->mostActiveUsers) > 1) {
+            $this->renderPartial('fragment_mostActiveUsersModule', 'embed', array('users' => $this->mostActiveUsers, 'showViewUsersLink' => $this->numActiveUsers > xg_count($this->mostActiveUsers)));
         }
         ?>
     </div>

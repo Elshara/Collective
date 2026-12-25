@@ -17,7 +17,7 @@
             	<textarea name="description" id="post" class="lighter" _required="<?=qh(xg_html('PLEASE_ENTER_FIRST_POST'))?>" _default="<?=qh(xg_html('TAP_HERE_TO_BEGIN_WRITING'))?>"></textarea>
             </div>
             <?php
-            if (count($this->categories) > 0) {
+            if (xg_count($this->categories) > 0) {
                 $categoryIdsToTitles = array();
                 foreach ($this->categories as $category) {
                     $categoryIdsToTitles[$category->id] = $category->title;

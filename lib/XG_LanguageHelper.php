@@ -11,7 +11,7 @@ class XG_LanguageHelper {
      * @return array  language names keyed by locale code, e.g., en_US => English (U.S.)
      */
     public static function localesAndNames() {
-        $localesAndNames = array_merge(self::customLocalesAndNames(), self::nonCustomLocalesAndNames());
+        $localesAndNames = array_merge((array) self::customLocalesAndNames(), (array) self::nonCustomLocalesAndNames());
         asort($localesAndNames);
         return $localesAndNames;
     }
@@ -279,8 +279,8 @@ class XG_LanguageHelper {
      */
     public static function getNumberFormat() {
     	$arr = self::getCustomCatalog()->numformat();
-    	if (sizeof($arr) == 0) $arr = self::getCatalog()->numformat();
-    	if (sizeof($arr) == 0) $arr = self::getDefaultCatalog()->numformat();
+    	if (xg_count($arr) == 0) $arr = self::getCatalog()->numformat();
+    	if (xg_count($arr) == 0) $arr = self::getDefaultCatalog()->numformat();
 		return array('thousand' => $arr['THOUSAND_SEPARATOR'], 'decimal' => $arr['DECIMAL_POINT']);
     }
 

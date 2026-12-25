@@ -164,7 +164,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
                 'sortNames' => array('mostRecent', 'mostPopular')));
         $this->noObjectsMessageHtml = xg_html('WE_COULD_NOT_FIND_ANY_GROUPS');
         $this->hideSorts = true;
-        if (count($this->groups)) {
+        if (xg_count($this->groups)) {
             $this->groupIds = Group::groupsForObjects($this->groups);
             $this->groups = self::prioritizeGroupsInResults($this->groups);
         }
@@ -455,7 +455,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $nodeList = $xpath->query('colgroup')->item(0);
         // old group layout XML? if so, update it and save it on the fly
         // TODO: conside moving this into a helper or private function
-        if (count($nodeList) != 0) {
+        if (xg_count($nodeList) != 0) {
             $previousLayout = $this->layout->getLayout();
             $xpathPrev = new DOMXPath($previousLayout);
             $this->layout->updateGroupsLayout();
@@ -473,7 +473,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
         $this->disabledModules = XG_ModuleHelper::getDisabledModules();
         $this->layoutName = $this->layout->getName();
         $this->layoutType = $this->layout->getType();
-        if ($this->_user->screenName == 'NingDev' && ! in_array($this->_widget, $this->enabledModules, true)) { echo '<p style="color:black; background:yellow">Groups module is not enabled</p>'; }
+        if ($this->_user->screenName == 'NingDev' && ! in_array($this->_widget, (array) $this->enabledModules, true)) { echo '<p style="color:black; background:yellow">Groups module is not enabled</p>'; }
         // process welcome
         if ($this->_user->isLoggedIn()) {
             $groupMembership = GroupMembership::loadOrCreate($this->group, $this->_user->screenName);
@@ -550,7 +550,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
                 $this->totalCount = $query->getTotalCount();
                 /* If we're on the first page and all of the search results have been excluded because the
                  * matching content doesn't exist any more, then just pretend there are no results */
-                if (($this->totalCount > 0) && (count($this->groups) == 0) && ($begin ==0)) {
+                if (($this->totalCount > 0) && (xg_count($this->groups) == 0) && ($begin ==0)) {
                     $this->totalCount = 0;
                 }
            } catch (Exception $e) {
@@ -646,10 +646,10 @@ class Groups_GroupController extends XG_GroupEnabledController {
         if (! Groups_SecurityHelper::currentUserCanDeleteGroup($group)) { xg_echo_and_throw('Not allowed (1200345593)'); }
         $groupObjects = XN_Query::create('Content')->filter('owner')->filter('my.groupId', '=', $_GET['id'])->end(15)->execute();
         $groupUrl = $group->my->url;
-        if (count($groupObjects) < 10) {
+        if (xg_count($groupObjects) < 10) {
             // Trivial group - just delete everything in it now. This reduces the number of
             // deleted IDs we filter out with XG_QueryHelper::addNotInFilter  [Jon Aquino 2007-04-24]
-            XN_Content::delete(array_merge($groupObjects, array($group)));
+            XN_Content::delete(array_merge((array) $groupObjects, array($group)));
         } else {
             $group->my->deleted = 'Y';
             $group->my->excludeFromPublicSearch = 'Y';
@@ -689,7 +689,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
                      if(count($contents) <= 1) {
                          XN_Content::delete($item);
                      } else {
-                         $contents = array_diff($contents,array($group->id));
+                         $contents = array_diff((array) $contents,array($group->id));
                          $item->my->contents = implode(',', $contents);
                          $item->save();
                      }

@@ -70,7 +70,7 @@ abstract class Groups_GroupMembershipFilter {
      * @return boolean  whether invalidation keys need to be added
      */
     protected static function needsInvalidationKeys($query) {
-        return $query instanceof XG_Query && count($query->getCaching()) == 0;
+        return $query instanceof XG_Query && xg_count($query->getCaching()) == 0;
     }
 }
 

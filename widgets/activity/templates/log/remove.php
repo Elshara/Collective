@@ -1,6 +1,6 @@
 <?php
 $isProfile      = $this->isProfile;
-$no_activity    = (count($this->logItems) == 0);
+$no_activity    = (xg_count($this->logItems) == 0);
 $activity_off   = false;
 ?>
 <?php xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('LATEST_ACTIVITY')); ?>

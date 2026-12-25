@@ -14,7 +14,7 @@
 <div id="xg_setup">
     <ul class="setup_progress">
         <?php
-        $numSteps = count($this->prelaunchSteps) - 1;
+        $numSteps = xg_count($this->prelaunchSteps) - 1;
         $n = 0;
         foreach ($this->prelaunchSteps as $step) {
             $link = $this->_widget->buildUrl($step['controller'], $step['action']);

@@ -15,7 +15,7 @@ class Profiles_ActivityLogHelper {
      */
     public static function removeFriendActivityLog($members) {
         // TODO: Fix this to work with activity log items showing multiple friends [Jon Aquino 2008-08-07]
-        if (count($members) == 2) {
+        if (xg_count($members) == 2) {
             $query = XN_Query::create('content')
                     ->filter('owner')
                     ->filter('type', '=', 'ActivityLogItem')

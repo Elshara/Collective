@@ -80,13 +80,13 @@ class Events_EventCommand {
         }
 
         // Try to obtain all locks
-        sort($locks = array_keys($args[0]->_locks),SORT_STRING);
+        sort($locks = array_keys((array) $args[0]->_locks),SORT_STRING);
         for ($i = 0; $i<count($locks); $i++) {
             if (!XG_LockHelper::lock( $locks[$i] )) {
                 for($j = $i-1; $j>=0; $j--) {
                     XG_LockHelper::unlock( $locks[$j] );
                 }
-                throw new Events_LockException("Cannot obtain lock #".$lock[$i].";");
+                throw new Events_LockException("Cannot obtain lock #".$locks[$i].";");
             }
         }
 

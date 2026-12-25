@@ -185,7 +185,7 @@ if (!$disableOthers) {
                                 'noPhotosMessage' => $this->defaultPhotoSlideshowSourceOption['noPhotosMessage'],
                                 'contributorName' => XN_Profile::current()->screenName); ?>
                         <fieldset class="embed easyclear" dojoType="PhotoSlideshowFieldset"
-                                _url="<?= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) ?>"
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'embeddableWithPreview', array_merge((array) $args, array('xn_out' => 'json')))) ?>"
                                 _sourceOptions="<?= xnhtmlentities($this->json->encode($this->photoSlideshowSourceOptions)) ?>"
                                 _facebookSource="<?= $this->facebookPhotoSourceReference[XG_FacebookHelper::getFacebookDisplayType('photo')] ?>"
                                 _sizeOptions="<?= xnhtmlentities($this->json->encode($this->photoSlideshowSizeOptions)) ?>">
@@ -194,7 +194,7 @@ if (!$disableOthers) {
                                 <p><?= xg_html('DISPLAY_SELECTION_OF_PHOTOS') ?></p>
                                 <?php
                                 ob_start();
-                                W_Cache::getWidget('photo')->dispatch('photo', 'embeddable', array(array_merge($args, array('includeFooterLink' => true))));
+                                W_Cache::getWidget('photo')->dispatch('photo', 'embeddable', array(array_merge((array) $args, array('includeFooterLink' => true))));
                                 $embedCode = preg_replace('@[\n ]+@u', ' ', trim(ob_get_contents()));
                                 ob_end_clean(); ?>
                                 <?php
@@ -219,7 +219,7 @@ if (!$disableOthers) {
                                 </p>
                             </div>
                             <div class="block right align-center" id="gallery_photo_slideshow">
-                                <?php W_Cache::getWidget('photo')->dispatch('photo', 'embeddable', array(array_merge($args, array('externalPreview' => true)))); ?>
+                                <?php W_Cache::getWidget('photo')->dispatch('photo', 'embeddable', array(array_merge((array) $args, array('externalPreview' => true)))); ?>
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">
@@ -238,7 +238,7 @@ if (!$disableOthers) {
                                 'showPlaylist' => true); ?>
                         <?php if ($enabledModules['photo']) { echo '<hr/>'; } ?>
                         <fieldset class="embed easyclear" dojoType="MusicPlayerFieldset"
-                                _url="<?= xnhtmlentities(W_Cache::getWidget('music')->buildUrl('playlist', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) ?>"
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('music')->buildUrl('playlist', 'embeddableWithPreview', array_merge((array) $args, array('xn_out' => 'json')))) ?>"
                                 _sourceOptions="<?= xnhtmlentities($this->json->encode($this->musicPlayerSourceOptions)) ?>"
                                 _sizeOptions="<?= xnhtmlentities($this->json->encode($this->musicPlayerSizeOptions)) ?>"
                                 _facebookSource="<?= $this->facebookMusicSourceReference[XG_FacebookHelper::getFacebookDisplayType('music')] ?>"
@@ -248,7 +248,7 @@ if (!$disableOthers) {
                                 <p><?= xg_html('PLAY_MUSIC_ON_WEBSITE') ?></p>
                                 <?php
                                 ob_start();
-                                W_Cache::getWidget('music')->dispatch('playlist', 'embeddable', array(array_merge($args, array('includeFooterLink' => true))));
+                                W_Cache::getWidget('music')->dispatch('playlist', 'embeddable', array(array_merge((array) $args, array('includeFooterLink' => true))));
                                 $embedCode = preg_replace('@[\n ]+@u', ' ', trim(ob_get_contents()));
                                 ob_end_clean(); ?>
                                 <?php
@@ -292,7 +292,7 @@ if (!$disableOthers) {
                                 'contributorName' => XN_Profile::current()->screenName); ?>
                         <?php if ($enabledModules['music'] || $enabledModules['photo']) { echo '<hr/>'; } ?>
                         <fieldset class="embed easyclear" dojoType="VideoPlayerFieldset"
-                                _url="<?= xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) ?>"
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'embeddableWithPreview', array_merge((array) $args, array('xn_out' => 'json')))) ?>"
                                 _facebookSource="<?= $this->facebookVideoSourceReference[XG_FacebookHelper::getFacebookDisplayType('video')] ?>"
                                 _sourceOptions="<?= xnhtmlentities($this->json->encode($this->videoPlayerSourceOptions)) ?>">
                             <div class="legend"><?= xg_html('VIDEO_PLAYER') ?></div>
@@ -301,7 +301,7 @@ if (!$disableOthers) {
                                 <?php
                                 ob_start();
                                 // Keep array_merge args in sync with action_embeddableWithPreview [Jon Aquino 2008-01-15]
-                                W_Cache::getWidget('video')->dispatch('video', 'embeddable', array(array_merge($args, array('width' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_WIDTH, 'height' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_HEIGHT, 'includeFooterLink' => true))));
+                                W_Cache::getWidget('video')->dispatch('video', 'embeddable', array(array_merge((array) $args, array('width' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_WIDTH, 'height' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_HEIGHT, 'includeFooterLink' => true))));
                                 $embedCode = preg_replace('@[\n ]+@u', ' ', trim(ob_get_contents()));
                                 ob_end_clean(); ?>
                                 <?php
@@ -328,7 +328,7 @@ if (!$disableOthers) {
                             <div class="block right align-center" id="gallery_video_player">
                                 <?php
                                 // Keep array_merge args in sync with action_embeddableWithPreview [Jon Aquino 2008-01-15]
-                                W_Cache::getWidget('video')->dispatch('video', 'embeddable', array(array_merge($args, array('width' => 300, 'height' => 253, 'externalPreview' => true, 'showDummyVideoIfNoneFound' => true)))); ?>
+                                W_Cache::getWidget('video')->dispatch('video', 'embeddable', array(array_merge((array) $args, array('width' => 300, 'height' => 253, 'externalPreview' => true, 'showDummyVideoIfNoneFound' => true)))); ?>
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">

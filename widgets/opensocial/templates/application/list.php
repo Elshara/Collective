@@ -40,10 +40,10 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_LinkH
             <?= XG_PageHelper::searchBar(array('url' => $this->searchUrl, 'buttonText' => xg_html('SEARCH_APPLICATIONS'))); ?>
             <div class="xg_module module_application">
                 <div class="xg_module_body body_aplist">
-                    <?php if (count($this->apps) > 0) { ?>
+                    <?php if (xg_count($this->apps) > 0) { ?>
                         <ul class="clist">
                             <?php
-                            $lastApp = count($this->apps) - 1;
+                            $lastApp = xg_count($this->apps) - 1;
                             foreach ($this->apps as $i => $app) {
                                 $this->renderPartial('fragment_appDetail', 'application', array('showAddLink' => true, 'app' => $app, 'lastChild' => ($lastApp == $i)));
                             } ?>
@@ -55,7 +55,7 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_LinkH
                         <p><?= xg_html("NO_RESULTS_FOUND_FOR_SEARCH_TERM", $this->searchTerm) ?></p>
                     <?php } ?>
                 </div><!--xg_module_body-->
-                <?php if (count($this->apps) > 0) { ?>
+                <?php if (xg_count($this->apps) > 0) { ?>
                     <div class="xg_module_foot">
                         <p><?= xg_html('DEVELOPED_BY_THIRD_PARTY') ?></p>
                     </div>

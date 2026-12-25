@@ -34,7 +34,7 @@ class Groups_SequencedjobController extends XG_SequencedjobController {
             $group->my->set('lastActivityOn', $group->updatedDate, XN_Attribute::DATE);
             $group->save();
         }
-        $this->setContinueJob(count($groups) > 0);
+        $this->setContinueJob(xg_count($groups) > 0);
     }
 
     /**
@@ -59,7 +59,7 @@ class Groups_SequencedjobController extends XG_SequencedjobController {
             error_log('* creating async job');
             XG_JobHelper::start('groups', 'privatizeWronglyPublicComments', array('groupId' => $group->id));
         }
-        $this->setContinueJob(count($categories) > 0);
+        $this->setContinueJob(false); // each group has its own job now
     }
 
     /**
@@ -84,7 +84,7 @@ class Groups_SequencedjobController extends XG_SequencedjobController {
             ->filter('id', '=', $groupId)
             ->filter('my.groupPrivacy', 'eic', 'private');
         $group = $groupQuery->execute();
-        if (count($group) == 0) {
+        if (xg_count($group) == 0) {
             $this->setContinueJob(false);
             return;
         }
@@ -99,7 +99,7 @@ class Groups_SequencedjobController extends XG_SequencedjobController {
             $comment->my->excludeFromPublicSearch = 'Y';
             $comment->save();
         }
-        $this->setContinueJob(count($comments) > 0);
+        $this->setContinueJob(xg_count($comments) > 0);
     }
 
 }

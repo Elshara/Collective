@@ -52,7 +52,7 @@ class OpenSocialApp extends W_Model {
      */
     public static function addMember($app, $screenName) {
         // We store members as keys not values for O(1) lookup.
-        $members = array_keys(unserialize($app->my->members));
+        $members = array_keys((array) unserialize($app->my->members));
         $members[] = $screenName;
         $app->my->members = serialize(array_flip($members));
     }
@@ -66,7 +66,7 @@ class OpenSocialApp extends W_Model {
      * @param               void
      */
     public static function removeMember($app, $screenName) {
-        $members = array_keys(unserialize($app->my->members));
+        $members = array_keys((array) unserialize($app->my->members));
         $newMembers = array();
         foreach ($members as $member) {
             if ($member != $screenName) {

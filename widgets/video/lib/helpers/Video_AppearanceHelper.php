@@ -50,7 +50,7 @@ class Video_AppearanceHelper {
                 ->filter('owner')
                 ->filter('type', '=', $name)
                 ->execute();
-        if (count($oldImages) > 0) {
+        if (xg_count($oldImages) > 0) {
             XN_Content::delete($oldImages);
         }
     }

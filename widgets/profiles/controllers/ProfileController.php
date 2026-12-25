@@ -265,7 +265,7 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
                     $this->errors[$this->commentWallModerationAttributeName] = $errorCatalog[$this->commentWallModerationAttributeName];
             }
 
-            if (count($this->errors) == 0) {
+            if (xg_count($this->errors) == 0) {
                 $this->forwardTo('privacySettingsSave', 'profile', array(true));
                 return;
             }
@@ -283,7 +283,7 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         }
         $this->form = new XNC_Form($defaults);
         $this->app = XN_Application::load();
-        $this->displaySavedNotification = $_GET['saved'] && count($this->errors) == 0;
+        $this->displaySavedNotification = $_GET['saved'] && xg_count($this->errors) == 0;
     }
 
     public function action_emailSettings() {
@@ -324,7 +324,7 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
                 }
             }
 
-            if (count($this->errors) == 0) {
+            if (xg_count($this->errors) == 0) {
                 $this->forwardTo('emailSettingsSave', 'profile', array(true));
                 return;
             }
@@ -510,7 +510,7 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
     public function action_acceptEmailContent() {
         XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
         foreach(XG_ModuleHelper::getEnabledModules() as $module) {
-            if (in_array('index', $module->getControllerNames()) && $module->controllerHasAction('index', 'acceptEmailContent')) {
+            if (in_array('index', (array) $module->getControllerNames()) && $module->controllerHasAction('index', 'acceptEmailContent')) {
                 if ($module->dispatch('index', 'acceptEmailContent')) { break; }
             }
 		}

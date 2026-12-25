@@ -15,7 +15,7 @@ $this->_widget->includeFileOnce('/lib/helpers/Photo_HtmlHelper.php');
 
 $photoUrl = $this->_buildUrl('photo', 'show') . '?id=';
 
-if (count($photos) > 0)  {
+if (xg_count($photos) > 0)  {
     $firstPhoto = true;
     foreach ($photos as $photo) {
         $photoTitle = xnhtmlentities($photo->title);

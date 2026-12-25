@@ -142,7 +142,7 @@ class XG_HtmlLayoutHelper {
         $premium 	= $app->premiumServices;
         $currentApp	= array(
             "viewSourceUrl"	=> 'http://'.XN_AtomHelper::HOST_APP('www') . '/view-source.html?appUrl='.$app->relativeUrl,
-            "premium"		=> (bool)count($premium),
+            "premium"		=> (bool)xg_count($premium),
             "iconUrl" 		=> $app->iconUrl(64,64),
             "url" 			=> "http://" . array_shift($domains),
             "domains" 		=> $domains,

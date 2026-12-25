@@ -38,7 +38,7 @@ class Index_FeatureHelper {
                 //    have one or more embeds in the layout
                 $name = $module->dir;
                 if ($name != "opensocial") {
-                    $module->privateConfig['isEnabled'] = (in_array($name, array_keys($modulesInLayout)) ? 1 : 0);
+                    $module->privateConfig['isEnabled'] = (in_array($name, array_keys((array) $modulesInLayout)) ? 1 : 0);
                 }
             }
             $module->saveConfig();
@@ -53,10 +53,10 @@ class Index_FeatureHelper {
      */
     public static function fireEvents($initialWidgetNames, $finalWidgetNames, $addEventName = 'feature/add/after', $removeEventName = 'feature/remove/after') {
         XG_App::includeFileOnce('/lib/XG_TabLayout.php'); // XG_TabLayout listens for these events [Jon Aquino 2008-08-28]
-        foreach (array_diff($finalWidgetNames, $initialWidgetNames) as $widgetName) {
+        foreach (array_diff((array) $finalWidgetNames, (array) $initialWidgetNames) as $widgetName) {
             XN_Event::fire($addEventName, array($widgetName));
         }
-        foreach (array_diff($initialWidgetNames, $finalWidgetNames) as $widgetName) {
+        foreach (array_diff((array) $initialWidgetNames, (array) $finalWidgetNames) as $widgetName) {
             XN_Event::fire($removeEventName, array($widgetName));
         }
     }

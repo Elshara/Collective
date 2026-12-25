@@ -53,7 +53,7 @@ if (!$disableOthers) {
                         <?php
                         }
                         $links = array();
-                        if (count($this->photos) > 0) {
+                        if (xg_count($this->photos) > 0) {
                             list($slideshowUrl, $feed_url) = Photo_SlideshowHelper::urls(array('albumId' => $this->album->id, 'sort' => $_GET['sort']));
                             $links[] = '<a class="play desc" href="' . xnhtmlentities($slideshowUrl) . '">' . xg_html('VIEW_SLIDESHOW') . '</a>';
                             ob_start();
@@ -98,7 +98,7 @@ if (!$disableOthers) {
                             $links[] = '<a class="desc delete" href="#" dojoType="PostLink" _confirmTitle="' . xg_html('DELETE_ALBUM') . '" _confirmOkButtonText="' . xg_html('DELETE') . '" _confirmQuestion="' . xg_html('DELETE_THIS_ALBUM') . '" _url="' . xnhtmlentities($this->_buildUrl('album', 'delete', array('id' => $this->album->id, 'target' => $this->_buildUrl('album', 'listForOwner', array('screenName' => $this->album->contributorName))))) . '">' . xg_html('DELETE_ALBUM') . '</a>';
                         }
                         if ($links) {
-                            echo '<p class="relative">' . implode('<br />', $links) . '</p>';
+                            echo '<p class="relative">' . implode('<br />', (array) $links) . '</p>';
                         }
                         $links = array();
                         if (Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->album)) {
@@ -110,7 +110,7 @@ if (!$disableOthers) {
                         ob_end_clean();
                         if ($output) { $links[] = $output; }
                         if ($links) {
-                            echo '<p class="clear">' . implode('&nbsp;', $links) . '</p>';
+                            echo '<p class="clear">' . implode('&nbsp;', (array) $links) . '</p>';
                         } ?>
                     </div>
                 </div>

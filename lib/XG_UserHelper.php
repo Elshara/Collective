@@ -22,7 +22,7 @@ class XG_UserHelper {
                              ->filter('owner')
                              ->filter('title', 'eic', $screenName)
                              ->filter('contributorName', 'in', XN_Query::FRIENDS());
-            return count($query->execute()) > 0;
+            return xg_count($query->execute()) > 0;
         } else {
             return false;
         }
@@ -270,7 +270,7 @@ class XG_UserHelper {
 	 * @param $useNetworkDefault boolean	If profile doesn't have a network avatar and has a default ning avater, use default network avatar instead.
      * @return string  the URL for the user's photo
      */
-    public static function getThumbnailUrl($profile, $width, $height, $useNetworkDefault = false) {
+    public static function getThumbnailUrl($profile, $width = null, $height = null, $useNetworkDefault = false) {
         if (! $profile) { return null; }
         $user = User::loadOrRetrieveIfLoaded($profile);
         if ($user && $user->my->syncdWithProfile == 'Y') {

@@ -331,7 +331,7 @@ class Group extends W_Model {
         XG_App::includeFileOnce('/lib/XG_QueryHelper.php');
         XG_QueryHelper::addDeletedFilter($query);
         if (defined('UNIT_TESTING')) { $query->filter('my.test', '=', 'Y'); }
-        return count(self::addToCache($query->execute())) > 0;
+        return xg_count(self::addToCache($query->execute())) > 0;
     }
 
     /**
@@ -350,7 +350,7 @@ class Group extends W_Model {
         XG_App::includeFileOnce('/lib/XG_QueryHelper.php');
         XG_QueryHelper::addDeletedFilter($query);
         if (defined('UNIT_TESTING')) { $query->filter('my.test', '=', 'Y'); }
-        return count(self::addToCache($query->execute())) > 0;
+        return xg_count(self::addToCache($query->execute())) > 0;
     }
 
     /**
@@ -681,7 +681,7 @@ class Group extends W_Model {
      * @return array  A mapping of group IDs to Group content objects
      */
     public static function groupsWithIds($ids) {
-        if (count($ids) == 0) { return array(); }
+        if (xg_count($ids) == 0) { return array(); }
         $query = XN_Query::create('Content');
         $query->filter('owner');
         $query->filter('type', '=', 'Group');

@@ -100,7 +100,7 @@ class Video_ContentHelper {
      * @param attrName   The name of the attribute
      */
     public static function sortByAttribute(&$objects, $attrValues, $attrName = 'id') {
-        if (count($objects) > 0) {
+        if (xg_count($objects) > 0) {
             $comparator = new Video_ByAttributeComparator($attrName, $attrValues);
             usort($objects, array($comparator, 'compare'));
         }
@@ -172,8 +172,8 @@ class Video_ByAttributeComparator {
     }
     function compare($objA, $objB) {
         $attrName = $this->attrName;
-        $idxA     = array_search($objA->$attrName, $this->attrValues);
-        $idxB     = array_search($objB->$attrName, $this->attrValues);
+        $idxA     = array_search($objA->$attrName, (array) $this->attrValues);
+        $idxB     = array_search($objB->$attrName, (array) $this->attrValues);
 
         return $idxA == $idxB ? 0 : ($idxA < $idxB ? -1 : 1);
     }

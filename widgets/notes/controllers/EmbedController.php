@@ -138,11 +138,11 @@ class Notes_EmbedController extends W_Controller {
                 // nothing to do.
             } elseif ($this->settings['from'] == 'featured')  { // list of featured notes
                 $this->content = Note::getFeaturedNotes($this->settings['count'], NULL, true);
-                $this->hasContent = (bool)count($this->content);
+                $this->hasContent = (bool)xg_count($this->content);
                 $this->viewAllUrl = Notes_UrlHelper::url('allNotes');
             } else { // list of recent notes
                 $this->content = Note::getAllNotes($this->settings['count'], $this->settings['from'] == 'created' ? 'created' : 'updated', true);
-                $this->hasContent = (bool)count($this->content);
+                $this->hasContent = (bool)xg_count($this->content);
                 $this->viewAllUrl = Notes_UrlHelper::url('allNotes');
             }
 

@@ -561,7 +561,7 @@ class EventAttendee extends W_Model {
      *  @return  void
      */
     public static function onAfterEventSaveOrDelete(Events_EventCommand $cmd, W_Content $event, array $props, array $orig) { # void
-        if (!array_filter($cmd->eaChanged)) {
+        if (!array_filter((array) $cmd->eaChanged)) {
             return;
         }
         $list = XG_PagingList::create(self::$fgCount, Events_EventHelper::query('EventAttendee')->filter('my->eventId','=',$cmd->eaEventId), true);
@@ -630,7 +630,7 @@ class EventAttendee extends W_Model {
         $list = Events_EventHelper::query('EventAttendee')->filter('my->eventId', '=', $eventId)->end(self::$bgCount)->execute();
         self::_syncUsers($list, $props, $orig);
         self::_syncEventAttendees($list, NULL);
-        if (count($list)) {
+        if (xg_count($list)) {
             $task = array(array(__CLASS__,'task_deleteAttendees'), $eventId, $props, $orig);
             XG_JobHelper::create(array($task));
         }
@@ -679,7 +679,7 @@ class EventAttendee extends W_Model {
                 $users[$ea->my->screenName] = 0;
             }
         }
-        $users = User::loadMultiple(array_keys($users));
+        $users = User::loadMultiple(array_keys((array) $users));
         foreach ($users as $user) {
 
             // Sync event types

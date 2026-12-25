@@ -89,15 +89,12 @@ abstract class XG_ConfigCachingApp extends W_WidgetApp {
     private static function buildData() {
         self::log();
         $data = array();
-        foreach (glob(NF_APP_BASE . '/instances/*') as $instancePath) {
-            $contents = @file_get_contents($instancePath . '/widget-configuration.xml');
-            // Make sure that $contents is not FALSE or empty [Jon Aquino 2008-05-27]
-            if ($contents) { $data['instances'][basename($instancePath)]['public-config'] = $contents; }
-        }
-        foreach (glob(NF_APP_BASE . '/xn_private/*-private-configuration.xml') as $privateConfigPath) {
-            preg_match('@([^/]*)-private-configuration.xml$@u', $privateConfigPath, $matches);
-            $contents = @file_get_contents($privateConfigPath);
-            if ($contents) { $data['instances'][$matches[1]]['private-config'] = $contents; ; }
+        // The files hold the settings as they were shipped; changes that the owner made are in the database
+        foreach (parent::getInstances() as $instancePath) {
+            $dir = basename($instancePath);
+            $contents = self::configuration($dir, 'public');
+            if (! $contents) { continue; }
+            $data['instances'][$dir] = array('public-config' => $contents, 'private-config' => self::configuration($dir, 'private'));
         }
         foreach (glob(self::includePrefix() . '/widgets/*') as $widgetPath) {
             $data['filenames'][$widgetPath . '/models'] = array();
@@ -122,7 +119,7 @@ abstract class XG_ConfigCachingApp extends W_WidgetApp {
         self::initializeData();
         if (! self::$cachingEnabled) { return parent::getInstances(); }
         self::log();
-        return array_keys(self::$data['instances']);
+        return array_keys((array) self::$data['instances']);
     }
 
     /**

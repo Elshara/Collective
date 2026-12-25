@@ -34,7 +34,7 @@ class OpenSocial_MessageHelper {
                 unset($screenNamesAndEmailAddresses[$idx]);
         }
         
-        if (count($screenNamesAndEmailAddresses) === 0) return;  // All recipients are blocked or not-friends!
+        if (xg_count($screenNamesAndEmailAddresses) === 0) return;  // All recipients are blocked or not-friends!
 
         // strip html tags - except <br>
         $message = strip_tags($message, "<br>");
@@ -54,7 +54,7 @@ class OpenSocial_MessageHelper {
                 $notificationFailureCount++;
             }
         }
-        if ($notificationFailureCount == count($screenNamesAndEmailAddresses)) { throw new Exception('Could not send notifications (9021095123)'); }
+        if ($notificationFailureCount == xg_count($screenNamesAndEmailAddresses)) { throw new Exception('Could not send notifications (9021095123)'); }
     }
     
     /**

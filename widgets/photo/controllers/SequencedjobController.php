@@ -38,7 +38,7 @@ class Photo_SequencedjobController extends XG_SequencedjobController {
                 $album->save();
             }
         }
-        $this->setContinueJob(count($albums) > 0);
+        $this->setContinueJob(xg_count($albums) > 0);
     }
 
 }

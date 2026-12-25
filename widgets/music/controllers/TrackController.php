@@ -117,9 +117,9 @@ class Music_TrackController extends W_Controller {
 	public function action_createMultipleQuick() { # void
 		$trackIds = $this->action_createMultiple(true);
 		$this->render('blank');
-		if (count($trackIds)) {
+		if (xg_count($trackIds)) {
 			$this->status = 'ok';
-			if (count($trackIds) == 1) {
+			if (xg_count($trackIds) == 1) {
 				$this->viewText = xg_html('VIEW_THIS_MUSIC');
 				$this->message = xg_html('YOUR_MUSIC_WAS_UPLOADED');
 			} else {

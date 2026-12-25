@@ -18,11 +18,8 @@ class Video_BulkHelper {
         XG_App::includeFileOnce('/lib/XG_PrivacyHelper.php');
         $excludedTypes = array('Video', 'VideoAttachment', 'VideoPreviewFrame');
         XG_PrivacyHelper::setContentPrivacy($limit, $toPrivate, 'video', $excludedTypes);
-        if ($changed >= $limit) {
-            return array('changed' => $changed, 'remaining' => 1);
-        }
         $changedVideos = XG_PrivacyHelper::setPrivacyAndGetIds($limit, $toPrivate, 'video', 'Video', 'my->visibility', 'all');
-        $changed += count($changedVideos);
+        $changed = xg_count($changedVideos);
         $changed += XG_PrivacyHelper::setRelatedObjectsPrivacy($toPrivate, 'video', array('VideoAttachment', 'VideoPreviewFrame'), 'my->video', $changedVideos);
         return array('changed' => $changed, 'remaining'  => ($changed >= $limit ? 1 : 0));
     }    

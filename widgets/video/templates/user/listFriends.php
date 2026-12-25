@@ -8,7 +8,7 @@ $title = $myFriends ? xg_text('MY_FRIENDS') : xg_text('XS_FRIENDS', Video_FullNa
 			<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
 			<?= xg_headline($title, array('count' => $this->numUsers))?>
             <?php
-            if (count($this->users) == 0 && !isset($this->searchFor) && $myFriends) { ?>
+            if (xg_count($this->users) == 0 && !isset($this->searchFor) && $myFriends) { ?>
                 <div class="xg_module">
                     <div class="xg_module_head notitle"></div>
                     <div class="xg_module_body">

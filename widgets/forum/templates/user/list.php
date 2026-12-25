@@ -6,7 +6,7 @@
 			<?= xg_headline($title, array('count' => $this->totalCount))?>
             <?= XG_GroupHelper::groupLink() ?>
             <?php
-            if (count($this->users) == 0 && ! mb_strlen($this->searchTerm) && Forum_SecurityHelper::currentUserCanSeeAddTopicLinks()) { ?>
+            if (xg_count($this->users) == 0 && ! mb_strlen($this->searchTerm) && Forum_SecurityHelper::currentUserCanSeeAddTopicLinks()) { ?>
                 <div class="xg_module">
                     <div class="xg_module_head notitle"></div>
                     <div class="xg_module_body">
@@ -17,7 +17,7 @@
                     </div>
                 </div>
             <?php
-            } elseif (count($this->users) == 0 && ! mb_strlen($this->searchTerm)) { ?>
+            } elseif (xg_count($this->users) == 0 && ! mb_strlen($this->searchTerm)) { ?>
                 <div class="xg_module">
                     <div class="xg_module_head notitle"></div>
                     <div class="xg_module_body">
@@ -33,7 +33,7 @@
                 <div class="xg_module">
                     <div class="xg_module_body">
                         <?php
-                        if (count($this->users) == 0) { ?>
+                        if (xg_count($this->users) == 0) { ?>
                             <div><p><?= xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') ?></p></div>
                         <?php
                         } ?>

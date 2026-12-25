@@ -199,7 +199,7 @@ class Photo_FlickrController extends W_Controller {
                 $this->numRecent .= '<option value="' . $option . '">' . $option . '</option>';
             }
             $this->numRecent .= '</select>';
-            if (sizeof($xnresult['photosets']['photoset']) > 0) {
+            if (xg_count($xnresult['photosets']['photoset']) > 0) {
                 $this->setOptions = '<select id="setChooser">';
                 foreach ($xnresult['photosets']['photoset'] as $photoset) {
                     $this->setOptions .= '<option value="' . $photoset['id'] .'">' . mb_substr($photoset['title']['_content'],0,30) . '</option>';
@@ -243,7 +243,7 @@ class Photo_FlickrController extends W_Controller {
 
     private static function signCall($secret, $keyValues) {
         $signedString = $secret;
-        $keyOrder = array_keys($keyValues);
+        $keyOrder = array_keys((array) $keyValues);
         sort($keyOrder);
         $method = false;
         foreach ($keyOrder as $key) {

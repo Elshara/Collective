@@ -19,7 +19,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('ADD_A_PAGE')); ?>
                                         <dd>
                                             <ol>
                                                 <?php
-                                                foreach (array_unique($this->errors) as $error) { ?>
+                                                foreach (array_unique((array) $this->errors) as $error) { ?>
                                                     <li><?= xnhtmlentities($error) ?></li>
                                                 <?php
                                                 } ?>

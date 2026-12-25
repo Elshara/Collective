@@ -13,6 +13,7 @@ class Activity_EmbedController extends W_Controller {
     public function action_embed1($args) { $this->renderEmbed($args['embed'], 1); }
     public function action_embed2($args) { $this->renderEmbed($args['embed'], 2); }
     private function renderEmbed($embed, $columnCount) {
+        $appName = XN_Application::load()->name;
         if ($embed->getType() == 'homepage') {
             $this->rssTitle        = xg_text('LATEST_ACTIVITY_ON_APPNAME',$appName);
         } else {
@@ -76,11 +77,11 @@ class Activity_EmbedController extends W_Controller {
                         continue;
                     }
                 }
-            $contentIds     = array_merge($contentIds, $itemContents);
-            $usernames      = array_merge($usernames, $itemUsernames);
+            $contentIds     = array_merge((array) $contentIds, $itemContents);
+            $usernames      = array_merge((array) $usernames, $itemUsernames);
         }
-        $contentIds = array_unique($contentIds);
-        $usernames = array_unique($usernames);
+        $contentIds = array_unique((array) $contentIds);
+        $usernames = array_unique((array) $usernames);
         //load the necessary profiles on cache
                $users = array();
                foreach (array_chunk($usernames, 50) as $chunk) {
@@ -126,7 +127,7 @@ class Activity_EmbedController extends W_Controller {
             $this->logItems = self::getItems($embed, 0, $embed->get('activityNum'),$isOwnedByCurrentUser);
         }
         $activityNum = $embed->get('activityNum');
-        $embed->set('activityItemsCount', count($this->logItems));
+        $embed->set('activityItemsCount', xg_count($this->logItems));
         $this->embed = $embed;
         // TODO: Rename fragment_moduleBodyAndFooter.php to moduleBodyAndFooterHtml.php
         // then remove this line [Jon Aquino 2007-09-04]

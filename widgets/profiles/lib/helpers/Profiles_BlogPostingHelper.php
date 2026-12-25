@@ -125,7 +125,7 @@ class Profiles_BlogPostingHelper {
 
 		self::_findNextFuturePost();
 
-		if ( !$noChain && $postInfo['numPosts'] > count($postInfo['posts']) ) {
+		if ( !$noChain && $postInfo['numPosts'] > xg_count($postInfo['posts']) ) {
 			XG_App::includeFileOnce('/lib/XG_JobHelper.php');
 			$task = array(array(__CLASS__,'task_publishPosts'));
 			XG_JobHelper::create(array($task), __FILE__);

@@ -19,7 +19,7 @@
 	if (!$wrapDate) {
 		echo '<ul class="clist noDate">';
 	}
-    $eventCount = count($list);
+    $eventCount = xg_count($list);
 	$lastChild = !($list->isFirstPage() || $list->isLastPage());
 	foreach ($list as $event) {
 		// Do wrapping

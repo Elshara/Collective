@@ -41,7 +41,7 @@ $allowShare = preg_match('#^(show|list|index|search|detail)#',$route['actionName
 	<fieldset class="last-child">
 		<select dojoType="quickAddBar" disabled="disabled" class="quickpost">
 			<option value=""><?=xg_html('QUICK_ADD')?></option>
-			<?php if ($quick) { echo '<optgroup label="---------------">' . join('', $quick) . '</optgroup>'; } ?>
+			<?php if ($quick) { echo '<optgroup label="---------------">' . join('', (array) $quick) . '</optgroup>'; } ?>
 			<option value="invite" js="xg.index.quickadd.invite" url="<?=qh(W_Cache::getWidget('main')->buildUrl('quickadd','invite'))?>"><?=xg_html('INVITE_FRIENDS')?></option>
 			<?php if ($allowShare) {?>
 				<option value="share" js="xg.index.quickadd.share" url="<?=qh(W_Cache::getWidget('main')->buildUrl('quickadd','share'))?>"><?=xg_html('SHARE_THIS_PAGE')?></option>

@@ -50,7 +50,7 @@ class Groups_BulkHelper {
         $query->filter('my.mozzle', '=', 'groups');
         $query->filter('my.username', '=', $user);
         if (defined('UNIT_TESTING')) { $query->filter('my.test', '=', 'Y'); }
-        $query->begin($begin);
+        $query->begin(0);
         $query->end($limit - $changed);
         foreach ($query->execute() as $object) {
             XN_Content::delete($object);

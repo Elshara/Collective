@@ -37,7 +37,7 @@ class Index_TablayoutHelper {
      * @return                  string      text of anchor link
      */
     public static function formatTabAnchor($tab, $subTab=false){
-        $anchor .= '<a href="' . (mb_strlen($tab['url']) > 0 ? $tab['url'] : '#') . '"';
+        $anchor = '<a href="' . (mb_strlen($tab['url']) > 0 ? $tab['url'] : '#') . '"';
         if($tab['windowTarget']){
             $anchor .= ' target="' . $tab['windowTarget'] . '"';
         }

@@ -49,7 +49,7 @@
                             } ?>
                             <script type="text/javascript">
                                 xg.addOnRequire(function() {
-                                    xg.index.membership.questions.activateQuestions([<?= implode(',',$questionRange) ?>]);
+                                    xg.index.membership.questions.activateQuestions([<?= implode(',',(array) $questionRange) ?>]);
                                 });
                             </script>
                         </div>

@@ -83,7 +83,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                 } ?>
                 <dl class="discussion noindent">
                     <?php
-                    if (count(Forum_FileHelper::getFileAttachments($this->topic))) {
+                    if (xg_count(Forum_FileHelper::getFileAttachments($this->topic))) {
                         $this->renderPartial('fragment_attachments', 'topic', array('attachedTo' => $this->topic));
                     }
                     if (Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($this->topic)) {
@@ -100,7 +100,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
             } ?>
         </div>
         <div class="xg_module">
-            <div id="discussionReplies" <?php if (!count($this->comments)) { echo 'style="display:none"';} ?>>
+            <div id="discussionReplies" <?php if (!xg_count($this->comments)) { echo 'style="display:none"';} ?>>
                 <?php
                 if ($this->topic->my->commentsClosed == 'Y') { ?>
                     <div class="xg_module_body">
@@ -111,7 +111,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                 <div class="xg_module_body">
                     <h3 id="comments"><?= xg_html('REPLIES_TO_THIS_DISCUSSION') ?></h3>
                     <?php
-                    if (count($this->comments)) { ?>
+                    if (xg_count($this->comments)) { ?>
                         <?php
                         foreach ($this->comments as $comment) {
                             $this->renderPartial('fragment_comment', 'topic', array('topic' => $this->topic, 'comment' => $comment, 'highlight' => $comment->id == $this->currentCommentId, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'hasChildComments' => $this->threadingModel == 'flat' ? '' : $this->commentIdsWithChildComments[$comment->id], 'threaded' => $this->threadingModel == 'threaded'));

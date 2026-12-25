@@ -21,8 +21,8 @@ class Forum_CategoryController extends XG_GroupEnabledController {
         $this->numPerPage = $CATEGORIES_PER_PAGE;
         $offset = ($pageNum - 1) * $CATEGORIES_PER_PAGE;
         $allCategories = Category::findAll();
-        $this->totalCategories = count($allCategories);
-        $this->categories = array_slice($allCategories, $offset, $CATEGORIES_PER_PAGE);
+        $this->totalCategories = xg_count($allCategories);
+        $this->categories = array_slice((array) $allCategories, $offset, $CATEGORIES_PER_PAGE);
         $this->categoryIdToRecentTopics = array();
         $fetchTopicsCount = 5;
         $i = 0;
@@ -31,7 +31,7 @@ class Forum_CategoryController extends XG_GroupEnabledController {
             $i++;
             if ($i <= $fetchTopicsCount) {
                 $this->categoryIdToRecentTopics[$category->id] = Category::recentTopics($category, $TOPICS_PER_CATEGORY);
-                $topics = array_merge($topics, $this->categoryIdToRecentTopics[$category->id]);
+                $topics = array_merge((array) $topics, (array) $this->categoryIdToRecentTopics[$category->id]);
 	        } else {
 	            $this->categoryIdToRecentTopics[$category->id] = array(-1);
 	        }
@@ -59,13 +59,13 @@ class Forum_CategoryController extends XG_GroupEnabledController {
         $this->numPerPage = $CATEGORIES_PER_PAGE;
         $offset = ($pageNum - 1) * $CATEGORIES_PER_PAGE;
         $allCategories = Category::findAll();
-        $this->totalCategories = count($allCategories);
-        $this->categories = array_slice($allCategories, $offset, $CATEGORIES_PER_PAGE);
+        $this->totalCategories = xg_count($allCategories);
+        $this->categories = array_slice((array) $allCategories, $offset, $CATEGORIES_PER_PAGE);
         $this->categoryIdToRecentTopics = array();
         $topics = array();
         foreach ($this->categories as $category) {
             $this->categoryIdToRecentTopics[$category->id] = Category::recentTopics($category, $TOPICS_PER_CATEGORY);
-            $topics = array_merge($topics, $this->categoryIdToRecentTopics[$category->id]);
+            $topics = array_merge((array) $topics, (array) $this->categoryIdToRecentTopics[$category->id]);
         }
         // Pre-load profiles and User objects [Jon Aquino 2007-10-07]
         XG_Cache::profiles($topics, Topic::lastCommentContributorNames($topics));
@@ -137,7 +137,7 @@ class Forum_CategoryController extends XG_GroupEnabledController {
                 $this->usingCategories = true;
                 $this->categories = Category::titlesAndIds(true);
                 $this->featuredTopics = $featured['items'];
-                $this->showFeaturedViewAll = $featured['totalCount'] > count($this->featuredTopics);
+                $this->showFeaturedViewAll = $featured['totalCount'] > xg_count($this->featuredTopics);
             }
         }
         $this->feedUrl = XG_HttpHelper::addParameters($this->_buildUrl('topic', 'list'), array('feed' => 'yes', 'xn_auth' => 'no'));

@@ -48,8 +48,8 @@ class XG_PrivacyHelper {
         if ($toPrivate) {
             $standardTypes = $allTypes;
         } else {
-            $standardTypes = array_diff($allTypes, $excludedTypes);
-            $standardTypes = array_diff($standardTypes, self::$exclude);
+            $standardTypes = array_diff((array) $allTypes, $excludedTypes);
+            $standardTypes = array_diff((array) $standardTypes, self::$exclude);
         }
         return self::setPrivacyByTypeAndMozzle($limit, $toPrivate, $mozzle, $standardTypes);
     }
@@ -144,7 +144,7 @@ class XG_PrivacyHelper {
      */
     public static function setRelatedObjectsPrivacy($toPrivate, $mozzle, $types, $attr, $changedObjects) {
         XG_App::includeFileOnce('/lib/XG_PrivacyHelper.php');
-        if (count($changedObjects) === 0) { return 0; }
+        if (xg_count($changedObjects) === 0) { return 0; }
 
         // Cannot use XG_PrivacyHelper::basicQuery here because we want to do them all at once not limit to a certain number.
         $query = XN_Query::create('Content')->filter('owner');
@@ -153,7 +153,7 @@ class XG_PrivacyHelper {
         foreach ($types as $type) {
             $filters[] = XN_Filter('type', 'eic', $type);
         }
-        $query->filter(call_user_func_array(array('XN_Filter','any'), $filters));
+        $query->filter(call_user_func_array(array('XN_Filter','any'), (array) $filters));
 
         $filters = array();
         foreach ($changedObjects as $changedObjectID) {

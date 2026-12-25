@@ -49,7 +49,7 @@ class Page_EmbedController extends W_Controller {
         $this->pagesAndComments = $this->pagesAndComments($embed);
         $this->pages = Page::pages($this->pagesAndComments);
         XG_Cache::profiles($this->pagesAndComments, $this->pages);
-        if (count($this->pagesAndComments) || $embed->isOwnedByCurrentUser()) {
+        if (xg_count($this->pagesAndComments) || $embed->isOwnedByCurrentUser()) {
             $this->render('embed');
         }
     }

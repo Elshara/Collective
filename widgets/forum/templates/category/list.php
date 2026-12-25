@@ -16,13 +16,13 @@
                         <?php
                         foreach ($this->categories as $category) {
                             $recentTopics = $this->categoryIdToRecentTopics[$category->id];
-                            if (count($recentTopics) == 0 && ! Forum_SecurityHelper::currentUserCanSeeAddTopicLinksForCategory($category)) { continue; } ?>
+                            if (xg_count($recentTopics) == 0 && ! Forum_SecurityHelper::currentUserCanSeeAddTopicLinksForCategory($category)) { continue; } ?>
                             <div class="xg_module_body category">
                                 <h2><a href="<?= xnhtmlentities($this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id))) ?>"><?= xnhtmlentities($category->title) ?></a></h2>
                                 <p>
                                     <?= $category->description ?>
                                     <?php
-                                    if (count($recentTopics) > 0) { ?>
+                                    if (xg_count($recentTopics) > 0) { ?>
                                         <a href="<?= xnhtmlentities($this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id))) ?>" class="nobr">
                                             <?= xg_html('VIEW_DISCUSSIONS') ?>
                                         </a>
@@ -42,7 +42,7 @@
                                     </div>
 																						      <?php } /* is an object? */
                                 }
-                                if (count($recentTopics) == 0) { ?>
+                                if (xg_count($recentTopics) == 0) { ?>
                                     <div class="discussion vcard i1">
                                         <p>
                                             <em><?= xg_html('NO_DISCUSSIONS_IN_CATEGORY') ?></em><br />

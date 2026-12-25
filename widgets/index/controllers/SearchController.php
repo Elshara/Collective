@@ -62,7 +62,7 @@ class Index_SearchController extends W_Controller {
 
             //   To avoid monster queries we need to limit the number of types
             //   for which we retrieve objects by ID in one query
-            $commentsByType = array_values($commentsByType);
+            $commentsByType = array_values((array) $commentsByType);
             $commentedOn = array();
             $numTypes = count($commentsByType);
             $numTypesQueried = 0;
@@ -187,7 +187,7 @@ class Index_SearchController extends W_Controller {
      */
      private function prioritizeUserObjects($content) {
          $sortedContent = array();
-         if (count($content)) {
+         if (xg_count($content)) {
              $userObjects = array();
              $otherObjects = array();
              foreach ($content as $object) {

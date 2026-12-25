@@ -111,7 +111,7 @@ class Photo_HtmlHelper {
     }
 
     public static function userPhotosLink($screenName) {
-        $text = $text ? $text : xg_html('VIEW_PHOTOS') . "&nbsp;&#187;";
+        $text = xg_html('VIEW_PHOTOS') . "&nbsp;&#187;";
         return '<a href="' . xnhtmlentities(W_Cache::current('W_Widget')->buildUrl('user', 'show', '?screenName=' . $screenName)) . '">' . $text . '</a>';
     }
 

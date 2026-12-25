@@ -2,7 +2,7 @@
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
         <?= $this->renderPartial('fragment_navigation', '_shared') ?>
-		<?= xg_headline($title, array('count' => count($this->categorySet)))?>
+		<?= xg_headline($title, array('count' => xg_count($this->categorySet)))?>
 		<?php XG_PageHelper::searchBar(array(
 			'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
 			'buttonText' => xg_html('SEARCH_FORUM'),
@@ -26,7 +26,7 @@
                     <tbody>
                         <?php
                         $count = 1;
-                        $categoryCount = count($this->categorySet);
+                        $categoryCount = xg_count($this->categorySet);
                         foreach($this->categorySet as $category) {
                             $link = $this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id));
                             $topic = $this->topics[$category->id];

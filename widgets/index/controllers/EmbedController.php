@@ -79,7 +79,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
          */
         if (mb_strlen($profileThemeCssUrl) > 0) {
             $ningLogoDisplay = '';
-            if (array_key_exists('ningLogoDisplay', $widget->config)) {
+            if (array_key_exists('ningLogoDisplay', (array) $widget->config)) {
                 $ningLogoDisplay = $widget->config['ningLogoDisplay'];
             } else {
                 $defaults = array();
@@ -396,10 +396,10 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $cacheKey = XG_SecurityHelper::userIsAdmin() ?
                 XG_LayoutHelper::ADMIN_SIDEBAR_CACHE_KEY :
                 ('sidebar-' . XN_Profile::current()->screenName);
-        $sidebarCachingTtl = array_key_exists('sidebarCachingTtl', $this->_widget->privateConfig) ?
+        $sidebarCachingTtl = array_key_exists('sidebarCachingTtl', (array) $this->_widget->privateConfig) ?
                     $this->_widget->privateConfig['sidebarCachingTtl'] :
                     self::DEFAULT_SIDEBAR_CACHING_TTL;
-        $sidebarAdminNoCache = array_key_exists('sidebarAdminNoCache', $this->_widget->privateConfig) ?
+        $sidebarAdminNoCache = array_key_exists('sidebarAdminNoCache', (array) $this->_widget->privateConfig) ?
                     ($this->_widget->privateConfig['sidebarAdminNoCache'] == '1') :
                     false;
 
@@ -452,7 +452,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
         foreach ((array)$sidebarCache['sitewide']['deps']['addToCssSection'] as $section) {
             XG_App::addToCssSection($section);
         }
-        call_user_func_array(array('XG_App', 'ningLoaderRequire'), $sidebarCache['sitewide']['deps']['ningLoaderRequire']);
+        call_user_func_array(array('XG_App', 'ningLoaderRequire'), (array) $sidebarCache['sitewide']['deps']['ningLoaderRequire']);
 
         if (! $onlySitewide) {
             // deal with non-sitewide sidebar dependencies
@@ -462,7 +462,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
             foreach ((array)$sidebarCache['nonSitewide']['deps']['addToCssSection'] as $section) {
             XG_App::addToCssSection($section);
             }
-            call_user_func_array(array('XG_App', 'ningLoaderRequire'), $sidebarCache['nonSitewide']['deps']['ningLoaderRequire']);
+            call_user_func_array(array('XG_App', 'ningLoaderRequire'), (array) $sidebarCache['nonSitewide']['deps']['ningLoaderRequire']);
         }
         }
 

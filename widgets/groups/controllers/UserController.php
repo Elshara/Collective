@@ -264,7 +264,7 @@ class Groups_UserController extends XG_GroupEnabledController {
         if (! Groups_SecurityHelper::currentUserCanEditMemberships($group)) { $this->redirectTo('show', 'group', array('id' => $group->id)); return; }
         if ($_POST['operation'] == 'resendInvitation') {
             Index_InvitationHelper::resendUnusedInvitations($_POST['selectedIds']);
-            $invitationCount = count($_POST['selectedIds']);
+            $invitationCount = xg_count($_POST['selectedIds']);
         } elseif ($_POST['operation'] == 'cancelInvitation') {
             Index_InvitationHelper::deleteUnusedInvitations($_POST['selectedIds']);
         } else {

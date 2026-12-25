@@ -1,5 +1,5 @@
 <?php
-if ($this->myDiscussions || count($this->topicsAndComments) > 0) { ?>
+if ($this->myDiscussions || xg_count($this->topicsAndComments) > 0) { ?>
 <ul class="list forum">
 <li class="section"><a href="<?=$this->_buildUrl('topic', 'listForContributor', array('user' => $_GET['user'])) ?>"><?= xg_html('FORUM_POSTS') ?></a></li>
 <?php

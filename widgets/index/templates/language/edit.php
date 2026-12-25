@@ -171,7 +171,7 @@ xg_header('manage', $title = xg_text('LANGUAGE_EDITOR_X', $this->localeName)); ?
                                                 <?php
                                                 } ?>
                                             </td>
-                                            <td width="50%"<?= $classes ? ' class="' . implode(' ', $classes) . '"' : '' ?>>
+                                            <td width="50%"<?= $classes ? ' class="' . implode(' ', (array) $classes) . '"' : '' ?>>
                                                 <textarea name="messages[<?= xnhtmlentities($message['name']) ?>]" <?= $message['wrap'] === false ? 'wrap="off"' : '' ?> rows="<?= $message['rows'] ?>"><?= xnhtmlentities($message['targetText']) ?></textarea>
                                                 <?php
                                                 if ($message['isTabText']) { ?>

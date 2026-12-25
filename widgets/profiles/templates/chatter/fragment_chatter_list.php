@@ -11,8 +11,8 @@ $permitLinks = isset($permitLinks) ? $permitLinks : true;
 $showingThread = isset($showingThread) ? $showingThread : false;
  ?>
 <div id="xg_profiles_chatterwall_list">
-<?php if (count($chatters)) {
-    $chatterCount = count($chatters);
+<?php if (xg_count($chatters)) {
+    $chatterCount = xg_count($chatters);
     $counter = 1;
     foreach ($chatters as $chatter) {
         $this->renderPartial('fragment_chatter','chatter',array('comment' => $chatter, 'canDelete' => $permitLinks && Profiles_CommentHelper::userCanDeleteChatter($this->_user, $chatter),
@@ -26,7 +26,7 @@ $showingThread = isset($showingThread) ? $showingThread : false;
     }
 } ?>
   <ul class="list chatter nobullets">
-    <li class="sparse" id="xg_profiles_chatterwall_empty" <?= count($chatters) ? 'style="display:none;"' : '' ?>><?= xg_html('NO_COMMENTS_YET') ?></li>
+    <li class="sparse" id="xg_profiles_chatterwall_empty" <?= xg_count($chatters) ? 'style="display:none;"' : '' ?>><?= xg_html('NO_COMMENTS_YET') ?></li>
   </ul>
 </div>
 

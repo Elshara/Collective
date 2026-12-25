@@ -216,8 +216,8 @@ class  XG_JobHelper {
         }
         // run task
         $start = microtime(true);
-        call_user_func_array($callback, $task);
-        error_log("AsyncJob $callback[0]::$callback[1](".join(", ",$task)."): done in ".sprintf('%.4f',microtime(true)-$start));
+        call_user_func_array($callback, (array) $task);
+        error_log("AsyncJob $callback[0]::$callback[1](".join(", ",(array) $task)."): done in ".sprintf('%.4f',microtime(true)-$start));
     }
 
     /**

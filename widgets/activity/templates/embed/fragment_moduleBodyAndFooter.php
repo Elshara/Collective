@@ -31,7 +31,7 @@ if ($this->activity_off_network){ ?>
 } else {?>
     <div class="xg_module_body">
         <?php 
-        $activityCount = count($this->logItems);
+        $activityCount = xg_count($this->logItems);
         $counter = 1;
         foreach($this->logItems as $item){
             $this->renderPartial('fragment_logItem', 'log', array('item' => $item, 

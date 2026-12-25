@@ -59,7 +59,7 @@ class Events_ExportHelper {
         foreach ($values as &$v) {
             $v = self::_quote($v);
         }
-        self::_line($name.':'.join(', ',$values));
+        self::_line($name.':'.join(', ',(array) $values));
     }
 
     /**

@@ -12,7 +12,7 @@
                             <li><a href="<?= $this->_buildUrl('blog','manageComments') ?>"><?= xg_html('COMMENTS') ?></a></li>
                         </ul>
                         <?php
-                        if (! count($this->posts)) { ?>
+                        if (! xg_count($this->posts)) { ?>
                             <div class="xg_module_body">
                                 <p><?= xg_html('YOU_DO_NOT_HAVE_POSTS') ?></p>
                             </div>
@@ -31,7 +31,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    <?php if (count($this->posts)) { ?>
+                                    <?php if (xg_count($this->posts)) { ?>
                                         <?php foreach ($this->posts as $i => $post) {
                                             $editUrl = xnhtmlentities($this->_buildUrl('blog','edit',array('id' => $post->id)));
                                             if ($post->my->publishStatus == 'publish') {

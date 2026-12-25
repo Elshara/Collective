@@ -54,10 +54,10 @@ function xg_headline($title, $options = array()) {
     $headlineHtml = '';
 
     // build it
-    $numBylines = count($options['bylinesHtml']);
+    $numBylines = xg_count($options['bylinesHtml']);
     if ($numBylines > 2) {
         // max 2 bylines allowed
-        $options['bylinesHtml'] = array_slice($options['bylinesHtml'], 0, 2);
+        $options['bylinesHtml'] = array_slice((array) $options['bylinesHtml'], 0, 2);
         $numBylines = 2;
     }
     $headlineClasses = array('xg_headline');
@@ -84,7 +84,7 @@ function xg_headline($title, $options = array()) {
     } else {
         $showZero = array_key_exists('showZero', $options) && $options['showZero'];
         $count = max(intval($options['count']), 0);
-        if (! array_key_exists('countKey', $options)) {
+        if (! array_key_exists('countKey', (array) $options)) {
             // fixed count
             if (($count > 0) || $showZero) {
                 $headlineHtml .= xg_html('HEADLINE_TITLE_COUNT', qh($title), xg_number($count), 'class="count"');
@@ -771,12 +771,12 @@ function xg_linkify($s) {
     $domain = '[\w]+(\.[\w]+)';
     $subdir = '([\w\-\.;,@?^=%&:\/~\+#]*[\w\-\@?^=%&\/~\+#])?';
     $expr = '/' . $not_anchor . $protocol . $domain . $subdir . '/ui';
-    $result = preg_replace( $expr, '<a href="$0">$0</a>', $s);
+    $result = preg_replace( $expr, '<a href="$0" rel="nofollow ugc">$0</a>', $s);
     $not_http = '(?<!:\/\/)';
     $domain = '(?<!\w)www(\.[\w]+)';
     $subdir = '([\w\-\.;,@?^=%&:\/~\+#]*[\w\-\@?^=%&\/~\+#])?';
     $expr = '/' . $not_anchor . $not_http . $domain . $subdir . '/ui';
-    $result = preg_replace( $expr, '<a href="http://$0">$0</a>', $result );
+    $result = preg_replace( $expr, '<a href="http://$0" rel="nofollow ugc">$0</a>', $result );
     return $result;
 
 }
@@ -789,7 +789,7 @@ function xg_linkify($s) {
  * @param $additionalClasses string  Additional CSS classes for the <span> tag
  */
 function xg_action_button_text($text, $additionalAttributes = '', $additionalClasses = NULL) {
-    $class .= mb_stripos($text, '<br') !== FALSE ? 'split ' : '';
+    $class = mb_stripos($text, '<br') !== FALSE ? 'split ' : '';
     $class .= $additionalClasses;
     $class = $class ? ' class="' . trim($class) . '"' : '';
     $additionalAttributes = $additionalAttributes ? ' ' . trim($additionalAttributes) : '';
@@ -834,7 +834,7 @@ function xg_compute_embed_extent($matches) {
         $matches[$widthIndex] = $newWidth;
         $matches[$heightIndex] = $newHeight;
     }
-    return implode('', array_slice($matches, 1, 8));
+    return implode('', array_slice((array) $matches, 1, 8));
 }
 
 function xg_shorten_linkText($html) {
@@ -884,7 +884,7 @@ function xg_url($url = true, $args = '', $options = 'abs') {
             $params[$k] = $v;
         }
     }
-    $params = $params ? '?' . http_build_query($params) : '';
+    $params = $params ? '?' . http_build_query((array) $params) : '';
     return ('abs' == $options ? $abs : '') . $rel . $params;
 }
 
@@ -896,14 +896,10 @@ function xg_url($url = true, $args = '', $options = 'abs') {
  * @return string Absolute URL
  */
 function xg_absolute_url($url) {
-    $urlParts = parse_url($url);
-    if (!isset($urlParts['host'])) {
-        $url = $_SERVER['SERVER_NAME'] . XG_Browser::current()->rewriteUrl($url, true);
-    }
-    if (!isset($urlParts['scheme'])) {
-        $url = 'http://' . $url;
-    }
-    return $url;
+    $urlParts = parse_url((string) $url);
+    if (isset($urlParts['scheme'])) { return $url; }
+    if (isset($urlParts['host'])) { return strtok(xg_origin(), '/') . $url; }
+    return xg_origin() . XG_Browser::current()->rewriteUrl($url, true);
 }
 
 /**
@@ -962,7 +958,7 @@ function xg_akamai_url($url, $addVersionParameter = true) {
  * @return string  Valid HTML with scripts removed
  */
 function xg_scrub($html) {
-    $result = str_replace('[original-br]', '<br/>', str_replace("<br/>", "\n", str_replace("\n", "", HTML_Scrubber::scrub(xg_nl2br(preg_replace('/<br ?\/?>/ui', '[original-br]', $html))))));
+    $result = str_replace('[original-br]', '<br/>', str_replace("<br/>", "\n", str_replace("\n", "", Collective_Html::clean(xg_nl2br(preg_replace('/<br ?\/?>/ui', '[original-br]', $html))))));
     // Hack: The list-style:none elements appear when the scrubber encounters "(newline)" between <li> elements [Jon Aquino 2007-03-02]
     $result = preg_replace('@<li style="list-style: none">\s*</li>@u', '', $result);
     // Change <div /> to <div></div> (VID-478)  [Jon Aquino 2006-09-06]
@@ -1165,7 +1161,7 @@ function xg_echo_and_throw($message, $displayTrace = false) {
  * @param $viewAllLinkText string  text for the View All link
  */
 function xg_message_and_friend_links($contributorName, $viewAllLinkUrl, $viewAllLinkText) {
-	if ($contributorName === NULL || $screenName === '') { return ''; }
+	if ($contributorName === NULL || $contributorName === '') { return ''; }
     XG_App::includeFileOnce('/lib/XG_ContactHelper.php');
     $friendStatus = XG_ContactHelper::getFriendStatusFor(XN_Profile::current()->screenName, $contributorName);
     $link = xg_send_message_link($contributorName, $friendStatus, xg_text('SEND_MESSAGE'));
@@ -1175,7 +1171,7 @@ function xg_message_and_friend_links($contributorName, $viewAllLinkUrl, $viewAll
         if ($link) { $links[] = $link; }
     }
     $links[] = '<a href="' . xnhtmlentities($viewAllLinkUrl) . '">' . xnhtmlentities($viewAllLinkText) . '</a>';
-    return implode(' &nbsp ', $links);
+    return implode(' &nbsp ', (array) $links);
 }
 
 /**
@@ -1189,9 +1185,9 @@ function xg_message_and_friend_links($contributorName, $viewAllLinkUrl, $viewAll
  */
 function xg_tag_links($tags, $url, $max = null, $showMoreLinkIfNeeded = false) {
     if (is_string($tags)) { $tags = XN_Tag::parseTagString(trim($tags)); }
-    if (count($tags) == 0) { return ''; }
+    if (xg_count($tags) == 0) { return ''; }
     $links = array();
-    for ($i = 0; $i < count($tags); $i++) {
+    for ($i = 0; $i < xg_count($tags); $i++) {
         $links[] = '<a href="' . xnhtmlentities(XG_HttpHelper::addParameter($url,'tag',$tags[$i])) . '">' . xnhtmlentities($tags[$i]) . '</a>';
     }
     return $showMoreLinkIfNeeded ? xg_links_with_more($links, $max) : implode(', ', array_slice($links, 0, $max));
@@ -1301,13 +1297,13 @@ function xg_rating_widget($rating, $setRatingUrl, $resultId = '', $setRatingId=n
 function xg_links_with_more($links, $visibleLinkCount = 5) {
     $visibleLinks = array();
     $hiddenLinks = array();
-    if (count($links) <= $visibleLinkCount) {
+    if (xg_count($links) <= $visibleLinkCount) {
         foreach ($links as $link) { $visibleLinks[] = $link; }
     } else {
-        foreach (array_slice($links, 0, $visibleLinkCount) as $link) { $visibleLinks[] = $link; }
+        foreach (array_slice((array) $links, 0, $visibleLinkCount) as $link) { $visibleLinks[] = $link; }
         XG_App::ningLoaderRequire('xg.shared.MoreLink');
         $visibleLinks[] = '<a href="#" dojoType="MoreLink">' . xg_html('MORE_ELLIPSIS') . '</a>';
-        foreach (array_slice($links, $visibleLinkCount) as $link) { $hiddenLinks[] = $link; }
+        foreach (array_slice((array) $links, $visibleLinkCount) as $link) { $hiddenLinks[] = $link; }
     }
     $result = implode(', ', $visibleLinks);
     if ($hiddenLinks) { $result .= '<span style="display:none">' . implode(', ', $hiddenLinks) . '</span>'; }

@@ -121,8 +121,8 @@ class Profiles_FriendController extends XG_BrowserAwareController {
         if (! $profile && $this->page == 1) {
             W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
             $featuredMembers = Profiles_UserHelper::getPromotedUsers(7);
-            $this->showViewAllFeaturedUrl = count($featuredMembers) == 7;
-            $this->featuredMembers = array_slice($featuredMembers, 0, 6);
+            $this->showViewAllFeaturedUrl = xg_count($featuredMembers) == 7;
+            $this->featuredMembers = array_slice((array) $featuredMembers, 0, 6);
         }
         $this->start = ($this->page - 1) * $this->pageSize;
         $this->end = $this->start + $this->pageSize;
@@ -201,8 +201,8 @@ class Profiles_FriendController extends XG_BrowserAwareController {
         if (! $profile && $this->page == 1) {
             W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
             $featuredMembers = Profiles_UserHelper::getPromotedUsers(6);
-            $this->showViewAllFeaturedUrl = count($featuredMembers) === 6;
-            $this->featuredMembers = array_slice($featuredMembers, 0, 5);
+            $this->showViewAllFeaturedUrl = xg_count($featuredMembers) === 6;
+            $this->featuredMembers = array_slice((array) $featuredMembers, 0, 5);
         }
         $this->start = ($this->page - 1) * $this->pageSize;
         $this->end = $this->start + $this->pageSize;

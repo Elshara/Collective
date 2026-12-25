@@ -39,7 +39,7 @@ foreach($this->photos as $photo){
         'application/gif',
         'application/x-gif'
          );
-    if(! in_array($photo->my->mimeType, $allowedTypes)){
+    if(! in_array($photo->my->mimeType, (array) $allowedTypes)){
         $photo->my->mimeType = 'image/jpeg';
         $imgUrl = Photo_HtmlHelper::addParamToUrl($imgUrl, 'format', 'jpg');
         $thumbUrl = Photo_HtmlHelper::addParamToUrl($thumbUrl, 'format', 'jpg');

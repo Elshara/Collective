@@ -15,7 +15,7 @@
                 $this->renderPartial('fragment_featured', '_shared', array('featuredTopics' => $this->featuredTopics, 'showFeaturedViewAll' => $this->showFeaturedViewAll));
             } ?>
             <div class="xg_module_body">
-                <?php if (count($this->topicsAndComments)) { ?>
+                <?php if (xg_count($this->topicsAndComments)) { ?>
                 <table class="categories">
                   <colgroup><col width="60%"></col><col width="15%"/></col><col width="25%"/></col></colgroup>
                     <thead>
@@ -27,7 +27,7 @@
                     </thead>
                     <tbody>
                         <?php
-                        $itemCount = count($this->topicsAndComments);
+                        $itemCount = xg_count($this->topicsAndComments);
                         $count = 1;
                         foreach($this->topicsAndComments as $topicOrComment) {
                             if ($topicOrComment->type == 'Comment') {

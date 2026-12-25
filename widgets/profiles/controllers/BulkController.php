@@ -207,8 +207,6 @@ class Profiles_BulkController extends W_Controller {
                 $userObject->save();
                 $changed++;
             }
-            XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-            XG_EmbeddableHelper::generateResources();
 
             //invalidate ActivityLogItem cache so that the homepage dashboard refreshes after user/contents removal
             XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
@@ -225,7 +223,7 @@ class Profiles_BulkController extends W_Controller {
             $receivedFriendRequests = Profiles_NetworkSpecificFriendRequestHelper::instance()->getFriendRequests($user, XN_Profile::GROUPIE);
             // Invalidate up to 5 contacts; others will be invalidated after the 30-minute TTL (FRIEND_REQUESTS_CACHE_MAX_AGE) [Jon Aquino 2008-09-15]
             XG_App::includeFileOnce('/lib/XG_LangHelper.php');
-            foreach (array_slice(array_merge($sentFriendRequests, $receivedFriendRequests), 0, 5) as $friendRequest) {
+            foreach (array_slice(array_merge((array) $sentFriendRequests, (array) $receivedFriendRequests), 0, 5) as $friendRequest) {
                 Profiles_NetworkSpecificFriendRequestHelper::instance()->invalidateFriendRequestsCache($friendRequest['screenName']);
                 $changed++;
             }
@@ -248,7 +246,7 @@ class Profiles_BulkController extends W_Controller {
      */
     protected static function removeComments($comments) {
         $changed = $remaining = 0;
-        if (count($comments['comments'])) {
+        if (xg_count($comments['comments'])) {
             // Load all of the content that the comments are attached to, so they can be saved after their counts are updated
             $ids = array();
             foreach ($comments['comments'] as $comment) {

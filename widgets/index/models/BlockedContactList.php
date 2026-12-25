@@ -232,7 +232,7 @@ class BlockedContactList extends W_Model {
         } else { // merge the data and remove old info
             $srcSenders = unserialize($src->my->senders);
             $dstSenders = unserialize($dst->my->senders);
-            $dst->my->senders = serialize(array_merge($dstSenders ? $dstSenders : array(), $srcSenders ? $srcSenders : array()));
+            $dst->my->senders = serialize(array_merge((array) ($dstSenders ? $dstSenders : array()), (array) ($srcSenders ? $srcSenders : array())));
             $dst->my->blockEverything = (int)$src->my->blockEverything; // overwrite blockEverything
             $dst->save();
             XN_Content::delete($src);
@@ -316,7 +316,7 @@ class BlockedContactList extends W_Model {
                 $newKey = $cacher->get($cacheKey, $lockMaxAge);
             }
             if ($newKey) { // We have the new key
-                $keyInfo['keys'] = $keyInfo['keys'] ? array_slice($keyInfo['keys'], 0, $keysToKeep-1) : array();
+                $keyInfo['keys'] = $keyInfo['keys'] ? array_slice((array) $keyInfo['keys'], 0, $keysToKeep-1) : array();
                 array_unshift($keyInfo['keys'], $newKey);
                 return $keyInfo['keys'];
             }
@@ -325,10 +325,10 @@ class BlockedContactList extends W_Model {
 
         $newKey = md5(uniqid(rand(), true));
 
-        $keyInfo['tm'] = $keyInfo['tm'] ? array_slice($keyInfo['tm'], 0, $keysToKeep-1) : array();
+        $keyInfo['tm'] = $keyInfo['tm'] ? array_slice((array) $keyInfo['tm'], 0, $keysToKeep-1) : array();
         array_unshift($keyInfo['tm'], time());
 
-        $keyInfo['keys'] = $keyInfo['keys'] ? array_slice($keyInfo['keys'], 0, $keysToKeep-1) : array();
+        $keyInfo['keys'] = $keyInfo['keys'] ? array_slice((array) $keyInfo['keys'], 0, $keysToKeep-1) : array();
         array_unshift($keyInfo['keys'], $newKey);
 
         $widget->privateConfig[$configParam] = serialize($keyInfo);

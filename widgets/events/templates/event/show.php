@@ -19,7 +19,7 @@
 ?>
 <?php xg_header(W_Cache::current('W_Widget')->dir, $this->title, NULL, array(
 	'metaDescription' => $this->event->description,
-	'metaKeywords' => join(', ',Events_EventHelper::typeToList($this->event->my->eventType)),
+	'metaKeywords' => join(', ',(array) Events_EventHelper::typeToList($this->event->my->eventType)),
 )); ?>
 <div id="xg_body">
     <?php if (mb_strlen($this->rsvpMsg)) { $this->renderPartial('fragment_eventRsvpMsg', '_shared', array('event'=>$this->event, 'rsvpMsg' => $this->rsvpMsg, 'inviter' => $this->inviter)); } ?>

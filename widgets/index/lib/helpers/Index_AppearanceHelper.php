@@ -83,12 +83,12 @@ class Index_AppearanceHelper {
                 ->filter('type', '=', 'ProfileCustomizationCss')
                 ->alwaysReturnTotalCount(TRUE);
         $oldCss = $query->execute();
-        if (count($oldCss) > 0) {
-            $removedCount += count($oldCss);
+        if (xg_count($oldCss) > 0) {
+            $removedCount += xg_count($oldCss);
             XN_Content::delete($oldCss);
         }
-        if ($query->getTotalCount() > count($oldCss)) {
-            $remainingCount += ($query->getTotalCount() - count($oldCss));
+        if ($query->getTotalCount() > xg_count($oldCss)) {
+            $remainingCount += ($query->getTotalCount() - xg_count($oldCss));
         }
 
         //  Custom CSS
@@ -99,16 +99,15 @@ class Index_AppearanceHelper {
                 ->filter('type', '=', 'ProfileCustomizationCustomCss')
                 ->alwaysReturnTotalCount(TRUE);
         $oldCss = $query->execute();
-        if (count($oldCss) > 0) {
-            $removedCount += count($oldCss);
+        if (xg_count($oldCss) > 0) {
+            $removedCount += xg_count($oldCss);
             XN_Content::delete($oldCss);
         }
-        if ($query->getTotalCount() > count($oldCss)) {
-            $remainingCount += ($query->getTotalCount() - count($oldCss));
+        if ($query->getTotalCount() > xg_count($oldCss)) {
+            $remainingCount += ($query->getTotalCount() - xg_count($oldCss));
         }
 
         //  Other User object attributes
-        self::setAttribute($userObj, 'adColors', '');
         self::setAttribute($userObj, 'darkNingbarText', '');
 
         if ($removedCount > 0) {
@@ -124,35 +123,11 @@ class Index_AppearanceHelper {
     /**
      *  Returns the theme CSS URL.
      *
-     *  @param $profile User object or NULL for site wide theme CSS
+     *  @param $user User object or NULL for site wide theme CSS
      */
     public static function getThemeCssUrl($user = NULL) {
-        // TODO: Eliminate this function - use getThemeCssFilename instead [Jon Aquino 2008-04-24]
-        if (!isset($user)) {
-            return '/theme' . W_Cache::getWidget('main')->config['userCssVersion'] . '.css';
-        }
-        else {
-            // user theme css is stored in the content store, not the filesystem
-            return self::getAttribute($user, 'themeCssUrl');
-        }
+        return isset($user) ? self::getAttribute($user, 'themeCssUrl') : Collective_Styles::url('theme');
     }
-
-
-    /**
-     *  Returns the theme CSS filename.
-     *
-     *  @param $profile User object or NULL for site wide theme CSS
-     */
-    public static function getThemeCssFilename($user = NULL) {
-        if (!isset($user)) {
-            return $_SERVER['DOCUMENT_ROOT'] .
-                    self::getThemeCssUrl();
-        }
-        else {
-            return self::getThemeCssUrl($user);
-        }
-    }
-
 
     /**
      * Get the file for typography based on the value of $configParam.
@@ -168,204 +143,69 @@ class Index_AppearanceHelper {
     }
 
     /**
-     * Return patterns to use to find existing theme CSS files. The
-     * returned array contains  "glob" element that can be used
-     * with the glob() function and then a "regex" element that
-     * further narrows down the glob results.
-     *
-     * @return array
-     */
-    protected static function getThemeCssMatchPattern() {
-        return array('glob' => $_SERVER['DOCUMENT_ROOT'] . '/theme*.css',
-                     'regex' => '@/theme[0-9]+\.css$@');
-    }
-
-    /**
      *  Returns the custom CSS URL.
      *
-     *  @param $profile User object or NULL for site wide theme CSS
+     *  @param $user User object or NULL for site wide theme CSS
      */
     public static function getCustomCssUrl($user = NULL) {
-        // TODO: Eliminate this function - use getCustomCssFilename instead [Jon Aquino 2008-04-24]
-        if (!isset($user)) {
-            return '/custom' . W_Cache::getWidget('main')->config['customCssVersion'] . '.css';
-        }
-        else {
-            // user theme css is stored in the content store, not the filesystem
-            return self::getAttribute($user, 'customCssUrl');
-        }
-    }
-
-    /**
-     *  Returns the custom CSS filename.
-     *
-     *  @param $profile User object or NULL for site wide theme CSS
-     */
-    public static function getCustomCssFilename($user = NULL) {
-        if (!isset($user)) {
-            return $_SERVER['DOCUMENT_ROOT'] .
-                    self::getCustomCssUrl();
-        }
-        else {
-            return self::getCustomCssUrl($user);
-        }
-    }
-
-    /**
-     * Return patterns to use to find existing custom CSS files. The
-     * returned array contains  "glob" element that can be used
-     * with the glob() function and then a "regex" element that
-     * further narrows down the glob results.
-     *
-     * @return array
-     */
-    protected static function getCustomCssMatchPattern() {
-        return array('glob' => $_SERVER['DOCUMENT_ROOT'] . '/custom*.css',
-                     'regex' => '@/custom[0-9]+\.css$@');
+        return isset($user) ? self::getAttribute($user, 'customCssUrl') : Collective_Styles::url('custom');
     }
 
     public static function getThemeCss($user = NULL) {
-        if (!isset($user)) {
-            //  retrieve from filesystem
-            $oldFilename = self::getThemeCssFilename($user);
-            // Hide errors from file_get_contents to avoid
-            // having to make an is_readable() check first.
-            $css = @file_get_contents($oldFilename);
-            // File get contents returns FALSE if it encountered
-            // an error (such as the file not existing)
-            if ($css !== FALSE) {
-                return $css;
-            } else {
-                return self::$cssTemplate;
-            }
-        }
-        else {
-            //  retrieve from content store
-            $cssUrl = self::getAttribute($user, 'themeCssUrl');
-            if (isset($cssUrl)) {
-                return @file_get_contents($cssUrl);
-            }
-            else {
-                return NULL;
-            }
-        }
+        return isset($user) ? self::getUserCss($user, 'themeCssUrl') : (Collective_Styles::get('theme') ?? self::$cssTemplate);
     }
 
     public static function setThemeCss($user, $css) {
-        if (!isset($user)) {
-            //  store on filesystem
-            $oldFilename = self::getThemeCssFilename($user);
-            self::setAttribute($user, 'userCssVersion',
-                    self::getAttribute($user, 'userCssVersion') + 1);
-            $newFilename = self::getThemeCssFilename($user);
-
-            @mkdir(dirname($newFilename));
-            file_put_contents($newFilename, $css);
-            XG_FileHelper::fileCleanup(self::getThemeCssMatchPattern(),
-                                       array('max-count' => 5,
-                                             'min-count' => 3,
-                                             'max-age' => 300));
-        }
-        else {
-            $css = self::sanitizeCss($css);
-
-            //  store new css in the content store
-            $url = '/content?binary=true&type=ProfileCustomizationCss';
-            $type = 'text/css';
-            $rsp = XN_REST::post($url, $css, $type);
-            $content = XN_AtomHelper::loadFromAtomFeed($rsp, 'XN_Content');
-
-            //  record the location of the new content object
-            self::setAttribute($user, 'themeCssUrl', $content->fileUrl('data'));
-
-            //  cleanup old css (if any)
-            $oldCss = XN_Query::create('Content')
-                    ->filter('owner')
-                    ->filter('contributor', '=', XN_Profile::current())
-                    ->filter('type', '=', 'ProfileCustomizationCss')
-                    ->filter('id', '!=', $content->id)
-                    ->execute();
-            if (count($oldCss) > 0) {
-                XN_Content::delete($oldCss);
-            }
+        if (isset($user)) {
+            self::setUserCss($user, 'themeCssUrl', 'ProfileCustomizationCss', $css);
+        } else {
+            Collective_Styles::set('theme', (string) $css);
         }
     }
 
-    protected static function getCustomCss($user) {
-        if (!isset($user)) {
-            //  retrieve from filesystem
-            $oldFilename = self::getCustomCssFilename($user);
-            // Hide errors from file_get_contents to avoid
-            // having to make an is_readable() check first.
-            $css = @file_get_contents($oldFilename);
-            // File get contents returns FALSE if it encountered
-            // an error (such as the file not existing)
-            if ($css !== false) {
-                return $css;
-            }
-        }
-        else {
-            //  retrieve from content store via files api
-            $cssUrl = self::getAttribute($user, 'customCssUrl');
-            if (isset($cssUrl)) {
-                return @file_get_contents($cssUrl);
-            }
-        }
-        return NULL;
+    public static function getCustomCss($user) {
+        return isset($user) ? self::getUserCss($user, 'customCssUrl') : Collective_Styles::get('custom');
     }
 
     protected static function setCustomCss($user, $css) {
-        if (!isset($user)) {
-            //  store on filesystem
-            $oldFilename = self::getCustomCssFilename($user);
-            self::setAttribute($user, 'customCssVersion',
-                    self::getAttribute($user, 'customCssVersion') + 1);
-            $newFilename = self::getCustomCssFilename($user);
-
-            @mkdir(dirname($newFilename));
-            file_put_contents($newFilename, $css);
-            XG_FileHelper::fileCleanup(self::getCustomCssMatchPattern(),
-                                       array('max-count' => 5,
-                                             'min-count' => 3,
-                                             'max-age' => 300));
-            return null;
-        }
-        else {
-            //  If $css is empty, the following code will store the contents of
-            //  the previous request in a new content object - so we don't try
-            if (mb_strlen($css) < 1) {
-                self::setAttribute($user, 'customCssUrl', '');
-                return;
-            }
-            $css = self::sanitizeCss($css);
-
-            //  store new css in the content store
-            $url = '/content?binary=true&type=ProfileCustomizationCustomCss';
-            $type = 'text/css';
-            $rsp = XN_REST::post($url, $css, $type);
-            $content = XN_AtomHelper::loadFromAtomFeed($rsp, 'XN_Content');
-
-            //  record the location of the new content object
-            self::setAttribute($user, 'customCssUrl', $content->fileUrl('data'));
-            return $content->id;
+        if (isset($user)) {
+            self::setUserCss($user, 'customCssUrl', 'ProfileCustomizationCustomCss', $css);
+        } else {
+            Collective_Styles::set('custom', (string) $css === '' ? null : $css);
         }
     }
 
     /**
-     *  Removes any unused custom Css files for the current user
+     * Returns the CSS that a member has chosen for his or her page, or null.
+     *
+     * @param $attribute string  the attribute of the User object that contains the address
      */
-    protected static function cleanUpOldCustomCss($id) {
-        if ($id) {
-            $oldCss = XN_Query::create('Content')
-                    ->filter('owner')
-                    ->filter('contributor', '=', XN_Profile::current())
-                    ->filter('type', '=', 'ProfileCustomizationCustomCss')
-                    ->filter('id', '!=', $id)
-                    ->execute();
-            if (count($oldCss) > 0) {
-                XN_Content::delete($oldCss);
-            }
+    private static function getUserCss($user, $attribute) {
+        $file = Collective_Files::read(self::getAttribute($user, $attribute));
+        return $file ? $file['data'] : null;
+    }
+
+    /**
+     * Stores the CSS that a member has chosen, and deletes the previous one.
+     *
+     * @param $attribute string  the attribute of the User object that contains the address
+     * @param $type string  type of the content object
+     */
+    private static function setUserCss($user, $attribute, $type, $css) {
+        $oldCss = XN_Query::create('Content')
+                ->filter('owner')
+                ->filter('contributorName', '=', $user->contributorName)
+                ->filter('type', '=', $type)
+                ->execute();
+        self::setAttribute($user, $attribute, '');
+        if (mb_strlen((string) $css) > 0) {
+            $content = XN_Content::create($type);
+            $content->isPrivate = XG_App::appIsPrivate();
+            $content->setData(self::sanitizeCss($css), 'style.css', 'text/css');
+            $content->save();
+            self::setAttribute($user, $attribute, $content->fileUrl('data'));
         }
+        if ($oldCss) { XN_Content::delete($oldCss); }
     }
 
     /**
@@ -458,13 +298,13 @@ class Index_AppearanceHelper {
         // you can add to $fastKeys and this should handle incremental migration of keys
         // ** removing from $fastKeys will not remove the synced key/value pair from the
         // main widget config. BAZ-3759 [ywh 2008-05-15]
-        $fastKeys = array('headingFont', 'siteLinkColor', 'ningbarColor', 'ningLogoDisplay');
+        $fastKeys = array('headingFont', 'siteLinkColor', 'ningbarColor');
         $syncedKeys = 0;
         $widget = W_Cache::getWidget('main');
         foreach ($fastKeys as $key) {
-            if (! array_key_exists($key, $widget->config) ||
+            if (! array_key_exists($key, (array) $widget->config) ||
                 ! $incremental) {
-                $widget->config[$key] = array_key_exists($key, $defaults) ?
+                $widget->config[$key] = array_key_exists($key, (array) $defaults) ?
                         preg_replace('/;$/u', '', preg_replace('/^#([0-9a-f]{3,6})(?:!important)?/ui', '$1', $defaults[$key])) :
                         '';
                 $syncedKeys++;
@@ -546,7 +386,6 @@ class Index_AppearanceHelper {
      * @param   $post       Array       Contents of $_POST TODO add more detail.
      */
     public static function setAppearanceSettings($profile, $post) {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_ClearspringHelper.php');
         $user = (isset($profile) ? User::load($profile) : NULL);
 
         $mainWidget = W_Cache::getWidget('main');
@@ -591,14 +430,9 @@ class Index_AppearanceHelper {
                 'headBgColor', 'headTabColor', 'pageTitleColor', 'pageHeaderTextColor',
                 'moduleHeadBgColor', 'moduleHeadTextColor', 'moduleBodyBgColor',
                 'moduleBodyTextColor', 'ningbarColor', 'moduleHeadingColor');
-        $importantColors = array('ningbarColor');
         foreach ($colorKeys as $key) {
             if (isset($post[$key])) {
-                $value = strip_tags($post[$key]);
-                if (in_array($key, $importantColors)) {
-                    $value .= '!important';
-                }
-                $substitutions[$key] = $value . ';';
+                if (preg_match('/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i', trim($post[$key]), $matches)) { $substitutions[$key] = '#' . $matches[1] . ';'; }
             }
         }
         //  Use the ningbar color to determine whether we want light or dark text
@@ -608,15 +442,11 @@ class Index_AppearanceHelper {
         $blue = hexdec(mb_substr($ningbarColor, 5, 2));
         $value = (0.3 * $red + 0.59 * $green + 0.118 * $blue);
         if ($value > 130) {
-            $url = xg_absolute_url('/xn_resources/widgets/index/css/ningbar-invert.css');
             self::setAttribute($user, 'darkNingbarText', '1');
         }
         else {
             self::setAttribute($user, 'darkNingbarText', '0');
         }
-        //  ensure that obsolete ningbarInvert substitution is blank
-        $substitutions['ningbarInvert'] = '';
-
         //  Fonts
         $fontKeys = array('textFont', 'headingFont');
         foreach ($fontKeys as $key) {
@@ -646,9 +476,6 @@ class Index_AppearanceHelper {
                     break;
                 case 'theme':
                     $substitutions[$key] = 'url(' . $post[$key . '_themeImage'] . ');';
-                    // Absolute URL needed for profile CSS, whose URL is api.ning.com (BAZ-5004) [Jon Aquino 2007-10-17]
-                    $url = xg_absolute_url($post[$key . '_themeImage']);
-                    $substitutions[$key] = "url($url);";
                     $substitutions[$key . '_repeat'] = self::getTileCssValue($post[$key . '_repeat']) . ';';
                     break;
                 case 'add':
@@ -666,9 +493,8 @@ class Index_AppearanceHelper {
                             // TODO: Do this in storeUploadedImage [Jon Aquino 2008-04-24]
                             $imageInfo = getImageSize($newFileUrl);
                             if (is_array($imageInfo) && isset($imageInfo[0]) && isset($imageInfo[1])) {
-                                // TODO: Bug: The URL should be passed to addParameter [Jon Aquino 2008-04-24]
-                                $newFileUrl = XG_HttpHelper::addParameter('width',$imageInfo[0]);
-                                $newFileUrl = XG_HttpHelper::addParameter('height',$imageInfo[1]);
+                                $newFileUrl = XG_HttpHelper::addParameter($newFileUrl, 'width', $imageInfo[0]);
+                                $newFileUrl = XG_HttpHelper::addParameter($newFileUrl, 'height', $imageInfo[1]);
                             }
                         }
 
@@ -704,25 +530,14 @@ class Index_AppearanceHelper {
             } // switch
         } // foreach
 
-        // Show Ning Logo? (BAZ-1564)
-        if ($user) {
-            $substitutions['ningLogoDisplay'] = 'inherit;';
-        }
-        else {
-            $substitutions['ningLogoDisplay'] = (isset($post['ningLogoDisplay']) && $post['ningLogoDisplay'] == 'block')
-            ? 'block!important;' : 'none!important;';
-        }
-
         //  Rewrite the CSS template making the chosen substitutions
         //  Always start from the current template to incorporate changes in
         //    the template's structure (BAZ-2192)
         $userCss = self::$cssTemplate;
-        $clearspringCss = Index_ClearspringHelper::getClearspringCssTemplate();
         foreach ($substitutions as $key => $value) {
             // find /* %blah% /* whatever and replace whatever (to EOL)
             $pattern = '/\* %' . $key . '% \*/';
             $userCss = preg_replace('@(' . $pattern . ').*@u', '$1 ' . $value, $userCss);
-            $clearspringCss = preg_replace('@(' . $pattern . ').*@u', '$1 ' . $value, $clearspringCss);
         }
 
         // full synchronization of desired fast keys (BAZ-3759) [ywh 2008-05-15]
@@ -731,11 +546,8 @@ class Index_AppearanceHelper {
         }
 
         self::setThemeCss($user, self::escapeCssUrls(self::applyCdnUrls($userCss)));
-        Index_ClearspringHelper::setClearspringCss($clearspringCss);
-        $newCssId = self::setCustomCss($user, self::escapeCssUrls(self::applyCdnUrls(trim(strip_tags($post['customCss'])))));
-        self::setAttribute($user, 'adColors', self::adColors($user));
+        self::setCustomCss($user, self::escapeCssUrls(self::applyCdnUrls(trim(strip_tags((string) $post['customCss'])))));
         self::saveAttributes($user);
-        self::cleanUpOldCustomCss($newCssId);
     }
 
     public static function clearAppearanceSettings($profile = NULL) {
@@ -745,9 +557,8 @@ class Index_AppearanceHelper {
             self::setCustomCss($user, NULL);
         }
         else {
-            // TODO: Rename cssTemplate to themeCssTemplate, and cssCustom to customCssTemplate [Jon Aquino 2008-09-10]
             self::setThemeCss($user, self::$cssTemplate);
-            self::setCustomCss($user, self::$cssCustom);
+            self::setCustomCss($user, NULL);
         }
         self::setAttribute($user, 'logoImageUrl', NULL);
         self::saveAttributes($user);
@@ -760,7 +571,7 @@ class Index_AppearanceHelper {
         $values = array();
         $imagePaths = array();
         if (preg_match_all('@/\* %([\w_]+)% \*/(.+);@u', $css, $matches)) {
-            for ($i = 0; $i < count($matches[1]); $i++) {
+            for ($i = 0; $i < xg_count($matches[1]); $i++) {
                 $key = $matches[1][$i];
                 $value = trim($matches[2][$i]);
                 if (mb_substr($key, -5) == 'Color') {
@@ -804,7 +615,7 @@ class Index_AppearanceHelper {
          them. */
         $removedOptions = array('pageTitleColor', 'headTabColor', 'moduleBodyBgColor', 'moduleBgImage', 'moduleBgImage_repeat', 'moduleHeadingColor');
         foreach ($removedOptions as $option) {
-            if (array_key_exists($option, $substitutions)) {
+            if (array_key_exists($option, (array) $substitutions)) {
                 return true;
             }
         }
@@ -860,17 +671,17 @@ class Index_AppearanceHelper {
     }
 
     /**
-     * Scan CSS for urls that begin with a forward slash and replace them with a URL served by the CDN.
+     * Adds versions to the URLs of the program's pictures, and removes the network's own host name from URLs,
+     * so that the CSS still works after the network has moved to another domain or to https.
      *
      * @param   string  CSS to scan.
      * @return  string  CSS with urls replaced.
      */
     public static function applyCdnUrls($css) {
-        $f = function($a) { return 'url(' . xg_cdn($a[1]) . ')'; };
-        $css = preg_replace_callback('|\burl\s*\((/.*)\)|', $f, $css);
-        $css = preg_replace_callback('|\burl\s*\((http://' . preg_quote($_SERVER['HTTP_HOST'], '|') . '/.*)\)|', $f, $css);
-        $css = preg_replace_callback('|\burl\s*\((http://' . preg_quote(XN_Application::load()->relativeUrl . XN_AtomHelper::$DOMAIN_SUFFIX, '|') . '/.*)\)|', $f, $css);
-        return $css;
+        return preg_replace_callback('/\burl\s*\(\s*(["\']?)(.*?)\1\s*\)/iu', function($matches) {
+            $url = preg_replace('/([?&])v=[\w.]+(?:&|$)/', '$1', preg_replace('@^' . preg_quote(xg_origin(), '@') . '(?=/)@i', '', $matches[2]));
+            return 'url(' . xg_cdn(rtrim($url, '?&')) . ')';
+        }, $css);
     }
 
     /**
@@ -887,7 +698,7 @@ class Index_AppearanceHelper {
     public static function cssEncodePathParts($url) {
         $url = preg_replace('/^(["\'])?(.*?)(["\'])?$/', '$2', $url);
         $parsed = parse_url($url);
-        if (array_key_exists('path', $parsed)) {
+        if (array_key_exists('path', (array) $parsed)) {
             // parse_url probably decodes but this should be harmless
             $parts = explode('/', rawurldecode($parsed['path']));
             $numParts = count($parts);
@@ -913,7 +724,7 @@ class Index_AppearanceHelper {
     public static function cssDecodePathParts($matches) {
         $url = $matches[1];
         $parsed = parse_url($url);
-        if (array_key_exists('path', $parsed)) {
+        if (array_key_exists('path', (array) $parsed)) {
             // parse_url probably decodes but this should be harmless
             $parts = explode('/', rawurldecode($parsed['path']));
             $parsed['path'] = implode('/', $parts);
@@ -948,28 +759,37 @@ class Index_AppearanceHelper {
     /** The most recent values extracted by parseCss. Used by the BAZ-2160 workaround [Jon Aquino 2007-03-08] */
     public static $lastParsedCssValues;
 
-    //TODO: this is kept in sync with Blue Jeans.css -- perhaps just load that file here instead of keeping a hardcoded copy in the PHP?
     protected static $cssTemplate = '
 /*----------------------------------------------------------------------
-    This file is generated whenever you customize the appearance of your
-    app. We recommend that you avoid editing this file directly; instead,
-    simply use or not use these styles in your app as desired.
-    For more information, contact support@ning.com.
+    This file is generated whenever you change the appearance of your
+    network. To add your own rules, use the Advanced tab of that page.
 ----------------------------------------------------------------------*/
 
+:root {
+    --xg-text:/* %moduleBodyTextColor% */ #1f2a30;
+    --xg-link:/* %siteLinkColor% */ #1d6b52;
+    --xg-button-text:/* %buttonTextColor% */ #fff;
+    --xg-margin:/* %siteBgColor% */ #eef1ee;
+    --xg-page:/* %pageBgColor% */ #ffffff;
+    --xg-head:/* %headBgColor% */ #ffffff;
+    --xg-head-text:/* %pageHeaderTextColor% */ #17352a;
+    --xg-module-head:/* %moduleHeadBgColor% */ #ffffff;
+    --xg-module-head-text:/* %moduleHeadTextColor% */ #17352a;
+    --xg-bar:/* %ningbarColor% */ #17352a;
+}
 
 /*----------------------------------------------------------------------
     Fonts
 ----------------------------------------------------------------------*/
 /* Font (Body Text) */
 body, select, input, button, textarea, .xg_bodyfont {
-    font-family:/* %textFont% */ "Lucida Grande", "Lucida Sans Unicode", Arial, clean, sans-serif;
+    font-family:/* %textFont% */ system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 /* Font (Headings) */
 h1, h2, h3, h4, h5, h6,
 #xg_sitename,
 .xg_headingfont {
-    font-family:/* %headingFont% */ Georgia, "Times New Roman", Times, serif;
+    font-family:/* %headingFont% */ system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 
@@ -980,31 +800,31 @@ h1, h2, h3, h4, h5, h6,
 body,
 #xg_navigation li.this a,
 .xg_bodytexgcolor {
-    color:/* %moduleBodyTextColor% */ #333333;
+    color:/* %moduleBodyTextColor% */ #1f2a30;
 }
 a, .xg_linkcolor {
-    color:/* %siteLinkColor% */ #283F4B;
+    color:/* %siteLinkColor% */ #1d6b52;
 }
 a.button, button, input.button,
 a.button:hover, button:hover, input.button:hover {
-    color:/* %buttonTextColor% */ #FFF;
-    background:/* %siteLinkColor% */ #283F4B;
+    color:/* %buttonTextColor% */ #fff;
+    background:/* %siteLinkColor% */ #1d6b52;
 }
 /* Margins */
 body, .xg_marginbg {
-    background-color:/* %siteBgColor% */ #528097;
-    background-image:/* %siteBgImage% */ url(/xn_resources/widgets/index/gfx/themes/Blue%20Jeans/bg.gif);
-    background-repeat:/* %siteBgImage_repeat% */ repeat;
+    background-color:/* %siteBgColor% */ #eef1ee;
+    background-image:/* %siteBgImage% */ none;
+    background-repeat:/* %siteBgImage_repeat% */ no-repeat;
 }
 /* Header Background Color/Image */
 #xg_head,
 #xg_head a,
 .xg_headertextcolor {
-    color:/* %pageHeaderTextColor% */ #283F4B;
+    color:/* %pageHeaderTextColor% */ #17352a;
 }
 #xg, .xg_headerbg {
-    background-color:/* %headBgColor% */ #B1C8D4;
-    background-image:/* %headBgImage% */ url(/xn_resources/widgets/index/gfx/themes/Blue%20Jeans/header.gif);
+    background-color:/* %headBgColor% */ #ffffff;
+    background-image:/* %headBgImage% */ none;
     background-repeat:/* %headBgImage_repeat% */ no-repeat;
 }
 /* Page */
@@ -1012,8 +832,8 @@ body, .xg_marginbg {
 .xg_bodybg,
 .xg_floating_container {
     background-color:/* %pageBgColor% */ #ffffff;
-    background-image:/* %pageBgImage% */ url(/xn_resources/widgets/index/gfx/themes/Blue%20Jeans/xg-v2.gif);
-    background-repeat:/* %pageBgImage_repeat% */ repeat;
+    background-image:/* %pageBgImage% */ none;
+    background-repeat:/* %pageBgImage_repeat% */ no-repeat;
 }
 #xg_navigation ul li.this a,
 ul.page_tabs li.this {
@@ -1021,66 +841,30 @@ ul.page_tabs li.this {
 }
 /* Module Headers */
 .xg_module_head {
-    color:/* %moduleHeadTextColor% */ #333333;
-    background-color:/* %moduleHeadBgColor% */ #d4e2e9;
+    color:/* %moduleHeadTextColor% */ #17352a;
+    background-color:/* %moduleHeadBgColor% */ #ffffff;
 }
-/* Ningbar */
-/* %ningbarInvert% */
+/* Top bar */
 #xn_bar,
 .xg_ningbarbg {
-    background-color:/* %ningbarColor% */ #3F484B!important;
+    background-color:/* %ningbarColor% */ #17352a;
 }
 /* Footer */
 #xg_foot {
-    background-color:/* %ningbarColor% */ #3F484B;
+    background-color:/* %ningbarColor% */ #17352a;
 }
-
-
-/*----------------------------------------------------------------------
-    Misc
-----------------------------------------------------------------------*/
-#xn_brand,
-.xg_displaybrand {
-    display:/* %ningLogoDisplay% */ block!important;
-}
-
 /* this color is the average between moduleBodyTextColor and pageBgColor: */
 .xg_lightfont {
-    color:#999999;
+    color:#5f6b71;
 }
 hr {
-    color:#999999;
-    background-color:#999999;
+    color:#dde3e0;
+    background-color:#dde3e0;
 }
 /* this color is (moduleBodyTextColor + (2 * pageBgColor))/3 */
 .xg_lightborder {
     border-style:solid;
-    border-color:#bbbbbb;
-}
-';
-
-    protected static $cssCustom = '
-/* Page Title */
-#xg_body h1,
-#xg_body ul.navigation a,
-#xg_navigation ul li.this a,
-#xg_navigation ul li a:hover,
-.navigation-solo,
-.navigation-solo a {
-  color: #222 !important;
-}
-/* Page */
-#xg_body,
-#xg_navigation ul li.this a,
-#xg_navigation ul li a:hover {
-  background-color: #bed6e3;
-}
-/* Module Body: Background & Text */
-.xg_module_body, .xg_module_foot {
-  background-color: #FFF;
-}
-.xg_module_head {
-  border-top:1px solid #9faaaf;
+    border-color:#dde3e0;
 }
 ';
 
@@ -1127,87 +911,4 @@ ul.page_tabs li.this {
     public static function _addSpaceBeforeComments($m) {
         return (strlen($m[1]) ? $m[1] : ' ') . $m[2];
     }
-
-    /**
-     * Outputs JavaScript for initializing the advertisement block.
-     *
-     * @param XN_Content|W_Content  a User object for a user's theme, or null for the site-wide theme
-     */
-    public static function outputAdInitScript($user) {
-        if ($user && ! self::getThemeCssFilename($user)) { $user = NULL; }
-        $adColors = self::getAttribute($user, 'adColors');
-        if (! $adColors) {
-            $adColors = self::adColors($user);
-            // Lock for at least a couple of minutes, because of NFS caching [Jon Aquino 2008-05-07]
-            if (XG_Cache::lock('update-ad-colors-for-' . ($user ? $user->title : 'site'), 300)) {
-                self::setAttribute($user, 'adColors', $adColors);
-                self::saveAttributes($user);
-            }
-        }
-        self::outputAdInitScriptProper(unserialize($adColors));
-    }
-
-    /**
-     * Outputs JavaScript for initializing the advertisement block.
-     *
-     * @param $colors array  colors for border, bg, link, text, url, e.g., FFFFFF
-     */
-    protected static function outputAdInitScriptProper($colors) {
-        // this results in ads not showing. should we use defaults instead? [ywh 2008-05-29]
-        if (! $colors) { return; }  // Just in case [Jon Aquino 2008-05-07]
-        ?>
-        <script type="text/javascript">
-            google_ad_client = "pub-5349214509828986";
-            google_ad_width = 160;
-            google_ad_height = 600;
-            google_ad_format = "160x600_as";
-            google_ad_type = "text";
-            google_ad_channel = "";
-            google_color_border = "<?= $colors['bg'] ?>";
-            google_color_bg = "<?= $colors['bg'] ?>";
-            google_color_link = "<?= $colors['link'] ?>";
-            google_color_text = "<?= $colors['text'] ?>";
-            google_color_url = "<?= $colors['url'] ?>";
-        </script>
-    <?php
-    }
-
-    /**
-     * Returns the colors to use for the ad's border, bg, link, text, url, e.g., FFFFFF
-     *
-     * @param XN_Content|W_Content  a User object for a user's theme, or null for the site-wide theme
-     * @return string  serialized array of named colors
-     */
-    private static function adColors($user) {
-        $css = @file_get_contents(self::getThemeCssFilename($user));
-        if (! $css) { return serialize(array()); } // Just in case [Jon Aquino 2008-05-07]
-        list($themeSettings, $imagePaths) = self::parseCss($css, $user);
-        return serialize(self::adColorsProper($themeSettings));
-    }
-
-    /**
-     * Returns the colors to use for the ad's border, bg, link, text, url, e.g., FFFFFF
-     *
-     * @param array  values from the CSS file
-     * @return array  the colors, e.g., bg => FFFFFF
-     */
-    protected static function adColorsProper($themeSettings) {
-        return array(
-                'bg' => $themeSettings['moduleBodyBgColor'] ? $themeSettings['moduleBodyBgColor'] : $themeSettings['pageBgColor'],
-                'link' => $themeSettings['siteLinkColor'],
-                'text' => $themeSettings['moduleBodyTextColor'],
-                'url' => $themeSettings['siteLinkColor']);
-    }
-
-    /**
-     * Re-saves the network's pre-3.3 CSS files so that they will use CDN URLs
-     */
-    public static function doPre33Migration() {
-        error_log('Doing pre-3.3 CSS migration for network');
-        self::setThemeCss(NULL, self::applyCdnUrls(self::getThemeCss(NULL)));
-        self::setCustomCss(NULL, self::applyCdnUrls(self::getCustomCss(NULL)));
-        self::saveAttributes(NULL);
-    }
-
-
 }

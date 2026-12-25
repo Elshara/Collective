@@ -113,7 +113,6 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'admin', 'controllerName' => 'index', 'actionName' => 'manage'),
         array('widgetName' => 'admin', 'controllerName' => 'index', 'actionName' => 'log'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'getLocale'),
-        array('widgetName' => 'main', 'controllerName' => 'embeddable', 'actionName' => 'updateResources'),
         array('widgetName' => 'main', 'controllerName' => 'membership', 'actionName' => 'questions'), // BAZ-7608  [Jon Aquino 2008-05-13]
     );
 
@@ -292,13 +291,16 @@ class XG_App extends XG_ConfigCachingApp {
                                             'controllerName' => self::$prelaunchController,
                                             'actionName' => self::$prelaunchNotOwnerAction);
             if (! XG_SecurityHelper::userIsOwner()) {
-                if ($route != $prelaunchNotOwnerRoute) {
+                // The owner must be able to sign in
+                $ownerCanSignInHere = $route['widgetName'] == 'main' && $route['controllerName'] == 'authorization'
+                        && in_array($route['actionName'], array('signIn', 'doSignIn', 'requestPasswordReset', 'doRequestPasswordReset', 'passwordResetSent', 'editPassword', 'updatePassword', 'problemsSigningIn'));
+                if ($route != $prelaunchNotOwnerRoute && ! $ownerCanSignInHere) {
                     /* Redirect to the "hey, this hasn't launched" page and exit */
                     header('Location: ' . $mainWidget->buildUrl(self::$prelaunchController, self::$prelaunchNotOwnerAction));
                     exit;
                 }
             }
-            else {
+            elseif (XN_Profile::current()->isLoggedIn()) {
                 /* If the app hasn't had its privacy setting set yet, set it. Ideally
                  * there is an 'appPrivacy' query string parameter, since this would get
                  * set on the first request after cloning, but just in case there isn't,
@@ -391,7 +393,7 @@ class XG_App extends XG_ConfigCachingApp {
                     && ! User::isBanned($p)
                     && ($u = User::loadOrRetrieveIfLoaded($p->screenName))
                     && $u->my->xg_index_status == 'unfinished') {
-                error_log("BAZ-8509: Redirecting broken user: $user->title @ Current URL: " . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']);
+                error_log("BAZ-8509: Redirecting broken user: $u->title @ Current URL: " . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']);
                 header('Location: ' . W_Cache::getWidget('main')->buildUrl('authorization', 'newProfile', array(
                     'unfinishedProfile' => 1,
                     'target' => XG_HttpHelper::currentURL(),
@@ -529,7 +531,7 @@ class XG_App extends XG_ConfigCachingApp {
                 $isAllowed = (boolean) $r;
             }
         } catch (Exception $e) {
-            error_log("Can't check override for route: " . implode('/',$route));
+            error_log("Can't check override for route: " . implode('/',(array) $route));
         }
         return $isAllowed;
     }
@@ -543,7 +545,7 @@ class XG_App extends XG_ConfigCachingApp {
       */
     public static function currentLaunchStepRoute() {
         $prelaunchSteps = self::getPrelaunchSteps();
-        $stepNames = array_keys($prelaunchSteps);
+        $stepNames = array_keys((array) $prelaunchSteps);
         $completedSteps = explode(':', urldecode(
                 W_Cache::getWidget(self::$prelaunchWidget)->config['prelaunchStepsCompleted']));
         if ($completedSteps) {
@@ -569,7 +571,7 @@ class XG_App extends XG_ConfigCachingApp {
     public static function getPreviousStepUrl() {
         $currentStep = XG_App::getRequestedStep();
         if ($currentStep > 0) {
-            $stepsByIndex = array_values(self::getPrelaunchSteps());
+            $stepsByIndex = array_values((array) self::getPrelaunchSteps());
             $prev = $stepsByIndex[$currentStep - 1];
             return W_Cache::getWidget(self::$prelaunchWidget)->buildUrl(
                     $prev[0], $prev[1]);
@@ -585,9 +587,9 @@ class XG_App extends XG_ConfigCachingApp {
         if ($currentStep === false) {
             return null;
         }
-        $numSteps = count(self::getPrelaunchSteps());
+        $numSteps = xg_count(self::getPrelaunchSteps());
         if ($currentStep < $numSteps - 1) {
-            $stepsByIndex = array_values(self::getPrelaunchSteps());
+            $stepsByIndex = array_values((array) self::getPrelaunchSteps());
             $next = $stepsByIndex[$currentStep + 1];
             return W_Cache::getWidget(self::$prelaunchWidget)->buildUrl(
                     $next[0], $next[1]);
@@ -599,7 +601,7 @@ class XG_App extends XG_ConfigCachingApp {
      *  Get URL of final step in GYO sequence
      */
     public static function getFinalStepUrl() {
-        $steps = array_values(self::getPrelaunchSteps());
+        $steps = array_values((array) self::getPrelaunchSteps());
         $final = end($steps);
         return W_Cache::getWidget(self::$prelaunchWidget)->buildUrl(
                 $final[0], $final[1]);
@@ -615,8 +617,8 @@ class XG_App extends XG_ConfigCachingApp {
             return true;
         }
         $completedSteps = self::_getCompletedSteps();
-        foreach (array_keys(self::getPrelaunchSteps()) as $step) {
-            if (!in_array($step, $completedSteps)) {
+        foreach (array_keys((array) self::getPrelaunchSteps()) as $step) {
+            if (!in_array($step, (array) $completedSteps)) {
                 return false;
             }
         }
@@ -634,7 +636,7 @@ class XG_App extends XG_ConfigCachingApp {
             return true;
         }
         $completedSteps = self::_getCompletedSteps();
-        return in_array($step, $completedSteps);
+        return in_array($step, (array) $completedSteps);
     }
 
     /**
@@ -768,8 +770,8 @@ class XG_App extends XG_ConfigCachingApp {
                 //  do only 20 at a time to avoid using a lot of memory at once
                 $results = $query->begin($start)->end($start + 20)->execute();
                 $start += $query->getResultSize();
-                $objects = array_merge($objects, $results);
-            } while (count($results) > 0);
+                $objects = array_merge((array) $objects, (array) $results);
+            } while (xg_count($results) > 0);
 
             foreach ($objects as $object) {
                 $object->isPrivate = true;
@@ -788,10 +790,6 @@ class XG_App extends XG_ConfigCachingApp {
 
         //  Initialize badge and widget configuration (BAZ-3726)
         XG_Version::createBadgeAndPlayerConfig(true);
-
-        //  Create the badge-config.xml file and the avatar-grid image [Jon Aquino 2007-06-12]
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        XG_EmbeddableHelper::generateResources();
 
         //  Create the site broadcast alias and add the network creator (1.11.1)
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
@@ -829,7 +827,7 @@ class XG_App extends XG_ConfigCachingApp {
             foreach (self::getPrelaunchSteps() as $name => $action) {
                 $newStep = array();
                 $newStep['name'] = $name;
-                $newStep['state'] = (in_array($name, $completedSteps)
+                $newStep['state'] = (in_array($name, (array) $completedSteps)
                         ? 'complete' : 'incomplete');
                 $newStep['controller'] = $action[0];
                 $newStep['action'] = $action[1];
@@ -848,7 +846,7 @@ class XG_App extends XG_ConfigCachingApp {
      */
     public static function markStepCompleted($newlyCompletedStep) {
         $completedSteps = self::_getCompletedSteps();
-        if (!in_array($newlyCompletedStep, $completedSteps)) {
+        if (!in_array($newlyCompletedStep, (array) $completedSteps)) {
             $completedSteps[] = $newlyCompletedStep;
             self::_setCompletedSteps($completedSteps);
         }
@@ -901,12 +899,6 @@ class XG_App extends XG_ConfigCachingApp {
             try {
                 //  Clear any action caching results
                 NF_Controller::invalidateCache(NF::INVALIDATE_ALL);
-            } catch (Exception $e) {
-                error_log($e->getMessage() . "\n" . $e->getTraceAsString());
-            }
-            try {
-                XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-                XG_EmbeddableHelper::generateResources();
             } catch (Exception $e) {
                 error_log($e->getMessage() . "\n" . $e->getTraceAsString());
             }
@@ -1227,7 +1219,7 @@ class XG_App extends XG_ConfigCachingApp {
     public static function _setCompletedSteps($stepNames) {
         $widget = W_Cache::getWidget(self::$prelaunchWidget);
         if (is_array($stepNames)) {
-            $stepNames = implode(':', $stepNames);
+            $stepNames = implode(':', (array) $stepNames);
         }
         $widget->config['prelaunchStepsCompleted'] = urlencode($stepNames);
         $widget->saveConfig();
@@ -1254,7 +1246,7 @@ class XG_App extends XG_ConfigCachingApp {
             if (mb_strpos($arg, '.nls.') !== false) { continue; }  // nls packages are no longer used (BAZ-3955) [Jon Aquino 2007-08-01]
             if (self::COMBINE_REQUIRE_REQUESTS) {
                 if (self::$renderingSidebar) {
-                    if (! in_array($arg, self::$sidebarCachingDeps['ningLoaderRequire'])) {
+                    if (! in_array($arg, (array) self::$sidebarCachingDeps['ningLoaderRequire'])) {
                         array_push(self::$sidebarCachingDeps['ningLoaderRequire'], $arg);
                     }
                 }

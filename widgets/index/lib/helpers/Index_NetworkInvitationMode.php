@@ -16,7 +16,7 @@ class Index_NetworkInvitationMode extends Index_InvitationMode {
     public function sendProper($contactList, $message, $contentId) {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
         XG_App::includeFileOnce('/lib/XG_Message.php');
-        $profiles = XG_Cache::profiles(array_keys($this->keyByEmailAddress($contactList)));
+        $profiles = XG_Cache::profiles(array_keys((array) $this->keyByEmailAddress($contactList)));
         $screenNames = User::screenNames($profiles);
         $users = User::loadMultiple($screenNames);
         $friendUsers = XN_Query::create('Content')
@@ -56,7 +56,7 @@ class Index_NetworkInvitationMode extends Index_InvitationMode {
      * @return array two arrays of names keyed by email address: invitation recipients and friend-request recipients
      */
     protected function classifyRecipients($args) {
-        if (array_keys($args) != array('contactList', 'users', 'friendUsers', 'currentUserCanSendInvites')) { throw new Exception('Assertion failed (1442885021)'); }
+        if (array_keys((array) $args) != array('contactList', 'users', 'friendUsers', 'currentUserCanSendInvites')) { throw new Exception('Assertion failed (1442885021)'); }
         $invitationRecipients = $friendRequestRecipients = array();
         foreach ($args['contactList'] as $emailAddress => $contact) {
             $user = $args['users'][$emailAddress];

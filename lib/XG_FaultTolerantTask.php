@@ -71,7 +71,7 @@ class XG_FaultTolerantTask {
         $this->status = self::EXECUTING;
         set_error_handler(array($this, 'onError'), E_ERROR|E_PARSE|E_CORE_ERROR|E_COMPILE_ERROR|E_USER_ERROR|E_RECOVERABLE_ERROR);
         $this->i = 0;
-        while ($this->i < count($this->operations)) {
+        while ($this->i < xg_count($this->operations)) {
             if ($timeout === 0 || $timeout < 0) {
                 $this->onAbort();
                 return;
@@ -114,7 +114,7 @@ class XG_FaultTolerantTask {
         if ($this->status != self::EXECUTING) { return; }
         $this->status = self::STOPPED;
         restore_error_handler();
-        $this->incompleteOperations = array_merge($this->incompleteOperations, array_slice($this->operations, $this->i));
+        $this->incompleteOperations = array_merge((array) $this->incompleteOperations, array_slice((array) $this->operations, $this->i));
         $this->callErrorCallback();
     }
 
@@ -170,7 +170,7 @@ class XG_FaultTolerantOperation {
      * @return mixed  value of the property
      */
     public function __get($name) {
-        if (! array_key_exists($name, $this->_data)) { throw new XN_Exception("Invalid property name: '$name'"); }
+        if (! array_key_exists($name, (array) $this->_data)) { throw new XN_Exception("Invalid property name: '$name'"); }
         return $this->_data[$name];
     }
 
@@ -178,7 +178,7 @@ class XG_FaultTolerantOperation {
      * Runs the operation.
      */
     public function execute() {
-        call_user_func_array($this->callback, $this->args);
+        call_user_func_array($this->callback, (array) $this->args);
     }
 
 }

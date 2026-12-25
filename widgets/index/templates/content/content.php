@@ -20,7 +20,7 @@
                             <form id="content_form" method="post" action="<?= xnhtmlentities($this->_buildUrl('content','content')) ?>" enctype="multipart/form-data">
                                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                                 <input type="hidden" name="successTarget"/>
-                                    <?= implode("\n", $this->fragments) ?>
+                                    <?= implode("\n", (array) $this->fragments) ?>
                                 <?= $this->inJoinFlow ? $this->form->hidden('joinTarget') : '' ?>
                             </form>
                         </div>

@@ -15,7 +15,7 @@ class Index_TablayoutColorHelper {
         $textColor = self::rgbToHsl(self::hexToDec($defaults['moduleBodyTextColor']));
         $backgroundColor = self::rgbToHsl(self::hexToDec($defaults['pageBgColor']));
         while (abs($textColor[2] - $backgroundColor[2]) < .35) {
-            if($textColor[2] > $bgColor[2]){
+            if($textColor[2] > $backgroundColor[2]){
                 $textColor[2] += min(1 - $textColor[2], 0.02);
                 $backgroundColor[2] -= min($backgroundColor[2], 0.02);
             } else {

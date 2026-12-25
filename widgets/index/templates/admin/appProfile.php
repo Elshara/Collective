@@ -85,7 +85,7 @@
                                     </dd>
                             </dl>
                             <?php
-                            if (count($this->languages)) { ?>
+                            if (xg_count($this->languages)) { ?>
                                 <dl>
                                     <dt class="align-right"><label for="profile_app_language"><?= xg_html('LANGUAGE') ?></label></dt>
                                     <dd>

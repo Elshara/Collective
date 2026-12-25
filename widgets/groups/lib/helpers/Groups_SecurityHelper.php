@@ -349,7 +349,7 @@ class Groups_SecurityHelper {
     public static function currentUserHasRequestedMembership($group, $screenName) {
         $query = XN_Query::create('Content')->begin(0)->end(1)->filter('my.groupId', '=', $group->id)->filter('owner')->filter('my.mozzle', '=', 'groups')->filter('type','=','GroupInvitationRequest')->filter('my->requestor', '=', $screenName);
         $requests = $query->execute();
-        return count($requests) == 1;
+        return xg_count($requests) == 1;
     }    
     
 

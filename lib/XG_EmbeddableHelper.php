@@ -87,7 +87,7 @@ class XG_EmbeddableHelper {
      */
     public static function getNetworkNameFontFamily() {
         $widget = W_Cache::getWidget('main');
-        if (array_key_exists('headingFont', $widget->config)) {
+        if (array_key_exists('headingFont', (array) $widget->config)) {
             return $widget->config['headingFont'];
         } else {
             $widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
@@ -219,72 +219,4 @@ class XG_EmbeddableHelper {
         XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
         XG_LayoutHelper::invalidateAdminSidebarCache();
     }
-
-    /**
-     * Regenerates the files used by the network badge.
-     * Possibly expensive; call this function infrequently (e.g., when the app
-     * version changes, when the app name or description changes, when
-     * a member is added or removed, every hour, etc.)
-     *
-     * @param $appName string  (optional) the name of the app
-     * @param $appDescription string  (optional) the description of the app
-     */
-    public static function generateResources($appName = null, $appDescription = null) {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_EmbeddableHelper.php');
-        Index_EmbeddableHelper::generateResources($appName, $appDescription);
-        try {
-            W_Cache::getWidget('music')->includeFileOnce('/lib/helpers/Music_EmbeddableHelper.php');
-        } catch (Exception $e) {
-            // Get here if music widget instance hasn't been created yet [Jon Aquino 2007-06-30]
-            XG_App::includeFileOnce('/widgets/music/lib/helpers/Music_EmbeddableHelper.php');
-        }
-        Music_EmbeddableHelper::generateResources($appName);
-        W_Cache::getWidget('main')->privateConfig['embeds_resourceGenerationTime'] = time();
-        W_Cache::getWidget('main')->saveConfig();
-    }
-
-    /**
-     * Regenerates the files used by the network badge approximately
-     * every 2 hours. Called by the bot approximately every half hour.
-     */
-    public static function generateResourcesPeriodically() {
-        $configFile = $_SERVER['DOCUMENT_ROOT'] . '/xn_resources/instances/main/embeddable/badge-config.xml';
-        if ($_GET['test_generate_resources'] || (file_exists($configFile) && time() - strtotime(date('c', filemtime($configFile))) > 60 * 60 * 2)) {
-            self::generateResources();
-        }
-    }
-
-    /**
-     * Returns the path to the badge-config.xml file
-     *
-     * @return the filesystem path for the config file for badges
-     */
-    public static function getBadgeConfigXmlPath() {
-        return $_SERVER['DOCUMENT_ROOT'] . '/xn_resources/instances/main/embeddable/badge-config.xml';
-    }
-
-    /**
-     * Returns the path to the music-config.xml file
-     *
-     * @return the filesystem path for the config file for the music player
-     */
-    public static function getMusicConfigXmlPath() {
-        return $_SERVER['DOCUMENT_ROOT'] . '/xn_resources/instances/music/playlist/music-config.xml';
-    }
-
-    /**
-     * Appends to the URL the time on which the files were last generated. Useful for ensuring that the browser is
-     * getting the the latest xml (rather than old xml in its cache), which is important for pages
-     * within the app (less important for Facebook and external websites).
-     *
-     * Unfortunately Opera and Safari don't cache resources with query parameters
-     * (see Cal Henderson, "Serving Javascript Fast", http://www.thinkvitamin.com/features/webapps/serving-javascript-fast ).
-     *
-     * @param $url string  the URL to which to append the timestamp
-     * @return string  the URL with timestamp appended, e.g., http://example.org?t=1183846603
-     */
-    public static function addGenerationTimeParameter($url) {
-        return XG_HttpHelper::addParameter($url, 't', W_Cache::getWidget('main')->privateConfig['embeds_resourceGenerationTime']);
-    }
-
 }

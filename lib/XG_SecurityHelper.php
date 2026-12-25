@@ -445,7 +445,7 @@ class XG_SecurityHelper {
      */
     protected static function getCsrfTokenProper($currentProfile) {
         $tokens = self::getCsrfTokens($currentProfile);
-        return count($tokens) ? reset($tokens) : null;
+        return xg_count($tokens) ? reset($tokens) : null;
     }
 
     /**
@@ -496,10 +496,10 @@ class XG_SecurityHelper {
     protected static function getCsrfSaltsProper($mainWidget, $time, $maxAge, $lockId = 'generate-csrf-salts', $newSalt = null) {
         $salts = unserialize($mainWidget->privateConfig['csrfSalts']);
         if (! $salts) { $salts = array(); }
-        if (count($salts) == 0 || $time - strtotime(key($salts)) > $maxAge) {
+        if (xg_count($salts) == 0 || $time - strtotime(key($salts)) > $maxAge) {
             // Lock for at least a couple of minutes, because of NFS caching [Jon Aquino 2008-05-02]
             if (XG_Cache::lock($lockId, 300)) {
-                $salts = array_slice($salts, 0, 1);
+                $salts = array_slice((array) $salts, 0, 1);
                 if (! $newSalt) { $newSalt = uniqid(mt_rand(), true); }
                 $salts = array(date('c', $time) => $newSalt) + $salts;
                 $mainWidget->privateConfig['csrfSalts'] = serialize($salts);
@@ -527,7 +527,7 @@ class XG_SecurityHelper {
      * @param $gracePeriodStart  date on which the 24-hour grace period begins
      */
     protected static function checkCsrfTokenProper($token, $time, $validTokens, $gracePeriodStart) {
-        if (in_array($token, $validTokens)) { return true; }
+        if (in_array($token, (array) $validTokens)) { return true; }
         // 24-hour grace period to allow async jobs and video callbacks without the token to finish. [Jon Aquino 2008-04-25]
         $gracePeriod = 24 * 3600;
         return $time - strtotime($gracePeriodStart) < $gracePeriod;

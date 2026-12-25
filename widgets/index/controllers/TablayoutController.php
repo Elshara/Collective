@@ -25,7 +25,7 @@ class Index_TablayoutController extends W_Controller {
     public function action_edit() {
         $this->tabLayout = XG_TabLayout::loadOrCreate();
         $this->subTabColors = $this->tabLayout->getSubTabColors();
-        $this->restrictedTabKeys = array_merge(Index_TablayoutHelper::$fixedTabsTop, Index_TablayoutHelper::$fixedTabsBottom);
+        $this->restrictedTabKeys = array_merge((array) Index_TablayoutHelper::$fixedTabsTop, (array) Index_TablayoutHelper::$fixedTabsBottom);
         $this->maxTabs = Index_TablayoutHelper::MAX_TABS;
         $this->maxSubTabsPerTab = Index_TablayoutHelper::MAX_SUBTABS_PER_TAB;
         $this->maxTabLength = Index_TablayoutHelper::MAX_TABNAME_LENGTH;
@@ -63,10 +63,10 @@ class Index_TablayoutController extends W_Controller {
      */
     public function action_update() {
 	if ($_SERVER['REQUEST_METHOD'] != 'POST') return;
-        $restrictedTabKeys = array_merge(Index_TablayoutHelper::$fixedTabsTop, Index_TablayoutHelper::$fixedTabsBottom);
+        $restrictedTabKeys = array_merge((array) Index_TablayoutHelper::$fixedTabsTop, (array) Index_TablayoutHelper::$fixedTabsBottom);
         $tabLayout = XG_TabLayout::loadOrCreate();
 
-        $tabData = array_values(json_decode($_POST['layoutJson'], true));
+        $tabData = array_values((array) json_decode($_POST['layoutJson'], true));
         $numTabs = count($tabData);
         for ($i = 0; $i < $numTabs; $i++) {
             $label = trim($tabData[$i]['label']);
@@ -89,7 +89,7 @@ class Index_TablayoutController extends W_Controller {
                 }
             } else {
                 // some tabs may be sent with createPage === true; override the url as it will be blank
-                if (array_key_exists('createPage', $tabData[$i]) && $tabData[$i]['createPage']) {
+                if (array_key_exists('createPage', (array) $tabData[$i]) && $tabData[$i]['createPage']) {
                     $tabData[$i]['tabPageId'] = Index_TablayoutHelper::instance()->createPage($tabData[$i]['label']);
 		    $tabData[$i]['url'] = W_Cache::getWidget(Index_TablayoutHelper::NEW_PAGE_INSTANCE)->buildUrl('page', 'show', array('id' => $tabData[$i]['tabPageId']));
                 }

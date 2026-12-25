@@ -18,7 +18,7 @@ class Index_GroupInvitationMode extends Index_AbstractGroupInvitationMode {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
         W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
         XG_App::includeFileOnce('/lib/XG_Message.php');
-        $profiles = XG_Cache::profiles(array_keys($this->keyByEmailAddress($contactList)));
+        $profiles = XG_Cache::profiles(array_keys((array) $this->keyByEmailAddress($contactList)));
         $screenNames = User::screenNames($profiles);
         $users = User::loadMultiple($screenNames);
         $friendUsers = XN_Query::create('Content')
@@ -60,7 +60,7 @@ class Index_GroupInvitationMode extends Index_AbstractGroupInvitationMode {
      * @return array an array of names keyed by email address
      */
     protected function classifyRecipients($args) {
-        if (array_keys($args) != array('contactList', 'users', 'friendUsers', 'groupMemberships', 'currentUserCanSendGroupInvites')) { throw new Exception('Assertion failed (181215778)'); }
+        if (array_keys((array) $args) != array('contactList', 'users', 'friendUsers', 'groupMemberships', 'currentUserCanSendGroupInvites')) { throw new Exception('Assertion failed (181215778)'); }
         $invitationRecipients = $friendRequestRecipients = array();
         foreach ($args['contactList'] as $emailAddress => $contact) {
             $user = $args['users'][$emailAddress];

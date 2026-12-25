@@ -36,7 +36,7 @@ class XG_FileHelper {
         if ($_POST[$postVariableName] && $_POST[$postVariableName . ':status'] != 0) {
             return false;
         }
-        if ($_POST[$postVariableName] && ! in_array($_POST[$postVariableName . ':type'], $validTypes)) {
+        if ($_POST[$postVariableName] && ! in_array($_POST[$postVariableName . ':type'], (array) $validTypes)) {
             return false;
         }
         return true;
@@ -182,7 +182,7 @@ class XG_FileHelper {
         }
         /* Step 2: use the $conditions to determine what to remove */
         /* If no conditions are specified, remove everything that matched Step 1 */
-        if (is_null($conditions) || (is_array($conditions) && (count($conditions) == 0))) {
+        if (is_null($conditions) || (is_array($conditions) && (xg_count($conditions) == 0))) {
             $toRemove = $files;
         }
         else if (is_array($conditions)) {
@@ -190,7 +190,7 @@ class XG_FileHelper {
              * we need mtime for all the files. If the list of conditions changes/expands,
              * we may need to gather full stat information for the files
              */
-            $files = array_combine($files, array_map('filemtime', $files));
+            $files = array_combine((array) $files, array_map('filemtime', (array) $files));
             /* Sort the files are sorted newest first */
             arsort($files);
 
@@ -201,8 +201,8 @@ class XG_FileHelper {
             /* If there are more files on the list than we want to keep, add all of the
              * files older than the ones we want to keep to the remove list */
             if (isset($conditions['max-count'])) {
-                if (count($files) > $conditions['max-count']) {
-                    $extras =array_slice($files, $conditions['max-count'], count($files), true);
+                if (xg_count($files) > $conditions['max-count']) {
+                    $extras =array_slice((array) $files, $conditions['max-count'], xg_count($files), true);
                     foreach ($extras as $file => $mtime) {
                         $tmp[$file] = $mtime;
                     }
@@ -228,21 +228,21 @@ class XG_FileHelper {
              * put into $tmp is already there */
             if (isset($conditions['min-count'])) {
                 /* If no other conditions were specified, then include all of $files in $tmp */
-                if (count($conditions) == 1) {
+                if (xg_count($conditions) == 1) {
                     $tmp = $files;
                     arsort($tmp);
                 }
-                $remainingFileCount = count($files) - count($tmp);
+                $remainingFileCount = xg_count($files) - xg_count($tmp);
                 /* Too few files? Add some back */
                 if ($remainingFileCount < $conditions['min-count']) {
                     $toKeepFileCount = $conditions['min-count'] - $remainingFileCount;
                     /* Remove the first $toKeepFileCount entries (the newest) from $tmp */
-                    $tmp = array_slice($tmp, $toKeepFileCount, count($tmp), true);
+                    $tmp = array_slice((array) $tmp, $toKeepFileCount, xg_count($tmp), true);
                 }
             }
 
             /* Construct the list of files to remove */
-            $toRemove = array_keys($tmp);
+            $toRemove = array_keys((array) $tmp);
         }
 
         /* Step 3: Actually remove the specified files */

@@ -31,7 +31,7 @@ class Forum_SequencedjobController extends XG_SequencedjobController {
         foreach ($categories as $category) {
             Category::updateDiscussionCountAndActivity($category, null, true);
         }
-        $this->setContinueJob(count($categories) > 0);
+        $this->setContinueJob(xg_count($categories) > 0);
     }
 
 }

@@ -47,7 +47,7 @@ class  XG_ContactHelper {
     public static function getFriendInfoFor($screenName, $users, $info) {
         $returnScalar = false;
         if (! is_array($users)) { $returnScalar = true; $users = array($users); }
-        if ($info && mb_strlen($screenName) && (count($users) > 0)) {
+        if ($info && mb_strlen($screenName) && (xg_count($users) > 0)) {
             $contacts = array();
             foreach ($users as $user) {
                 if ($user instanceof XN_Content && $user->type == 'User') {
@@ -63,7 +63,7 @@ class  XG_ContactHelper {
             $contacts = self::getContacts($screenName, $contacts);
             $result = array();
             if ($returnScalar) {
-                if (count($contacts) == 1) {
+                if (xg_count($contacts) == 1) {
                     // If core version is less than 6.13.2 - msg_status would not be part of xn_contact.php - so
                     // handle any exceptions that come out of it.
                     try {
@@ -114,7 +114,7 @@ class  XG_ContactHelper {
      */
     public static function clearContactsCache($screenName, $users) {
         if (! is_array($users)) { $returnScalar = true; $users = array($users); }
-        if (mb_strlen($screenName) && (count($users) > 0)) {
+        if (mb_strlen($screenName) && (xg_count($users) > 0)) {
             $contacts = array();
             foreach ($users as $user) {
                 if ($user instanceof XN_Content && $user->type == 'User') {

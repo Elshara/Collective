@@ -347,7 +347,7 @@ class OpenSocial_GadgetHelper {
         //TODO: better error messages based on response code
         if (! $page || $responseCode != "200") { return FALSE; }
         $xml = simplexml_load_string($page);
-        if (! is_object($xml) || sizeof($xml) <= 0) {
+        if (! is_object($xml) || xg_count($xml) <= 0) {
             return FALSE;
         }
 

@@ -4,7 +4,7 @@ if ($this->photos) {
 	foreach ($this->photos as $photo) {
 		$ids[] = $photo->id;
 	}
-	$ids = implode(',', $ids); ?>
+	$ids = implode(',', (array) $ids); ?>
 	
 	<ul class="list photos">
 		<li class="section"><a href="#"><?= xg_html('PHOTOS') ?></a></li>

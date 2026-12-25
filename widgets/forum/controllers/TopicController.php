@@ -97,9 +97,9 @@ class Forum_TopicController extends XG_GroupEnabledController {
      *     xn_out  Should always be "json"
      */
     public function action_tag() {
-        $x = $this->_buildPath('lib/helpers/Forum_SecurityHelper.php');  include_once $x;
+        $this->_widget->includeFileOnce('/lib/helpers/Forum_SecurityHelper.php');
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
-        $x = $this->_buildPath('lib/helpers/Forum_HtmlHelper.php');  include_once $x;
+        $this->_widget->includeFileOnce('/lib/helpers/Forum_HtmlHelper.php');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (498350803)'); }
         XG_HttpHelper::trimGetAndPostValues();
         $topic = XG_GroupHelper::checkCurrentUserCanAccess(W_Content::load($_GET['id']));
@@ -171,14 +171,14 @@ class Forum_TopicController extends XG_GroupEnabledController {
             $query = Forum_CommentHelper::createQuery($this->topic->id, $begin, $begin + $this->pageSize
                     + 1); // Query has one extra result so we can determine if each comment has child comments [Jon Aquino 2007-04-04]
             $commentsPlusOne = $query->execute();
-            $this->comments = array_slice($commentsPlusOne, 0, $this->pageSize);
+            $this->comments = array_slice((array) $commentsPlusOne, 0, $this->pageSize);
             $this->commentIdsWithChildComments = Forum_CommentHelper::commentIdsWithChildComments($this->pageSize, $commentsPlusOne);
         } else {
             $query = Forum_CommentHelper::createQuery($this->topic->id, $begin, $begin + $this->pageSize, 'flat');
             $this->comments = $query->execute();
         }
 
-        if ($this->currentCommentId && ! in_array($this->currentCommentId, Forum_CommentHelper::ids($this->comments))) {
+        if ($this->currentCommentId && ! in_array($this->currentCommentId, (array) Forum_CommentHelper::ids($this->comments))) {
             try {
                 $comment = XG_Cache::content($this->currentCommentId);
             } catch (Exception $e) {
@@ -199,7 +199,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         if (!XG_GroupHelper::inGroupContext()) {
             $this->category = Category::findById($this->topic->my->categoryId);
             if ($this->category) { $this->categoryUrl = XG_GroupHelper::buildUrl($this->_widget->dir, 'topic', 'listForCategory', array('categoryId' => $this->category->id)); }
-            if (count(Category::titlesAndIds()) && ! $this->category) {
+            if (xg_count(Category::titlesAndIds()) && ! $this->category) {
                 $this->render(XG_Browser::current()->template('showDeleted'));
                 return;
             }
@@ -210,7 +210,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         $this->forumFeedUrl = XG_HttpHelper::addParameters($this->_buildUrl('index','index'), array('sort' => 'mostRecent', 'feed' => 'yes', 'xn_auth' => 'no'));
         $this->feedDescription = xg_text('SUBSCRIBE_TO_DISCUSSION');
         $this->totalCount = $query->getTotalCount();
-        if (count($this->comments) == 0 && $_GET['page'] > 0) {
+        if (xg_count($this->comments) == 0 && $_GET['page'] > 0) {
             // Deleted the last comment on the current page [Jon Aquino 2007-01-25]
             $this->redirectTo('show', 'topic', array('id' => $this->topic->id));
             return;
@@ -218,7 +218,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
         $this->metaDescription = $this->topic->description;
         $this->metaKeywords = false;
-        if (sizeof($this->tags)) {
+        if (xg_count($this->tags)) {
             $metaKeywords =  array();
             foreach($this->tags as $tag) {
                 $metaKeywords[] = xnhtmlentities($tag);
@@ -232,7 +232,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         }
 
         $categories = Category::findAll(XG_SecurityHelper::userIsAdmin() || XG_GroupHelper::isGroupAdmin());
-        if (Forum_SecurityHelper::currentUserCanSetCategory($this->topic) && count($categories) > 1) {
+        if (Forum_SecurityHelper::currentUserCanSetCategory($this->topic) && xg_count($categories) > 1) {
             $this->categoryPickerOptionsJson = $this->categoryPickerOptionsJson($categories, $this->category);
         }
         XG_Cache::profiles($this->topic, $this->comments);
@@ -276,7 +276,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
             $query = Forum_CommentHelper::createQuery($this->topic->id, $begin, $begin + $this->pageSize
                     + 1); // Query has one extra result so we can determine if each comment has child comments [Jon Aquino 2007-04-04]
             $commentsPlusOne = $query->execute();
-            $this->comments = array_slice($commentsPlusOne, 0, $this->pageSize);
+            $this->comments = array_slice((array) $commentsPlusOne, 0, $this->pageSize);
             $this->commentIdsWithChildComments = Forum_CommentHelper::commentIdsWithChildComments($this->pageSize, $commentsPlusOne);
         } else {
             $query = Forum_CommentHelper::createQuery($this->topic->id, $begin, $begin + $this->pageSize, 'flat');
@@ -286,7 +286,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         if (!XG_GroupHelper::inGroupContext()) {
             $this->category = Category::findById($this->topic->my->categoryId);
             if ($this->category) { $this->categoryUrl = XG_GroupHelper::buildUrl($this->_widget->dir, 'topic', 'listForCategory', array('categoryId' => $this->category->id)); }
-            if (count(Category::titlesAndIds()) && ! $this->category) {
+            if (xg_count(Category::titlesAndIds()) && ! $this->category) {
                 $this->render('showDeleted');
                 return;
             }
@@ -294,7 +294,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
 
         $this->tags = XG_TagHelper::getTagNamesForObject($this->topic);
         $this->totalCount = $query->getTotalCount();
-        if (count($this->comments) == 0 && $_GET['page'] > 0) {
+        if (xg_count($this->comments) == 0 && $_GET['page'] > 0) {
             // Deleted the last comment on the current page [Jon Aquino 2007-01-25]
             $this->redirectTo('show', 'topic', array('id' => $this->topic->id));
             return;
@@ -302,7 +302,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
         $this->metaDescription = $this->topic->description;
         $this->metaKeywords = false;
-        if (sizeof($this->tags)) {
+        if (xg_count($this->tags)) {
             $metaKeywords =  array();
             foreach($this->tags as $tag) {
                 $metaKeywords[] = xnhtmlentities($tag);
@@ -482,7 +482,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
             $featured = Topic::getFeaturedTopics();
             if ($featured['totalCount'] > 0) {
                 $this->featuredTopics = $featured['items'];
-                $this->showFeaturedViewAll = $featured['totalCount'] > count($this->featuredTopics);
+                $this->showFeaturedViewAll = $featured['totalCount'] > xg_count($this->featuredTopics);
             }
         }
         if($_GET['output']=='items'){
@@ -555,7 +555,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
             $featured = Topic::getFeaturedTopics($this->category->id);
             if ($featured['totalCount'] > 0) {
                 $this->featuredTopics = $featured['items'];
-                $this->showFeaturedViewAll = $featured['totalCount'] > count($this->featuredTopics);
+                $this->showFeaturedViewAll = $featured['totalCount'] > xg_count($this->featuredTopics);
             }
         }
         if($_GET['output']=='items'){
@@ -656,7 +656,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
              'user' => $_GET['user']));
 
      // if we're looking at replies as the default page, and the user hasn't made any, swap to discussions
-     if (!isset($GET['feed']) && !isset($_GET['sort']) && $this->currentSortName == "recentRepliesMade" && count($this->topicsAndComments) == 0) {
+     if (!isset($GET['feed']) && !isset($_GET['sort']) && $this->currentSortName == "recentRepliesMade" && xg_count($this->topicsAndComments) == 0) {
          $_GET['sort'] = "discussionsStarted";
          self::prepareListAction(array(
                  'sortNames' => $sortNames,
@@ -694,7 +694,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
      $this->subTitle = $this->showingReplies ? xg_html('DISCUSSIONS_REPLIED_TO_COUNT', $this->totalCount) : xg_html('DISCUSSIONS_STARTED_COUNT', $this->totalCount);
      $this->feedDescription = xg_text('SUBSCRIBE_TO_XS_DISCUSSIONS', $fullName);
      $this->userCanSeeAddTopicLinks = Forum_SecurityHelper::currentUserCanSeeAddTopicLinks();
-     $this->showFeedLink = count($this->topicsAndComments) > 0 ? true : false;
+     $this->showFeedLink = xg_count($this->topicsAndComments) > 0 ? true : false;
      if ($args['output'] == 'embed') {
          $this->render(XG_Browser::current()->template('fragment_embeddableList'));
          return;
@@ -792,7 +792,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
                 $this->totalCount = $query->getTotalCount();
                 /* If we're on the first page and all of the search results have been excluded because the
                  * matching content doesn't exist any more, then just pretend there are no results */
-                if (($this->totalCount > 0) && (count($this->topicsAndComments) == 0) && ($begin ==0)) {
+                if (($this->totalCount > 0) && (xg_count($this->topicsAndComments) == 0) && ($begin ==0)) {
                     $this->totalCount = 0;
                 }
             } catch (Exception $e) {

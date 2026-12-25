@@ -92,7 +92,7 @@ abstract class Profiles_AbstractFriendRequestUpdater {
         if ($this->isRunning()) { throw new Exception('Updater already running (1863285374)'); }
         $this->setStart(time());
         $friendRequests = $this->getAllFriendRequests();
-        $friendRequestBatches = array_chunk($friendRequests, XG_App::constant('Profiles_AbstractFriendRequestUpdater::BATCH_SIZE'));
+        $friendRequestBatches = array_chunk((array) $friendRequests, XG_App::constant('Profiles_AbstractFriendRequestUpdater::BATCH_SIZE'));
         // Process the friendRequestBatches in series rather than in parallel, because the
         // job-completion callback isn't currently working (NING-7326) and isn't yet supported by XG_JobHelper. [Jon Aquino 2008-08-09]
         $tasks = array(array(array(__CLASS__, 'task_run'), array_merge($extraArgs, array(
@@ -100,8 +100,8 @@ abstract class Profiles_AbstractFriendRequestUpdater {
                 'batchNumber' => 0,
                 'start' => $this->getStart(),
                 'class' => get_class($this)))));
-        if (count($friendRequestBatches) == 0) { return; }
-        if (count($friendRequestBatches) == 1) {
+        if (xg_count($friendRequestBatches) == 0) { return; }
+        if (xg_count($friendRequestBatches) == 1) {
             try {
                 $this->runTask($tasks[0][1]);
             } catch (Exception $e) {
@@ -154,7 +154,7 @@ abstract class Profiles_AbstractFriendRequestUpdater {
     protected function runTask($args) {
         if ($args['start'] != $this->getStart()) { return; } // Expired [Jon Aquino 2008-08-05]
         $this->update($args['friendRequestBatches'][$args['batchNumber']], $args);
-        if ($args['batchNumber'] == count($args['friendRequestBatches']) - 1) {
+        if ($args['batchNumber'] == xg_count($args['friendRequestBatches']) - 1) {
             $this->finished();
             return;
         }
@@ -168,7 +168,7 @@ abstract class Profiles_AbstractFriendRequestUpdater {
      * @see XG_JobHelper::create
      */
     protected function createJob($tasks) {
-        if (count($tasks) != 1) { throw new Exception('Assertion failed (2058455390)'); }
+        if (xg_count($tasks) != 1) { throw new Exception('Assertion failed (2058455390)'); }
         XG_App::includeFileOnce('/lib/XG_JobHelper.php');
         XG_JobHelper::create($tasks, __FILE__);
     }

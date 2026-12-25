@@ -131,11 +131,11 @@ class XG_MessageCatalog_en_GB extends XG_AbstractMessageCatalog {
         }
         if ($a[$args[0]]) {
             $args[0] = $a[$args[0]][$args[1]] ? $a[$args[0]][$args[1]] : $a[$args[0]]['n'];
-            return @call_user_func_array('sprintf', $args);
+            return @call_user_func_array('sprintf', (array) $args);
         }
         $text = self::$messages[$s];
         if ($text) { $args[0] = $text; }
-        return @call_user_func_array('sprintf', $args);
+        return @call_user_func_array('sprintf', (array) $args);
     }
 
     /**

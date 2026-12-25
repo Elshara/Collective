@@ -4,7 +4,7 @@ $flashBody = '<embed src="' . xnhtmlentities($this->swfUrl) . '"
         width="' . $this->width . '"
         height="' . $this->height . '"
         allowScriptAccess="always"
-        flashvars="' . xnhtmlentities(http_build_query($this->flashVars)) . '" />';
+        flashvars="' . xnhtmlentities(http_build_query((array) $this->flashVars)) . '" />';
 if ($this->internal) {
 	$id = 'embedRenderDiv' . rand();
 ?>

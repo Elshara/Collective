@@ -1,7 +1,7 @@
 <ul class="list wall">
     <li class="section"  numComments="<?= $this->commentInfo['numComments'] ?>"><?= $this->commentInfo['numComments'] ? xg_html('COMMENT_WALL_N_COMMENTS', $this->commentInfo['numComments']) : xg_html('COMMENT_WALL') ?></li>
 	<?php
-	if (count($this->commentInfo['comments'])) {
+	if (xg_count($this->commentInfo['comments'])) {
     	$this->renderPartial('fragment_comments', 'comment');
 	} else { ?>
 	<li class="sparse"><?= xg_html('NO_COMMENTS_YET') ?></li>

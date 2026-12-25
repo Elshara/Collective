@@ -62,7 +62,7 @@ class Forum_HtmlHelper {
      * @return The HTML, suitable for use as innerHTML for a <p> element
      */
     public static function tagHtmlForDetailPage($tags) {
-        return count($tags) ? xg_html('TAGS_X_NO_STRONG', Forum_HtmlHelper::tagLinks(array_slice($tags, 0, Topic::TOP_TAGS_COUNT))) : '';
+        return xg_count($tags) ? xg_html('TAGS_X_NO_STRONG', Forum_HtmlHelper::tagLinks(array_slice((array) $tags, 0, Topic::TOP_TAGS_COUNT))) : '';
     }
 
     /**

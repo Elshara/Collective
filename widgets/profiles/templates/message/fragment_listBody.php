@@ -1,4 +1,4 @@
-<?php if (count($messages) > 0) { ?>
+<?php if (xg_count($messages) > 0) { ?>
     <form id="xj_mailbox" _actionurl="<?= xnhtmlentities($this->_buildUrl('message', 'bulkActionUpdate', array('xn_out' => 'json'))) ?>" _page="<?= $page ?>" _folder="<?= $folder ?>" _isinbox="<?= $folder === Profiles_MessageHelper::FOLDER_NAME_INBOX ? '1' : '0' ?>" _isarchive="<?= $folder === Profiles_MessageHelper::FOLDER_NAME_ARCHIVE ? '1' : '0' ?>"
         _isalerts="<?= $folder === Profiles_MessageHelper::FOLDER_NAME_ALERTS ? '1' : '0' ?>">
         <table border="0" cellspacing="0" cellpadding="0" class="members bigmembers mail">
@@ -50,7 +50,7 @@
             </thead>
             <tbody>
                 <?php
-                    $numMessages = count($messages);
+                    $numMessages = xg_count($messages);
                     foreach ($messages as $i => $message) {
                         $showUrl = xnhtmlentities($this->_buildUrl('message', 'show', array('id' => $message->id, 'folder' => $folder, 'page' => $page)));
                         $otherPartyScreenNameOrEmail = $otherParties[$message->id];
@@ -59,9 +59,9 @@
                                                                          'otherPartyProfile' => $profiles[$otherPartyScreenNameOrEmail],
                                                                          'otherPartyScreenNameOrEmail' => $otherPartyScreenNameOrEmail,
                                                                          'otherPartyHasProfile' => $profiles[$otherPartyScreenNameOrEmail],
-                                                                         'numRecipients' => count($message->recipients),
+                                                                         'numRecipients' => xg_count($message->recipients),
                                                                          'folder' => $folder,
-                                                                         'selected' => array_key_exists($message->id, $selected),
+                                                                         'selected' => array_key_exists($message->id, (array) $selected),
                                                                          'last' => $i === $numMessages - 1));
                 } ?>
             </tbody>

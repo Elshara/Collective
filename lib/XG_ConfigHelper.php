@@ -60,7 +60,7 @@ class XG_ConfigHelper {
         $currentOrder = unserialize($widget->config[self::ADD_FEATURES_SORT_ORDER_KEY]);
         if (! $currentOrder) { $currentOrder = array(); }
         // Pass in $currentOrder last so that we don't overwrite existing values.
-        $newOrder = array_merge(self::$ADD_FEATURES_SORT_ORDER, $currentOrder);
+        $newOrder = array_merge(self::$ADD_FEATURES_SORT_ORDER, (array) $currentOrder);
         if ($currentOrder != $newOrder) {
             $widget->config[self::ADD_FEATURES_SORT_ORDER_KEY] = serialize($newOrder);
             $widget->saveConfig();

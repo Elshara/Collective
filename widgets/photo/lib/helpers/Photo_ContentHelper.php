@@ -55,10 +55,10 @@ class Photo_ContentHelper {
         preg_match_all('/, ([^ ]+) t(\d+)/u', self::normalize($x->$attributeName), $matches, PREG_PATTERN_ORDER);
 
         $newAttrValue = "";
-        for ($idx = 0; ($idx < count($changedIds)) && (!$limit || ($idx < $limit)); $idx++) {
+        for ($idx = 0; ($idx < xg_count($changedIds)) && (!$limit || ($idx < $limit)); $idx++) {
             $id    = $changedIds[$idx];
             $value = $changedValues ? ' ' . $changedValues[$idx] : '';
-            if (($matchIdx = array_search($id, $matches[1])) === false) {
+            if (($matchIdx = array_search($id, (array) $matches[1])) === false) {
                 // new id
                 $ts = time();
             } else {
@@ -133,7 +133,7 @@ class Photo_ContentHelper {
      * @param attrName   The name of the attribute
      */
     public static function sortByAttribute(&$objects, $attrValues, $attrName = 'id') {
-        if (count($objects) > 0) {
+        if (xg_count($objects) > 0) {
             $comparator = new Photo_ByAttributeComparator($attrName, $attrValues);
             usort($objects, array($comparator, 'compare'));
         }
@@ -247,8 +247,8 @@ class Photo_ByAttributeComparator {
     }
     function compare($objA, $objB) {
         $attrName = $this->attrName;
-        $idxA     = array_search($objA->$attrName, $this->attrValues);
-        $idxB     = array_search($objB->$attrName, $this->attrValues);
+        $idxA     = array_search($objA->$attrName, (array) $this->attrValues);
+        $idxB     = array_search($objB->$attrName, (array) $this->attrValues);
 
         return $idxA == $idxB ? 0 : ($idxA < $idxB ? -1 : 1);
     }

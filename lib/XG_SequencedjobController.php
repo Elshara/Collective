@@ -35,7 +35,7 @@ class XG_SequencedjobController extends W_Controller {
         error_log('XG_SequencedjobController: ' . XG_HttpHelper::currentUrl() . ' ' . $json->encode($_POST));
         $this->originalInstanceVariableNames = array_keys(get_object_vars($this));
         foreach ($this->getPostVariables() as $key => $value) {
-            if (in_array($key, $this->originalInstanceVariableNames)) { throw new Exception($key . ' already exists (475667404)'); }
+            if (in_array($key, (array) $this->originalInstanceVariableNames)) { throw new Exception($key . ' already exists (475667404)'); }
             $this->{$key} = $value;
         }
         if (! $this->allowChaining()) { throw new Exception('Chaining not allowed (2117210943)'); }
@@ -49,7 +49,7 @@ class XG_SequencedjobController extends W_Controller {
     protected function _after() {
         if ($this->continueJob === self::UNINITIALIZED) { throw new Exception('Sequenced-job action should call setContinueJob() (1228725479)'); }
         if ($this->continueJob) {
-            $newInstanceVariableNames = array_diff(array_keys(get_object_vars($this)), $this->originalInstanceVariableNames);
+            $newInstanceVariableNames = array_diff(array_keys(get_object_vars($this)), (array) $this->originalInstanceVariableNames);
             $newInstanceVariables = array();
             foreach ($newInstanceVariableNames as $name) { $newInstanceVariables[$name] = $this->{$name}; }
             $route = $this->getRequestedRoute();

@@ -8,9 +8,9 @@ XG_App::ningLoaderRequire('xg.index.tablayout.edit');
 	}
 ?>
 <script>
-var xgTabMgrTabs = <?=json_encode(array_values($tabs))?>,
+var xgTabMgrTabs = <?=json_encode(array_values((array) $tabs))?>,
 	xgTabMgrMaxTopTabs = <?=json_encode($this->maxTabs)?>,
-	xgTabMgrMaxNonFixedTopTabs = <?=json_encode($this->maxTabs-count($this->restrictedTabKeys))?>,
+	xgTabMgrMaxNonFixedTopTabs = <?=json_encode($this->maxTabs-xg_count($this->restrictedTabKeys))?>,
 	xgTabMgrMaxSubTabs = <?=json_encode($this->maxSubTabsPerTab)?>,
 	xgCreatePageUrl = <?=json_encode($this->_buildUrl('tablayout','createPage','?xn_out=json'))?>;
 </script>

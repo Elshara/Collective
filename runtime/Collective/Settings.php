@@ -36,12 +36,24 @@ final class Collective_Settings {
         self::$values[$name] = (string) $value;
     }
 
+    /** Returns a long text, such as a style sheet, which is read from the database only when it is needed. */
+    public static function text(string $name): ?string {
+        $value = Collective_Db::value('SELECT value FROM {setting} WHERE name = ?', array('text.' . $name));
+        return $value === null || $value === false ? null : (string) $value;
+    }
+
+    /** Saves a long text; null deletes it. */
+    public static function setText(string $name, ?string $value): void {
+        if ($value === null) { Collective_Db::exec('DELETE FROM {setting} WHERE name = ?', array('text.' . $name)); return; }
+        Collective_Db::upsert('setting', array('name' => 'text.' . $name, 'value' => $value), array('name'));
+    }
+
     public static function forget(): void {
         self::$values = null;
     }
 
     private static function load(): void {
         if (self::$values !== null) { return; }
-        self::$values = Collective_Db::pairs('SELECT name, value FROM {setting}');
+        self::$values = Collective_Db::pairs("SELECT name, value FROM {setting} WHERE name NOT LIKE 'text.%'");
     }
 }

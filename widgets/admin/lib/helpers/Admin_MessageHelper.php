@@ -73,7 +73,7 @@ class Admin_MessageHelper {
             case 'text': W_Cache::getWidget('main')->privateConfig['ignoreForceHtml'] = '1'; W_Cache::getWidget('main')->privateConfig['sendHtmlMessages'] = 'N'; break;
             case 'html': W_Cache::getWidget('main')->privateConfig['ignoreForceHtml'] = '1'; W_Cache::getWidget('main')->privateConfig['sendHtmlMessages'] = 'Y'; break;
             case 'combined': W_Cache::getWidget('main')->privateConfig['ignoreForceHtml'] = '0'; W_Cache::getWidget('main')->privateConfig['sendHtmlMessages'] = 'Y'; break;
-            default: throw new Exception("Invalid format #$format;");
+            default: throw new Exception("Invalid format #$options[format];");
         }
         XG_Message::$allowCaching = false;
         XG_Message::$storeInsteadOfSend = ($cmd == 'display');

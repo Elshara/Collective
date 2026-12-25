@@ -1,5 +1,5 @@
 <?php
-$numEntries = count($tabs);
+$numEntries = xg_count($tabs);
 foreach ($tabs as $idx => $entry) {
     list($name, $link, $id) = $entry;
     echo '<li id="xg_tab_' . $id . '"';
@@ -9,8 +9,8 @@ foreach ($tabs as $idx => $entry) {
     if ($id == $this->navHighlight) {
         $classes[] = 'this';
     }
-    if (count($classes) > 0) {
-        echo " class='" . join(' ', $classes) . "'";
+    if (xg_count($classes) > 0) {
+        echo " class='" . join(' ', (array) $classes) . "'";
     }
     echo "><a href='" . xnhtmlentities($link) . "'>" . xnhtmlentities($name) . "</a></li>\n";
 }

@@ -26,7 +26,7 @@ class Groups_AdminController extends XG_GroupEnabledController {
             Groups_MessagingHelper::groupApproved($group);
         } else {
             $groupObjects = XN_Query::create('Content')->filter('owner')->filter('type', '=', 'GroupMembership')->filter('my.groupId', '=', $group->id)->end(15)->execute();
-            XN_Content::delete(array_merge($groupObjects, array($group)));
+            XN_Content::delete(array_merge((array) $groupObjects, array($group)));
         }
         self::getModeratedGroups();
         ob_start();

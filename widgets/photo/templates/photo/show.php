@@ -44,7 +44,7 @@
 				'avatarUser' => $contributor,
 				'byline1Html' => xg_html('ADDED_BY_USER_ON_DATE_AT_TIME', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time)),
 				'byline2Html' => xg_message_and_friend_links($this->photo->contributorName, $this->_buildUrl('photo', 'listForContributor', array('screenName' => $contributor->screenName)), xg_text('VIEW_PHOTOS')),
-				'rightNavHtml' => $right ? join(' ', $right) : '',
+				'rightNavHtml' => $right ? join(' ', (array) $right) : '',
 			));
 		   	?>
             <div class="xg_module_body">

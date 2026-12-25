@@ -443,7 +443,7 @@ class Profiles_BlogController extends W_Controller {
             $this->isPromoted = (! is_null(XG_PromotionHelper::promotedOn($this->post)));
             XG_App::includeFileOnce('/lib/XG_TagHelper.php');
             if ($this->post->my->publishStatus == 'draft') {
-                $this->form = new XNC_Form(array_merge(self::formDefaults($this->post, User::load($this->post->contributorName)), array('targetAction' => 'update')));
+                $this->form = new XNC_Form(array_merge((array) self::formDefaults($this->post, User::load($this->post->contributorName)), array('targetAction' => 'update')));
                 $this->formActionSuffix = '?id=' . urlencode($this->post->id);
             }
 
@@ -489,7 +489,7 @@ class Profiles_BlogController extends W_Controller {
         // Set the meta description and keywords and page title (BAZ-1025)
         XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
         $this->metaDescription = $this->post->description;
-        $this->metaKeywords = implode(', ', $this->tags);
+        $this->metaKeywords = implode(', ', (array) $this->tags);
         $this->userIsOwner = $this->_user->screenName == $this->postContributorName;
         $this->profile = XG_Cache::profiles($this->postContributorName);
         if (mb_strlen($this->post->title)) {
@@ -617,9 +617,9 @@ class Profiles_BlogController extends W_Controller {
         $filters = $mode->getFilters();
         // Query recent posts before setting $filters['my->publishTime']  [Jon Aquino 2008-02-04]
         $this->recentPosts = $helper->findBlogPosts($filters, 0, 7);
-        $this->popularPosts = $helper->findBlogPosts(array_merge($filters, array('my.popularityCount' => array('<>', null))), 0, 7, 'my.popularityCount', 'desc');
+        $this->popularPosts = $helper->findBlogPosts(array_merge((array) $filters, array('my.popularityCount' => array('<>', null))), 0, 7, 'my.popularityCount', 'desc');
         if ($this->showFeaturedBlock) {
-            $this->featuredPosts = $helper->findBlogPosts(array_merge($filters, array('promoted' => true)), 0, 7);
+            $this->featuredPosts = $helper->findBlogPosts(array_merge((array) $filters, array('promoted' => true)), 0, 7);
         }
         if (isset($_GET['year']) && isset($_GET['month']) &&
                 ($year = (integer) $_GET['year']) && ($month = (integer) $_GET['month']) &&
@@ -741,9 +741,9 @@ class Profiles_BlogController extends W_Controller {
         $draftInfo = BlogPost::find(array('contributorName' => $this->_user->screenName, 'my->publishStatus' => 'draft'),
                                     $this->start, $this->end);
         // Get some regular posts
-        if (count($draftInfo['posts']) < $this->pageSize) {
+        if (xg_count($draftInfo['posts']) < $this->pageSize) {
             // How many regular posts to retrieve?
-            $regularPostsToRetrieve = $this->pageSize - count($draftInfo['posts']);
+            $regularPostsToRetrieve = $this->pageSize - xg_count($draftInfo['posts']);
             // Where to start in the regular posts query?
             // Are we on a hybrid page?
             if ($regularPostsToRetrieve < $this->pageSize) {
@@ -774,7 +774,7 @@ class Profiles_BlogController extends W_Controller {
                 $this->page = $lastPage;
             }
 
-            $this->posts = array_merge($draftInfo['posts'], $postInfo['posts']);
+            $this->posts = array_merge((array) $draftInfo['posts'], (array) $postInfo['posts']);
         }
         // The whole page is just draft posts, but we need to do a query to find the
         // count of non-draft posts
@@ -851,12 +851,12 @@ class Profiles_BlogController extends W_Controller {
           $this->commentContributors[$comment->contributorName] = true;
           $this->posts[$comment->my->attachedTo] = true;
       }
-      foreach (XG_Cache::profiles(array_keys($this->commentContributors)) as $profile) {
+      foreach (XG_Cache::profiles(array_keys((array) $this->commentContributors)) as $profile) {
           $this->commentContributors[$profile->screenName] = $profile;
       }
 
       // Load all of the posts that the comments refer to
-      foreach (XG_Cache::content(array_keys($this->posts)) as $post) {
+      foreach (XG_Cache::content(array_keys((array) $this->posts)) as $post) {
           $this->posts[$post->id] = $post;
       }
       self::selectAppropriateTab(true);
@@ -1008,7 +1008,7 @@ class Profiles_BlogController extends W_Controller {
     private static function getAttachedTo($attachedToType, $attachedTo) {
         if ($attachedToType == 'BlogPost') {
            $postInfo = BlogPost::find(array('id' => $attachedTo));
-           if (count($postInfo['posts'][0]) != 1) {
+           if (xg_count($postInfo['posts'][0]) != 1) {
                throw new Exception("Couldn't find the post to attach the comment to");
            }
            return $postInfo['posts'][0];

@@ -62,7 +62,7 @@ class Notes_UrlHelper {
 		$srcKey = Note::key(is_object($note) ? $note->my->noteKey : $note);
 		$key = rawurlencode($srcKey);
 		if (is_array($args)) {
-			$args = http_build_query($args);
+			$args = http_build_query((array) $args);
 		}
 		if ($action == 'delete' || $action == 'setFeatured' || $action == 'update') {
 			return self::$baseUrl . "index/$action?noteKey=$key" . ($args ? '&' . $args : '');
@@ -90,7 +90,7 @@ class Notes_UrlHelper {
 			self::_initBaseUrl(NULL);
 		}
 		if (is_array($args)) {
-			$args = http_build_query($args);
+			$args = http_build_query((array) $args);
 		}
 		return self::$baseUrl . "index/$action" . ($args ? '?' . $args : '');
     }

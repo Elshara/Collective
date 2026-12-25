@@ -68,7 +68,7 @@ class Chat_ConnectionHelper {
                           'iconUrl' => $appIconUrl,
                           'ownerId' => $appOwnerId,
                           'roomConfig' => $roomConfigArray,
-                          'adminNingIdList' => implode(',', Chat_UserHelper::getAdministrativeUserScreenNames()),
+                          'adminNingIdList' => implode(',', (array) Chat_UserHelper::getAdministrativeUserScreenNames()),
                           'commonCssUrl' => xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('css/common.css')),
                           'customCssUrl' => xg_absolute_url(Index_AppearanceHelper::getCustomCssUrl()),
                           'themeCssUrl' => xg_absolute_url(Index_AppearanceHelper::getThemeCssUrl()));

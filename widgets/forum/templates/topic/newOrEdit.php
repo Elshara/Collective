@@ -21,7 +21,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->title); ?>
                                         <dd>
                                             <ol>
                                                 <?php
-                                                foreach (array_unique($this->errors) as $error) { ?>
+                                                foreach (array_unique((array) $this->errors) as $error) { ?>
                                                     <li><?= xnhtmlentities($error) ?></li>
                                                 <?php
                                                 } ?>
@@ -40,7 +40,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->title); ?>
                                         <dd><div class="texteditor"><?= $this->form->textarea('description','id="post" _maxlength="' . Topic::MAX_DESCRIPTION_LENGTH . '" rows="8" cols="60" dojoType="SimpleToolbar" _supressFileUpload="true"') ?></div></dd>
                                     </dl>
                                     <?php
-                                    if (count($this->categories) > 1) {
+                                    if (xg_count($this->categories) > 1) {
                                         $categoryIdsToTitles = array();
                                         foreach ($this->categories as $category) {
                                             $categoryIdsToTitles[$category->id] = $category->title;
@@ -50,7 +50,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->title); ?>
                                             <dd><?= $this->form->select('categoryId', $categoryIdsToTitles, false, 'id="category" style="max-width:550px;width:expression(550);"') ?></dd>
                                         </dl>
                                     <?php
-                                    } elseif (count($this->categories == 1)) { ?>
+                                    } elseif (xg_count($this->categories == 1)) { ?>
                                         <input type="hidden" name="categoryId" id="category" value="<?= $this->categories[0]->id ?>" />
                                     <?php
                                     } ?>

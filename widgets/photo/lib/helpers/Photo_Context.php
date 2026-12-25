@@ -51,14 +51,14 @@ abstract class Photo_Context {
 class Photo_AlbumContext extends Photo_Context {
 
     public function filterQueryByContext($query, $comparison, $photo, $begin, $end, $photoIds) {
-        if ($comparison == '>') { $photoIds = array_reverse($photoIds); }
-        $key = array_search($photo->id, $photoIds);
+        if ($comparison == '>') { $photoIds = array_reverse((array) $photoIds); }
+        $key = array_search($photo->id, (array) $photoIds);
         if ($key === false) { return false; }
         $length = $end - $begin;
         $offset = $key + $begin + 1;
-        $photoIds = array_slice($photoIds, $offset, $length);
-        if (count($photoIds)==0) { return false; }
-        if ($comparison == '>') { $photoIds = array_reverse($photoIds); }
+        $photoIds = array_slice((array) $photoIds, $offset, $length);
+        if (xg_count($photoIds)==0) { return false; }
+        if ($comparison == '>') { $photoIds = array_reverse((array) $photoIds); }
         $query->filter('id', 'in', $photoIds);
         return true;
     }

@@ -27,7 +27,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @return boolean  Whether to bypass the privacy mechanism for the given action
      */
     public function action_overridePrivacy($action) {
-        if (in_array($action, array('signIn', 'doSignIn', 'signOut', 'redirectToSignOut', 'ningId', 'invitationOnly', 'termsOfService', 'privacyPolicy', 'problemsSigningIn', 'requestPasswordReset', 'doRequestPasswordReset', 'passwordResetSent', 'editPassword', 'updatePassword', 'invitationOnly_iphone'))) {
+        if (in_array($action, array('signIn', 'doSignIn', 'signOut', 'redirectToSignOut', 'invitationOnly', 'termsOfService', 'privacyPolicy', 'problemsSigningIn', 'requestPasswordReset', 'doRequestPasswordReset', 'passwordResetSent', 'editPassword', 'updatePassword', 'invitationOnly_iphone'))) {
             return true;
         }
         if (! XG_App::appIsPrivate()) { return true; }
@@ -50,7 +50,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_signIn($errors = array()) {
-        setcookie('xg_cookie_check','1');
         self::log($errors);
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
         $this->groupToJoin = $_GET['groupToJoin'];
@@ -82,13 +81,11 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      *
      * Expected POST variables:
      *     emailAddress - email or username
-     *     password - Ning password
+     *     password - the password
      */
     public function action_doSignIn() {
-        $this->doSignInProper('signIn', $_POST['emailAddress'], $_POST['password'], $_POST['tosAgree'], $_GET['target'], $_GET['groupToJoin']);
-    }
-    public function action_doSignIn_iphone() {
-        $this->doSignInProper('signIn_iphone', $_POST['emailAddress'], $_POST['password'], $_POST['tosAgree'], $_GET['target'], $_GET['groupToJoin']);
+        // Members have agreed to the Terms of Service when they signed up
+        $this->doSignInProper('signIn', $_POST['emailAddress'], $_POST['password'], true, $_GET['target'], $_GET['groupToJoin']);
     }
 
     /**
@@ -134,8 +131,8 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
     public function action_signOut() {
         if (XN_Profile::current()->isLoggedIn()) {
             if (! XG_SecurityHelper::checkCsrfToken()) {
-                error_log('signOut failed - CSRF token invalid: ' . $_REQUEST['xg_token'] . ' @ Current user: ' . XN_Profile::current()->screenName . ' @ Current URL: ' . XG_HttpHelper::currentURL() . ' @ Referrer: ' . $_SERVER['HTTP_REFERER'] . ' @ User Agent: ' . $_SERVER['HTTP_USER_AGENT']);
-                throw new Exception('Not allowed (950700940)');
+                // An old link, or a link on another website; ask first
+                return $this->redirectTo('redirectToSignOut', 'authorization');
             }
             // Set the just-logged-out cookie
             XG_App::setLogoutCookie(true); // TODO: is the just-logged-out cookie used anymore? [Jon Aquino 2008-04-21]
@@ -183,7 +180,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_signUpNingUser($errors = array()) {
-        setcookie('xg_cookie_check','1');
         self::log($errors);
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
         $this->invitation = $this->associatedInvitation();
@@ -191,21 +187,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         $this->form = new XNC_Form(array('emailAddress' => $_GET['emailAddress'] ? $_GET['emailAddress'] : XN_Profile::current()->email));
         $this->errors = $errors;
     }
-
-    /** Script for tracking EOC-144 issues. */
-    const EOC_144_SCRIPT = "<script>
-        (function() {
-            var addParameter = function(url, name, value) {
-                var delimiter = url.indexOf('?') > -1 ? '&' : '?';
-                return url + delimiter + encodeURIComponent(name) + '=' + encodeURIComponent(value);
-            }
-            var form = document.getElementById('xg_body').getElementsByTagName('form')[0];
-            form.onsubmit = function() {
-                form.action = addParameter(form.action, 'eoc144', new Date().getTime());
-                return true;
-            }
-        })();
-    </script>";
 
     /**
      * Processes the form for signing up someone with a Ning account.
@@ -233,12 +214,11 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_signUp($errors = array()) {
-        setcookie('xg_cookie_check','1');
         self::log($errors);
         $this->target = $_GET['target'] ? $_GET['target'] : xg_absolute_url('/');
         $this->invitation = $this->associatedInvitation();
         $this->groupToJoin = $_GET['groupToJoin'];
-        $this->form = new XNC_Form(array('emailAddress' => $_GET['emailAddress'], 'birthdateMonth' => '1', 'birthdateDay' => '1', 'birthdateYear' => '1975'));
+        $this->form = new XNC_Form(array('emailAddress' => $_GET['emailAddress']));
         $this->errors = $errors;
         $this->captcha = XN_Auth_Captcha::create();
         list($this->yearOptions, $this->monthOptions, $this->dayOptions) = $this->birthdateOptions();
@@ -320,7 +300,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         } elseif (! Index_ProfileInfoFormHelper::isBirthdateValid($_POST)) {
             $errors['birthdateMonth'] = xg_html('CHOOSE_VALID_BIRTHDAY');
         }
-        if (! $_POST['captchaValue']) { $errors['captchaValue'] = xg_html('PLEASE_ENTER_CODE'); }
         if ($errors) {
             return $this->forwardOrRedirect('signUp', $_POST['emailAddress'], $_GET['target'], $_GET['groupToJoin'], $errors);
         }
@@ -330,30 +309,17 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         $profile->birthdate = $birthdate;
         if (is_array($result = $profile->save($captcha))) {
             return $this->forwardOrRedirect('signUp', $_POST['emailAddress'], $_GET['target'], $_GET['groupToJoin'],
-                    Index_AuthorizationHelper::errorMessage(key($result), 'signUp', $this->associatedInvitation(), $_GET['target'], $_GET['groupToJoin']));
+                    Index_AuthorizationHelper::errorMessage(key($result), 'signUp', $this->associatedInvitation(), $_GET['target'], $_GET['groupToJoin'], $_POST['emailAddress']));
         }
         if (is_array($result = XN_Profile::signIn($_POST['emailAddress'], $_POST['password'], array('max-age' => 2 * 365 * 24 * 60 * 60)))) {
             return $this->forwardOrRedirect('signUp', $_POST['emailAddress'], $_GET['target'], $_GET['groupToJoin'],
-                    Index_AuthorizationHelper::errorMessage(key($result), 'signUp', $this->associatedInvitation(), $_GET['target'], $_GET['groupToJoin']));
+                    Index_AuthorizationHelper::errorMessage(key($result), 'signUp', $this->associatedInvitation(), $_GET['target'], $_GET['groupToJoin'], $_POST['emailAddress']));
         }
         XG_App::sendNoCacheHeaders(true);
         $this->forwardOrRedirect('signUp', $_POST['emailAddress'], $_GET['target'], $_GET['groupToJoin']);
     }
     public function action_doSignUp_iphone() {
         $this->action_doSignUp();
-    }
-
-    /**
-     * Displays a description of what a Ning ID is.
-     *
-     * Expected GET variables:
-     *     noBack - (optional) whether to show a Close link (instead of a Back link)
-     *     previousUrl - (optional) target for the Back link
-     */
-    public function action_ningId() {
-        if ( !($this->noBack = $_GET['noBack']) ) {
-            $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
-        }
     }
 
     /**
@@ -374,7 +340,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
     }
 
     /**
-     * Displays the full text of the Ning Terms of Service
+     * Displays the full text of the Terms of Service
      *
      * Expected GET variables:
      *     previousUrl - (optional) target for the Back link
@@ -386,14 +352,13 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         }
         $this->privacyPolicyUrl = $this->_buildUrl('authorization', 'privacyPolicy', array('previousUrl' => $this->previousUrl));
         $this->networkNameHtml = xnhtmlentities(XN_Application::load()->name);
-        $this->hasCustomTermsOfService = $this->_widget->config['plugin_termsOfService'];
     }
     public function action_termsOfService_iphone() {
         $this->action_termsOfService();
     }
 
     /**
-     * Displays the full text of the Ning Privacy Policy
+     * Displays the full text of the Privacy Policy
      *
      * Expected GET variables:
      *     previousUrl - (optional) target for the Back link
@@ -405,30 +370,11 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         }
         $this->termsOfServiceUrl = $this->_buildUrl('authorization', 'termsOfService', array('previousUrl' => $this->previousUrl));
         $this->networkNameHtml = xnhtmlentities(XN_Application::load()->name);
-        $this->hasCustomPrivacyPolicy = $this->_widget->config['plugin_privacyPolicy'];
     }
     public function action_privacyPolicy_iphone() {
         $this->action_privacyPolicy();
     }
 
-    /**
-     * Displays the full text of the Ning Application Terms of Service
-     */
-    public function action_applicationTos() {
-        if ( !($this->noBack = $_GET['noBack']) ) {
-            $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
-        }
-    }
-    
-    /**
-     * Displays the full text of the Ning Application Developer Terms of Service
-     */
-    public function action_developerTos() {
-        if ( !($this->noBack = $_GET['noBack']) ) {
-            $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
-        }
-    }
-    
     /**
      * Displays troubleshooting tips for sign-in and sign-up.
      *
@@ -437,7 +383,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      *     noBack - (optional) whether to show a Close link (instead of a Back link)
      */
     public function action_problemsSigningIn() {
-        XG_LogHelper::logBasicFlows('problemsSigningIn.');
         if ( !($this->noBack = $_GET['noBack']) ) {
             $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
         }
@@ -453,7 +398,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      */
     public function action_requestPasswordReset($errors = array()) {
         self::log($errors);
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { XG_LogHelper::logBasicFlows('requestPasswordReset.'); }
         $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
         $this->form = new XNC_Form(array('previousUrl' => $this->previousUrl));
         $this->errors = $errors;
@@ -471,16 +415,9 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         if (! $_POST['emailAddress']) {
             return $this->forwardTo('requestPasswordReset', 'authorization', array(array('emailAddress' => xg_html('PLEASE_ENTER_EMAIL_ADDRESS'))));
         }
-        try {
-            if (! XN_Profile::load($_POST['emailAddress'])) {
-                return $this->forwardTo('requestPasswordReset', 'authorization', array(array('emailAddress' => xg_html('NO_ACCOUNT_WITH_EMAIL_X', xnhtmlentities($_POST['emailAddress'])))));
-            }
-        } catch (Exception $e) {
-            return $this->forwardTo('requestPasswordReset', 'authorization', array(array('emailAddress' => xg_html('NO_ACCOUNT_WITH_EMAIL_X', xnhtmlentities($_POST['emailAddress'])))));
-        }
-
+        // resetPassword() reports unknown addresses; it also limits how many can be tried
         $profile = XG_Cache::profiles($_POST['emailAddress']);
-        $fullName = XG_UserHelper::getFullName($profile);
+        $fullName = $profile ? XG_UserHelper::getFullName($profile) : '';
         $app = XN_Application::load();
         $appName = $app->name;
 
@@ -489,7 +426,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
 
         if (is_array($result = XN_Profile::resetPassword($_POST['emailAddress'], $messageSubject, $messageTemplate, $this->_buildUrl('authorization', 'editPassword')))) {
             return $this->forwardTo('requestPasswordReset', 'authorization', array(
-                    Index_AuthorizationHelper::errorMessage(key($result), 'requestPasswordReset', $this->associatedInvitation())));
+                    Index_AuthorizationHelper::errorMessage(key($result), 'requestPasswordReset', $this->associatedInvitation(), null, null, $_POST['emailAddress'])));
         }
         $this->redirectTo('passwordResetSent', 'authorization', array('previousUrl' => $_POST['previousUrl']));
     }
@@ -510,10 +447,19 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
     /**
      * Displays a form for editing one's password.
      *
+     * Expected GET variables:
+     *     reset - (optional) token from an email for people who have forgotten their password
+     *
      * @param $errors array  (optional) HTML error messages, optionally keyed by field name
      */
     public function action_editPassword($errors = array()) {
         self::log($errors);
+        if ($_GET['reset']) {
+            // The token stays valid until the password is changed, as some mail programs open links before people do
+            header('Referrer-Policy: no-referrer');
+            if (XN_Profile::signInWithToken($_GET['reset'])) { return $this->redirectTo('editPassword', 'authorization'); }
+            return $this->forwardTo('requestPasswordReset', 'authorization', array(array(xg_html('PASSWORD_LINK_EXPIRED'))));
+        }
         XG_SecurityHelper::redirectToSignInPageIfSignedOut();
         $this->form = new XNC_Form();
         $this->errors = $errors;
@@ -597,7 +543,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         $this->_widget->includeFileOnce('/lib/helpers/Index_ProfileInfoFormHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
         W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionFormHelper.php');
-        if ($errors = array_merge(Index_ProfileInfoFormHelper::validateForm(), Profiles_ProfileQuestionFormHelper::validateForm())) {
+        if ($errors = array_merge((array) Index_ProfileInfoFormHelper::validateForm(), (array) Profiles_ProfileQuestionFormHelper::validateForm())) {
             $this->forwardTo('newProfile', 'authorization', array($errors));
             return;
         }
@@ -639,7 +585,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         $info = Index_ProfileInfoFormHelper::read($this->_user);
         $this->form = new XNC_Form($info);
         list($this->yearOptions, $this->monthOptions, $this->dayOptions) = $this->birthdateOptions();
-        $this->countryOptions = array_merge(array('' => xg_text('SELECT')), Index_ProfileInfoFormHelper::popularCountries(), array('_2' => '----------------'), Index_ProfileInfoFormHelper::countries());
+        $this->countryOptions = array_merge(array('' => xg_text('SELECT')), (array) Index_ProfileInfoFormHelper::popularCountries(), array('_2' => '----------------'), (array) Index_ProfileInfoFormHelper::countries());
         if ($_SERVER['REQUEST_METHOD'] == 'POST' && $_POST['aboutQuestionsShown'] == 'Y') { $this->aboutMeHtml = null; }
     }
     public function action_profileInfoForm_iphone($args) {
@@ -651,7 +597,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
         }
         $this->form = new XNC_Form($info);
         list($this->yearOptions, $this->monthOptions, $this->dayOptions) = xg_date_options();
-        $this->countryOptions = array_merge(array('' => xg_text('SELECT')), Index_ProfileInfoFormHelper::popularCountries(), array('_2' => '----------------'), Index_ProfileInfoFormHelper::countries());
+        $this->countryOptions = array_merge(array('' => xg_text('SELECT')), (array) Index_ProfileInfoFormHelper::popularCountries(), array('_2' => '----------------'), (array) Index_ProfileInfoFormHelper::countries());
     }
 
     /**
@@ -689,7 +635,7 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
 				$users[] = $u->contributorName;
 			}
 			if (count($users) < 6) {
-                $active = array_values(Profiles_UserHelper::getActiveUsers(6, 'updatedDate'));
+                $active = array_values((array) Profiles_UserHelper::getActiveUsers(6, 'updatedDate'));
                 $users = array_slice(array_unique( array_merge($users, $active) ), 0, 6);
             }
 			$profiles = XG_Cache::profiles($users); // Profiles are returned in the random order, but we need to display featured first.
@@ -698,14 +644,6 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
 				$this->profilesToDisplay[$screenName] = $profiles[$screenName];
 			}
         }
-    }
-
-    /**
-     * Displays the footer for the sign-in page on private apps
-     *
-     * @see BAZ-3529
-     */
-    public function action_footerPrivateSignIn() {
     }
 
     /**

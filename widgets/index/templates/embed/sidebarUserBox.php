@@ -73,7 +73,7 @@ if (! $this->_user->isLoggedIn()) { ?>
             </ul>
 	</div>
         <?php W_Cache::getWidget('main')->dispatch('quickadd','bar') ?>
-	<?php if (count($this->approvalLinks)) { ?>
+	<?php if (xg_count($this->approvalLinks)) { ?>
 		<div class="xg_module_body notification">
 			<h3><?= xg_html('CONTENT_AWAITING_APPROVAL') ?></h3>
             <ul>

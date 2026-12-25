@@ -7,7 +7,7 @@
             <div class="xg_colgroup">
                 <div class="xg_3col first-child" id="column">
                     <?php
-                    if (count($this->videos) == 0) {
+                    if (xg_count($this->videos) == 0) {
                         $this->renderPartial('fragment_noVideosToApprove');
                     } else { ?>
                         <div class="xg_module">

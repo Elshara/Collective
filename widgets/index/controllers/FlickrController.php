@@ -108,7 +108,7 @@ class Index_FlickrController extends W_Controller {
 
     private static function signCall($secret, $keyValues) {
         $signedString = $secret;
-        $keyOrder = array_keys($keyValues);
+        $keyOrder = array_keys((array) $keyValues);
         sort($keyOrder);
         $method = false;
         foreach ($keyOrder as $key) {

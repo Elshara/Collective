@@ -114,7 +114,7 @@ class Profiles_MessageController extends XG_BrowserAwareController {
         $this->messageParts = XG_MessageHelper::getDefaultMessageParts();
         if ($message) {
             // also load referenced message's sender and recipients
-            $this->profiles = array_merge($this->profiles, XG_Cache::profiles($message->recipients));
+            $this->profiles = array_merge((array) $this->profiles, (array) XG_Cache::profiles($message->recipients));
             $this->profiles[$message->sender] = XG_Cache::profiles($message->sender);
             list ($this->msgSender, $this->msgRecipientList) = Profiles_MessageHelper::loadFormattedMessageUsers($message, $this->profiles);
         }
@@ -136,12 +136,12 @@ class Profiles_MessageController extends XG_BrowserAwareController {
         $allFriends = array_key_exists('allFriends', $_GET) && ($_GET['allFriends'] == 1);
 
         // filter list to only valid screenNames
-        if (count($recipients) > 0) {
+        if (xg_count($recipients) > 0) {
             XG_App::includeFileOnce('/lib/XG_ValidationHelper.php');
             $profiles = XG_Cache::profiles($recipients);
             $validRecipients = array();
             foreach ($recipients as $recipient) {
-                $profile = array_key_exists($recipient, $profiles) ?
+                $profile = array_key_exists($recipient, (array) $profiles) ?
                                 $profiles[$recipient] :
                                 null;
                 if (! is_null($profile)) {
@@ -195,6 +195,7 @@ class Profiles_MessageController extends XG_BrowserAwareController {
                 throw new Exception('Call to action_reply without id[' . $_GET['id'] . '] or folder[' . $_GET['folder'] . ']');
             }
             $id = $_GET['id'];
+            $folder = $_GET['folder'];
             $message = Profiles_MessageHelper::loadMessage($id);
         } catch (Exception $e) {
             if ($id && $folder) {
@@ -209,7 +210,7 @@ class Profiles_MessageController extends XG_BrowserAwareController {
         $page = array_key_exists('page', $_GET) ? intval($_GET['page']) : null;
         $allFriends = array_key_exists('allFriends', $_GET) && ($_GET['allFriends'] == 1);
         $recipients = array_key_exists('replyAll', $_GET) && ($_GET['replyAll'] == 1) ?
-                            array_unique(array_merge(array($message->sender), $message->recipients)) :
+                            array_unique(array_merge(array($message->sender), (array) $message->recipients)) :
                             array($message->sender);
         return $this->forwardTo('compose', 'message', array(Profiles_MessageHelper::COMPOSE_REPLY, $recipients, true, $message, $folder, $page, $allFriends));
     }
@@ -229,6 +230,7 @@ class Profiles_MessageController extends XG_BrowserAwareController {
                 throw new Exception('Call to action_reply without id[' . $_GET['id'] . '] or folder[' . $_GET['folder'] . ']');
             }
             $id = $_GET['id'];
+            $folder = $_GET['folder'];
             $message = Profiles_MessageHelper::loadMessage($id);
         } catch (Exception $e) {
             if ($id && $folder) {
@@ -288,15 +290,15 @@ class Profiles_MessageController extends XG_BrowserAwareController {
         }
         // build unique recipient list
         list ($recipients, $rejectedEmailRecipients) = Profiles_MessageHelper::buildMessageRecipientList($_POST, $friendListData);
-        if (count($rejectedEmailRecipients) > 0) {
+        if (xg_count($rejectedEmailRecipients) > 0) {
             $this->error['recipients'] = xg_html('SORRY_INVALID_EMAIL_ADDRESSES');
             return;
         }
-        if (count($recipients) < 1) {
+        if (xg_count($recipients) < 1) {
             $this->error['recipients'] = xg_html('PLEASE_ENTER_AT_LEAST_ONE_RECIPIENT');
             return;
-        } else if (count($recipients) > Profiles_MessageHelper::MAX_NUMBER_OF_RECIPIENTS) {
-            $this->error['recipients'] = xg_html('SORRY_ENTERED_N_RECIPIENTS', Profiles_MessageHelper::MAX_NUMBER_OF_RECIPIENTS, count($recipients) - Profiles_MessageHelper::MAX_NUMBER_OF_RECIPIENTS);
+        } else if (xg_count($recipients) > Profiles_MessageHelper::MAX_NUMBER_OF_RECIPIENTS) {
+            $this->error['recipients'] = xg_html('SORRY_ENTERED_N_RECIPIENTS', Profiles_MessageHelper::MAX_NUMBER_OF_RECIPIENTS, xg_count($recipients) - Profiles_MessageHelper::MAX_NUMBER_OF_RECIPIENTS);
             return;
         }
 
@@ -573,7 +575,7 @@ class Profiles_MessageController extends XG_BrowserAwareController {
         // decode JSON data
         $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
         $ids = $json->decode($_POST['ids']);
-        $screenNames = array_unique($json->decode($_POST['screenNames']));
+        $screenNames = array_unique((array) $json->decode($_POST['screenNames']));
         $folder = $_POST['folder'];
         $action = $_POST['action'];
         $page = intval($_POST['page']);

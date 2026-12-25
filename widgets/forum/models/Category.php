@@ -139,7 +139,7 @@ class Category extends W_Model {
             $category->my->alternativeIds = $categoryMetadata['alternativeIds'];
             if ($category->my->membersCanAddTopics == 'Y') { $category->my->membersCanReply = 'Y'; }
             $errors = $category->validate();
-            if (count($errors)) { xg_echo_and_throw('Invalid content: ' . var_export($errors, true)); }
+            if (xg_count($errors)) { xg_echo_and_throw('Invalid content: ' . var_export($errors, true)); }
             $categories[] = $category;
             unset($oldCategories[$category->id]);
         }
@@ -240,7 +240,7 @@ class Category extends W_Model {
         }
         array_unshift($attributeArray, strtotime($topic->my->lastEntryDate) . ' ' . $topic->id);
         if (count($attributeArray) > 10) {
-            $attributeArray = array_slice($attributeArray, 0, 5, true);
+            $attributeArray = array_slice((array) $attributeArray, 0, 5, true);
         }
         $category->my->latestDiscussionActivity = implode(',', $attributeArray);
         if ($save) {
@@ -398,15 +398,15 @@ class Category extends W_Model {
      */
     public static function addDeletedCategoryFilter($query) {
         $categories = self::findAll(true);
-        $categoryIds = array_keys(self::titlesAndIds(true));
+        $categoryIds = array_keys((array) self::titlesAndIds(true));
         if (count($categoryIds) > 100) {
-            $categoryIds = array_slice($categoryIds, 0, 100, true);
+            $categoryIds = array_slice((array) $categoryIds, 0, 100, true);
             // if we have more than 100 items in the categoryIds array, then there may be some data loss for this query.
             // TODO: perhaps use this as an opportunity to launch a background job which updates the category and topic relationships
             // to make them more straightforward, updating topic objects which are attached to an alternativeId to point them
             // to the primary id, and deleting topics that belong to deleted categories. [pcm 2008-06-04]
         }
-        if (count($categories)) {
+        if (xg_count($categories)) {
             return $query->filter( XN_Filter::any(
                          XN_Filter('my->categoryId', 'in', $categoryIds),
                          XN_Filter('my->categoryId', '=', null)
@@ -475,7 +475,7 @@ class Category extends W_Model {
         $usingCategories = $forumWidget->config['usingCategories'];
         if (is_null($usingCategories)) {
             $categories = self::findAll();
-            if (count($categories) > 1) {
+            if (xg_count($categories) > 1) {
                 $forumWidget->config['usingCategories'] = 1;
             } else {
                 $forumWidget->config['usingCategories'] = 0;

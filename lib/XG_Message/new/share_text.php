@@ -69,7 +69,7 @@ echo "\n";
 if ($share_raw_type == 'user') {
 	if ($counters) {
 		echo $descrTitle,"\n";
-		echo join("\n", $counters),"\n";
+		echo join("\n", (array) $counters),"\n";
 		echo "\n";
 	}
 } elseif ($share_raw_description) {

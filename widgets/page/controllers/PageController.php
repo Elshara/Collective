@@ -108,7 +108,7 @@ class Page_PageController extends W_Controller {
         $this->comments = $query->execute();
         $this->totalCount = $query->getTotalCount();
         $this->pageUrl = $this->_buildUrl('page', 'show', array('id' => $_GET['id'], 'page' => $_GET['page'] ? $_GET['page'] : 1));
-        if (count($this->comments) == 0 && $_GET['page'] > 0) {
+        if (xg_count($this->comments) == 0 && $_GET['page'] > 0) {
             // Deleted the last comment on the current page [Jon Aquino 2007-01-25]
             $this->redirectTo('show', 'page', array('id' => $this->page->id));
             return;
@@ -116,7 +116,7 @@ class Page_PageController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
         $this->metaDescription = $this->page->description;
         $this->metaKeywords = false;
-        if (sizeof($this->tags)) {
+        if (xg_count($this->tags)) {
             $metaKeywords =  array();
             foreach($this->tags as $tag) {
                 $metaKeywords[] = xnhtmlentities($tag);
@@ -216,8 +216,8 @@ class Page_PageController extends W_Controller {
         if ($this->canCreatePage) {
             $this->noDiscussionsMessage .= ' ' . xg_text('ADD_PAGES_CALL_TO_ACTION');
         }
-		if (count($this->pages) == 1 && !$_GET['q']) {
-            $pageID = array_keys($this->pages);
+		if (xg_count($this->pages) == 1 && !$_GET['q']) {
+            $pageID = array_keys((array) $this->pages);
             $_GET['id'] = $pageID[0];
             $this->forwardTo('show');
         }

@@ -206,14 +206,14 @@ class Events_EmbedController extends W_Controller {
                 : Event::getUpcomingEvents($cnt);
         }
 
-        if ($fix && count($this->events) == $cnt) {
+        if ($fix && xg_count($this->events) == $cnt) {
 			$this->events = $this->events->getList(); 		// transform to array
 			$this->hasEvents = array_pop($this->events); 	// pop the last event
 			if (!$this->events) {
 				$this->calendar = array();
 			}
 		} else {
-			$this->hasEvents = (bool)count($this->events);
+			$this->hasEvents = (bool)xg_count($this->events);
 		}
     }
 }

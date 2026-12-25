@@ -5,7 +5,7 @@
  * @param $attachedTo XN_Content|W_Content  An object which may have attachments
  */
 XG_App::ningLoaderRequire('xg.shared.PostLink');
-if (count(Page_FileHelper::getFileAttachments($attachedTo))) { ?>
+if (xg_count(Page_FileHelper::getFileAttachments($attachedTo))) { ?>
     <h4><?= xg_html('ATTACHMENTS') ?></h4>
     <ul class="attachments">
         <?php

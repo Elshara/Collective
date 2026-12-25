@@ -79,7 +79,7 @@ class Index_MessageCatalogReader {
         ob_end_clean();
         if ($result === false && preg_match('@(Parse error.*?Index_MessageCatalogReader.php)\(\d+\)(.*?on line.*)@u', $output, $matches)) { throw new Exception(strip_tags($matches[1] . ' ' . $matches[2])); }
         if ($result === false) { throw new Exception('Could not parse the $messages array.'); }
-        $this->data = array_merge($this->data, $messages);
+        $this->data = array_merge((array) $this->data, (array) $messages);
     }
 
     /**

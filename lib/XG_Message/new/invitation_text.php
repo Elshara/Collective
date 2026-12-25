@@ -26,7 +26,7 @@ echo xg_text('CLICK_LINK_BELOW_TO_JOIN_COLON'),"\n";
 echo $url,"\n";
 echo "\n";
 echo xg_text('IF_YOUR_CLIENT_NOLINKS'),"\n\n";
-if (!$sparse && count($members) > 0) {
+if (!$sparse && xg_count($members) > 0) {
 	$helper->delimiter();
 	echo xg_text('MEMBERS_ALREADY_ON_X', $appName),"\n";
 	$i = 0; foreach($members as $m) {

@@ -25,7 +25,7 @@ class Index_NetworkShareMode extends Index_InvitationMode {
     public function sendProper($contactList, $message, $contentId) {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_SharingHelper.php');
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
-        $profiles = XG_Cache::profiles(array_keys($this->keyByEmailAddress($contactList)));
+        $profiles = XG_Cache::profiles(array_keys((array) $this->keyByEmailAddress($contactList)));
         $screenNames = User::screenNames($profiles);
         $users = User::loadMultiple($screenNames);
         list($invitationRecipients, $linkRecipients) = $this->classifyRecipients(array(
@@ -59,7 +59,7 @@ class Index_NetworkShareMode extends Index_InvitationMode {
      * @return array two arrays of names keyed by email address: invitation recipients and link recipients
      */
     protected function classifyRecipients($args) {
-        if (array_keys($args) != array('contactList', 'users', 'currentUserCanSendInvites', 'everythingIsVisible')) { throw new Exception('Assertion failed (118271325)'); }
+        if (array_keys((array) $args) != array('contactList', 'users', 'currentUserCanSendInvites', 'everythingIsVisible')) { throw new Exception('Assertion failed (118271325)'); }
         $invitationRecipients = $linkRecipients = array();
         foreach ($args['contactList'] as $emailAddress => $contact) {
             $user = $args['users'][$emailAddress];

@@ -40,7 +40,7 @@ foreach ($this->questions as $question) {
                 } ?>
             </ul>
         <?php } else {
-            $singleSelectChoices = array_combine($choices, $choices);
+            $singleSelectChoices = array_combine((array) $choices, (array) $choices);
         ?>
             <?= $this->form->select($questionFieldName, $singleSelectChoices); ?>
         <?php } ?>
@@ -72,7 +72,7 @@ foreach ($this->questions as $question) {
 <?php
 } /* each question */ ?>
 <?php /* Emit the javascript for client-side validation */
-if (count($validations)) { ?>
+if (xg_count($validations)) { ?>
     <script type="text/javascript">
     xg.addOnRequire(function() {
         <?php

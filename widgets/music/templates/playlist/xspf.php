@@ -9,7 +9,7 @@
     <image><?= xnhtmlentities($this->playlistImage) ?></image>
     <date><?= $this->pubDate ?></date>
 <?php
-    if(count($this->tracks)>0){
+    if(xg_count($this->tracks)>0){
     ?>
     <trackList>
 <?php

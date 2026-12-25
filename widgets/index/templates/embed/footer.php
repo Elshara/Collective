@@ -80,7 +80,7 @@ if ("undefined" != typeof dojo) {
         };
         dojo.addOnLoad(onLoadHandler);
         <?php /* Must define a callback; otherwise ning.loader.require will be synchronous [Jon Aquino 2007-04-24]*/ ?>
-        ning.loader.require('<?= implode("', '", XG_App::$ningLoaderRequireArgs) ?>', onLoadHandler);
+        ning.loader.require('<?= implode("', '", (array) XG_App::$ningLoaderRequireArgs) ?>', onLoadHandler);
     })();
 }
 </script>

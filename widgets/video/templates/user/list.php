@@ -5,7 +5,7 @@
 			<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
 			<?= xg_headline($title, array('count' => $this->numUsers))?>
             <?php
-            if (count($this->users) == 0 && !isset($this->searchFor)) { ?>
+            if (xg_count($this->users) == 0 && !isset($this->searchFor)) { ?>
                 <div class="xg_module">
                     <div class="xg_module_body">
                         <p><?= xg_html('NOBODY_HAS_ADDED_VIDEOS') ?></p>

@@ -9,7 +9,7 @@ $dataArray = array();
 
 //array_push($dataArray, array('count', sizeof($this->logItems)));
 //array_push($dataArray, 'count' => sizeof($this->logItems));
-$dataArray['total'] = sizeof($this->logItems);
+$dataArray['total'] = xg_count($this->logItems);
 $dataArray['values'] = array();
     foreach($this->logItems as $item){
     	$jsonItem = array();

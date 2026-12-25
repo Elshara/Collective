@@ -227,7 +227,7 @@ class Events_InvitationController extends W_Controller {
         foreach (array_chunk($friendScreenNames, 100) as $chunk) {
             $rsvpedScreenNames += EventAttendee::getRsvpedScreenNames($chunk, $_GET['eventId']);
         }
-        $n = count($this->friends);
+        $n = xg_count($this->friends);
         for ($i = 0; $i < $n; $i++) {
             if ($rsvpedScreenNames[$this->friends[$i]['screenName']]) {
                 $this->friends[$i]['reasonToDisable'] = xg_text('ALREADY_RSVPED');

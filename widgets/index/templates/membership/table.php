@@ -3,18 +3,18 @@ XG_App::ningLoaderRequire('xg.index.membership.list');
 XG_App::includeFileOnce('/lib/XG_Message.php');
 
 /* Adjust column widths based on number of columns; currently there's just a single extra column that can be passed */
-if (!$this->showEmails && count($this->extraColumns) == 0) {
+if (!$this->showEmails && xg_count($this->extraColumns) == 0) {
     $columnWidths = array('name' => '40%', 'status' => '40%', 'date' => '15%');
 } elseif (!$this->showEmails) {
     $columnWidths = array('name' => '30%', 'status' => '30%', 'date' => '15%');
-} elseif (count($this->extraColumns) == 0) {
+} elseif (xg_count($this->extraColumns) == 0) {
     $columnWidths = array('name' => '25%', 'email' => '30%', 'status' => '25%', 'date' => '15%');
 } else {
     $columnWidths = array('name' => '20%', 'email' => '25%', 'status' => '20%', 'date' => '15%');
 }
 
-if (count($this->extraColumns)) {
-    $extraColumns = array_keys($this->extraColumns);
+if (xg_count($this->extraColumns)) {
+    $extraColumns = array_keys((array) $this->extraColumns);
     $columnWidths[$extraColumns[0]] = '15%';
 }
 

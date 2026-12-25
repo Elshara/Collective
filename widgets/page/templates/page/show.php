@@ -14,7 +14,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->page->title, null, array('me
                             <div class="wpage">
                                 <div class="description"><?= xg_resize_embeds($this->page->description, 712) ?></div>
                                 <?php
-                                if (count($this->tags)) { ?>
+                                if (xg_count($this->tags)) { ?>
                                     <p><small><?= xg_html('TAGGED_X', Page_HtmlHelper::tagLinks($this->tags)) ?></small></p>
                                 <?php
                                 }

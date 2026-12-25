@@ -118,7 +118,7 @@ class Photo_UserHelper {
                              ->filter('owner')
                              ->filter('title', 'eic', $screenName)
                              ->filter('contributorName', 'in', XN_Query::FRIENDS());
-            return count($query->execute()) > 0;
+            return xg_count($query->execute()) > 0;
         } else {
             return false;
         }
@@ -216,7 +216,7 @@ class Photo_UserHelper {
 
         $users    = $query->execute();
         $numUsers = $query->getTotalCount();
-        if (isset($_GET['test_user_count']) && count($users) > 0) {
+        if (isset($_GET['test_user_count']) && xg_count($users) > 0) {
             $user = $users[0];
             $numUsers = $_GET['test_user_count'];
             $users = array();

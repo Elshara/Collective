@@ -39,7 +39,7 @@ class Events_NegativePagingList extends XG_PagingList {
         $end    = $begin+$this->pageSize;
         if ($this->page < 0) { // do backward query
             $neg->begin($begin)->end($end);
-            $this->setResult(array_reverse($neg->execute()), $negCount, array(
+            $this->setResult(array_reverse((array) $neg->execute()), $negCount, array(
                 'prevPage'  => $negCount > $end ? $this->page-1 : '',
                 'nextPage'  => ($begin > 0 || $posCount > 0) ? ($this->page == -1 ? 1 : $this->page+1) : '',
             ));

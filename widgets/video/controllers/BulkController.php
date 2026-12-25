@@ -55,12 +55,12 @@ class Video_BulkController extends W_Controller {
         if ($changed < $limit && ! $_GET['onlyVideos']) {
             $x = Comment::getCommentsBy($user, 0, $limit - $changed, null, 'createdDate','asc', array('my->attachedToType' => 'Video'));
             Comment::removeComments($x['comments']);
-            $changed += count($x['comments']);
+            $changed += xg_count($x['comments']);
         }
         if ($changed < $limit) {
             $x = Comment::getCommentsForContentBy($user, 0, $limit - $changed, null, 'createdDate','asc', array('my->attachedToType' => 'Video'));
             Comment::removeComments($x['comments']);
-            $changed += count($x['comments']);
+            $changed += xg_count($x['comments']);
         }
         if ($changed < $limit) {
             $x = Video_VideoHelper::getSortedVideos($this->_user, array('contributor' => $user), null, 0, $limit - $changed);
@@ -92,7 +92,7 @@ class Video_BulkController extends W_Controller {
         if ($changed < $limit) {
             $x = Comment::getCommentsFor($_GET['id'], 0, $limit - $changed);
             Comment::removeComments($x['comments']);
-            $changed += count($x['comments']);
+            $changed += xg_count($x['comments']);
         }
         if ($changed < $limit) {
             Video_VideoHelper::deleteVideos(array($video), $limit - $changed);
@@ -172,8 +172,8 @@ class Video_BulkController extends W_Controller {
         		Video_VideoHelper::updateVideoCount($users[$n], TRUE);
 			}
 		}
-        $this->contentRemaining = count($videos) >= $limit ? 1 : 0;
-        return array('changed' => count($videos), 'remaining' => $this->contentRemaining);
+        $this->contentRemaining = xg_count($videos) >= $limit ? 1 : 0;
+        return array('changed' => xg_count($videos), 'remaining' => $this->contentRemaining);
     }
 
     /**

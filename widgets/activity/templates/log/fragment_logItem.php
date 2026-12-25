@@ -23,8 +23,8 @@ try {
     $contentIds     = explode(',',$item->my->contents);
     if (mb_strlen(trim($item->my->contents)) && is_null(XG_Cache::content($contentIds[0]))) {
         // if we have a multi item object, determine if only the first item has been deleted and show the rest: BAZ-9015
-        if (count($contentIds) > 1 && ! is_null(XG_Cache::content($contentIds[1]))) {
-            $contentIds = array_slice($contentIds, 1);
+        if (xg_count($contentIds) > 1 && ! is_null(XG_Cache::content($contentIds[1]))) {
+            $contentIds = array_slice((array) $contentIds, 1);
         } else {
             ob_end_clean();
             return;
@@ -126,9 +126,9 @@ try {
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_GROUP)&&($item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT)){
         XG_App::includeFileOnce('/lib/XG_GroupHelper.php');
         $group = XG_Cache::content($contentIds[0]);
-        $contentIds = array_unique($contentIds); ?>
+        $contentIds = array_unique((array) $contentIds); ?>
         <span class="message"><?php
-        if(count($contentIds) == 1){
+        if(xg_count($contentIds) == 1){
             $item->title    = xg_text('X_CREATED_A_GROUP_Y', $fullname, xg_excerpt($group->title,$titleMaxLength));
             $item->my->link = XG_GroupHelper::buildUrl('groups', 'group', 'show', array('id' => $contentIds[0]));
             $groupLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($group->title,$titleMaxLength)).'</a>'; ?>
@@ -136,7 +136,7 @@ try {
         } else {
             $item->title    = xg_text('X_CREATED_Y_NEW_GROUPS', $fullname, xg_excerpt($group->title,$titleMaxLength));
             $item->my->link = W_Cache::getWidget('groups')->buildUrl('group', 'list'); ?>
-            <?= xg_html('X_CREATED_Y_NEW_GROUPS', $who, count($contentIds)) ?>. <a href="<?= $item->my->link ?>"><?= xg_html('VIEW_GROUPS')?></a></span><?php
+            <?= xg_html('X_CREATED_Y_NEW_GROUPS', $who, xg_count($contentIds)) ?>. <a href="<?= $item->my->link ?>"><?= xg_html('VIEW_GROUPS')?></a></span><?php
         }
         echo $timeStamp;
     }
@@ -145,20 +145,20 @@ try {
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_BLOG)&&($item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT)){
         $blogPost = XG_Cache::content($contentIds[0]); ?>
         <span class="message"><?php
-        if(count($contentIds) == 1){
+        if(xg_count($contentIds) == 1){
             $item->title    = xg_text('X_ADDED_THE_BLOG_POST_Y', $fullname, BlogPost::getTextTitle($blogPost, $titleMaxLength));
             $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[0];
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(BlogPost::getTextTitle($blogPost, $titleMaxLength)).'</a>'; ?>
             <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_THE_BLOG_POST_Y', $postLink):xg_html('X_ADDED_THE_BLOG_POST_Y', $who, $postLink) ?></span><?php
         } else {
-            $item->title    = xg_text('X_ADDED_Y_BLOG_POSTS', $fullname,  count($contentIds));
+            $item->title    = xg_text('X_ADDED_Y_BLOG_POSTS', $fullname,  xg_count($contentIds));
             $item->my->link = W_Cache::getWidget('profiles')->buildUrl('blog', 'list', array(
                 // Fix for BAZ-7916: when the future post is published,
                 // contributorName is the person who triggered publishing and not the actual post author.
                 // It also fixes the case when the publishing was triggered by the anonymous user.
-                'user' => count($members) == 1 ? $members[0] : $item->contributorName)
+                'user' => xg_count($members) == 1 ? $members[0] : $item->contributorName)
             ); ?>
-            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_Y_BLOG_POSTS', count($contentIds)):xg_html('X_ADDED_Y_BLOG_POSTS', $who, count($contentIds)) ?>. <a href="<?= xnhtmlentities($item->my->link) ?>"><?=
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_Y_BLOG_POSTS', xg_count($contentIds)):xg_html('X_ADDED_Y_BLOG_POSTS', $who, xg_count($contentIds)) ?>. <a href="<?= xnhtmlentities($item->my->link) ?>"><?=
             ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('VIEW_YOUR_BLOG_POSTS'):xg_html('VIEW_XS_BLOG_POSTS', xnhtmlentities($fullname)) ?></a></span><?php
         }
         echo $timeStamp;
@@ -168,15 +168,15 @@ try {
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_TOPIC)&&($item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT)){
         $topic = XG_Cache::content($contentIds[0]); ?>
         <span class="message"><?php
-        if(count($contentIds) == 1){
+        if(xg_count($contentIds) == 1){
             $item->title    = xg_text('X_STARTED_A_DISCUSSION_Y', $fullname, xg_excerpt($topic->title,$titleMaxLength));
             $item->my->link = xg_origin() .'/xn/detail/' . $contentIds[0];
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($topic->title,$titleMaxLength)).'</a>'; ?>
             <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y', $postLink):xg_html('X_STARTED_A_DISCUSSION_Y', $who, $postLink) ?></span><?php
         } else {
-            $item->title    = xg_text('X_STARTED_Y_FORUM_POSTS', $fullname,  count($contentIds));
+            $item->title    = xg_text('X_STARTED_Y_FORUM_POSTS', $fullname,  xg_count($contentIds));
             $item->my->link = W_Cache::getWidget('forum')->buildUrl('topic', 'listForContributor', array('user' => $item->contributorName)); ?>
-            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS', count($contentIds)):xg_html('X_STARTED_Y_FORUM_POSTS', $who, count($contentIds)) ?>. <a href="<?= xnhtmlentities($item->my->link) ?>"><?=
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS', xg_count($contentIds)):xg_html('X_STARTED_Y_FORUM_POSTS', $who, xg_count($contentIds)) ?>. <a href="<?= xnhtmlentities($item->my->link) ?>"><?=
             ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('VIEW_YOUR_DISCUSSIONS'):xg_html('VIEW_XS_DISCUSSIONS', xnhtmlentities($fullname)) ?></a></span><?php
         }
         echo $timeStamp;
@@ -191,14 +191,14 @@ try {
         <span class="message"><?php
         // Why are we urlencoding the titles? [Jon Aquino 2008-05-14]
         $groupTitleLink = '<a href="' . XG_GroupHelper::buildUrl('groups','group','show',array('id' => $topic->my->groupId)) . '">' . xnhtmlentities(urldecode($titles[0])) . '</a>';
-        if(count($contentIds) == 2){
+        if(xg_count($contentIds) == 2){
             $item->title    = xg_text('X_STARTED_A_DISCUSSION_Y_IN_GROUP', $fullname, xg_excerpt($topic->title,$titleMaxLength), urldecode($titles[0]));
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($topic->title,$titleMaxLength)).'</a>'; ?>
             <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y_IN_GROUP', $postLink, $groupTitleLink ):xg_html('X_STARTED_A_DISCUSSION_Y_IN_GROUP', $who, $postLink, $groupTitleLink) ?></span><?php
         } else {
-            $contentIds = array_unique($contentIds);
-            $item->title    = xg_text('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $fullname,  count($contentIds)-1, $groupTitleLink);?>
-            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS_IN_GROUP', count($contentIds)-1,$groupTitleLink ):xg_html('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $who, count($contentIds)-1, $groupTitleLink) ?></span><?php
+            $contentIds = array_unique((array) $contentIds);
+            $item->title    = xg_text('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $fullname,  xg_count($contentIds)-1, $groupTitleLink);?>
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS_IN_GROUP', xg_count($contentIds)-1,$groupTitleLink ):xg_html('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $who, xg_count($contentIds)-1, $groupTitleLink) ?></span><?php
         }
         echo $timeStamp;
     }
@@ -265,21 +265,21 @@ try {
             $photo->title = xg_text('UNTITLED');
         }
         $userSet = $who;
-        if (count($screenNames > 1)) {
+        if (xg_count($screenNames > 1)) {
             // remove dups so our count doesn't get weird
-            $screenNames = array_unique($screenNames);
+            $screenNames = array_unique((array) $screenNames);
         }
         // TODO: Do not use xg_html('AND') - it is English-specific, and
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
-        if (count($screenNames) == 2) {
+        if (xg_count($screenNames) == 2) {
             $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
         }
-        if (count($screenNames) == 3) {
+        if (xg_count($screenNames) == 3) {
             $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
         }
-        if (count($screenNames) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+        if (xg_count($screenNames) > 3) {
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',xg_count($screenNames)-3) . ' ';
         }
 
          ?>
@@ -300,21 +300,21 @@ try {
             $album->title = xg_text('UNTITLED');
         }
         $userSet = $who;
-        if (count($screenNames > 1)) {
+        if (xg_count($screenNames > 1)) {
             // remove dups so our count doesn't get weird
-            $screenNames = array_unique($screenNames);
+            $screenNames = array_unique((array) $screenNames);
         }
         // TODO: Do not use xg_html('AND') - it is English-specific, and
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
-        if (count($screenNames) == 2) {
+        if (xg_count($screenNames) == 2) {
             $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
         }
-        if (count($screenNames) == 3) {
+        if (xg_count($screenNames) == 3) {
             $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
         }
-        if (count($screenNames) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+        if (xg_count($screenNames) > 3) {
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',xg_count($screenNames)-3) . ' ';
         } ?>
         <span class="message">
         <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_ALBUM_TITLE',$href, xnhtmlentities($album->title)):xg_html('X_LINK_COMMENTED_ON_ALBUM_TITLE', $userSet, $href, xnhtmlentities($album->title)) ?>
@@ -333,21 +333,21 @@ try {
             case XG_ActivityHelper::CATEGORY_NEW_COMMENT:
                 $comment = XG_Cache::content($contentIds[1]);
                 $userSet = $who;
-                if (count($screenNames > 1)) {
+                if (xg_count($screenNames > 1)) {
                     // remove dups so our count doesn't get weird
-                    $screenNames = array_unique($screenNames);
+                    $screenNames = array_unique((array) $screenNames);
                 }
                 // TODO: Do not use xg_html('AND') - it is English-specific, and
                 // not translatable to all languages. Instead use
                 // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
-                if (count($screenNames) == 2) {
+                if (xg_count($screenNames) == 2) {
                     $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
                 }
-                if (count($screenNames) == 3) {
+                if (xg_count($screenNames) == 3) {
                     $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
                 }
-                if (count($screenNames) > 3) {
-                    $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+                if (xg_count($screenNames) > 3) {
+                    $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',xg_count($screenNames)-3) . ' ';
                 }
                 if (XG_App::onMyProfilePage() && $isProfile && $this->_user->screenName == $username) {
                     echo '<span class="message">' . xg_html('YOU_COMMENTED_ON_EVENT_TITLE', $href, xnhtmlentities($event->title)) . '</span>';
@@ -393,21 +393,21 @@ try {
             $video->title = xg_text('UNTITLED');
         }
         $userSet = $who;
-        if (count($screenNames > 1)) {
+        if (xg_count($screenNames > 1)) {
             // remove dups so our count doesn't get weird
-            $screenNames = array_unique($screenNames);
+            $screenNames = array_unique((array) $screenNames);
         }
         // TODO: Do not use xg_html('AND') - it is English-specific, and
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-16]
-        if (count($screenNames) == 2) {
+        if (xg_count($screenNames) == 2) {
             $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>';
         }
-        if (count($screenNames) == 3) {
+        if (xg_count($screenNames) == 3) {
             $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a>';
         }
-        if (count($screenNames) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
+        if (xg_count($screenNames) > 3) {
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_origin() . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',xg_count($screenNames)-3) . ' ';
         }
 
          ?>
@@ -424,17 +424,17 @@ try {
         ){
         $firstTracks = array();
         for($i=0; $i < 4; $i++){
-            if ($i >= count($contentIds)) continue;
+            if ($i >= xg_count($contentIds)) continue;
             $firstTracks[] = XG_Cache::content($contentIds[$i]);
         }
         if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_HOME_TRACK){
-            $item->title    = xg_text('X_NEW_SONGS_ADDED_TO_APPNAME', count($contentIds), $appName);
+            $item->title    = xg_text('X_NEW_SONGS_ADDED_TO_APPNAME', xg_count($contentIds), $appName);
             $item->my->link = xg_origin();
             ?><span class="message"> <?= xnhtmlentities($item->title) ?></span><?php
         } else {
-            $item->title    = xg_text('Y_ADDED_X_SONGS', count($contentIds), $fullname);
+            $item->title    = xg_text('Y_ADDED_X_SONGS', xg_count($contentIds), $fullname);
             $item->my->link = xg_origin() . User::quickProfileUrl($username);
-            ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_SONGS', count($contentIds)):xg_html('Y_ADDED_X_SONGS', count($contentIds), $who) ?></span><?php
+            ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_SONGS', xg_count($contentIds)):xg_html('Y_ADDED_X_SONGS', xg_count($contentIds), $who) ?></span><?php
         }
         echo $timeStamp;
         //@TODO generate enclosure if rss
@@ -447,22 +447,22 @@ try {
         W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_SecurityHelper.php');
         $firstVideos = array();
         for($i=0; $i < 3; $i++){
-            if ($i >= count($contentIds)) continue;
+            if ($i >= xg_count($contentIds)) continue;
             $video = XG_Cache::content($contentIds[$i]);
             if ( (($isProfile)&&(! $error = Video_SecurityHelper::checkVisibleToCurrentUser($this->_user, $video)))||
                  ((!$isProfile)&&($video->my->visibility == 'all')) ) {
                 $firstVideos[] = $video;
             }
         }
-        if(count($firstVideos)==0) { throw new Exception("Empty item."); }
+        if(xg_count($firstVideos)==0) { throw new Exception("Empty item."); }
         W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_VideoHelper.php');
-        $item->title    = xg_text('Y_ADDED_X_VIDEOS', count($contentIds), $fullname);
-        $item->my->link = (count($contentIds)>1) ?
+        $item->title    = xg_text('Y_ADDED_X_VIDEOS', xg_count($contentIds), $fullname);
+        $item->my->link = (xg_count($contentIds)>1) ?
          W_Cache::getWidget('video')->buildUrl('video', 'listForContributor', array('screenName' => $username)) :
          W_Cache::getWidget('video')->buildUrl('video', 'show', array('id' => $firstVideos[0]->id)) ;
         //@TODO generate enclosure if rss
-         ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_VIDEOS', count($contentIds)):xg_html('Y_ADDED_X_VIDEOS', count($contentIds), $who) ?> <a href="<?= $item->my->link
-          ?>"><?=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_VIDEOS'):xg_excerpt($firstVideos[0]->title,$titleMaxLength)) ?></a></span>
+         ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_VIDEOS', xg_count($contentIds)):xg_html('Y_ADDED_X_VIDEOS', xg_count($contentIds), $who) ?> <a href="<?= $item->my->link
+          ?>"><?=  xnhtmlentities((xg_count($contentIds)>1)?xg_text('VIEW_VIDEOS'):xg_excerpt($firstVideos[0]->title,$titleMaxLength)) ?></a></span>
           <?= $timeStamp ?>
           <?php
         $this->renderPartial('fragment_thumb_videos', 'log', array('videos' => $firstVideos));
@@ -473,20 +473,20 @@ try {
         W_Cache::getWidget('photo')->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $firstPhotos = array();
         for($i=0; $i < 4; $i++){
-            if ($i >= count($contentIds)) continue;
+            if ($i >= xg_count($contentIds)) continue;
             $photo = XG_Cache::content($contentIds[$i]);
             if ( (($isProfile)&&(! $error = Photo_SecurityHelper::checkVisibleToCurrentUser($this->_user, $photo)))||
                  ((!$isProfile)&&($photo->my->visibility == 'all')) ) {
                 $firstPhotos[] = $photo;
             }
         }
-        if(count($firstPhotos)==0) { throw new Exception("Empty item."); }
-        $item->title    = xg_text('Y_ADDED_X_PHOTOS', count($contentIds), $fullname);
-        $item->my->link = (count($contentIds)>1) ?
+        if(xg_count($firstPhotos)==0) { throw new Exception("Empty item."); }
+        $item->title    = xg_text('Y_ADDED_X_PHOTOS', xg_count($contentIds), $fullname);
+        $item->my->link = (xg_count($contentIds)>1) ?
             W_Cache::getWidget('photo')->buildUrl('photo', 'listForContributor', array('screenName' => $username)) :
              W_Cache::getWidget('photo')->buildUrl('photo', 'show', array('id' => $firstPhotos[0]->id));
-        ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_PHOTOS', count($contentIds)):xg_html('Y_ADDED_X_PHOTOS', count($contentIds), $who) ?> <a href="<?= $item->my->link
-         ?>"><?=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_PHOTOS'):xg_excerpt($firstPhotos[0]->title,$titleMaxLength)) ?></a></span>
+        ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_PHOTOS', xg_count($contentIds)):xg_html('Y_ADDED_X_PHOTOS', xg_count($contentIds), $who) ?> <a href="<?= $item->my->link
+         ?>"><?=  xnhtmlentities((xg_count($contentIds)>1)?xg_text('VIEW_PHOTOS'):xg_excerpt($firstPhotos[0]->title,$titleMaxLength)) ?></a></span>
          <?= $timeStamp ?>
          <?php
          $this->renderPartial('fragment_thumb_photos', 'log', array('photos' => $firstPhotos));
@@ -497,19 +497,19 @@ try {
         W_Cache::getWidget('photo')->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
         $firstAlbums = array();
         for($i=0; $i < 4; $i++){
-            if ($i >= count($contentIds)) continue;
+            if ($i >= xg_count($contentIds)) continue;
             $album = XG_Cache::content($contentIds[$i]);
             if ($album->my->hidden != 'Y') {
                 $firstAlbums[] = $album;
             }
         }
-        if(count($firstAlbums)==0) { throw new Exception("Empty item."); }
-        $item->title    = xg_text('Y_ADDED_X_ALBUMS', count($contentIds), $fullname);
-        $item->my->link = (count($contentIds)>1) ?
+        if(xg_count($firstAlbums)==0) { throw new Exception("Empty item."); }
+        $item->title    = xg_text('Y_ADDED_X_ALBUMS', xg_count($contentIds), $fullname);
+        $item->my->link = (xg_count($contentIds)>1) ?
             W_Cache::getWidget('photo')->buildUrl('album', 'listForOwner', array('screenName' => $username)) :
              W_Cache::getWidget('photo')->buildUrl('album', 'show', array('id' => $firstAlbums[0]->id));
-        ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_ALBUMS', count($contentIds)):xg_html('Y_ADDED_X_ALBUMS', count($contentIds), $who) ?> <a href="<?= $item->my->link
-         ?>"><?=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_ALBUMS'):xg_excerpt($firstAlbums[0]->title,$titleMaxLength)) ?></a></span>
+        ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_ALBUMS', xg_count($contentIds)):xg_html('Y_ADDED_X_ALBUMS', xg_count($contentIds), $who) ?> <a href="<?= $item->my->link
+         ?>"><?=  xnhtmlentities((xg_count($contentIds)>1)?xg_text('VIEW_ALBUMS'):xg_excerpt($firstAlbums[0]->title,$titleMaxLength)) ?></a></span>
          <?= $timeStamp ?>
          <?php
          $this->renderPartial('fragment_thumb_albums', 'log', array('albums' => $firstAlbums));
@@ -517,20 +517,20 @@ try {
 
     //member joined a group
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_GROUP)&&($item->my->category == XG_ActivityHelper::CATEGORY_CONNECTION)){
-        $contentIds = array_unique($contentIds);
+        $contentIds = array_unique((array) $contentIds);
         XG_App::includeFileOnce('/lib/XG_GroupHelper.php');
         $group = XG_Cache::content($contentIds[0]);
          ?>
         <span class="message"><?php
-        if(count($contentIds) == 1){
+        if(xg_count($contentIds) == 1){
             $item->title    = xg_text('X_JOINED_THE_GROUP_Y', $fullname, xg_excerpt($group->title,$titleMaxLength));
             $item->my->link = XG_GroupHelper::buildUrl('groups', 'group', 'show', array('id' => $contentIds[0]));
             $groupLink = '<a href="'.xnhtmlentities($item->my->link) .'">'.xnhtmlentities(xg_excerpt($group->title,$titleMaxLength)).'</a>'; ?>
             <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_THE_GROUP_X', $groupLink):xg_html('X_JOINED_THE_GROUP_Y', $who, $groupLink) ?></span><?php
         } else {
-            $item->title    = xg_text('X_JOINED_Y_GROUPS', $fullname, count($contentIds));
+            $item->title    = xg_text('X_JOINED_Y_GROUPS', $fullname, xg_count($contentIds));
             $item->my->link = W_Cache::getWidget('groups')->buildUrl('group', 'list'); ?>
-            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_X_GROUPS', count($contentIds)):xg_html('X_JOINED_Y_GROUPS', $who, count($contentIds)) ?>. <a href="<?= $item->my->link ?>"><?= xg_html('VIEW_GROUPS')?></a></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_X_GROUPS', xg_count($contentIds)):xg_html('X_JOINED_Y_GROUPS', $who, xg_count($contentIds)) ?>. <a href="<?= $item->my->link ?>"><?= xg_html('VIEW_GROUPS')?></a></span><?php
         }
         echo $timeStamp;
     }
@@ -592,7 +592,7 @@ try {
         $featuredItem = XG_Cache::content($contentIds[0]);
         $featuredItemPartialRenderVars = array(
             'item' => $featuredItem,
-            'itemCount' => count($contentIds),
+            'itemCount' => xg_count($contentIds),
             'fullname' => $fullname,
             'username' => $username,
             'who' => $who,
@@ -660,7 +660,7 @@ try {
         switch ($item->my->subcategory) {
             case XG_ActivityHelper::SUBCATEGORY_PHOTO:
                 W_Cache::getWidget('photo')->includeFileOnce('/lib/helpers/Photo_SecurityHelper.php');
-                $totalPhotos = count($contentIds);
+                $totalPhotos = xg_count($contentIds);
                 $featuredItemPartialRenderVars['photos'] = array();
                 for ($i = 0; $i < 4 && $i < $totalPhotos; $i++) {
                     $photo = XG_Cache::content($contentIds[$i]);
@@ -672,7 +672,7 @@ try {
 
             case XG_ActivityHelper::SUBCATEGORY_VIDEO:
                 W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_SecurityHelper.php');
-                $totalVideos = count($contentIds);
+                $totalVideos = xg_count($contentIds);
                 $featuredItemPartialRenderVars['videos'] = array();
                 for ($i = 0; $i < 3 && $i < $totalVideos; $i++) {
                     $video = XG_Cache::content($contentIds[$i]);

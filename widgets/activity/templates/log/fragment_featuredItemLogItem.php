@@ -20,7 +20,7 @@ if (XG_App::onMyProfilePage()) {
     )
     . '</span>';
 } else if (XG_App::onProfilePage() && $item->type == 'User'){
-    if (count($members) > 1) {
+    if (xg_count($members) > 1) {
         echo '<span class="message">'
         . xg_html('THIS_PROFILE_WAS_FEATURED')
         . '</span>';

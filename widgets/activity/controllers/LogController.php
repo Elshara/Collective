@@ -16,7 +16,7 @@ class Activity_LogController extends XG_BrowserAwareController {
         if($_REQUEST['isProfile'])  $this->isProfile    = urldecode($_REQUEST['isProfile']);
         $contentIds = explode(',',$_REQUEST['idList']);
         $logData    = XG_ActivityHelper::getUserActivityLog(null, 0, 100, $contentIds);
-        if (count($logData ['items']) <= 0) {  throw new Exception('User '.$this->_user->screenName.' tried to access delete page for contents: '.$_REQUEST['idList'].' (9990909840486344)'); }
+        if (xg_count($logData ['items']) <= 0) {  throw new Exception('User '.$this->_user->screenName.' tried to access delete page for contents: '.$_REQUEST['idList'].' (9990909840486344)'); }
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if($this->cancelUrl) {
                  $success       = false;
@@ -110,7 +110,7 @@ class Activity_LogController extends XG_BrowserAwareController {
 		// increase our chances to show 20 items. [Andrey 2008-09-12]
 		$logData = XG_ActivityHelper::getUserActivityLog(null, $offset, intval($offset + $this->pageSize * 1.5));
         $this->logItems = $logData['items'];
-        $this->showNextLink = (count($this->logItems) > $this->pageSize);
+        $this->showNextLink = (xg_count($this->logItems) > $this->pageSize);
         array_pop($this->logItems);
 	}
 }

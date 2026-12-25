@@ -67,7 +67,7 @@ abstract class XG_AbstractMessageCatalog {
             $args[0] = $text;
         }
 
-        return @call_user_func_array('sprintf', $args);
+        return @call_user_func_array('sprintf', (array) $args);
     }
 
     /**

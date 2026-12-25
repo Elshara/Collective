@@ -45,7 +45,7 @@ class Index_MembersEndpointHelper {
      * @return string  the contents of the feed
      */
     protected function buildFeedProper($users, $time) {
-        $feed = '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:xn="http://www.ning.com/atom/1.0"><title type="text" /><xn:size>' . count($users) . '</xn:size><updated>' . xg_xmlentities(date('c', $time)) . '</updated>';
+        $feed = '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:xn="http://www.ning.com/atom/1.0"><title type="text" /><xn:size>' . xg_count($users) . '</xn:size><updated>' . xg_xmlentities(date('c', $time)) . '</updated>';
         foreach ($users as $user) {
             $feed .= '<entry>'
                 . '<id>' . xg_xmlentities($user['profileUrl']) . '</id>'

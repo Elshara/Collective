@@ -65,7 +65,7 @@ abstract class ActivityRendererIPhone {
      */
     public function prepareTemplateData() {
         return array(
-                        call_user_func_array('xg_html', $this->textArgs),
+                        call_user_func_array('xg_html', (array) $this->textArgs),
                         xg_elapsed_time($this->item->createdDate),
                         $this->getIcon(),
                         $this->extraContent,
@@ -83,7 +83,7 @@ abstract class ActivityRendererIPhone {
 		if ($this->prepareData() === false) {
 			return '';
 		}
-        return call_user_func_array('sprintf', array_merge(array($this->getTemplate()), $this->prepareTemplateData()));
+        return call_user_func_array('sprintf', array_merge(array($this->getTemplate()), (array) $this->prepareTemplateData()));
     }
 
     /**
@@ -121,21 +121,21 @@ abstract class ActivityRendererIPhone {
      */
     public function getUserSet() {
         $userSet = $this->getActorLink();
-        if (count($this->members > 1)) {
+        if (xg_count($this->members > 1)) {
             // remove dups so our count doesn't get weird
-            $this->members = array_unique($this->members);
+            $this->members = array_unique((array) $this->members);
         }
         // TODO: Do not use xg_html('AND') - it is English-specific, and
         // not translatable to all languages. Instead use
         // xg_html('LIST', \$n, \$item1, \$item2, ...) [Jon Aquino 2008-08-18]
-        if (count($this->members) == 2) {
+        if (xg_count($this->members) == 2) {
             $userSet .= ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[1]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[1])).'</a>';
         }
-        if (count($this->members) == 3) {
+        if (xg_count($this->members) == 3) {
             $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[1]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[1])).'</a>' . ' ' . xg_text('AND') . ' ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[2]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[2])).'</a>';
         }
-        if (count($this->members) > 3) {
-            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[1]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[2]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($this->members)-3) . ' ';
+        if (xg_count($this->members) > 3) {
+            $userSet .= ', ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[1]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities(xg_absolute_url(User::quickProfileUrl($this->members[2]))).'">'.xnhtmlentities(XG_FullNameHelper::fullName($this->members[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',xg_count($this->members)-3) . ' ';
         }
         return $userSet;
     }
@@ -177,7 +177,7 @@ class FriendRenderer extends ActivityRendererIPhone {
         // friend request accepted
         if($this->item->my->category == XG_ActivityHelper::CATEGORY_CONNECTION) {
             // TODO: Support multiple friends. See Activity_LogHelper->friendshipMessageHtml() [Jon Aquino 2008-08-07]
-            if (count($this->members) == 2) {
+            if (xg_count($this->members) == 2) {
                 $name = xnhtmlentities(XG_FullNameHelper::fullName($this->members[1]));
                 $this->textArgs = array('X_AND_Y_ARE_NOW_FRIENDS', self::getActorLink(), $name);
                 $this->contentLink = xg_absolute_url(User::quickProfileUrl($this->members[1]));
@@ -195,8 +195,8 @@ class GroupRenderer extends ActivityRendererIPhone {
 
     public function prepareData() {
         if ($this->item->my->category == XG_ActivityHelper::CATEGORY_CONNECTION) {
-            $this->contentIds = array_unique($this->contentIds);
-            if (count($this->contentIds) == 1) {
+            $this->contentIds = array_unique((array) $this->contentIds);
+            if (xg_count($this->contentIds) == 1) {
             	if (!$group = $this->content($this->contentIds[0])) {
             		return false;
 				}
@@ -208,10 +208,10 @@ class GroupRenderer extends ActivityRendererIPhone {
 			if (!$group = $this->content($this->contentIds[0])) {
 				return false;
 			}
-            if(count($this->contentIds) == 1){
+            if(xg_count($this->contentIds) == 1){
                 $this->textArgs = array('X_CREATED_A_GROUP_Y', self::getActorLink(), xnhtmlentities(xg_excerpt($group->title, self::MAX_TITLE_LENGTH)));
             } else {
-                $this->textArgs = array('X_CREATED_Y_NEW_GROUPS', self::getActorLink(), count($this->contentIds));
+                $this->textArgs = array('X_CREATED_Y_NEW_GROUPS', self::getActorLink(), xg_count($this->contentIds));
             }
 		} else {
 			return false;
@@ -227,14 +227,14 @@ class GroupTopicRenderer extends ActivityRendererIPhone {
     public function prepareData() {
         if ($this->item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT) {
             $titles = explode(',', $this->item->my->titles);
-            $this->contentIds = array_unique($this->contentIds);
-            if(count($this->contentIds) == 2){
+            $this->contentIds = array_unique((array) $this->contentIds);
+            if(xg_count($this->contentIds) == 2){
 				if (!$topic = $this->content($this->contentIds[0])) {
 					return false;
 				}
                 $this->textArgs = array('X_STARTED_A_DISCUSSION_Y_IN_GROUP', self::getActorLink(), qh($topic->title), xnhtmlentities(xg_excerpt(urldecode($titles[0]), self::MAX_TITLE_LENGTH)));
             } else {
-                $this->textArgs = array('X_STARTED_Y_FORUM_POSTS_IN_GROUP', self::getActorLink(), count($this->contentIds)-1, xnhtmlentities(xg_excerpt(urldecode($titles[0]), self::MAX_TITLE_LENGTH)));
+                $this->textArgs = array('X_STARTED_Y_FORUM_POSTS_IN_GROUP', self::getActorLink(), xg_count($this->contentIds)-1, xnhtmlentities(xg_excerpt(urldecode($titles[0]), self::MAX_TITLE_LENGTH)));
             }
 		} else {
 			return false;
@@ -252,10 +252,10 @@ class BlogRenderer extends ActivityRendererIPhone {
 			if (!$blogPost = $this->content($this->contentIds[0])) {
 				return false;
 			}
-            if(count($this->contentIds) == 1){
+            if(xg_count($this->contentIds) == 1){
                 $this->textArgs = array('X_ADDED_THE_BLOG_POST_Y', self::getActorLink(), BlogPost::getTextTitle($blogPost,self::MAX_TITLE_LENGTH));
             } else {
-                $this->textArgs = array('X_ADDED_Y_BLOG_POSTS', self::getActorLink(), count($this->contentIds));
+                $this->textArgs = array('X_ADDED_Y_BLOG_POSTS', self::getActorLink(), xg_count($this->contentIds));
             }
 		} elseif ($this->item->my->category == XG_ActivityHelper::CATEGORY_NEW_COMMENT) {
 			if (!$blogPost = $this->content($this->contentIds[1])) {
@@ -308,11 +308,11 @@ class PhotoRenderer extends ActivityRendererIPhone {
             }
             $this->textArgs = array('X_COMMENTED_ON_PHOTO_TITLE_NO_LINK', $this->getUserSet(), xnhtmlentities(xg_excerpt($photo->title, self::MAX_TITLE_LENGTH)));
 		} elseif ($this->item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT) {
-            $this->textArgs = array('Y_ADDED_X_PHOTOS', count($this->contentIds), self::getActorLink());
+            $this->textArgs = array('Y_ADDED_X_PHOTOS', xg_count($this->contentIds), self::getActorLink());
 
             $thumbnails = array();
             $this->extraContent = '';
-			for ($i = $j = 0; $i < count($this->contentIds) && $j < 4; $i++) {
+			for ($i = $j = 0; $i < xg_count($this->contentIds) && $j < 4; $i++) {
 				if (!$photo = $this->content($this->contentIds[$i])) {
 					continue;
 				}
@@ -356,7 +356,7 @@ class VideoRenderer extends ActivityRendererIPhone {
             $this->textArgs = array('X_COMMENTED_ON_VIDEO_TITLE_NO_LINK', $this->getUserSet(), xnhtmlentities(xg_excerpt($video->title, self::MAX_TITLE_LENGTH)));
 		} else if ($this->item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT) {
         	$this->extraContent = $this->extraText = $this->contentLink = '';
-			for ($i = $j = 0; $i < count($this->contentIds) && $j < 3; $i++) {
+			for ($i = $j = 0; $i < xg_count($this->contentIds) && $j < 3; $i++) {
 				if (!$video = $this->content($this->contentIds[$i])) {
 					continue;
 				}
@@ -377,7 +377,7 @@ class VideoRenderer extends ActivityRendererIPhone {
                     $j++;
                 }
 			}
-            $this->textArgs = array('Y_ADDED_X_VIDEOS', count($this->contentIds), self::getActorLink());
+            $this->textArgs = array('Y_ADDED_X_VIDEOS', xg_count($this->contentIds), self::getActorLink());
 		} else {
 			return false;
 		}
@@ -410,7 +410,7 @@ class AlbumRenderer extends ActivityRendererIPhone {
             }
             $this->textArgs = array('X_COMMENTED_ON_ALBUM_TITLE_NO_LINK', $this->getUserSet(), xnhtmlentities(xg_excerpt($album->title, self::MAX_TITLE_LENGTH)));
 		} else if ($this->item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT) {
-            if (count($this->contentIds) == 1) {
+            if (xg_count($this->contentIds) == 1) {
 				if (!$album = $this->content($this->contentIds[0])) {
 					return false;
 				}
@@ -428,7 +428,7 @@ class AlbumRenderer extends ActivityRendererIPhone {
                     $this->extraText = ' '.xnhtmlentities(xg_excerpt($album->title, self::MAX_TITLE_LENGTH));
                 }
             }
-            $this->textArgs = array('Y_ADDED_X_ALBUMS', count($this->contentIds), self::getActorLink());
+            $this->textArgs = array('Y_ADDED_X_ALBUMS', xg_count($this->contentIds), self::getActorLink());
 		} else {
 			return false;
 		}
@@ -469,12 +469,12 @@ class MusicRenderer extends ActivityRendererIPhone {
     public function prepareData() {
         if ($this->item->my->category == XG_ActivityHelper::CATEGORY_NEW_CONTENT) {
             if ($this->item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_HOME_TRACK) {
-                $this->textArgs = array('X_NEW_SONGS_ADDED_TO_APPNAME', count($this->contentIds), XN_Application::load()->name);
+                $this->textArgs = array('X_NEW_SONGS_ADDED_TO_APPNAME', xg_count($this->contentIds), XN_Application::load()->name);
             } else {
-                $this->textArgs = array('Y_ADDED_X_SONGS', count($this->contentIds), $this->getActorLink());
+                $this->textArgs = array('Y_ADDED_X_SONGS', xg_count($this->contentIds), $this->getActorLink());
             }
             $this->extraContent = '';
-			for ($i = $j = 0; $i < count($this->contentIds) && $j < 4; $i++) {
+			for ($i = $j = 0; $i < xg_count($this->contentIds) && $j < 4; $i++) {
 				if (!$track = $this->content($this->contentIds[$i])) {
 					continue;
 				}

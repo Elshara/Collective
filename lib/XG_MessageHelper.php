@@ -30,7 +30,7 @@ abstract class XG_MessageHelper {
         $archive = $user->my->xg_profiles_blogPostArchive ? unserialize($user->my->xg_profiles_blogPostArchive) : array();
         $postCount = 0;
         foreach((array)$archive['all'] as $year) {
-            $postCount += array_sum($year);
+            $postCount += array_sum((array) $year);
         }
         W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_CachedCountHelper.php');
         $friendCount = Profiles_CachedCountHelper::instance()->getApproximateNumberOfFriendsOnNetworkFor($screenName);
@@ -211,7 +211,7 @@ class XG_MessageHelperHtml extends XG_MessageHelper {
                 <?php }?>
                 <td <?=$tdstyle?> valign="top">
                 <?php if ($sparse) {?>
-                    <?php $half = ceil(count($this->msg->net_features)/2);
+                    <?php $half = ceil(xg_count($this->msg->net_features)/2);
                         if ($this->msg->net_features) {?>
                         <?php $i = 0; foreach($this->msg->net_features as $name) {
                             if ($i == $half) { echo '</td><td '.$tdstyle.' valign="top">'; }
@@ -220,7 +220,7 @@ class XG_MessageHelperHtml extends XG_MessageHelper {
                         }?>
                     <?php }?>
                 <?php } else {?>
-                    <?php $half = ceil(count($this->msg->net_counters)/2);
+                    <?php $half = ceil(xg_count($this->msg->net_counters)/2);
                         if ($this->msg->net_counters) {?>
                         <?php $i = 0; foreach($this->msg->net_counters as $name) {
                             if ($i == $half) { echo '</td><td '.$tdstyle.' valign="top">'; }

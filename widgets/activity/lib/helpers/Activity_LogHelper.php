@@ -77,8 +77,8 @@ class Activity_LogHelper {
      * @return string  the HTML for the activity message
      */
     public function friendshipMessageHtml($screenNames, $friendCount, $onMyProfilePage, $currentScreenName) {
-        if (!$friendCount) { $friendCount = count($screenNames) - 1; } // Backwards compatibility with pre-3.6 activity log items [Jon Aquino 2008-08-07]
-        $friendScreenNameCount = count($screenNames) - 1;
+        if (!$friendCount) { $friendCount = xg_count($screenNames) - 1; } // Backwards compatibility with pre-3.6 activity log items [Jon Aquino 2008-08-07]
+        $friendScreenNameCount = xg_count($screenNames) - 1;
         if ($onMyProfilePage && $screenNames[0] != $currentScreenName) {
             return xg_html('YOU_AND_X_ARE_NOW_FRIENDS', $this->profileLink($screenNames[0]));
         }
@@ -135,7 +135,7 @@ class Activity_LogHelper {
         $result = $query->execute();
         $toDelete = array();
         // @todo refactor into something that is shared with XG_ActivityHelper code
-        if (($resultCount = count($result)) > 0) {
+        if (($resultCount = xg_count($result)) > 0) {
             $removed =+ $resultCount;
             foreach ($result as $activityLogItem) {
                 $members = explode(',', $activityLogItem->my->members);

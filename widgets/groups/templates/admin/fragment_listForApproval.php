@@ -7,7 +7,7 @@
  * @param $curPage  The current page to show
  * @param $numPages  The total number of pages
  */
-if (count($groups) == 0) { ?>
+if (xg_count($groups) == 0) { ?>
     <div class="xg_module">
         <div class="xg_module_head notitle"></div>
         <div class="xg_module_body">
@@ -52,11 +52,11 @@ if (count($groups) == 0) { ?>
                 </a>
             </p>
             <?php
-            if (count($groups)) {
+            if (xg_count($groups)) {
                 XG_App::ningLoaderRequire('xg.groups.admin.ApprovalLink');
             }
             foreach ($groups as $group) {
-                $pageAfterAction = count($groups) == 1 ? ($curPage > 1 ? $curPage - 1 : 1) : $curPage;
+                $pageAfterAction = xg_count($groups) == 1 ? ($curPage > 1 ? $curPage - 1 : 1) : $curPage;
                 ?>
                 <div class="approval_row easyclear">
                     <p class="approval_buttons">

@@ -112,7 +112,7 @@ class Profiles_ProfileQuestionFormHelper {
             $attrName = Profiles_ProfileQuestionHelper::attributeNameForQuestion($question,$profileWidget);
             $rawAnswer = $user->my->{$attrName};
             $safeQuestion = xnhtmlentities($question['question_title']);
-            if ((is_array($rawAnswer) && count($rawAnswer)) || mb_strlen($rawAnswer)) {
+            if ((is_array($rawAnswer) && xg_count($rawAnswer)) || mb_strlen($rawAnswer)) {
                 if ($question['answer_type'] == 'date') {
                     /* Use DateTime to handle broader year range (BAZ-4169). This is
                      * only OK here because we don't care about timezone -- just
@@ -125,9 +125,9 @@ class Profiles_ProfileQuestionFormHelper {
                         && ($unserial = @unserialize($rawAnswer))) {
                     //  Multiple choice answers should be serialized for BAZ-2144
                     //    Older ones might not be yet
-                    $answer = xnhtmlentities(implode(', ', $unserial));
+                    $answer = xnhtmlentities(implode(', ', (array) $unserial));
                 } elseif (is_array($rawAnswer)) {
-                    $answer = xnhtmlentities(implode(', ', $rawAnswer));
+                    $answer = xnhtmlentities(implode(', ', (array) $rawAnswer));
                 } elseif (($question['answer_type'] == 'text') || ($question['answer_type'] == 'textarea')) {
                     // HTML that's been scrubbed on the way in
                     $answer = $rawAnswer;

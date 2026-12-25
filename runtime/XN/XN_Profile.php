@@ -153,6 +153,26 @@ class XN_Profile {
         return true;
     }
 
+    /**
+     * Signs in somebody who has opened the link in the e-mail from resetPassword().
+     *
+     * The link works until the password has been changed or an hour has passed, because some mail programs
+     * open links before people do.
+     *
+     * @return boolean  false if the link is not valid any more
+     */
+    public static function signInWithToken($token) {
+        $address = Collective_Request::address();
+        if (Collective_Session::tooMany('reset-link', $address, 20, 3600)) { return false; }
+        $found = Collective_Tokens::find('reset-password', is_string($token) ? $token : null);
+        if (! $found || ! self::find('screen_name', array($found['subject']))) {
+            Collective_Session::recordAttempt('reset-link', $address);
+            return false;
+        }
+        Collective_Session::start($found['subject']);
+        return true;
+    }
+
     /** Whether this sign-in needs no further confirmation. */
     public function loginIsVerified() {
         return self::IS_VERIFIED;
@@ -354,7 +374,7 @@ class XN_Profile {
         return "XN_Profile:\n  screenName [{$this->screenName}]\n  fullName [{$this->fullName}]";
     }
 
-    /** Neither the password's hash nor the address belongs in a cache or a log. */
+    /** The password's hash does not belong in a cache. */
     public function __serialize(): array {
         return array('values' => array_diff_key($this->values, array('password' => 1)));
     }

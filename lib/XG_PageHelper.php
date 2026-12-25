@@ -37,15 +37,15 @@ class XG_PageHelper {
 		</form>
 		<?php if (is_array($args['sortOptions']) || is_array($args['viewOptions'])) { ?>
 		<p class="right">
-			<?php if (count($args['sortOptions']) > 1) {?>
+			<?php if (xg_count($args['sortOptions']) > 1) {?>
 				<?=xg_html('SORT_BY')?>
-				<select onchange="window.location = this.value"<?= count($args['viewOptions']) > 1 ? ' style="margin-right: 1em;"' : ''?>>
+				<select onchange="window.location = this.value"<?= xg_count($args['viewOptions']) > 1 ? ' style="margin-right: 1em;"' : ''?>>
 					<?php foreach ($args['sortOptions'] as $n => $o) {
 						echo '<option value="'.qh($o['url']).'" '.(($o['selected'] || $_GET['sort'] === $n) ?' selected="selected"':'').'>'.qh($o['displayText']).'</option>';
 					} ?>
 				</select>
 			<?php } ?>
-			<?php if (count($args['viewOptions']) > 1) {?>
+			<?php if (xg_count($args['viewOptions']) > 1) {?>
 				<?=xg_html('VIEW')?>
 				<select onchange="window.location = this.value">
 					<?php foreach ($args['viewOptions'] as $n => $o) {
@@ -73,7 +73,7 @@ class XG_PageHelper {
 	public static function subMenu($menu/*, $current = NULL -- disabled while we don't support it everywhere */) {
 		$res = '';
 		foreach($menu as $k=>$v) {
-			$class = $v['add'] ? 'right' : ($current !== NULL && $current == $k ? 'this' : '');
+			$class = $v['add'] ? 'right' : '';
 			$res .= '<li'  . ($class ? " class=\"$class\"" : '') . '><a href="'.qh($v['url']).'"'.($v['add'] ? ' class="desc add"' : '').'>'.qh($v['name']).'</a></li>';
 		}
 		echo $res ? '<ul class="navigation">' . $res . '</ul>' : '';
@@ -101,7 +101,7 @@ class XG_PageHelper {
 		$cbArgs = (array)$args['args'];
 		$cbArgs['column'] = 0;
 		$cbArgs['i'] = 0;
-		foreach(array_chunk($args['objects'], $args['rowSize']) as $row) {
+		foreach(array_chunk((array) $args['objects'], $args['rowSize']) as $row) {
 			$cbArgs['column'] = 0;
 			echo '<ul>';
 			foreach ($row as $object) {

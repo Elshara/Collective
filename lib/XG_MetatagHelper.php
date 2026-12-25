@@ -36,7 +36,7 @@ class XG_MetatagHelper {
 				unset($words[$k]);
 			}
 		}
-		return htmlspecialchars(implode(' ', $words), ENT_COMPAT, 'UTF-8');
+		return htmlspecialchars(implode(' ', (array) $words), ENT_COMPAT, 'UTF-8');
     }
 
     /**
@@ -100,7 +100,6 @@ class XG_MetatagHelper {
      * change app metadata.
      */
     public static function flushCache() {
-        XN_Cache::remove(self::$cacheId);
         self::$appMetadata = null;
     }
 
@@ -115,43 +114,10 @@ class XG_MetatagHelper {
     }
 
     /**
-     * Retrieves the app metadata from the /xn/rest/1.0/application
-     * endpoint and caches it locally.
+     * Retrieves the app metadata: description, tags and category.
      */
     protected static function appMetadata() {
-        $hit = XN_Cache::get(self::$cacheId, self::$cacheLifetime);
-        if (! is_null($hit)) {
-            $appMetadata = $hit;
-        }
-        // Retrieve from endpoint, store in cache
-        else {
-            $appMetadata = array('description' => '', 'tags' => '', 'category' => '');
-            try {
-                // Retrieve
-                $app = XN_Application::load()->relativeUrl;
-                $url = 'http://' . XN_AtomHelper::HOST_APP($app) . '/xn/rest/1.0/application:' . rawurlencode($app) . '?xn_out=xml&xn_auth=no';
-                $xml = XN_REST::get($url);
-                $sxml = @simplexml_load_string($xml);
-                if ($sxml) {
-                    $description = (string) $sxml->description;
-                    if (mb_strlen($description) && ($description != 'null')) {
-                        $appMetadata['description'] = $description;
-                    }
-                    $category = (string) $sxml->category;
-                    if (mb_strlen($category)) {
-                        $appMetadata['category'] = $category;
-                    }
-                    $tags = (string) $sxml->tags;
-                    if (mb_strlen($tags)) {
-                        $appMetadata['tags'] = $tags;
-                    }
-                }
-                // Save in the cache
-                XN_Cache::put(self::$cacheId, $appMetadata);
-            } catch (Exception $e) {
-                error_log("Couldn't retrieve metadata for $app: {$e->getMessage()}");
-            }
-        }
-        return $appMetadata;
+        $app = XN_Application::load();
+        return array('description' => (string) $app->description, 'tags' => (string) $app->tags, 'category' => (string) $app->category);
     }
 }

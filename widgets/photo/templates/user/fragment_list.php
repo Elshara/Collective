@@ -21,7 +21,7 @@
 <div class="xg_module">
     <div class="xg_module_body">
         <?php
-        if (count($users) == 0) { ?>
+        if (xg_count($users) == 0) { ?>
             <div>
                 <p><?= isset($searchFor) ? xg_html('WE_COULD_NOT_FIND_ANYONE') : xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') ?>
             </div>

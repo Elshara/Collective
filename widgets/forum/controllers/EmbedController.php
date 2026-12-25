@@ -225,13 +225,13 @@ class Forum_EmbedController extends XG_GroupEnabledController {
         $CATEGORIES_TO_SHOW = 10;
         /* TODO perhaps want to do this in a more lightweight way */
         $categories = Category::findAll();
-        $this->totalCategories = count($categories);
+        $this->totalCategories = xg_count($categories);
         $this->showCategories = array();
-        foreach (array_slice($categories, 0, $CATEGORIES_TO_SHOW) as $category) {
+        foreach (array_slice((array) $categories, 0, $CATEGORIES_TO_SHOW) as $category) {
             $link = $this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id));
             $this->showCategories[$link] = $category->title;
         }
-        $this->showAllCategoriesLink = count($categories) > $CATEGORIES_TO_SHOW;
+        $this->showAllCategoriesLink = xg_count($categories) > $CATEGORIES_TO_SHOW;
         $this->mostActiveUsers = User::getMostActiveUsersForCurrentWidget(5, $numActiveUsers);
         $this->numActiveUsers = $numActiveUsers;
         XG_Cache::profiles($this->mostActiveUsers);

@@ -91,7 +91,7 @@ $ancestorCommentCount = $threaded ? Forum_CommentHelper::getAncestorCommentCount
         } ?>
     </dd>
     <?php
-    if (count(Forum_FileHelper::getFileAttachments($comment))) {
+    if (xg_count(Forum_FileHelper::getFileAttachments($comment))) {
         $this->renderPartial('fragment_attachments', 'topic', array('attachedTo' => $comment));
     }
     if ($ancestorCommentCount + 1 < Forum_CommentHelper::MAX_COMMENT_LEVEL && Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($topic) && $threaded) {

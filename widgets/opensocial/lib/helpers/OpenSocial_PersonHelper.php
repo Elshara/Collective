@@ -53,7 +53,7 @@ class OpenSocial_PersonHelper {
             // We are only getting the anonymous user.
             return array('offset' => $first, 'totalSize' => 1, 'people' => $results);
         }
-        $filters[] = call_user_func_array(array('XN_Filter', 'any'), $idFilters);
+        $filters[] = call_user_func_array(array('XN_Filter', 'any'), (array) $idFilters);
 
         $paramFilter = self::getFilter($filter, $appUrl, $ids);
         if ($paramFilter) {
@@ -67,7 +67,7 @@ class OpenSocial_PersonHelper {
         $userInfo = User::find($filters, $first, $first + $actualMax, $actualSort, 'ASC', FALSE /* not cached */);
         $profiles = XG_Cache::profiles($userInfo['users']);
         foreach ($userInfo['users'] as $user) {
-            if ($filter === 'hasApp' && ! array_key_exists($user->title, $appMembers)) {
+            if ($filter === 'hasApp' && ! array_key_exists($user->title, (array) $appMembers)) {
                 continue;
             }
             if ($format === self::FRIEND_FORMAT) {

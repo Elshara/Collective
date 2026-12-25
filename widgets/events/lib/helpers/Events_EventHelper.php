@@ -93,7 +93,7 @@ class Events_EventHelper {
      *  @return     type                    Event-type string, such as that in Event->my->eventType
      */
     public static function listToType($list) {
-        return '#' . join('#',array_map('base64_encode',array_unique($list))) . '#';
+        return '#' . join('#',array_map('base64_encode',array_unique((array) $list))) . '#';
     }
 
     /**
@@ -105,7 +105,7 @@ class Events_EventHelper {
      *  @return     type                Event-type string, such as that in Event->my->eventType
      */
     public static function textToType($text) {
-        return '#' . join('#',array_map('base64_encode',array_unique(XN_Tag::parseTagString($text)))) . '#';
+        return '#' . join('#',array_map('base64_encode',array_unique((array) XN_Tag::parseTagString($text)))) . '#';
     }
 
     /**

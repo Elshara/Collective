@@ -18,12 +18,12 @@ if ($this->displayMode == 'home') {
 <div id="xg_body">
     <div class="xg_column xg_span-16">
         <?php $this->renderPartial('fragment_navigation','_shared') ?>
-        <?=xg_headline($this->title, array('count' => count($this->eventTypes), 'avatarUser' => $this->screenName))?>
+        <?=xg_headline($this->title, array('count' => xg_count($this->eventTypes), 'avatarUser' => $this->screenName))?>
         <div class="xg_column xg_span-12">
 	        <?php $this->renderPartial('fragment_search','_shared'); ?>
             <div class="xg_module">
                 <div class="xg_module_body">
-                    <?php if (count($this->eventTypes)) {
+                    <?php if (xg_count($this->eventTypes)) {
                         echo '<ul class="nobullets">';
                         foreach($this->eventTypes as $name=>$cnt) {
                             echo '<li><a href="',$urlPrefix,urlencode($name),'">',xnhtmlentities($name),'</a>', "($cnt)","</li>\n";

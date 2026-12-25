@@ -63,7 +63,7 @@ class Profiles_ReceivedFriendRequestUpdater extends Profiles_AbstractFriendReque
     protected function update($screenNames, $args) {
         XG_App::includeFileOnce('/lib/XG_LangHelper.php');
         if ($args['action'] === 'acceptAll') {
-            Profiles_FriendHelper::instance()->acceptFriendRequests($screenNames, $args['batchNumber'] == 0, count(XG_LangHelper::arrayFlatten($args['friendRequestBatches'])));
+            Profiles_FriendHelper::instance()->acceptFriendRequests($screenNames, $args['batchNumber'] == 0, xg_count(XG_LangHelper::arrayFlatten($args['friendRequestBatches'])));
         }
         if ($args['action'] === 'ignoreAll') {
             Profiles_FriendHelper::instance()->ignoreFriendRequests($screenNames);

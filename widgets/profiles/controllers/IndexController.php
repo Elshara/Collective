@@ -40,7 +40,7 @@ class Profiles_IndexController extends XG_BrowserAwareController {
 
         if (is_null($user->my->commentsToApprove)) {
             $commentInfo = Comment::getCommentsForContentBy($this->_user, 0, 1,
-                    'N', 'createdDate','desc', $filters);
+                    'N', 'createdDate','desc');
             //  BAZ-1017: Chatters are double counted since they're comments on
             //    the User object - subtract the count
             $user->my->commentsToApprove = intval($commentInfo['numComments'])

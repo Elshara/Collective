@@ -71,7 +71,7 @@ class XG_LayoutHelper {
 
     public static function renderNonCacheableSidebarEmbeds(W_Controller $controller) {
         list ($elements, $xgLayout) = self::getSidebarEmbedElements($controller);
-        foreach ($elements as $element) {
+        foreach ($elements ?: array() as $element) {
             if (in_array($element->getAttribute('action'), self::$nonCacheableEmbedActions)) {
                 self::renderElement($element, $controller, $xgLayout);
             }
@@ -89,7 +89,7 @@ class XG_LayoutHelper {
      */
     public static function renderSidebarEmbeds(W_Controller $controller, $sitewide = true) {
         list ($elements, $xgLayout) = self::getSidebarEmbedElements($controller);
-        foreach ($elements as $element) {
+        foreach ($elements ?: array() as $element) {
             // render only selected (sitewide/non-sitewide) non-cacheable embed actions (BAZ-8304) [ywh 2008-07-15]
             if ((($element->getAttribute('sitewide') == '1') === $sitewide) &&
                 ! in_array($element->getAttribute('action'), self::$nonCacheableEmbedActions)) {
@@ -302,7 +302,7 @@ class XG_LayoutHelper {
         $actionArgs = array('maxEmbedWidth' => $xgLayout->getMaxEmbedWidth($element->parentNode), 'embed' => new XG_Embed($embedInstanceId, $layoutType, $layoutName));
         // Three cases: enabled module, disabled module, permanent module [Jon Aquino 2006-11-18]
         // some group modules now have an isActive attribute, so ensure that it's not set to 0
-        if (array_key_exists($widgetName, $controller->disabledModules) && ! $element->getAttribute('forceDisplay')) {
+        if (array_key_exists($widgetName, (array) $controller->disabledModules) && ! $element->getAttribute('forceDisplay')) {
             return;
         }
         try {

@@ -304,7 +304,7 @@ class Profiles_MessageHelper {
     public static function moveMessages($ids, $folder) {
 		$result = XN_MessageFolder::get($folder)->move($ids);
         if (is_array($result)) { throw new Exception(reset($result)); }
-        if (count($ids) > 0) {
+        if (xg_count($ids) > 0) {
             self::invalidateInboxUnreadMessageCountCache(XN_Profile::current()->screenName);
         }
     }
@@ -326,7 +326,7 @@ class Profiles_MessageHelper {
     public static function deleteMessages($ids) {
         $result = XN_Message::delete($ids);
         if (is_array($result)) { throw new Exception(reset($result)); }
-        if (count($ids) > 0) {
+        if (xg_count($ids) > 0) {
             self::invalidateInboxUnreadMessageCountCache(XN_Profile::current()->screenName);
         }
     }
@@ -362,7 +362,7 @@ class Profiles_MessageHelper {
             $message->read = $read;
             $message->save();
         }
-        if (count($ids) > 0) {
+        if (xg_count($ids) > 0) {
             self::invalidateInboxUnreadMessageCountCache(XN_Profile::current()->screenName);
         }
     }
@@ -521,7 +521,7 @@ class Profiles_MessageHelper {
                                     ($linkNames ? xg_userlink($profiles[$message->sender]) : xnhtmlentities(XG_UserHelper::getFullName($profiles[$message->sender])));
         $recipientList = array();
         foreach ($message->recipients as $recipient) {
-            $screenName = array_key_exists($recipient, $profiles) ?
+            $screenName = array_key_exists($recipient, (array) $profiles) ?
                                 $profiles[$recipient]->screenName :
                                 null;
             array_push($recipientList, strtolower(XN_Profile::current()->screenName) === strtolower($screenName) ?    /** @non-mb */
@@ -544,7 +544,7 @@ class Profiles_MessageHelper {
     public static function addQuotedMessage($message) {
         list ($sender, $recipients) = self::loadFormattedMessageUsers($message, null, false, false);
         $date = date("r", strtotime($message->createdDate));
-        $quoted = "> Date: $date\n> From: $sender\n> To: " . implode(xg_text('RECIPIENT_SEPARATOR'), $recipients) . "\n>\n";
+        $quoted = "> Date: $date\n> From: $sender\n> To: " . implode(xg_text('RECIPIENT_SEPARATOR'), (array) $recipients) . "\n>\n";
 
         // remove trailing newline/CRs
         $body = preg_replace('/[\r\n]+$/u', '', $message->body);
@@ -599,7 +599,7 @@ class Profiles_MessageHelper {
         foreach ($recipients as $recipient) {
             $id = is_object($profiles[$recipient]) ? $profiles[$recipient]->screenName : mb_strtolower($recipient);
             // always accept the first recipient.  in reply mode it is the sender of the reply message (possibly self)
-            if ($first || ! array_key_exists($id, $filter)) {
+            if ($first || ! array_key_exists($id, (array) $filter)) {
                 $uniqueRecipients[] = $recipient;
                 $filter[$id] = 1;
                 $first = false;
@@ -653,7 +653,7 @@ class Profiles_MessageHelper {
         $screenNamesIncluded = mb_strlen($vars['screenNamesIncluded']) ?
                                     $json->decode($vars['screenNamesIncluded']) :
                                     array();
-        $numSelectedFriends = count($screenNamesIncluded);
+        $numSelectedFriends = xg_count($screenNamesIncluded);
         if (strlen($vars['friendSet'])) {   /** @non-mb */
             W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
             $screenNamesExcluded = mb_strlen($vars['screenNamesExcluded']) ?
@@ -661,7 +661,7 @@ class Profiles_MessageHelper {
                                     array();
 
             $numFriendsFromList = Index_MessageHelper::numberOfFriendsOnNetwork(XN_Profile::current()->screenName);
-            $numSelectedFriends += ($numFriendsFromList - count($screenNamesExcluded));
+            $numSelectedFriends += ($numFriendsFromList - xg_count($screenNamesExcluded));
         }
 
         return array('screenNamesIncluded' => $screenNamesIncluded,
@@ -689,23 +689,23 @@ class Profiles_MessageHelper {
         $expandedList = array();
         $fixedRecipients = trim($vars['fixedRecipients']);
         if (mb_strlen($fixedRecipients)) {
-            $expandedList = array_merge($expandedList, preg_split('/\s*,\s*/u', $fixedRecipients));
+            $expandedList = array_merge((array) $expandedList, preg_split('/\s*,\s*/u', $fixedRecipients));
         }
         $presetRecipients = trim($vars['presetRecipients']);
         if (mb_strlen($presetRecipients)) {
-            $expandedList = array_merge($expandedList, preg_split('/\s*,\s*/u', $presetRecipients));
+            $expandedList = array_merge((array) $expandedList, preg_split('/\s*,\s*/u', $presetRecipients));
         }
         // expand friend selector set
-        if (array_key_exists('friendSet', $vars)) {
-            $expandedList = array_merge($expandedList, $friendListData['screenNamesIncluded']);
+        if (array_key_exists('friendSet', (array) $vars)) {
+            $expandedList = array_merge((array) $expandedList, (array) $friendListData['screenNamesIncluded']);
 
             if (strlen($vars['friendSet'])) {   /** @non-mb */
                 W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
 
                 // messaging only supports friends on network - ignore actual friendSet value
                 $friendData = Index_MessageHelper::instance()->friendsOnNetwork(XN_Profile::current()->screenName, 0, $friendListData['numFriendsFromList']);
-                $screenNames = Index_MessageHelper::instance()->removeAllFriendsOptOuts(array_diff_key(User::screenNames($friendData['profiles']), array_flip($friendListData['screenNamesExcluded'])));
-                $expandedList = array_merge($expandedList, $screenNames);
+                $screenNames = Index_MessageHelper::instance()->removeAllFriendsOptOuts(array_diff_key((array) User::screenNames($friendData['profiles']), array_flip((array) $friendListData['screenNamesExcluded'])));
+                $expandedList = array_merge((array) $expandedList, (array) $screenNames);
             }
         }
 

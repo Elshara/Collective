@@ -91,7 +91,7 @@ class Profiles_UserHelper {
          }
          //  Now return only the number requested
          if (count($activeUsers) > $numUsers) {
-             $activeUsers = array_slice($activeUsers, 0, $numUsers,
+             $activeUsers = array_slice((array) $activeUsers, 0, $numUsers,
                      TRUE /* preserve keys */);
          }
          return $activeUsers;
@@ -107,12 +107,10 @@ class Profiles_UserHelper {
       *  @param $to - screen name or email address of invitation target user
       */
     public static function createFriendRequest($from, $to) {
-        $url = 'http://' . XN_AtomHelper::HOST_APP(XN_Application::load()->relativeUrl)
-                . '/xn/rest/1.0/profile:' . rawurlencode($from) . '/contact';
-        $url .= '?contact_relationship=friend&contact_id=' . rawurlencode($to)
-                . '&xn_out=xml';
-        self::doCreateContactQuery($url);
-        XG_ContactHelper::clearContactsCache($from,$to);
+        $from = XN_Profile::load($from);
+        $to = XN_Profile::load($to);
+        $from->setContactStatus($to->screenName, XN_Profile::FRIEND);
+        XG_ContactHelper::clearContactsCache($from->screenName, $to->screenName);
     }
 
     /**
@@ -124,12 +122,8 @@ class Profiles_UserHelper {
       *  @param $blocked - screen name of user to be blocked
       */
     public static function createRelationshipBlock($blocking, $blocked) {
-        $url = 'http://' . XN_AtomHelper::HOST_APP(XN_Application::load()->relativeUrl)
-                . '/xn/rest/1.0/profile:' . rawurlencode($blocking) . '/contact';
-        $url .= '?contact_relationship=block&contact_id=' . rawurlencode($blocked)
-                . '&xn_out=xml';
-        self::doCreateContactQuery($url);
-        XG_ContactHelper::clearContactsCache($from,$to);
+        XN_Profile::load($blocking)->setContactStatus($blocked, XN_Profile::BLOCK);
+        XG_ContactHelper::clearContactsCache($blocking, $blocked);
     }
 
     /**
@@ -139,7 +133,7 @@ class Profiles_UserHelper {
      * @return array(string of the user's age and sex, string of the user's location)
      */
     public static function getPrivateUserInfo($profile) {
-        if (XG_UserHelper::canDisplayAge($profile) || $forceDisplayAge) { $age = XG_UserHelper::getAge($profile); }
+        if (XG_UserHelper::canDisplayAge($profile)) { $age = XG_UserHelper::getAge($profile); }
         if (XG_UserHelper::canDisplayGender($profile)) { $gender = (string) XG_UserHelper::getGender($profile); }
         $gender = ($gender ? ($gender == 'f' ? xg_html('FEMALE') : xg_html('MALE')) : null);
         $location = XG_UserHelper::getLocation($profile);
@@ -235,7 +229,7 @@ class Profiles_UserHelper {
         $count = 0;
         if (is_array($postCounts) && $postCounts['all']) {
             foreach ($postCounts['all'] as $year => $info) {
-                $count += array_sum($info);
+                $count += array_sum((array) $info);
             }
         }
 
@@ -254,7 +248,7 @@ class Profiles_UserHelper {
             );
         }
         $profileLinks['blogs'] = array(
-            'module' => $module,                // Whoa!? $module is undefined!  [2008-09-25 Mohan Gummalam]
+            'module' => 'blogs',
             'name' => xg_text('BLOG_POSTS'),
             'viewUrl' => W_Cache::getWidget('profiles')->buildUrl('blog','list',array('user' => $screenName)),
             'addUrl' => W_Cache::getWidget('profiles')->buildUrl('blog','new'),
@@ -262,7 +256,7 @@ class Profiles_UserHelper {
         );
         foreach ($modulesLinkList as $key => $moduleEntry) {
             $moduleName = $moduleEntry['module'] ? $moduleEntry['module'] : $key;
-            if ( !array_key_exists($moduleName == 'photo_albums' ? 'photo' : $moduleName, $enabledModules)) {
+            if ( !array_key_exists($moduleName == 'photo_albums' ? 'photo' : $moduleName, (array) $enabledModules)) {
                 continue;
             }
             if ($moduleName == 'events') {
@@ -283,36 +277,6 @@ class Profiles_UserHelper {
         // the language-dependent sorting. So we always sort by our module keys. [Andrey 2008-09-23]
         ksort($profileLinks);
         return array_values($profileLinks);
-    }
-
-    private static function doCreateContactQuery($url) {
-        //  NOTE:  The PHP API should contain or at least facilitate this
-        //    functionality.  For now we'll just contact the contact endpoint
-        //    directly but this should be changed to a more developer-friendly
-        //    approach.
-        try {
-            $response = XN_REST::post($url);
-            $r1 = XN_AtomHelper::XPath($response);
-        }
-        catch (XN_Exception $e) {
-            //  POST fails if the contact object exists
-        }
-        if (!isset($r1)
-                || !is_null($error = $r1->textContent('/errors/element/error', null, true))) {
-            //  POST fails if the contact object exists - try PUT:
-            try {
-                $response = XN_REST::put($url, NULL);
-                $r2 = XN_AtomHelper::XPath($response);
-            }
-            catch (XN_Exception $e) {
-                //  Okay, the PUT really shouldn't fail...
-                error_log("Exception in PUT to $url: " . $e->getMessage);
-            }
-            if (!isset($r2)
-                    || !is_null($error = $r2->textContent('/errors/element/error', null, true))) {
-                throw new Exception('Error in REST call: ' . $error);
-            }
-        }
     }
 
 }

@@ -8,7 +8,7 @@ if (XG_SecurityHelper::userIsAdmin() && $this->showPromotionLinks) {
 // If there are no posts, you don't see anything unless:
 // -- you're looking at your own page
 // -- you're the admin and you're looking at the front page
-if ((count($this->posts) == 0) && (! $this->embed->isOwnedByCurrentUser())) {
+if ((xg_count($this->posts) == 0) && (! $this->embed->isOwnedByCurrentUser())) {
     return;
 }
 ?>
@@ -34,7 +34,7 @@ if ((count($this->posts) == 0) && (! $this->embed->isOwnedByCurrentUser())) {
     </div>
     <div class="xg_module_body_wrapper">
         <?php
-        if ((count($this->posts) && $this->embed->get('postsSet') != 0)) {
+        if ((xg_count($this->posts) && $this->embed->get('postsSet') != 0)) {
         $this->renderPartial('fragment_blogposts_body', array('posts' => $this->posts, 'maxEmbedWidth' => $this->maxEmbedWidth, 'showCreateLink' => $this->showCreateLink,
                                                                      'feedUrl' => $this->feedUrl, 'archiveUrl' => $this->archiveUrl, 'showPromotionLinks' => $this->showPromotionLinks,
                                                                      'embed' => $this->embed, 'feedAutoDiscoveryTitle' => $this->embedTitle, 'hidePostDescription' => ($this->embed->get('displaySet') == 'titles') ));

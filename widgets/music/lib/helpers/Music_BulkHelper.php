@@ -23,7 +23,7 @@ class Music_BulkHelper {
             return array('changed' => $changed, 'remaining' => 1);
         }
         $changedTracks = XG_PrivacyHelper::setPrivacyAndGetIds($limit, $toPrivate, 'music', 'Track', 'my->enableProfileUsage', 'on');
-        $changed += count($changedTracks);
+        $changed += xg_count($changedTracks);
         $changed += XG_PrivacyHelper::setRelatedObjectsPrivacy($toPrivate, 'music', array('AudioAttachment'), 'my->audio', $changedTracks);
         $changed += XG_PrivacyHelper::setRelatedObjectsPrivacy($toPrivate, 'music', array('ImageAttachment'), 'my->contentId', $changedTracks);
         return array('changed' => $changed, 'remaining' => $changed >= $limit ? 1 : 0);

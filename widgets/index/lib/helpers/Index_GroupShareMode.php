@@ -18,7 +18,7 @@ class Index_GroupShareMode extends Index_AbstractGroupInvitationMode {
         W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_SharingHelper.php');
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
-        $profiles = XG_Cache::profiles(array_keys($this->keyByEmailAddress($contactList)));
+        $profiles = XG_Cache::profiles(array_keys((array) $this->keyByEmailAddress($contactList)));
         $screenNames = User::screenNames($profiles);
         $users = User::loadMultiple($screenNames);
         $groupMemberships = XN_Query::create('Content')
@@ -62,7 +62,7 @@ class Index_GroupShareMode extends Index_AbstractGroupInvitationMode {
      * @return array two arrays of names keyed by email address: invitation recipients and link recipients
      */
     protected function classifyRecipients($args) {
-        if (array_keys($args) != array('contactList', 'users', 'groupMemberships', 'currentUserCanSendGroupInvites', 'groupIsPublic', 'everythingIsVisible')) { throw new Exception('Assertion failed (258258477)'); }
+        if (array_keys((array) $args) != array('contactList', 'users', 'groupMemberships', 'currentUserCanSendGroupInvites', 'groupIsPublic', 'everythingIsVisible')) { throw new Exception('Assertion failed (258258477)'); }
         $invitationRecipients = $linkRecipients = array();
         foreach ($args['contactList'] as $emailAddress => $contact) {
             $user = $args['users'][$emailAddress];

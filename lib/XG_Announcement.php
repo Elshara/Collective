@@ -57,7 +57,7 @@ class XG_Announcement {
         if (!$idsAcknowledged || !is_array($idsAcknowledged)) {
             return FALSE;
         }
-        return in_array($id, $idsAcknowledged);
+        return in_array($id, (array) $idsAcknowledged);
     }
 
     /**
@@ -77,7 +77,7 @@ class XG_Announcement {
             $user->save();
             return;
         }
-        if (in_array($id, $idsAcknowledged)) {
+        if (in_array($id, (array) $idsAcknowledged)) {
             return;
         }
         $idsAcknowledged[] = $id;

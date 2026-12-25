@@ -27,7 +27,7 @@ if (!isset($noEventTypes)) {
 }
 switch ($this->displayMode) {
     case 'home':
-        if (count($this->myUpcoming)) {
+        if (xg_count($this->myUpcoming)) {
             $this->renderPartial('fragment_userEvents', '_shared', array(
                 'list' => $this->myUpcoming,
                 'title' => xg_text('MY_UPCOMING_EVENTS'),
@@ -54,7 +54,7 @@ switch ($this->displayMode) {
                 'viewAllUrl' => $this->_buildUrl('event','listUserAllTypes','?user='.urlencode($this->screenName)),
             ));
         }
-        if (count($this->notAttending)) {
+        if (xg_count($this->notAttending)) {
             $this->renderPartial('fragment_userEvents', '_shared', array(
                 'list'		=> $this->notAttending,
                 'title'		=> $this->displayMode === 'my' ? xg_text('EVENTS_I_AM_NOT_ATTENDING') : xg_text('EVENTS_USER_NOT_ATTENDING', xg_username($this->screenName)),

@@ -77,7 +77,7 @@ class XG_Query {
         $lowercaseMethod = mb_strtolower($method);
         // This if/else chain is arranged in rough order of use frequency
         if (isset(self::$methods['returnThis'][$lowercaseMethod])) {
-            $this->_query = call_user_func_array(array($this->_query, $method), $args);
+            $this->_query = call_user_func_array(array($this->_query, $method), (array) $args);
             return $this;
         }
         else if (isset(self::$methods['cache'][$lowercaseMethod])) {
@@ -92,7 +92,7 @@ class XG_Query {
             }
         }
         else if (isset(self::$methods['proxyStatic'][$lowercaseMethod])) {
-            return call_user_func_array(array('XN_Query', $method), $args);
+            return call_user_func_array(array('XN_Query', $method), (array) $args);
         }
         throw new Exception("Unknown method: XG_Query::$method");
     }
@@ -106,7 +106,7 @@ class XG_Query {
         $cachedString = is_null($this->_cached) ? 'not executed' : (is_array($this->_cached) ? 'yes' : 'no');
         $debugString .= "\nXG_Query:\n" .
               "  maxAge [" . $this->_maxAge . "]\n".
-              "  keys [" . implode(', ', $this->_keys) . "]\n" .
+              "  keys [" . implode(', ', (array) $this->_keys) . "]\n" .
               "  cached? [$cachedString]";
         return $debugString;
     }
@@ -203,7 +203,7 @@ class XG_Query {
         $args = func_get_args();
         foreach ($args as $arg) {
             if (is_array($arg)) {
-                call_user_func_array(array('XG_Query', 'invalidateCache'), $arg);
+                call_user_func_array(array('XG_Query', 'invalidateCache'), (array) $arg);
             }
             if ($arg instanceof XG_Query) {
                 if (self::getCacheStorage() == 'file') {
@@ -256,7 +256,7 @@ class XG_Query {
         // If not...
         if ($miss) {
             // Do the query
-            $results = call_user_func_array(array($this->_query, $method), $args);
+            $results = call_user_func_array(array($this->_query, $method), (array) $args);
             $dataToStore = array('results' => $results,
                                  'resultfrom' => $this->_query->getResultFrom(),
                                  'resultto' => $this->_query->getResultTo(),
@@ -281,7 +281,7 @@ class XG_Query {
             }
             else if (self::getCacheStorage() == 'api') {
                 try {
-                    XN_Cache::put($cacheId, $dataToStore, count($this->_keys) ? $this->_keys : null);
+                    XN_Cache::put($cacheId, $dataToStore, xg_count($this->_keys) ? $this->_keys : null);
                 } catch (Exception $e) {
                     error_log("XG_Query cache put failed: " . $e->getMessage());
                 }

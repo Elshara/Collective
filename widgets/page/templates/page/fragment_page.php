@@ -25,7 +25,7 @@ $contributor = XG_Cache::profiles($focus->contributorName); ?>
     </h3>
     <p><?= xg_excerpt($focus->description, 200, null, $toss, true) ?> <a href="<?= xnhtmlentities($detailUrl) ?>"><?= str_replace(' ', '&nbsp;', xg_html('READ_MORE')) ?>&nbsp;&#187;</a></p>
     <?php
-    if (count($tags)) { ?>
+    if (xg_count($tags)) { ?>
         <p><small><?= xg_html('TAGGED_X', Page_HtmlHelper::tagLinks($tags)) ?></small></p>
     <?php
     } ?>

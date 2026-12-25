@@ -56,7 +56,7 @@ class XG_QueryHelper {
      * @param $values array  the values to filter out
      */
     public static function addNotInFilter($query, $attributeName, $values) {
-        if (count($values) == 0) { return; }
+        if (xg_count($values) == 0) { return; }
         foreach ($values as $value) {
             $query->filter($attributeName, '<>', $value);
         }
@@ -146,7 +146,7 @@ class XG_QueryHelper {
                 $chunkIndex++;
             }
             if (isset($idChunks[$chunkIndex])) {
-                $idChunks[$chunkIndex] = array_merge($idChunks[$chunkIndex], $actualIds);
+                $idChunks[$chunkIndex] = array_merge((array) $idChunks[$chunkIndex], (array) $actualIds);
             } else {
                 $idChunks[$chunkIndex] = $actualIds;
             }
@@ -156,7 +156,7 @@ class XG_QueryHelper {
         foreach ($idChunks as $chunk) {
             try {
                 $newContent = XG_Cache::content($chunk);
-                $unorderedContent = array_merge($unorderedContent, $newContent);
+                $unorderedContent = array_merge((array) $unorderedContent, (array) $newContent);
             } catch (Exception $e) {
             }
         }
@@ -194,11 +194,11 @@ class XG_QueryHelper {
                 if (is_array($args[0])) {
                     foreach ($args as $subArgs) {
                         array_unshift($subArgs, $filterKey);
-                        call_user_func_array(array($query, 'filter'), $subArgs);
+                        call_user_func_array(array($query, 'filter'), (array) $subArgs);
                     }
                 } else {
                     array_unshift($args, $filterKey);
-                    call_user_func_array(array($query, 'filter'), $args);
+                    call_user_func_array(array($query, 'filter'), (array) $args);
                 }
             }
         }

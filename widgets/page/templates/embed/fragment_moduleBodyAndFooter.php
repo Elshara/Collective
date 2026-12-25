@@ -34,7 +34,7 @@ foreach($pagesAndComments as $pageOrComment) {
 	</div>
 <?php
 }
-if (! count($pages) && $embed->isOwnedByCurrentUser()) { ?>
+if (! xg_count($pages) && $embed->isOwnedByCurrentUser()) { ?>
 	<div class="xg_module_body">
 		<h3><strong><?= xg_html('THERE_ARE_NO_DISCUSSIONS') ?></strong></h3>
 		<p><?= xg_html('THIS_BOX_WILL_NOT_SHOW_DISCUSSIONS') ?></p>
@@ -42,7 +42,7 @@ if (! count($pages) && $embed->isOwnedByCurrentUser()) { ?>
 	</div>
 <?php
 }
-if (count($pages)) { ?>
+if (xg_count($pages)) { ?>
 	<div class="xg_module_foot">
 		<?php
 		if ($embed->isOwnedByCurrentUser()) { ?>

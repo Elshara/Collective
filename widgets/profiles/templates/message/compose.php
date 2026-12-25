@@ -48,7 +48,7 @@ XG_App::ningLoaderRequire('xg.profiles.message.compose'); ?>
         <?php xg_sidebar($this); ?>
     </div><!--/xg_span-4-->
 </div><!--/xg_body-->
-<?php if (Profiles_MessageHelper::MAX_RECIPIENTS_TO_DISPLAY < count($this->recipients)) {
+<?php if (Profiles_MessageHelper::MAX_RECIPIENTS_TO_DISPLAY < xg_count($this->recipients)) {
     XG_App::ningLoaderRequire('xg.profiles.message.show');
 }
 xg_footer(); ?>

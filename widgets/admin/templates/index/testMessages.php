@@ -90,7 +90,7 @@ $opts = array(
 <tr>
 <?php
 $i = 0;
-foreach (array_keys($this->selected) as $type) {
+foreach (array_keys((array) $this->selected) as $type) {
     foreach ($formats as $format) {
         foreach ($sparse_types as $sparse_type=>$sparse_value) {
             foreach ($custom_msgs as $custom_msg_n=>$custom_msg_v) {
@@ -109,7 +109,7 @@ foreach (array_keys($this->selected) as $type) {
 <tr valign="top">
 <?php
 $i = 0;
-foreach (array_keys($this->selected) as $type) {
+foreach (array_keys((array) $this->selected) as $type) {
     foreach ($formats as $format) {
         $opts['format'] = $format;
         foreach ($sparse_types as $sparse_type=>$sparse_value) {

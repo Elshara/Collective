@@ -5,7 +5,7 @@ if ($this->embed->get('sortSet') == 'featured') {
 }
 if ($_GET['debug_show_random_number_in_member_box']) { var_dump(mt_rand()); }
 if (! $this->embed->isOwnedByCurrentUser()) {
-    if (count($this->activeProfiles) > 0) { ?>
+    if (xg_count($this->activeProfiles) > 0) { ?>
 <div class="xg_module module_members">
 <?php
     }
@@ -23,7 +23,7 @@ XG_App::ningLoaderRequire('xg.profiles.embed.embed'); ?>
 <?php
 }
 
-if (($this->embed->isOwnedByCurrentUser()) || (count($this->activeProfiles) > 0)) { ?>
+if (($this->embed->isOwnedByCurrentUser()) || (xg_count($this->activeProfiles) > 0)) { ?>
     <div class="xg_module_head">
         <h2><?= $membersTitle ?></h2>
     </div>

@@ -7,7 +7,7 @@
  * @param $curPage  The current page to show
  * @param $numPages  The total number of pages
  */
-if (count($photos) == 0) { ?>
+if (xg_count($photos) == 0) { ?>
     <div class="xg_module">
         <div class="xg_module_head notitle"></div>
         <div class="xg_module_body">
@@ -52,12 +52,12 @@ if (count($photos) == 0) { ?>
                 </a>
             </p>
             <?php
-            if (count($photos)) {
+            if (xg_count($photos)) {
 				XG_App::ningLoaderRequire('xg.photo.photo.listForApproval');
 			}
             foreach ($photos as $photo) {
                 Photo_HtmlHelper::fitImageIntoThumb($photo, $imgColumnWidth=150, 400, $imgUrl, $imgWidth, $imgHeight);
-                $pageAfterAction = count($photos) == 1 ? ($curPage > 1 ? $curPage - 1 : 1) : $curPage;
+                $pageAfterAction = xg_count($photos) == 1 ? ($curPage > 1 ? $curPage - 1 : 1) : $curPage;
                 ?>
                 <div class="approval_row easyclear">
                     <p class="approval_buttons">

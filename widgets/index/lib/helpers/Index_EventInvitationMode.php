@@ -41,7 +41,7 @@ class Index_EventInvitationMode extends Index_InvitationMode {
         W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_InvitationHelper.php');
         W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_SecurityHelper.php');
         XG_App::includeFileOnce('/lib/XG_Message.php');
-        $profiles = XG_Cache::profiles(array_keys($this->keyByEmailAddress($contactList)));
+        $profiles = XG_Cache::profiles(array_keys((array) $this->keyByEmailAddress($contactList)));
         $screenNames = User::screenNames($profiles);
         $users = User::loadMultiple($screenNames);
         $eventAttendees = XN_Query::create('Content')
@@ -76,7 +76,7 @@ class Index_EventInvitationMode extends Index_InvitationMode {
      * @return array names of invitation recipients keyed by email address
      */
     protected function classifyRecipients($args) {
-        if (array_keys($args) != array('contactList', 'users', 'eventAttendees', 'currentUserCanSendEventInvites')) { throw new Exception('Assertion failed (1534704753)'); }
+        if (array_keys((array) $args) != array('contactList', 'users', 'eventAttendees', 'currentUserCanSendEventInvites')) { throw new Exception('Assertion failed (1534704753)'); }
         if (! $args['currentUserCanSendEventInvites']) { return array(); }
         $invitationRecipients = array();
         foreach ($args['contactList'] as $emailAddress => $contact) {

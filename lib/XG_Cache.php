@@ -198,22 +198,22 @@ class XG_Cache {
 
   private static function key_content($id) { return $id; }
   private static function get_content($toRetrieve) {
-      if (count($toRetrieve) == 1) {
+      if (xg_count($toRetrieve) == 1) {
           // Prefer XN_Content::load($id) to XN_Content::load($ids), as the former is guaranteed
           // to return the object immediately, even when the object is created on another computer.
           // This is important for Videos - the VideoAttachment object is created by a different
           // computer (the transcoder). See BAZ-803. [Jon Aquino 2006-12-18]
-          $ids = array_keys($toRetrieve);
+          $ids = array_keys((array) $toRetrieve);
           $objects = array(XN_Content::load($ids[0]));
       } else {
-          $objects = XN_Content::load(array_keys($toRetrieve));
+          $objects = XN_Content::load(array_keys((array) $toRetrieve));
       }
       return array('objects' => $objects, 'idProperty' => 'id');
   }
 
   private static function key_profiles($screenName) { return mb_strtolower($screenName); }
   private static function get_profiles($toRetrieve) {
-      $idsToRetrieve = array_keys($toRetrieve);
+      $idsToRetrieve = array_keys((array) $toRetrieve);
       if (count($idsToRetrieve) == 1) {
           try {
               $objects = array(XN_Profile::load($idsToRetrieve[0]));
@@ -467,7 +467,7 @@ class XG_Cache {
         // Build a correct glob that includes the cacheId and all of the invalidation
         // keys
         $glob = self::buildCacheGlob($cacheId);
-        if (count($options['keys']) > 0) {
+        if (xg_count($options['keys']) > 0) {
             sort($options['keys']);
             // add each key
             foreach ($options['keys'] as $key) {
@@ -677,7 +677,7 @@ class XG_Cache {
        }
        if (($cfl = strlen($cacheFilename)) > 256) {
            if (is_array($keys)) {
-               $keyMsg = ' and keys ' . implode(', ' , $keys);
+               $keyMsg = ' and keys ' . implode(', ' , (array) $keys);
                throw new Exception("Cache filename length of $cfl too long (> 256 bytes) for cache ID $cacheId$keyMsg");
            }
        }
@@ -862,7 +862,7 @@ class XG_Cache {
      public static function getStatistics() {
          $statistics = array();
          foreach (glob(self::getStatisticsFilePath('*')) as $file) {
-             $statistics = array_merge($statistics,file($file));
+             $statistics = array_merge((array) $statistics,file($file));
          }
          ksort($statistics);
          return $statistics;

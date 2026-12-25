@@ -83,7 +83,7 @@ class Index_ActivityController extends W_Controller {
             $photoChampions = $query->execute();
             $photoChampion  = XG_FullNameHelper::fullName($photoChampions[0]->contributorName);
 
-            if(count($photoChampions) > 0)  $optiongroups[xg_text('PHOTOS')][]  = array(
+            if(xg_count($photoChampions) > 0)  $optiongroups[xg_text('PHOTOS')][]  = array(
                                 'label'     => xg_text('X_HAS_POSTED_THE_MOST_PHOTOS', $photoChampion),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION,
                                 'content'   => $photoChampions[0]->contributorName );
@@ -94,7 +94,7 @@ class Index_ActivityController extends W_Controller {
             $query->order('my->popularityCount', 'desc', XN_Attribute::NUMBER);
             $popularPhotos = $query->execute();
 
-            if(count($popularPhotos) > 0)   $optiongroups[xg_text('PHOTOS')][]  = array(
+            if(xg_count($popularPhotos) > 0)   $optiongroups[xg_text('PHOTOS')][]  = array(
                                 'label'     => xg_text('X_IS_THE_MOST_POPULAR_PHOTO', xnhtmlentities($popularPhotos[0]->title?xg_excerpt($popularPhotos[0]->title,20):xg_text('UNTITLED'))),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_PHOTO,
                                 'content'   => $popularPhotos[0]->id );
@@ -117,7 +117,7 @@ class Index_ActivityController extends W_Controller {
             $videoChampions = $query->execute();
             $videoChampion  = XG_FullNameHelper::fullName($videoChampions[0]->contributorName);
 
-            if(count($videoChampions) > 0)  $optiongroups[xg_text('VIDEOS')][]  = array(
+            if(xg_count($videoChampions) > 0)  $optiongroups[xg_text('VIDEOS')][]  = array(
                                 'label'     => xg_text('X_HAS_POSTED_THE_MOST_VIDEOS', $videoChampion),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION,
                                 'content'   => $videoChampions[0]->contributorName );
@@ -128,7 +128,7 @@ class Index_ActivityController extends W_Controller {
             $query->order('my->popularityCount', 'desc', XN_Attribute::NUMBER);
             $popularVideos = $query->execute();
 
-            if(count($popularVideos) > 0)   $optiongroups[xg_text('VIDEOS')][]  = array(
+            if(xg_count($popularVideos) > 0)   $optiongroups[xg_text('VIDEOS')][]  = array(
                                 'label'     => xg_html('X_IS_THE_MOST_POPULAR_VIDEO', $popularVideos[0]->title?xg_excerpt($popularVideos[0]->title,20):xg_text('UNTITLED')),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_VIDEO,
                                 'content'   => $popularVideos[0]->id );
@@ -151,7 +151,7 @@ class Index_ActivityController extends W_Controller {
             $musicChampions = $query->execute();
             $musicChampion  = XG_FullNameHelper::fullName($musicChampions[0]->contributorName);
 
-            if(count($musicChampions) > 0)  $optiongroups[xg_text('MUSIC')][]   = array(
+            if(xg_count($musicChampions) > 0)  $optiongroups[xg_text('MUSIC')][]   = array(
                                 'label'     => xg_text('X_HAS_POSTED_THE_MOST_MUSIC', $musicChampion),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_MUSIC_CHAMPION,
                                 'content'   => $musicChampions[0]->contributorName );
@@ -162,7 +162,7 @@ class Index_ActivityController extends W_Controller {
             $query->order('my->popularityCount', 'desc', XN_Attribute::NUMBER);
             $popularTracks = $query->execute();
 
-            if(count($popularTracks) > 0)   $optiongroups[xg_text('MUSIC')][]   = array(
+            if(xg_count($popularTracks) > 0)   $optiongroups[xg_text('MUSIC')][]   = array(
                                 'label'     => xg_text('X_IS_THE_MOST_POPULAR_MUSIC', xnhtmlentities($popularTracks[0]->title?xg_excerpt($popularTracks[0]->title,20):xg_text('UNTITLED'))),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_MUSIC,
                                 'content'   => $popularTracks[0]->id);
@@ -184,7 +184,7 @@ class Index_ActivityController extends W_Controller {
             $topTopics = $query->execute();
             $topTopic  = $topTopics[0];
 
-            if(count($topTopics) > 0)   $optiongroups[xg_text('FORUM')][]   = array(
+            if(xg_count($topTopics) > 0)   $optiongroups[xg_text('FORUM')][]   = array(
                                 'label'     => xg_text('X_IS_THE_MOST_POPULAR_TOPIC', xnhtmlentities($topTopic->title?xg_excerpt($topTopic->title,20):xg_text('UNTITLED'))),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_TOPIC,
                                 'content'   => $topTopic->id );
@@ -238,7 +238,7 @@ class Index_ActivityController extends W_Controller {
         $topPosts = $query->execute();
         $topPost  = $topPosts[0];
 
-        if(count($topPosts) > 0)    $optiongroups[xg_text('BLOG')][]    = array(
+        if(xg_count($topPosts) > 0)    $optiongroups[xg_text('BLOG')][]    = array(
                                 'label'     => xg_text('X_IS_THE_MOST_POPULAR_BLOG_POST', xnhtmlentities($topPost->title?xg_excerpt($topPost->title,20):xg_excerpt(BlogPost::getTextTitle($topPost),20))),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_BLOGPOST,
                                 'content'   => $topPost->id );

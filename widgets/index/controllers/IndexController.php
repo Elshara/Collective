@@ -302,7 +302,7 @@ class Index_IndexController extends XG_BrowserAwareController {
             if ($object && $object->my->mozzle) {
                 // If the object is owned by the main mozzle then figure out
                 // what to do right here.
-                if ($mozzle == 'main') {
+                if ($object->my->mozzle == 'main') {
                     if ($object->type == 'User') {
                         $url = xg_origin() . '/profile/' . User::profileAddress($object->contributorName);
                     }
@@ -311,7 +311,7 @@ class Index_IndexController extends XG_BrowserAwareController {
                 // mozzle
                 else {
                     $mozzle = W_Cache::getWidget($object->my->mozzle);
-                    if (in_array('index', $mozzle->getControllerNames()) && ($mozzle->controllerHasAction('index','detail'))) {
+                    if (in_array('index', (array) $mozzle->getControllerNames()) && ($mozzle->controllerHasAction('index','detail'))) {
                         $mozzle->dispatch('index','detail', array($object));
                         $dispatched = true;
                     }

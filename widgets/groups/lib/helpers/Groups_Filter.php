@@ -72,7 +72,7 @@ abstract class Groups_Filter {
      * @return boolean  whether invalidation keys need to be added
      */
     protected static function needsInvalidationKeys($query) {
-        return $query instanceof XG_Query && count($query->getCaching()) == 0;
+        return $query instanceof XG_Query && xg_count($query->getCaching()) == 0;
     }
 }
 
@@ -218,7 +218,7 @@ class Groups_JoinedFilter extends Groups_Filter {
         $query->filter('type','=','GroupMembership');
         if (self::needsInvalidationKeys($query)) { $query->addCaching(XG_Cache::key('type', 'GroupMembership')); }
         $query->filter('my.status', 'in', array('member', 'admin'));
-        $idsOfGroupsMarkedAsDeleted = array_intersect(Group::idsOfGroupsMarkedAsDeleted(), Group::groupIds(User::load($username)));
+        $idsOfGroupsMarkedAsDeleted = array_intersect((array) Group::idsOfGroupsMarkedAsDeleted(), (array) Group::groupIds(User::load($username)));
         XG_App::includeFileOnce('/lib/XG_QueryHelper.php');
         XG_QueryHelper::addNotInFilter($query, 'my.groupId', $idsOfGroupsMarkedAsDeleted);
         if (XN_Profile::current()->screenName != $username) { $query->filter('my.groupPrivacy', '=', 'public'); }

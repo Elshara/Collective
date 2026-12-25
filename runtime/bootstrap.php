@@ -25,8 +25,8 @@ spl_autoload_register(static function ($class) {
         $file = __DIR__ . '/XN/' . ($class === 'XN_Atomhelper' ? 'XN_AtomHelper' : $class) . '.php';
     } elseif (strncmp($class, 'W_', 2) === 0 || strncmp($class, 'NF', 2) === 0) {
         $file = __DIR__ . '/WWF/lib/' . $class . '.php';
-    } elseif ($class === 'XNC_Ajax') {
-        $file = __DIR__ . '/XNC/Ajax.php';
+    } elseif (strncmp($class, 'XNC_', 4) === 0) {
+        $file = __DIR__ . '/XNC/' . substr($class, 4) . '.php';
     } else {
         return;
     }
@@ -39,3 +39,4 @@ Collective_Errors::start();
 mb_internal_encoding('UTF-8');
 // The application stores and compares times in UTC and applies the network's own time zone when displaying them
 date_default_timezone_set('UTC');
+ini_set('arg_separator.output', '&');

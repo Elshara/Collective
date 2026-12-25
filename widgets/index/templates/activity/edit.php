@@ -20,7 +20,7 @@ if (!$this->hasActivityFeature) { ?>
 
 $this->renderPartial('fragment_success', 'admin');
 
-if (count($this->errors)) { ?>
+if (xg_count($this->errors)) { ?>
     <dl class="errordesc msg" id="settings_form_notify">
         <dt><?= xg_html('PLEASE_CORRECT_THE_FOLLOWING') ?></dt>
         <dd><ol>
@@ -57,7 +57,7 @@ if (count($this->errors)) { ?>
                                     <label for="activitymessage"><?= xg_html('ADD_FACTS_ABOUT_THE_NETWORK_ELLIPSIS')?></label><br />
                                     <select style="width:425px;" name="choice" id='fact_selector'  <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?>><?php
                                     foreach($this->optiongroups as $groupname => $options){
-                                        if(count($options)>0){?>
+                                        if(xg_count($options)>0){?>
                                         <optgroup label="<?= xnhtmlentities($groupname) ?>"> <?php
                                             foreach($options as $option){ ?>
                                             <option value="<?= $option['type'].','.$option['content'] ?>" _html="<?= xnhtmlentities($option['html']) ?>"><?= xnhtmlentities($option['label']) ?></option>

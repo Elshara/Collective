@@ -10,7 +10,7 @@
                     <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                     <?php
                     // If we're on this page, then at least one file uploaded successfully
-                    $skipUrl = count($this->photos) == 1 ? $this->_buildUrl('photo', 'show', array('id' => $this->photos[0]->id)) : $this->_buildUrl('photo', 'listForContributor', array('screenName' => $this->_user->screenName));
+                    $skipUrl = xg_count($this->photos) == 1 ? $this->_buildUrl('photo', 'show', array('id' => $this->photos[0]->id)) : $this->_buildUrl('photo', 'listForContributor', array('screenName' => $this->_user->screenName));
                     $names = NF_App::routeRequest(); ?>
                     <div class="xg_module_body">
                         <?php
@@ -98,9 +98,9 @@
                                 </div>
                                 <div style="clear: both;"/><!-- --></div>
                                 <?php
-                                if ($i == 0 && count($this->photos) > 1) { ?>
+                                if ($i == 0 && xg_count($this->photos) > 1) { ?>
                                     <p style="clear:left; width:420px;left:170px;position:relative;text-align:center">
-                                        <input id="apply_to_all_button" _photoCount="<?= count($this->photos) ?>" type="button" class="button" value="<?= xg_html('APPLY_THIS_INFO_TO_PHOTOS') ?>" />
+                                        <input id="apply_to_all_button" _photoCount="<?= xg_count($this->photos) ?>" type="button" class="button" value="<?= xg_html('APPLY_THIS_INFO_TO_PHOTOS') ?>" />
                                     </p>
                                 <?php
                                 }

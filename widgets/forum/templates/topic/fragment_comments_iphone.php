@@ -1,5 +1,5 @@
 <?php
-if (count($this->comments)) {
+if (xg_count($this->comments)) {
   foreach ($this->comments as $comment) {
       $this->renderPartial('fragment_comment_iphone', 'topic', array('topic' => $this->topic, 'comment' => $comment, 'highlight' => $comment->id == $this->currentCommentId, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'hasChildComments' => $this->commentIdsWithChildComments[$comment->id]));
   }

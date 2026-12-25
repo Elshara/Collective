@@ -25,7 +25,7 @@ class Forum_IndexController extends XG_GroupEnabledController {
             $this->forwardTo('list', 'topic');
         }
         if (!XG_GroupHelper::inGroupContext() && (W_Cache::getWidget('forum')->config['forumMainStyle'] == 'categories' ||
-                is_null(W_Cache::getWidget('forum')->config['forumMainStyle']) && count(Category::titlesAndIds()) > 1)) {
+                is_null(W_Cache::getWidget('forum')->config['forumMainStyle']) && xg_count(Category::titlesAndIds()) > 1)) {
             $this->forwardTo('listByTitle', 'category');
         } elseif (!XG_GroupHelper::inGroupContext() && W_Cache::getWidget('forum')->config['forumMainStyle'] == 'latestByCategory') {
             $this->forwardTo('list', 'category');

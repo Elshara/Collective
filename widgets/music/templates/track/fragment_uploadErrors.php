@@ -19,7 +19,7 @@ if ($sizeLimitError) { ?>
 <?php
 } elseif ($failedFiles) { ?>
     <dl class="errordesc msg clear" id="<?= $id ?>">
-        <dt><?= xg_html('PROBLEM_UPLOADING_FILES', count($failedFiles)) ?></dt>
+        <dt><?= xg_html('PROBLEM_UPLOADING_FILES', xg_count($failedFiles)) ?></dt>
         <dd>
             <ol>
                 <?php

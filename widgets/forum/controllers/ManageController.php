@@ -17,7 +17,7 @@ class Forum_ManageController extends XG_GroupEnabledController {
         $this->categories = Category::findAll();
         $this->threadingModel = is_null(W_Cache::current('W_Widget')->config['threadingModel']) ? 'flat' : W_Cache::current('W_Widget')->config['threadingModel'];
         $this->forumMainStyle = is_null(W_Cache::current('W_Widget')->config['forumMainStyle']) ? 'categories' : W_Cache::current('W_Widget')->config['forumMainStyle'];
-        if (count($this->categories) == 0) {
+        if (xg_count($this->categories) == 0) {
             $this->categories[] = $sample = Category::create(xg_text('SAMPLE_TITLE'));
             $sample->my->membersCanAddTopics = 'Y';
             $sample->my->membersCanReply = 'Y';
@@ -52,7 +52,7 @@ class Forum_ManageController extends XG_GroupEnabledController {
         if (! $_POST['data']) { throw new Exception('Data empty'); }
         $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
         $categories = Category::buildCategories($json->decode($_POST['data']));
-        if (count($categories) < 2) {
+        if (xg_count($categories) < 2) {
             $this->_widget->config['usingCategories'] = 0;
         } else {
             $this->_widget->config['usingCategories'] = 1;

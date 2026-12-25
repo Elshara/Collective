@@ -151,7 +151,7 @@ class Video_VideoController extends W_Controller {
         Video_FullNameHelper::initialize($this->videos);
         if ($this->page == 1) {
             $this->featuredVideos = Video_VideoHelper::getPromotedVideos(6);
-            if (count($this->featuredVideos) == 6) {
+            if (xg_count($this->featuredVideos) == 6) {
                 $this->showViewAllFeaturedUrl = true;
                 array_pop($this->featuredVideos);
                 $this->preLoadVideoPreviewFrames($this->featuredVideos);
@@ -240,7 +240,7 @@ class Video_VideoController extends W_Controller {
             $this->query = Video_VideoHelper::query($this->_user, $_GET['page'], $this->pageSize, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
             $this->query->filter('my->approved', '=', 'N');
             $this->videos = $this->query->execute();
-            if (count($this->videos) == 0 && $this->query->getTotalCount() > 0) {
+            if (xg_count($this->videos) == 0 && $this->query->getTotalCount() > 0) {
                 $this->redirectTo('listForApproval');
                 return;
             }
@@ -336,7 +336,7 @@ class Video_VideoController extends W_Controller {
                                          $_GET['rss'] ? self::NUM_THUMBS_RSS : self::NUM_THUMBS_TWOCOLUMNVIEW);
 
         if ($_GET['rss']) {
-            Video_FullNameHelper::initialize(array_merge($this->videos, array($this->user)));
+            Video_FullNameHelper::initialize(array_merge((array) $this->videos, array($this->user)));
             $this->title = xg_text('XS_VIDEOS_X',  Video_FullNameHelper::fullName($this->user->title), XN_Application::load()->name);
             $this->link = $this->_buildUrl('video', 'listForContributor', array('screenName' => $this->user->title));
             $this->render('rss');
@@ -344,7 +344,7 @@ class Video_VideoController extends W_Controller {
         }
 
         $this->friends = Video_UserHelper::getFriends($this->user->title, 7, $numFriends);
-        Video_FullNameHelper::initialize(array_merge($this->videos, array($this->user), $this->friends));
+        Video_FullNameHelper::initialize(array_merge((array) $this->videos, array($this->user), (array) $this->friends));
         if ($_GET['uploaded']) {
             if (XG_SecurityHelper::userIsAdmin(XN_Profile::current()) || !Video_SecurityHelper::isApprovalRequired()) {
                 $this->uploadMessage = xg_text('VIDEOS_SUCCESSFULLY_UPLOADED');
@@ -360,7 +360,7 @@ class Video_VideoController extends W_Controller {
         self::handleSortingAndPagination(array('friends' => true));
         $this->friends = Video_UserHelper::getFriends($this->_user->screenName, 7, $numFriends);
         $this->numFriends = $numFriends;
-        Video_FullNameHelper::initialize(array_merge($this->friends, $this->videos));
+        Video_FullNameHelper::initialize(array_merge((array) $this->friends, (array) $this->videos));
     }
 
     /**
@@ -428,7 +428,7 @@ class Video_VideoController extends W_Controller {
      * @return true if there is at least one video with a location
      */
     private function areCompleteAndHaveLocations($videos) {
-        return count(Video_VideoHelper::completedVideosWithLocations($videos)) > 0;
+        return xg_count(Video_VideoHelper::completedVideosWithLocations($videos)) > 0;
     }
 
     public function action_listFavorites() {
@@ -466,10 +466,10 @@ class Video_VideoController extends W_Controller {
                                                               $begin + $numPerPage);
         $this->videos = $favoritesData['videos'];
         if ($_GET['rss']) {
-            Video_FullNameHelper::initialize(array_merge($this->videos, array($this->user)));
+            Video_FullNameHelper::initialize(array_merge((array) $this->videos, array($this->user)));
             $this->title = xg_text('XS_FAVORITES_X', Video_FullNameHelper::fullName($this->user->title), XN_Application::load()->name);
             $this->link = $this->_buildUrl('video', 'listFavorites', array('screenName' => $this->user->title));
-            $this->idToDateArray = count($this->videos) == 0 ? array() : array_combine(Video_ContentHelper::ids($this->user, Video_UserHelper::attributeName('favorites')), Video_ContentHelper::timestamps($this->user, Video_UserHelper::attributeName('favorites')));
+            $this->idToDateArray = xg_count($this->videos) == 0 ? array() : array_combine((array) Video_ContentHelper::ids($this->user, Video_UserHelper::attributeName('favorites')), (array) Video_ContentHelper::timestamps($this->user, Video_UserHelper::attributeName('favorites')));
             $this->render('rss');
             return;
         }
@@ -586,7 +586,7 @@ class Video_VideoController extends W_Controller {
         $friendStatusArray = Video_UserHelper::getFriendStatusFor($this->_user, array($this->video->contributorName));
         $this->friendStatus = $friendStatusArray[$this->video->contributorName];
         if ($_GET['test_conversion_status']) { $this->video->my->conversionStatus = $_GET['test_conversion_status']; }
-        Video_FullNameHelper::initialize(array_merge($this->comments, $this->relatedVideos, array($this->video)));
+        Video_FullNameHelper::initialize(array_merge((array) $this->comments, (array) $this->relatedVideos, array($this->video)));
         $this->tags = XG_TagHelper::getTagNamesForObject($this->video);
 
     $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
@@ -669,12 +669,12 @@ class Video_VideoController extends W_Controller {
         try {
             $video = Video_ContentHelper::findByID('Video', $_GET['id']);
             $adjacentVideos = Video_VideoHelper::adjacentVideos($this->_user, $_GET['direction'] == 'previous' ? '<' : '>', $video, $_GET['idToFilterOut']);
-            if (count($adjacentVideos) == 0) { Video_JsonHelper::outputAndExit(array('found' => false, 'more' => false)); }
+            if (xg_count($adjacentVideos) == 0) { Video_JsonHelper::outputAndExit(array('found' => false, 'more' => false)); }
             ob_start();
             $this->renderPartial('fragment_thumbnailForScrolling', array('video' => $adjacentVideos[0]));
             $html = trim(ob_get_contents());
             ob_end_clean();
-            Video_JsonHelper::outputAndExit(array('found' => true, 'more' => count($adjacentVideos)>1, 'id' => $adjacentVideos[0]->id, 'html' => $html));
+            Video_JsonHelper::outputAndExit(array('found' => true, 'more' => xg_count($adjacentVideos)>1, 'id' => $adjacentVideos[0]->id, 'html' => $html));
         } catch (Exception $e) {
             Video_JsonHelper::handleExceptionInAjaxCall($e);
         }
@@ -708,15 +708,15 @@ class Video_VideoController extends W_Controller {
         XG_SecurityHelper::redirectIfNotMember();
         try {
             $video = Video_ContentHelper::findByID('Video', $_GET['id']);
-            if (! XG_SecurityHelper::userIsAdminOrContributor($this->_user, $photo)) {
+            if (! XG_SecurityHelper::userIsAdminOrContributor($this->_user, $video)) {
                 $this->render('error', 'index');
                 return;
             }
             XG_TagHelper::updateTagsAndSave($video, $_POST['tags']);
 
             $popularTags = XG_TagHelper::getTagNamesForObject($video->id, 6);
-            $hasMoreTags = count($popularTags) > 5;
-            $popularTags = array_slice($popularTags, 0, 5);
+            $hasMoreTags = xg_count($popularTags) > 5;
+            $popularTags = array_slice((array) $popularTags, 0, 5);
 
             ob_start();
             $this->renderPartial('fragment_listForDetailPage',
@@ -1356,19 +1356,19 @@ class Video_VideoController extends W_Controller {
         $this->pagination = trim(ob_get_contents());
         ob_end_clean();
         $this->html = '';
-        if (count($videos) == self::APPROVAL_PAGE_SIZE) {
+        if (xg_count($videos) == self::APPROVAL_PAGE_SIZE) {
             ob_start();
-            $this->renderPartial('fragment_approvalListPlayer', array('video' => $videos[count($videos)-1], 'currentUrl' => $_GET['target']));
+            $this->renderPartial('fragment_approvalListPlayer', array('video' => $videos[xg_count($videos)-1], 'currentUrl' => $_GET['target']));
             $this->html = trim(ob_get_contents());
             ob_end_clean();
         }
-        if (count($videos) == 0) {
+        if (xg_count($videos) == 0) {
             ob_start();
             $this->renderPartial('fragment_noVideosToApprove');
             $this->html = trim(ob_get_contents());
             ob_end_clean();
         }
-        Video_JsonHelper::outputAndExit(array('page' => intval($paginationValues['curPage']), 'html' => $this->html, 'pagination' => $this->pagination, 'currentPageVideoCount' => count($videos)));
+        Video_JsonHelper::outputAndExit(array('page' => intval($paginationValues['curPage']), 'html' => $this->html, 'pagination' => $this->pagination, 'currentPageVideoCount' => xg_count($videos)));
     }
 
 
@@ -1586,14 +1586,14 @@ class Video_VideoController extends W_Controller {
      *     noVideosMessage - optional text to display if no videos are available
      */
     public function action_embeddableProper($args = array()) {
-        $args = array_merge($_GET, $args);
+        $args = array_merge($_GET, (array) $args);
         if (array_key_exists('logoImage', $args) && $args['logoImage']!== 'none') {
-            if (!array_key_exists('logoImageWidth', $args)) {
+            if (!array_key_exists('logoImageWidth', (array) $args)) {
                 if (preg_match('@\Wwidth=(\d+)@u', $args['logoImage'], $matches)) {
                     $args['logoImageWidth'] = $matches[1];
                 }
             }
-            if (!array_key_exists('logoImageHeight', $args)) {
+            if (!array_key_exists('logoImageHeight', (array) $args)) {
                 if (preg_match('@\Wheight=(\d+)@u', $args['logoImage'], $matches)) {
                     $args['logoImageHeight'] = $matches[1];
                 }

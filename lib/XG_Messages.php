@@ -395,7 +395,7 @@ class XG_Message_Request_Invitation extends XG_Message {
 
         // Send to each administrator if there are any
         $admins = XG_SecurityHelper::getAdministrators();
-        if (count($admins) > 0) {
+        if (xg_count($admins) > 0) {
             foreach ($admins as $admin) {
                 $this->_sendProper($admin->contributorName, $this->_data['fromAddress'],
                     array('X-XN_ALLOW_ADMIN_ONLY' => 1));
@@ -472,7 +472,7 @@ class XG_Message_From_Banned extends XG_Message {
         $this->_data['subject'] = xg_text('A_BANNED_MEMBER_HAS_SENT_YOU_A_MESSAGE_ON_X', $app->name);
         //  Network creator is in the list returned by getAdministrators
         $admins = XG_SecurityHelper::getAdministrators();
-        if (count($admins) > 0) {
+        if (xg_count($admins) > 0) {
             foreach ($admins as $admin) {
                 $this->_sendProper($admin->contributorName, $this->_data['fromAddress'],
                     array('X-XN_ALLOW_ADMIN_ONLY' => 1));
@@ -636,7 +636,7 @@ class XG_Message_Notification extends XG_Message {
         //  BAZ-732: Send copies to administrators if requested
         if ($sendToAdmins) {
             $admins = XG_SecurityHelper::getAdministrators();
-            if (count($admins) > 0) {
+            if (xg_count($admins) > 0) {
                 foreach ($admins as $admin) {
                     if ($to == $admin->contributorName) { continue; }
                     $this->_sendProper($admin->contributorName, $from, $this->addlHeaders);
@@ -704,7 +704,7 @@ class XG_Message_Notification extends XG_Message {
         if (is_array(self::$eventOpts[$event]['must'])) {
             foreach (self::$eventOpts[$event]['must'] as $mandatory) {
                 if (! isset($opts[$mandatory])) {
-                    throw new Exception("Event $event missing $mandatory, needs " . implode(',',self::$eventOpts[$event]['must']));
+                    throw new Exception("Event $event missing $mandatory, needs " . implode(',',(array) self::$eventOpts[$event]['must']));
                 }
             }
         }
@@ -874,7 +874,7 @@ class XG_Message_AdminWithCopy extends XG_Message {
     public function send($from) {
         // Send to each administrator if there are any
         $admins = XG_SecurityHelper::getAdministrators();
-        if (count($admins) > 0) {
+        if (xg_count($admins) > 0) {
             foreach ($admins as $admin) {
                 $this->_sendProper($admin->contributorName, $from, array('X-XN_ALLOW_ADMIN_ONLY' => 1));
             }

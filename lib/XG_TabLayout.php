@@ -171,7 +171,7 @@ class XG_TabLayout {
         if (is_null($main)) {
             $main = W_Cache::getWidget('main');
         }
-        return ! (array_key_exists(self::TAB_MANAGER_DISABLE_KEY, $main->config) && $main->config[self::TAB_MANAGER_DISABLE_KEY]);
+        return ! (array_key_exists(self::TAB_MANAGER_DISABLE_KEY, (array) $main->config) && $main->config[self::TAB_MANAGER_DISABLE_KEY]);
     }
 
     /**
@@ -186,7 +186,7 @@ class XG_TabLayout {
     public static function loadOrCreate($createIfNecessary = true) {
         $main = W_Cache::getWidget('main');
         $disabled = ! self::isEnabled($main);
-        if (array_key_exists(self::SITE_TAB_LAYOUT_KEY, $main->config) && ! $disabled && (($siteTabLayout = unserialize($main->config[self::SITE_TAB_LAYOUT_KEY])) !== false)) {
+        if (array_key_exists(self::SITE_TAB_LAYOUT_KEY, (array) $main->config) && ! $disabled && (($siteTabLayout = unserialize($main->config[self::SITE_TAB_LAYOUT_KEY])) !== false)) {
             $subTabColors = $siteTabLayout['subTabColors'];
             $tabs = $siteTabLayout['tabs'];
             return new XG_TabLayout($tabs, $subTabColors);
@@ -299,7 +299,7 @@ class XG_TabLayout {
         }
 
         // build new layout
-        $currentKeys = array_keys($this->tabs);
+        $currentKeys = array_keys((array) $this->tabs);
         $firstKey = $currentKeys[0];
         if ($refTabKey === $firstKey) {
             $isSubTab = false;
@@ -325,7 +325,7 @@ class XG_TabLayout {
      * @return boolean  true|false
      */
     public function hasTab($tabKey) {
-        return array_key_exists($tabKey, $this->tabs);
+        return array_key_exists($tabKey, (array) $this->tabs);
     }
 
     /**
@@ -345,11 +345,11 @@ class XG_TabLayout {
         unset($this->tabs[$tabKey]);
         unset($tabGroup[$tabKey]);
         if ($removeSubTabs) {
-            foreach (array_keys($tabGroup) as $subTabKey) {
+            foreach (array_keys((array) $tabGroup) as $subTabKey) {
                 unset($this->tabs[$subTabKey]);
             }
         } else if ($promoteSubTabs) {
-            foreach (array_keys($tabGroup) as $subTabKey) {
+            foreach (array_keys((array) $tabGroup) as $subTabKey) {
                 $this->tabs[$subTabKey]->isSubTab = false;
             }
         }
@@ -425,12 +425,12 @@ class XG_TabLayout {
         foreach ($tabs as $tab) {
             // ignore tabs with empty labels - they won't be clickable
             if (mb_strlen($tab['label'])) {
-                $tabKey = array_key_exists('tabKey', $tab) && mb_strlen($tab['tabKey']) ?
+                $tabKey = array_key_exists('tabKey', (array) $tab) && mb_strlen($tab['tabKey']) ?
                             trim($tab['tabKey']) : null;
                 if (is_null($tabKey)) {
                     $tabKey = 'xn' . $nextNewTabKey++;
                 }
-                $pageId = array_key_exists('tabPageId', $tab) ?
+                $pageId = array_key_exists('tabPageId', (array) $tab) ?
                             trim($tab['tabPageId']) : null;
                 $newTabs[$tabKey] = new XG_Tab($tabKey, $tab['url'], $tab['label'], $tab['visibility'], $tab['windowTarget'], $tab['isSubTab'], $pageId);
             }
@@ -521,7 +521,7 @@ class XG_TabLayout {
                 // top-level visible tab, add it + all visible subtabs unless $onlyTopLevelsTabs == true
                 if (! $onlyTopLevelTabs) {
                     $tabGroup = $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab);
-                    $visibleTabs = array_merge($visibleTabs, $tabGroup);
+                    $visibleTabs = array_merge((array) $visibleTabs, (array) $tabGroup);
                 } else {
                     $visibleTabs[$tabKey] = $tab;
                 }
@@ -558,24 +558,24 @@ class XG_TabLayout {
             foreach ($fixedTabsTop as $tabKey) {
                 if ($numTopTabs >= $maxTopLevelTabs - $numVisibleFixedTabsBottom) { break; }
                 if (($tab = $this->getTab($tabKey)) && $tab->isVisible($visibility)) {
-                    $limitedTabs = array_merge($limitedTabs, $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab));
+                    $limitedTabs = array_merge((array) $limitedTabs, (array) $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab));
                     $numTopTabs++;
                 }
             }
             // middle
-            foreach (array_keys($this->getVisibleTabs($visibility, true)) as $tabKey) {
+            foreach (array_keys((array) $this->getVisibleTabs($visibility, true)) as $tabKey) {
                 if (! in_array($tabKey, $fixedTabsTop) &&
                     ! in_array($tabKey, $fixedTabsBottom) &&
                     ! $this->getTab($tabKey)->isSubTab) {
                     if ($numTopTabs === $maxTopLevelTabs - $numVisibleFixedTabsBottom) { break; }
-                    $limitedTabs = array_merge($limitedTabs, $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab));
+                    $limitedTabs = array_merge((array) $limitedTabs, (array) $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab));
                     $numTopTabs++;
                 }
             }
             // bottom
             foreach ($fixedTabsBottom as $tabKey) {
                 if (($tab = $this->getTab($tabKey)) && $tab->isVisible($visibility)) {
-                    $limitedTabs = array_merge($limitedTabs, $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab));
+                    $limitedTabs = array_merge((array) $limitedTabs, (array) $this->_getTabWithSubTabs($tabKey, $visibility, $maxSubTabsPerTab));
                 }
             }
             return $limitedTabs;
@@ -608,7 +608,7 @@ class XG_TabLayout {
      * @return XG_Tab|null  the desired tab, or null if the specified key does not exist
      */
     public function getTab($tabKey) {
-        return array_key_exists($tabKey, $this->tabs) ?
+        return array_key_exists($tabKey, (array) $this->tabs) ?
                     $this->tabs[$tabKey] :
                     null;
     }
@@ -620,7 +620,7 @@ class XG_TabLayout {
      */
     public function getNextNumericTabKey() {
         $last = -1;
-        foreach (array_keys($this->tabs) as $tabKey) {
+        foreach (array_keys((array) $this->tabs) as $tabKey) {
             if (preg_match('/^xn(\d+)$/u', $tabKey, $matches)) {
                 if (intval($matches[1]) > $last) { $last = intval($matches[1]); }
             }
@@ -635,7 +635,7 @@ class XG_TabLayout {
      */
     public static function onFeatureAdd($widgetName) {
         XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-        if (in_array($widgetName, XG_ModuleHelper::getFakeFirstOrderFeatures())) {
+        if (in_array($widgetName, (array) XG_ModuleHelper::getFakeFirstOrderFeatures())) {
             // these are fake first order features and should not get tabs ever
             return;
         }

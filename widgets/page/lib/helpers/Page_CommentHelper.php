@@ -59,7 +59,7 @@ class Page_CommentHelper {
      * @return integer  The number of ancestor Comments: parent, grandparent, etc.
      */
     public static function getAncestorCommentCount($comment) {
-        return count(self::getCommentTimestamps($comment)) - 1;
+        return xg_count(self::getCommentTimestamps($comment)) - 1;
     }
 
     /**
@@ -102,7 +102,7 @@ class Page_CommentHelper {
     public static function setCommentTimestamps($comment, $commentTimestamps) {
         $widget = W_Cache::current('W_Widget');
         // Add "X" to achieve the following descending sort order: 111 X, 111 333 X, 111 222 X  [Jon Aquino 2007-01-24]
-        $comment->my->set(XG_App::widgetAttributeName($widget, 'commentTimestamps'), implode(' ', $commentTimestamps) . ' X');
+        $comment->my->set(XG_App::widgetAttributeName($widget, 'commentTimestamps'), implode(' ', (array) $commentTimestamps) . ' X');
         $comment->save();
     }
 

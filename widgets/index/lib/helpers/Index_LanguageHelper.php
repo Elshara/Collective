@@ -95,7 +95,7 @@ class Index_LanguageHelper {
         $errorCount = 0;
         $targetTextCount = 0;
         $totalMessageCount = 0;
-        foreach (array_keys($sourceData) as $name) {
+        foreach (array_keys((array) $sourceData) as $name) {
             $handledInTargetSpecialRules = mb_strpos($targetData[self::SPECIAL_RULES_KEY], "'" . $name . "'") !== false || mb_strpos($targetData[self::SPECIAL_RULES_KEY], '"' . $name . '"') !== false;
             $message = array(
                     'name' => $name,
@@ -115,7 +115,7 @@ class Index_LanguageHelper {
                 $missingSpecialRulesNames = self::missingSpecialRulesNames($sourceData[$name], $targetData[$name]);
                 if ($targetData[$name] && $missingSpecialRulesNames) {
                     $message['missing'] = true;
-                    $message['note'] = xg_html('FOLLOWING_ARE_MISSING_FROM_RULES', implode(', ', $missingSpecialRulesNames));
+                    $message['note'] = xg_html('FOLLOWING_ARE_MISSING_FROM_RULES', implode(', ', (array) $missingSpecialRulesNames));
                 }
             }
             if ($name == self::TAB_NAMES_KEY) {
@@ -146,7 +146,7 @@ class Index_LanguageHelper {
                 $middleMessages[$name] = $message;
             }
         }
-        $messages = array_merge($earlyMessages, $middleMessages, $lateMessages);
+        $messages = array_merge((array) $earlyMessages, (array) $middleMessages, (array) $lateMessages);
         foreach (array_keys($messages) as $name) {
             // Set submitted targetText and errorMessage after processing filter,
             // so the list won't change between submissions [Jon Aquino 2007-08-20]

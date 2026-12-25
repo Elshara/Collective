@@ -135,37 +135,37 @@ class XG_GroupHelper {
         if (($groupUrl || $parametersProper['id']) && $widgetInstanceName == 'groups' && $controller == 'group' && $action == 'show') {
             $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['id'])->my->url);
             unset($parametersProper['id']);
-            return $firstPart . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
+            return $firstPart . ($parametersProper ? '?' . http_build_query((array) $parametersProper) : '');
         }
         // http://networkname.ning.com/group/MyCoolGroup/action [Jon Aquino 2007-05-02]
         if (($groupUrl || $parametersProper['id']) && $widgetInstanceName == 'groups' && $controller == 'group') {
             $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['id'])->my->url);
             unset($parametersProper['id']);
-            return $firstPart . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
+            return $firstPart . '/' . $action . ($parametersProper ? '?' . http_build_query((array) $parametersProper) : '');
         }
         // http://networkname.ning.com/group/MyCoolGroup/controller/action [Jon Aquino 2007-05-02]
         if (($groupUrl || $parametersProper['groupId']) && $widgetInstanceName == 'groups') {
             $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : Group::load($parametersProper['groupId'])->my->url);
             unset($parametersProper['groupId']);
-            return $firstPart . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
+            return $firstPart . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query((array) $parametersProper) : '');
         }
         // Change /forum/index/index to /forum  [Jon Aquino 2007-05-02]
         if (($groupUrl || self::inGroupContext()) && $widgetInstanceName == 'forum' && $controller == 'index' && $action == 'index') {
             $firstPart = xg_origin() . '/group/' . ($groupUrl ? $groupUrl : self::currentGroup()->my->url);
             unset($parametersProper['id']);
-            return $firstPart . '/forum' . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
+            return $firstPart . '/forum' . ($parametersProper ? '?' . http_build_query((array) $parametersProper) : '');
         }
         // http://networkname.ning.com/group/MyCoolGroup/widget/controller/action [Jon Aquino 2007-05-02]
         if ($groupUrl) {
             $firstPart = xg_origin() . '/group/' . $groupUrl;
             unset($parametersProper['groupId']);
-            return $firstPart . '/' . $widgetInstanceName . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
+            return $firstPart . '/' . $widgetInstanceName . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query((array) $parametersProper) : '');
         }
         // @todo change in_array to isGroupEnabled [Jon Aquino 2007-05-10]
-        if (self::inGroupContext() && in_array($widgetInstanceName, self::groupEnabledWidgetInstanceNames())) {
+        if (self::inGroupContext() && in_array($widgetInstanceName, (array) self::groupEnabledWidgetInstanceNames())) {
             $firstPart = xg_origin() . '/group/' . self::currentGroup()->my->url;
             unset($parametersProper['groupId']);
-            return $firstPart . '/' . $widgetInstanceName . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query($parametersProper) : '');
+            return $firstPart . '/' . $widgetInstanceName . '/' . $controller . '/' . $action . ($parametersProper ? '?' . http_build_query((array) $parametersProper) : '');
         }
         return W_Cache::getWidget($widgetInstanceName)->buildUrl($controller, $action, $parameters);
     }
@@ -240,7 +240,7 @@ class XG_GroupHelper {
      * @return boolean  whether the widget is group-aware
      */
     private static function isGroupEnabled($widgetInstanceName) {
-        return in_array($widgetInstanceName, self::groupEnabledWidgetInstanceNames());
+        return in_array($widgetInstanceName, (array) self::groupEnabledWidgetInstanceNames());
     }
 
     /**

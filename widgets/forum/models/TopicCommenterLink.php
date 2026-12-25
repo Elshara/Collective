@@ -50,7 +50,7 @@ class TopicCommenterLink extends W_Model {
      * @param $testing boolean  Whether this function is currently being tested. Defaults to FALSE.
      */
     public static function createLinkIfNecessary($topicId, $testing = FALSE) {
-        if (count(self::linksForCurrentUser($topicId))) { return; }
+        if (xg_count(self::linksForCurrentUser($topicId))) { return; }
         $topicCommenterLink = W_Content::create('TopicCommenterLink');
         $widget = W_Cache::current('W_Widget');
         $topicCommenterLink->my->mozzle = $widget->dir;
@@ -74,7 +74,7 @@ class TopicCommenterLink extends W_Model {
         $query->filter('contributorName', '=', XN_Profile::current()->screenName);
         $query->filter('my->attachedTo', '=', (string) $topicId);
         $query->end(1);
-        if (count($query->execute())) { return; }
+        if (xg_count($query->execute())) { return; }
         foreach (self::linksForCurrentUser($topicId) as $topicCommenterLink) {
             XN_Content::delete($topicCommenterLink);
         }

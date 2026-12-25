@@ -34,6 +34,11 @@ class W_Cache {
         return W_Widget::factory(call_user_func(array($app, 'getInstanceIdentifier'), $directory));
     }
 
+    /** Whether there is a widget with the given directory name. */
+    public static function hasWidget($directory) {
+        return isset(self::$widgets[$directory]);
+    }
+
     /** @internal  Called when a widget has been loaded. */
     public static function putWidget(W_BaseWidget $widget) {
         self::$widgets[$widget->dir] = $widget;

@@ -83,7 +83,7 @@ class Notes_IndexController extends W_Controller {
         $this->excerptLength = self::EXCERPT_LENGTH;
         $this->title = xg_text('ALL_NOTES');
 
-        if (count($this->allNotes = Note::getAllNotes(self::PAGE_SIZE, $this->sort))) {
+        if (xg_count($this->allNotes = Note::getAllNotes(self::PAGE_SIZE, $this->sort))) {
             $this->feedUrl = $this->_buildUrl('index','feed', array('type'=>'all', 'sort' => $this->sort, 'xn_auth' => 'no'));
             $this->hideSort = false;
             $this->render('listNotes');
@@ -98,7 +98,7 @@ class Notes_IndexController extends W_Controller {
             $this->featuredNotes = Note::getFeaturedNotes($pageSize, 'promoted');
             $this->feedUrl = $this->_buildUrl('index','feed', array('type'=>'featured', 'sort' => $this->sort, 'xn_auth' => 'no'));
             $this->featuredNotesHeading = xg_text('FEATURED_NOTES');
-            if (!$this->onlyFeatured && (count($this->featuredNotes) == $pageSize)) {
+            if (!$this->onlyFeatured && (xg_count($this->featuredNotes) == $pageSize)) {
                 $this->showViewAllFeaturedUrl = true;
                 $this->viewAllFeaturedUrl = $this->_buildUrl('index','featuredNotes');
             }
@@ -149,7 +149,7 @@ class Notes_IndexController extends W_Controller {
         $this->searchQuery = trim($_REQUEST['q']);
 		$this->pageTitle = xg_text('NOTES');
 		$this->title = xg_text('SEARCH_RESULTS');
-        if ($this->searchQuery && count($this->allNotes = Note::searchNotes($this->searchQuery, self::PAGE_SIZE))) {
+        if ($this->searchQuery && xg_count($this->allNotes = Note::searchNotes($this->searchQuery, self::PAGE_SIZE))) {
             $this->hideSort = true;
             $this->render('listNotes');
         } else {

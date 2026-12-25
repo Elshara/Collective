@@ -70,11 +70,8 @@ class Index_AdminController extends W_Controller {
 
         $app = XN_Application::load();
         $this->appName = $app->name;
-        /* Randomize the appatar if it hasn't been set */
-        $this->appIconUrl = preg_replace('@default=\d+@u', 'default=-1', $app->iconUrl());
-        //  BAZ-1740 - append a cache killing parameter to force miss in browser cache
-        $this->appIconUrl .= '&ck=' . rand();
-        $this->appUrl = XN_AtomHelper::HOST_APP($app->relativeUrl);
+        $this->appIconUrl = $app->iconUrl(64, 64);
+        $this->appUrl = $_SERVER['HTTP_HOST'];
 
         /* Default profile icon */
         $defaultAvatarUrl = W_Cache::getWidget('main')->config['defaultAvatarUrl'];
@@ -86,7 +83,7 @@ class Index_AdminController extends W_Controller {
         /* Retrieve defaults for the app */
         $appInfo = XG_App::getDirectoryProfile();
         $defaults = array('name' => $appInfo['name']);
-        $defaults['tags'] = isset($appInfo['tags']) ? $appInfo['tags'] : '';
+        $defaults['tags'] = implode(', ', (array) $appInfo['tags']);
         foreach (array('nonregVisibility', 'moderate', 'allowInvites',
                 'allowRequests', 'description', 'tagline', 'appPrivacy') as $c) {
              $defaults[$c] = $this->_widget->config[$c];
@@ -157,21 +154,15 @@ class Index_AdminController extends W_Controller {
 
         $this->_widget->saveConfig();
 
-        $postData = array(
-                'application_name' => $_POST['name'],
-                'application_description' => strip_tags(html_entity_decode($_POST['description'], ENT_QUOTES, 'UTF-8')),
-                'application_tags' => $_POST['tags']);
+        $app = XN_Application::load();
+        if (mb_strlen(trim($_POST['name']))) { $app->name = trim(html_entity_decode(strip_tags($_POST['name']), ENT_QUOTES, 'UTF-8')); }
+        $app->description = strip_tags(html_entity_decode($_POST['description'], ENT_QUOTES, 'UTF-8'));
+        $app->tags = $_POST['tags'];
+        $app->save();
         if ($_POST['icon']) {
-            $tempFileName = $_SERVER['DOCUMENT_ROOT'] . '/xn_private/xn_volatile/app-icon.tmp';
-            file_put_contents($tempFileName, XN_Request::uploadedFileContents($_POST['icon']));
-            $postData['application_icon'] = '@' . $tempFileName;
+            $icon = XN_Request::uploadedFileContents($_POST['icon']);
+            if (mb_strlen($icon, '8bit')) { $app->setIcon($icon); }
         }
-        XN_REST::put('/xn/rest/1.0/application:' . urlencode(XN_Application::load()->relativeUrl) . '?xn_method=put', $postData, null);
-        if ($tempFileName) {
-        	unlink($tempFileName);
-        	XG_App::includeFileOnce('/lib/XG_IPhoneHelper.php');
-        	XG_IPhoneHelper::updateBookmarkIcon(); // Update iPhone icon
-		}
 
         //  Check for an explicit success target (e.g. launch)
         if (isset($_POST['successTarget']) && mb_strlen($_POST['successTarget']) > 0) {
@@ -187,10 +178,7 @@ class Index_AdminController extends W_Controller {
                 $successTarget = W_Cache::getWidget('main')->buildUrl($nextStep['controllerName'], $nextStep['actionName']);
             }
         }
-        $this->redirectTo('updateResources','embeddable', array(
-                            'application_name'=> $postData['application_name'],
-                            'application_description' => $postData['application_description'],
-                            'successTarget' => $successTarget));
+        $this->redirectTo($successTarget);
     }
 
     /**

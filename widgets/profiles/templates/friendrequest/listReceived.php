@@ -37,7 +37,7 @@
                             <p class="last-child">
                                 <input name="accept" type="submit" class="button" value="<?= xg_html('ACCEPT') ?>" />
                                 <input name="ignore" type="submit" class="button" value="<?= xg_html('IGNORE') ?>" />
-                                <?= xg_send_message_link($profile->screenName) ?>
+                                <?= xg_send_message_link($profile->screenName, XN_Profile::GROUPIE) ?>
                                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                             </p>
                         </form>

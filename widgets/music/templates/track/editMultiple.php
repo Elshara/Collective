@@ -26,7 +26,7 @@
                                 $this->renderPartial('fragment_uploadErrors', 'track', array(
                                         'id' => 'editMultipleTracksForm_notify', 'failedFiles' => $this->failedFiles, 'allHadErrors' => false));
                                 foreach ($this->tracks as $i => $track) {
-                                    $otherLicense = ($track->my->licenseUrl && !array_key_exists($track->my->licenseUrl, $this->availableLicenses) );
+                                    $otherLicense = ($track->my->licenseUrl && !array_key_exists($track->my->licenseUrl, (array) $this->availableLicenses) );
                                     $index = str_pad($i, 2, "0", STR_PAD_LEFT); ?>
                                     <input name="track<?= $index ?>-id" id="track-<?= $index ?>-id" type="hidden" value="<?= $track->id ?>"/>
                                     <div class="edit_item clear">

@@ -90,7 +90,7 @@ class Profiles_EmbedController extends XG_LockingCacheController {
     /** Profile questions and answers */
     public function action_embed1profileqa($args) {
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
-        if (count(Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles'))) < 1 ) {
+        if (xg_count(Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles'))) < 1 ) {
             return $this->render('blank');
         }
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionFormHelper.php');
@@ -151,7 +151,7 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         foreach ($this->friends as $friend) {
             $screenNames[$friend->contributorName] = $friend->contributorName;
         }
-        $this->userIsOwner = ($layoutOpts['viewAsOther'] === false) && ($this->_user->screenName == $this->profile->contributorName);
+        $this->userIsOwner = ($this->_user->screenName == $this->profile->contributorName);
         $this->friendProfiles = XG_Cache::profiles($screenNames);
         $this->feedUrl = Profiles_FeedHelper::feedUrl($this->_buildUrl('friend','feed',array('user' => $screenName, 'xn_auth' => 'no')));
         $this->friendRequestCount = null;
@@ -447,7 +447,7 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         $chatterInfo = Comment::getCommentsFor($user->id, 0, $embed->get('itemCount'), $embed->isOwnedByCurrentUser() ? NULL : 'Y', 'createdDate', 'desc');
         if ($embed->isOwnedByCurrentUser() && $chatterInfo['numComments']) {
             XG_App::includeFileOnce('/lib/XG_ContactHelper.php');
-            $friendStatus = XG_ContactHelper::getFriendStatusFor($user->title, array_keys(User::screenNames($chatterInfo['comments'])));
+            $friendStatus = XG_ContactHelper::getFriendStatusFor($user->title, array_keys((array) User::screenNames($chatterInfo['comments'])));
         }
         XG_Cache::profiles($chatterInfo['comments']); // BAZ-4878: pre-load all the user/profile info for the chatter owners
         ob_start(); ?>

@@ -145,7 +145,7 @@ class OpenSocial_MessageController extends W_Controller {
             return;
         }
 
-        if ((! $screenNamesIncluded && ! $_POST['friendSet']) || ($screenNamesExcluded && (count($screenNamesExcluded) == $count))) {
+        if ((! $screenNamesIncluded && ! $_POST['friendSet']) || ($screenNamesExcluded && (xg_count($screenNamesExcluded) == $count))) {
             $this->message = xg_text('PLEASE_CHOOSE_FRIENDS');
             return;
         }
@@ -158,7 +158,7 @@ class OpenSocial_MessageController extends W_Controller {
         }
         
         if (!$_POST['friendSet']) {
-            $count = count($screenNamesIncluded);
+            $count = xg_count($screenNamesIncluded);
         }
         
         // Exclude the URL length for truncation...
@@ -184,7 +184,7 @@ class OpenSocial_MessageController extends W_Controller {
         $emailsPerTask = 50;
         $indexes = XG_LangHelper::indexes(0, $count, $emailsPerTask);
         $job = XN_Job::create();
-        for ($i = 0; $i < count($indexes) - 1; $i++) {
+        for ($i = 0; $i < xg_count($indexes) - 1; $i++) {
             $taskContent = $taskContentTemplate;
             $taskContent['friendStart'] = $indexes[$i];
             $taskContent['friendEnd'] = $indexes[$i+1];
@@ -238,7 +238,7 @@ class OpenSocial_MessageController extends W_Controller {
             $results = OpenSocial_PersonHelper::getPeople($appUrl, $viewerId, $ownerId, $ids, OpenSocial_PersonHelper::FULL_FORMAT, "all", "name", $start, $count);
             $people = $results['people'];
             foreach ($people as $p) {
-                if (in_array($p['id'], $screenNamesExcluded)) continue;
+                if (in_array($p['id'], (array) $screenNamesExcluded)) continue;
                 $recipients[] = $p['id'];
             }
         } else {

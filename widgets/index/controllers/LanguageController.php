@@ -48,7 +48,7 @@ class Index_LanguageController extends W_Controller {
         for ($i = 1; $i <= self::UPLOAD_FIELD_COUNT; $i++) {
             if ($_POST["file$i"] && $_POST["file$i:status"]) { $errors["file$i"] = ($_POST["file$i"] ? $_POST["file$i"] : xg_text('FILE_N', $i)) . ' - ' . XG_FileHelper::uploadErrorMessage($_POST["file$i:status"]); }
         }
-        if (count($errors)) {
+        if (xg_count($errors)) {
             $this->forwardTo('upload', 'language', array($errors));
             return;
         }
@@ -62,7 +62,7 @@ class Index_LanguageController extends W_Controller {
                 $reader = new Index_MessageCatalogReader();
                 $reader->read(XN_Request::uploadedFileContents($_POST["file$i"]));
                 $messages = $reader->getData();
-                $newMessages = array_merge($newMessages, $messages);
+                $newMessages = array_merge((array) $newMessages, (array) $messages);
                 foreach (Index_LanguageHelper::validate($_POST['locale'], $messages) as $name => $error) {
                     $errors[] = $_POST["file$i"] . ' - ' . Index_LanguageHelper::displayName($name) . ' - ' . $error;
                 }
@@ -79,7 +79,7 @@ class Index_LanguageController extends W_Controller {
             $oldMessages[$name] = $message['targetText'];
         }
         $customMessages = Index_LanguageHelper::customMessages($_POST['locale']);
-        $this->writeCatalogs($_POST['locale'], array_merge($customMessages, $newMessages), $oldMessages);
+        $this->writeCatalogs($_POST['locale'], array_merge((array) $customMessages, $newMessages), $oldMessages);
         $this->redirectTo('edit', 'language', array('locale' => $_POST['locale'], 'uploaded' => 1));
     }
 
@@ -117,11 +117,11 @@ class Index_LanguageController extends W_Controller {
         unset($this->messages[Index_LanguageHelper::TAB_NAMES_KEY]);  // This function is deprecated [Jon Aquino 2007-08-20]
         $this->percentComplete = $percentComplete;
         $this->percentCompleteThreshold = 75;
-        $this->totalMessageCount = count($this->messages);
+        $this->totalMessageCount = xg_count($this->messages);
         $this->pageSize = 100;
         $this->page = $_GET['page'] ? $_GET['page'] : 1;
          XG_App::includeFileOnce('/lib/XG_PaginationHelper.php');
-        $this->messages = array_slice($this->messages, XG_PaginationHelper::computeStart($this->page, $this->pageSize), $this->pageSize);
+        $this->messages = array_slice((array) $this->messages, XG_PaginationHelper::computeStart($this->page, $this->pageSize), $this->pageSize);
         $this->hasPreviousPage = $this->page > 1;
         $this->hasNextPage = $this->page < ceil($this->totalMessageCount / $this->pageSize);
         $this->displayRestoreDefaultsButton = file_exists(XG_LanguageHelper::customPhpCatalogPath($this->locale)) && file_exists(XG_LanguageHelper::phpCatalogPath($this->locale));
@@ -213,7 +213,7 @@ class Index_LanguageController extends W_Controller {
         // Sanity checks aren't critical here, as non-symlinked apps are typically owned by Ning developers,
         // and in any case we back up translation files in /xn_private/xn_volatile/backups  [Jon Aquino 2007-08-10]
         $writer = new Index_MessageCatalogWriter();
-        list($php, $javaScript) = $writer->write($locale, array_merge($oldMessages, $customMessages));
+        list($php, $javaScript) = $writer->write($locale, array_merge((array) $oldMessages, (array) $customMessages));
         $this->_widget->includeFileOnce('/lib/helpers/Index_MessageCatalogReader.php');
         XG_App::includeFileOnce('/lib/XG_LangHelper.php');
         $mergedPhp = $originalPhp = file_get_contents(XG_LanguageHelper::phpCatalogPath($locale));

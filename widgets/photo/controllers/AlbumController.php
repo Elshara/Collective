@@ -298,10 +298,10 @@ class Photo_AlbumController extends W_Controller {
         // For the non-owner, $album->my->photoCount might be wrong due to removed/no longer visible
         // photos; hence we store the real number of photos for use in the template
         $this->numPhotos = $photosData['numPhotos'];
-        Photo_FullNameHelper::initialize(array_merge(array($this->album), $this->photos));
+        Photo_FullNameHelper::initialize(array_merge(array($this->album), (array) $this->photos));
         Photo_ContentHelper::sortByAttribute($this->photos, $photoIds);
-        if ($this->album->my->photoCount != count($this->photos)) {
-            $this->album->my->photoCount = count($this->photos);
+        if ($this->album->my->photoCount != xg_count($this->photos)) {
+            $this->album->my->photoCount = xg_count($this->photos);
             $this->album->save();
         }
         $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
@@ -335,7 +335,7 @@ class Photo_AlbumController extends W_Controller {
         }
 
         $coverPhotos = Photo_AlbumHelper::getCoverPhotos(array($this->album));
-        if (count($coverPhotos) == 1) {
+        if (xg_count($coverPhotos) == 1) {
             $this->coverPhoto = $coverPhotos[0];
         } else {
             $this->coverPhoto = null;
@@ -574,12 +574,12 @@ class Photo_AlbumController extends W_Controller {
         // that have been deleted or that are no longer visible to the owner of the album
         $old = $album->export();
         Photo_AlbumHelper::updateAlbum($this->_user, $album);
-        if (array_diff_assoc($old, $album->export())) {
+        if (array_diff_assoc((array) $old, (array) $album->export())) {
         	$album->save();
 		}
         // TODO: Maybe eliminate removedPhotoCount [Jon Aquino 2008-02-20]
         if ($album->my->photoCount < $old['photoCount']) {
-            $this->removedPhotoCount = $oldNumPhotos - $album->my->photoCount;
+            $this->removedPhotoCount = $old['photoCount'] - $album->my->photoCount;
         }
     }
 }

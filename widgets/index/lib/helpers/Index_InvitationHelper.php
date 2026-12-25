@@ -233,7 +233,6 @@ class Index_InvitationHelper {
      */
     public static function resendUnusedInvitations($ids) {
         XG_App::includeFileOnce('/lib/XG_Message.php');
-        if (self::isErrorArray($invitations)) { throw new Exception(self::errorMessage(key($invitations))); }
         foreach ($ids as $id) {
             $invitation = XN_Invitation::load($id);
             XN_Event::fire('invitation/resend', array($invitation));

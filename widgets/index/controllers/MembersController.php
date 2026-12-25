@@ -19,10 +19,10 @@ class Index_MembersController extends XG_LockingCacheController {
         } else {
             $n = 6;
             W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
-            if (count($users = Profiles_UserHelper::getPromotedUsers($n)) < $n) {
-                $users = array_merge($users, Profiles_UserHelper::getActiveUsers($n));
+            if (xg_count($users = Profiles_UserHelper::getPromotedUsers($n)) < $n) {
+                $users = array_merge((array) $users, (array) Profiles_UserHelper::getActiveUsers($n));
             }
-            $this->profiles = array_slice(XG_Cache::profiles($users), 0, $n, TRUE);
+            $this->profiles = array_slice((array) XG_Cache::profiles($users), 0, $n, TRUE);
         }
     }
 

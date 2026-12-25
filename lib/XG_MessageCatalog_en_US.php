@@ -242,18 +242,23 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
         }
         if ($a[$args[0]]) {
             $args[0] = $a[$args[0]][$args[1]] ? $a[$args[0]][$args[1]] : $a[$args[0]]['n'];
-            return @call_user_func_array('sprintf', $args);
+            return @call_user_func_array('sprintf', (array) $args);
         }
         $text = self::$messages[$s];
         if ($text) { $args[0] = $text; }
 
-        return @call_user_func_array('sprintf', $args);
+        return @call_user_func_array('sprintf', (array) $args);
     }
 
     /**
      * Message names and texts. Use UTF-8 byte sequences instead of HTML entities, e.g., & instead of &amp;, … instead of &hellip;
      */
     private static $messages = array(
+        'TOO_MANY_ATTEMPTS' => 'Too many attempts. Please wait a while and try again.',
+        'COULD_NOT_CONFIRM_PERSON' => 'We could not confirm that you are a person. Please try again; it helps to take a few seconds.',
+        'PASSWORD_LINK_EXPIRED' => 'This link is no longer valid. Enter your email address to get a new one.',
+        'CHOOSE_LONGER_PASSWORD' => 'Please choose a password with at least %s characters.',
+        'AT_LEAST_N_CHARACTERS' => 'At least %s characters',
 
         // Video widget
         'RATING' => 'Rating:',
@@ -2644,7 +2649,7 @@ The "%2$s" Team
         'PLEASE_ENTER_PAGE_ADDRESS' => 'Please enter a new page address.',
         'PLEASE_ENTER_PASSWORD' => 'Please enter your password.',
         'PLEASE_AGREE_TOS' => 'Please check the box for Terms of Service and Privacy Policy agreement.',
-        'PLEASE_ENABLE_COOKIES' => 'Cookies may not be enabled in your browser.  You will need to enable them in order to continue.  For more information on enabling cookies, please visit the Ning <a %s>help center</a>.',
+        'PLEASE_ENABLE_COOKIES' => 'Cookies may not be enabled in your browser. You will need to enable them in order to continue.',
         'PLEASE_ENTER_BIRTHDAY' => 'Please enter your birthday.',
         'CHOOSE_VALID_BIRTHDAY' => 'Please choose a valid birthday.',
         'INELIGIBLE_TO_REGISTER' => 'Based on the information you have provided, you are ineligible to register for a new account.',

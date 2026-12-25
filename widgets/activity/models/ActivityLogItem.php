@@ -121,7 +121,7 @@ class ActivityLogItem extends W_Model {
         try {
             foreach (is_array($object) ? $object : array($object) as $content) {
                 if ($content instanceof XN_Content || $content instanceof W_Content) {
-                    if (!in_array($content->type, self::typesForDeletionProcessing())) { continue; }
+                    if (!in_array($content->type, (array) self::typesForDeletionProcessing())) { continue; }
                 }
                 self::deleteAssociatedActivityLogItems(is_string($content) ? $content : $content->id);
             }
@@ -158,7 +158,7 @@ class ActivityLogItem extends W_Model {
             if(count($contents) <= 1) {
                 XN_Content::delete($item);
             } else {
-                $contents = array_diff($contents,array($id));
+                $contents = array_diff((array) $contents,array($id));
                 $item->my->contents = implode(',', $contents);
                 $item->save();
             }

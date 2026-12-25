@@ -163,7 +163,7 @@ class XG_PagingList implements IteratorAggregate, Countable, ArrayAccess {
         $this->_list		= $list;
         $this->totalCount	= $total;
         $this->begin		= $this->pageSize * intval($this->page);
-        $this->end			= $this->begin + count($this->_list) - 1;
+        $this->end			= $this->begin + xg_count($this->_list) - 1;
         $this->pageCount	= $this->pageSize ? ceil($this->totalCount/$this->pageSize) : 1;
         $this->_extra		= $extra;
     }
@@ -247,13 +247,13 @@ class XG_PagingList implements IteratorAggregate, Countable, ArrayAccess {
 
 //** Interfaces
     public function count(): int {
-        return count($this->_list);
+        return xg_count($this->_list);
     }
     public function getIterator(): Iterator {
         return new ArrayIterator($this->_list);
     }
     public function offsetExists($offset): bool {
-        return array_key_exists($offset, $this->_list);
+        return array_key_exists($offset, (array) $this->_list);
     }
     public function offsetGet($offset): mixed {
         return $this->_list[$offset];

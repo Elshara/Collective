@@ -72,7 +72,7 @@ abstract class XG_Layout {
             $layoutNameToColumns[$layoutName] = array();
             foreach ($xpath->query('//column') as $column) { $layoutNameToColumns[$layoutName][] = $column; }
         }
-        return array_search($element, $layoutNameToColumns[$layoutName], true);
+        return array_search($element, (array) $layoutNameToColumns[$layoutName], true);
     }
 
     /**

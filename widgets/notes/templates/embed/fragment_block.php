@@ -21,7 +21,7 @@ if ($content === NULL || !($content instanceof XG_PagingList)) {
     <?php
     }
 } ?>
-<?php if (0 != count($content)) { ?>
+<?php if (0 != xg_count($content)) { ?>
     <div class="xg_module_body">
         <?php
         foreach($content as $note) { $url = Notes_UrlHelper::noteUrl($note); ?>
@@ -44,7 +44,7 @@ if ($content === NULL || !($content instanceof XG_PagingList)) {
 }
 $links = array();
 if (XG_SecurityHelper::userIsAdmin()) {
-    if ($settings['from'] == 'featured' && $content instanceof XG_PagingList && count($content) == 0) {
+    if ($settings['from'] == 'featured' && $content instanceof XG_PagingList && xg_count($content) == 0) {
         echo '<div class="xg_module_body">';
         echo '<h3>' . xg_html('THERE_ARE_NO_FEATURED_NOTES') . '</h3>';
         echo '<p>' . xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') . '</p>';
@@ -55,7 +55,7 @@ if (XG_SecurityHelper::userIsAdmin()) {
             xnhtmlentities(Notes_UrlHelper::noteUrl(NULL)).'" _maxLength="'.Note::MAX_TITLE_LENGTH.'">'.xg_html('ADD_NOTE').'</a></li>';
     }
 }
-if (count($content)) {
+if (xg_count($content)) {
     $links[] = '<li class="right"><a href="'.xnhtmlentities($this->viewAllUrl).'">'.xg_html('VIEW_ALL').'</a></li>';
 }
 if ($links) { ?>

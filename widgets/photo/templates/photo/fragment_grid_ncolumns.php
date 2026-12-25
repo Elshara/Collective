@@ -64,7 +64,7 @@ if ($selectedSortingValue) {
         <p class="right"><strong><a href="<?= $slideshowLink ?>"><?= xg_html('VIEW_AS_SLIDESHOW') ?></a></strong></p>
     <?php
     }
-    if ($sortParamName && count($this->photos) > 1) { ?>
+    if ($sortParamName && xg_count($this->photos) > 1) { ?>
         <p class="right clear">
             <?php
             $this->renderPartial('fragment_sort', 'photo', array(

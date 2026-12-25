@@ -1,4 +1,4 @@
-<?php if (count($this->resetModels)) { ?>
+<?php if (xg_count($this->resetModels)) { ?>
     <p><?= xg_html('MODELS_RESET') ?></p>
     <ul>
     <?php foreach ($this->resetModels as $model) { ?>

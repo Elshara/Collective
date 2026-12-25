@@ -36,7 +36,7 @@ class Forum_BulkHelper {
             Forum_FileHelper::deleteAttachments($comment);
             XN_Content::delete(W_Content::unwrap($comment));
         }
-        $changed += count($x['comments']);
+        $changed += xg_count($x['comments']);
         if ($changed < $limit) {
             foreach (TopicCommenterLink::links($topic->id, $limit - $changed) as $topicCommenterLink) {
                 XN_Content::delete($topicCommenterLink);
@@ -75,7 +75,7 @@ class Forum_BulkHelper {
         $query->filter('type', '=', 'Topic');
         if (defined('UNIT_TESTING')) { $query->filter('my->test', '=', 'Y'); }
         if ($groupId) { $query->filter('my->groupId', '=', $groupId); }
-        $query->begin($begin);
+        $query->begin(0);
         $query->end($limit - $changed);
         foreach ($query->execute() as $topic) {
             if ($changed < $limit) {
@@ -109,7 +109,7 @@ class Forum_BulkHelper {
         $query->filter('contributorName', '=', $user);
         if (defined('UNIT_TESTING')) { $query->filter('my->test', '=', 'Y'); }
         if ($groupId) { $query->filter('my->groupId', '=', $groupId); }
-        $query->begin($begin);
+        $query->begin(0);
         $query->end($limit - $changed);
         $idsOfTopicsToUpdate = array();
         foreach ($query->execute() as $object) {
@@ -157,7 +157,7 @@ class Forum_BulkHelper {
                 $comment->my->raw(XG_App::widgetAttributeName($widget, 'commentTimestamps')));
         $query->filter('my->' . XG_App::widgetAttributeName($widget, 'commentTimestamps'), '>=',
                 str_replace(' X', '', $comment->my->raw(XG_App::widgetAttributeName($widget, 'commentTimestamps'))));
-        $query->begin($begin);
+        $query->begin(0);
         $query->end($limit - $changed);
         $contributorNames = array();
         foreach ($query->execute() as $c) {

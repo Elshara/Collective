@@ -88,7 +88,7 @@ class XG_ModuleHelper {
                 return $tab['tabKey'];
             } elseif ($highlight == $tab['tabKey']) {
                 $mozzleMatch = $tab['tabKey'];
-            } elseif (count($tab['subTabs']) > 0) {
+            } elseif (xg_count($tab['subTabs']) > 0) {
                 foreach ($tab['subTabs'] as $subTab) {
                     if (xg_absolute_url($subTab['url']) == $currentUrl) {
                         return $tab['tabKey'];
@@ -181,7 +181,7 @@ class XG_ModuleHelper {
         $loggedIn = XN_Profile::current()->isLoggedIn();
         $mainWidget = W_Cache::getWidget('main');
         if (isset($mainWidget->config['navEntries'])) {
-            return unserialize($widget->config['navEntries']);
+            return unserialize($mainWidget->config['navEntries']);
         }
         $adminWidget = W_Cache::getWidget('admin');
         $profilesWidget = W_Cache::getWidget('profiles');
@@ -196,7 +196,7 @@ class XG_ModuleHelper {
         $enabledModules = self::_getModulesInSortOrder(self::getEnabledModules());
         foreach ($enabledModules as $name => $module) {
             if (isset($module->config['isFirstOrderFeature']) && $module->config['isFirstOrderFeature']) {
-                if (! in_array($module->dir, self::getFakeFirstOrderFeatures())) {
+                if (! in_array($module->dir, (array) self::getFakeFirstOrderFeatures())) {
                     $navEntries[] = array($module->title, $module->buildUrl('index', 'index'), $module->dir);
                 } else if ($module->dir === 'profiles') {
                     if ($module->config['showBlogsTab'] == 1) {
@@ -294,8 +294,8 @@ class XG_ModuleSortWrapper {
     }
 
     function moduleSortCmp($a, $b) {
-        $aWeight = array_key_exists($a, $this->ordering) ? $this->ordering[$a] : null;
-        $bWeight = array_key_exists($b, $this->ordering) ? $this->ordering[$b] : null;
+        $aWeight = array_key_exists($a, (array) $this->ordering) ? $this->ordering[$a] : null;
+        $bWeight = array_key_exists($b, (array) $this->ordering) ? $this->ordering[$b] : null;
         if (is_null($aWeight) && is_null($bWeight)) { return strcmp($a, $b); }
         else if (is_null($aWeight)) { return 1; }
         else if (is_null($bWeight)) { return -1; }

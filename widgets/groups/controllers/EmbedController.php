@@ -226,7 +226,7 @@ class Groups_EmbedController extends XG_GroupEnabledController {
         $this->profiles = Groups_GroupMembershipFilter::get('mostActive')->profiles($query, $this->group->id);
         $this->groupMemberCount = $query->getTotalCount();
         $this->inviteUrl = Groups_SecurityHelper::currentUserCanSeeInviteLinks($this->group) ? $this->_buildUrl('invitation','new', array('groupId' => $this->group->id)) : null;
-        $this->viewAllUrl = $this->groupMemberCount > count($this->profiles) ? $this->_buildUrl('user','list', array('groupId' => $this->group->id)) : null;
+        $this->viewAllUrl = $this->groupMemberCount > xg_count($this->profiles) ? $this->_buildUrl('user','list', array('groupId' => $this->group->id)) : null;
     }
 
     /**

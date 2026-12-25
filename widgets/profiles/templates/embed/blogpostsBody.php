@@ -1,5 +1,5 @@
 <?php
-if (count($this->posts)) {
+if (xg_count($this->posts)) {
     $this->renderPartial('fragment_blogposts_body', 'embed', array('posts' => $this->posts, 'showCreateLink' =>$this->showCreateLink,
                                                                     'archiveUrl' => $this->archiveUrl, 'feedUrl' => $this->feedUrl,
                                                                     'showPromotionLinks' => $this->showPromotionLinks,

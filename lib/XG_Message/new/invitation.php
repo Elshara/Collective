@@ -48,7 +48,7 @@ if (!$body) {
 				        							 alt="<?=xnhtmlentities(xg_excerpt(xg_username($fromProfile->screenName),14))?>"
 				        							 src="<?=$this->addImageByUrl(xg_url(XG_UserHelper::getThumbnailUrl($fromProfile,96,96), 'xn_auth=no'))?>"></a>
 				        <div style="padding:6px 0;"><?=xg_html('PROFILE_LINK_HAS',"href=\"$url\" style=\"text-decoration:none\"", $helper->shortUserName($fromProfile->screenName))?></a></div>
-				        <span style="font-size:11px;white-space:nowrap"><?=join('<br />',$counters)?></span>
+				        <span style="font-size:11px;white-space:nowrap"><?=join('<br />',(array) $counters)?></span>
 					<?php } else {
 						$helper->userUrl($fromProfile);
 					}?>
@@ -61,11 +61,11 @@ if (!$body) {
 					<div align="center">
 			        <a href="<?=$url?>" class="xg_button" style="display:block; text-decoration:none; background:#ffff99; color:#432; border:1px solid; border-color:#fc0 #ca0 #ca0 #fc0; font-size:18px; font-weight:bold; text-align:center; width:220px; line-height:37px; margin:12px auto;"><?=xg_html('CLICK_TO_JOIN')?></a><br/>
 					</div>
-			        <?php if (!$sparse && $enableImages && count($members) > 0) {?>
+			        <?php if (!$sparse && $enableImages && xg_count($members) > 0) {?>
 					  <?=xg_html('MEMBERS_ON_X_COLON', $appName)?>
                     <?php }?>
 					<table style="margin-top:6px" width="360" cellpadding="0" cellspacing="0" border="0">
-                      <?php if (!$sparse && $enableImages && count($members) > 0) {?>
+                      <?php if (!$sparse && $enableImages && xg_count($members) > 0) {?>
 						<tr>
 						<?php foreach($members as $m) {
 							$mUrl = xnhtmlentities(xg_absolute_url(User::quickProfileUrl($m->title)));

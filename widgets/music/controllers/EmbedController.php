@@ -135,7 +135,7 @@ class Music_EmbedController extends W_Controller {
                 if(mb_strlen($playlistId)) {
                     $homeTracks = W_Cache::getWidget('music')->dispatch('playlist', 'show', array($playlistId,'internal'));
                     $embed->set('playlistId', $playlistId);
-                    return array($this->_buildUrl('playlist', 'show', array('fmt' => 'xspf', 'id' => $playlistId)), count($homeTracks));
+                    return array($this->_buildUrl('playlist', 'show', array('fmt' => 'xspf', 'id' => $playlistId)), xg_count($homeTracks));
                 } else {
                     $embed->set('playlistId', null);
                     return array(null, 0);
@@ -146,7 +146,7 @@ class Music_EmbedController extends W_Controller {
                 if($playlistId) {
                     $userTracks = W_Cache::getWidget('music')->dispatch('playlist', 'show', array($playlistId,'internal'));
                     $embed->set('playlistId', $playlistId);
-                    return array($this->_buildUrl('playlist', 'show', array('fmt' => 'xspf', 'id' => $playlistId)), count($userTracks));
+                    return array($this->_buildUrl('playlist', 'show', array('fmt' => 'xspf', 'id' => $playlistId)), xg_count($userTracks));
                 } else {
                     $embed->set('playlistId', null);
                     return array(null, 0);
@@ -154,15 +154,15 @@ class Music_EmbedController extends W_Controller {
             case 'recent':
                 $recentTracks = W_Cache::getWidget('music')->dispatch('track', 'list');
                 $embed->set('playlistId', null);
-                return array($this->_buildUrl('track', 'list', array('fmt' => 'xspf')), count($recentTracks));
+                return array($this->_buildUrl('track', 'list', array('fmt' => 'xspf')), xg_count($recentTracks));
             case 'featured':
                 $featuredTracks = W_Cache::getWidget('music')->dispatch('track', 'listPromoted');
                 $embed->set('playlistId', null);
-                return array($this->_buildUrl('track', 'listPromoted', array('fmt' => 'xspf')), count($featuredTracks));
+                return array($this->_buildUrl('track', 'listPromoted', array('fmt' => 'xspf')), xg_count($featuredTracks));
             case 'highestrated':
                 $highestRatedTracks = W_Cache::getWidget('music')->dispatch('track', 'listHighestRated');
                 $embed->set('playlistId', null);
-                return array($this->_buildUrl('track', 'listHighestRated', array('fmt' => 'xspf')), count($highestRatedTracks));
+                return array($this->_buildUrl('track', 'listHighestRated', array('fmt' => 'xspf')), xg_count($highestRatedTracks));
             case 'podcast':
                 return array($embed->get('playlistUrl'), 1);
             default:

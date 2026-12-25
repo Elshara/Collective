@@ -255,15 +255,15 @@ class XG_LayoutEditHelper {
         list($col, $pos) = $location;
         $originalCol = $layoutArr[$col];
         $newCol = array();
-        for ($i = 0; $i < min($pos, count($originalCol)); $i++) {
+        for ($i = 0; $i < min($pos, xg_count($originalCol)); $i++) {
             $newCol[] = $originalCol[$i];
         }
         $newCol[] = $embed;
-        for ($i = $pos; $i < count($originalCol); $i++) {
+        for ($i = $pos; $i < xg_count($originalCol); $i++) {
             $newCol[] = $originalCol[$i];
         }
         $newLayoutArr[$col] = $newCol;
-        if (count($layoutArr[$col]) + 1 != count($newLayoutArr[$col])) {
+        if (xg_count($layoutArr[$col]) + 1 != xg_count($newLayoutArr[$col])) {
             throw new Exception("Failed to insert " . print_r($embed, true) . " at " . print_r($location, true) . " in " . print_r($layoutArr, true));
         }
         return $newLayoutArr;

@@ -9,7 +9,7 @@ if ($this->profiles) { ?>
                <?= xg_avatar($profile, 48) ?>
         <?php } ?>
         </div>
-        <?php if(count($this->profiles) > 0 && ($this->inviteUrl || $this->viewAllUrl)) { ?>
+        <?php if(xg_count($this->profiles) > 0 && ($this->inviteUrl || $this->viewAllUrl)) { ?>
         <div class="xg_module_foot">
             <ul>
                 <?php

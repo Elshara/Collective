@@ -310,7 +310,7 @@ class XG_CommentHelper {
         <div class="xg_module_body" id="comments" <?= $numComments == 0 ? 'style="display: none"' : '' ?> _numComments="<?= $numComments ?>">
             <p><?=  xg_html('N_COMMENTS', xg_number($numComments)) ?></p>
             <?php
-            $n = count($commentData);
+            $n = xg_count($commentData);
             for ($i = 0; $i < $n; $i++) {
                 self::outputComment($commentData[$i], $i == $n - 1 ? 'last_comment' : ($i == 0 ? 'first_comment' : null));
             }

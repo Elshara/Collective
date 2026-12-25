@@ -198,11 +198,11 @@ class Comment extends W_Model {
                     if (is_array($args[0])) {
                         foreach ($args as $subArgs) {
                             array_unshift($subArgs, $filterKey);
-                            call_user_func_array(array($query, 'filter'), $subArgs);
+                            call_user_func_array(array($query, 'filter'), (array) $subArgs);
                         }
                     } else {
                         array_unshift($args, $filterKey);
-                        call_user_func_array(array($query, 'filter'), $args);
+                        call_user_func_array(array($query, 'filter'), (array) $args);
                     }
                 }
             }
@@ -259,11 +259,11 @@ class Comment extends W_Model {
                     if (is_array($args[0])) {
                         foreach ($args as $subArgs) {
                             array_unshift($subArgs, $filterKey);
-                            call_user_func_array(array($query, 'filter'), $subArgs);
+                            call_user_func_array(array($query, 'filter'), (array) $subArgs);
                         }
                     } else {
                         array_unshift($args, $filterKey);
-                        call_user_func_array(array($query, 'filter'), $args);
+                        call_user_func_array(array($query, 'filter'), (array) $args);
                     }
                 }
             }
@@ -320,11 +320,11 @@ class Comment extends W_Model {
                     if (is_array($args[0])) {
                         foreach ($args as $subArgs) {
                             array_unshift($subArgs, $filterKey);
-                            call_user_func_array(array($query, 'filter'), $subArgs);
+                            call_user_func_array(array($query, 'filter'), (array) $subArgs);
                         }
                     } else {
                         array_unshift($args, $filterKey);
-                        call_user_func_array(array($query, 'filter'), $args);
+                        call_user_func_array(array($query, 'filter'), (array) $args);
                     }
                 }
             }
@@ -455,9 +455,9 @@ class Comment extends W_Model {
      *         'content' => array of content objects that the comments were attached to
      */
     public static function removeComments($comments, $numComments = null) {
-        $numComments = $numComments ? $numComments : count($comments);
+        $numComments = $numComments ? $numComments : xg_count($comments);
         $changed = $remaining = 0;
-        if (count($comments)) {
+        if (xg_count($comments)) {
             // Load all of the content that the comments are attached to, so they can be saved after their counts are updated
             $unapprovedIds = array();
             $ids = array();
@@ -677,16 +677,16 @@ class Comment extends W_Model {
         foreach (array_reverse((array)$conf['order']) as $rule) {
             $v = $conf[$rule];
             if ('allow' == $rule) {
-                $tags = ($v == '*') ? $allTags : array_merge($tags, $v);
+                $tags = ($v == '*') ? $allTags : array_merge((array) $tags, (array) $v);
             } else {
-                $tags = ($v == '*') ? array() : array_diff($tags, $v);
+                $tags = ($v == '*') ? array() : array_diff((array) $tags, (array) $v);
             }
         }
         if ($attachedTo == '*') {
             // keep the tag list for the future reuse
             $conf['tagList'] = $tags;
         }
-        return $conf['tags'] = '<' . join('><',$tags) . '>';
+        return $conf['tags'] = '<' . join('><',(array) $tags) . '>';
     }
 
 /** xn-ignore-end 2365cb7691764f05894c2de6698b7da0 **/

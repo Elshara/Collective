@@ -34,6 +34,7 @@ class Video_FavoriteController extends W_Controller {
                 $this->redirectTo('show', 'video', '?id=' . $_GET['videoId']);  // BAZ-3314 [Jon Aquino 2007-06-07]
                 return;
             }
+            $user = Video_UserHelper::load($this->_user);
             if (Video_UserHelper::hasFavorite($user, $_GET['videoId'])) {
                 if($get_allowed){
                     unset($_SESSION[$_GET['after']]);
@@ -48,7 +49,6 @@ class Video_FavoriteController extends W_Controller {
                 $this->render('error', 'index');
                 return;
             }
-            $user = Video_UserHelper::load($this->_user);
             Video_UserHelper::addFavorite($user, $video->id);
             $user->save();
             $video->my->favoritedCount = $video->my->favoritedCount + 1;

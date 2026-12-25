@@ -14,12 +14,10 @@ class Index_EmbeddableController extends W_Controller {
 
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
         XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_EmbeddableHelper.php');
 
         $defaults = array(
             'submitAction' => 'save',
             'badgeBranding' => (XG_EmbeddableHelper::getBadgeLogoUrl() ? 'logo' : 'name'),
-            'playerBranding' => 'none',
             'badgePreview' => 'profile',
             'bgColor' => XG_EmbeddableHelper::getBackgroundColor(),
             'badgeFgColor' => XG_EmbeddableHelper::getNetworkNameColor(),
@@ -54,13 +52,7 @@ class Index_EmbeddableController extends W_Controller {
                             }
 
                             if ($name == 'bgImage') {
-                                //  Keep both original and tiled versions - we'll
-                                //    display the original in the picker and the
-                                //    tiled in the preview
-                                $newBgImageUrl = self::addCustomizationImage('bgImage', $_POST);
-                                $this->imageUrls['bgOriginalImage'] = $newBgImageUrl;
-                                $this->imageUrls['bgImage'] = Index_EmbeddableHelper::getTiledImageUrl(
-                                        $newBgImageUrl, 500, 500, 'PlayerCustomizationImage');
+                                $this->imageUrls['bgImage'] = $this->imageUrls['bgOriginalImage'] = self::addCustomizationImage('bgImage', $_POST);
                             } else {
                                 $this->imageUrls[$name] = self::addCustomizationImage($name, $_POST);
                             }
@@ -73,7 +65,7 @@ class Index_EmbeddableController extends W_Controller {
 
                 //  Some settings on the page are not automatically maintained across
                 //    the reload - reset them
-                if (!array_key_exists('bgOriginalImage', $this->imageUrls)) {
+                if (!array_key_exists('bgOriginalImage', (array) $this->imageUrls)) {
                     $this->imageUrls['bgOriginalImage'] = $_POST['bgOriginalImage_currentUrl'];
                 }
                 $defaults['badgePreview'] = $_POST['badgePreview'];
@@ -134,19 +126,10 @@ class Index_EmbeddableController extends W_Controller {
 
         //  TODO: delete any player customization images not currently selected?
 
-        // Update the network badge after customization [Jon Aquino 2007-06-12]
-        XG_EmbeddableHelper::generateResources();
-
         // Redirect to gallery page
         $this->redirectTo('edit', 'embeddable', array('saved' => 1));
     }
 
-    public function action_updateResources(){
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        XG_EmbeddableHelper::generateResources($_GET['application_name'], $_GET['application_description']);
-        header('Location: ' . $_GET['successTarget']);
-        exit();
-    }
     /**
     * Displays a list of <embed> elements offered by the network: badges, slideshow, etc.
      */
@@ -309,19 +292,19 @@ class Index_EmbeddableController extends W_Controller {
      *     internal - asking for internal badge
      */
     public function action_embeddableProper($args) {
-        if (array_key_exists('fgImage', $args) && $args['fgImage']!== 'none') {
-            if (!array_key_exists('fgImageWidth', $args)) {
+        if (array_key_exists('fgImage', (array) $args) && $args['fgImage']!== 'none') {
+            if (!array_key_exists('fgImageWidth', (array) $args)) {
                 if (preg_match('@\Wwidth=(\d+)@u', $args['fgImage'], $matches)) {
                     $args['fgImageWidth'] = $matches[1];
                 }
             }
-            if (!array_key_exists('fgImageHeight', $args)) {
+            if (!array_key_exists('fgImageHeight', (array) $args)) {
                 if (preg_match('@\Wheight=(\d+)@u', $args['fgImage'], $matches)) {
                     $args['fgImageHeight'] = $matches[1];
                 }
             }
         }
-        if (array_key_exists('embedId', $args)) $this->embedId = $args['embedId'];
+        if (array_key_exists('embedId', (array) $args)) $this->embedId = $args['embedId'];
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
         $this->width = (isset($args['internal']) && $args['internal']) ? '100%' : '206';
         // Keep these heights in sync with the values in Config.as in the ActionScript [Jon Aquino 2007-06-28]
@@ -360,14 +343,11 @@ class Index_EmbeddableController extends W_Controller {
      * @return string File API URL for newly saved image
      */
     protected function addCustomizationImage($name, $post) {
-        //  Turn the uploaded data into a PHP image object
-        $uploadedData = XN_Request::uploadedFileContents($post[$name]);
-        $mimeType = $post[$name . ':type'];
-
         //  Save the uploaded file into a content object
-        $response = XN_REST::post( '/content?binary=true&type=PlayerCustomizationImage',
-                $uploadedData, 'image/png');
-        $newImage = XN_AtomHelper::loadFromAtomFeed($response, 'XN_Content');
+        $mimeType = $post[$name . ':type'];
+        $newImage = XN_Content::create('PlayerCustomizationImage');
+        $newImage->set('data', $post[$name], XN_Attribute::UPLOADEDFILE);
+        $newImage->save();
         $newImageUrl = $newImage->fileUrl('data');
 
         //  Ensure that the URL has correct dimensions and some additional info
@@ -378,7 +358,7 @@ class Index_EmbeddableController extends W_Controller {
         }
         $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'xn_auth','no');
         $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'id', urlencode($newImage->id));
-        if (preg_match('@image/(.*)@u', $post[$key . ':type'], $matches)) {
+        if (preg_match('@image/(.*)@u', $mimeType, $matches)) {
             $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'type',$matches[1]);
         }
 

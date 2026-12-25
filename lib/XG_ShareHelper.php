@@ -11,9 +11,9 @@ class XG_ShareHelper {
 
         // BAZ-8852 de-entityfy single quotes in the network name
         $cArr = preg_split('@<\s*/?\s*em\s*>@u', $c);
-        if (count($cArr) == 3) {
+        if (xg_count($cArr) == 3) {
             $cArr[1] = preg_replace('/&#039;/u', "'", $cArr[1]);
-            $c = implode('', $cArr);
+            $c = implode('', (array) $cArr);
         }
 
         if (mb_strlen(urlencode($c)) > $limit) return '';

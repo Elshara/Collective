@@ -77,7 +77,7 @@ xg.addOnRequire(function() {
                 }
         }
 
-        if (count($photosWithLocation) > 0) {
+        if (xg_count($photosWithLocation) > 0) {
         ?>
         var bounds = new GLatLngBounds();
         var latLng;
@@ -112,7 +112,7 @@ xg.addOnRequire(function() {
         bounds.extend(latLng);
         addMarker(map, latLng, "<?php echo $markerContent ?>", "<?= $photo->id ?>");
         <?php } ?>
-        <?php if (count($photosWithLocation) > 1) { ?>
+        <?php if (xg_count($photosWithLocation) > 1) { ?>
             map.setZoom(map.getBoundsZoomLevel(bounds)-1);
         <?php } else { ?>
             map.setZoom(<?php echo $photo->my->locationInfo ?>);

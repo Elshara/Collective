@@ -6,16 +6,16 @@
 			<?= xg_headline(xg_text('MY_FRIENDS_VIDEOS'), array('count' => $this->numVideos))?>
             <div class="xg_colgroup">
                 <?php
-                $showSidebar = count($this->friends);
+                $showSidebar = xg_count($this->friends);
                 if ($showSidebar) { ?>
                     <div class="xg_1col first-child">
-                        <?php $this->renderPartial('fragment_friends', 'user', array('screenName' => $this->_user->screenName, 'friends' => $this->friends, 'showViewFriendsLink' => $this->numFriends > count($this->friends))); ?>
+                        <?php $this->renderPartial('fragment_friends', 'user', array('screenName' => $this->_user->screenName, 'friends' => $this->friends, 'showViewFriendsLink' => $this->numFriends > xg_count($this->friends))); ?>
                     </div>
                 <?php
                 } ?>
                 <div class="xg_2col<?= $showSidebar ? '' : ' first-child' ?>">
                     <?php
-                    if (count($this->videos) == 0) { ?>
+                    if (xg_count($this->videos) == 0) { ?>
                         <div class="xg_module">
                             <div class="xg_module_head notitle"></div>
                             <div class="xg_module_body">

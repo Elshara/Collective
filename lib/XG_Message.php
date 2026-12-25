@@ -130,7 +130,7 @@ abstract class XG_Message {
                       ->end(1)
                       ->setCaching(XG_Cache::key('type','ProfileCustomizationImage'))
                       ->execute();
-        if (count($images) > 0) {
+        if (xg_count($images) > 0) {
             $image = $images[0];
             list($width,$height) = $image->imageDimensions('data');
             $widthScale = $width / $maxWidth;
@@ -202,7 +202,7 @@ abstract class XG_Message {
      * @param $property string
      */
     public function __get($property) {
-        if (array_key_exists($property, $this->_data)) {
+        if (array_key_exists($property, (array) $this->_data)) {
             return $this->_data[$property];
         } else {
             throw new Exception("Unknown " . get_class($this) . "property: $property");
@@ -419,7 +419,7 @@ abstract class XG_Message {
             'X-XN_SECURITY_TOKEN' => XN_REST::$SECURITY_TOKEN,
         );
         if (is_array($addlHeaders)) {
-            $headers = array_merge($headers, $addlHeaders);
+            $headers = array_merge((array) $headers, (array) $addlHeaders);
         }
 
         XG_App::includeFileOnce('Mail.php', false);
@@ -580,8 +580,8 @@ class XG_MessageCacher {
     }
 
     protected function _postProcessMessage($message) { # void
-		$s = array_values($this->stubs);
-		$v = array_values($this->values);
+		$s = array_values((array) $this->stubs);
+		$v = array_values((array) $this->values);
 
 		$message['html_body'] = str_replace( array_merge($s, array_map('xnhtmlentities', $s)), array_merge($v, array_map('xnhtmlentities', $v)), $message['html_body']);
         $message['text_body'] = str_replace( $s, $v, $message['text_body']);

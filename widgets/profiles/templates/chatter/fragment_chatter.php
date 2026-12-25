@@ -21,7 +21,7 @@ if ($lastChild) {
 $profile = XG_Cache::profiles($comment->contributorName);
 $timestamp = strtotime($comment->createdDate);
 ?>
-<dl id="chatter-<?= $comment->id ?>" class="<?= implode(' ', $classes) ?>">
+<dl id="chatter-<?= $comment->id ?>" class="<?= implode(' ', (array) $classes) ?>">
 <?php
 /* If the chatter is in the list to be rendered, is not approved, and the current user can't approve it,
  * assume it was just added, so show the user a message saying it has to be approved first before it can be seen */
@@ -53,9 +53,9 @@ if (($comment->my->approved == 'N') && (! $canApprove)) { ?>
         if ($canDelete) {
             $actionLinks[] = '<a href="javascript:void(0)" class="chatter-remove" id="chatter-remove-'.$comment->id.'">' . xg_html('DELETE') .'</a>';
         }
-        if (count($actionLinks)) {
+        if (xg_count($actionLinks)) {
             /* The span needs and ID so it can be removed dynamically if the comment is approved in-page */
-            echo '<dd class="item_approval"><div class="pad5 right notification" id="chatter-spacer-'.$comment->id.'"><small><strong>' . xg_html('CONTENT_AWAITING_APPROVAL') . ":</strong> " . implode(" " . xg_html('OR') . " ", $actionLinks) . '</small></div></dd>';
+            echo '<dd class="item_approval"><div class="pad5 right notification" id="chatter-spacer-'.$comment->id.'"><small><strong>' . xg_html('CONTENT_AWAITING_APPROVAL') . ":</strong> " . implode(" " . xg_html('OR') . " ", (array) $actionLinks) . '</small></div></dd>';
         }
   }?>
 <?php } /* show chatter or not-yet-approved message? */ ?>

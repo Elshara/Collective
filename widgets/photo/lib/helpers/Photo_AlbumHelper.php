@@ -218,7 +218,7 @@ class Photo_AlbumHelper {
 
         // BAZ-6710: If we're just asking for promoted albums, cache and only expire
         // when album promotion changes
-        if (($filters['promoted']) && (count($filters) == 1)) {
+        if (($filters['promoted']) && (xg_count($filters) == 1)) {
             $query = XG_Query::create($query);
             $query->setCaching(XG_CacheExpiryHelper::promotedObjectsChangedCondition('Album'));
         }
@@ -247,7 +247,7 @@ class Photo_AlbumHelper {
             $begin       = 0;
             do {
                 $photoAlbumsData = Photo_AlbumHelper::getAlbums($photoAlbumsFilter, $begin, $begin + 100);
-                $photoAlbums     = array_merge($photoAlbums, $photoAlbumsData['albums']);
+                $photoAlbums     = array_merge((array) $photoAlbums, (array) $photoAlbumsData['albums']);
                 $begin           = $begin + 100;
             } while ($photoAlbumsData['numAlbums'] > $begin);
         }
@@ -256,7 +256,7 @@ class Photo_AlbumHelper {
         $begin  = 0;
         do {
             $allAlbumsData = Photo_AlbumHelper::getAlbums($allAlbumsFilter, $begin, $begin + 100);
-            $albums        = array_merge($albums, $photoAlbums ? array_diff($allAlbumsData['albums'], $photoAlbums) : $allAlbumsData['albums']);
+            $albums        = array_merge((array) $albums, (array) ($photoAlbums ? array_diff((array) $allAlbumsData['albums'], $photoAlbums) : $allAlbumsData['albums']));
             $begin         = $begin + 100;
         } while ($allAlbumsData['numAlbums'] > $begin);
 
@@ -453,7 +453,7 @@ class Photo_AlbumHelper {
         W_Cache::current('W_Widget')->includeFileOnce('/lib/helpers/Photo_PhotoHelper.php');
 
         $ids = Photo_ContentHelper::ids($album, 'photos');
-        if (count($ids) > 0) {
+        if (xg_count($ids) > 0) {
             // we get the photo in recency order so that we can easily
             // determine the start and end date
             $photosData = Photo_PhotoHelper::getSpecificPhotos($profile, $ids, Photo_PhotoHelper::getMostRecentSortingOrder(), 0, 100, true);
@@ -464,14 +464,14 @@ class Photo_AlbumHelper {
                 $remainingIds[] = $photo->id;
             }
 
-            $idsToRemove = array_diff($ids, $remainingIds);
+            $idsToRemove = array_diff((array) $ids, $remainingIds);
             foreach ($idsToRemove as $id) {
                 Photo_ContentHelper::remove($id, $album, 'photos');
                 if ($album->my->coverPhotoId == $id) {
                     $album->my->coverPhotoId = null;
                 }
             }
-            $album->my->startDate  = $photos[count($photos)]->createdDate;
+            $album->my->startDate  = $photos[xg_count($photos)]->createdDate;
             $album->my->endDate    = $photos[0]->createdDate;
             $album->my->photoCount = Photo_ContentHelper::count($album, 'photos');
         } else {

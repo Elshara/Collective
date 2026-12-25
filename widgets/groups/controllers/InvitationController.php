@@ -230,10 +230,10 @@ class Groups_InvitationController extends XG_GroupEnabledController {
         $friendData = Index_MessageHelper::dataForFriendsAcrossNing($_GET['start'], $_GET['end']);
         $this->friends = $friendData['friends'];
         $groupMemberScreenNames = array();
-        foreach (array_chunk($friendData['screenNames'], 100) as $friendScreenNames) {
+        foreach (array_chunk((array) $friendData['screenNames'], 100) as $friendScreenNames) {
             $groupMemberScreenNames += User::screenNames(Groups_GroupMembershipFilter::get('mostRecent')->execute(XN_Query::create('Content')->filter('contributorName', 'in', $friendScreenNames), XG_GroupHelper::currentGroupId()));
         }
-        $n = count($this->friends);
+        $n = xg_count($this->friends);
         for ($i = 0; $i < $n; $i++) {
             if ($groupMemberScreenNames[$this->friends[$i]['screenName']]) {
                 $this->friends[$i]['reasonToDisable'] = xg_text('ALREADY_MEMBER_OF_GROUP');

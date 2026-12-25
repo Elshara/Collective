@@ -60,7 +60,7 @@ $uiu = xg_cdn($this->_widget->buildResourceUrl('js/iui.js'));
             foreach ($this->navEntries as $entry) {
                 list($name, $link, $id, $subEntries) = $entry;
                 $highlight = '';
-                if (count($subEntries) > 0) {
+                if (xg_count($subEntries) > 0) {
 	                foreach ($subEntries as $subEntry) {
 	                    if ($this->navHighlight == $subEntry[2]) {
 	                        $highlight = 'class="this"';
@@ -78,7 +78,7 @@ $uiu = xg_cdn($this->_widget->buildResourceUrl('js/iui.js'));
             } ?>
             </ul> <?php
 
-            if (count($subNav) > 0) { ?>
+            if (xg_count($subNav) > 0) { ?>
             <ul class="sub"> <?php
                 foreach ($subNav as $subEntry) {
                     list($name, $link, $id, $subNav) = $subEntry;

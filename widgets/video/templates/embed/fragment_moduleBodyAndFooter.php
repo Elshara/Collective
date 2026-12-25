@@ -8,7 +8,7 @@
 ?>
 <?php
 XG_App::includeFileOnce('/lib/XG_FacebookHelper.php');
-if (count($videos) && $embed->get('videoNum') != 0) {
+if (xg_count($videos) && $embed->get('videoNum') != 0) {
 ?>
 <div class="xg_module_body body_large">
   <ul class="clist">
@@ -55,7 +55,7 @@ if ($numVideos && $embed->get('videoNum') == 0 && $embed->isOwnedByCurrentUser()
         <p class="last-child"><a <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('video', XG_MediaUploaderHelper::action())) ?> class="desc add"><?= xg_html('ADD_A_VIDEO') ?></a></p>
     </div>
 <?php
-} else if (count($videos)) { 
+} else if (xg_count($videos)) { 
     $viewAllUrl = $embed->getType() == 'profiles' ? $this->_buildUrl('video', 'listForContributor', array('screenName' => $embed->getOwnerName())) : $this->_buildUrl('video', 'index');
     if (XG_FacebookHelper::isAppEnabled('video')) { ?>
         <div class="xg_module_body xg_module_facebook">

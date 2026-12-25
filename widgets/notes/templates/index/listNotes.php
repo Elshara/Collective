@@ -31,7 +31,7 @@ xg_autodiscovery_link($this->feedUrl, $this->title, 'atom');
                     'alpha' => array('displayText' => xg_html('ALPHABETICAL'), 'url' => xg_url(true,'sort=alpha')),
 				);
             ?>
-			<?php if (count($this->featuredNotes)) {
+			<?php if (xg_count($this->featuredNotes)) {
 				echo xg_headline($this->featuredNotesHeading);
                 if ($this->onlyFeatured) { ?>
                     <?= XG_PageHelper::searchBar(array(

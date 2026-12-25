@@ -146,7 +146,7 @@ class Photo_BulkController extends W_Controller {
             Photo_MessagingHelper::photoRejected($photo);
         }
         Photo_PhotoHelper::deletePhotos($photos,$limit);
-        $this->contentRemaining = count($photos) >= $limit ? 1 : 0;
+        $this->contentRemaining = xg_count($photos) >= $limit ? 1 : 0;
         // Invalidate the approval-link cache
         W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
     }
@@ -172,7 +172,7 @@ class Photo_BulkController extends W_Controller {
         if ($changed < $limit) {
             $x = Comment::getCommentsFor($_GET['id'], 0, $limit - $changed);
             Comment::removeComments($x['comments']);
-            $changed += count($x['comments']);
+            $changed += xg_count($x['comments']);
         }
         if ($changed < $limit) {
             Photo_PhotoHelper::deletePhotos(array($photo), $limit - $changed);
@@ -223,8 +223,8 @@ class Photo_BulkController extends W_Controller {
                 $logItem = XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NEW_CONTENT, XG_ActivityHelper::SUBCATEGORY_PHOTO, $contributorName, $contributorPhotos);
             }
         }
-        $this->contentRemaining = count($photos) >= $limit ? 1 : 0;
-        return array('changed' => count($photos), 'remaining' => $this->contentRemaining);
+        $this->contentRemaining = xg_count($photos) >= $limit ? 1 : 0;
+        return array('changed' => xg_count($photos), 'remaining' => $this->contentRemaining);
         // Invalidate the approval-link cache
         W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
     }

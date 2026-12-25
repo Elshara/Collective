@@ -80,7 +80,7 @@ class Forum_SecurityHelper {
         if (XG_SecurityHelper::userIsAdmin()) { return true; }
         if (XG_GroupHelper::inGroupContext()) {return true; }
         if (!Category::usingCategories()) { return true; }  // No categories at all [Jon Aquino 2007-05-03]
-        return count(Category::findAll(false)) > 0;  // Check whether categories are all owner-only [Jon Aquino 2007-05-03]
+        return xg_count(Category::findAll(false)) > 0;  // Check whether categories are all owner-only [Jon Aquino 2007-05-03]
     }
 
     /**
@@ -265,6 +265,6 @@ class Forum_SecurityHelper {
      */
     public static function currentUserCanShare($topic) {
         if (! XG_GroupHelper::currentUserCanShareGroup()) { return false; }
-        return XN_Profile::current()->isLoggedIn() && self::currentUserCanSeeShareLinks($group);
+        return XN_Profile::current()->isLoggedIn() && self::currentUserCanSeeShareLinks($topic);
     }
 }

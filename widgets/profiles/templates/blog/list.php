@@ -34,7 +34,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
             	<?php XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_html('SEARCH_BLOG_POSTS'))); ?>
                 <div class="xg_module xg_blog xg_blog_list <?= $this->user ? 'xg_blog_mypage' : null ?>">
                     <?php
-                    $n = count($this->posts['posts']);
+                    $n = xg_count($this->posts['posts']);
                     for ($i = 0; $i < $n; $i++) {
                         $post = $this->posts['posts'][$i];
                         $contributor = XG_Cache::profiles($post->contributorName); ?>

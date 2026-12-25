@@ -10,7 +10,7 @@ foreach($tabs as $tabKey => $tab){
     if($tab['tabKey'] == $this->navHighlight) {
         $classes[] = 'this';
     }
-    if(count($tab['subTabs']) > 0){
+    if(xg_count($tab['subTabs']) > 0){
         $dojoType = 'dojoType="SubTabHover" ';
         $div .= '<div class="xg_subtab" style="display:none;position:absolute;"><ul class="xg_subtab" style="display:block;" >';
         foreach($tab['subTabs'] as $subTabKey => $subTab){
@@ -18,6 +18,6 @@ foreach($tabs as $tabKey => $tab){
         }
         $div .= '</ul></div>';
     }
-    echo '<li ' . $dojoType . 'id="xg_tab_' . $tab['tabKey'] . '" class="' . implode(' ', $classes) . '">' . Index_TablayoutHelper::formatTabAnchor($tab);
+    echo '<li ' . $dojoType . 'id="xg_tab_' . $tab['tabKey'] . '" class="' . implode(' ', (array) $classes) . '">' . Index_TablayoutHelper::formatTabAnchor($tab);
     echo $div. '</li>';
 }

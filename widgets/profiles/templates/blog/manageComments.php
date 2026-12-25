@@ -12,7 +12,7 @@
                             <li class="this"><span class="xg_tabs"><?= xg_html('COMMENTS') ?></span></li>
                         </ul>
                         <?php
-                        if (! count($this->comments)) { ?>
+                        if (! xg_count($this->comments)) { ?>
                             <div class="xg_module_body">
                                 <p><?= xg_html('YOU_DO_NOT_HAVE_COMMENTS') ?></p>
                             </div>
@@ -32,7 +32,7 @@
                                     </thead>
                                     <tbody>
                                         <?php
-                                        if (count($this->comments)) { ?>
+                                        if (xg_count($this->comments)) { ?>
                                             <?php
                                             foreach ($this->comments as $i => $comment) {
                                                 $classes = array();
@@ -42,8 +42,8 @@
                                                 if (($i % 2) == 1) {
                                                     $classes[] = 'alt';
                                                 }
-                                                if (count($classes)) {
-                                                    $classString = ' class="' . implode(' ', $classes) .'"';
+                                                if (xg_count($classes)) {
+                                                    $classString = ' class="' . implode(' ', (array) $classes) .'"';
                                                 } else {
                                                     $classString = '';
                                                 }

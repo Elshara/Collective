@@ -150,13 +150,35 @@ class W_BaseWidget {
         return null;
     }
 
-    /** Includes instances/<widget>/plugins/<name>.php if the owner has put such a file there. */
+    // Plugins are pieces of HTML that the owner adds to certain places, e.g., "pageEnd".
+
+    /** Returns the HTML that the owner has entered, or null. */
+    public function getPlugin($name) {
+        return Collective_Settings::get("plugin.$this->dir.$name");
+    }
+
+    /** Saves HTML for a certain place; empty text removes it. */
+    public function setPlugin($name, $html) {
+        Collective_Settings::set("plugin.$this->dir.$name", trim((string) $html) === '' ? null : (string) $html);
+    }
+
+    /**
+     * Outputs what the owner has entered for a certain place.
+     *
+     * If they have put a file instances/<widget>/plugins/<name>.php on the server, that file is included instead.
+     *
+     * @return boolean  whether there is anything for that place
+     */
     public function includePlugin($name, $arguments = array()) {
         $path = NF_APP_BASE . "/instances/$this->dir/plugins/" . basename($name) . '.php';
-        if (! is_file($path)) { return false; }
-        extract($arguments, EXTR_SKIP);
-        include $path;
-        return true;
+        if (is_file($path)) {
+            extract($arguments, EXTR_SKIP);
+            include $path;
+            return true;
+        }
+        $html = $this->getPlugin($name);
+        echo (string) $html;
+        return $html !== null;
     }
 
     // Addresses ------------------------------------------------------------------------------------

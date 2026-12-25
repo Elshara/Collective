@@ -23,7 +23,40 @@ final class Collective_Request {
         $_SERVER['SERVER_NAME'] = preg_replace('/:\d+$/', '', $host);
         $_SERVER['SCRIPT_URI'] = self::origin() . $_SERVER['PATH_INFO'];
         if (self::isSecure()) { $_SERVER['HTTPS'] = 'on'; }
+        self::keepRedirectsHere();
         self::prepareUploads();
+    }
+
+    /** Parameters with the address of the page to go to afterwards. */
+    const REDIRECT_PARAMETERS = array('target', 'successTarget', 'joinTarget', 'joinGroupTarget', 'cancelTarget', 'cancelUrl', 'previousUrl');
+
+    /**
+     * Makes sure that links to this network cannot be used to send people to another website, e.g., to one
+     * that imitates the sign-in page.
+     */
+    private static function keepRedirectsHere(): void {
+        foreach (self::REDIRECT_PARAMETERS as $name) {
+            foreach (array('_GET', '_POST', '_REQUEST') as $variable) {
+                if (! isset($GLOBALS[$variable][$name])) { continue; }
+                $GLOBALS[$variable][$name] = self::ownAddress($GLOBALS[$variable][$name]);
+            }
+        }
+    }
+
+    /** Returns an address within this network: the given one, or if it belongs to another host, the same path here. */
+    public static function ownAddress($url): string {
+        $url = is_string($url) ? trim($url) : '';
+        if ($url === '') { return ''; }
+        // Browsers read \\ as / and skip control characters, so such addresses are not what they seem
+        if (preg_match('/[\x00-\x1f\\\\]/', $url)) { return self::origin() . '/'; }
+        if (preg_match('@^/(?!/)@', $url) || $url[0] === '?') { return $url; }
+        if (preg_match('@^https?://[^/?#]*(.*)$@is', $url, $match)) {
+            if (stripos($url, self::origin() . '/') === 0) { return $url; }
+            $path = $match[1];
+            if ($path === '' || $path[0] !== '/') { $path = '/' . $path; }
+            return self::origin() . '/' . ltrim($path, '/');
+        }
+        return self::origin() . '/';
     }
 
     /**

@@ -26,7 +26,7 @@ th.log-header {
 <?php
 $rowStyle = 0;
 // Loop from the most recent message to the oldest
-$i = count($this->parts) - 1;
+$i = xg_count($this->parts) - 1;
 while ($i >= 1) {
     $msg  = nl2br(xnhtmlentities($this->parts[$i]));
     $when = str_replace(' ','&nbsp;',xnhtmlentities($this->parts[$i-1]));

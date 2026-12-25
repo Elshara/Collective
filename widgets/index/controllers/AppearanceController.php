@@ -47,8 +47,6 @@ class Index_AppearanceController extends W_Controller {
     public function action_save() {
         XG_SecurityHelper::redirectIfNotAdmin();
         Index_AppearanceHelper::setAppearanceSettings(NULL, $_POST);
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        XG_EmbeddableHelper::generateResources();
 
         //  Mark the step completed if we haven't yet
         if (!XG_App::allStepsCompleted()) {
@@ -92,7 +90,7 @@ class Index_AppearanceController extends W_Controller {
         }
         if (@$themeCss = file_get_contents($themeCssPath)) {
             list($settings, $paths) = Index_AppearanceHelper::parseCss($themeCss);
-            $fontKeys = array_flip(Index_AppearanceHelper::getFontAlternatives());
+            $fontKeys = array_flip((array) Index_AppearanceHelper::getFontAlternatives());
             $this->colors = array();
             $this->fonts = array();
             $this->images = array();

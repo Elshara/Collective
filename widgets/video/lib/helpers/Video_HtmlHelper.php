@@ -97,7 +97,7 @@ class Video_HtmlHelper {
             foreach (range($pageCount-2,$pageCount) as $i) {
                 $pageNumbers[$i] = true;
             }
-            $pages = array_keys($pageNumbers);
+            $pages = array_keys((array) $pageNumbers);
         }
         return $pages;
     }

@@ -58,7 +58,7 @@ $thumbHeight = 80;
                 'application/gif',
                 'application/x-gif'
                  );
-            if(!in_array($photo->my->mimeType, $allowedTypes)){
+            if(!in_array($photo->my->mimeType, (array) $allowedTypes)){
                 $photo->my->mimeType = 'image/jpeg';
                 $imgUrl = Photo_HtmlHelper::addParamToUrl($imgUrl, 'format', 'jpg');
                 $thumbUrl = Photo_HtmlHelper::addParamToUrl($thumbUrl, 'format', 'jpg');
@@ -85,7 +85,7 @@ $thumbHeight = 80;
             <media:content url="<?=$imgUrl;?>" type="<?=$mimeType;?>" height="" width=""/>
             <media:description><?=xg_xmlentities($photo->description);?></media:description>
             <media:thumbnail url="<?=xnhtmlentities($thumbUrl);?>" width="<?=$imgThumbWidth;?>" height="<?=$imgThumbHeight;?>" />
-            <media:keywords><?=xg_xmlentities(implode(', ', $popularTags));?></media:keywords>
+            <media:keywords><?=xg_xmlentities(implode(', ', (array) $popularTags));?></media:keywords>
             <media:credit role="photographer"><?= xg_xmlentities(Photo_FullNameHelper::fullName($photo->contributorName)); ?></media:credit>
             <?php
             if (($photo->my->lat)&&($photo->my->lng)){ ?>

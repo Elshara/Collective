@@ -226,7 +226,7 @@ class Index_BulkController extends W_Controller {
                          $answer = $user->my->$attributeName;
                      }
                      if (is_array($answer)) {
-                         $answer = implode(',',$answer);
+                         $answer = implode(',',(array) $answer);
                      }
                      $answerArray[] = $answer;
                  }
@@ -335,7 +335,7 @@ class Index_BulkController extends W_Controller {
             }
             uksort($enabledWidgets, array(self, 'sortWidgetsWithProfilesLast'));
         }
-        $widgetCount = count($enabledWidgets);
+        $widgetCount = xg_count($enabledWidgets);
         $i = 0;
         $contentChanged = 0;
         $contentRemaining = 0;
@@ -344,7 +344,7 @@ class Index_BulkController extends W_Controller {
         reset($enabledWidgets);
         while (($i < $widgetCount) && ($contentChanged < $changeLimit)) {
             $widget = current($enabledWidgets);
-            if (in_array($controller, $widget->getControllerNames()) && $widget->controllerHasAction($controller, $action)) {
+            if (in_array($controller, (array) $widget->getControllerNames()) && $widget->controllerHasAction($controller, $action)) {
                 $argsToPass[0] = $changeLimit - $contentChanged;
                 list($r, $html) = $widget->capture($controller,$action, $argsToPass);
                 $contentChanged += $r['changed'];

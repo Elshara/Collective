@@ -27,9 +27,9 @@ class Page_InstanceHelper {
     public static function save($data) {
         XG_App::includeFileOnce('/lib/XG_FileHelper.php');
         XG_App::includeFileOnce('/lib/XG_TabLayout.php');
-        $newInstances = self::directoriesToAdd($data, array_keys(self::pageWidgets(W_Cache::allWidgets())));
+        $newInstances = self::directoriesToAdd($data, array_keys((array) self::pageWidgets(W_Cache::allWidgets())));
         if ($errors = self::validate($data)) { return $errors; }
-        foreach (self::directoriesToDelete($data, array_keys(self::pageWidgets(W_Cache::allWidgets()))) as $directory) {
+        foreach (self::directoriesToDelete($data, array_keys((array) self::pageWidgets(W_Cache::allWidgets()))) as $directory) {
             XG_TabLayout::onFeatureRemove($directory);
             XG_FileHelper::deltree($_SERVER['DOCUMENT_ROOT'] . '/instances/' . $directory);
             @unlink($_SERVER['DOCUMENT_ROOT'] . '/xn_private/' . $directory . '-private-configuration.xml');
@@ -47,7 +47,7 @@ class Page_InstanceHelper {
             $originalDisplayTab = $widget->config['isFirstOrderFeature'];
             $widget->config['isFirstOrderFeature'] = $widget->config['isEnabledDefault'] = $widget->privateConfig['isEnabled'] = $displayTab;
             $widget->saveConfig();
-            if(array_key_exists($widgetData['directory'], $newInstances)){
+            if(array_key_exists($widgetData['directory'], (array) $newInstances)){
                 // handles creation of new page instances
                 XG_TabLayout::onFeatureAdd($widget->dir);
             } else {
@@ -72,7 +72,7 @@ class Page_InstanceHelper {
      * @return array  existing Page directories not present in the submitted data
      */
     protected static function directoriesToDelete($data, $existingPageDirectories) {
-        return array_values(array_diff($existingPageDirectories, array_map(function($widgetData) { return $widgetData['directory']; }, $data)));
+        return array_values(array_diff((array) $existingPageDirectories, array_map(function($widgetData) { return $widgetData['directory']; }, (array) $data)));
     }
 
     /**
@@ -85,7 +85,7 @@ class Page_InstanceHelper {
      * @return                              array       array with added directories as keys for easy use of array_key_exists
      */
     protected static function directoriesToAdd($data, $existingPageDirectories) {
-        return array_flip(array_values(array_diff(array_map(function($widgetData) { return $widgetData['directory']; }, $data), $existingPageDirectories)));
+        return array_flip(array_values(array_diff(array_map(function($widgetData) { return $widgetData['directory']; }, (array) $data), (array) $existingPageDirectories)));
     }
 
     /**
@@ -135,7 +135,7 @@ class Page_InstanceHelper {
      */
     protected static function validateProper($data, $nonPageWidgets) {
         $errors = array();
-        $lowercaseNonPageDirectories = array_map(function($nonPageWidget) { return mb_strtolower($nonPageWidget->dir); }, $nonPageWidgets);
+        $lowercaseNonPageDirectories = array_map(function($nonPageWidget) { return mb_strtolower($nonPageWidget->dir); }, (array) $nonPageWidgets);
         $lowercaseDirectories = array();
         $i = 0;
         foreach ($data as $instance) {

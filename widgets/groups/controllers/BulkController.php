@@ -119,8 +119,8 @@ class Groups_BulkController extends XG_GroupEnabledController {
         $this->_widget->includeFileOnce('/lib/helpers/Groups_Filter.php');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception(); }
         if (! XG_SecurityHelper::userIsAdmin()) { throw new Exception(); }
-        $limit = $limit ? $limit : $_GET['limit'];
-        $user = $user ? $user : $_GET['user'];
+        $limit = $_GET['limit'];
+        $user = $_GET['user'];
         $query = XN_Query::create('Content');
         $query->begin(0);
         $query->end($limit);
@@ -134,8 +134,8 @@ class Groups_BulkController extends XG_GroupEnabledController {
         }
         // Invalidate the approval-link cache
         W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
-        $this->contentRemaining = count($groups) >= $limit ? 1 : 0;
-        return array('changed' => count($groups), 'remaining' => $this->contentRemaining);
+        $this->contentRemaining = xg_count($groups) >= $limit ? 1 : 0;
+        return array('changed' => xg_count($groups), 'remaining' => $this->contentRemaining);
     }
     
     /**
@@ -164,8 +164,8 @@ class Groups_BulkController extends XG_GroupEnabledController {
         $this->_widget->includeFileOnce('/lib/helpers/Groups_Filter.php');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception(); }
         if (! XG_SecurityHelper::userIsAdmin()) { throw new Exception(); }
-        $limit = $limit ? $limit : $_GET['limit'];
-        $user = $user ? $user : $_GET['user'];
+        $limit = $_GET['limit'];
+        $user = $_GET['user'];
         $query = XN_Query::create('Content');
         $query->begin(0);
         $query->end($limit);
@@ -175,10 +175,10 @@ class Groups_BulkController extends XG_GroupEnabledController {
             $groupIds[$group->id];
         }
         $groupObjects = XN_Query::create('Content')->filter('owner')->filter('type', '=', 'GroupMembership')->filter('my.groupId', 'in', $groupIds)->end(20)->execute();
-        XN_Content::delete(array_merge($groupObjects, $groups));
+        XN_Content::delete(array_merge((array) $groupObjects, (array) $groups));
         // Invalidate the approval-link cache
         W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
-        $this->contentRemaining = count($groups) >= $limit ? 1 : 0;
+        $this->contentRemaining = xg_count($groups) >= $limit ? 1 : 0;
     }
 
 }

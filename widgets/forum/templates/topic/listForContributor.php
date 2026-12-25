@@ -10,7 +10,7 @@
 		)); ?>
         <div class="xg_module">
             <div class="xg_module_body">
-                <?php if (count($this->topicsAndComments)) { ?>
+                <?php if (xg_count($this->topicsAndComments)) { ?>
                 <table class="categories">
                   <colgroup><col width="60%"></col><col width="15%"/></col><col width="25%"/></col></colgroup>
                     <thead>

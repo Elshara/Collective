@@ -22,7 +22,7 @@ class XG_TagHelper {
      * @return array  The tag names, beginning with the most popular
      */
     public static function getTagNamesForObject($object, $numTags = 100) {
-        return array_keys(self::orderTagNames(self::getTagsForObject($object, $numTags)));
+        return array_keys((array) self::orderTagNames(self::getTagsForObject($object, $numTags)));
     }
 
     /**
@@ -36,7 +36,7 @@ class XG_TagHelper {
     public static function getTagNamesForObjectAndUser($object, $screenName, $numTags = 100) {
         $id = is_object($object) ? $object->id : $object;
         if (! $id || ! $screenName) { return array(); }
-        return array_keys(self::orderTagNames(XN_Query::create('Tag_ValueCount')
+        return array_keys((array) self::orderTagNames(XN_Query::create('Tag_ValueCount')
                        ->filter('ownerName', 'eic', $screenName)
                        ->filter('contentId', '=', $id)
                        ->end($numTags)
@@ -132,9 +132,9 @@ class XG_TagHelper {
     	$numTopTags = 5;
     	$isLoggedIn = XN_Profile::current()->isLoggedIn();
 		$existingTags = $object->id ? XN_Tag::tagNamesFromTags( self::getTagsForObjectAndUser($object->id, XN_Profile::current()->screenName) ) : array();
-		$newTags = array_unique( XN_Tag::parseTagString($tagString) );
-		$tagsToDelete = array_diff($existingTags, $newTags);
-		$tagsToAdd = array_diff($newTags, $existingTags);
+		$newTags = array_unique( (array) XN_Tag::parseTagString($tagString) );
+		$tagsToDelete = array_diff((array) $existingTags, $newTags);
+		$tagsToAdd = array_diff($newTags, (array) $existingTags);
 
 		if ($object->id && $isLoggedIn && $tagsToDelete) {
 			try {
@@ -152,7 +152,7 @@ class XG_TagHelper {
 				$topTags[$tag]++;
 			}
 			arsort($topTags, SORT_NUMERIC);
-			$object->my->topTags = self::implode( array_slice( array_keys($topTags), 0, $numTopTags ) );
+			$object->my->topTags = self::implode( array_slice( array_keys((array) $topTags), 0, $numTopTags ) );
 		}
 
         $object->save();

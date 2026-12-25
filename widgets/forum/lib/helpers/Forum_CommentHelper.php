@@ -101,7 +101,7 @@ class Forum_CommentHelper {
      * @return integer  The number of ancestor Comments: parent, grandparent, etc.
      */
     public static function getAncestorCommentCount($comment) {
-        return count(self::getCommentTimestamps($comment)) - 1;
+        return xg_count(self::getCommentTimestamps($comment)) - 1;
     }
 
     /**
@@ -150,8 +150,8 @@ class Forum_CommentHelper {
     public static function setCommentTimestamps($comment, $commentTimestamps, $save = true) {
         $widget = W_Cache::current('W_Widget');
         // Add "X" to achieve the following descending sort order: 111 X, 111 333 X, 111 222 X  [Jon Aquino 2007-01-24]
-        $comment->my->set(XG_App::widgetAttributeName($widget, 'commentTimestamps'), implode(' ', $commentTimestamps) . ' X');
-        $comment->my->set(XG_App::widgetAttributeName($widget, 'commentTimestampsForAscSort'), implode(' ', $commentTimestamps));
+        $comment->my->set(XG_App::widgetAttributeName($widget, 'commentTimestamps'), implode(' ', (array) $commentTimestamps) . ' X');
+        $comment->my->set(XG_App::widgetAttributeName($widget, 'commentTimestampsForAscSort'), implode(' ', (array) $commentTimestamps));
         if ($save) {
             $comment->save();
         }
@@ -346,7 +346,7 @@ class Forum_CommentHelper {
             $query->addCaching(XG_Cache::key('type', 'Comment'));
         }
 
-        return count($query->execute());
+        return xg_count($query->execute());
     }
 
     /**
@@ -365,7 +365,7 @@ class Forum_CommentHelper {
         $query->filter('my->attachedTo', '=', (string) $comment->my->attachedTo);
         $widget = W_Cache::current('W_Widget');
         $query->filter('my->' . XG_App::widgetAttributeName($widget, 'commentTimestamps'), '=',
-                implode(' ', array_slice(self::getCommentTimestamps($comment), 0, -1)) . ' X');
+                implode(' ', array_slice((array) self::getCommentTimestamps($comment), 0, -1)) . ' X');
         if (XG_Cache::cacheOrderN()) {
             $query = XG_Query::create($query);
             $query->addCaching(XG_Cache::key('type', 'Comment'));
@@ -382,9 +382,9 @@ class Forum_CommentHelper {
      */
     public static function commentIdsWithChildComments($commentsPerPage, $commentsPlusOne) {
         $commentIdsWithChildComments = array();
-        $n = min($commentsPerPage, count($commentsPlusOne));
+        $n = min($commentsPerPage, xg_count($commentsPlusOne));
         for ($i = 0; $i < $n; $i++) {
-            if ($commentsPlusOne[$i+1] && in_array(end(self::getCommentTimestamps($commentsPlusOne[$i])), self::getCommentTimestamps($commentsPlusOne[$i+1]))) {
+            if ($commentsPlusOne[$i+1] && in_array(end(self::getCommentTimestamps($commentsPlusOne[$i])), (array) self::getCommentTimestamps($commentsPlusOne[$i+1]))) {
                 $commentIdsWithChildComments[$commentsPlusOne[$i]->id] = $commentsPlusOne[$i]->id;
             }
         }

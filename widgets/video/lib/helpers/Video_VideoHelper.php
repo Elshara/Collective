@@ -339,7 +339,7 @@ class Video_VideoHelper {
         $videos    = $query->execute();
         $numVideos = $query->getTotalCount();
         if (isset($_GET['test_video_count'])) { $numVideos = $_GET['test_video_count']; }
-        if (isset($_GET['test_video_count']) && count($videos) > 0) {
+        if (isset($_GET['test_video_count']) && xg_count($videos) > 0) {
             $video = $videos[0];
             $videos = array();
             for ($i = 0; $i < min($videosPerPage, $numVideos); $i++) {
@@ -364,7 +364,7 @@ class Video_VideoHelper {
         if ($_GET['test_video_count'] === '0') { return array('videos' => array(), 'numVideos' => 0); }
 
         if ($_GET['test_ids']) { var_dump($ids); }
-        if (count($ids) > 0) {
+        if (xg_count($ids) > 0) {
             $query = XN_Query::create('Content')
                              ->filter('type', '=', 'Video')
                              ->filter('id', 'in', $ids)
@@ -401,7 +401,7 @@ class Video_VideoHelper {
                         $videos[] = $idsAndObjects[$id];
                     }
                 }
-                $videos = array_slice($videos, $begin, $end-$begin);
+                $videos = array_slice((array) $videos, $begin, $end-$begin);
             }
             $numVideos = $query->getTotalCount();
             return array('videos' => $videos, 'numVideos' => $numVideos);
@@ -491,8 +491,8 @@ class Video_VideoHelper {
      * @return the number of objects deleted
      */
     public static function deleteVideos($videos, $limit) {
-        if (count($videos) > $limit) { $videos = array_slice($videos, 0, $limit); }
-        if (count($videos) < 1) { return 0; }
+        if (xg_count($videos) > $limit) { $videos = array_slice((array) $videos, 0, $limit); }
+        if (xg_count($videos) < 1) { return 0; }
 
         $users = XG_UserHelper::uniqueContributorUserObjects($videos);
         $numObjectsDeleted = 0;

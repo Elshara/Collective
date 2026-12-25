@@ -124,7 +124,7 @@ class Index_InvitationFormHelper {
         do {
             $result = $contactImportResult->importedContacts($start, $start + 5000);
             if (Index_InvitationHelper::isErrorArray($result)) { return $result; }
-            $importedContacts = array_merge($importedContacts, $result);
+            $importedContacts = array_merge((array) $importedContacts, (array) $result);
             $start += 5000;
         } while(count($importedContacts) < $contactImportResult->size);
         return $importedContacts;
@@ -267,18 +267,18 @@ class Index_InvitationFormHelper {
         if ($args['friendSet']) {
             $count += Index_MessageHelper::numberOfFriendsAcrossNing(XN_Profile::load()->screenName);
             $indexes = XG_LangHelper::indexes(0, $count, $emailsPerTask);
-            for ($i = 0; $i < count($indexes) - 1; $i++) {
+            for ($i = 0; $i < xg_count($indexes) - 1; $i++) {
                 $taskContent = $taskContentTemplate;
                 $taskContent['friendStart'] = $indexes[$i];
                 $taskContent['friendEnd'] = $indexes[$i+1];
                 $taskContent['friendSet'] = $args['friendSet'];
-                $taskContent['screenNamesExcluded'] = implode(',', $args['screenNamesExcluded']);
+                $taskContent['screenNamesExcluded'] = implode(',', (array) $args['screenNamesExcluded']);
                 $job->addTask(XN_Task::create(XG_SecurityHelper::addCsrfToken(W_Cache::getWidget('main')->buildUrl('invitation', 'send')), $taskContent));
             }
         }
         if ($args['contactList']) {
-            $count += count($args['contactList']);
-            foreach (array_chunk($args['contactList'], $emailsPerTask) as $contactBatch) {
+            $count += xg_count($args['contactList']);
+            foreach (array_chunk((array) $args['contactList'], $emailsPerTask) as $contactBatch) {
                 $taskContent = $taskContentTemplate;
                 $taskContent['contactList'] = $json->encode($contactBatch);
                 $job->addTask(XN_Task::create(XG_SecurityHelper::addCsrfToken(W_Cache::getWidget('main')->buildUrl('invitation', 'send')), $taskContent));

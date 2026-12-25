@@ -38,7 +38,7 @@ if ($topic) { // Workaround for BAZ-2471 [Jon Aquino 2007-04-10]
             <?php if ($showExcerptAndTags) { ?>
                 <p class="small <?= $showAvatar ? 'indent' : '' ?>"><?= xg_excerpt($focus->description, 200, null, $excerpted, true, 50, true) ?> <?php if (mb_strlen($focus->description) > 200) { ?><?php } ?></p>
                 <?php
-                if (count($tags)) { ?>
+                if (xg_count($tags)) { ?>
                     <p><?= xg_html('TAGGED_X', Forum_HtmlHelper::tagLinks($tags)) ?></p>
                 <?php
                 } ?>

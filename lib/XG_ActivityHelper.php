@@ -158,7 +158,7 @@ class  XG_ActivityHelper {
                 $logItem = W_Content::create('ActivityLogItem',$title);
                 $contentIds = array();
                 $titles     = array();
-                if(count($contents) > 0){
+                if($contents){
                     foreach($contents as $content){
                         if ($content->type == 'User') {
                             $loadedUsers[$content->my->lowercaseScreenName] = $content;
@@ -337,7 +337,7 @@ class  XG_ActivityHelper {
     * run through the items and combine consecutive similar entries (2 or more photos from the same user in a row for instance)
     **/
     public static function mergeSimilar($logItems) {
-        if (count($logItems) > 1){
+        if (xg_count($logItems) > 1){
             $combinedItems = array(current($logItems));
             while( $nextItem = next($logItems) ) {
                 $lastCombinedItem = end($combinedItems);

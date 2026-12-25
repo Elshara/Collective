@@ -102,8 +102,8 @@ class OpenSocial_ApplicationController extends W_Controller {
         }
         // Next two lines transfer All, Recommended from categories -> super categories
         // TODO: clean this up somehow [dkf 2008-10-06]
-        $this->categories = array_slice($appInfo['categories'], 2);
-        $this->superCategories = array_merge(array_slice($appInfo['categories'], 0, 2), $this->superCategories);
+        $this->categories = array_slice((array) $appInfo['categories'], 2);
+        $this->superCategories = array_merge(array_slice((array) $appInfo['categories'], 0, 2), (array) $this->superCategories);
         $this->apps = $appInfo['apps'];
         $this->screenName = XN_Profile::current()->screenName;
     }

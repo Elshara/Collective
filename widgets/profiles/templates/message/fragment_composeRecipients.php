@@ -13,7 +13,7 @@
                             <?php } else { ?>
                                 <dl class="easyclear">
                                     <dt class="align-right"><label for="recipients" id="xj_label_recipients"><?= $this->action === Profiles_MessageHelper::COMPOSE_NEW ? xg_html('SEND_TO') : xg_html(strtoupper($this->action) . '_TO') /** @non-mb */?></label></dt>
-                                    <?php if (count($this->recipients) > 0) { ?>
+                                    <?php if (xg_count($this->recipients) > 0) { ?>
                                         <dd>
                                             <input type="hidden" id="presetRecipients" name="presetRecipients" value="" />
                                             <?php XG_App::includeFileOnce('/lib/XG_UserHelper.php');
@@ -29,7 +29,7 @@
                                                 $recipients[] = '<a href="#" class="recipient-delete" _recipient="' . $id . '">' . xg_html('DELETE') . '</a> ' . xnhtmlentities($displayName);
                                             } ?>
                                             <ul class="recipient-delete">
-                                                <?= '<li>' . implode(',</li><li>', $recipients) . '</li>' ?>
+                                                <?= '<li>' . implode(',</li><li>', (array) $recipients) . '</li>' ?>
                                                 <?php if ($isReply) { ?>
                                                     <li class="leftpad"><small>(<a href="#" class="xj_add_more_link"><?= xg_html('ADD_MORE') ?></a>)</small></li>
                                                 <?php } ?>

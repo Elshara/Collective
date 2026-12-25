@@ -13,8 +13,8 @@ class Music_TrackHelper {
      * @return An array 'tracks' => the tracks, 'numTracks' => the total number of tracks that match the query
      *      */
     public static function getSpecificTracks($profile, $ids, $sort = null, $begin = 0, $end = 100, $ignoreApproval = false) {
-        if (count($ids) > 0) {
-            $ids = array_slice($ids, 0, 100); //BAZ-7201
+        if (xg_count($ids) > 0) {
+            $ids = array_slice((array) $ids, 0, 100); //BAZ-7201
             $query = XN_Query::create('Content')
                              ->filter('type', '=', 'Track')
                              ->filter('id', 'in', $ids)
@@ -49,7 +49,7 @@ class Music_TrackHelper {
                         $tracks[] = $idsAndObjects[$id];
                     }
                 }
-                if (count($ids) > $end - $begin) {
+                if (xg_count($ids) > $end - $begin) {
                     $trackSlice = array();
                     $counter = 0;
                     foreach ($tracks as $track) {
@@ -221,8 +221,8 @@ class Music_TrackHelper {
      * @return the number of objects deleted
      */
     public static function deleteTracks($tracks, $limit) {
-        if (count($tracks) > $limit) { $tracks = array_slice($tracks, 0, $limit); }
-        if (count($tracks) < 1) { return 0; }
+        if (xg_count($tracks) > $limit) { $tracks = array_slice((array) $tracks, 0, $limit); }
+        if (xg_count($tracks) < 1) { return 0; }
 
         $users = XG_UserHelper::uniqueContributorUserObjects($tracks);
         $numObjectsDeleted = 0;

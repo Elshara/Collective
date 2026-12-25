@@ -83,7 +83,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
         $friendData = Index_MessageHelper::dataForFriendsAcrossNing($_GET['start'], $_GET['end']);
         $this->friends = $friendData['friends'];
         $users = User::loadMultiple($friendData['screenNames']);
-        $n = count($this->friends);
+        $n = xg_count($this->friends);
         for ($i = 0; $i < $n; $i++) {
             $user = $users[$this->friends[$i]['screenName']];
             if ($user && User::isMember($user)) {
@@ -319,10 +319,10 @@ class Index_InvitationController extends XG_BrowserAwareController {
         $this->webAddressBookErrors = $this->formToOpen == 'webAddressBook' ? $this->errors : array();
         $this->emailApplicationErrors = $this->formToOpen == 'emailApplication' ? $this->errors : array();
         $this->emailDomains = Index_InvitationFormHelper::getEmailDomains();
-        $this->showWebAddressBookForm = count($this->emailDomains) > 0;
+        $this->showWebAddressBookForm = xg_count($this->emailDomains) > 0;
         $this->emailDomains = array_merge(
                 array('' => xg_text('SELECT_ELLIPSIS')),
-                $this->emailDomains,
+                (array) $this->emailDomains,
                 array('(other)' => xg_text('OTHER_ELLIPSIS')));
         $importServices = XN_ContactImportService::listServices();
         $this->showEmailApplicationForm = $importServices['csv'] || $importServices['vcf'];
@@ -354,7 +354,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
         ContactList::cleanUp();
         $contactListObject = ContactList::load($this->contactListId);
         $this->contactList = unserialize($contactListObject->my->contacts);
-        $count = count($this->contactList);
+        $count = xg_count($this->contactList);
         for ($i = 0; $i < $count; $i++) {
             if (! $this->contactList[$i]['name']) {
                 $this->contactList[$i]['name'] = Index_InvitationFormHelper::generateName($this->contactList[$i]['emailAddress']);
@@ -423,7 +423,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
         foreach ($parts as $name=>$value) {
             $bad = XG_SpamHelper::checkString($value);
             $this->messageParts[$name] = $bad;
-            $count += count($bad);
+            $count += xg_count($bad);
         }
         $this->status = (0 == $count ? 'ok' : ($count <= 5 ? 'warning' : 'error'));
     }
@@ -472,7 +472,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
         if (! User::isMember(XN_Profile::current())) { throw new Exception('Not a member (1209116584)'); }
         $this->_widget->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
         $contactList = Index_MessageHelper::instance()->createContactList($_POST);
-        if (count($contactList) > 0) {
+        if (xg_count($contactList) > 0) {
 			XG_Browser::execInEmailContext(array($this,'_sendInvitation'), $contactList);
         }
         if (! $this->exitingWith500) { header('HTTP/1.0 200 OK'); }

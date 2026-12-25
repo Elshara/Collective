@@ -26,7 +26,7 @@ if (isset($question)) {
 
 $title	 = isset($title) ? $title : '';
 if (! (isset($type) && isset(Index_MembershipController::$profileQuestionTypes[$type]))) {
-    $tmp = array_keys(Index_MembershipController::$profileQuestionTypes);
+    $tmp = array_keys((array) Index_MembershipController::$profileQuestionTypes);
     $type = $tmp[0];
 }
 $required   = isset($required) ? (boolean) $required : false;

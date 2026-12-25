@@ -48,7 +48,7 @@ class Profiles_FriendHelper {
      */
     public function getFriends($start, $end) {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        return array_values(Index_MessageHelper::instance()->friendsOnNetwork(XN_Profile::current()->screenName, $start, $end));
+        return array_values((array) Index_MessageHelper::instance()->friendsOnNetwork(XN_Profile::current()->screenName, $start, $end));
     }
 
     /**
@@ -123,7 +123,7 @@ class Profiles_FriendHelper {
     protected function getFriendRequests($relationship, $start, $end) {
         W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_NetworkSpecificFriendRequestHelper.php');
         $friendRequests = Profiles_NetworkSpecificFriendRequestHelper::instance()->getFriendRequests(XN_Profile::current()->screenName, $relationship);
-        return array(array_slice($friendRequests, $start, $end), count($friendRequests));
+        return array(array_slice((array) $friendRequests, $start, $end), xg_count($friendRequests));
     }
 
     /**
@@ -176,7 +176,7 @@ class Profiles_FriendHelper {
         $memberScreenNames = User::screenNames($results['users']);
         if (! $memberScreenNames) { return; }
         XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
-        $item = XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_CONNECTION, XG_ActivityHelper::SUBCATEGORY_FRIEND, XN_Profile::current()->screenName . ',' . implode(',', $memberScreenNames));
+        $item = XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_CONNECTION, XG_ActivityHelper::SUBCATEGORY_FRIEND, XN_Profile::current()->screenName . ',' . implode(',', (array) $memberScreenNames));
         if ($item) {
             $item->my->xg_profiles_friendCount = $friendCount;
             $item->save();
@@ -260,7 +260,7 @@ class Profiles_FriendHelper {
      * @param $oldRelationship string  XN_Profile::FRIEND, XN_Profile::NOT_FRIEND, XN_Profile::FRIEND_PENDING, XN_Profile::GROUPIE
      */
     public function setContactStatus($screenNames, $newRelationship, $oldRelationship) {
-        $screenNames = array_unique(is_array($screenNames) ? $screenNames : array($screenNames));
+        $screenNames = array_unique((array) (is_array($screenNames) ? $screenNames : array($screenNames)));
         $this->setContactStatusProper($screenNames, $newRelationship);
         $this->invalidateCachesForCurrentUserAnd($screenNames, $newRelationship, $oldRelationship);
     }
@@ -280,7 +280,7 @@ class Profiles_FriendHelper {
         Index_MessageHelper::instance()->invalidateFriendsOnNetworkCache(XN_Profile::current()->screenName);
         // If the number of screen names exceeds the threshold, just rely on the cache TTLs
         // (FRIEND_REQUESTS_CACHE_MAX_AGE and FRIENDS_ON_NETWORK_CACHE_MAX_AGE). [Jon Aquino 2008-08-09]
-        if (count($screenNames) <= XG_App::constant('Profiles_FriendHelper::SET_CONTACT_STATUS_INVALIDATION_THRESHOLD')) {
+        if (xg_count($screenNames) <= XG_App::constant('Profiles_FriendHelper::SET_CONTACT_STATUS_INVALIDATION_THRESHOLD')) {
             foreach ($screenNames as $screenName) {
                 Profiles_NetworkSpecificFriendRequestHelper::instance()->invalidateFriendRequestsCache($screenName);
                 Index_MessageHelper::instance()->invalidateFriendsOnNetworkCache($screenName);
@@ -298,7 +298,7 @@ class Profiles_FriendHelper {
      */
     protected function setContactStatusProper($screenNames, $relationship) {
         // TODO: Remove the next line [Jon Aquino 2008-09-30]
-        if (is_array($screenNames) && count($screenNames) == 1) { $screenNames = reset($screenNames); } // Workaround to make this work on XNA, which doesn't yet have 6.13.2 [Jon Aquino 2008-09-02]
+        if (is_array($screenNames) && xg_count($screenNames) == 1) { $screenNames = reset($screenNames); } // Workaround to make this work on XNA, which doesn't yet have 6.13.2 [Jon Aquino 2008-09-02]
         XN_Profile::current()->setContactStatus($screenNames, $relationship); // Ignore result (BAZ-10574) [Jon Aquino 2008-09-30]
     }
 

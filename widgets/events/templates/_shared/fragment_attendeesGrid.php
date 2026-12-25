@@ -12,7 +12,7 @@
  *      $this->event
  *
  */
-if (!count($list)) {
+if (!xg_count($list)) {
     return;
 }
 ?>

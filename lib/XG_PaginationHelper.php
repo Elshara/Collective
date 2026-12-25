@@ -92,7 +92,7 @@ class XG_PaginationHelper {
                 foreach (range($numPages-2,$numPages) as $i) {
                     $pageNumbers[$i] = true;
                 }
-                $pagesToShow = array_keys($pageNumbers);
+                $pagesToShow = array_keys((array) $pageNumbers);
             } ?>
             <?php if (! $listOnly) { ?><ul class="pagination easyclear <?= $classes ?>"><?php } ?>
                 <?php

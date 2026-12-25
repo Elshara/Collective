@@ -202,7 +202,7 @@ class Photo_ThumbnailsEmbedType extends Photo_AbstractPhotoEmbedType {
             <div class="xg_module_body body_list">
                 <?php
                 $thumbnailSize = $this->thumbnailSize($embed, $columnCount);
-                foreach (array_chunk($data['items'], $this->rowSize($embed, $columnCount)) as $row) { ?>
+                foreach (array_chunk((array) $data['items'], $this->rowSize($embed, $columnCount)) as $row) { ?>
                     <ul class="clist">
                         <?php
                         $column = 0;
@@ -331,7 +331,7 @@ class Photo_AlbumsEmbedType extends Photo_EmbedType {
                 <?php
                 $i = 0;
                 $thumbnailSize = $this->thumbnailSize($embed, $columnCount);
-                foreach (array_chunk($data['items'], $this->rowSize($embed, $columnCount)) as $row) { ?>
+                foreach (array_chunk((array) $data['items'], $this->rowSize($embed, $columnCount)) as $row) { ?>
                     <ul class="clist">
                         <?php
                         $column = 0;

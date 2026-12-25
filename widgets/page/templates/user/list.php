@@ -5,7 +5,7 @@
             <?= $this->renderPartial('fragment_navigation', '_shared') ?>
 			<?= xg_headline($title, array('count' => $this->totalCount))?>
             <?php
-            if (count($this->users) == 0 && ! mb_strlen($this->searchTerm)) { ?>
+            if (xg_count($this->users) == 0 && ! mb_strlen($this->searchTerm)) { ?>
                 <div class="xg_module">
                     <div class="xg_module_body">
 						<p><?= xg_html('NOBODY_HAS_ADDED_PAGES') ?></p>
@@ -23,7 +23,7 @@
                 <div class="xg_module">
                     <div class="xg_module_body">
                         <?php
-                        if (count($this->users) == 0) { ?>
+                        if (xg_count($this->users) == 0) { ?>
                             <div><p><?= xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') ?></p></div>
                         <?php
                         } ?>

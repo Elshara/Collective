@@ -116,7 +116,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         Photo_FullNameHelper::initialize($this->photos);
         if ($this->page == 1) {
             $this->featuredPhotos = Photo_PhotoHelper::getPromotedPhotos(6);
-            if (count($this->featuredPhotos) == 6) {
+            if (xg_count($this->featuredPhotos) == 6) {
                 $this->showViewAllFeaturedUrl = true;
                 array_pop($this->featuredPhotos);
             }
@@ -275,7 +275,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $this->numPhotos = $photosData['numPhotos'];
         $this->photos   = $photosData['photos'];
         $this->isSortRandom = $this->sort['alias'] == Photo_PhotoHelper::SORT_ORDER_RANDOM;
-        Photo_FullNameHelper::initialize(array_merge(array($this->user), $this->photos));
+        Photo_FullNameHelper::initialize(array_merge(array($this->user), (array) $this->photos));
         if($_GET['rss']=='yes'){
             $this->description = xg_xmlentities(xg_text('XS_PUBLIC_PHOTOS_ON_X', Photo_FullNameHelper::fullName($this->user->title), XN_Application::load()->name));
             $this->title = xg_xmlentities(xg_text('XS_PHOTOS', Photo_FullNameHelper::fullName($this->user->title)));
@@ -319,7 +319,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $this->numPhotos = $photosData['numPhotos'];
         $this->photos   = $photosData['photos'];
         $this->isSortRandom = $this->sort['alias'] == Photo_PhotoHelper::SORT_ORDER_RANDOM;
-        Photo_FullNameHelper::initialize(array_merge(array($this->user), $this->photos));
+        Photo_FullNameHelper::initialize(array_merge(array($this->user), (array) $this->photos));
         if($args['output']=='embed'){
             $this->render('fragment_embeddableList');
             return;
@@ -339,7 +339,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                       array($dispType => 'true') :
                       array();
 
-        $this->_widget->dispatch('photo', 'slideshowFeed', array(array_merge($_GET, $params)));
+        $this->_widget->dispatch('photo', 'slideshowFeed', array(array_merge($_GET, (array) $params)));
     }
 
     public function action_slideshowFeed($args = array()) {
@@ -637,13 +637,13 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     // @todo Document the parameters
     public function action_embeddable($args = array()) {
         $this->args = array_merge($_GET, $args);
-        if (array_key_exists('logoImage', $this->args) && $this->args['logoImage']!== 'none') {
-            if (!array_key_exists('logoImageWidth', $this->args)) {
+        if (array_key_exists('logoImage', (array) $this->args) && $this->args['logoImage']!== 'none') {
+            if (!array_key_exists('logoImageWidth', (array) $this->args)) {
                 if (preg_match('@\Wwidth=(\d+)@u', $this->args['logoImage'], $matches)) {
                     $this->args['logoImageWidth'] = $matches[1];
                 }
             }
-            if (!array_key_exists('logoImageHeight', $this->args)) {
+            if (!array_key_exists('logoImageHeight', (array) $this->args)) {
                 if (preg_match('@\Wheight=(\d+)@u', $this->args['logoImage'], $matches)) {
                     $this->args['logoImageHeight'] = $matches[1];
                 }
@@ -675,8 +675,8 @@ class Photo_PhotoController extends XG_BrowserAwareController {
             header("Content-Type: text/xml");
         }
         $widget = W_Cache::getWidget('main');
-        if (array_key_exists('headingFont', $widget->config) &&
-            array_key_exists('siteLinkColor', $widget->config)) {
+        if (array_key_exists('headingFont', (array) $widget->config) &&
+            array_key_exists('siteLinkColor', (array) $widget->config)) {
             $this->selectedFont = $widget->config['headingFont'];
             $this->selectedLinkColor = $widget->config['siteLinkColor'];
         } else {
@@ -740,7 +740,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
      * @return true if there is at least one photo with a location
      */
     private function haveLocations($photos) {
-        if (count($photos) > 0) {
+        if (xg_count($photos) > 0) {
             foreach ($photos as $photo) {
                 if ($photo->my->lat && (mb_strlen($photo->my->lat) > 0) &&
                     $photo->my->lng && (mb_strlen($photo->my->lng) > 0)) {
@@ -760,9 +760,9 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         // in order to determine whether we have more than the presented 5 tags, we try to fetch 6
         // and if that returns 6, then we have more than 5 :-)
         $popularTags = XG_TagHelper::getTagNamesForObject($photo->id, 6);
-        $hasMoreTags = (count($popularTags) > 5);
+        $hasMoreTags = (xg_count($popularTags) > 5);
         if ($hasMoreTags) {
-            $popularTags = array_slice($popularTags, 0, 5);;
+            $popularTags = array_slice((array) $popularTags, 0, 5);;
         }
     }
 
@@ -797,7 +797,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $this->pageTitle = $this->myOwnFavorites ?
                                 xg_text('MY_FAVORITE_PHOTOS') :
                                 xg_text('XS_FAVORITE_PHOTOS', Photo_FullNameHelper::fullName($this->user->title));
-        Photo_FullNameHelper::initialize(array_merge(array($this->user), $this->photos));
+        Photo_FullNameHelper::initialize(array_merge(array($this->user), (array) $this->photos));
         if($_GET['rss']=='yes'){
             $appname = XN_Application::load()->name;
             $this->description = xg_xmlentities(xg_text('XS_FAVORITE_PHOTOS_ON_X', Photo_FullNameHelper::fullName($this->user->title), $appname));
@@ -849,7 +849,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
 
         // get all tags rollup, descending by occurrence
         $this->tags = XG_TagHelper::getTagNamesForObject($this->photo);
-        $this->hasMoreTags = count($this->tags) > 5;
+        $this->hasMoreTags = xg_count($this->tags) > 5;
 
         // get tags for user if they're admin/NC or contributor
         if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->photo)) {
@@ -858,7 +858,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
 
         $albumData = Photo_AlbumHelper::getSortedAlbums(array('photoId' => $this->photo->id), array('attribute' => 'my->photoCount', 'direction' => 'desc', 'type' => XN_Attribute::NUMBER), 0, 50);
         $this->albums = $albumData['albums'];
-        Photo_FullNameHelper::initialize(array_merge(array($this->photo), $this->comments));
+        Photo_FullNameHelper::initialize(array_merge(array($this->photo), (array) $this->comments));
         Photo_HtmlHelper::getImageUrlAndDimensions($this->photo, $originalUrl, $originalWidth, $originalHeight);
         $this->originalUrl = $originalUrl;
         $this->originalWidth = $originalWidth;
@@ -1063,7 +1063,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         foreach ($this->photos as $idx => $photo) {
             $tags             = XG_TagHelper::getTagsForObjectAndUser($photo->id, $this->_user->screenName);
             $tagNames         = XN_Tag::tagNamesFromTags($tags);
-            $this->tags[$idx] = count($tags) > 0 ? implode(", ", $tagNames) : "";
+            $this->tags[$idx] = xg_count($tags) > 0 ? implode(", ", (array) $tagNames) : "";
         }
     }
 
@@ -1237,12 +1237,12 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         }
         $photoIds = $this->action_createMultiple(true);
         $this->render('blank');
-        if (count($photoIds)) {
+        if (xg_count($photoIds)) {
             $approved = !Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) ||
                         !Photo_SecurityHelper::isApprovalRequired();
             if ($approved) {
                 $this->status = 'ok';
-                if (count($photoIds) == 1) {
+                if (xg_count($photoIds) == 1) {
                     $this->viewUrl = $this->_buildUrl('photo', 'show', array('id' => reset($photoIds)));
                     $this->viewText = xg_html('VIEW_THIS_PHOTO');
                     $this->message = xg_html('YOUR_PHOTO_WAS_UPLOADED');
@@ -1253,7 +1253,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                 }
             } else {
                 $this->status = 'not_approved';
-                if (count($photoIds) == 1) {
+                if (xg_count($photoIds) == 1) {
                     $this->message = xg_html('YOUR_PHOTO_WAS_SUCCESSFULLY');
                 } else {
                     $this->message = xg_html('YOUR_PHOTOS_WERE_SUCCESSFULLY');
@@ -1449,7 +1449,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         self::invalidateSlideshowFeeds($this,$this->_user->screenName);
 
 
-        if (count($photos['photos']) == 1) {
+        if (xg_count($photos['photos']) == 1) {
             $this->redirectTo('show', 'photo', array('id' => $photo->id));
             return;
         }

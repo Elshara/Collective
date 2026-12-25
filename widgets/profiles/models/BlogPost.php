@@ -308,11 +308,11 @@ class BlogPost extends W_Model {
                 if (is_array($args[0])) {
                     foreach ($args as $subArgs) {
                         array_unshift($subArgs, $filterKey);
-                        call_user_func_array(array($query, 'filter'), $subArgs);
+                        call_user_func_array(array($query, 'filter'), (array) $subArgs);
                     }
                 } else {
                     array_unshift($args, $filterKey);
-                    call_user_func_array(array($query, 'filter'), $args);
+                    call_user_func_array(array($query, 'filter'), (array) $args);
                 }
             }
         }
@@ -335,7 +335,7 @@ class BlogPost extends W_Model {
          *   queries (@see BAZ-2969)
          */
         // TODO: Allow caching for the friends filter, but use XG_QueryHelper::setMaxAgeForFriendsQuery [Jon Aquino 2008-09-17]
-        if (!$friendsFilterAdded && (count($filters) == 0 || XG_Cache::cacheOrderN())) {
+        if (!$friendsFilterAdded && (xg_count($filters) == 0 || XG_Cache::cacheOrderN())) {
             // Add type-based caching to query
             $query = XG_Query::create($query);
             $query->setCaching(XG_Cache::key('type','BlogPost'));

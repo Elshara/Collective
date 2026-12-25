@@ -75,7 +75,7 @@ class XG_ShapeHelper {
     * 
     */
    protected static function addIndexingProper($shape, $indexing) {
-       if (count($indexing)) {
+       if (xg_count($indexing)) {
            $shape->searchable = true;
        }
        foreach ($indexing as $attributeName => $indexingValue) {
@@ -136,7 +136,7 @@ class XG_ShapeHelper {
        try {
            $wShape = W_Cache::getShape($model);
            foreach ($wShape->attrs as $a) {
-               if (count($a->features)) {
+               if (xg_count($a->features)) {
                    foreach ($a->features as $feature) {
                        if ($feature->name == 'indexing') {
                             $attrName = isset(W_Content::$_systemAttributes[$a->name]) ? $a->name : ('my.' . $a->name);
@@ -267,7 +267,7 @@ class XG_ShapeHelper {
           $widget = W_Cache::getWidget($widgetName);
           $shouldSave = false;
           foreach ($widgetModels as $model) {
-              if (count($indexing = self::indexingForModel($model))) {
+              if (xg_count($indexing = self::indexingForModel($model))) {
                   $shape = XN_Shape::load($model);
                   if (! $shape->searchable) {
                       try {

@@ -27,7 +27,7 @@ class XNC_Form {
     private function input($type, $name, $value, $attributes) {
         // An attribute in $attributes wins, so do not write it twice
         $hasValue = preg_match('/(^|\s)value=/', $attributes);
-        return '<input type="' . $type . '" name="' . xnhtmlentities($name) . '"' . ($value === null || $hasValue ? '' : ' value="' . xnhtmlentities($value) . '"') . ($attributes === '' ? '' : ' ' . $attributes) . ' />';
+        return '<input' . (preg_match('/(^|\s)type=/', $attributes) ? '' : ' type="' . $type . '"') . ' name="' . xnhtmlentities($name) . '"' . ($value === null || $hasValue ? '' : ' value="' . xnhtmlentities($value) . '"') . ($attributes === '' ? '' : ' ' . $attributes) . ' />';
     }
 
     private function scalar($name) {

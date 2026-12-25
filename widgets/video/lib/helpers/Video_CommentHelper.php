@@ -31,7 +31,7 @@ class Video_CommentHelper {
     }
 
     public static function count($videoId) {
-        $results = Comment::getCommentsFor($videoId, $start, $start + $pageSize);
+        $results = Comment::getCommentsFor($videoId, 0, 1);
         return $results['numComments'];
     }
 

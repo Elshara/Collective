@@ -157,7 +157,7 @@ abstract class Index_InvitationMode {
      * @see XG_Message::isPseudoEmailAddress()
      */
     protected function normalizeEmailAddresses($contactList) {
-        $profiles = XG_Cache::profiles(array_keys($this->keyByEmailAddress($contactList)));
+        $profiles = XG_Cache::profiles(array_keys((array) $this->keyByEmailAddress($contactList)));
         $newContactList = array();
         foreach ($contactList as $contact) {
             $profile = $profiles[$contact['emailAddress']];

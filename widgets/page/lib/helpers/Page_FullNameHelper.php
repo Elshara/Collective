@@ -23,7 +23,7 @@ class Page_FullNameHelper {
             }
         }
         if (! count($screenNames) || (count($screenNames) == 1 && $screenNames[0] == XN_Profile::current()->screenName)) { return; }
-        self::$screenNameToProfileMap = array_merge(self::$screenNameToProfileMap, XG_Cache::profiles($screenNames));
+        self::$screenNameToProfileMap = array_merge(self::$screenNameToProfileMap, (array) XG_Cache::profiles($screenNames));
     }
 
     public static function fullName($screenName) {
@@ -32,7 +32,7 @@ class Page_FullNameHelper {
 
     public static function profile($screenName) {
         if (! self::$screenNameToProfileMap[$screenName]) {
-            self::$screenNameToProfileMap = array_merge(self::$screenNameToProfileMap, XG_Cache::profiles(array($screenName => $screenName)));
+            self::$screenNameToProfileMap = array_merge(self::$screenNameToProfileMap, (array) XG_Cache::profiles(array($screenName => $screenName)));
         }
         return self::$screenNameToProfileMap[$screenName];
     }

@@ -6,9 +6,6 @@
  */
 class Index_AuthorizationHelper {
 
-    const APPLICATION_TOS_ABOUT_APPFS = 'xn-app://about/thirdpartyapptos_content.php';
-    const DEVELOPER_TOS_ABOUT_APPFS = 'xn-app://about/thirdpartyappdevtos_content.php';
-
     /**
      * Returns the page to forward or redirect to.
      *
@@ -121,25 +118,17 @@ class Index_AuthorizationHelper {
             // Note that the auth:1 message (and other messages) may be modified below. [Jon Aquino 2008-06-11]
             case 'auth:1': $result = array('emailAddress' => xg_html('NO_ACCOUNT_WITH_EMAIL_X', xnhtmlentities($emailAddress))); break;
             case 'auth:2': $result = array('password' => xg_html('INVALID_PASSWORD_CHECK_CAPS_LOCK')); break;
-            case 'auth:3': $result = array('captchaValue' => xg_html('PLEASE_ENTER_CODE')); break;
+            case 'auth:3': $result = array('captchaValue' => xg_html('COULD_NOT_CONFIRM_PERSON')); break;
+            case 'auth:5': $result = array(xg_html('TOO_MANY_ATTEMPTS')); break;
             case 'profile:7': $result = array('emailAddress' => xg_html('EMAIL_ALREADY_REGISTERED')); break;
             case 'profile:8': $result = array('emailAddress' => xg_html('PLEASE_ENTER_EMAIL_ADDRESS')); break;
             case 'profile:9': $result = array('emailAddress' => xg_html('EMAIL_NOT_VALID')); break;
             case 'profile:10': $result = array('password' => xg_html('PLEASE_ENTER_PASSWORD')); break;
             case 'profile:11': $result = array('password' => xg_html('CHOOSE_SHORTER_PASSWORD')); break;
+            case 'profile:16': $result = array('password' => xg_html('CHOOSE_LONGER_PASSWORD', XN_Profile::SHORTEST_PASSWORD)); break;
             case 'profile:14': $result = array('fullName' => xg_html('CHOOSE_SHORTER_NAME')); break;
             case 'profile:15': $result = array('location' => xg_html('ENTER_SHORTER_CITY_NAME')); break;
             default: $result = array(xg_html('OOPS_THAT_DID_NOT_WORK_ERROR_CODE', $errorCode)); break;
-        }
-        if ($formAction == 'editEmailAddress' && $errorCode == 'auth:6') {
-            $result[key($result)] = xg_html('SORRY_NCS_CANNOT_CHANGE_EMAIL');
-        }
-        if ($formAction == 'editPassword' && $errorCode == 'auth:6') {
-            // Called from two places: authorization/editPassword and settings/editPassword [Jon Aquino 2007-10-02]
-            $result[key($result)] = xg_html('SORRY_CHANGE_PASSWORD_VIA_OWN_NETWORK_OR_PROFILE', 'href="http://' .  XN_AtomHelper::HOST_APP('www') . '/main/profile/editPassword" target="_blank"');
-        }
-        if ($formAction == 'requestPasswordReset' && $errorCode == 'auth:6') {
-			$result[key($result)] = xg_html('SORRY_CHANGE_PASSWORD_VIA_OWN_NETWORK_OR_PROFILE', 'href="http://' .  XN_AtomHelper::HOST_APP('www') . '/main/profile/requestPasswordReset" target="_blank"');
         }
         if ($formAction == 'signIn' && $userHasInvitation) {
             $result[key($result)] .= '<br />' . xg_html('CREATE_ACCOUNT_OR_SIGN_IN', 'href="' . xnhtmlentities(XG_AuthorizationHelper::signUpUrl($target, $groupToJoin)) . '"');
@@ -154,83 +143,21 @@ class Index_AuthorizationHelper {
     }
 
     /**
-     * Returns the HTML for the Ning Privacy Policy.
+     * Returns the text that the owner has written, or else a general one.
      *
-     * @param $previousUrl  optional target for the Back link
-     * @return string  the HTML with links adjusted for the network
+     * @param $name string  privacyPolicy or termsOfService
+     * @return string  the HTML
      */
-    public static function privacyPolicyHtml($previousUrl) {
-        return self::policyHtml('xn-app://about/privacy_content.php', $previousUrl);
-    }
-
-    /**
-     * Returns the HTML for the Ning Terms of Service.
-     *
-     * @param $previousUrl  optional target for the Back link
-     * @return string  the HTML with links adjusted for the network
-     */
-    public static function termsOfServiceHtml($previousUrl) {
-        return self::policyHtml('xn-app://about/tos_content.php', $previousUrl);
-    }
-
-    /**
-     * Returns the HTML for the Ning Terms of Service (for Opensocial applications).
-     *
-     * @param $previousUrl  optional target for the Back link
-     * @return string  the HTML with links adjusted for the network
-     */
-    public static function appTermsOfServiceHtml($previousUrl) {
-        return self::policyHtml(self::APPLICATION_TOS_ABOUT_APPFS, $previousUrl);
-    }
-    
-    /**
-     * Returns the HTML for the Ning Terms of Service (for third party developers).
-     *
-     * @param $previousUrl  optional target for the Back link
-     * @return string  the HTML with links adjusted for the network
-     */
-    public static function devTermsOfServiceHtml($previousUrl) {
-        return self::policyHtml(self::DEVELOPER_TOS_ABOUT_APPFS, $previousUrl);
-    }
-
-
-    /**
-     * Returns the HTML for the specified policy document.
-     *
-     * @param $path string  location of the original HTML
-     * @param $previousUrl  optional target for the Back link
-     * @return string  the HTML with links adjusted for the network
-     */
-    private static function policyHtml($path, $previousUrl) {
+    public static function policyHtml($name) {
+        $html = W_Cache::getWidget('main')->getPlugin($name);
+        if ($html !== null) { return $html; }
+        $appName = xnhtmlentities(XN_Application::load()->name);
+        $mainWidget = W_Cache::getWidget('main');
+        $contactUrl = xnhtmlentities($mainWidget->buildUrl('index', 'feedback'));
+        $privacyPolicyUrl = xnhtmlentities($mainWidget->buildUrl('authorization', 'privacyPolicy'));
         ob_start();
-        include($path); /** @allowed */
-        $html = trim(ob_get_contents());
-        ob_end_clean();
-        return self::adjustPolicyLinks($html, $previousUrl);
-    }
-
-    /**
-     * Adjusts the links in the policy document to work on the current network.
-     *
-     * @param $path string  location of the original HTML
-     * @param $previousUrl  optional target for the Back link
-     * @return string  the HTML with links adjusted for the network
-     */
-    protected static function adjustPolicyLinks($html, $previousUrl) {
-        return preg_replace(
-            array(
-                '@"[^"]*/privacy.php"@u',
-                '@"[^"]*/tos.php"@u',
-                '@"[^"]*/dmca-notice.php"@u',
-                '@"[^"]*/thirdpartyappdevtos.php"@u',
-                '@"[^"]*/thirdpartyapptos.php"@u',
-            ), array(
-                '"' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('authorization', 'privacyPolicy', array('previousUrl' => $previousUrl))) . '"',
-                '"' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('authorization', 'termsOfService', array('previousUrl' => $previousUrl))) . '"',
-                '"http://about.ning.com/dmca-notice.php"',
-                '"' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('authorization', 'developerTos', array('previousUrl' => $previousUrl))) . '"',
-                '"' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('authorization', 'applicationTos', array('previousUrl' => $previousUrl))) . '"',
-            ), $html);
+        include dirname(__FILE__) . '/../policies/' . $name . '.php'; /** @allowed */
+        return trim(ob_get_clean());
     }
 
 }

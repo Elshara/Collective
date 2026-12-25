@@ -41,7 +41,7 @@ class OpenSocial_PersonController extends OpenSocial_EndpointController {
         // for an invalid id is not required for OpenSocial 0.7 compliance just recommended so we only do it where
         // another query is not necessary (and thus the performance hit is small).  [Thomas David Baker 2008-07-16]
         // we can't checkIds for hasApp filtering because we are eliminating users legitimately [dkf 2008-09-11]
-        if (count($results['people']) < $max && $_GET['filter'] != 'hasApp' && ! OpenSocial_PersonHelper::checkIds($ids, $results['people'])) {
+        if (xg_count($results['people']) < $max && $_GET['filter'] != 'hasApp' && ! OpenSocial_PersonHelper::checkIds($ids, $results['people'])) {
             $this->badRequest();
         }
         $json = new NF_JSON();

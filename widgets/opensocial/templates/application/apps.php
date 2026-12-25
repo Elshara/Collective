@@ -5,7 +5,7 @@
             <li class="right"><a href="<?= qh($this->_buildUrl('application', 'list')) ?>" class="desc add"><?= xg_html('ADD_APPLICATIONS') ?></a></li>
         </ul>
         <?= xg_headline($this->pageTitle, array("avatarUser" => $this->user, "count" => $this->numApps)) ?>
-        <?php if(!count($this->apps)) { ?>
+        <?php if(!xg_count($this->apps)) { ?>
             <div class="xg_module">
                 <div class="xg_module_body">
                     <h3><?= xg_text('ADD_APPLICATIONS') ?></h3>
@@ -19,7 +19,7 @@
                 <div class="xg_module_body body_list">
                     <ul class="clist">
                         <?php
-                        $lastApp = count($this->apps) - 1;
+                        $lastApp = xg_count($this->apps) - 1;
                         foreach ($this->apps as $i => $app) { 
                             $this->renderPartial('fragment_appDetail', 'application', array('showAddLink' => ($_GET['user'] != XN_Profile::current()->screenName), 'app' => $app, 'lastChild' => ($lastApp == $i)));
                         } ?>

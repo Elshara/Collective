@@ -48,8 +48,8 @@ $gender = XG_UserHelper::getGender($this->profile);
 if ($gender) {
     $line[] = ($gender == 'f') ? xg_html('FEMALE') : xg_html('MALE');
 }
-if (count($line)) {
-    $additionalInfo .= implode(', ', $line) . '<br />';
+if (xg_count($line)) {
+    $additionalInfo .= implode(', ', (array) $line) . '<br />';
 }
 $location = XG_UserHelper::getLocation($this->profile);
 if ($location) {

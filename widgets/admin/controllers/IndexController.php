@@ -131,7 +131,7 @@ class Admin_IndexController extends W_Controller {
             $members = array();
             $start = 0;
             while (count($members) < $numMembers) {
-                $members = array_merge($members, $set->members($start, 100));
+                $members = array_merge((array) $members, (array) $set->members($start, 100));
                 $start += 100;
             }
             natcasesort($members);
@@ -201,7 +201,7 @@ class Admin_IndexController extends W_Controller {
         XG_SecurityHelper::redirectIfNotOwner();
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (313764629)'); }
         $this->_widget->includeFileOnce('/lib/helpers/Admin_DomainRedirectionHelper.php');
-        if (! in_array($_POST['domainName'], Admin_DomainRedirectionHelper::domainNames())) { throw new Exception('Invalid domain name (1007005300)'); }
+        if (! in_array($_POST['domainName'], (array) Admin_DomainRedirectionHelper::domainNames())) { throw new Exception('Invalid domain name (1007005300)'); }
         if (Admin_DomainRedirectionHelper::applicationId($_POST['domainName']) !== XN_Application::load()->relativeUrl) {
             return $this->forwardTo('editDomainRedirection', 'index', array(array('domainName' => xg_html('DOMAIN_DOES_NOT_MATCH'))));
         }

@@ -373,7 +373,7 @@ class Note extends W_Model {
                 ->setCaching('has-featured-notes');
         $query = XG_PromotionHelper::addPromotedFilterToQuery($query);
         $results = $query->execute();
-        return count($results);
+        return xg_count($results);
     }
 
 

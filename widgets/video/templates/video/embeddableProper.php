@@ -1,6 +1,6 @@
 <embed
     src="<?= xnhtmlentities($this->swfUrl) ?>"
-    FlashVars="<?= xnhtmlentities(http_build_query($this->flashVars)) ?>"
+    FlashVars="<?= xnhtmlentities(http_build_query((array) $this->flashVars)) ?>"
     width="<?= $this->width ?>"
     height="<?= $this->height ?>"
     scale="noscale"

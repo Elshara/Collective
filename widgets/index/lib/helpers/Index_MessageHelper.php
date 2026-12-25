@@ -47,7 +47,7 @@ class Index_MessageHelper {
                 $notificationFailureCount++;
             }
         }
-        if ($notificationFailureCount == count($screenNamesAndEmailAddresses)) { throw new Exception('Could not send notifications (359595798)'); }
+        if ($notificationFailureCount == xg_count($screenNamesAndEmailAddresses)) { throw new Exception('Could not send notifications (359595798)'); }
     }
 
     /**
@@ -193,7 +193,7 @@ class Index_MessageHelper {
         $friends = array();
         $screenNames = array();
         if ($friendData['numFriends'] > 0) {
-            for ($i = 0; $i < count($indexes) - 1; $i++) {
+            for ($i = 0; $i < xg_count($indexes) - 1; $i++) {
                 $friendData = call_user_func($friendDataFunction, XN_Profile::current()->screenName, $indexes[$i], $indexes[$i+1]);
                 foreach ($friendData['profiles'] as $profile) {
                     // $fullName may be null for old Ning profiles [Jon Aquino 2007-12-28]
@@ -275,9 +275,9 @@ class Index_MessageHelper {
         $indexes = XG_LangHelper::indexes($begin, $end, 50);
         $users = array();
         $numFriends = 0;
-        for ($i = 0; $i < count($indexes) - 1; $i++) {
+        for ($i = 0; $i < xg_count($indexes) - 1; $i++) {
             $result = User::find(array('contributorName' => array('in', XN_Query::FRIENDS($screenName))), $indexes[$i], $indexes[$i+1], 'my->fullName', 'asc', false);
-            $users = array_merge($users, $result['users']);
+            $users = array_merge((array) $users, (array) $result['users']);
             $numFriends = $result['numUsers'];
         }
         return array('screenNames' => User::screenNames($users), 'numFriends' => $numFriends);
@@ -335,7 +335,7 @@ class Index_MessageHelper {
     public function removeAllFriendsOptOuts($screenNames) {
         $optOutScreenNames = array();
         // Batches of 50, to avoid out-of-memory errors with large User objects  [Jon Aquino 2008-01-01]
-        foreach (array_chunk($screenNames, 50) as $screenNamesChunk) {
+        foreach (array_chunk((array) $screenNames, 50) as $screenNamesChunk) {
             foreach (User::loadMultiple($screenNamesChunk) as $user) {
                 if (! self::acceptingMessagesSentToAllFriends($user)) {
                     $optOutScreenNames[$user->title] = $user->title;
@@ -384,7 +384,7 @@ class Index_MessageHelper {
      * @return array  an array of contacts, each being an array with keys "name" and "emailAddress"
      */
     public function createContactList($post) {
-        if (! array_key_exists('friendEnd', $post)) {
+        if (! array_key_exists('friendEnd', (array) $post)) {
             $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
             return $json->decode($post['contactList']);
         }
@@ -392,7 +392,7 @@ class Index_MessageHelper {
         $screenNamesExcluded = $post['screenNamesExcluded'] ? explode(',', $post['screenNamesExcluded']) : array();
         $friendDataFunction = $post['friendSet'] == self::FRIENDS_ON_NETWORK ? 'friendsOnNetwork' : 'friendsAcrossNing';
         $friendData = $this->$friendDataFunction(XN_Profile::current()->screenName, $post['friendStart'], $post['friendEnd']);
-        $screenNames = array_diff_key(User::screenNames($friendData['profiles']), array_flip($screenNamesExcluded));
+        $screenNames = array_diff_key((array) User::screenNames($friendData['profiles']), array_flip((array) $screenNamesExcluded));
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationFormHelper.php');
         return Index_InvitationFormHelper::screenNamesToContactList($this->removeAllFriendsOptOuts($screenNames));
     }

@@ -81,7 +81,7 @@ class EventCalendar extends W_Model {
             return array();
         }
         // Fetch them and the request the missing ones from content store
-        if ($missed = array_flip(Events_EventHelper::fillFromCache($calendars))) {
+        if ($missed = array_flip((array) Events_EventHelper::fillFromCache($calendars))) {
             foreach (Events_EventHelper::query('EventCalendar')->filter('my->month', 'in', array_keys($missed))->execute() as $ec) {
                 $calendars[$ec->my->month] = $ec;
                 Events_EventHelper::cacheInsert(self::cacheKey($ec->my->month), $ec, 'EventCalendar-'.$ec->my->month);
@@ -146,8 +146,8 @@ class EventCalendar extends W_Model {
         }
 
         $months = array_unique( array_merge(
-                XG_DateHelper::monthRange(mb_substr($oldStart,0,7),mb_substr($oldEnd,0,7)),
-                XG_DateHelper::monthRange(mb_substr($newStart,0,7),mb_substr($newEnd,0,7)) ) );
+                (array) XG_DateHelper::monthRange(mb_substr($oldStart,0,7),mb_substr($oldEnd,0,7)),
+                (array) XG_DateHelper::monthRange(mb_substr($newStart,0,7),mb_substr($newEnd,0,7)) ) );
 
         $cmd->calendarUpdate    = 1;
         $cmd->calendars         = array();

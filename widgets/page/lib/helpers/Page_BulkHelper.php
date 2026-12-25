@@ -35,7 +35,7 @@ class Page_BulkHelper {
             Page_FileHelper::deleteAttachments($comment);
             XN_Content::delete(W_Content::unwrap($comment));
         }
-        $changed += count($x['comments']);
+        $changed += xg_count($x['comments']);
         if ($changed < $limit) {
             Page_FileHelper::deleteAttachments($page);
             XN_Content::delete(W_Content::unwrap($page));
@@ -63,7 +63,7 @@ class Page_BulkHelper {
         $query->filter('my->mozzle', '=', W_Cache::current('W_Widget')->dir);
         $query->filter('contributorName', '=', $user);
         if ($testing) { $query->filter('my->test', '=', 'Y'); }
-        $query->begin($begin);
+        $query->begin(0);
         $query->end($limit - $changed);
         foreach ($query->execute() as $object) {
             XN_Content::delete($object);

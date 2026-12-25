@@ -231,7 +231,7 @@ class Event extends W_Model {
         $event = Events_EventHelper::create('Event');
         $props = array_merge(array(
             'privacy'       => Event::ANYONE,
-        ), $props);
+        ), (array) $props);
         self::update($event, $props, $log);
         return $event;
     }
@@ -258,7 +258,7 @@ class Event extends W_Model {
             $props['eventTypeOrig'] = $props['eventType'];
             $props['eventType'] = Events_EventHelper::textToType($props['eventType']);
         }
-        $props  = array_merge($orig,$props);
+        $props  = array_merge((array) $orig,(array) $props);
         $start  = Events_EventHelper::dateToTs("".$props['startDate']);
         $end    = Events_EventHelper::dateToTs("".$props['endDate']);
         if (!$end || $start > $end) {
@@ -526,8 +526,7 @@ class Event extends W_Model {
     public static function task_deleteInvitations($eventId, $count) { # void
     	EventWidget::init();
         W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_InvitationHelper.php');
-        $event->id = $eventId; // stdClass
-        $invitations = Events_InvitationHelper::getInvitations($event->id, $count, true);
+        $invitations = Events_InvitationHelper::getInvitations($eventId, $count, true);
         $ids = array();
         foreach ($invitations->getList() as $i) {
             $ids[] = $i['id'];
@@ -536,7 +535,7 @@ class Event extends W_Model {
             XN_Invitation::delete($ids);
         }
         if ($invitations->totalCount > $count) {
-            $task = array(array(__CLASS__,'task_deleteInvitations'), $event->id, self::$bgCount);
+            $task = array(array(__CLASS__,'task_deleteInvitations'), $eventId, self::$bgCount);
             XG_JobHelper::create(array($task));
         }
     }
@@ -558,7 +557,7 @@ class Event extends W_Model {
             if ($sign * strcmp($ym,mb_substr($date,0,7)) < 0) { // skip the useless months
                 continue;
             }
-            foreach (array_filter($days) as $day=>$count) {     // scan thru the days with events
+            foreach (array_filter((array) $days) as $day=>$count) {     // scan thru the days with events
                 $d = $ym . sprintf('-%02d',$day);
                 // if the date is less (or more) then the required, and closer then that already found, use it.
                 if ($sign * strcmp($d, $date) > 0 && (!$dest || -$sign * strcmp($d, $dest) > 0)) {

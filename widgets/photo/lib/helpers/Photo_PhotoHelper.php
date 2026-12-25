@@ -196,7 +196,7 @@ class Photo_PhotoHelper {
 
     public static function adjacentPhoto($profile, $comparison, $photo) {
         $adjacentPhotos = self::adjacentPhotos($profile, $comparison, $photo, NULL);
-        return count($adjacentPhotos) > 0 ? $adjacentPhotos[0] : NULL;
+        return xg_count($adjacentPhotos) > 0 ? $adjacentPhotos[0] : NULL;
     }
 
     /**
@@ -529,7 +529,7 @@ class Photo_PhotoHelper {
      * @return An array 'photos' => the photos, 'numPhotos' => the total number of photos that match the query
      */
     public static function getSpecificPhotosProper($query, $ids, $sort = null, $begin = 0, $end = 100) {
-        if (count($ids) > 0) {
+        if (xg_count($ids) > 0) {
             $query->filter('type', '=', 'Photo');
             $query->filter('id', 'in', $ids);
             $query->filter('owner');
@@ -568,7 +568,7 @@ class Photo_PhotoHelper {
                         $photos[] = $idsAndObjects[$id];
                     }
                 }
-                if (count($ids) > $end - $begin) {
+                if (xg_count($ids) > $end - $begin) {
                     $photoSlice = array();
                     $counter = 0;
                     foreach ($photos as $photo) {
@@ -581,7 +581,7 @@ class Photo_PhotoHelper {
                 }
             }
             $numPhotos = $query->getTotalCount();
-            if (isset($_GET['test_photo_count']) && count($photos) > 0) {
+            if (isset($_GET['test_photo_count']) && xg_count($photos) > 0) {
                 $photo = $photos[0];
                 $numPhotos = $_GET['test_photo_count'];
                 $photos = array();
@@ -618,7 +618,7 @@ class Photo_PhotoHelper {
                          ->filter('owner')
                          ->end(1);
         $query->addCaching(XG_Cache::key('type','Photo'));
-        return (count($query->execute()) > 0);
+        return (xg_count($query->execute()) > 0);
     }
 
     /**
@@ -657,8 +657,8 @@ class Photo_PhotoHelper {
      * @return the number of objects deleted
      */
     public static function deletePhotos($photos, $limit) {
-        if (count($photos) > $limit) { $photos = array_slice($photos, 0, $limit); }
-        if (count($photos) < 1) { return 0; }
+        if (xg_count($photos) > $limit) { $photos = array_slice((array) $photos, 0, $limit); }
+        if (xg_count($photos) < 1) { return 0; }
 
         $users = XG_UserHelper::uniqueContributorUserObjects($photos);
         $numObjectsDeleted = 0;

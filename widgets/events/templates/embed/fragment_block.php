@@ -41,7 +41,7 @@ switch($settings['display']) {
 }
 if ($settings['count'] != 0) { ?>
     <div class="xg_module_body <?=$css?>">
-        <?php if (0 == count($events)) {
+        <?php if (0 == xg_count($events)) {
             if ($settings['from'] == 'featured') {
                 echo '<h3>' . xg_html('THERE_ARE_NO_FEATURED_EVENTS') . '</h3>';
                 echo '<p>' . xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') . '</p>';
@@ -61,7 +61,7 @@ if ($settings['count'] != 0) { ?>
             $wrap   = 0;
             $today  = xg_date('Y-m-d');
             $prev   = '';
-            $eventCount = count($events);
+            $eventCount = xg_count($events);
             $counter = 1;
             foreach ($events as $event) {
                 $d = mb_substr($event->my->startDate,0,10);
@@ -91,7 +91,7 @@ if ($settings['count'] != 0) { ?>
         <?php }?>
     </div>
 <?php }
-if ($settings['count'] == 0 || count($events)) { ?>
+if ($settings['count'] == 0 || xg_count($events)) { ?>
     <div class="xg_module_foot">
         <ul>
             <?php if (Events_SecurityHelper::currentUserCanCreateEvent() && XN_Profile::current()->isLoggedIn()) { /* @TODO: Define a new method to check for both.  [2008-09-29 Mohan] */ ?>

@@ -128,7 +128,7 @@ class Profiles_SettingsController extends W_Controller {
             $this->uploadEmailAddress = '';
         }
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
-        $this->numQuestions = count(Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles')));
+        $this->numQuestions = xg_count(Profiles_ProfileQuestionHelper::getQuestions(W_Cache::getWidget('profiles')));
     }
 
     /**
@@ -150,7 +150,7 @@ class Profiles_SettingsController extends W_Controller {
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { $this->redirectTo('editProfileInfo', 'settings'); return; }
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_ProfileInfoFormHelper.php');
         W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionFormHelper.php');
-        $errors = array_merge(Index_ProfileInfoFormHelper::validateForm(), Profiles_ProfileQuestionFormHelper::validateForm());
+        $errors = array_merge((array) Index_ProfileInfoFormHelper::validateForm(), (array) Profiles_ProfileQuestionFormHelper::validateForm());
         if ($errors) {
             return $this->forwardTo('editProfileInfo', 'settings', array($errors));
         }

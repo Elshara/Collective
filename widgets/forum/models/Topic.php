@@ -200,7 +200,7 @@ class Topic extends W_Model {
      * @param $topic W_Content  The Topic
      */
     public static function emptyAttachmentSlotCount(W_Content $topic) {
-        return max(0, 3 - count(Forum_FileHelper::getFileAttachments($topic)));
+        return max(0, 3 - xg_count(Forum_FileHelper::getFileAttachments($topic)));
     }
 
     /**

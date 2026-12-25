@@ -39,7 +39,7 @@ class Index_MembershipController extends W_Controller {
 
         // How many question blanks to display by default?
         $this->profileQuestions = Profiles_ProfileQuestionHelper::getQuestions($profilesWidget);
-        $this->initialQuestionCount = count($this->profileQuestions);
+        $this->initialQuestionCount = xg_count($this->profileQuestions);
         if ($this->initialQuestionCount == 0) { $this->initialQuestionCount = 3; }
 
         // If we're in the prelaunch ('gyo') sequence, various display elements
@@ -67,8 +67,8 @@ class Index_MembershipController extends W_Controller {
             $existingQuestions[$question['questionCounter']] = $question;
         }
         $submittedQuestions = Profiles_ProfileQuestionHelper::prepareQuestionsFromSubmittedArray($_POST);
-		$changed = ( count($existingQuestions) != count($submittedQuestions) );
-        $deleted = ( count($existingQuestions) >  count($submittedQuestions) );
+		$changed = ( count($existingQuestions) != xg_count($submittedQuestions) );
+        $deleted = ( count($existingQuestions) >  xg_count($submittedQuestions) );
         foreach ($submittedQuestions as $position => $question) {
 			if (!$changed) { // check until the first change.
 				if ( !mb_strlen($question['questionCounter']) ) {
@@ -160,7 +160,7 @@ class Index_MembershipController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_QueryHelper.php');
         $this->statusSortable = (Index_MembershipHelper::addMemberStatus() === 0); //TODO repeated code, share somehow
         $this->setupPagination();
-        $filters = array_merge($this->searchFilters(), array('admin' => true));
+        $filters = array_merge((array) $this->searchFilters(), array('admin' => true));
         list($sortBy, $sortOrder, $sortType) = XG_QueryHelper::sortOrder($_GET['sort']);
         $this->administratorInfo = User::find($filters, $this->start, $this->end, array($sortBy, $sortType), $sortOrder, TRUE);
         $this->administratorProfiles = XG_Cache::profiles($this->administratorInfo['users']);
@@ -173,7 +173,7 @@ class Index_MembershipController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_QueryHelper.php');
         $this->statusSortable = (Index_MembershipHelper::addMemberStatus() === 0);
         $this->setupPagination();
-        $filters = array_merge($this->searchFilters(), array('blocked' => TRUE));
+        $filters = array_merge((array) $this->searchFilters(), array('blocked' => TRUE));
         list($sortBy, $sortOrder, $sortType) = XG_QueryHelper::sortOrder($_GET['sort']);
         $this->bannedInfo = User::find($filters, $this->start, $this->end,
                 array($sortBy, $sortType), $sortOrder, TRUE /* cache */);
@@ -248,7 +248,7 @@ class Index_MembershipController extends W_Controller {
             return;
         }
         $screenNames = array();
-        if (count($this->requests)) {
+        if (xg_count($this->requests)) {
             foreach ($this->requests as $req) {
                 if (InvitationRequest::requestedByNingId($req)) {
                     $screenNames[preg_replace("/[^a-zA-Z0-9s]/u", "", $req->my->requestor)] = $req->my->requestor;
@@ -265,7 +265,7 @@ class Index_MembershipController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_QueryHelper.php');
         $this->setupPagination();
         $this->statusSortable = (Index_MembershipHelper::addMemberStatus() === 0);
-        $filters = array_merge($this->searchFilters(), array('pending' => TRUE));
+        $filters = array_merge((array) $this->searchFilters(), array('pending' => TRUE));
         list($sortBy, $sortOrder, $sortType) = XG_QueryHelper::sortOrder($_GET['sort']);
         $this->pendingInfo = User::find($filters, $this->start, $this->end,
                 array($sortBy, $sortType), $sortOrder, TRUE /* cache */);
@@ -360,8 +360,6 @@ class Index_MembershipController extends W_Controller {
                 }
             }
         }
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        XG_EmbeddableHelper::generateResources();
         $this->redirectTo('listBanned', 'membership', array('page' => $_POST['page'], 'saved' => 1));
     }
 

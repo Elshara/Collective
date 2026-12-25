@@ -13,7 +13,7 @@ if ($this->embed->get('itemCount') == 0 && $this->userCanEdit) { ?>
     </div>
 <?php
 } else {
-    if (count($this->topicsAndComments)) { ?>
+    if (xg_count($this->topicsAndComments)) { ?>
         <div class="xg_module_body">
             <?php
             foreach($this->topicsAndComments as $topicOrComment) {

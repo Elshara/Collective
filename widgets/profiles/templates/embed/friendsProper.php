@@ -6,7 +6,7 @@ xg_autodiscovery_link($this->feedUrl, xg_text('XS_FRIENDS', ucfirst(xg_username(
     </div>
 
     <div class="xg_module_body body_small">
-    <?php if (count($this->friendProfiles)) {
+    <?php if (xg_count($this->friendProfiles)) {
         echo "<ul class=\"clist\">";
         $n = 0;
         foreach ($this->friendProfiles as $friend) { ?>
@@ -30,7 +30,7 @@ xg_autodiscovery_link($this->feedUrl, xg_text('XS_FRIENDS', ucfirst(xg_username(
         $listItems[] = '<li class="left"><a href="/invite" class="add desc">' . xg_html('INVITE_MORE') . '</a></li>';
     } elseif ($this->embed->isOwnedByCurrentUser()) {
     }
-    if (count($this->friendProfiles)) {
+    if (xg_count($this->friendProfiles)) {
         $listItems[] = '<li class="right"><a href="' . User::quickFriendsUrl($this->profile->screenName) . '">' . xg_html('VIEW_ALL') . '</a></li>';
     }
     if ($listItems) { ?>

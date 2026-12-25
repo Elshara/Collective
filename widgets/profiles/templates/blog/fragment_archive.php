@@ -24,13 +24,13 @@
             foreach ($archive as $year => $months) {
                 // Would $months ever not be an array? [Jon Aquino 2008-02-02]
                 if (! is_array($months)) { continue; }
-                if (! array_sum($months)) { continue; } // BAZ-4185 [Jon Aquino 2008-02-02]
+                if (! array_sum((array) $months)) { continue; } // BAZ-4185 [Jon Aquino 2008-02-02]
                 echo '<p><strong>'.$year.'</strong></p>';
                 echo '<ul class="nobullets">';
                 krsort($months);
                 foreach ($months as $month => $count) {
                     if ($count > 0) {
-                        echo '<li><a href="'.xnhtmlentities($this->_buildUrl('blog','list',array_merge($baseUrlArgs,array('month' => $month, 'year' => $year, 'promoted' => $promoted)))).'">'. $monthNames[intval($month)].'</a> ('.$count.')</li>';
+                        echo '<li><a href="'.xnhtmlentities($this->_buildUrl('blog','list',array_merge((array) $baseUrlArgs,array('month' => $month, 'year' => $year, 'promoted' => $promoted)))).'">'. $monthNames[intval($month)].'</a> ('.$count.')</li>';
                     }
                 }
                 echo '</ul>';

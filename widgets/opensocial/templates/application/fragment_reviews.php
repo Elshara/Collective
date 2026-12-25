@@ -18,7 +18,7 @@
                 <p><?= xg_html('SIGN_UP_OR_SIGN_IN', 'href="' . xnhtmlentities(XG_HttpHelper::signUpUrl()) . '"', 'href="' . xnhtmlentities(XG_HttpHelper::signInUrl()) . '"') ?></p>
             </div>
         <?php }
-        if (count($this->reviews) < $this->numReviews && $this->allReviewsUrl) { ?>
+        if (xg_count($this->reviews) < $this->numReviews && $this->allReviewsUrl) { ?>
             <p class="right"><a href="<?= $this->allReviewsUrl ?>"><?= xg_html('VIEW_ALL_REVIEWS') ?></a></p>
         <?php } ?>
         <?php

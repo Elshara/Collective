@@ -6,10 +6,10 @@
 			<?= xg_headline($title, array('count' => $this->numPhotos))?>
             <div class="xg_colgroup">
                 <?php
-                if ($showSidebar = count($this->photos) || count($this->friends)) { ?>
+                if ($showSidebar = xg_count($this->photos) || xg_count($this->friends)) { ?>
                     <div class="xg_1col first-child">
                         <?php
-                        if (count($this->photos)) {
+                        if (xg_count($this->photos)) {
                             list($slideshowUrl, $feed_url) = Photo_SlideshowHelper::urls(array('friends' => true, 'sort' => $_GET['sort'])); ?>
                             <div class="xg_module">
                                 <div class="xg_module_body">
@@ -19,7 +19,7 @@
                             </div>
                         <?php
                         }
-                        if (count($this->friends)) {
+                        if (xg_count($this->friends)) {
                             $this->renderPartial('fragment_friends', 'user', array('screenName' => $this->_user->screenName, 'friends' => $this->friends));
                         } ?>
                     </div>
@@ -27,7 +27,7 @@
                 } ?>
                 <div class="xg_2col<?= $showSidebar ? '' : ' first-child' ?>">
                     <?php
-                    if (count($this->photos) == 0 || $_GET['test_sparse']) { ?>
+                    if (xg_count($this->photos) == 0 || $_GET['test_sparse']) { ?>
                             <div class="xg_module">
                                 <div class="xg_module_body">
                                     <p><?= xg_html('YOUR_FRIENDS_DO_NOT_HAVE_PHOTOS') ?></p>

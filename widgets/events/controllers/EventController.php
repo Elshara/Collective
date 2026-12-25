@@ -31,7 +31,7 @@ class Events_EventController extends W_Controller {
      */
     public function action_listUpcoming() {
         $this->_prepareSideBlock('home');
-        if (!$this->eventTypes || (!count($this->eventList = Event::getUpcomingEvents(self::PAGE_SIZE)))) {
+        if (!$this->eventTypes || (!xg_count($this->eventList = Event::getUpcomingEvents(self::PAGE_SIZE)))) {
             $this->noAddLink = !Events_SecurityHelper::currentUserCanCreateEvent();
             $this->title = $this->pageTitle = xg_text('ALL_EVENTS');
             if (!$this->noAddLink) { $this->subHeader = xg_text('ADD_AN_EVENT'); }
@@ -150,7 +150,7 @@ class Events_EventController extends W_Controller {
 
         $this->pageTitle = $this->title = xg_text('MY_EVENTS');
 
-        if ((!count($this->eventList = EventAttendee::getUpcomingEvents($this->_user->screenName, self::PAGE_SIZE)))) {
+        if ((!xg_count($this->eventList = EventAttendee::getUpcomingEvents($this->_user->screenName, self::PAGE_SIZE)))) {
             $this->noAddLink = !Events_SecurityHelper::currentUserCanCreateEvent();
             if (!$this->noAddLink) { $this->subHeader = xg_text('ADD_AN_EVENT'); }
             $this->message = xg_text('YOU_HAVEN_T_ADDED');
@@ -258,7 +258,7 @@ class Events_EventController extends W_Controller {
         $this->title            = xg_text('USER_EVENTS', xg_username($user));
         $this->pageTitle        = $this->title;
 
-        if ((!count($this->eventList = EventAttendee::getUpcomingEvents($user, self::PAGE_SIZE)))) {
+        if ((!xg_count($this->eventList = EventAttendee::getUpcomingEvents($user, self::PAGE_SIZE)))) {
             $this->noAddLink = true;
             $this->message = xg_html('X_HASN_T_ADDED', xg_username($user));
             return $this->render('listEmpty');
@@ -469,10 +469,10 @@ class Events_EventController extends W_Controller {
             $this->attendees            = EventAttendee::getAttendees($this->event, $this->status, 20);
             $this->attendeesProfiles    = XG_Cache::profiles($this->_titles($this->attendees));
         }
-        if (count($this->attendees) == 0 && $_GET['page'] > 1) {
+        if (xg_count($this->attendees) == 0 && $_GET['page'] > 1) {
             // Get here after deleting the last person on the last page [Jon Aquino 2008-03-31]
             return $this->redirectTo(XG_HttpHelper::removeParameter(XG_HttpHelper::currentUrl(), 'page'));
-        } elseif (count($this->attendees) == 0) {
+        } elseif (xg_count($this->attendees) == 0) {
             // Get here after deleting the last person [Jon Aquino 2008-03-31]
             return $this->redirectTo('show','event',array('id'=>$this->event->id));
         }

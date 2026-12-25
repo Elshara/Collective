@@ -161,12 +161,12 @@ class Music_PlaylistHelper {
         }
                 
         $oldCount = $query->execute();
-        if (count($oldCount) > 0) {
-            $removedCount += count($oldCount);
+        if (xg_count($oldCount) > 0) {
+            $removedCount += xg_count($oldCount);
             XN_Content::delete($oldCount);
         }
-        if ($query->getTotalCount() > count($oldCount)) {
-            $remainingCount += ($query->getTotalCount() - count($oldCount));
+        if ($query->getTotalCount() > xg_count($oldCount)) {
+            $remainingCount += ($query->getTotalCount() - xg_count($oldCount));
         }
 
         self::set($userObj, 'defaultPlaylist', '');
@@ -242,13 +242,13 @@ class Music_PlaylistHelper {
     public static function addTracks($tracks, $playlistId, $isMainPlaylist, $helpers) {
         foreach ($helpers as $key => $value) { ${$key} = $value; }
         $playlist = self::loadOrCreatePlaylist($playlistId, $isMainPlaylist, $helpers);
-        $playlist->my->trackCount += count($tracks);
+        $playlist->my->trackCount += xg_count($tracks);
         $trackIds = array();
         foreach ($tracks as $track) { $trackIds[] = $track->id; }
         $playlist->my->set('tracks', implode(',', $trackIds) . ',' . $playlist->my->tracks, XN_Attribute::STRING);
         $playlist->save();
         $user = $musicUserHelper->load(XN_Profile::current());
-        $musicUserHelper->addTracks($user, count($tracks));
+        $musicUserHelper->addTracks($user, xg_count($tracks));
         $user->save();
         XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
         $subcategory = $isMainPlaylist ? XG_ActivityHelper::SUBCATEGORY_HOME_TRACK : XG_ActivityHelper::SUBCATEGORY_TRACK;

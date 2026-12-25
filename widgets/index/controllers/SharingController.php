@@ -279,7 +279,7 @@ class Index_SharingController extends W_Controller {
         $this->itemInfo = self::getItemInfo($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
         self::verifyCanDisplayToLoggedOut($this->itemInfo['object'], $_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
         $this->pageTitle = Index_SharingHelper::pageTitle($this->itemInfo);
-        $message = Index_SharingHelper::createMessage($this->itemInfo, $message);
+        $message = Index_SharingHelper::createMessage($this->itemInfo, null);
         $body = $message->build(null, null, false);
         $this->mailToLink = xg_mailto_url('', Index_SharingHelper::subject($this->itemInfo), $body);
     }

@@ -440,8 +440,8 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 if ($numCommentsThisPage < 0) { $numCommentsThisPage = $this->pageSize + $numCommentsThisPage; }
                 $this->commentInfo = Comment::getCommentsFor($attachedTo->id, 0, $numCommentsThisPage, $approved, 'createdDate', 'desc');
                 $this->commentInfo['numComments'] = $max;
-                while (count($this->commentInfo['comments']) < $numCommentsThisPage) {
-                    $i = mt_rand(1, count($this->commentInfo['comments'])-1);
+                while (xg_count($this->commentInfo['comments']) < $numCommentsThisPage) {
+                    $i = mt_rand(1, xg_count($this->commentInfo['comments'])-1);
                     $this->commentInfo['comments'][] = $this->commentInfo['comments'][$i];
                 }
                 $this->paginationTargetParams['test_many_comments'] = $_GET['test_many_comments'];
@@ -553,7 +553,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                  }
              }
              $commentInfo = Comment::getCommentsFor($attachedTo->id, 0, 1, $approved, 'createdDate', 'desc', $filters);
-             if (count($commentInfo['comments']) == 1) {
+             if (xg_count($commentInfo['comments']) == 1) {
                  $renderInfo = $this->getRenderingInfo($attachedTo->type, $this->_user, $commentInfo['comments'][0]);
                  $this->partialTemplate = $renderInfo['template'];
                  $this->partialController = $renderInfo['controller'];
@@ -661,7 +661,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
 	private static function getAttachedTo($attachedToType, $attachedTo) {
          if ($attachedToType == 'BlogPost') {
             $postInfo = BlogPost::find(array('id' => $attachedTo));
-            if (count($postInfo['posts'][0]) != 1) {
+            if (xg_count($postInfo['posts'][0]) != 1) {
                 throw new Exception("Couldn't find the post to attach the comment to");
             }
             return $postInfo['posts'][0];

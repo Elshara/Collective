@@ -91,7 +91,7 @@ class XG_LangHelper {
         $result = array();
         foreach ($array as $item) {
             if (is_array($item)) {
-                $result = array_merge($result, self::arrayFlatten($item));
+                $result = array_merge((array) $result, (array) self::arrayFlatten($item));
             } else {
                 $result[] = $item;
             }
@@ -120,7 +120,7 @@ class XG_LangHelper {
             'normalize_superscript', 'normalize_subscript', 'decompose_special',
             'decompose_currency_signs', 'decompose', 'hangul_to_jamo', 'compact_underscores');
         if ($spacesToUnderscore) {
-            $transliterations = array_merge($transliterations, array('spaces_to_underscore'));
+            $transliterations = array_merge((array) $transliterations, array('spaces_to_underscore'));
         }
         $s = transliterate($str, $transliterations, 'utf-8', 'ascii');
         return preg_replace('/[^0-9a-zA-Z_-]/u', '', $s);
@@ -349,20 +349,20 @@ class XG_LangHelper {
                             preg_match("/^(\w*?)(\s|$)/", $lvalue, $t);
 
                             // If this is a protected element, activate the associated protection flag
-                            if (in_array($t[1], $nobreak)) array_unshift($innbk, $t[1]);
+                            if (in_array($t[1], (array) $nobreak)) array_unshift($innbk, $t[1]);
 
                         // Otherwise this is a closing tag
                         } else {
 
                             // If this is a closing tag for a protected element, unset the flag
-                            if (in_array(substr($lvalue, 1), $nobreak)) {
+                            if (in_array(substr($lvalue, 1), (array) $nobreak)) {
                                 foreach ($innbk as $key => $tag) {
                                     if (substr($lvalue, 1) == $tag) {
                                         unset($innbk[$key]);
                                         break;
                                     }
                                 }
-                                $innbk = array_values($innbk);
+                                $innbk = array_values((array) $innbk);
                             }
                         }
 

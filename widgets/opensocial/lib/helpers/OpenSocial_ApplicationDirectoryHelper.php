@@ -139,7 +139,7 @@ class OpenSocial_ApplicationDirectoryHelper {
      * Caching wrapper around @see getRemoteApplicationDirectoryInfoFromUrlsProper
      */
     public static function getRemoteApplicationDirectoryInfoFromUrls($appUrls) {
-        $cacheKey = md5('xg-os-developer-' . implode('_', $appUrls));
+        $cacheKey = md5('xg-os-developer-' . implode('_', (array) $appUrls));
         $result = self::checkCache($cacheKey);
         if ($result === null) {
             $result = self::getRemoteApplicationDirectoryInfoFromUrlsProper($appUrls);
@@ -274,7 +274,7 @@ class OpenSocial_ApplicationDirectoryHelper {
         foreach ($mainInfo['apps'] as &$mainApp) {
             foreach ($additionalInfo['apps'] as $additionalApp) {
                 if ($mainApp['appUrl'] === $additionalApp['appUrl']) {
-                    $mainApp = array_merge($mainApp, $additionalApp);
+                    $mainApp = array_merge((array) $mainApp, (array) $additionalApp);
                     $found[] = $mainApp['appUrl'];
                 }
             }

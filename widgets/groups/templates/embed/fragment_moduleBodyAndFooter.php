@@ -24,9 +24,9 @@ if ($embed->get('itemCount') == 0 && $embed->isOwnedByCurrentUser()) { ?>
     if ($groups) { ?>
         <div class="xg_module_body body_list">
             <?php
-            $totalGroups = count($groups);
+            $totalGroups = xg_count($groups);
             $count = 1;
-            foreach(array_chunk($groups, $columnCount == 1 ? 2 : 5) as $chunk) { ?>
+            foreach(array_chunk((array) $groups, $columnCount == 1 ? 2 : 5) as $chunk) { ?>
                 <ul class="clist">
                     <?php
                     foreach($chunk as $group) {
