@@ -30,7 +30,8 @@ class XG_MessageLayout {
 
     /** A paragraph. */
     public function text($text) {
-        if (trim((string) $text) === '') { return; }
+        $text = preg_replace('/^[ \t]+/m', '', (string) $text); // the texts of some languages are indented
+        if (trim($text) === '') { return; }
         $this->noteForPreview($text);
         $this->add($text, '<p class="mail-text" style="margin:0 0 20px;font-size:16px;line-height:1.55;color:' . self::TEXT . '">' . self::escape($text) . '</p>');
     }

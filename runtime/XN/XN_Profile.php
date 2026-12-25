@@ -232,7 +232,7 @@ class XN_Profile {
 
     /** Whether this is the person who created the network. */
     public function isOwner() {
-        return $this->isLoggedIn() && $this->values['screen_name'] === XN_Application::load()->ownerName;
+        return isset($this->values['id']) && $this->values['screen_name'] === XN_Application::load()->ownerName;
     }
 
     // Properties -----------------------------------------------------------------------------------

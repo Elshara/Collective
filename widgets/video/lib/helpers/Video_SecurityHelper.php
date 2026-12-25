@@ -40,7 +40,7 @@ class Video_SecurityHelper {
         if (!$curUser->isLoggedIn()) {
             return array('title'       => xg_text('HOWDY_STRANGER'),
                          'subtitle'    => xg_text('YOU_NEED_TO_BE_SIGNED_IN'),
-                         'description' => xg_text('JUST_CLICK_ON_SIGN_IN'));
+                         'description' => '');
         } else {
             return null;
         }

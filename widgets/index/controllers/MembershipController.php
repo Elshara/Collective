@@ -2,131 +2,43 @@
 
 class Index_MembershipController extends W_Controller {
 
-    protected static $profileQuestionTypes;
-    protected static $nonregVisibilityChoices;
-
-    public function __construct(W_BaseWidget $widget) {
-        parent::__construct($widget);
-        self::$profileQuestionTypes = array(
-                'text' => xg_text('ONE_LINE_ANSWER'),
-                'textarea' => xg_text('LONGER_ANSWER'),
-                'select' => xg_text('MULTIPLE_CHOICE'),
-                'date' => xg_text('DATE'),
-                'url' => xg_text('WEBSITE_ADDRESS'));
-        self::$nonregVisibilityChoices = array(
-                'everything' => xg_text('EVERYTHING'),
-                'homepage' => xg_text('JUST_THE_HOMEPAGE'),
-                'message' => xg_text('JUST_THE_SIGN_UP_PAGE'));
-    }
-
+    /**
+     * Shows or saves the questions that members answer on their profile.
+     *
+     * Expected POST variables:
+     *     questions - entries with the keys of a question; see Profiles_ProfileQuestionHelper
+     *     remove, move - see Index_ManageHelper::rows()
+     *     and Y or N for each of the standard questions
+     */
     public function action_questions() {
         XG_SecurityHelper::redirectIfNotAdmin();
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            /* @todo: validate */
-            $this->forwardTo('saveQuestions');
-            return;
-        }
-        if (! XG_App::appIsLaunched()) { return $this->redirectTo($this->_buildUrl('admin', 'launch')); } // BAZ-7608 [Jon Aquino 2008-05-13]
+        $profiles = W_Cache::getWidget('profiles');
+        $this->standardQuestions = array(
+                'showGenderFieldOnCreateProfilePage' => array(xg_text('GENDER'), Index_ProfileInfoFormHelper::isShowingGenderFieldOnCreateProfilePage()),
+                'showLocationFieldOnCreateProfilePage' => array(xg_text('CITY_AND_STATE'), Index_ProfileInfoFormHelper::isShowingLocationFieldOnCreateProfilePage()),
+                'showCountryFieldOnCreateProfilePage' => array(xg_text('COUNTRY'), Index_ProfileInfoFormHelper::isShowingCountryFieldOnCreateProfilePage()));
+        $this->questions = Profiles_ProfileQuestionHelper::getQuestions($profiles) ?: array();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return; }
 
-        $profilesWidget = W_Cache::getWidget('profiles');
-
-        $profilesWidget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Index_ProfileInfoFormHelper.php');
-        $this->form = new XNC_Form(array(
-                'showGenderFieldOnCreateProfilePage' => Index_ProfileInfoFormHelper::isShowingGenderFieldOnCreateProfilePage(),
-                'showLocationFieldOnCreateProfilePage' => Index_ProfileInfoFormHelper::isShowingLocationFieldOnCreateProfilePage(),
-                'showCountryFieldOnCreateProfilePage' => Index_ProfileInfoFormHelper::isShowingCountryFieldOnCreateProfilePage()));
-
-        // How many question blanks to display by default?
-        $this->profileQuestions = Profiles_ProfileQuestionHelper::getQuestions($profilesWidget);
-        $this->initialQuestionCount = xg_count($this->profileQuestions);
-        if ($this->initialQuestionCount == 0) { $this->initialQuestionCount = 3; }
-
-        // If we're in the prelaunch ('gyo') sequence, various display elements
-        // are different than manage (post-launch) mode
-        $this->manage = XG_App::appIsLaunched();
-        $this->displayPrelaunchButtons = !XG_App::appIsLaunched();
-        if ($this->displayPrelaunchButtons) {
-            $this->backLink = XG_App::getPreviousStepUrl();
-            $this->nextLink = XG_App::getNextStepUrl();
-        }
-    }
-
-    public function action_saveQuestions() {
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
-        XG_SecurityHelper::redirectIfNotAdmin();
-
-        $profilesWidget = W_Cache::getWidget('profiles');
-        $profilesWidget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
-        // When examining the User shape for the largest question counter,
-        // ensure that it is at least as high as the largest question counter
-        // in profiles/widget-configuration.xml (BAZ-7041) [Jon Aquino 2008-04-07]
-        $minCounter = Profiles_ProfileQuestionHelper::maxCounter(Profiles_ProfileQuestionHelper::getQuestions($profilesWidget));
-        // @todo should questions be private in a private app?
-        $existingQuestions = array();
-        foreach (Profiles_ProfileQuestionHelper::getQuestions($profilesWidget) as $question) {
-            $existingQuestions[$question['questionCounter']] = $question;
-        }
-        $submittedQuestions = Profiles_ProfileQuestionHelper::prepareQuestionsFromSubmittedArray($_POST);
-		$changed = ( count($existingQuestions) != xg_count($submittedQuestions) );
-        $deleted = ( count($existingQuestions) >  xg_count($submittedQuestions) );
-        foreach ($submittedQuestions as $position => $question) {
-			if (!$changed) { // check until the first change.
-				if ( !mb_strlen($question['questionCounter']) ) {
-					$changed = true;
-				} else {
-					$sample = $existingQuestions[$question['questionCounter']];
-					$sample['position'] = $question['position'];
-					$changed = ($sample != $question);
-				}
-			}
-            /* If the question is new or not compatible with the existing version, get a new
-             * question counter */
-             if ((! mb_strlen($question['questionCounter'])) ||
-                 (! Profiles_ProfileQuestionHelper::areQuestionsCompatible($question, $existingQuestions[$question['questionCounter']]))) {
-             $submittedQuestions[$position]['questionCounter'] = Profiles_ProfileQuestionHelper::updateUserShapeForQuestion($question, $profilesWidget, $minCounter);
-            }
-        }
-        Profiles_ProfileQuestionHelper::putQuestions($profilesWidget, $submittedQuestions);
-
-        $this->_widget->config['showGenderFieldOnCreateProfilePage'] = $_POST['showGenderFieldOnCreateProfilePage'] ? '1' : '0';
-        $this->_widget->config['showLocationFieldOnCreateProfilePage'] = $_POST['showLocationFieldOnCreateProfilePage'] ? '1' : '0';
-        $this->_widget->config['showCountryFieldOnCreateProfilePage'] = $_POST['showCountryFieldOnCreateProfilePage'] ? '1' : '0';
+        $before = $this->questions;
+        list($this->questions, $this->error) = Profiles_ProfileQuestionHelper::fromForm(Index_ManageHelper::rows('questions'));
+        foreach ($this->standardQuestions as $name => $question) { $this->standardQuestions[$name][1] = $_POST[$name] === 'Y'; }
+        if ($this->error) { return; }
+        Profiles_ProfileQuestionHelper::save($profiles, $this->questions);
+        foreach ($this->standardQuestions as $name => $question) { $this->_widget->config[$name] = $question[1] ? '1' : '0'; }
         $this->_widget->saveConfig();
-        $profilesWidget->saveConfig();
-
-        try {
-            if($changed && XG_App::appIsLaunched() && !$deleted){
-                XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
-                XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, XG_ActivityHelper::SUBCATEGORY_MESSAGE_QUESTIONS_UPDATE);
-            }
-        } catch (Exception $e) {
-            error_log("Couldn't generate actiovity log item after profile question change: " . $e->getMessage());
+        if (count($this->questions) > count($before) && XG_App::appIsLaunched()) {
+            XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, XG_ActivityHelper::SUBCATEGORY_MESSAGE_QUESTIONS_UPDATE);
         }
-        /* Since (potentially) new profile questions have been saved, it's time to
-         * update the searchability of the User object to take that into account */
-        XG_App::includeFileOnce('/lib/XG_ShapeHelper.php');
-        try {
-            XG_ShapeHelper::setStandardIndexingForModel('User');
-        } catch (Exception $e) {
-            error_log("Couldn't update User searchability after profile question change: " . $e->getMessage());
-        }
-        if (! XG_App::appIsLaunched()) { return $this->redirectTo($this->_buildUrl('admin', 'launch')); } // BAZ-7608 [Jon Aquino 2008-05-13]
-        //  Check for an explicit success target (e.g. launch)
-        if (isset($_POST['successTarget']) && mb_strlen(trim($_POST['successTarget'])) > 0) {
-            header('Location: ' . $_POST['successTarget']);
-            exit;
-        }
-        else {
-            $this->redirectTo('questions', 'membership', '?saved=1');
-        }
+        $this->redirectTo('questions', 'membership', array('saved' => 1));
     }
 
-    public function action_getQuestion() {
-        if (!XG_SecurityHelper::userIsAdmin()) {
-            throw new XN_Exception("Not allowed");
-        }
-        $this->counter = isset($_GET['counter']) ? (integer) $_GET['counter'] : 1;
+    /** Shows the form for a message to all members. BulkController::action_broadcast() sends it. */
+    public function action_broadcast() {
+        XG_SecurityHelper::redirectIfNotAdmin();
+        $userInfo = User::find(array(), 0, 1, null, null, true);
+        $this->memberCount = $userInfo['numUsers'];
+        $this->url = XG_ActionHelper::url($this->_buildUrl('bulk', 'broadcast'), array('back' => $this->_buildUrl('membership', 'broadcast'), 'notice' => xg_text('YOUR_MESSAGE_WAS_SENT')));
     }
 
     public function action_list() {
@@ -375,15 +287,7 @@ class Index_MembershipController extends W_Controller {
             if ($_POST['operation'] == 'accept') {
                 Index_MembershipHelper::onAccept($profile, $user);
             } elseif ($_POST['operation'] == 'decline') {
-                // TODO: Move this code into Index_MembershipHelper::onDecline(), to be consistent [Jon Aquino 2007-12-03]
-                /* If a user is declined, it's as if they never applied */
-                XN_Content::delete(W_Content::unwrap($user));
-                /* Remove them from the USERS alias (BAZ-4606) */
-                try {
-                    $set = XN_ProfileSet::load(XN_ProfileSet::USERS);
-                    if ($set) { $set->removeMember($screenName); }
-                } catch (Exception $e) {
-                }
+                Index_MembershipHelper::onDecline($user);
             }
         }
         $this->returnTo('listPending');

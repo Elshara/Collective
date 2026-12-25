@@ -1,5 +1,4 @@
 <?php
-XG_App::includeFileOnce('/lib/XG_Message.php');
 
 /* Adjust column widths based on number of columns; currently there's just a single extra column that can be passed */
 if (!$this->showEmails && xg_count($this->extraColumns) == 0) {
@@ -31,8 +30,8 @@ $dateHeader = ($sortable ? '<a href="' . xnhtmlentities($dateSortUrl) . '">' . x
 <table class="members">
     <thead>
         <tr>
-            <th width="20px"><?php if (array_filter(array_column($this->users, 'checkboxName'))) { ?><input type="checkbox" data-check-all aria-label="<?= xg_html('SELECT_ALL') ?>"><?php } ?></th>
-            <th width="20px">&nbsp;</th>
+            <th width="28"><?php if (array_filter(array_column($this->users, 'checkboxName'))) { ?><input type="checkbox" data-check-all aria-label="<?= xg_html('SELECT_ALL') ?>"><?php } ?></th>
+            <th width="40">&nbsp;</th>
             <th width="<?= $columnWidths['name'] ?>"><?= $nameHeader ?></th>
             <?php if ($this->showEmails) { ?>
                 <th width="<?= $columnWidths['email'] ?>"><?= xg_html('EMAIL') ?></th>
@@ -52,16 +51,7 @@ $dateHeader = ($sortable ? '<a href="' . xnhtmlentities($dateSortUrl) . '">' . x
             <tr<?= $i % 2 ? ' class="alt"' : '' ?>>
                 <td><?= $user['checkboxName'] ? '<input type="checkbox" name="' . xnhtmlentities($user['checkboxName']) . '" value="' . xnhtmlentities($checkboxValue) . '" aria-label="' . xnhtmlentities($user['name']) . '">' : '' ?></td>
                 <td>
-                    <?php
-                    if ($profile && $user['profileUrl']) {
-                        echo xg_avatar($profile, 14);
-                    } elseif ($profile) { ?>
-                        <img class="photo" src="<?= XG_UserHelper::getThumbnailUrl($profile, 14, 14) ?>" height="14" width="14" />
-                    <?php
-                    } else { ?>
-                        <?= xg_icon('people') ?>
-                    <?php
-                    } ?>
+                    <?php if ($profile) { echo $user['profileUrl'] ? xg_avatar($profile, 28) : '<img class="photo" src="' . xnhtmlentities(XG_UserHelper::getThumbnailUrl($profile, 28, 28)) . '" width="28" height="28" alt="">'; } else { echo xg_icon('people'); } ?>
                 </td>
                 <td>
                     <strong>
@@ -84,7 +74,7 @@ $dateHeader = ($sortable ? '<a href="' . xnhtmlentities($dateSortUrl) . '">' . x
                 <?= $user['statusHtml'] ?>
                 <?php if ($this->extraColumns['viewProfile']) { ?><td>
                     <?php if ($user['viewProfileUrl']) { ?>
-                        <a href="<?= xnhtmlentities($user['viewProfileUrl']) ?>"><?= xg_text('VIEW_PAGE') ?></a>
+                        <a href="<?= xnhtmlentities($user['viewProfileUrl']) ?>"><?= xg_html('VIEW_PAGE') ?></a>
                     <?php } else { ?>
                         <?= xg_html('NO_PAGE_YET') ?>
                     <?php } ?>

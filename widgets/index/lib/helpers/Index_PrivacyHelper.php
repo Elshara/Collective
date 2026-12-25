@@ -1,57 +1,64 @@
 <?php
 
+/**
+ * Useful functions for the settings about who may see and join the network, and what members may do.
+ */
 class Index_PrivacyHelper {
 
+    /** Who may see and join: value => settings of the main widget */
+    const ACCESS = array(
+        'everything' => array('appPrivacy' => 'public', 'nonregVisibility' => 'everything'),
+        'homepage' => array('appPrivacy' => 'public', 'nonregVisibility' => 'homepage'),
+        'members' => array('appPrivacy' => 'private', 'allowJoin' => 'all'),
+        'invited' => array('appPrivacy' => 'private', 'allowJoin' => 'invited'));
+
+    /** The switches: name => setting of the main widget, its value for "on", and its value for "off" */
+    const SWITCHES = array(
+        'approveMembers' => array('moderateMembers', 'yes', 'no'),
+        'groupCreation' => array('onlyAdminsCanCreateGroups', 'no', 'yes'),
+        'approveGroups' => array('moderateGroups', 'yes', 'no'),
+        'eventCreation' => array('onlyAdminsCanCreateEvents', 'no', 'yes'),
+        'approveMedia' => array('moderate', 'yes', 'no'),
+        'enableMusicDownload' => array('disableMusicDownload', 'no', 'yes'),
+        'allowCustomizeTheme' => array('membersCanCustomizeTheme', 'yes', 'no'),
+        'allowCustomizeLayout' => array('membersCanCustomizeLayout', 'yes', 'no'));
+
+    /** Returns the key of ACCESS that applies now. */
+    public static function access() {
+        if (XG_App::appIsPrivate()) { return XG_App::allowJoinByAll() ? 'members' : 'invited'; }
+        return W_Cache::getWidget('main')->config['nonregVisibility'] === 'homepage' ? 'homepage' : 'everything';
+    }
+
+    /** Returns which switches are on: array(name => boolean) */
+    public static function switches() {
+        return array(
+            'approveMembers' => XG_App::membersAreModerated(),
+            'groupCreation' => XG_App::membersCanCreateGroups(),
+            'approveGroups' => XG_App::groupsAreModerated(),
+            'eventCreation' => XG_App::membersCanCreateEvents(),
+            'approveMedia' => XG_App::contentIsModerated(),
+            'enableMusicDownload' => ! XG_App::musicDownloadIsDisabled(),
+            'allowCustomizeTheme' => XG_App::membersCanCustomizeTheme(),
+            'allowCustomizeLayout' => XG_App::membersCanCustomizeLayout());
+    }
+
     /**
-     * Saves the settings specified in the supplied $form array to this network's config.
+     * Saves the form.
      *
-     * TODO: these var details are out of date ... update or remove [Thomas David Baker 2008-05-17]
-     * Expected vars in the array:
-     *    'privacyLevel' => 'public' or 'private'; this will not be set but will be used to determine what to set.
-     *    'approveMedia' => 'yes' or null
-     *
-     * Possible vars in the array:
-     *    'nonRegVisibility' => 'everything' or 'message' or 'homepage'
-     *    'allowInvites' => 'yes' or null
-     *    'allowRequests' => 'yes' or null
+     * @param $post array  access: key of ACCESS; Y or N for each of the SWITCHES. What is missing stays as it is.
      */
-    public static function setPrivacySettings($form) {
+    public static function save($post) {
         $widget = W_Cache::getWidget('main');
-        $openSocialWidget = W_Cache::getWidget('opensocial');
-        if ($form['privacyLevel'] === 'public') {
-            $validNonregVisibility = array('everything', 'message', 'homepage');
-            if (! in_array($form['nonregVisibility'], $validNonregVisibility)) {
-                throw new Exception('nonregVisibility must be one of: ' . implode(', ', $validNonregVisibility) . " but was " . $form['nonregVisibility']);
-            }
-            $widget->config['nonregVisibility'] = $form['nonregVisibility'];
-            $widget->config['allowInvites'] = 'yes';
-            $widget->config['allowRequests'] = 'yes';
-        } else if ($form['privacyLevel'] === 'private') {
-            if ($form['allowInvites'] !== 'yes' && $form['allowInvites'] !== null) { throw new Exception("allowInvites must be 'yes' or null"); }
-            if ($form['allowRequests'] !== 'yes' && $form['allowRequests'] !== null) { throw new Exception("allowRequests must be 'yes' or null"); }
-            $validAllowJoin = array('all','invited');
-            if (! in_array($form['allowJoin'], $validAllowJoin)) {
-                throw new Exception('allowJoin must be one of: ' . implode(', ', $validAllowJoin) . ' but was ' . $form['allowJoin']);
-            }
-            $widget->config['allowJoin'] = $form['allowJoin'];
-            $widget->config['allowInvites'] = ($form['allowInvites'] === 'yes' ? 'yes' : 'no');
-            $widget->config['allowRequests'] = ($form['allowRequests'] === 'yes' ? 'yes' : 'no');
-        } else {
-            throw new Exception("privacyLevel must be 'public' or 'private'");
+        $wasPrivate = XG_App::appIsPrivate();
+        if (isset($post['access'])) {
+            if (! is_string($post['access']) || ! isset(self::ACCESS[$post['access']])) { throw new Exception('Unknown value of access'); }
+            foreach (self::ACCESS[$post['access']] as $name => $value) { $widget->config[$name] = $value; }
         }
-        $widget->config['moderate'] = ($form['approveMedia'] === 'yes' ? 'yes' : 'no');
-        $widget->config['moderateGroups'] = ($form['approveGroups'] === 'yes' ? 'yes' : 'no');
-        $widget->config['moderateMembers'] = ($form['approveMembers'] === 'yes' ? 'yes' : 'no');
-        $widget->config['disableMusicDownload'] = ($form['enableMusicDownload'] === 'yes' ? 'no' : 'yes');
-        $widget->config['onlyAdminsCanCreateGroups'] = ($form['groupCreation'] === 'yes' ? 'no' : 'yes');
-        $widget->config['onlyAdminsCanCreateEvents'] = ($form['eventCreation'] === 'yes' ? 'no' : 'yes');
-        $widget->config['membersCanCustomizeTheme'] = ($form['allowCustomizeTheme'] === 'yes' ? 'yes' : 'no');
-        $widget->config['membersCanCustomizeLayout'] = ($form['allowCustomizeLayout'] === 'yes' ? 'yes' : 'no');
+        foreach (self::SWITCHES as $name => list($setting, $on, $off)) {
+            if (isset($post[$name])) { $widget->config[$setting] = $post[$name] === 'Y' ? $on : $off; }
+        }
         $widget->saveConfig();
-        if ($openSocialWidget->privateConfig['isEnabled'] != ($form['allow3rdPartyApplications'] === 'yes')) {
-            XG_Cache::invalidate('recent-activity-items'); // let's immediately start/stop displaying OpenSocial activity items as appropriate
-            $openSocialWidget->privateConfig['isEnabled'] = ($form['allow3rdPartyApplications'] === 'yes');
-            $openSocialWidget->saveConfig();
-        }
+        if (XG_App::appIsPrivate() !== $wasPrivate) { XG_PrivacyHelper::setContentPrivacy(! $wasPrivate); }
+        XG_Cache::invalidate(XG_Cache::INVALIDATE_ALL); // pages for visitors
     }
 }

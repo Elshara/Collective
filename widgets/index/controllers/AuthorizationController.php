@@ -151,16 +151,12 @@ class Index_AuthorizationController extends XG_BrowserAwareController {
      */
     public function action_redirectToSignOut() {
         if (! $this->_user->isLoggedIn()) {
-            // Prevent search engines from seeing the meta-refresh-based redirection,
-            // which can lower search-engine ranking. [Jon Aquino 2008-07-04]
             return $this->redirectTo(xg_absolute_url('/'));
         }
         $this->signOutUrl = XG_HttpHelper::signOutUrl();
     }
     public function action_redirectToSignOut_iphone() {
         if (! $this->_user->isLoggedIn()) {
-            // Prevent search engines from seeing the meta-refresh-based redirection,
-            // which can lower search-engine ranking. [Jon Aquino 2008-07-04]
             return $this->redirectTo(xg_absolute_url('/'));
         }
         $this->signOutUrl = XG_AuthorizationHelper::signOutUrl();

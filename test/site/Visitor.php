@@ -186,8 +186,9 @@ class Visitor {
      * that may follow with yes.
      *
      * @param string $words  part of the text, the title or the address of the button
+     * @param array $values  what is entered into the button's form before
      */
-    public function press($words, $expectedStatus = 200) {
+    public function press($words, $expectedStatus = 200, array $values = array()) {
         $button = $this->button($words);
         $id = $button->getAttribute('form');
         $data = array();
@@ -196,6 +197,7 @@ class Visitor {
             if (! $forms) { throw new RuntimeException("$this->name: the button “{$words}” at $this->url belongs to a form that does not exist"); }
             $data = $this->fields($forms[0], null);
         }
+        $data = $values + $data;
         if ($button->getAttribute('name') !== '') { $data[$button->getAttribute('name')] = $button->getAttribute('value'); }
         $this->request('POST', $button->getAttribute('formaction'), $data, $expectedStatus);
         if ($this->find('//form[@id="xg_question"]')) { $this->submit('xg_question', array(), $expectedStatus); }

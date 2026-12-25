@@ -46,9 +46,6 @@
                                         'showLocationField' => true,
                                         'showCountryField' => true,
                                         'indicateRequiredFields' => false))); ?>
-				<p class="small last-child ningid xg_lightfont">
-			            <?= xg_html('WE_USE_NING_ID', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('authorization', 'ningId', '?noBack=1')) . '" class="xg_lightfont" target="_blank"') ?>
-    				</p>
                        		<?php if ($this->numQuestions > 0) { ?>
 				    <h3><br /><?=xg_html('PROFILE_QUESTIONS')?></h3>
 				    <p><?= xg_html('QUESTIONS_MARKED', 'class="private"') ?></p>

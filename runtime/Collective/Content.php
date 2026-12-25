@@ -94,6 +94,26 @@ final class Collective_Content {
         Collective_Search::index($content);
     }
 
+    /**
+     * Marks all objects as private, or the objects of some types as public.
+     *
+     * @param array $types  types that become public
+     * @param array $exceptions  attributes that keep an object private: array(name => values)
+     */
+    public static function setPrivacy(bool $isPrivate, array $types, array $exceptions): void {
+        if ($isPrivate) {
+            Collective_Db::exec('UPDATE {content} SET is_private = 1 WHERE is_private = 0');
+            return;
+        }
+        $conditions = $parameters = array();
+        foreach ($exceptions as $name => $values) {
+            $conditions[] = '(name = ? AND text_key IN (' . Collective_Db::marks($values) . '))';
+            array_push($parameters, $name, ...$values);
+        }
+        Collective_Db::exec('UPDATE {content} SET is_private = 0 WHERE is_private = 1 AND type IN (' . Collective_Db::marks($types) . ')'
+                . ($conditions ? ' AND id NOT IN (SELECT content_id FROM {content_attribute} WHERE ' . implode(' OR ', $conditions) . ')' : ''), array_merge($types, $parameters));
+    }
+
     /** Deletes objects together with their tags and files. */
     public static function delete(array $ids): void {
         $ids = array_values(array_filter(array_map(array(self::class, 'toNumber'), $ids)));

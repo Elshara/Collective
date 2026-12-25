@@ -1,79 +1,44 @@
-<?php xg_header('manage',xg_text('PROFILE_QUESTIONS'),null, array('forceDojo'=>true)); ?>
-<?php XG_App::ningLoaderRequire('xg.index.membership.questions'); ?>
-<script type="text/javascript">
-    xg.addOnRequire(function() {
-        xg_handleLaunchBarSubmit = xg.index.membership.questions.handleLaunchBarSubmit;
-    });
-</script>
+<?php
+$row = function ($i, $question) {
+    $name = "questions[$i]";
+    $isNew = ! $question;
+    $check = function ($key, $text) use ($name, $question) {
+        return '<label class="xg_check"><input type="checkbox" name="' . $name . '[' . $key . ']" value="1"' . (empty($question[$key]) ? '' : ' checked') . '><span>' . xg_html($text) . '</span></label>';
+    }; ?>
+    <li>
+        <input type="hidden" name="<?= $name ?>[questionCounter]" value="<?= xnhtmlentities((string) $question['questionCounter']) ?>">
+        <span class="xg_handle" aria-hidden="true"><?= xg_icon($isNew ? 'plus' : 'grip') ?></span>
+        <label class="is-wide"><span><?= xg_html('QUESTION_TITLE') ?></span><input type="text" class="textfield" name="<?= $name ?>[question_title]" value="<?= xnhtmlentities((string) $question['question_title']) ?>" maxlength="200"<?= $isNew ? '' : ' required' ?>></label>
+        <label><span><?= xg_html('ANSWER_TYPE') ?></span><select name="<?= $name ?>[answer_type]" data-shows="xg_choices_<?= $i ?>" data-shows-for="select"><?= Index_ManageHelper::options(Profiles_ProfileQuestionHelper::types(), $question['answer_type']) ?></select></label>
+        <?= $isNew ? '' : Index_ManageHelper::rowButtons($i) ?>
+        <div class="xg_row_more" id="xg_choices_<?= $i ?>">
+            <label><span><?= xg_html('CHOICES') ?></span><input type="text" class="textfield" name="<?= $name ?>[answer_choices]" value="<?= xnhtmlentities(implode(', ', array_filter(array_map('trim', explode(',', (string) $question['answer_choices'])), 'strlen'))) ?>"></label>
+            <small><?= xg_html('SEPARATE_EACH_CHOICE') ?></small>
+            <?= $check('answer_multiple', 'CAN_PICK_MORE') ?>
+        </div>
+        <div class="xg_checks"><?= $check('required', 'REQUIRED') . $check('private', 'ONLY_ADMINISTRATORS_SEE_ANSWER') ?></div>
+    </li>
+<?php };
+xg_header('manage', xg_text('PROFILE_QUESTIONS')); ?>
 <div id="xg_body">
-    <div class="xg_colgroup">
-        <div class="xg_3col first-child">
-			<?= xg_headline(xg_text('PROFILE_QUESTIONS'))?>
-			<?php $this->renderPartial('fragment_success', 'admin'); ?>
-            <div class="xg_module">
-                <form id="questions_form" method="post" action="<?= xnhtmlentities($this->_buildUrl('membership','questions')) ?>">
-                    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                    <input type="hidden" name="successTarget"/>
-                    <div class="xg_module_body">
-                        <?php
-                        if ($this->showNotification) {
-                            echo "<dl class='" . $this->notificationClass . " msg' id='questions_form_notify'>\n";
-                            if ($this->notificationTitle) {
-                                echo "<dt>" . xnhtmlentities($this->notificationTitle) . "</dt>\n";
-                            }
-                            echo "<dd><p>" . xnhtmlentities($this->notificationMessage) . "</p></dd>\n";
-                            echo "</dl>\n";
-                        } else {
-                            echo "<dl class='errordesc msg' id='questions_form_notify' style='display: none'></dl>\n";
-                        } ?>
-                        <p><?= xg_html('WHAT_QUESTIONS_WOULD_YOU_LIKE') ?></p>
-                        <h3><?= xg_html('DEFAULT_QUESTIONS') ?></h3>
-                        <p><?= xg_html('YOU_CAN_CHOOSE_TO_KEEP') ?></p>
-                        <ul class="nobullets">
-                            <li><label><?= $this->form->checkbox('showGenderFieldOnCreateProfilePage', 1, 'class="checkbox"') ?><?= xg_html('GENDER') ?></label></li>
-                            <li><label><?= $this->form->checkbox('showLocationFieldOnCreateProfilePage', 1, 'class="checkbox"') ?><?= xg_html('CITY_AND_STATE') ?></label></li>
-                            <li><label><?= $this->form->checkbox('showCountryFieldOnCreateProfilePage', 1, 'class="checkbox"') ?><?= xg_html('COUNTRY') ?></label></li>
-                        </ul>
-                    </div>
-                    <div id="xg_membership_questions_div" class="xg_module_body<?= $this->initialQuestionCount == 0 ? ' hidden' : '' ?>">
-                        <h3><?= xg_html('CUSTOM_QUESTIONS') ?></h3>
-                        <p><?= xg_html('TO_REORDER_THE_QUESTIONS') ?></p>
-                        <div id="xg_membership_question_container">
-                            <?php
-                            if ($this->initialQuestionCount > 0) {
-                                $questionRange = range(0, $this->initialQuestionCount - 1);
-                                foreach($questionRange as $c) {
-                                    $question = isset($this->profileQuestions[$c]) ? $this->profileQuestions[$c] : null;
-                                    $this->renderPartial('fragment_question', array('counter' => $c, 'question' => $question));
-                                }
-                            } ?>
-                            <script type="text/javascript">
-                                xg.addOnRequire(function() {
-                                    xg.index.membership.questions.activateQuestions([<?= implode(',',(array) $questionRange) ?>]);
-                                });
-                            </script>
-                        </div>
-                        <?php if ($this->displayPrelaunchButtons) {
-                            $this->renderPartial('_backnext', 'embed');
-                        } else { ?>
-                            <p class="buttongroup">
-                                <input type="button" class="button button-primary" onClick='xg.index.membership.questions.submitForm()' value="<?= qh(xg_html('SAVE')) ?>" />
-                                <a class="button" href="<?= $this->_widget->buildUrl('admin', 'manage') ?>"><?= xg_html('CANCEL')?></a>
-                            </p>
-                        <?php } ?>
-                    </div>
-					<div id="xg_membership_no_questions_div" class="xg_module_body<?= $this->initialQuestionCount > 0 ? ' hidden' : '' ?>">
-                        <h3><?= xg_html('CUSTOM_QUESTIONS') ?></h3>
-                        <p><?= xg_html('YOU_HAVE_NO_PROFILE_QUESTIONS') ?></p>
-                        <p><input type="button" class="button" onClick="xg.index.membership.questions.addFirstQuestion();" value="<?= qh(xg_html('ADD_A_QUESTION')) ?>"></p>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <div class="xg_1col last-child">
-            <?php xg_sidebar($this) ?>
-        </div>
-    </div>
+    <?= Index_ManageHelper::start('questions', xg_text('PROFILE_QUESTIONS'), xg_html('WHAT_QUESTIONS_WOULD_YOU_LIKE')) ?>
+    <?= Index_ManageHelper::error($this->error) ?>
+    <form id="xg_questions_form" method="post" action="<?= xnhtmlentities($this->_buildUrl('membership', 'questions')) ?>">
+        <button type="submit" class="xg_default_button" tabindex="-1" aria-hidden="true"></button>
+        <section class="xg_section">
+            <h2><?= xg_html('DEFAULT_QUESTIONS') ?></h2>
+            <?php foreach ($this->standardQuestions as $name => list($label, $isShown)) { echo Index_ManageHelper::check($name, $isShown, $label); } ?>
+        </section>
+        <h2><?= xg_html('CUSTOM_QUESTIONS') ?></h2>
+        <?php if ($this->questions) { ?>
+            <ul class="xg_rows xg_questions" data-sortable="questions">
+                <?php foreach (array_values($this->questions) as $i => $question) { $row($i, $question); } ?>
+            </ul>
+        <?php } ?>
+        <h2><?= xg_html('ADD_A_QUESTION') ?></h2>
+        <ul class="xg_rows xg_questions"><?php $row(count($this->questions), array()); ?></ul>
+        <?= Index_SetupHelper::buttons() ?>
+    </form>
+    <?= Index_ManageHelper::end() ?>
 </div>
-
 <?php xg_footer(); ?>

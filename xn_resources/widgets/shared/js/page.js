@@ -117,7 +117,7 @@
     // Fields that belong together: a date chooses the option that it is for, and some options need more fields
     function showFields(list) {
         var fields = document.getElementById(list.getAttribute('data-shows'));
-        if (fields) { fields.hidden = list.value !== list.getAttribute('data-shows-for'); }
+        if (fields) { fields.hidden = list.getAttribute('data-shows-for').split(' ').indexOf(list.value) < 0; }
     }
     document.addEventListener('change', function(event) {
         if (! event.target.getAttribute) { return; }

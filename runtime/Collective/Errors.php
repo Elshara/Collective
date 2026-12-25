@@ -65,17 +65,23 @@ final class Collective_Errors {
     }
 
     /** Shows a page that depends on nothing that might be broken. */
-    public static function page(int $code, ?string $title = null, ?string $text = null): void {
+    public static function page(int $code, ?string $title = null, ?string $text = null, ?string $link = null): void {
         if (PHP_SAPI === 'cli') {
             fwrite(STDERR, ($title ?? 'The request failed') . "\n" . ($text ?? 'See ' . self::logPath()) . "\n");
             return;
         }
         while (ob_get_level()) { @ob_end_clean(); }
-        echo self::html($code, $title, $text);
+        echo self::html($code, $title, $text, $link);
     }
 
-    /** Sets the headers for the error page and returns it. */
-    public static function html(int $code, ?string $title = null, ?string $text = null): string {
+    /**
+     * Sets the headers for the error page and returns it.
+     *
+     * @param string $title  plain text
+     * @param string $text  HTML
+     * @param string $link  HTML of the link below the text; by default to the main page
+     */
+    public static function html(int $code, ?string $title = null, ?string $text = null, ?string $link = null): string {
         if (! headers_sent()) {
             http_response_code($code);
             header('Content-Type: text/html; charset=utf-8');
@@ -91,7 +97,7 @@ final class Collective_Errors {
                 . '<title>' . $title . '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f5f6;color:#26323a;'
                 . 'font:1rem/1.6 system-ui,sans-serif}main{max-width:34rem;margin:1rem;padding:2rem;background:#fff;border-radius:.75rem;'
                 . 'box-shadow:0 1px 3px #0002}h1{margin:0 0 .5rem;font-size:1.4rem;line-height:1.3}a{color:#0b5d85}</style></head><body><main><h1>'
-                . $title . '</h1><p>' . $text . '</p><p><a href="/">Go to the main page</a></p></main></body></html>';
+                . $title . '</h1><p>' . $text . '</p><p>' . ($link ?? '<a href="/">Go to the main page</a>') . '</p></main></body></html>';
     }
 
     /**

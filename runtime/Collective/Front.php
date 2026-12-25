@@ -69,6 +69,7 @@ final class Collective_Front {
             $_SERVER['REMOTE_ADDR'] = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
             Collective_Request::prepare();
             self::upgrade();
+            Collective_Settings::set('jobs.last_cron', time());
             Collective_Jobs::run(240);
             return;
         }
@@ -87,7 +88,7 @@ final class Collective_Front {
         Collective_Request::prepare();
         self::upgrade();
         @ignore_user_abort(true);
-        if ($isOwnRequest) { self::endResponse(); }
+        if ($isOwnRequest) { self::endResponse(); } else { Collective_Settings::set('jobs.last_cron', time()); }
         Collective_Jobs::run($isScheduled ? 50 : 25);
         if ($isScheduled) { echo 'Done'; }
     }

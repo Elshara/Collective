@@ -190,8 +190,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     public function action_listTagged() {
         $this->tag = $_GET['tag'];
         if (! $this->tag) {
-            $this->error = xg_text('NO_TAG_WAS_SPECIFIED');
-            return $this->render('error', 'index');
+            throw new Exception('No tag specified');
         }
         if($_GET['rss']=='yes'){ header("Content-Type: text/xml"); }
         $this->pageSize = 20;
@@ -235,8 +234,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
             $this->user = Photo_UserHelper::load($this->_user);
         }
         if (! $this->user) {
-            $this->error = array('title' => xg_text('SLOW_DOWN_THERE_CHIEF'), 'subtitle' => '', 'description' => xg_text('I_DO_NOT_KNOW_USER'));
-            return $this->render('error', 'index');
+            throw new Exception('No such member');
         }
         if($_GET['rss']=='yes'){
             header("Content-Type: text/xml");
@@ -289,8 +287,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
             $this->user = Photo_UserHelper::load($this->_user);
         }
         if (! $this->user) {
-            $this->error = array('title' => xg_text('SLOW_DOWN_THERE_CHIEF'), 'subtitle' => '', 'description' => xg_text('I_DO_NOT_KNOW_USER'));
-            return $this->render('error', 'index');
+            throw new Exception('No such member');
         }
         $this->myOwnPhotos = $this->user->title == $this->_user->screenName;
         $begin = 0;
@@ -436,8 +433,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
             $this->user = Photo_UserHelper::load($this->_user);
         }
         if (!$this->user) {
-            $this->error = array('title' => xg_text('SLOW_DOWN_THERE_CHIEF'), 'subtitle' => '', 'description' => xg_text('I_DO_NOT_KNOW_USER'));
-            return $this->render('error', 'index');
+            throw new Exception('No such member');
         }
         if($_GET['rss']=='yes'){
             header("Content-Type: text/xml");

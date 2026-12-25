@@ -149,8 +149,11 @@ class Index_AuthorizationHelper {
      * @return string  the HTML
      */
     public static function policyHtml($name) {
-        $html = W_Cache::getWidget('main')->getPlugin($name);
-        if ($html !== null) { return $html; }
+        return W_Cache::getWidget('main')->getPlugin($name) ?? self::generalPolicyHtml($name);
+    }
+
+    /** Returns the text that applies as long as the owner has not written one. */
+    public static function generalPolicyHtml($name) {
         $appName = xnhtmlentities(XN_Application::load()->name);
         $mainWidget = W_Cache::getWidget('main');
         $contactUrl = xnhtmlentities($mainWidget->buildUrl('index', 'feedback'));

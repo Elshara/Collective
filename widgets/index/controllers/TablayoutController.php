@@ -25,11 +25,8 @@ class Index_TablayoutController extends W_Controller {
      */
     public function action_edit() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $tabs = array_filter((array) ($_POST['tabs'] ?? array()), 'is_array');
-            unset($tabs[(string) ($_POST['remove'] ?? '')]);
-            if (preg_match('/^(\w+):(-?1)$/', (string) ($_POST['move'] ?? ''), $match)) { $tabs = self::move($tabs, $match[1], (int) $match[2]); }
             $layout = XG_TabLayout::loadOrCreate();
-            $layout->updateFromArray(array_map(array($this, 'check'), array_values($tabs)))->save();
+            $layout->updateFromArray(array_map(array($this, 'check'), Index_ManageHelper::rows('tabs')))->save();
             NF_Controller::invalidateCache(NF::INVALIDATE_ALL);
             $this->redirectTo('edit', 'tablayout', array('saved' => 1));
             return;
@@ -55,17 +52,6 @@ class Index_TablayoutController extends W_Controller {
             $tab['url'] = xg_relative_url(W_Cache::getWidget(Index_TablayoutHelper::NEW_PAGE_INSTANCE)->buildUrl('page', 'show', array('id' => $tab['tabPageId'])));
         }
         return $tab;
-    }
-
-    /** Exchanges a tab with the next or the previous one. */
-    private static function move($tabs, $key, $direction) {
-        $keys = array_map('strval', array_keys($tabs));
-        $i = array_search((string) $key, $keys, true);
-        if ($i === false || ! isset($keys[$i + $direction])) { return $tabs; }
-        list($keys[$i], $keys[$i + $direction]) = array($keys[$i + $direction], $keys[$i]);
-        $sorted = array();
-        foreach ($keys as $key) { $sorted[$key] = $tabs[$key]; }
-        return $sorted;
     }
 
     /** Restores the tabs of the features that are switched on. */

@@ -5,14 +5,7 @@
             <?= xg_headline($title) ?>
             <div class="xg_module">
                 <div class="xg_module_body pad">
-                    <?php
-                    if (XG_SecurityHelper::userIsAdmin()) { ?>
-                        <ul class="page_tabs">
-                            <li class="this"><a href="<?= xnhtmlentities($this->_buildUrl('embeddable', 'list')) ?>"><?= xg_html('GALLERY') ?></a></li>
-                            <li><a href="<?= xnhtmlentities($this->_buildUrl('embeddable', 'edit')) ?>"><?= xg_html('CUSTOMIZATION') ?></a></li>
-                        </ul>
-                    <?php
-                    }
+                    <?php if (XG_SecurityHelper::userIsAdmin()) { ?><p class="right"><a class="desc edit" href="<?= xnhtmlentities($this->_buildUrl('embeddable', 'edit')) ?>"><?= xg_html('CUSTOMIZATION') ?></a></p><?php }
                     foreach (array('BADGES' => $this->badges, 'WIDGETS' => $this->players) as $heading => $cards) {
                         if (! $cards) { continue; } ?>
                         <h3><?= xg_html($heading) ?></h3>

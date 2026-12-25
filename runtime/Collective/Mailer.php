@@ -92,6 +92,23 @@ final class Collective_Mailer {
         }
     }
 
+    /**
+     * Sends an e-mail at once instead of queueing it, so that the owner can see whether the settings are right.
+     *
+     * @return string|null  why it could not be handed to the mail server, or null
+     */
+    public static function sendNow(string $to, string $subject, string $text): ?string {
+        if (! self::send($to, $subject, $text, array('priority' => self::URGENT))) { return 'The address is not valid'; }
+        $mail = Collective_Db::row('SELECT * FROM {mail_queue} WHERE id = ?', array((int) Collective_Db::value('SELECT MAX(id) FROM {mail_queue}')));
+        $smtp = $error = null;
+        try {
+            self::transmit($mail, $smtp);
+            if ($smtp) { $smtp->quit(); }
+        } catch (Throwable $e) { $error = $e->getMessage(); }
+        Collective_Db::update('mail_queue', array('sent' => $error === null ? time() : -1, 'body' => null, 'last_error' => $error), array('id' => (int) $mail['id']));
+        return $error;
+    }
+
     /** Returns how many e-mails with at most this priority are still waiting. */
     public static function waiting(int $priority = 9): int {
         return (int) Collective_Db::value('SELECT COUNT(*) FROM {mail_queue} WHERE sent = 0 AND priority <= ?', array($priority));

@@ -6,6 +6,17 @@
 class Index_MembershipHelper {
 
     /**
+     * Turns down somebody's request to join the network, as if they had never signed up.
+     *
+     * @param $user W_Content  the person's User object
+     */
+    public static function onDecline($user) {
+        $screenName = $user->title;
+        XN_Content::delete(W_Content::unwrap($user));
+        XN_Profile::_delete($screenName);
+    }
+
+    /**
      * Do whatever housekeeping is required when a new user attempts to join
      * the network. Saves the User object.
      *

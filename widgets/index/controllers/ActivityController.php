@@ -5,32 +5,28 @@ XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
 class Index_ActivityController extends W_Controller {
 
 
-    public function action_edit(){
+    /** Shows or saves the settings; see action_save(). */
+    public function action_edit() {
         XG_SecurityHelper::redirectIfNotAdmin();
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $this->forwardTo('save');
-            return;
-        }
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') { return $this->forwardTo('save'); }
+        $this->hasActivityFeature = isset(XG_ModuleHelper::getEnabledModules()['activity']);
+        $this->settings = Index_ActivityHelper::settings();
+        $this->optiongroups = $this->facts();
+        $this->characterLimit = self::MAX_MESSAGE_LENGTH;
+    }
 
-        //Display Preferences checkbox values
-        $this->logNewContentChecked     = XG_App::logNewContent();
-        $this->logNewCommentsChecked    = XG_App::logNewComments();
-        $this->logFriendshipsChecked    = XG_App::logFriendships();
-        $this->logNewMembersChecked     = XG_App::logNewMembers();
-        $this->logProfileUpdatesChecked = XG_App::logProfileUpdates();
-		$this->logNewEventsChecked		= XG_App::logNewEvents();
-		$this->logOpenSocialChecked		= XG_App::logOpenSocial();
+    const MAX_MESSAGE_LENGTH = 140;
 
-        //FACTS DROPDOWN
-        XG_App::includeFileOnce('/lib/XG_FullNameHelper.php');
-        XG_App::includeFileOnce('/lib/XG_ModuleHelper.php');
-        XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
-
+    /**
+     * Returns facts about the network that administrators can add to the latest activity.
+     *
+     * @return array  name of the group => options with label (plain text), type, and optionally content and html
+     */
+    private function facts() {
         $enabledModules = XG_ModuleHelper::getEnabledModules();
         $app                            = XN_Application::load();
         $appName                        = $app->name;
         $enabledModules                 = XG_ModuleHelper::getEnabledModules();
-        $this->hasActivityFeature       = ($enabledModules['activity']!=null);
         $optiongroups                   = array();
 
         $optiongroups[xg_text('NETWORK')]   = array();
@@ -95,7 +91,7 @@ class Index_ActivityController extends W_Controller {
             $popularPhotos = $query->execute();
 
             if(xg_count($popularPhotos) > 0)   $optiongroups[xg_text('PHOTOS')][]  = array(
-                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_PHOTO', xnhtmlentities($popularPhotos[0]->title?xg_excerpt($popularPhotos[0]->title,20):xg_text('UNTITLED'))),
+                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_PHOTO', $popularPhotos[0]->title?xg_excerpt($popularPhotos[0]->title,20):xg_text('UNTITLED')),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_PHOTO,
                                 'content'   => $popularPhotos[0]->id );
 
@@ -129,7 +125,7 @@ class Index_ActivityController extends W_Controller {
             $popularVideos = $query->execute();
 
             if(xg_count($popularVideos) > 0)   $optiongroups[xg_text('VIDEOS')][]  = array(
-                                'label'     => xg_html('X_IS_THE_MOST_POPULAR_VIDEO', $popularVideos[0]->title?xg_excerpt($popularVideos[0]->title,20):xg_text('UNTITLED')),
+                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_VIDEO', $popularVideos[0]->title?xg_excerpt($popularVideos[0]->title,20):xg_text('UNTITLED')),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_VIDEO,
                                 'content'   => $popularVideos[0]->id );
 
@@ -163,7 +159,7 @@ class Index_ActivityController extends W_Controller {
             $popularTracks = $query->execute();
 
             if(xg_count($popularTracks) > 0)   $optiongroups[xg_text('MUSIC')][]   = array(
-                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_MUSIC', xnhtmlentities($popularTracks[0]->title?xg_excerpt($popularTracks[0]->title,20):xg_text('UNTITLED'))),
+                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_MUSIC', $popularTracks[0]->title?xg_excerpt($popularTracks[0]->title,20):xg_text('UNTITLED')),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_MUSIC,
                                 'content'   => $popularTracks[0]->id);
 
@@ -185,7 +181,7 @@ class Index_ActivityController extends W_Controller {
             $topTopic  = $topTopics[0];
 
             if(xg_count($topTopics) > 0)   $optiongroups[xg_text('FORUM')][]   = array(
-                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_TOPIC', xnhtmlentities($topTopic->title?xg_excerpt($topTopic->title,20):xg_text('UNTITLED'))),
+                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_TOPIC', $topTopic->title?xg_excerpt($topTopic->title,20):xg_text('UNTITLED')),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_TOPIC,
                                 'content'   => $topTopic->id );
 
@@ -196,21 +192,19 @@ class Index_ActivityController extends W_Controller {
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE);
         }
 
-		$this->hasEvents = 0;
         if ($enabledModules['events']) {
-        	$this->hasEvents = 1;
         	$events = array();
 	        XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
 			EventWidget::init();
 			if ($list = Event::getEventsByDate(xg_date('Y-m-d'))[1]->getList()) {
 				$events[]   = array(
-                	'label' => xg_text('EVENT_X_IS_HAPPENING_TODAY', xnhtmlentities(xg_excerpt($list[0]->title,20))),
+                	'label' => xg_text('EVENT_X_IS_HAPPENING_TODAY', xg_excerpt($list[0]->title,20)),
                     'type' => XG_ActivityHelper::SUBCATEGORY_FACT_TODAY_EVENT,
                     'content' => $list[0]->id);
 			}
 			if ($list = Event::getEventsByDate(xg_date('Y-m-d', time() + 86400))[1]->getList()) {
 				$events[]   = array(
-                	'label' => xg_text('EVENT_X_IS_HAPPENING_TOMORROW', xnhtmlentities(xg_excerpt($list[0]->title,20))),
+                	'label' => xg_text('EVENT_X_IS_HAPPENING_TOMORROW', xg_excerpt($list[0]->title,20)),
                     'type' => XG_ActivityHelper::SUBCATEGORY_FACT_TOMORROW_EVENT,
                     'content' => $list[0]->id);
 			}
@@ -224,10 +218,6 @@ class Index_ActivityController extends W_Controller {
             $optiongroups[xg_text('EVENTS_TAB_TEXT')] = $events;
 		}
 		
-		//TODO: BAZ-8494.  Once we are out of pre-release mode we should instead check $enabledModules['opensocial'] here as we do with other modules [Thomas David Baker 2008-07-17]
-		//opensocial
-		$this->hasOpenSocial = (XG_App::openSocialEnabled() ? 1 : 0);
-
         //blogs
         $optiongroups[xg_text('BLOG')]        = array();
 
@@ -239,7 +229,7 @@ class Index_ActivityController extends W_Controller {
         $topPost  = $topPosts[0];
 
         if(xg_count($topPosts) > 0)    $optiongroups[xg_text('BLOG')][]    = array(
-                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_BLOG_POST', xnhtmlentities($topPost->title?xg_excerpt($topPost->title,20):xg_excerpt(BlogPost::getTextTitle($topPost),20))),
+                                'label'     => xg_text('X_IS_THE_MOST_POPULAR_BLOG_POST', xg_excerpt($topPost->title ?: BlogPost::getTextTitle($topPost), 20)),
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_TOP_BLOGPOST,
                                 'content'   => $topPost->id );
 
@@ -257,10 +247,8 @@ class Index_ActivityController extends W_Controller {
                                 'type'      => XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE);
         }
 
-        $this->optiongroups = $optiongroups;
-        $this->characterLimit = 140;
+        return $optiongroups;
     }
-
 
     /**
      *  Saves the the changes to activity log settings specified in $_POST.
@@ -276,26 +264,22 @@ class Index_ActivityController extends W_Controller {
         XG_SecurityHelper::redirectIfNotAdmin();
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('edit', 'activity'); }
         if ($_POST['addMessage'] == 'custom') {
-            $message = mb_substr(trim((string) $_POST['custommessage']), 0, 140);
+            $message = mb_substr(trim((string) $_POST['custommessage']), 0, self::MAX_MESSAGE_LENGTH);
             if ($message === '') { return $this->redirectTo('edit', 'activity'); }
             XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, XG_ActivityHelper::SUBCATEGORY_MESSAGE, null, null, $message);
         } elseif ($_POST['addMessage']) {
             // The text of a fact is built here again instead of being accepted from the browser
-            $this->action_edit();
-            foreach ($this->optiongroups as $options) {
+            foreach ($this->facts() as $options) {
                 foreach ($options as $option) {
                     if ($option['type'] . ',' . $option['content'] !== $_POST['fact']) { continue; }
                     $isAboutMember = in_array($option['type'], array(XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION, XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION, XG_ActivityHelper::SUBCATEGORY_FACT_MUSIC_CHAMPION));
                     XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, $option['type'], $isAboutMember ? $option['content'] : null,
-                            $option['content'] && ! $isAboutMember && $option['type'] != XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE ? array(XN_Content::load($option['content'])) : null, $option['html'] ? $option['html'] : $option['label']);
+                            $option['content'] && ! $isAboutMember && $option['type'] != XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE ? array(XN_Content::load($option['content'])) : null, $option['html'] ?: xnhtmlentities($option['label']));
                     break 2;
                 }
             }
         } else {
-            $enabledModules = XG_ModuleHelper::getEnabledModules();
-            if (! $enabledModules['events']) { $_POST['logNewEvents'] = XG_App::logNewEvents() ? 'Y' : null; }
-            if (! XG_App::openSocialEnabled()) { $_POST['logOpenSocial'] = XG_App::logOpenSocial() ? 'Y' : null; }
-            Index_ActivityHelper::setActivitySettings($_POST);
+            Index_ActivityHelper::save($_POST);
         }
         $this->redirectTo('edit', 'activity', array('saved' => 1));
     }

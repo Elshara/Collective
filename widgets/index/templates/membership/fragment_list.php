@@ -17,33 +17,19 @@
 ?>
 <?php xg_header('manage', xg_text('MEMBERS')) ?>
 <div id="xg_body">
-    <div class="xg_colgroup">
-        <div class="xg_3col first-child">
-            <?= xg_headline(xg_text('MEMBERS')) ?>
-            <?php if (empty($message)) { $this->renderPartial('fragment_success', 'admin'); } ?>
-            <div class="xg_module">
-                <div class="xg_module_body pad">
-                    <?php if (! empty($message)) { ?>
-                        <div class="success xg_module_body pad"><p class="last-child"><?= $message ?></p></div>
-                    <?php } ?>
-                    <?php $this->_widget->dispatch('membership', 'tabs', array($tab, $this->tabs)); ?>
-                    <?php if ($isSearchable ?? true) { $this->renderPartial('fragment_search_members'); } ?>
-                    <form method="post" id="xg_member_form" action="<?= xnhtmlentities($this->_buildUrl('membership', $action)) ?>">
-                        <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                        <input type="hidden" name="page" value="<?= (int) $this->page ?>">
-                        <?php if (isset($this->q)) { ?><input type="hidden" name="q" value="<?= xnhtmlentities($this->q) ?>"><?php } ?>
-                        <?php if (array_filter($buttons)) { ?><p class="buttongroup"><?= implode(' ', $buttons) ?></p><?php } ?>
-                        <?php if (! empty($note)) { ?><p><small><?= $note ?></small></p><?php } ?>
-                        <?php $this->_widget->dispatch('membership', 'table', array($dateTitle, $users, $extraColumns ?? array())); ?>
-                    </form>
-                    <?php XG_PaginationHelper::outputPagination($total, $this->pageSize); ?>
-                    <?= $footer ?? '' ?>
-                </div>
-            </div>
-        </div>
-        <div class="xg_1col last-child">
-            <?php xg_sidebar($this) ?>
-        </div>
-    </div>
+    <?= Index_ManageHelper::start('members', xg_text('MEMBERS')) ?>
+    <?php if (! empty($message)) { ?><p class="success" role="status"><?= $message ?></p><?php } ?>
+    <?php $this->_widget->dispatch('membership', 'tabs', array($tab, $this->tabs)); ?>
+    <?php if ($isSearchable ?? true) { $this->renderPartial('fragment_search_members'); } ?>
+    <form method="post" id="xg_member_form" action="<?= xnhtmlentities($this->_buildUrl('membership', $action)) ?>">
+        <input type="hidden" name="page" value="<?= (int) $this->page ?>">
+        <?php if (isset($this->q)) { ?><input type="hidden" name="q" value="<?= xnhtmlentities($this->q) ?>"><?php } ?>
+        <?php if (array_filter($buttons)) { ?><p class="buttongroup"><?= implode(' ', $buttons) ?></p><?php } ?>
+        <?php if (! empty($note)) { ?><p><small><?= $note ?></small></p><?php } ?>
+        <?php $this->_widget->dispatch('membership', 'table', array($dateTitle, $users, $extraColumns ?? array())); ?>
+    </form>
+    <?php XG_PaginationHelper::outputPagination($total, $this->pageSize); ?>
+    <?= $footer ?? '' ?>
+    <?= Index_ManageHelper::end() ?>
 </div>
 <?php xg_footer() ?>

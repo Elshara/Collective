@@ -29,7 +29,7 @@ class Index_ManageHelper {
                 'members' => array('people', xg_text('MEMBERS'), xg_text('MANAGE_MEMBERS_ABOUT'), $main->buildUrl('membership', 'listMembers')),
                 'questions' => array('question', xg_text('PROFILE_QUESTIONS'), xg_text('MANAGE_QUESTIONS_ABOUT'), $main->buildUrl('membership', 'questions')),
                 'privacy' => $isOwner ? array('lock', xg_text('PRIVACY_FEATURE_CONTROLS'), xg_text('MANAGE_PRIVACY_ABOUT'), $main->buildUrl('privacy', 'edit')) : null,
-                'broadcast' => array('megaphone', xg_text('BROADCAST_MESSAGE'), xg_text('MANAGE_BROADCAST_ABOUT'), $main->buildUrl('bulk', 'broadcast'))),
+                'broadcast' => array('megaphone', xg_text('BROADCAST_MESSAGE'), xg_text('MANAGE_BROADCAST_ABOUT'), $main->buildUrl('membership', 'broadcast'))),
             xg_text('SPREAD_THE_WORD') => array(
                 'invite' => XG_App::canSeeInviteLinks(XN_Profile::current()) ? array('mail', xg_text('INVITE_PEOPLE'), xg_text('MANAGE_INVITE_ABOUT'), '/invite') : null,
                 'seo' => $isOwner ? array('search', xg_text('SEARCH_ENGINES'), xg_text('MANAGE_SEO_ABOUT'), $main->buildUrl('site', 'seo')) : null,
@@ -98,6 +98,51 @@ class Index_ManageHelper {
     public static function check($name, $isChecked, $label, $help = '') {
         return '<div class="xg_field"><input type="hidden" name="' . $name . '" value="N"><label class="xg_check"><input type="checkbox" name="' . $name . '" value="Y"' . ($isChecked ? ' checked' : '') . '><span>'
                 . xnhtmlentities($label) . '</span></label>' . ($help === '' ? '' : "<small>$help</small>") . '</div>';
+    }
+
+    /**
+     * Returns the HTML of a choice between a few possibilities that need an explanation.
+     *
+     * @param $choices array  value => array(label, HTML of the explanation)
+     * @param $label string  what is chosen, for people who cannot see the heading
+     */
+    public static function choice($name, $choices, $selected, $label) {
+        $html = '<div class="xg_choice" role="radiogroup" aria-label="' . xnhtmlentities($label) . '">';
+        foreach ($choices as $value => list($title, $help)) {
+            $html .= '<div class="xg_field"><label class="xg_check"><input type="radio" name="' . $name . '" value="' . $value . '"' . ((string) $value === (string) $selected ? ' checked' : '') . ' required><span>'
+                    . xnhtmlentities($title) . '</span></label>' . ($help === '' ? '' : "<small>$help</small>") . '</div>';
+        }
+        return $html . '</div>';
+    }
+
+    /** Returns the buttons with which an entry of a list is moved or removed; see rows(). They work without scripts, too. */
+    public static function rowButtons($i) {
+        $button = static function ($name, $value, $text, $icon, $more = '') {
+            return '<button type="submit" name="' . $name . '" value="' . $value . '"' . $more . ' title="' . xg_html($text) . '" aria-label="' . xg_html($text) . '">' . xg_icon($icon) . '</button>';
+        };
+        return '<span class="xg_row_buttons">' . $button('move', "$i:-1", 'MOVE_UP', 'up', ' data-move="-1"') . $button('move', "$i:1", 'MOVE_DOWN', 'down', ' data-move="1"')
+                . $button('remove', $i, 'REMOVE', 'close') . '</span>';
+    }
+
+    /**
+     * Returns the entries of a list that was sent with a form, in the order of the form,
+     * after doing what the buttons for moving and removing entries ask for.
+     *
+     * @param $name string  name of the fields: name[0][title], name[1][title], ...
+     */
+    public static function rows($name) {
+        $rows = array_filter((array) ($_POST[$name] ?? array()), 'is_array');
+        if (is_string($_POST['remove'] ?? null)) { unset($rows[$_POST['remove']]); }
+        if (is_string($_POST['move'] ?? null) && preg_match('/^(\w+):(-?1)$/', $_POST['move'], $match)) {
+            $keys = array_map('strval', array_keys($rows));
+            $i = array_search($match[1], $keys, true);
+            $other = $i + (int) $match[2];
+            if ($i !== false && isset($keys[$other])) {
+                $rows = array_values($rows);
+                list($rows[$i], $rows[$other]) = array($rows[$other], $rows[$i]);
+            }
+        }
+        return array_values($rows);
     }
 
     /** Returns the options of a list. */

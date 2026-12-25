@@ -255,13 +255,18 @@ final class Collective_Seo {
     /** Answers the request if it is for one of the files that search engines and browsers look for. */
     public static function serve(string $path): bool {
         if (! preg_match('@^/(robots\.txt|sitemap(?:-[a-z]+-\d+)?\.xml|site\.webmanifest|opensearch\.xml|icon\.svg|llms\.txt|favicon\.ico|[a-f0-9]{32}\.txt|\.well-known/change-password)$@', $path, $match)) { return false; }
-        $isAnswered = self::send($match[1]);
-        if ($isAnswered) {
+        $isClosed = XG_App::isOffline() && preg_match('/^(sitemap|llms)/', $match[1]);
+        if (! $isClosed && self::send($match[1])) {
             header('X-Robots-Tag: noindex');
             header('Cache-Control: public, max-age=3600');
             header_remove('Pragma');
+            return true;
         }
-        return $isAnswered;
+        http_response_code($isClosed ? 503 : 404);
+        if ($isClosed) { header('Retry-After: 3600'); } // robots should come back
+        header('Content-Type: text/plain; charset=utf-8');
+        echo $isClosed ? "Offline for a while\n" : "Not found\n";
+        return true;
     }
 
     private static function send(string $name): bool {
@@ -295,7 +300,7 @@ final class Collective_Seo {
 
     private static function sendRobots(): void {
         header('Content-Type: text/plain; charset=utf-8');
-        if (! self::isOpen()) {
+        if (! self::isOpen() && ! XG_App::isOffline()) {
             // Pages say themselves that they must not be listed. A robot has to be able to read that, so only a completely private network is closed here
             echo XG_App::homepageIsVisible() ? "User-agent: *\nDisallow:\n" : "User-agent: *\nDisallow: /\n";
             return;

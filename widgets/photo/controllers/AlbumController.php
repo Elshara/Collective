@@ -91,8 +91,7 @@ class Photo_AlbumController extends W_Controller {
         }
         if (! $this->user) {
             // TODO: Throw exception instead - simpler, consistent with other mozzles [Jon Aquino 2008-02-19]
-            $this->error = array('title' => xg_text('SLOW_DOWN_THERE_CHIEF'), 'subtitle' => '', 'description' => xg_text('I_DO_NOT_KNOW_USER'));
-            return $this->render('error', 'index');
+            throw new Exception('No such member');
         }
         $this->myOwnAlbums = $this->user->title == $this->_user->screenName;
         $this->pageTitle = $this->myOwnAlbums ?
@@ -206,8 +205,7 @@ class Photo_AlbumController extends W_Controller {
         }
         if (!$this->album) {
             // TODO: Throw exception instead - simpler, consistent with other mozzles [Jon Aquino 2008-02-19]
-            $this->error = array('title' => xg_text('SLOW_DOWN_THERE_CHIEF'), 'subtitle' => '', 'description' => xg_text('I_DO_NOT_HAVE_ALBUM'));
-            return $this->render('error', 'index');
+            throw new Exception('No such album');
         }
         XG_CommentHelper::stopFollowingIfRequested($this->album);
         $this->isOwner = XG_SecurityHelper::userIsContributor($this->_user, $this->album);

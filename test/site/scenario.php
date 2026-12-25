@@ -95,7 +95,9 @@ class Scenario {
 
     /** Returns the text and the HTML of an e-mail. */
     private static function parts(array $mail) {
-        if (! preg_match('/boundary="?([^";\s]+)/', implode("\n", (array) $mail['headers']), $match)) { return array('text' => $mail['body'], 'html' => ''); }
+        if (! preg_match('/boundary="?([^";\s]+)/', implode("\n", (array) $mail['headers']), $match)) {
+            return array('text' => ($mail['headers']['Content-Transfer-Encoding'] ?? '') === 'base64' ? base64_decode($mail['body']) : $mail['body'], 'html' => '');
+        }
         $parts = array('text' => '', 'html' => '');
         foreach (explode('--' . $match[1], $mail['body']) as $part) {
             list($headers, $body) = explode("\n\n", str_replace("\r\n", "\n", ltrim($part)), 2) + array('', '');
@@ -197,18 +199,27 @@ class Scenario {
         $this->guest->open($this->made['Ada'])->sees('Ada Moss');
     }
 
-    /** @param $people array  name => person */
-    private function join(array $people) {
+    /**
+     * @param $people array  name => person
+     * @param $isPending boolean  whether administrators have to approve new members
+     */
+    private function join(array $people, $isPending = false) {
         foreach ($people as $person) { $person->open('/sign-up'); }
         sleep(3); // people need some time to fill in a form
         foreach ($people as $name => $person) {
             $token = $person->data('doSignUp')['captchaToken'];
-            $person->submit('doSignUp', array('emailAddress' => strtolower(strtok($name, ' ')) . "-$this->run@example.com", 'password' => self::PASSWORD, 'passwordConfirmation' => self::PASSWORD,
+            $person->submit('doSignUp', array('emailAddress' => $this->addressOf($name), 'password' => self::PASSWORD, 'passwordConfirmation' => self::PASSWORD,
                     'birthdateMonth' => '4', 'birthdateDay' => '12', 'birthdateYear' => '1988', 'tosAgree' => 'true', 'captchaValue' => self::captcha($token)));
             $person->submit('createProfile', array('fullName' => $name, 'photo' => $this->picture($name, 'jpeg', 500, 500), 'location' => 'Greenfield', 'country' => 'GB'));
-            $person->open('/')->sees($name);
+            if ($isPending) { $person->sees('pending approval'); } else { $person->open('/')->sees($name); }
         }
     }
+
+    /** Returns a person's e-mail address; see join(). */
+    private function addressOf($name) {
+        return strtolower(strtok($name, ' ')) . "-$this->run@example.com";
+    }
+
     public function photos() {
         $this->ada->open('/photo/photo/new')->submit('add_photos_form', array('photo01' => $this->picture('Red Tulips'), 'photo02' => $this->picture('Blue Asters', 'png', 900, 1200), 'photo03' => $this->picture('White Lilies', 'webp', 2000, 1100)));
         $names = array_keys($this->ada->form('updateMultiple') ? $this->fieldsOf($this->ada, 'updateMultiple') : array());
@@ -486,10 +497,10 @@ class Scenario {
         return $person->find('//input[@name="friends[]"]')[0]->getAttribute('value');
     }
 
-    /** Returns the first address in a mail that leads to a page whose path contains the given word. */
+    /** Returns the first address in a mail that leads to a page whose path contains the given word (or whose parameters do, if it ends in “=”). */
     private function addressIn(array $mail, $word) {
         preg_match_all('~' . preg_quote($this->url, '~') . '[^\s<>"]*~', $mail['text'], $matches);
-        foreach ($matches[0] as $address) { if ($word === '' || strpos((string) parse_url($address, PHP_URL_PATH), $word) !== false) { return $address; } }
+        foreach ($matches[0] as $address) { if ($word === '' || strpos(substr($word, -1) === '=' ? $address : (string) parse_url($address, PHP_URL_PATH), $word) !== false) { return $address; } }
         throw new RuntimeException("The mail “{$mail['subject']}” contains no address with “{$word}”:\n$mail[text]");
     }
 
@@ -580,6 +591,285 @@ class Scenario {
         $this->same('#123456', $this->olivia->open('/main/appearance/edit')->data('xg_appearance')['siteLinkColor'], 'The saved colour');
         $this->ada->open('/profiles/appearance/edit');
         $this->ada->open('/main/appearance/edit', 403);
+    }
+
+    /** The owner's page about search engines. */
+    public function seo() {
+        $this->ben->open('/main/site/seo', 403);
+        $values = array('google' => '<meta name="google-site-verification" content="abc-DEF_123" />', 'bing' => 'no "code" at all', 'twitter' => 'https://x.com/gardenfriends/', 'same_as' => "https://www.instagram.com/gardenfriends\njavascript:alert(1)",
+                'redirects' => "/old-page.html /photo\n/neu → https://example.org/new", 'robots' => "Disallow: /secret\n<b>rubbish</b>", 'ai_training' => 'N', 'picture' => $this->picture('Preview', 'jpeg', 1200, 630));
+        $this->olivia->open('/main/site/seo')->submit('xg_seo_form', array('redirects' => '/only-one'))->sees('cannot be read: 1');
+        $this->olivia->submit('xg_seo_form', $values)->sees('successfully saved');
+        $this->same('abc-DEF_123', $this->metaOf('/', 'google-site-verification'), 'The verification code of Google');
+        $this->same(null, $this->metaOf('/', 'msvalidate.01'), 'A verification code that is none');
+        $this->same('@gardenfriends', $this->metaOf('/', 'twitter:site'), 'The account on X');
+        $this->same('1200', $this->metaOf('/', 'og:image:width'), 'The width of the picture for previews');
+        $this->ok(strpos($this->guest->body, 'https://www.instagram.com/gardenfriends') !== false && strpos($this->guest->body, 'javascript:alert') === false, 'The pages elsewhere are wrong');
+        $this->guest->open('/old-page.html')->sees('All Photos');
+        $this->guest->open('/robots.txt');
+        $this->ok(strpos($this->guest->body, 'User-agent: GPTBot') !== false && strpos($this->guest->body, "Disallow: /secret\n") !== false && strpos($this->guest->body, 'rubbish') === false, 'robots.txt is wrong');
+        $this->same(200, $this->guest->open('/sitemap.xml')->status, 'The sitemap');
+
+        // Hidden from search engines
+        $this->olivia->open('/main/site/seo')->submit('xg_seo_form', array('visible' => 'N', 'redirects' => '', 'picture_action' => 'remove'));
+        $this->ok(strpos((string) $this->metaOf('/', 'robots'), 'noindex') === 0, 'The network can still be listed');
+        $this->guest->open('/sitemap.xml', 404);
+        $this->guest->open('/old-page.html', 404);
+        $this->olivia->open('/main/site/seo')->submit('xg_seo_form', array('visible' => 'Y', 'ai_training' => 'Y'));
+        $this->ok(strpos((string) $this->metaOf('/', 'robots'), 'index') === 0, 'The network is not listed again');
+        $this->ok(strpos($this->guest->open('/robots.txt')->body, 'GPTBot') === false, 'Robots for training are still refused');
+    }
+
+    /** The owner's pages about e-mail, protection, uploads, policies, and taking the network offline. */
+    public function system() {
+        $this->ben->open('/main/site/system', 403);
+        $this->guest->open('/main/site/system')->sees('Sign In');
+        $this->olivia->open('/main/site/system')->sees('MB');
+        $this->olivia->submit('xg_system_mail', array('footer' => 'Garden Lane 1, <b>Greenville</b>', 'from' => 'nobody'))->sees('The email address is not valid.');
+        $this->olivia->submit('xg_system_mail', array('transport' => 'smtp', 'host' => '', 'from' => ''))->sees('Please enter the name of the mail server');
+        $this->olivia->open('/main/site/system')->submit('xg_system_mail', array('footer' => 'Garden Lane 1, <b>Greenville</b>', 'from' => 'garden@example.com'), 200, 'test=1')->sees('A test email is on its way');
+        $mail = $this->mail($this->email, 'Test email from');
+        $this->ok(strpos($mail['text'], 'can send emails') !== false, 'The test e-mail is wrong');
+        $this->olivia->submit('xg_system_signup', array('service' => 'turnstile', 'site_key' => 'abc'))->sees('Please enter both keys');
+        $this->olivia->open('/main/site/system')->submit('xg_system_uploads', array('max_upload_mb' => '300'));
+        $this->same('300', $this->olivia->data('xg_system_uploads')['max_upload_mb'], 'The largest upload');
+        $this->olivia->submit('xg_system_work', array())->sees('The waiting work has been done');
+        $this->olivia->submit('xg_system_cache', array());
+
+        // Policies
+        $this->guest->open('/privacy')->sees('This page explains which data');
+        $this->olivia->open('/main/site/policies')->submit('xg_policies_form', array('privacyPolicy' => '<h2>Our garden</h2><p>We keep <b>seeds</b> only.</p><script>bad()</script>'))->sees('Your own text is used');
+        $this->guest->open('/privacy')->sees('We keep seeds only.')->doesNotSee('bad()');
+        $this->guest->open('/terms')->sees('Terms of Service');
+        $this->olivia->submit('xg_policies_form', array('privacyPolicy_general' => '1'));
+        $this->guest->open('/privacy')->sees('This page explains which data');
+
+        // Offline
+        $this->olivia->open('/main/admin/manage')->submit('setOnline', array())->sees('Your network is offline');
+        $this->guest->open('/', 503)->sees('is offline');
+        $this->ben->open('/photo', 503)->sees('Sign Out');
+        $this->ben->open('/main/authorization/signOut')->sees('You are signed in as Ben Fern'); // a plain link only asks
+        $this->guest->open('/sitemap.xml', 503);
+        $this->guest->open('/sign-in')->sees('Password');
+        $this->olivia->open('/')->sees('Garden');
+        $this->olivia->open('/main/admin/manage')->submit('setOnline', array())->sees('Your network is online');
+        $this->guest->open('/');
+        $this->guest->open('/chat', 404);
+        $this->guest->open('/opensocial', 404);
+    }
+
+    /** Who may see and join the network, and what members may do. */
+    public function privacy() {
+        $this->ada->open('/main/privacy/edit', 403);
+        $form = 'xg_privacy_form';
+        $this->olivia->open('/main/privacy/edit')->submit($form, array('access' => 'homepage'))->sees('successfully saved');
+        $this->guest->open('/')->sees('Garden Friends');
+        $this->guest->open('/photo')->sees('click here to sign up');
+        $this->ok(strpos($this->guest->url, 'sign') !== false, 'Visitors can see photos: ' . $this->guest->url);
+        $this->ada->open('/photo')->sees('All Photos');
+
+        $this->olivia->submit($form, array('access' => 'invited'));
+        $this->guest->open('/');
+        $this->ok(strpos($this->guest->url, 'sign') !== false, 'Visitors can see a private network: ' . $this->guest->url);
+        $this->guest->open('/sitemap.xml', 404);
+        $this->ok(preg_match('/^Disallow: \/$/m', $this->guest->open('/robots.txt')->body) === 1, 'Robots may read a private network');
+        $this->guest->open('/sign-up')->doesNotSee('Birthday');
+        $address = $this->olivia->find('//input[@id="xg_invitation_url"]')[0]->getAttribute('value');
+        (new Visitor('Invited', $this->url))->open($address)->sees('Birthday');
+        $this->olivia->press('Create New Invitation Link');
+        $this->ok($this->olivia->find('//input[@id="xg_invitation_url"]')[0]->getAttribute('value') !== $address, 'The invitation link is still the old one');
+        (new Visitor('Too late', $this->url))->open($address)->doesNotSee('Birthday');
+
+        $this->olivia->submit($form, array('access' => 'members', 'groupCreation' => 'N', 'eventCreation' => 'N'));
+        $this->guest->open('/sign-up')->sees('Birthday');
+        $this->ben->open('/groups/group/new', 403);
+        $this->ben->open('/events/event/new')->doesNotSee('Add an event');
+        $this->ok(strpos($this->ben->url, 'event/new') === false, 'Members can add events although they may not');
+        $this->olivia->submit($form, array('access' => 'everything', 'groupCreation' => 'Y', 'eventCreation' => 'Y'));
+        $this->ben->open('/groups/group/new');
+        $this->guest->open('/photo')->sees('All Photos');
+        $this->ok(strpos($this->guest->open('/sitemap.xml')->body, 'sitemap-photo-1.xml') !== false, 'The photos are not public again');
+        $this->ok(strpos($this->guest->body, 'sitemap-user-1.xml') !== false, 'The profiles of members are missing in the sitemap');
+    }
+
+    /** The administrators' pages about profile questions, latest activity, badges, and messages to everybody. */
+    public function settings() {
+        // Profile questions
+        $form = 'xg_questions_form';
+        $new = count($this->olivia->open('/main/membership/questions')->find('//ul[@data-sortable="questions"]/li'));
+        $this->olivia->submit($form, array("questions[$new][question_title]" => 'Favourite <b>season</b>', "questions[$new][answer_type]" => 'select'))->sees('Please enter the choices for “Favourite season”');
+        $this->olivia->submit($form, array("questions[$new][answer_choices]" => 'Spring, Summer , Autumn,,Winter', "questions[$new][required]" => '1'))->sees('successfully saved');
+        $this->olivia->submit($form, array('questions[' . ($new + 1) . '][question_title]' => 'Shoe size', 'questions[' . ($new + 1) . '][private]' => '1'));
+        $this->same('Spring, Summer, Autumn, Winter', $this->olivia->data($form)["questions[$new][answer_choices]"], 'The choices');
+        $this->olivia->submit($form, array(), 200, 'move=' . ($new + 1) . ':-1');
+        $this->same('Shoe size', $this->olivia->data($form)["questions[$new][question_title]"], 'The question that was moved up');
+        $this->ada->open('/profiles/settings/editProfileInfo')->sees('Favourite season')->sees('Shoe size')->sees('Autumn');
+        $this->olivia->submit($form, array(), 200, 'remove=' . $new);
+        $this->ada->open('/profiles/settings/editProfileInfo')->sees('Favourite season')->doesNotSee('Shoe size');
+        $this->ben->open('/main/membership/questions', 403);
+
+        // Latest activity
+        $this->olivia->open('/main/activity/edit')->submit('activity_form', array('logNewMembers' => 'N'));
+        $this->ok(! in_array('Y', (array) ($this->olivia->data('activity_form')['logNewMembers'] ?? ''), true), 'The setting for new members');
+        $this->olivia->submit('activity_form', array('logNewMembers' => 'Y'));
+        $this->olivia->submit('activity_message_form', array('custommessage' => 'The <i>greenhouse</i> is open & warm'), 200, 'addMessage=custom');
+        $this->guest->open('/activity')->sees('greenhouse');
+        $this->olivia->open('/main/activity/edit')->submit('activity_message_form', array(), 200, 'addMessage=fact');
+        $this->guest->open('/activity')->sees('members');
+
+        // Badges
+        $this->olivia->open('/main/embeddable/edit')->submit('xg_embed_settings', array('bgColor' => '#ABCDEF'));
+        $this->same('#ABCDEF', strtoupper($this->olivia->data('xg_embed_settings')['bgColor']), 'The colour of badges');
+
+        // A message to everybody
+        $this->ben->open('/main/membership/broadcast', 403);
+        $this->olivia->open('/main/membership/broadcast')->submit('xg_broadcast_form', array('subject' => 'Harvest & feast', 'body' => "Bring a <basket>.\nSee you there!"))->sees('Your message has been sent');
+        $mail = $this->mail($this->addressOf('Ben Fern'), 'Harvest & feast');
+        $this->ok(strpos($mail['text'], 'See you there!') !== false, 'The message to everybody is incomplete');
+        $this->ok($this->hasMail($this->email), 'The sender got no copy');
+    }
+
+    /** Administrators accept, promote, ban and remove members. */
+    public function management() {
+        $privacy = 'xg_privacy_form';
+        $list = 'xg_member_form';
+        $box = function (Visitor $admin, $name) {
+            $boxes = $admin->find('//form[@id="xg_member_form"]//input[@aria-label="' . $name . '"]');
+            return $boxes ? $boxes[0]->getAttribute('name') : null;
+        };
+        // New members need an administrator's approval
+        $this->olivia->open('/main/privacy/edit')->submit($privacy, array('approveMembers' => 'Y'));
+        $dora = new Visitor('Dora', $this->url);
+        $emil = new Visitor('Emil', $this->url);
+        $this->join(array('Dora Vale' => $dora, 'Emil Stone' => $emil), true);
+        $dora->open('/photo')->sees('pending approval');
+        $dora->open('/photo/photo/new')->sees('must be approved');
+        $this->guest->open('/members')->doesNotSee('Dora Vale');
+        $this->ada->open('/main/membership/listPending', 403);
+        $this->olivia->open('/main/admin/manage')->sees('2 New Members');
+        $this->ok(strpos($this->mail($this->email, 'new member to approve')['text'], 'Emil Stone') !== false, 'The mail to the administrator does not name the new member');
+        $this->olivia->open('/main/membership/listPending')->sees('Dora Vale')->sees('Emil Stone');
+        $this->olivia->submit($list, array(), 422, 'operation=accept')->sees('Please select');
+        $this->olivia->open('/main/membership/listPending')->submit($list, array($box($this->olivia, 'Dora Vale') => 'on'), 200, 'operation=accept');
+        $dora->open('/photo')->doesNotSee('pending approval');
+        $this->mail($this->addressOf('Dora Vale'), 'Garden Friends');
+        $this->olivia->open('/main/membership/listPending')->submit($list, array($box($this->olivia, 'Emil Stone') => 'on'), 200, 'operation=decline')->doesNotSee('Emil Stone');
+        $emil->open('/')->sees('Sign In');
+        $emil->open('/sign-in')->submit('doSignIn', array('emailAddress' => $this->addressOf('Emil Stone'), 'password' => self::PASSWORD));
+        $this->olivia->open('/main/privacy/edit')->submit($privacy, array('approveMembers' => 'N'));
+
+        // Another administrator
+        $this->ben->open('/main/admin/manage', 403);
+        $this->olivia->open('/main/membership/listMembers')->submit($list, array($box($this->olivia, 'Ben Fern') => 'on'), 200, 'operation=promote');
+        $this->ben->open('/main/admin/manage')->sees('Members')->doesNotSee('Search Engines');
+        $this->ben->open('/main/site/system', 403);
+        $this->ben->open('/main/membership/listMembers')->sees('Dora Vale');
+        $this->same(null, $box($this->ben, 'Olivia Owner'), 'The box for choosing the owner');
+        $this->same(0, count($this->ben->find('//button[@value="promote"]')), 'Buttons for making somebody an administrator, as seen by another administrator');
+        $csv = $this->ben->open('/main/membership/downloadMemberData')->body;
+        $this->ok(strpos($csv, $this->addressOf('Dora Vale')) !== false && strpos($csv, 'Cora Reed') !== false, 'The table of members is incomplete');
+        $this->ada->open('/main/membership/downloadMemberData', 403);
+
+        // Somebody who misbehaves
+        $dora->open('/photo/photo/new')->submit('add_photos_form', array('photo01' => $this->picture('Nettles')))->submit('editMultiplePhotosForm');
+        $this->ada->open('/photo')->sees('nettles');
+        $dora->open($this->made['photo'])->submit('comment_form', array('comment' => 'Buy cheap fertilizer!'));
+        $this->ben->open('/main/membership/listMembers')->press('Ban from Network', 200, array($box($this->ben, 'Dora Vale') => 'on'));
+        $dora->open('/')->sees('banned');
+        $dora->open('/photo/photo/new')->sees('banned');
+        $this->guest->open('/photo')->doesNotSee('nettles');
+        $this->guest->open($this->made['photo'])->doesNotSee('fertilizer');
+        $this->guest->open('/members')->doesNotSee('Dora Vale');
+        $this->ben->open('/main/membership/listBanned')->sees('Dora Vale')->submit($list, array($box($this->ben, 'Dora Vale') => 'on'));
+        $dora->open('/')->doesNotSee('banned')->sees('Dora Vale');
+        $this->guest->open('/members')->sees('Dora Vale');
+        $this->olivia->open('/main/membership/listAdministrators')->sees('Ben Fern')->submit($list, array($box($this->olivia, 'Ben Fern') => 'on'), 200, 'operation=demote');
+        $this->ben->open('/main/admin/manage', 403);
+
+        // Invitations that nobody has answered
+        $this->olivia->open('/invite')->submit('invite_by_emails', array('emailAddresses' => "greta-$this->run@example.com, hugo-$this->run@example.com"));
+        $this->mail("greta-$this->run@", 'Garden Friends');
+        $this->olivia->open('/main/membership/listInvited')->sees("greta-$this->run@example.com");
+        $this->olivia->submit($list, array($box($this->olivia, "hugo-$this->run") => 'on'), 200, 'operation=resend')->sees('resent');
+        $this->olivia->open('/main/membership/listInvited')->submit($list, array($box($this->olivia, "greta-$this->run") => 'on'), 200, 'operation=cancel');
+        $this->olivia->open('/main/membership/listInvited')->sees("hugo-$this->run@example.com")->doesNotSee("greta-$this->run@example.com");
+    }
+
+    /** What members do with their accounts: a forgotten password, a new address, less e-mail, and leaving. */
+    public function account() {
+        $fay = new Visitor('Fay', $this->url);
+        $this->join(array('Fay Reed' => $fay));
+        $address = $this->addressOf('Fay Reed');
+        // A forgotten password
+        $phone = new Visitor("Fay's phone", $this->url);
+        $phone->open('/sign-in')->follow('Forgot your password')->submit('doRequestPasswordReset', array('emailAddress' => $address))->sees('sent you an email');
+        $link = $this->addressIn($this->mail($address, 'password'), 'reset=');
+        $phone->open($link)->submit('updatePassword', array('password' => 'short'))->sees('at least 8');
+        $phone->submit('updatePassword', array('password' => 'lavender and thyme'));
+        $phone->open('/profiles/settings/editProfileInfo')->sees('Fay Reed');
+        $fay->open('/profiles/settings/editProfileInfo')->sees('Password'); // the other browser has to sign in again
+        $this->ok(strpos($fay->url, 'signIn') !== false, 'Other browsers stay signed in after the password has been changed');
+        (new Visitor('Thief', $this->url))->open($link)->sees('no longer valid');
+        $fay->open('/sign-in')->submit('doSignIn', array('emailAddress' => $address, 'password' => self::PASSWORD));
+        $fay->submit('doSignIn', array('password' => 'lavender and thyme'))->open('/')->sees('Fay Reed');
+        // A new password, with the current one
+        $fay->open('/profiles/settings/editPassword')->submit('updatePassword', array('currentPassword' => 'wrong one', 'newPassword' => 'rosemary & sage', 'confirmPassword' => 'rosemary & sage'));
+        $fay->submit('updatePassword', array('currentPassword' => 'lavender and thyme', 'newPassword' => 'rosemary & sage', 'confirmPassword' => 'rosemary & sage'))->sees('successfully saved');
+
+        $newAddress = "flower-$this->run@example.com";
+        // A new e-mail address. The former one can be restored in case somebody else has done it
+        $fay->open('/profiles/settings/editEmailAddress')->submit('updateEmailAddress', array('emailAddress' => $newAddress, 'password' => 'wrong one'));
+        $fay->submit('updateEmailAddress', array('emailAddress' => $newAddress, 'password' => 'rosemary & sage'))->sees($newAddress);
+        $undo = $this->addressIn($this->mail($address, 'email address'), 'restoreEmailAddress');
+        $phone->open($undo)->sees($address)->submit('restoreEmailAddress')->submit('updatePassword', array('password' => 'mint and parsley'));
+        $phone->open('/profiles/settings/editProfileInfo')->sees($address)->doesNotSee($newAddress);
+        $fay->open('/profiles/settings/editProfileInfo');
+        $this->ok(strpos($fay->url, 'signIn') !== false, 'Whoever changed the address is still signed in');
+        (new Visitor('Thief', $this->url))->open($undo)->sees('no longer valid');
+        $fay = $phone;
+
+        // Less e-mail, without signing in
+        $fay->open('/');
+        $page = $this->guest->open('/members')->link('Fay Reed');
+        $this->ada->open($page)->submit('friendrequest/create', array('message' => 'Hello Fay'));
+        $mail = $this->mail($address, 'Ada Moss');
+        $link = $this->addressIn($mail, 'unsubscribe');
+        $this->ok(strpos(json_encode($mail['headers']), 'List-Unsubscribe=One-Click') !== false, 'Mail programs cannot offer to unsubscribe');
+        $anybody = new Visitor('Mail program', $this->url);
+        $anybody->open($link)->sees('Fay Reed')->submit('blockSender')->sees('Ada Moss');
+        $anybody->open($link)->submit('blockKind');
+        $this->ok(! isset($fay->open('/profiles/profile/emailSettings')->data('settings_form')['emailFriendRequestPref']), 'The kind of e-mail is still switched on');
+        $this->olivia->open($page)->submit('friendrequest/create', array('message' => 'Hello again'));
+        sleep(1);
+        $this->ok(! $this->hasMailWith($address, 'Olivia Owner'), 'An e-mail of a kind that was switched off');
+        $anybody->request('POST', str_replace('&amp;', '&', $link), array('List-Unsubscribe' => 'One-Click'));
+        $anybody->open($link)->submit('blockAll');
+        $anybody->open('/unsubscribe?code=nonsense')->sees('This link is not complete');
+
+        // Leaving. Everything that belongs to the person goes
+        $fay->open('/photo/photo/new')->submit('add_photos_form', array('photo01' => $this->picture('Foxgloves')))->submit('editMultiplePhotosForm');
+        $this->ada->open('/photo')->follow('Foxgloves');
+        $photo = $this->ada->url;
+        $fay->open('/profiles/settings/editProfileInfo')->press('Leave Garden Friends');
+        $fay->open('/')->sees('Sign In');
+        $this->guest->open($page, 404);
+        $this->guest->open($photo, 404);
+        $fay->open('/sign-in')->submit('doSignIn', array('emailAddress' => $address, 'password' => 'mint and parsley'));
+        $this->olivia->open('/main/membership/listMembers')->doesNotSee('Fay Reed');
+    }
+
+    private function hasMailWith($to, $words) {
+        foreach ($this->mails && is_file($this->mails) ? file($this->mails) : array() as $line) {
+            $mail = json_decode($line, true);
+            if (strpos($mail['to'], $to) !== false && strpos($mail['subject'], $words) !== false) { return true; }
+        }
+        return false;
+    }
+
+    /** Returns the content of a <meta> element of a page as signed-out people get it. */
+    private function metaOf($page, $name) {
+        $elements = $this->guest->open($page)->find("//meta[@name='$name' or @property='$name']");
+        return $elements ? $elements[0]->getAttribute('content') : null;
     }
 
     /** Tries every choice of every box on a page. Returns the addresses to which the settings were sent. */

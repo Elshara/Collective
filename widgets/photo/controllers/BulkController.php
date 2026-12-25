@@ -15,22 +15,6 @@ class Photo_BulkController extends W_Controller {
     }
 
     /**
-     * Sets the privacy level of a chunk of objects created by the Photo module.
-     *
-     * @param   $limit integer          Maximum number of content objects to change (approximate).
-     * @param   $privacyLevel  string   Privacy level to swtich to: 'private' or 'public'.
-     * @return  array                   'changed' => the number of content objects deleted,
-     *                                  'remaining' => 1 or 0 depending on whether or not there are content objects remaining to set privacy of.
-     */
-    public function action_setPrivacy($limit = null, $privacyLevel = null) {
-        XG_SecurityHelper::redirectIfNotOwner();
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
-        if ($privacyLevel !== 'public' && $privacyLevel !== 'private') { throw new Exception("privacyLevel must be 'public' or 'private'"); }
-        $this->_widget->includeFileOnce('/lib/helpers/Photo_BulkHelper.php');
-        return Photo_BulkHelper::setPrivacy($limit, ($privacyLevel === 'private'));
-    }
-
-    /**
      * Remove all content by the specified user. Arguments start as null
      * so we can make sure this action is only called by dispatch from
      * another action.

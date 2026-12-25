@@ -21,11 +21,7 @@ $row = function ($i, $tab) use ($visibilities) {
                 <label class="xg_check"><input type="checkbox" name="<?= $name ?>[windowTarget]" value="_blank"<?= $tab->windowTarget ? ' checked' : '' ?>><span><?= xg_html('OPEN_IN_NEW_WINDOW') ?></span></label>
             </div>
             <?php if (! $isNew) { ?>
-                <span class="xg_row_buttons">
-                    <button type="submit" name="move" value="<?= $i ?>:-1" data-move="-1" title="<?= xg_html('MOVE_UP') ?>" aria-label="<?= xg_html('MOVE_UP') ?>"><?= xg_icon('up') ?></button>
-                    <button type="submit" name="move" value="<?= $i ?>:1" data-move="1" title="<?= xg_html('MOVE_DOWN') ?>" aria-label="<?= xg_html('MOVE_DOWN') ?>"><?= xg_icon('down') ?></button>
-                    <button type="submit" name="remove" value="<?= $i ?>" title="<?= xg_html('REMOVE') ?>" aria-label="<?= xg_html('REMOVE') ?>"><?= xg_icon('close') ?></button>
-                </span>
+                <?= Index_ManageHelper::rowButtons($i) ?>
             <?php }
         } ?>
     </li>

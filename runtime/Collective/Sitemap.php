@@ -34,7 +34,7 @@ final class Collective_Sitemap {
     private static function index(): string {
         $origin = Collective_Request::origin();
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<sitemap><loc>$origin/sitemap-main-1.xml</loc></sitemap>\n";
-        $counts = Collective_Db::all('SELECT type, COUNT(*) AS number, MAX(created) AS newest FROM {content} WHERE type IN (' . Collective_Db::marks(XG_SeoHelper::TYPES) . ') AND is_private = 0 GROUP BY type', XG_SeoHelper::TYPES);
+        $counts = Collective_Db::all('SELECT type, COUNT(*) AS number, MAX(created) AS newest FROM {content} WHERE type IN (' . Collective_Db::marks(XG_SeoHelper::TYPES) . ") AND (is_private = 0 OR type = 'User') GROUP BY type", XG_SeoHelper::TYPES);
         foreach ($counts as $row) {
             $parts = (int) ceil($row['number'] / self::SIZE);
             for ($part = 1; $part <= $parts; $part++) {
@@ -73,14 +73,13 @@ final class Collective_Sitemap {
     }
 
     private static function objects(string $type, int $part): string {
-        $condition = '';
-        $parameters = array($type);
+        $condition = ' AND c.is_private = 0';
         if ($type === 'User') {
             // Empty profiles, which are mostly those of spammers, do not help the network
             $condition = " AND (EXISTS (SELECT 1 FROM {content} other WHERE other.contributor = c.title_key AND other.type IN ('Topic', 'BlogPost', 'Photo', 'Video', 'Event', 'Comment', 'TopicCommenterLink'))
                     OR EXISTS (SELECT 1 FROM {content_attribute} a WHERE a.content_id = c.id AND a.name = 'thumbnailUrl' AND a.text_key <> ''))";
         }
-        $ids = Collective_Db::column("SELECT c.id FROM {content} c WHERE c.type = ? AND c.is_private = 0$condition ORDER BY c.id LIMIT " . self::SIZE . ' OFFSET ' . ($part - 1) * self::SIZE, $parameters);
+        $ids = Collective_Db::column("SELECT c.id FROM {content} c WHERE c.type = ?$condition ORDER BY c.id LIMIT " . self::SIZE . ' OFFSET ' . ($part - 1) * self::SIZE, array($type));
         $paths = Collective_Routes::pathsOf($ids);
         $origin = Collective_Request::origin();
         $xml = self::start();

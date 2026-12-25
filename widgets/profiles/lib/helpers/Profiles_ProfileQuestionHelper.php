@@ -6,40 +6,55 @@ class Profiles_ProfileQuestionHelper {
         return unserialize(urldecode($w->config['profileQuestions']));
     }
 
-    public static function putQuestions(W_Widget $w, $questions) {
-        $sortedQuestions = array();
-        foreach ($questions as $question) {
-            $position = $question['position'] - 1;
-            unset($question['position']);
-            //  Don't overwrite a question - if there's a position conflict,
-            //    move to the next available position
-            while (isset($sortedQuestions[$position])) {
-                $position++;
-            }
-            $sortedQuestions[$position] = $question;
-        }
-        ksort($sortedQuestions);
-        $w->config['profileQuestions'] =
-                urlencode(serialize(array_values($sortedQuestions)));
+    /** Returns the types of questions: name => label */
+    public static function types() {
+        return array('text' => xg_text('ONE_LINE_ANSWER'), 'textarea' => xg_text('LONGER_ANSWER'), 'select' => xg_text('MULTIPLE_CHOICE'),
+                'date' => xg_text('DATE'), 'url' => xg_text('WEBSITE_ADDRESS'));
     }
 
-    public static function prepareQuestionsFromSubmittedArray($ar) {
+    /**
+     * Reads the questions that an administrator entered. Entries without a title are left out.
+     *
+     * @param $rows array  entries with the keys of a question
+     * @return array  the questions, and an error message or null
+     */
+    public static function fromForm($rows) {
         $questions = array();
-        foreach ($ar as $k => $v) {
-            if (preg_match('@^(question_title|answer_type|required|private|answer_choices|answer_multiple|position|questionCounter)_(\d+)$@u', $k, $matches)) {
-                $questionField = $matches[1];
-                $questionNumber = $matches[2];
-                if (! isset($questions[$questionNumber])) { $questions[$questionNumber] = array(); }
-                $questions[$questionNumber][$questionField] = $v;
+        $error = null;
+        foreach ($rows as $row) {
+            $question = array('question_title' => mb_substr(trim(strip_tags((string) ($row['question_title'] ?? ''))), 0, 200), 'answer_type' => (string) ($row['answer_type'] ?? ''));
+            if ($question['question_title'] === '') { continue; }
+            if (! isset(self::types()[$question['answer_type']])) { $question['answer_type'] = 'text'; }
+            if (ctype_digit((string) ($row['questionCounter'] ?? ''))) { $question['questionCounter'] = (string) $row['questionCounter']; }
+            foreach (array('required', 'private') as $name) { if (! empty($row[$name])) { $question[$name] = 'on'; } }
+            if ($question['answer_type'] === 'select') {
+                $choices = array_unique(array_filter(array_map('trim', explode(',', strip_tags((string) ($row['answer_choices'] ?? '')))), 'strlen'));
+                $question['answer_choices'] = implode(',', $choices);
+                if (! empty($row['answer_multiple'])) { $question['answer_multiple'] = 'on'; }
+                if (! $choices) { $error = $error ?: xg_text('PLEASE_ENTER_CHOICES_FOR', $question['question_title']); }
             }
+            $questions[] = $question;
         }
-        // Remove blank questions
-        foreach ($questions as $n => $fields) {
-            if (! (isset($fields['question_title']) && mb_strlen(trim($fields['question_title'])))) {
-                unset($questions[$n]);
-            }
+        return array($questions, $error);
+    }
+
+    /**
+     * Saves the questions. New questions, and questions whose answers must be stored in another way, get a new number,
+     * so that answers to an old question are never shown for a new one.
+     */
+    public static function save(W_Widget $widget, $questions) {
+        $existing = array();
+        foreach (self::getQuestions($widget) as $question) { $existing[$question['questionCounter']] = $question; }
+        $counter = self::maxCounter($existing);
+        foreach ($questions as $i => $question) {
+            $old = $existing[$question['questionCounter'] ?? ''] ?? null;
+            if ($old && self::areQuestionsCompatible($question, $old)) { continue; }
+            unset($question['questionCounter']);
+            $questions[$i]['questionCounter'] = self::updateUserShapeForQuestion($question, $widget, $counter);
+            $counter = max($counter, $questions[$i]['questionCounter']);
         }
-        return array_values($questions);
+        $widget->config['profileQuestions'] = urlencode(serialize(array_values($questions)));
+        $widget->saveConfig();
     }
 
     public static function areQuestionsCompatible($q1, $q2) {
@@ -50,10 +65,6 @@ class Profiles_ProfileQuestionHelper {
         else {
             return ($q2['answer_type'] !== 'date');
         }
-    }
-
-    public static function incrementQuestionCounter(W_Widget $w) {
-       return ($w->config['questionCounter'] = $w->config['questionCounter'] + 1);
     }
 
     public static function attributeNameForQuestion($question, $widget) {

@@ -115,6 +115,9 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'membership', 'actionName' => 'questions'), // BAZ-7608  [Jon Aquino 2008-05-13]
     );
 
+    /** Widgets that depended on servers which no longer exist: Ning's chat, and the directory of OpenSocial applications. Their pages are not found. */
+    const RETIRED_WIDGETS = array('chat', 'opensocial');
+
     /**
      * Which routes are allowed for all in public apps in which nonregistered users can only see the homepage?
      * MAKE SURE this contains whatever $publicFallbackRoute is set to, so that the fallback route can be
@@ -125,11 +128,6 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'banned'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'pending'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
-        array('widgetName' => 'chat', 'controllerName' => 'index', 'actionName' => 'read'),
-        array('widgetName' => 'chat', 'controllerName' => 'index', 'actionName' => 'startChat'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'activity', 'actionName' => '10_activity'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'persistence', 'actionName' => '10_persistence'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'person', 'actionName' => '10_person'),
       );
 
     /**
@@ -141,11 +139,6 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'banned'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'pending'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
-        array('widgetName' => 'chat', 'controllerName' => 'index', 'actionName' => 'read'),
-        array('widgetName' => 'chat', 'controllerName' => 'index', 'actionName' => 'startChat'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'activity', 'actionName' => '10_activity'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'persistence', 'actionName' => '10_persistence'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'person', 'actionName' => '10_person'),
     );
 
     /**
@@ -160,11 +153,6 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'banned'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'pending'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
-        array('widgetName' => 'chat', 'controllerName' => 'index', 'actionName' => 'read'),
-        array('widgetName' => 'chat', 'controllerName' => 'index', 'actionName' => 'startChat'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'activity', 'actionName' => '10_activity'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'persistence', 'actionName' => '10_persistence'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'person', 'actionName' => '10_person'),
     );
 
     /**
@@ -174,9 +162,6 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'authorization', 'actionName' => 'editPassword'),
         array('widgetName' => 'main', 'controllerName' => 'authorization', 'actionName' => 'updatePassword'),
         array('widgetName' => 'main', 'controllerName' => 'members', 'actionName' => '10_featured'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'activity', 'actionName' => '10_activity'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'persistence', 'actionName' => '10_persistence'),
-        array('widgetName' => 'opensocial', 'controllerName' => 'person', 'actionName' => '10_person'),
 
     );
 
@@ -502,8 +487,7 @@ class XG_App extends XG_ConfigCachingApp {
                 list($r, $html) = $widget->capture($route['controllerName'], 'overridePrivacy', array($route['actionName']));
                 $isAllowed = (boolean) $r;
             }
-        } catch (Exception $e) {
-            error_log("Can't check override for route: " . implode('/',(array) $route));
+        } catch (NF_Exception $e) { // no such widget
         }
         return $isAllowed;
     }
@@ -705,27 +689,7 @@ class XG_App extends XG_ConfigCachingApp {
             $widget->saveConfig();
         }
 
-        // Mark ALL content objects in the app as private if the app is private!
-        //   Yes, this is painful!  see http://home.ninginc.com:8888/x/OCQ
-        if (XG_App::appIsPrivate()) {
-            $objects = array();
-            $start = 0;
-            //TODO Create should not be captialized here, surely?
-            $query = XN_Query::Create('Content')
-                    ->filter('owner')
-                    ->filter('isPrivate', '=', false);
-            do {
-                //  do only 20 at a time to avoid using a lot of memory at once
-                $results = $query->begin($start)->end($start + 20)->execute();
-                $start += $query->getResultSize();
-                $objects = array_merge((array) $objects, (array) $results);
-            } while (xg_count($results) > 0);
-
-            foreach ($objects as $object) {
-                $object->isPrivate = true;
-                $object->save();
-            }
-        }
+        if (XG_App::appIsPrivate()) { XG_PrivacyHelper::setContentPrivacy(true); }
 
         //  Initialize badge and widget configuration (BAZ-3726)
         XG_Version::createBadgeAndPlayerConfig(true);
@@ -1012,8 +976,7 @@ class XG_App extends XG_ConfigCachingApp {
      * @return  boolean
      */
     public static function openSocialEnabled() {
-        return false; // OpenSocial applications needed Ning's application directory, which no longer exists
-        return (W_Cache::getWidget('opensocial')->privateConfig['isEnabled']);
+        return false; // see RETIRED_WIDGETS
     }
 
     /**
@@ -1368,11 +1331,12 @@ class XG_App extends XG_ConfigCachingApp {
             // Use call_user_func() for proper inheritance
             $route = call_user_func(array(W_Cache::getClass('app'),'routeRequest'));
         }
+        if (self::isClosedFor($route)) { return self::showOffline(); }
         // Make sure the requested page exists
         $exists = false;
         try {
             $requestedWidget = W_Cache::getWidget($route['widgetName']);
-            $exists = $requestedWidget->controllerHasAction($route['controllerName'], $route['actionName']);
+            $exists = ! in_array($requestedWidget->root, self::RETIRED_WIDGETS, true) && $requestedWidget->controllerHasAction($route['controllerName'], $route['actionName']);
         } catch (NF_Exception $e) { }
         if ($exists) {
             try {
@@ -1411,7 +1375,7 @@ class XG_App extends XG_ConfigCachingApp {
     private static function refusalStatus(Exception $e) {
         $message = $e->getMessage();
         if (preg_match('/^Not a POST|POST requests|by POST|cannot be called directly/', $message)) { return 405; }
-        if (preg_match('/^(Not allowed|Permission denied|Forbidden|Not (signed|logged) in|Not a member|Not contact list owner|You must be a member|You( a|\')re not allowed|This person cannot)/', $message)) { return 403; }
+        if (preg_match('/^(Not allowed|Permission denied|Forbidden|Not (signed|logged) in|Not a member|Not invited|Not contact list owner|You must be a member|You( a|\')re not allowed|This person cannot)/', $message)) { return 403; }
         // Usually an address with the ID of something that has been deleted
         if ($e instanceof XN_Exception) { return 404; }
         if (preg_match('/^(Not an? |No [\w ]+ (specified|supplied|found)|Nothing specified|Missing |No such |Empty |Invalid |Expected |Unknown |Error loading |Couldn\'t find |Couldn\'t load |(Track|Playlist|Group) (not found|deleted))/i', $message)) { return 404; }
@@ -1437,6 +1401,26 @@ class XG_App extends XG_ConfigCachingApp {
             exit;
         }
         self::showNotFound(403);
+    }
+
+    /** Whether the owner has closed the network for everyone but the administrators. */
+    public static function isOffline() {
+        return self::appIsLaunched() && XN_Application::load()->publishedState !== 'Y';
+    }
+
+    /** Whether the person must not see the page because the network is offline. Signing in and out, and leaving mailing lists, always work. */
+    private static function isClosedFor($route) {
+        if (! self::isOffline() || Collective_Jobs::isRunning()) { return false; }
+        if ($route['widgetName'] === 'main' && in_array($route['controllerName'], array('authorization', 'optout'), true)) { return false; }
+        return ! XG_SecurityHelper::userIsAdmin();
+    }
+
+    /** Says that the network is closed for a while. The status tells search engines to keep its pages and to come back. */
+    private static function showOffline() {
+        $isSignedIn = XN_Profile::current()->isLoggedIn();
+        Collective_Errors::page(503, xg_text('X_IS_OFFLINE', XN_Application::load()->name), xg_html('PLEASE_COME_BACK_LATER'),
+                '<a href="' . xnhtmlentities($isSignedIn ? XG_AuthorizationHelper::signOutUrl() : '/sign-in') . '">' . xg_html($isSignedIn ? 'SIGN_OUT_TITLE' : 'SIGN_IN_AS_ADMINISTRATOR') . '</a>');
+        header('Retry-After: 3600');
     }
 
     /**

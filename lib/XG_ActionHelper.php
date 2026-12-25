@@ -201,7 +201,7 @@ class XG_ActionHelper {
         $round = max(0, (int) ($_POST['counter'] ?? 0));
         do {
             $_GET['xn_out'] = $_REQUEST['xn_out'] = 'json';
-            $_POST['counter'] = $_REQUEST['counter'] = $round++;
+            $_POST['counter'] = $_REQUEST['counter'] = (string) $round++;
             $answer = json_decode(trim(Collective_Output::capture(static function () use ($widget, $controller, $action) { $widget->dispatch($controller, $action); }), "() \r\n"), true);
             $answer = is_array($answer) ? $answer : array();
             $problem = (string) ($answer['errorMessage'] ?? '');

@@ -988,19 +988,12 @@ function xg_follow_unfollow_links($object) {
 }
 
 /**
- * Outputs the message then throws it as an exception.
+ * Refuses the request, for the given reason. See XG_App::refusalStatus() for what the visitor gets.
  *
- * @param $message string  the error message
- * @param $displayTrace boolean  whether to echo the stack trace
+ * @param $message string  the reason, for the error log
  */
-function xg_echo_and_throw($message, $displayTrace = false) {
-    echo $message;
-    $e = new Exception($message);
-    if ($displayTrace) {
-        echo '<pre>' . xnhtmlentities($e->getTraceAsString()) . '</pre>';
-        error_log($e->getTraceAsString());
-    }
-    throw $e;
+function xg_echo_and_throw($message) {
+    throw new Exception($message);
 }
 
 /**

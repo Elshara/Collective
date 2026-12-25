@@ -221,7 +221,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
     public function action_new($errors = NULL) {
         XG_SecurityHelper::redirectIfNotMember();
         $this->_widget->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
-        if (! Groups_SecurityHelper::currentUserCanCreateGroup()) { xg_echo_and_throw('Cannot add groups'); }
+        if (! Groups_SecurityHelper::currentUserCanCreateGroup()) { throw new Exception('Not allowed to add groups'); }
         $this->errors = $errors;
         $this->group = Group::create();
         $this->form = new XNC_Form(array(
@@ -252,7 +252,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
         XG_JoinPromptHelper::joinGroupOnSave();
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { $this->redirectTo('new', 'group'); return; }
         $this->_widget->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
-        if (! Groups_SecurityHelper::currentUserCanCreateGroup()) { xg_echo_and_throw('Cannot add groups'); }
+        if (! Groups_SecurityHelper::currentUserCanCreateGroup()) { throw new Exception('Not allowed to add groups'); }
         $this->processForm($group = Group::create(), 'new');
         if ($group->id) {
             Group::setStatus($group, XN_Profile::current()->screenName, 'admin');

@@ -151,7 +151,8 @@ class XG_SeoHelper {
      */
     public static function isPublic($content) {
         $my = $content->my;
-        if ($content->isPrivate || $my->excludeFromPublicSearch === 'Y') { return false; }
+        // The objects of members are always private because of the personal data in them; their pages are not
+        if (($content->isPrivate && $content->type !== 'User') || $my->excludeFromPublicSearch === 'Y') { return false; }
         if (in_array($my->approved, array('N'), true)) { return false; }
         if ($content->type !== 'Note' && ! in_array((string) $my->visibility, array('', 'all'), true)) { return false; }
         if ($my->groupId && ! self::groupIsPublic($my->groupId)) { return false; }

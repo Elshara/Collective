@@ -171,5 +171,29 @@ class XG_PageHelper {
 </div>
 <?php
     }
+
+    /**
+     * Shows a page that says why somebody may not see or do what they have asked for. People who are not signed in
+     * are asked to do that first.
+     *
+     * @param $error array|string  title, subtitle and description, or just one text; none of them in HTML
+     */
+    public static function problem($error) {
+        if (! XN_Profile::current()->isLoggedIn()) { return XG_App::showForbidden(); }
+        if (http_response_code() === 200) { http_response_code(403); }
+        $error = is_array($error) ? $error : array('title' => (string) $error);
+        $title = (string) ($error['title'] ?? '') !== '' ? $error['title'] : xg_text('NOT_ALLOWED');
+        xg_header(W_Cache::current('W_Widget')->dir, $title); ?>
+        <div id="xg_body">
+            <div class="xg_module account_card">
+                <div class="xg_module_body pad">
+                    <h1><?= xnhtmlentities($title) ?></h1>
+                    <?php foreach (array('subtitle', 'description') as $part) { if ((string) ($error[$part] ?? '') !== '') { echo '<p>' . xnhtmlentities($error[$part]) . '</p>'; } } ?>
+                    <p><a class="button" href="<?= xnhtmlentities(xg_absolute_url('/')) ?>"><?= xg_html('MAIN_PAGE') ?></a></p>
+                </div>
+            </div>
+        </div>
+        <?php xg_footer();
+    }
+
 }
-?>

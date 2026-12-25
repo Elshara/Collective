@@ -35,7 +35,7 @@ class Events_EventController extends W_Controller {
             $this->noAddLink = !Events_SecurityHelper::currentUserCanCreateEvent();
             $this->title = $this->pageTitle = xg_text('ALL_EVENTS');
             if (!$this->noAddLink) { $this->subHeader = xg_text('ADD_AN_EVENT'); }
-            $this->message = xg_text('NOBODY_HAS_ADDED_EVENTS');
+            $this->message = xg_text($this->noAddLink ? 'NOBODY_HAS_ADDED_EVENTS_YET' : 'NOBODY_HAS_ADDED_EVENTS');
             return $this->render('listEmpty');
         }
         $this->featuredEvents   = $this->eventList->isFirstPage() ? Event::getFeaturedEvents(self::NUM_FEATURED, true) : new XG_PagingList();
