@@ -14,16 +14,15 @@ if (! $this->_user->isLoggedIn()) { ?>
     <div class="xg_module">
         <div class="xg_module_body">
             <?php
-            XG_App::ningLoaderRequire('xg.shared.PostLink');
             if (User::isPending($this->_user)) { ?>
-                <p class="xg_signout"><a href="#" dojoType="PostLink" _url="<?= xnhtmlentities(XG_AuthorizationHelper::signOutUrl()) ?>"><?= xg_html('SIGN_OUT_TITLE') ?></a></p>
+                <p class="xg_signout"><?= XG_ActionHelper::button(XG_AuthorizationHelper::signOutUrl(), xg_html('SIGN_OUT_TITLE')) ?></p>
                 <h3><?= xg_html('HELLO') ?> <?= xnhtmlentities(xg_username($this->_user)) ?></h3>
                 <p><?= xg_html('YOUR_MEMBERSHIP_TO_X_IS_PENDING_APPROVAL', ucfirst(XN_Application::load()->name)) ?></p>
             <?php
             } else { ?>
                 <p style="margin-bottom:.5em">
                     <span style="font-size:1.1em"><?= xg_html('HELLO') ?> <?= xnhtmlentities(xg_username($this->_user)) ?></span>
-                    <small class="nobr">(<a href="#" dojoType="PostLink" _url="<?= xnhtmlentities(XG_AuthorizationHelper::signOutUrl()) ?>" class="flogout"><?= xg_html('SIGN_OUT') ?></a>)</small>
+                    <small class="nobr">(<?= XG_ActionHelper::button(XG_AuthorizationHelper::signOutUrl(), xg_html('SIGN_OUT')) ?>)</small>
                 </p>
                 <?php
                 if ($this->invitation) {
@@ -40,11 +39,10 @@ if (! $this->_user->isLoggedIn()) { ?>
 ?>
     <div class="xg_module" id="xg_module_account">
         <div class="xg_module_body account-links">
-            <?php XG_App::ningLoaderRequire('xg.shared.PostLink') ?>
             <p>
               <strong><?= xnhtmlentities(xg_username($this->_user)) ?></strong>
               <br/>
-              <small><a href="#" dojoType="PostLink" _url="<?= xnhtmlentities(XG_AuthorizationHelper::signOutUrl()) ?>"><?= xg_html('SIGN_OUT_TITLE') ?></a></small>
+              <small><?= XG_ActionHelper::button(XG_AuthorizationHelper::signOutUrl(), xg_html('SIGN_OUT_TITLE')) ?></small>
             </p>
             <ul>
                 <li>

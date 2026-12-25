@@ -246,7 +246,7 @@ class W_BaseWidget {
         } catch (NF_Exception_Cache_Hit $e) {
             return null;
         } catch (Throwable $e) {
-            if (! $isPart || defined('UNIT_TESTING')) { throw $e; }
+            if (! $isPart || $e instanceof Collective_Answer || defined('UNIT_TESTING')) { throw $e; }
             while (ob_get_level() > $level) { ob_end_clean(); }
             if (! $e instanceof NF_Exception) { Collective_Errors::log($e); }
             return null;
@@ -254,6 +254,11 @@ class W_BaseWidget {
             self::$depth--;
             W_Cache::pop($this);
         }
+    }
+
+    /** Returns whether the running action is performed by another action, not by the browser's request. */
+    public static function isPart() {
+        return self::$depth > 1;
     }
 
     /** Performs an action. @return array  what the action returned, and its output */

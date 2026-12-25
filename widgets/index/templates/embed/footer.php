@@ -15,7 +15,7 @@ if ($this->displayFooter) {
     </footer>
 <?php } ?>
 </div>
-<?php $this->renderPartial('_noJavascript', 'embed'); ?>
+<?= XG_ActionHelper::form() ?>
 <?= XG_HtmlLayoutHelper::footerScripts() ?>
 <?php if (XG_HtmlLayoutHelper::hasScripts()) { ?>
 <script>

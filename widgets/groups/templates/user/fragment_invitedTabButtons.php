@@ -2,6 +2,4 @@
 /**
  * Buttons for the Invited tab.
  */
-?>
-<a href="javascript:xg.index.membership.list.submitWithOp('resendInvitation')" class="button"><?= xg_html('RESEND_INVITATION') ?></a>&#160;
-<a href="javascript:xg.index.membership.list.submitWithOp('cancelInvitation')" class="button"><?= xg_html('CANCEL_INVITATION') ?></a>
+echo XG_ActionHelper::choiceButton('resendInvitation', xg_html('RESEND_INVITATION')), ' ', XG_ActionHelper::choiceButton('cancelInvitation', xg_html('CANCEL_INVITATION'));

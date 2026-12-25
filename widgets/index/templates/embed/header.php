@@ -49,6 +49,7 @@ echo XG_App::cssSectionMarker(); ?>
         } ?>
     </header>
     <main id="xg_main">
+    <?= XG_ActionHelper::noticeHtml() ?>
     <?php if ($this->trail) { ?>
         <nav class="xg_trail" aria-label="<?= xg_html('BREADCRUMB') ?>">
             <ol>

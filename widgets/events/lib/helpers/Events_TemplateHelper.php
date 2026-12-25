@@ -193,13 +193,8 @@ class Events_TemplateHelper {
      *  @param  $event          W_Content       The Event
      */
     private static function uninviteLink($screenName, $invitationId, $event) {
-        XG_App::ningLoaderRequire('xg.shared.PostLink');
-        return '<a href="#" dojoType="PostLink" class="desc delete" title="' . xg_html('UNINVITE') . '"
-            _url="' . xnhtmlentities(W_Cache::getWidget('events')->buildUrl('event', 'deleteAttendee', array('id' => $event->id, 'screenName' => $screenName, 'invitationId' => $invitationId, 'target' => XG_HttpHelper::currentUrl()))) . '"
-            _confirmTitle="' . xg_html('UNINVITE_USER', xnhtmlentities(xg_username(XG_Cache::profiles($screenName)))) . '"
-            _confirmQuestion="' . xg_html('SURE_UNINVITE_PERSON') . '"
-            _confirmOkButtonText="' . xg_html('UNINVITE') . '"
-            >' . ($invitationId ? '' : xg_html('UNINVITE')) . '</a>';
+        return XG_ActionHelper::button(W_Cache::getWidget('events')->buildUrl('event', 'deleteAttendee', array('id' => $event->id, 'screenName' => $screenName, 'invitationId' => $invitationId, 'target' => XG_HttpHelper::currentUrl())),
+                xg_html('UNINVITE'), array('class' => 'desc delete', 'confirm' => xg_text('SURE_UNINVITE_PERSON')));
     }
 }
 ?>

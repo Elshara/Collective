@@ -181,6 +181,44 @@ class Visitor {
         return $this->request('POST', $action, $data, $expectedStatus);
     }
 
+    /**
+     * Presses a button that belongs to the common form of the page, see XG_ActionHelper, and answers the question
+     * that may follow with yes.
+     *
+     * @param string $words  part of the text, the title or the address of the button
+     */
+    public function press($words, $expectedStatus = 200) {
+        $button = $this->button($words);
+        $id = $button->getAttribute('form');
+        $data = array();
+        if ($id !== '') {
+            $forms = $this->find('//form[@id="' . $id . '"]');
+            if (! $forms) { throw new RuntimeException("$this->name: the button “{$words}” at $this->url belongs to a form that does not exist"); }
+            $data = $this->fields($forms[0], null);
+        }
+        if ($button->getAttribute('name') !== '') { $data[$button->getAttribute('name')] = $button->getAttribute('value'); }
+        $this->request('POST', $button->getAttribute('formaction'), $data, $expectedStatus);
+        if ($this->find('//form[@id="xg_question"]')) { $this->submit('xg_question', array(), $expectedStatus); }
+        for ($i = 0; $i < 50 && $this->find('//form[@id="xg_progress"]'); $i++) { $this->submit('xg_progress', array(), $expectedStatus); }
+        return $this;
+    }
+
+    /** Returns the first button with an address of its own whose text, title or address contains the given words. */
+    public function button($words) {
+        $buttons = $this->find('//button[@formaction]');
+        foreach ($buttons as $button) {
+            if (mb_stripos(trim($button->textContent), $words) !== false || mb_stripos($button->getAttribute('title'), $words) !== false
+                    || strpos($button->getAttribute('formaction'), $words) !== false) { return $button; }
+        }
+        throw new RuntimeException("$this->name: no button “{$words}” at $this->url, only " . implode(', ', array_map(function ($button) { return trim($button->textContent); }, $buttons))
+                . "\n" . self::excerpt($this->text(), 600));
+    }
+
+    /** Returns whether there is such a button, see button(). */
+    public function hasButton($words) {
+        try { $this->button($words); return true; } catch (RuntimeException $e) { return false; }
+    }
+
     /** Returns the form that is meant, see submit(). */
     public function form($which) {
         $forms = $this->find('//form');

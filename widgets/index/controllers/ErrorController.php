@@ -40,6 +40,44 @@ class Index_ErrorController extends XG_BrowserAwareController {
         exit();
     }
 
+    /**
+     * Tells people why the button that they pressed had no effect. Shown by XG_ActionHelper.
+     *
+     * @param $message string  the reason
+     * @param $url string  the page to go back to
+     */
+    public function action_message($message = null, $url = '/') {
+        if ($message === null) { return $this->redirectTo('/'); }
+        http_response_code(422);
+        $this->message = $message;
+        $this->url = $url;
+    }
+
+    /**
+     * Asks a question before the action of a button is performed. Shown by XG_ActionHelper to browsers without
+     * scripts; the others ask it themselves.
+     *
+     * @param $question string  the question
+     * @param $cancelUrl string  the page to go back to
+     */
+    public function action_question($question = null, $cancelUrl = '/') {
+        if ($question === null) { return $this->redirectTo('/'); }
+        $this->question = $question;
+        $this->cancelUrl = $cancelUrl;
+        $this->url = $_SERVER['REQUEST_URI'];
+    }
+
+    /**
+     * Continues an action that takes longer than a program may run. Shown by XG_ActionHelper.
+     *
+     * @param $counter integer  how often the action has been performed
+     */
+    public function action_progress($counter = null) {
+        if ($counter === null) { return $this->redirectTo('/'); }
+        $this->counter = $counter;
+        $this->url = $_SERVER['REQUEST_URI'];
+    }
+
     public function action_404() {
         if (! $this->setResponseCodeInBefore) {
             header("HTTP/1.0 404 Not Found");

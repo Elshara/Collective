@@ -34,7 +34,7 @@ XG_App::ningLoaderRequire('xg.video.index._shared'); ?>
                 <div class="edit_options">
                     <?php
                     if ($signedInUser) { ?>
-                        <small class="left"><?= xg_html('RATE_COLON') ?>&nbsp;</small> <?= xg_rating_widget(Video_UserHelper::getRating($signedInUser, $this->video->id), $this->_buildUrl('rating', 'update', '?videoId=' . $this->video->id), 'xj_video_rating') ?> <br/>
+                        <small class="left"><?= xg_html('RATE_COLON') ?>&nbsp;</small> <?= xg_rating_widget(Video_UserHelper::getRating($signedInUser, $this->video->id), $this->_buildUrl('rating', 'update', '?videoId=' . $this->video->id)) ?> <br/>
                     <?php
                     }
                     if (XG_SecurityHelper::userIsContributor($this->_user, $this->video)) { ?>
@@ -42,59 +42,34 @@ XG_App::ningLoaderRequire('xg.video.index._shared'); ?>
                     <?php
                     }
                     if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->video)) {
-                        XG_App::ningLoaderRequire('xg.index.bulk', 'xg.shared.TagLink');
-                        $addOrEdit = mb_strlen($this->currentUserTagString) ? 'edit' : 'add'; ?>
-                        <span class="relative">
-                            <span dojoType="TagLink"
-                                    _actionUrl="<?= xnhtmlentities($this->_buildUrl('video', 'tag', array('id' => $this->video->id, 'xn_out' => 'json'))) ?>"
-                                    _popOver="true"
-                                    _tags="<?= xnhtmlentities($this->currentUserTagString) ?>">
-                                <a class="desc <?= $addOrEdit ?>" href="#"><?= xg_html($addOrEdit == 'edit' ? 'EDIT_YOUR_TAGS' : 'ADD_TAGS') ?></a>
-                            </span>
-                        </span><br/>
-                        <a class="desc delete" href="#"
-                                dojoType="BulkActionLink"
-                                title="<?= xg_html('DELETE_THIS_VIDEO_Q') ?>"
-                                _confirmMessage="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_VIDEO', xnhtmlentities(XG_FullNameHelper::fullName($this->video->contributorName))) ?>"
-                                _url="<?= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->video->id, 'xn_out' => 'json'))) ?>"
-                                _successUrl="<?= xnhtmlentities($this->_buildUrl('video', 'index')) ?>"
-                                _progressTitle="<?= xg_html('DELETING') ?>"><?= xg_html('DELETE_VIDEO') ?></a><br/>
+                        echo '<div data-part="tags">' . XG_ActionHelper::tagForm($this->_buildUrl('video', 'tag', array('id' => $this->video->id)), $this->currentUserTagString, 'tags') . '</div>';
+                        echo XG_ActionHelper::button($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->video->id)), xg_html('DELETE_VIDEO'), array('class' => 'desc delete',
+                                'confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_VIDEO', XG_FullNameHelper::fullName($this->video->contributorName)), 'back' => $this->_buildUrl('video', 'index'))); ?><br/>
                     <?php
                     } ?>
                 </div>
                 <p class="small">
                     <?= xg_html('RATING') ?>
-                    <span id="xj_video_rating"><?= xg_rating_image($this->video->my->ratingAverage) ?></span><br/>
-                    <?php
-                    if ($this->tags) { ?>
-                        <span id="tagsList"><?= xg_html('TAGS') ?> <?= xg_tag_links($this->tags, $this->_buildUrl('video', 'listTagged'), 5, true) ?></span><br/>
-                    <?php
-                    } ?>
+                    <span data-part="rating"><?= xg_rating_image($this->video->my->ratingAverage) ?></span><br/>
+                    <span data-part="tags"><?php if ($this->tags) { ?><?= xg_html('TAGS') ?> <?= xg_tag_links($this->tags, $this->_buildUrl('video', 'listTagged'), 5, true) ?><br/><?php } ?></span>
                     <?= xg_html('VIEWS') ?> <?= (int) $this->video->my->viewCount ?><br/>
+                    <span data-part="favorite"><?php if ($this->video->my->favoritedCount) { ?><?= xg_html('FAVORITE_OF_N_PEOPLE', $this->video->my->favoritedCount) ?><br/><?php } ?></span>
                     <?php
-                    if ($this->video->my->favoritedCount) { ?>
-                        <?= xg_html('FAVORITE_OF_N_PEOPLE', $this->video->my->favoritedCount) ?><br/>
-                    <?php
-                    }
-                    $locationLinks = xg_location_links($this->video->my->lat, $this->video->my->lng, $this->video->my->locationInfo, $this->video->my->location, $this->_buildUrl('video', 'listForLocation', array('location' => $this->video->my->location)), $mapDiv);
+                    $locationLinks = xg_location_links($this->video->my->lat, $this->video->my->lng, $this->video->my->locationInfo, $this->video->my->location, $this->_buildUrl('video', 'listForLocation', array('location' => $this->video->my->location)));
                     if ($locationLinks) { ?>
                         <?= xg_html('LOCATION_COLON') ?> <?= $locationLinks ?><br/>
                     <?php
                     } ?>
                 </p>
-                <?= $mapDiv ?>
                 <div class="xg_actions">
                     <?php
                     if (Video_PrivacyHelper::canCurrentUserSeeShareLinks($this->video)) {
                         echo XG_ShareHelper::menu($showUrl, $this->title, array('id' => $this->video->id, 'image' => Video_VideoHelper::previewFrameUrl($this->video)));
                     }
                     if ($signedInUser) {
-                        XG_App::ningLoaderRequire('xg.shared.FavoriteLink');
                         $isFavorite = Video_UserHelper::hasFavorite($signedInUser, $this->video->id); ?>
-                        <a dojotype="FavoriteLink" class="desc <?= $isFavorite ? 'favorite-remove' : 'favorite-add' ?>" href="#"
-                                _addurl="<?= xnhtmlentities($this->_buildUrl('favorite', 'create', '?videoId=' . $this->video->id)) ?>"
-                                _removeUrl="<?= xnhtmlentities($this->_buildUrl('favorite', 'delete', '?videoId=' . $this->video->id)) ?>"
-                                _hasFavorite="<?= $isFavorite ?>"><?= xg_html($isFavorite ? 'REMOVE_FROM_FAVORITES' : 'ADD_TO_FAVORITES') ?></a>
+                        <span data-part="favorite"><?= XG_ActionHelper::button($this->_buildUrl('favorite', $isFavorite ? 'delete' : 'create', array('videoId' => $this->video->id)), xg_html($isFavorite ? 'REMOVE_FROM_FAVORITES' : 'ADD_TO_FAVORITES'),
+                                array('class' => 'desc ' . ($isFavorite ? 'favorite-remove' : 'favorite-add'), 'back' => true, 'part' => 'favorite')) ?></span>
                     <?php
                     }
                     W_Cache::getWidget('main')->dispatch('promotion', 'link', array($this->video, 'video')); ?>
@@ -133,5 +108,4 @@ XG_App::ningLoaderRequire('xg.video.index._shared'); ?>
     </div>
 </div>
 <?php
-if (mb_strlen((string) $this->video->my->lat)) { XG_MapHelper::outputScriptTag(); }
 xg_footer(); ?>

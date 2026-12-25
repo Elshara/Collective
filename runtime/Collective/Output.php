@@ -53,6 +53,39 @@ final class Collective_Output {
         }, $output) ?? $output;
     }
 
+    // Answers of actions ---------------------------------------------------------------------------
+
+    /** How many capture() calls are running. */
+    private static $captures = 0;
+
+    /**
+     * Sends the complete answer to a request, and ends the request: nothing may follow.
+     * Within capture(), the answer goes there instead.
+     */
+    public static function answer(string $text): void {
+        if (self::$captures) { throw new Collective_Answer($text); }
+        echo $text;
+        exit;
+    }
+
+    /** Runs an action, and returns what it would send to the browser. */
+    public static function capture(callable $action): string {
+        $level = ob_get_level();
+        ob_start();
+        self::$captures++;
+        $text = null;
+        try {
+            $action();
+        } catch (Collective_Answer $e) {
+            $text = $e->getMessage();
+        } finally {
+            self::$captures--;
+            $output = '';
+            while (ob_get_level() > $level) { $output = ob_get_clean() . $output; }
+        }
+        return $text ?? $output;
+    }
+
     // Recording ------------------------------------------------------------------------------------
 
     /** One list of calls for each part of the page that is being cached. */

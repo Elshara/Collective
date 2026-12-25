@@ -918,7 +918,7 @@ function xg_send_message_link($screenName, $friendStatus, $text = null, $cssClas
 }
 
 /**
- * Returns HTML for an anchor tag that sends a friend request, or a message
+ * Returns HTML for a button that sends a friend request, or a message
  * indicating how the person is related to you ("Is your friend", "Request sent", etc.).
  * If the current user's screenName is given, an empty string is returned.
  *
@@ -927,82 +927,45 @@ function xg_send_message_link($screenName, $friendStatus, $text = null, $cssClas
  * @param $altClass			string  Alternative CSS class string, or null to use the default
  * @param $altRequestSentClasses	string  Alternative CSS class string, for the request sent case, overrides $altClass for this case only
  * @param $altFriendClasses		string	Alternative CSS class string, for the 'is your friend' case, overrides $altClass for this case only
- * @return				string  HTML for a link or a message
+ * @param $withMessage			boolean	Whether to let people write a personal message to go with the request
+ * @return				string  HTML for a button or a message
  */
-function xg_add_as_friend_link($screenName, $friendStatus, $altClass = null, $altRequestSentClasses = null, $altFriendClasses = null) {
-    XG_App::ningLoaderRequire('xg.shared.AddAsFriendLink');
-    $requestSentClasses = '';
-    if (isset($altRequestSentClasses)) {
-	$requestSentClasses = $altRequestSentClasses;
-    } else {
-	$requestSentClasses = isset($altClass) ? $altClass : 'friend-pending desc';
-    }
-    $friendClasses = '';
-    if (isset($altFriendClasses)) {
-	$friendClasses = $altFriendClasses;
-    } else {
-	$friendClasses = isset($altClass) ? $altClass : '';
-    }
-    if (! User::isMember(XN_Profile::current())) {
-        return '';
-    } elseif ($screenName == XN_Profile::current()->screenName) {
-        return '';
-    } elseif ($friendStatus == 'friend') {
-        $class = isset($friendClasses) ? $friendClasses : '';
-        return '<span class="' . $class . '">' . xg_html('IS_YOUR_FRIEND') . '</span>';
+function xg_add_as_friend_link($screenName, $friendStatus, $altClass = null, $altRequestSentClasses = null, $altFriendClasses = null, $withMessage = false) {
+    if (! User::isMember(XN_Profile::current()) || $screenName == XN_Profile::current()->screenName) { return ''; }
+    $part = 'friend_' . $screenName;
+    if ($friendStatus == 'friend') {
+        $class = $altFriendClasses ?? $altClass ?? '';
+        $html = xg_html('IS_YOUR_FRIEND');
     } elseif ($friendStatus == 'pending') {
-        $class = $requestSentClasses;
-        return '<span class="' . $class . '">' . xg_html('REQUEST_SENT') . '</span>';
+        $class = $altRequestSentClasses ?? $altClass ?? 'friend-pending desc';
+        $html = xg_html('REQUEST_SENT');
     } else {  // even if $friendStatus == 'blocked'
-        $class = isset($altClass) ? $altClass : 'addfriend desc';
         W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
-        return '<a class="' . $class . '" href="#" dojoType="AddAsFriendLink" _requestSentClasses="' . $requestSentClasses . '" _name="' . xnhtmlentities(xg_username(XG_Cache::profiles($screenName))) . '"  _screenName="' . xnhtmlentities($screenName) . '" _maxMessageLength="' . FriendRequestMessage::MAX_MESSAGE_LENGTH . '" _friendLimitExceededMessage="' . xg_html('REACHED_LIMIT_N_FRIENDS', XG_App::constant('Profiles_FriendHelper::FRIEND_LIMIT')) . '"  _sentFriendRequestLimitExceededMessage="' . xg_html('REACHED_LIMIT_N_FRIEND_REQUESTS', XG_App::constant('Profiles_FriendHelper::SENT_FRIEND_REQUEST_LIMIT')) . '">' . xg_html('ADD_AS_FRIEND') . '</a>';
+        $class = '';
+        $url = W_Cache::getWidget('profiles')->buildUrl('friendrequest', 'create', array('screenName' => $screenName));
+        $options = array('class' => $altClass ?? 'addfriend desc', 'back' => true, 'part' => $part);
+        if ($withMessage) {
+            $html = XG_ActionHelper::popupForm($url, xg_html('ADD_AS_FRIEND'), '<p><label for="friend_message">' . xg_html('PERSONAL_MESSAGE_OPTIONAL') . '</label><br><textarea class="textfield" id="friend_message" name="message" rows="4" cols="30" maxlength="'
+                    . FriendRequestMessage::MAX_MESSAGE_LENGTH . '"></textarea></p>', array('submit' => xg_text('SEND_REQUEST')) + $options);
+        } else {
+            $html = XG_ActionHelper::button($url, xg_html('ADD_AS_FRIEND'), array('label' => xg_text('ADD_X_AS_FRIEND', xg_username(XG_Cache::profiles($screenName)))) + $options);
+        }
     }
+    return '<span class="' . $class . '" data-part="' . xnhtmlentities($part) . '">' . $html . '</span>';
 }
 
 /**
- *  Returns HTML for a pair of paragraph tags containing links for starting or
- *  stopping following of a specified content object.  One paragraph tag will be
- *  visible based on whether or not the current user is already following the
- *  object.
+ *  Returns HTML for starting or stopping the e-mails about news on a content object.
  *
  *  Suitable for use in the module footer on content detail pages.
  */
 function xg_follow_unfollow_links($object) {
     W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
     $isFollowed = Index_NotificationHelper::userIsFollowing($object);
-    $followUrl = W_Cache::getWidget('main')->buildUrl('content', 'startFollowing',
-            array('id' => $object->id, 'xn_out' => 'json'));
-    $unfollowUrl = W_Cache::getWidget('main')->buildUrl('content', 'stopFollowing',
-            array('id' => $object->id, 'xn_out' => 'json'));
-    $rand = rand();
-    XG_App::ningLoaderRequire('xg.shared.FollowLink');
-    switch ($object->type) {
-        case 'Group':
-            $html = '<li><a href="#" dojoType="FollowLink"';
-            $html .= ' _isFollowed="' . ($isFollowed ? '1' : '0') . '"';
-            $html .= ' _addUrl="' . xnhtmlentities($followUrl) . '"';
-            $html .= ' _removeUrl="' . xnhtmlentities($unfollowUrl) . '"';
-            $html .= ' _addDescription=""';
-            $html .= ' _removeDescription=""';
-            $html .= ' _joinPromptText="' . xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnSave()) . '"';
-            $html .= XG_JoinPromptHelper::promptAttributesForPending();
-            $html .= ' _signUpUrl="' . XG_AuthorizationHelper::signUpUrl() . '"';
-            $html .= '></a></li>';
-            return $html;
-        default:
-            $html = '<p class="right"><a href="#" dojoType="FollowLink"';
-            $html .= ' _isFollowed="' . ($isFollowed ? '1' : '0') . '"';
-            $html .= ' _addUrl="' . xnhtmlentities($followUrl) . '"';
-            $html .= ' _removeUrl="' . xnhtmlentities($unfollowUrl) . '"';
-            $html .= ' _addDescription="' . xg_html('EMAIL_ME_WHEN_PEOPLE_REPLY') . '"';
-            $html .= ' _removeDescription="' . xg_html('DO_NOT_EMAIL_ME_WHEN_PEOPLE_REPLY') . '"';
-            $html .= ' _joinPromptText="' . xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnSave()) . '"';
-            $html .= XG_JoinPromptHelper::promptAttributesForPending();
-            $html .= ' _signUpUrl="' . XG_AuthorizationHelper::signUpUrl() . '"';
-            $html .= '></a></p>';
-            return $html;
-    }
+    $button = XG_JoinPromptHelper::button(W_Cache::getWidget('main')->buildUrl('content', $isFollowed ? 'stopFollowing' : 'startFollowing', array('id' => $object->id)),
+            xg_html($isFollowed ? 'STOP_FOLLOWING' : 'FOLLOW'), array('class' => 'desc ' . ($isFollowed ? 'follow-remove' : 'follow-add'), 'back' => true, 'part' => 'follow'));
+    if ($object->type === 'Group') { return '<li data-part="follow">' . $button . '</li>'; }
+    return '<p class="right" data-part="follow">' . $button . ' &#8211; ' . xg_html($isFollowed ? 'DO_NOT_EMAIL_ME_WHEN_PEOPLE_REPLY' : 'EMAIL_ME_WHEN_PEOPLE_REPLY') . '</p>';
 }
 
 /**
@@ -1062,61 +1025,43 @@ function xg_tag_links($tags, $url, $max = null, $showMoreLinkIfNeeded = false) {
 }
 
 /**
- * Outputs HTML for a link that reveals a small map, which the user clicks to choose a location.
+ * Outputs hidden fields with the place on the map that is stored with a photo or video, so that it stays when the
+ * form is saved. (The map of 2008 on which people chose the place no longer exists.)
  *
- * @param $locationInputId string  ID of the location input
- * @param $latitude array  name, ID, and value to use for the latitude input
- * @param $longitude array  name, ID, and value to use for the longitude input
- * @param $zoomLevel array  name, ID, and value to use for the zoomLevel input
- * @param $locationType array  name to use for the locationType input
+ * @param $latitude array  name and value of the latitude field
+ * @param $longitude array  name and value of the longitude field
+ * @param $zoomLevel array  name and value of the zoomLevel field
+ * @param $locationType array  name of the locationType field
  */
 function xg_map_it_link($args) {
-    XG_App::ningLoaderRequire('xg.shared.MapItLink'); ?>
-    <div class="locationMap" dojoType="MapItLink" _locationInputId="<?= $args['locationInputId'] ?>" _open="<?= mb_strlen($args['latitude']['value']) ? 'true' : 'false' ?>">
-        <a href="#"><?= xg_html('MAP_IT') ?></a>
-        <div class="mapbox xg_lightborder" style="display:none;">
-            <div class="errordesc" style="display:none"></div>
-            <div style="width:205px; height:205px;"></div>
-            <p>
-                <input type="text" class="textfield" />&nbsp;
-                <input type="button" class="button" value="<?= xg_html('FIND') ?>" />
-            </p>
-        </div>
-        <input type="hidden" name="<?= xnhtmlentities($args['latitude']['name']) ?>" id="<?= xnhtmlentities($args['latitude']['id']) ?>" value="<?= xnhtmlentities($args['latitude']['value'] ? $args['latitude']['value'] : 25) ?>"/>
-        <input type="hidden" name="<?= xnhtmlentities($args['longitude']['name']) ?>" id="<?= xnhtmlentities($args['longitude']['id']) ?>" value="<?= xnhtmlentities($args['longitude']['value'] ? $args['longitude']['value'] : -40) ?>"/>
-        <input type="hidden" name="<?= xnhtmlentities($args['zoomLevel']['name']) ?>" id="<?= xnhtmlentities($args['zoomLevel']['id']) ?>" value="<?= xnhtmlentities($args['zoomLevel']['value'] ? $args['zoomLevel']['value'] : 1) ?>"/>
-        <input type="hidden" name="<?= xnhtmlentities($args['locationType']['name']) ?>" value="<?= mb_strlen($args['latitude']['value']) ? 'latlng' : 'skip' ?>"/>
-    </div>
-<?php
+    if (! is_numeric($args['latitude']['value']) || ! is_numeric($args['longitude']['value'])) { return; }
+    $args['locationType']['value'] = 'latlng';
+    foreach (array('latitude', 'longitude', 'zoomLevel', 'locationType') as $field) { ?>
+        <input type="hidden" name="<?= xnhtmlentities($args[$field]['name']) ?>" value="<?= xnhtmlentities($args[$field]['value']) ?>">
+    <?php
+    }
 }
 
 /**
- * Returns HTML for the location links. If $lat exists, call XG_MapHelper::outputScriptTag()
- * before xg_footer().
+ * Returns HTML for the location links: one to other things from the same place, and one to a map.
  *
  * @param $lat float  the latitude
  * @param $lng float  the longitude
  * @param $zoom float  the zoom level
  * @param $location string  the location string, e.g., Hawaii
  * @param $locationUrl string  URL to go to when the user clicks the location
- * @param $mapDiv string  (output) HTML for the div that will contain the map; this is a <div>, so make sure that it is not placed within a <p>
  * @return string  HTML, or null if the object contains no location information
  */
-function xg_location_links($lat, $lng, $zoom, $location, $locationUrl, &$mapDiv) {
-    if (mb_strlen($lat)) { XG_App::ningLoaderRequire('xg.shared.PopupMap'); }
-    $locationLink = '<a href="' . xnhtmlentities($locationUrl) . '">' . xnhtmlentities($location) . '</a>';
-    $mapLinkAttributes = 'href="#" dojoType="PopupMap" _lat="' . xnhtmlentities($lat) . '" _lng="' . xnhtmlentities($lng) . '" _zoom="' . xnhtmlentities($zoom) . '"';
-    // div, not span, which causes errors in IE [Jon Aquino 2008-02-08]
-    $mapDiv = '<div id="map_container" class="xg_lightborder" style="display:none; width:230px; height:230px;"></div>';
-    // Insert the map div into the markup. IE gives us errors if we try to insert it with JavaScript [Jon Aquino 2008-02-08]
-    if (mb_strlen($lat) && mb_strlen($location)) {
-        return xg_html('LOCATION_LINK_SHOW_MAP', $locationLink, $mapLinkAttributes);
-    } elseif (mb_strlen($location)) {
-        return $locationLink;
-    } elseif (mb_strlen($lat)) {
-        return xg_html('SHOW_MAP', $mapLinkAttributes);
-    }
-    return null;
+function xg_location_links($lat, $lng, $zoom, $location, $locationUrl) {
+    $isPlaced = is_numeric($lat) && is_numeric($lng);
+    $location = (string) $location;
+    if (! $isPlaced && $location === '') { return null; }
+    $mapUrl = $isPlaced
+            ? 'https://www.openstreetmap.org/?mlat=' . (float) $lat . '&mlon=' . (float) $lng . '#map=' . max(2, min(19, (int) $zoom ?: 12)) . '/' . (float) $lat . '/' . (float) $lng
+            : 'https://www.openstreetmap.org/search?query=' . rawurlencode($location);
+    $attributes = 'href="' . xnhtmlentities($mapUrl) . '" target="_blank" rel="noopener nofollow"';
+    if ($location === '') { return xg_html('SHOW_MAP', $attributes); }
+    return xg_html('LOCATION_LINK_SHOW_MAP', '<a href="' . xnhtmlentities($locationUrl) . '">' . xnhtmlentities($location) . '</a>', $attributes);
 }
 
 /**
@@ -1132,26 +1077,19 @@ function xg_rating_image($rating) {
 }
 
 /**
- * Outputs a Dojo widget for rating an object.
+ * Returns five stars for rating an object. The average that is shown nearby should be in an element with the attribute
+ * data-part="rating", so that it changes, too.
  *
  * @param   $rating         integer the current rating, from 0 to 5
  * @param   $setRatingUrl   string  URL for the endpoint for changing a rating
- * @param   $resultId       string  Element DOM ID for displaying rating results. Empty means "no element"
- * @param   $setRatingId    string  Element DOM ID for updating with new rating when clicked (for use as part of a form).
- * @return                  void    Called for the side effect of outputting the widget HTML.
+ * @return                  string  HTML
  */
-function xg_rating_widget($rating, $setRatingUrl, $resultId = '', $setRatingId=null) {
-    XG_App::ningLoaderRequire('xg.shared.StarRater');
-    if (! $rating) { $rating = 0; } ?>
-    <ul class="rating-small easyclear" dojoType="StarRater" _rating="<?= $rating ?>" _resultId="<?=xnhtmlentities($resultId)?>" _setRatingUrl="<?= xnhtmlentities($setRatingUrl) ?>" _setRatingId="<?= xnhtmlentities($setRatingId) ?>" _isPending="<?= User::isPending(XN_Profile::current()) ? 'true' : 'false' ?>">
-        <li class="current" style="width: <?= $rating * 13 ?>px;"><?= xg_html('CURRENTLY_N_STARS', $rating) ?></li>
-        <li><a class="stars1" title="<?= xg_html('N_STARS_OUT_OF_5', 1) ?>" href="#">1</a></li>
-        <li><a class="stars2" title="<?= xg_html('N_STARS_OUT_OF_5', 2) ?>" href="#">2</a></li>
-        <li><a class="stars3" title="<?= xg_html('N_STARS_OUT_OF_5', 3) ?>" href="#">3</a></li>
-        <li><a class="stars4" title="<?= xg_html('N_STARS_OUT_OF_5', 4) ?>" href="#">4</a></li>
-        <li><a class="stars5" title="<?= xg_html('N_STARS_OUT_OF_5', 5) ?>" href="#">5</a></li>
-    </ul>
-<?php
+function xg_rating_widget($rating, $setRatingUrl) {
+    $html = '';
+    for ($i = 1; $i <= 5; $i++) {
+        $html .= XG_ActionHelper::button($setRatingUrl, '★', array('class' => $rating >= $i - 0.5 ? 'on' : '', 'name' => 'rating', 'value' => $i, 'label' => xg_text('N_STARS_OUT_OF_M', $i, 5), 'back' => true, 'part' => 'rating'));
+    }
+    return '<span class="xg_stars" role="group" aria-label="' . xg_html('RATING') . '" data-part="rating">' . $html . '</span>';
 }
 
 /**
@@ -1163,19 +1101,11 @@ function xg_rating_widget($rating, $setRatingUrl, $resultId = '', $setRatingId=n
  * @return string  the <a> elements separated by commas, possibly followed by a More link
  */
 function xg_links_with_more($links, $visibleLinkCount = 5) {
-    $visibleLinks = array();
-    $hiddenLinks = array();
-    if (xg_count($links) <= $visibleLinkCount) {
-        foreach ($links as $link) { $visibleLinks[] = $link; }
-    } else {
-        foreach (array_slice((array) $links, 0, $visibleLinkCount) as $link) { $visibleLinks[] = $link; }
-        XG_App::ningLoaderRequire('xg.shared.MoreLink');
-        $visibleLinks[] = '<a href="#" dojoType="MoreLink">' . xg_html('MORE_ELLIPSIS') . '</a>';
-        foreach (array_slice((array) $links, $visibleLinkCount) as $link) { $hiddenLinks[] = $link; }
-    }
-    $result = implode(', ', $visibleLinks);
-    if ($hiddenLinks) { $result .= '<span style="display:none">' . implode(', ', $hiddenLinks) . '</span>'; }
-    return $result;
+    $links = array_values((array) $links);
+    $visibleLinkCount = $visibleLinkCount ?: count($links);
+    if (count($links) <= $visibleLinkCount) { return implode(', ', $links); }
+    // The script of the page shows a link "More…" in place of the rest; browsers without scripts show everything
+    return implode(', ', array_slice($links, 0, $visibleLinkCount)) . '<span data-more="' . xg_html('MORE_ELLIPSIS') . '">, ' . implode(', ', array_slice($links, $visibleLinkCount)) . '</span>';
 }
 
 /**

@@ -221,9 +221,8 @@ class XG_CommentHelper {
                         ?>
                         <div class="comment-join">
                             <h3><?= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities($group->title)) ?></h3>
-                            <?php if (Groups_SecurityHelper::currentUserCanSeeJoinLinks($group)) {
-                                XG_App::ningLoaderRequire('xg.shared.PostLink'); ?>
-                                <p><a dojoType="PostLink" href="#" _url="<?= xnhtmlentities(XG_GroupHelper::buildUrl('groups','group','join', array('id' => $group->id))) ?>"><?= xg_html('JOIN_GROUP', xnhtmlentities($group->title)) ?></a></p>
+                            <?php if (Groups_SecurityHelper::currentUserCanSeeJoinLinks($group)) { ?>
+                                <p><?= XG_JoinPromptHelper::joinGroupButton($group, xg_html('JOIN_GROUP', xnhtmlentities($group->title)), array('target' => XG_HttpHelper::currentUrl())) ?></p>
                             <?php
                             } ?>
                         </div>

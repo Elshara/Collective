@@ -25,61 +25,60 @@ class XG_JoinPromptHelper {
     }
 
     /**
-     * Returns attributes for adding prompt-to-join behavior to an anchor tag (link),
-     * if the current user is not a member of Ning, the network, or the current group. Suitable for links to pages
-     * for saving content, but not deleting content (it uses promptToJoinOnSave, not promptToJoinOnDelete).
+     * Returns the attributes of a link to a page for adding or changing something. People who are not members are sent
+     * to the sign-up page first, and to that page afterwards. Members of the network who are not in the current group
+     * are asked whether they want to join it.
      *
      * @param $url string  URL for the anchor tag
      * @param $ignoreGroupContext boolean  whether to skip the check to see if the current user is a member of the current group
-     * @return string  attributes for an <a> tag - just the href attribute if the current user is a member of Ning, the network, and the current group
+     * @return string  attributes for an <a> tag
      */
     public static function promptToJoin($url, $ignoreGroupContext = false) {
-        $groupToJoin = XG_GroupHelper::inGroupContext() && ! $ignoreGroupContext && ! XG_GroupHelper::userIsMember() ? XG_GroupHelper::currentGroup() : null;
-		$isMember = User::isMember(XN_Profile::current());
-
-		if (!$isMember || $groupToJoin) {
-	       	XG_App::ningLoaderRequire('xg.shared.PromptToJoinLink');
-        	$promptAttributes = 'dojoType="PromptToJoinLink" _joinPromptText="' . xnhtmlentities(self::promptToJoinOnSave($goesToAnotherPage, $ignoreGroupContext)) . '"';
-        	$promptAttributes .= self::promptAttributesForPending();
-			// Conditional logic is similar to promptToJoinOnSave() [Jon Aquino 2007-05-12]
-			if (!$isMember) {
-        		return 'href="' . xnhtmlentities(XG_AuthorizationHelper::signUpUrl($url, XG_GroupHelper::currentGroup())) . '" ' . $promptAttributes;
-			}
-        	if ($groupToJoin) {
-	        	return 'href="' . xnhtmlentities($url) . '" ' . $promptAttributes;
-			}
-		}
-        return 'href="' . xnhtmlentities($url) . '"';
+        $profile = XN_Profile::current();
+        if ($profile->isLoggedIn() && User::isPending($profile)) {
+            return 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('index', 'pending')) . '" rel="nofollow"';
+        }
+        if (! User::isMember($profile)) {
+            return 'href="' . xnhtmlentities(XG_AuthorizationHelper::signUpUrl($url, XG_GroupHelper::currentGroup())) . '" rel="nofollow"';
+        }
+        $question = self::promptToJoinOnSave($goesToAnotherPage, $ignoreGroupContext);
+        return 'href="' . xnhtmlentities($url) . '"' . ($question === '' ? '' : ' data-confirm="' . xnhtmlentities($question) . '"');
     }
 
     /**
-     * Returns attributes for adding prompt-to-join behavior to a <button> element,
-     * if the current user is not a member of Ning, the network, or the current group. Suitable for links to pages
-     * for saving content, but not deleting content (it uses promptToJoinOnSave, not promptToJoinOnDelete).
+     * Returns a button for something that only members can do. For everybody else it leads to the sign-up page.
      *
-     * @param $url string  URL for the anchor tag
-     * @param $ignoreGroupContext boolean  whether to skip the check to see if the current user is a member of the current group
-     * @return string  attributes for a <button> tag
+     * @param $url string  the address of the action
+     * @param $labelHtml string  HTML for the text of the button
+     * @param $options array  see XG_ActionHelper::button()
+     * @return string  HTML
      */
-    public static function promptToJoinButton($url, $ignoreGroupContext = false) {
-        XG_App::ningLoaderRequire('xg.shared.PromptToJoinButton');
-        $promptAttributes = 'dojoType="PromptToJoinButton" _joinPromptText="' . xnhtmlentities(self::promptToJoinOnSave($goesToAnotherPage, $ignoreGroupContext)) . '"';
-        $promptAttributes .= self::promptAttributesForPending();
-        return '_url="' . xnhtmlentities($url) . '" ' . $promptAttributes;
+    public static function button($url, $labelHtml, $options = array()) {
+        if (! User::isMember(XN_Profile::current())) {
+            return '<a class="' . xnhtmlentities($options['class'] ?? '') . '" ' . self::promptToJoin(XG_HttpHelper::currentUrl()) . '>' . $labelHtml . '</a>';
+        }
+        if (($options['confirm'] ?? '') === '') { $options['confirm'] = self::promptToJoinOnSave(); }
+        return XG_ActionHelper::button($url, $labelHtml, $options);
     }
 
     /**
-     * Adjust PromptToJoinLink/Button attributes based on whether the current
-     * user is a pending member
+     * Returns a button for joining a group. For people who are not members of the network it leads to the sign-up page;
+     * after that they are members of the group, too.
+     *
+     * @param $group XN_Content|W_Content  the Group
+     * @param $labelHtml string  HTML for the text of the button
+     * @param $options array  target: the page to go to afterwards, if it is not that of the group; and those of XG_ActionHelper::button()
+     * @return string  HTML
      */
-    public static function promptAttributesForPending() {
-        $curUser = XN_Profile::current();
-        if ($curUser->isLoggedIn() && User::isPending($curUser)) {
-            return ' _isPending="1"';
+    public static function joinGroupButton($group, $labelHtml, $options = array()) {
+        $profile = XN_Profile::current();
+        $target = $options['target'] ?? null;
+        if (! User::isMember($profile)) {
+            $url = $profile->isLoggedIn() && User::isPending($profile) ? W_Cache::getWidget('main')->buildUrl('index', 'pending')
+                    : XG_AuthorizationHelper::signUpUrl($target ?: XG_GroupHelper::buildUrl('groups', 'group', 'show', array('id' => $group->id)), $group);
+            return '<a class="' . xnhtmlentities($options['class'] ?? '') . '" href="' . xnhtmlentities($url) . '" rel="nofollow">' . $labelHtml . '</a>';
         }
-        else {
-            return '';
-        }
+        return XG_ActionHelper::button(XG_GroupHelper::buildUrl('groups', 'group', 'join', array_filter(array('id' => $group->id, 'joinGroupTarget' => $target))), $labelHtml, $options);
     }
 
     /**

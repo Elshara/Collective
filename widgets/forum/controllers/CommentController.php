@@ -239,14 +239,6 @@ class Forum_CommentController extends XG_GroupEnabledController {
         $actuallyDeleted = Forum_CommentHelper::delete($comment);
         TopicCommenterLink::deleteLinkIfNecessary($topicId);
         Forum_UserHelper::updateActivityCount(User::load($this->_user));
-        // Empty string rather than null, as DeleteCommentLink checks for the presence of the html property [Jon Aquino 2007-04-03]
-        $this->html = '';
-        if (! $actuallyDeleted) {
-            ob_start();
-            $this->renderPartial('fragment_comment', 'topic', array('topic' => XG_GroupHelper::checkCurrentUserCanAccess(W_Content::load($topicId)), 'comment' => $comment, 'firstPage' => $_GET['firstPage'], 'lastPage' => $_GET['lastPage'], 'threaded' => $threadingModel == 'threaded' ));
-            $this->html = trim(ob_get_contents());
-            ob_end_clean();
-        }
     }
 
 }

@@ -13,10 +13,14 @@ class Groups_AdminController extends XG_GroupEnabledController {
 
     /**
     *  Approve or reject an individual group that's awaiting moderation. Must be a post operation.
+    *
+    *  Expected GET variables: id - ID of the Group
+    *  Expected POST variables: approved - Y to approve the group, N to delete it
     */
     public function action_approve() {
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
         $group = Group::load($_GET['id']);
+        if (! in_array($_POST['approved'], array('Y', 'N'), true)) { throw new Exception('Expected Y or N'); }
         if ($_POST['approved'] == 'Y') {
             $this->_widget->includeFileOnce('/lib/helpers/Groups_MessagingHelper.php');
             $group->my->approved = 'Y';
@@ -28,12 +32,6 @@ class Groups_AdminController extends XG_GroupEnabledController {
             $groupObjects = XN_Query::create('Content')->filter('owner')->filter('type', '=', 'GroupMembership')->filter('my.groupId', '=', $group->id)->end(15)->execute();
             XN_Content::delete(array_merge((array) $groupObjects, array($group)));
         }
-        self::getModeratedGroups();
-        ob_start();
-        $this->renderPartial('fragment_listForApproval', 'admin', array(
-                'groups' => $this->groups, 'changeUrl' => $this->_buildUrl('admin', 'listForApproval'), 'curPage' => $this->page, 'numPages' => $this->numPages));
-        $this->html = trim(ob_get_contents());
-        ob_end_clean();
         W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
     }
 
@@ -53,8 +51,6 @@ class Groups_AdminController extends XG_GroupEnabledController {
       * $this->pageSize
       * $this->groups
       * $this->totalCount
-      * $this->numPages
-      * $this->page
       */
      private function getModeratedGroups() {
          $this->_widget->includeFileOnce('/lib/helpers/Groups_Filter.php');
@@ -64,9 +60,6 @@ class Groups_AdminController extends XG_GroupEnabledController {
          $query->begin($begin);
          $query->end($begin + $this->pageSize);
          list($this->groups, $this->totalCount) = array(Groups_Filter::get('moderation')->execute($query, null), $query->getTotalCount());
-         $this->numPages = ceil($this->totalCount / $this->pageSize);
-         $this->page = isset($_GET['page']) ? $_GET['page'] : 1;
      }
 
 }
-?>

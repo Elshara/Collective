@@ -26,67 +26,49 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
 
 
     /**
-     * removes the friend relationship between the current user and a named user
-     * @param   $user   A screen name, XN_Profile object,XN_Contact object or an array of those things in any combination
-     * @return  true or an array of errors
+     * Ends the friendship with a person.
+     *
+     * Expected GET variables:
+     *     user - screen name of the person
      */
     public function action_unfriend() {
-        $this->status = 0;
-        $current = XN_Profile::current();
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $user = $_GET['user'];
-            if (! is_null($user)) {
-                // see if we have any activity log items that need removing
-                W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ActivityLogHelper.php');
-                // TODO: Fix removeFriendActivityLog to work with activity log items showing multiple friends [Jon Aquino 2008-08-07]
-                Profiles_ActivityLogHelper::removeFriendActivityLog(array($user,$current->screenName));
-                $this->_widget->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
-                Profiles_FriendHelper::instance()->setContactStatus($user, XN_Profile::NOT_FRIEND, XN_Profile::FRIEND);
-                $this->status = 1;
-                $this->htmlfrag = xg_add_as_friend_link($user, XN_Profile::NOT_FRIEND);
-            }
-        }
+        $screenName = $this->otherPerson();
+        // see if we have any activity log items that need removing
+        W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ActivityLogHelper.php');
+        // TODO: Fix removeFriendActivityLog to work with activity log items showing multiple friends [Jon Aquino 2008-08-07]
+        Profiles_ActivityLogHelper::removeFriendActivityLog(array($screenName, XN_Profile::current()->screenName));
+        Profiles_FriendHelper::instance()->setContactStatus($screenName, XN_Profile::NOT_FRIEND, XN_Profile::FRIEND);
+        $this->status = 1;
     }
 
     /**
-     * Block messages for the current logged-in user, with a given user
-     * @param $_GET['user']  screenName with whom the messages need to be blocked.
+     * Stops messages and invitations of a person from reaching the current user.
+     *
+     * Expected GET variables:
+     *     user - screen name of the person
      */
     public function action_blockMessage() {
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
-        Profiles_FriendHelper::blockMessages($_GET['user']);
-        echo "1";
+        Profiles_FriendHelper::blockMessages($this->otherPerson());
+        $this->status = 1;
     }
 
     /**
-     * Unblock messages for the current logged-in user, with a given user
-     * @param $_GET['user']  screenName with whom the messages need to be unblocked.
+     * Lets messages and invitations of a person reach the current user again.
+     *
+     * Expected GET variables:
+     *     user - screen name of the person
      */
     public function action_unblockMessage() {
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
-        Profiles_FriendHelper::unblockMessages($_GET['user']);
-        echo "1";
+        Profiles_FriendHelper::unblockMessages($this->otherPerson());
+        $this->status = 1;
     }
 
-    /**
-     * Removes the friend relationship between the current user and a named user (iPhone-specific)
-     * Returns the user back to the profile screen
-     * @param   $user   A screen name, XN_Profile object,XN_Contact object or an array of those things in any combination
-     * @return  true or an array of errors
-     */
-    public function action_unfriend_iphone() {
-        $current = XN_Profile::current();
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $user = $_GET['user'];
-            if (! is_null($user)) {
-                // see if we have any activity log items that need removing
-                W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ActivityLogHelper.php');
-                Profiles_ActivityLogHelper::removeFriendActivityLog(array($user,$current->screenName));
-                $this->_widget->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
-                Profiles_FriendHelper::instance()->setContactStatus($user, XN_Profile::NOT_FRIEND, XN_Profile::FRIEND);
-            }
-        }
-        $this->redirectTo('show', 'profile', array('screenName' => $_GET['user']));
+    /** Returns the screen name of the person whose relation to the current user a request is to change. */
+    private function otherPerson() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1207708124)'); }
+        XG_SecurityHelper::redirectIfNotMember();
+        $this->_widget->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
+        return XN_Profile::load($_GET['user'])->screenName;
     }
 
     /** @see XG_HttpHelper::isMyPage */

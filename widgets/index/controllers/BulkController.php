@@ -75,29 +75,37 @@ class Index_BulkController extends W_Controller {
     }
 
    /**
-     * For removing all content by a user, one chunk at a time. Should only
-     * be called via xn_out=json and by the app owner
+     * Removes everything that the given people have added, one chunk at a time, and bans them. People can also remove
+     * themselves this way.
+     *
+     * Expected parameters:
+     *     user - screen name of the person (GET or POST), or
+     *     user_<screen name> - one parameter for each person who is checked in the list of members (POST)
      */
     public function action_removeByUser() {
         // How many content objects to delete per request
         $deleteLimit = 20;
+        $username = '';
         try {
-            /* Requests must be POST, to impede spiders, but the user is passed
-             * in the query string to make it easier to provide the data to
-             * the dojo widget that creates the link
-             */
             if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception("Only POST requests permitted"); }
-            // Banning from app or group puts user in POST rather than GET [Jon Aquino 2007-05-01]
-            $username = $_GET['user'] ? $_GET['user'] : ($_POST['user'] ? $_POST['user'] : null);
-            if (! $username) { throw new Exception("No user specified"); }
-            XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
-            if (! XG_SecurityHelper::currentUserCanDeleteUser($username)) { throw new Exception("Permission denied."); }
+            $usernames = array_filter(array($_GET['user'] ? $_GET['user'] : $_POST['user']), 'is_string');
+            if (! array_filter($usernames, 'strlen')) {
+                $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
+                $usernames = Index_MembershipHelper::checkedIds('user_');
+            }
+            if (! $usernames) { return $this->errorMessage = xg_text('PLEASE_SELECT_A_MEMBER'); }
 	    
-            $bulkInfo = $this->bulkAction('bulk','removeByUser', $deleteLimit, array($username));
-            // Set these so the JSON message contains them
-            $this->contentDeleted = $bulkInfo['changed'];
-            $this->contentRemaining = $bulkInfo['remaining'];
-
+            $this->contentDeleted = $this->contentRemaining = 0;
+            foreach ($usernames as $username) {
+                if (! XG_SecurityHelper::currentUserCanDeleteUser($username)) { throw new Exception("Permission denied."); }
+                $bulkInfo = $this->bulkAction('bulk', 'removeByUser', $deleteLimit - $this->contentDeleted, array($username));
+                $this->contentDeleted += $bulkInfo['changed'];
+                $this->contentRemaining += $bulkInfo['remaining'];
+                if ($this->contentRemaining || $this->contentDeleted >= $deleteLimit) {
+                    $this->contentRemaining = max(1, $this->contentRemaining);
+                    break;
+                }
+            }
         } catch (Exception $e) {
 	    error_log("Removing user {$username} failed: {$e->getMessage()}");
 	    $this->errorMessage = xg_text('BAN_FAILED_TRY_LATER');
@@ -155,94 +163,6 @@ class Index_BulkController extends W_Controller {
             $this->errorMessage = $e->getMessage();
         }
      }
-
-     /**
-      * For exporting member profile information to .csv file
-      * should only be called via xn_out=json and an admin
-      */
-      public function action_exportMemberData() {
-          if (! XG_SecurityHelper::userIsAdmin()) {
-              throw new Exception("Permission denied.");
-          }
-          try {
-             /*
-             *  Requests must be a POST operation by an administrator
-             */
-             if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception("Only POST requests permitted"); }
-             $usersPerRequest = 50;
-             // What is the starting and ending offset of this page?
-             $start = $_POST['counter'] * $usersPerRequest;
-             $end = $start + $usersPerRequest;
-             $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
-             if ($_POST['counter'] == 0) {
-                 $csv = @fopen(Index_MembershipHelper::memberDataExportFile(),'w');
-             } else {
-                 $csv = @fopen(Index_MembershipHelper::memberDataExportFile(),'a');
-             }
-
-             if ($csv === false) {
-                 throw new Exception("Can't open member data export file");
-             }
-
-             $profilesWidget = W_Cache::getWidget('profiles');
-             $profilesWidget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
-             $questions = Profiles_ProfileQuestionHelper::getQuestions($profilesWidget);
-
-             if ($_POST['counter'] == 0) {
-                 // should these headings use the message catalog? [ywh 2008-05-29]
-                 $questionArray = array("Name", "Profile Address", "Email", "Gender", "Location", "Country", "Age", "Birthdate");
-                 foreach ($questions as $question) {
-                     $questionArray[] = $question['question_title'];
-                 }
-                 fputcsv($csv, $questionArray);
-             }
-
-             $filters = array();
-             $members = User::find($filters, $start, $end,
-                  'createdDate', 'desc', TRUE);
-
-             foreach ($members['users'] as $user) {
-                 // Would be more correct to use xg_username here, as it falls back to the profile fullName
-                 // if the User fullName is not set. However, xg_username does a couple of queries per user
-                 // (unless we preload the users with XG_Cache::profiles). Anyway, just use my->fullName
-                 // for simplicity and performance.  [Jon Aquino 2007-10-30]
-                 if ($user->my->fullName) { // [skip-Syntax7Test]
-                     $fullname = $user->my->fullName; // [skip-Syntax7Test]
-                 } else {
-                     $fullname = $user->title;
-                 }
-                 $profileAddress = xg_origin() . User::quickProfileUrl($user->contributorName);
-                 $profile = XN_Profile::load($user->contributorName);
-                 $country = XG_UserHelper::getCountry($profile);
-                 $gender = mb_strtolower(XG_UserHelper::getGender($profile));
-                 $genderDescription = ($gender === "m") ? xg_text('MALE') :
-                                        (($gender === "f") ? xg_text('FEMALE') :
-                                        $gender);
-                 $answerArray = array($fullname, $profileAddress, $profile->email, $genderDescription, XG_UserHelper::getLocation($profile), $country ? xg_text('COUNTRY_' . $country) : '', XG_UserHelper::getAge($profile), XG_UserHelper::getBirthdate($profile));
-                 foreach ($questions as $question) {
-                     $attributeName = 'xg_profiles_answer_q' . $question['questionCounter'];
-                     $answer = unserialize($user->my->$attributeName);
-                     if (!$answer) {
-                         $answer = $user->my->$attributeName;
-                     }
-                     if (is_array($answer)) {
-                         $answer = implode(',',(array) $answer);
-                     }
-                     $answerArray[] = $answer;
-                 }
-                 $changed++;
-                 fputcsv($csv, $answerArray);
-             }
-             // Don't let $remaining get below 0
-             $remaining = max(0, ($members['numUsers'] - $end));
-             $this->contentChanged = $changed;
-             $this->contentRemaining = $remaining;
-             fclose($csv);
-
-          } catch (Exception $e) {
-              $this->errorMessage = $e->getMessage();
-          }
-      }
 
      /**
       * For sending a message to everyone in the site. This doesn't invoke anything
@@ -333,7 +253,7 @@ class Index_BulkController extends W_Controller {
                     $enabledWidgets[$groupEnabledWidgetInstanceName] = W_Cache::getWidget($groupEnabledWidgetInstanceName);
                 }
             }
-            uksort($enabledWidgets, array(self, 'sortWidgetsWithProfilesLast'));
+            uksort($enabledWidgets, array(self::class, 'sortWidgetsWithProfilesLast'));
         }
         $widgetCount = xg_count($enabledWidgets);
         $i = 0;

@@ -870,9 +870,11 @@ class Events_EventController extends W_Controller {
      *  @return   $success          integer 1 if the broadcast completed successfully
      */
     public function action_broadcast() {
-        if (! $_SERVER['REQUEST_METHOD'] == 'POST') { throw new Exception('Not a POST (1985046009)'); }
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1985046009)'); }
         if (! Events_SecurityHelper::currentUserCanBroadcastMessage($event = Event::byId($_REQUEST['id']))) { throw new Exception('Not allowed (584763022)'); }
-        Events_BroadcastHelper::broadcast(mb_substr($_REQUEST['message'], 0, 200), $event, $_REQUEST['attending'], $_REQUEST['might_attend'], $_REQUEST['not_attending'], $_REQUEST['not_rsvped']);
+        if (! ($_POST['attending'] || $_POST['might_attend'] || $_POST['not_attending'] || $_POST['not_rsvped'])) { return $this->errorMessage = xg_text('CHOOSE_AT_LEAST_ONE_GROUP_OF_GUESTS'); }
+        if (trim((string) $_POST['message']) === '') { return $this->errorMessage = xg_text('PLEASE_ENTER_A_MESSAGE'); }
+        Events_BroadcastHelper::broadcast(mb_substr(trim($_POST['message']), 0, 200), $event, $_POST['attending'], $_POST['might_attend'], $_POST['not_attending'], $_POST['not_rsvped']);
         $this->success = 1;
     }
 

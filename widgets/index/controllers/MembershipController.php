@@ -225,40 +225,6 @@ class Index_MembershipController extends W_Controller {
         $this->cancelCount = intval($_GET['cancelCount']);
     }
 
-    public function action_listRequested() {
-        XG_SecurityHelper::redirectIfNotAdmin();
-
-        if (!XG_App::appIsPrivate() || !XG_App::allowInviteRequests()) {
-            $this->redirectTo('listMembers', 'membership');
-            return;
-        }
-        $this->setupPagination();
-        $this->searchable = false;
-        $filters = $this->searchFilters();
-        $requestInfo = InvitationRequest::find($filters, $this->start,
-                $this->end, 'createdDate', 'desc', FALSE /* cache */);
-        $this->requests = $requestInfo['requests'];
-        $this->totalNumRequests = $requestInfo['numRequests'];
-        if ($this->totalNumRequests == 0 && $_GET['q'] == '') {
-            $opts = array();
-            if ($_GET['saved']) {
-                $opts['saved'] = 1;
-            }
-            $this->redirectTo('listMembers', 'membership', $opts);
-            return;
-        }
-        $screenNames = array();
-        if (xg_count($this->requests)) {
-            foreach ($this->requests as $req) {
-                if (InvitationRequest::requestedByNingId($req)) {
-                    $screenNames[preg_replace("/[^a-zA-Z0-9s]/u", "", $req->my->requestor)] = $req->my->requestor;
-                }
-            }
-            $this->profiles = XG_Cache::profiles($screenNames);
-        }
-        $this->tabs = $this->tabs();
-    }
-
     public function action_listPending() {
         XG_SecurityHelper::redirectIfNotAdmin();
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
@@ -290,64 +256,67 @@ class Index_MembershipController extends W_Controller {
     }
 
 
-    public function action_saveMembers() {
-        //  Currently, this method only adds and removes administrators
-        //  So only the owner should be allowed to use it, not admins
-        XG_SecurityHelper::redirectIfNotOwner();
+    /**
+     * Returns the IDs that are checked in the submitted list, or null after telling the current user that none is.
+     *
+     * @param $prefix string  what the names of the boxes start with
+     * @param $action string  the action with the list
+     */
+    private function checkedIds($prefix, $action) {
+        $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
+        $ids = Index_MembershipHelper::checkedIds($prefix);
+        if (! $ids) { $this->forwardTo('message', 'error', array(xg_text('PLEASE_SELECT_A_MEMBER'), $this->_buildUrl('membership', $action))); }
+        return $ids ?: null;
+    }
 
-        $operation = $_POST['operation'];
-        $idsToProcess = array();
-        foreach ($_POST as $name => $value) {
-            if (mb_substr($name, 0, 5) == 'user_') {
-                $idsToProcess[] = mb_substr($name, 5);
-            }
-        }
-        $filters = array('contributorName' => array('in', $idsToProcess));
-        $userInfo = User::find($filters, 0, 100);
-        foreach ($userInfo['users'] as $user) {
-            error_log('Setting admin status for ' . $user->contributorName . ' to ' . ($operation == 'promote' ? 'TRUE' : 'FALSE'));
-            User::setAdminStatus($user, ($operation == 'promote'));
-            $user->save();
-        }
-
-        $this->redirectTo('listMembers', 'membership', array('page' => $_POST['page'], 'q' => $_POST['q'], 'saved' => 1));
+    /** Returns to a list after its form has been processed. */
+    private function returnTo($action, $parameters = array()) {
+        $this->redirectTo($action, 'membership', array_filter(array('page' => (int) $_POST['page'] > 1 ? (int) $_POST['page'] : null, 'q' => $_POST['q']) + $parameters + array('saved' => 1)));
     }
 
     /**
-     * Processes the Administrators form.
+     * Makes the checked members administrators, or ordinary members.
+     *
+     * Expected POST variables:
+     *     operation - promote or demote
+     *     user_<screen name> - for each member
      */
-    public function action_saveAdministrators() {
-        // Currently, this method only removes administrators.
-        // So only the owner should be allowed to use it, not admins
+    public function action_saveMembers() {
+        // Only the owner is allowed to do that, not the other administrators
         XG_SecurityHelper::redirectIfNotOwner();
-        $operation = $_POST['operation'];
-        $idsToProcess = array();
-        foreach ($_POST as $name => $value) {
-            if (mb_substr($name, 0, 5) == 'user_') {
-                $idsToProcess[] = mb_substr($name, 5);
-            }
-        }
-        $userInfo = User::find(array('contributorName' => array('in', $idsToProcess)), 0, 100);
-        foreach ($userInfo['users'] as $user) {
-            if ($operation == 'demote' && $user->title != XN_Application::load()->ownerName) {
-                User::setAdminStatus($user, false);
-                $user->save();
-            }
-        }
-        $this->redirectTo('listAdministrators', 'membership', array('page' => $_POST['page'], 'saved' => 1));
+        if (! ($ids = $this->checkedIds('user_', 'listMembers'))) { return; }
+        if (in_array($_POST['operation'], array('promote', 'demote'), true)) { $this->setAdministrators($ids, $_POST['operation'] === 'promote'); }
+        $this->returnTo('listMembers');
     }
 
+    /**
+     * Makes the checked administrators ordinary members.
+     */
+    public function action_saveAdministrators() {
+        XG_SecurityHelper::redirectIfNotOwner();
+        if (! ($ids = $this->checkedIds('user_', 'listAdministrators'))) { return; }
+        if ($_POST['operation'] === 'demote') { $this->setAdministrators($ids, false); }
+        $this->returnTo('listAdministrators');
+    }
+
+    private function setAdministrators(array $screenNames, $areAdministrators) {
+        $userInfo = User::find(array('contributorName' => array('in', $screenNames)), 0, 100);
+        foreach ($userInfo['users'] as $user) {
+            if ($user->title == XN_Application::load()->ownerName) { continue; }
+            User::setAdminStatus($user, $areAdministrators);
+            $user->save();
+        }
+    }
+
+    /**
+     * Lets the checked people come back.
+     */
     public function action_saveBanned() {
         XG_SecurityHelper::redirectIfNotAdmin();
+        if (! ($ids = $this->checkedIds('user_', 'listBanned'))) { return; }
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
-
-        $idsToUnblock = array();
-        foreach ($_POST as $name => $value) {
-            if (mb_substr($name, 0, 5) == 'user_') {
-                $idsToUnblock[] = mb_substr($name, 5);
-            }
-        }
-        foreach (XN_Content::load($idsToUnblock) as $user) {
+        foreach (XN_Content::load($ids) as $user) {
+            if ($user->type !== 'User') { continue; }
             User::setStatus($user, '');
             User::clearBannedMessageCounter($user);
             $user->save();
@@ -360,72 +329,46 @@ class Index_MembershipController extends W_Controller {
                 }
             }
         }
-        $this->redirectTo('listBanned', 'membership', array('page' => $_POST['page'], 'saved' => 1));
+        $this->returnTo('listBanned');
     }
 
+    /**
+     * Sends the checked invitations again, or cancels them.
+     *
+     * Expected POST variables:
+     *     operation - resend or cancel
+     *     inv_<ID> - for each invitation
+     */
     public function action_saveInvited() {
+        XG_SecurityHelper::redirectIfNotAdmin();
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
-        XG_SecurityHelper::redirectIfNotAdmin();
-        $idsToProcess = array();
-        foreach ($_POST as $name => $value) {
-            if (mb_substr($name, 0, 4) == 'inv_') {
-                $idsToProcess[$name] = mb_substr($name, 4);
-            }
+        if (! ($ids = $this->checkedIds('inv_', 'listInvited'))) { return; }
+        if ($_POST['operation'] === 'cancel') {
+            Index_InvitationHelper::deleteUnusedInvitations($ids);
+            $this->returnTo('listInvited', array('cancelCount' => count($ids)));
+        } elseif ($_POST['operation'] === 'resend') {
+            Index_InvitationHelper::resendUnusedInvitations($ids);
+            $this->returnTo('listInvited', array('resendCount' => count($ids)));
         }
-        if ($_POST['operation'] == 'cancel') { 
-            Index_InvitationHelper::deleteUnusedInvitations($idsToProcess); 
-            $cancelCount = count($idsToProcess);
-        }
-        if ($_POST['operation'] == 'resend') {
-            Index_InvitationHelper::resendUnusedInvitations($idsToProcess);
-            $resendCount = count($idsToProcess);
-        }
-        $this->redirectTo('listInvited', 'membership', array(
-	    'page' => $_POST['page'],
-	    'resendCount' => $resendCount,
-	    'cancelCount' => $cancelCount,
-	    'saved' => 1,
-	));
     }
 
-    public function action_saveRequested() {
-        XG_SecurityHelper::redirectIfNotAdmin();
-
-        $idsToProcess = array();
-        foreach ($_POST as $name => $value) {
-            if (mb_substr($name, 0, 4) == 'req_') {
-                $idsToProcess[] = mb_substr($name, 4);
-            }
-        }
-        foreach (XN_Content::load($idsToProcess) as $req) {
-            if ($_POST['operation'] == 'invite') {
-                throw new Exception('Unsupported operation (779423558)');
-            }
-            XN_Content::delete($req);
-        }
-
-        $this->redirectTo('listRequested', 'membership', array('page' => $_POST['page'], 'saved' => 1));
-    }
-
+    /**
+     * Accepts or declines the people who have applied for membership.
+     *
+     * Expected POST variables:
+     *     operation - accept or decline
+     *     user_<screen name> - for each person
+     */
     public function action_savePending() {
         XG_SecurityHelper::redirectIfNotAdmin();
-
-        $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
-        $idsToProcess = array();
-        foreach ($_POST as $name => $value) {
-            if (mb_substr($name, 0, 5) == 'user_') {
-                $id = mb_substr($name, 5);
-                $idsToProcess[$id] = $id;
-            }
-        }
-        $profiles = XG_Cache::profiles($idsToProcess);
-        foreach ($profiles as $screenName => $profile) {
+        if (! ($ids = $this->checkedIds('user_', 'listPending'))) { return; }
+        foreach (XG_Cache::profiles(array_combine($ids, $ids)) as $screenName => $profile) {
             $user = User::load($screenName);
+            if (! $user || ! User::isPending($screenName)) { continue; }
             if ($_POST['operation'] == 'accept') {
                 Index_MembershipHelper::onAccept($profile, $user);
-            }
-            else if ($_POST['operation'] == 'decline') {
+            } elseif ($_POST['operation'] == 'decline') {
                 // TODO: Move this code into Index_MembershipHelper::onDecline(), to be consistent [Jon Aquino 2007-12-03]
                 /* If a user is declined, it's as if they never applied */
                 XN_Content::delete(W_Content::unwrap($user));
@@ -437,8 +380,7 @@ class Index_MembershipController extends W_Controller {
                 }
             }
         }
-
-        $this->redirectTo('listPending', 'membership', array('page' => $_POST['page'], 'saved' => 1));
+        $this->returnTo('listPending');
     }
 
     protected function getMemberCounts() {
@@ -452,12 +394,6 @@ class Index_MembershipController extends W_Controller {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
         Index_InvitationHelper::getUnusedInvitations(array(), 0, 1, $totalCount, $profiles);
         $counts['invited'] = $totalCount;
-        if (XG_App::appIsPrivate() && XG_App::allowInviteRequests()) {
-            $requestInfo = InvitationRequest::find(array(), 0, 1, NULL, NULL, FALSE /* cache */);
-            $counts['requested'] = $requestInfo['numRequests'];
-        } else {
-            $counts['requested'] = 0;
-        }
         $userInfo = User::find(array('pending' => TRUE), 0, 1, NULL, NULL, TRUE /* cache */);
         $counts['pending'] = $userInfo['numUsers'];
         return $counts;
@@ -465,6 +401,7 @@ class Index_MembershipController extends W_Controller {
 
     protected function setupPagination() {
         XG_App::includeFileOnce('/lib/XG_PaginationHelper.php');
+        XG_App::includeFileOnce('/lib/XG_MembershipHelper.php');
         $this->pageSize = 50;
         // Pages start at 1, not 0
         $this->page = isset($_GET['page']) ? (integer) $_GET['page'] : 1;
@@ -515,18 +452,18 @@ class Index_MembershipController extends W_Controller {
     }
 
     /**
-     * Serves up the memberdata that has been previously exported
-     * @see Index_BulkController::action_exportMemberData()
+     * Sends a table with the profiles of all members.
      */
     public function action_downloadMemberData() {
-        if (! XG_SecurityHelper::userIsAdmin()) {
-            throw new Exception("Permission denied.");
-        }
+        XG_SecurityHelper::redirectIfNotAdmin();
         $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
-        $file = Index_MembershipHelper::memberDataExportFile();
-        header('Content-Type: application/csv');
-        header('Content-Disposition: attachment; filename="' . basename($file).'"');
-        @readfile($file);
+        while (ob_get_level()) { ob_end_clean(); }
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="members-' . xg_date('Y-m-d') . '.csv"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store');
+        Index_MembershipHelper::exportMembers();
+        exit;
     }
 
     /**
@@ -557,7 +494,6 @@ class Index_MembershipController extends W_Controller {
                 array('text' => xg_text('ADMINISTRATORS'), 'count' => $counts['administrators'], 'url' => $this->_widget->buildUrl('membership', 'listAdministrators')),
                 array('text' => xg_text('PENDING'), 'count' => $counts['pending'], 'url' => $this->_widget->buildUrl('membership', 'listPending')),
                 array('text' => xg_text('INVITED'), 'count' => $counts['invited'], 'url' => $this->_widget->buildUrl('membership', 'listInvited')),
-                array('text' => xg_text('REQUESTED_INVITE'), $counts['requested'], 'url' => $this->_widget->buildUrl('membership', 'listRequested')),
                 array('text' => xg_text('BANNED'), 'count' => $counts['banned'], 'url' => $this->_widget->buildUrl('membership', 'listBanned')));
     }
 

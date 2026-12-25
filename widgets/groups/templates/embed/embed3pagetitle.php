@@ -7,9 +7,8 @@ $menu = Groups_HtmlHelper::subMenu($this->_widget,'none');
 		echo '<li><a href="'.qh($v['url']).'">'.$v['name'].'</a></li>';
 	} ?>
     <li class="right">
-<?php if (Groups_SecurityHelper::currentUserCanSeeJoinLinks($this->group) && ! Group::userIsInvited($this->group)) {
-    XG_App::ningLoaderRequire('xg.shared.PostLink'); ?>
-        <a class="desc add" dojoType="PostLink" href="#" _url="<?= xnhtmlentities($this->_buildUrl('group','join', array('id' => $this->group->id))) ?>"><?= xg_html('JOIN_GROUP', xnhtmlentities($this->group->title)) ?></a>
+<?php if (Groups_SecurityHelper::currentUserCanSeeJoinLinks($this->group) && ! Group::userIsInvited($this->group)) { ?>
+        <?= XG_JoinPromptHelper::joinGroupButton($this->group, xg_html('JOIN_GROUP', xnhtmlentities($this->group->title)), array('class' => 'desc add')) ?>
 <?php } elseif (Groups_SecurityHelper::currentUserCanSendInvites($this->group)) { ?>
 	<a href="<?= xnhtmlentities($this->_buildUrl('invitation','new', array('groupId' => $this->group->id))) ?>" class="desc add"><?= xg_html('INVITE_MORE_PEOPLE') ?></a>
 <?php }?>

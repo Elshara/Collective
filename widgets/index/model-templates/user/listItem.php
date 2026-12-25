@@ -25,7 +25,7 @@ $online = XG_PresenceHelper::canShowPresenceIndicator(XG_Cache::profiles($user->
 				W_Cache::getWidget('main')->dispatch('promotion','link',array($user, null, null, true));
 			}
 			if ($myFriends) { ?>
-				<span><a class="smalldelete" href="#" _url="<?= XG_HttpHelper::addParameters($deleteUrl, array('user' => $user->title)) ?>" _updateurl="<?= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('friend','updateFriendList',array_merge($_GET, array('xn_out' => 'json')))) ?>" dojoType="UnfriendLink" _username="<?= xnhtmlentities(xg_username($this->title)) ?>"><?= xg_html('DELETE') ?></a></span>
+				<span><?= XG_ActionHelper::button(XG_HttpHelper::addParameter($deleteUrl, 'user', $user->title), xg_html('DELETE'), array('class' => 'smalldelete', 'confirm' => xg_text('ARE_YOU_SURE_YOU_WANT_TO_REMOVE_X', xg_username($user->title)), 'back' => true)) ?></span>
 			<?php } ?>
 		</p>
 		<?php } ?>

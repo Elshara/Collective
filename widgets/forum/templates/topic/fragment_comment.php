@@ -36,20 +36,11 @@ $ancestorCommentCount = $threaded ? Forum_CommentHelper::getAncestorCommentCount
         $links[0] = xg_send_message_link($comment->contributorName, null, xg_text('SEND_MESSAGE'));
     }
     if (Forum_SecurityHelper::currentUserCanDeleteComment($comment)) {
-        W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
-        ob_start(); ?>
-        <a class="icon delete" href="#" dojoType="DeleteCommentLink"
-                _commentId="<?= xnhtmlentities($comment->id) ?>"
-                _deleteCommentUrl="<?= xnhtmlentities($this->_buildUrl('comment', 'delete', array('id' => $comment->id, 'xn_out' => 'json', 'firstPage' => $firstPage ? 1 : 0, 'lastPage' => $lastPage ? 1 : 0))) ?>"
-                _deleteCommentAndSubCommentsUrl="<?= xnhtmlentities($this->_buildUrl('bulk', 'removeCommentAndSubComments', array('limit' => 20, 'id' => $comment->id, 'xn_out' => 'json'))) ?>"
-                _currentUserCanDeleteCommentAndSubComments="<?= Forum_SecurityHelper::currentUserCanDeleteCommentAndSubComments($comment) ? 'true' : 'false' ?>"
-                _hasChildComments="<?= $hasChildComments ? 'true' : 'false' ?>"
-                _joinPromptText="<?= xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnDelete()) ?>">
-                <?= xg_html('DELETE') ?></a>
-        <?php
-        $links[1] = ob_get_contents();
-        ob_end_clean(); ?>
-    <?php
+        $options = array('class' => 'icon delete', 'back' => $listUrl = XG_HttpHelper::removeParameters(XG_HttpHelper::currentUrl(), array('id', 'x')));
+        $links[1] = XG_ActionHelper::button($this->_buildUrl('comment', 'delete', array('id' => $comment->id, 'firstPage' => $firstPage ? 1 : 0, 'lastPage' => $lastPage ? 1 : 0)), xg_html('DELETE'), $options + array('confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_REPLY')));
+        if ($hasChildComments && Forum_SecurityHelper::currentUserCanDeleteCommentAndSubComments($comment)) {
+            $links[1] .= ' ' . XG_ActionHelper::button($this->_buildUrl('bulk', 'removeCommentAndSubComments', array('limit' => 20, 'id' => $comment->id)), xg_html('DELETE_WITH_REPLIES'), $options + array('confirm' => xg_text('ARE_YOU_SURE_DELETE_WITH_REPLIES')));
+        }
     }
     // BAZ-6215: broke up action links to remove white space from empty dd.actions if only the absolutely positioned delete link
     if ($links[0]) { ?>

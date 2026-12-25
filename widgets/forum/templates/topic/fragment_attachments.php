@@ -14,7 +14,7 @@
                 <a href="<?= xnhtmlentities($url) ?>"><img src="<?= xnhtmlentities(Forum_HtmlHelper::attachmentIconUrl($fileAttachment['filename'])) ?>" alt="" /></a> <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($fileAttachment['filename']) ?></a>, <?= xnhtmlentities(Forum_HtmlHelper::fileSizeDisplayText($fileAttachment['sizeInBytes'])) ?>
                 <?php
                 if (Forum_SecurityHelper::currentUserCanDeleteAttachments($attachedTo)) { ?>
-                    &#160; <a class="desc delete" href="#" dojoType="PostLink" _url="<?= xnhtmlentities($this->_buildUrl('attachment', 'delete', array('id' => $fileAttachment['id'], 'attachedTo' => $attachedTo->id))) ?>" _confirmTitle="<?= xg_html('DELETE_ATTACHMENT') ?>" _confirmOkButtonText="<?= xg_html('DELETE') ?>" _confirmQuestion="<?= xg_html('DELETE_ATTACHMENT_Q') ?>"><?= xg_html('DELETE') ?></a>
+                    &#160; <?= XG_ActionHelper::button($this->_buildUrl('attachment', 'delete', array('id' => $fileAttachment['id'], 'attachedTo' => $attachedTo->id)), xg_html('DELETE'), array('class' => 'desc delete', 'confirm' => xg_text('DELETE_ATTACHMENT_Q'), 'label' => xg_text('DELETE_ATTACHMENT'))) ?>
                 <?php
                 } ?>
             </li>

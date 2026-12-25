@@ -1407,7 +1407,11 @@ class XG_App extends XG_ConfigCachingApp {
         } catch (NF_Exception $e) { }
         if ($exists) {
             try {
-                $requestedWidget->dispatch($route['controllerName'], $route['actionName']);
+                if (XG_ActionHelper::isWanted()) {
+                    XG_ActionHelper::perform($requestedWidget, $route['controllerName'], $route['actionName']);
+                } else {
+                    $requestedWidget->dispatch($route['controllerName'], $route['actionName']);
+                }
                 return;
             } catch (PDOException $e) {
                 throw $e; // The database is not available. Search engines must not take that for a missing page

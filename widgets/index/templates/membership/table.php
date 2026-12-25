@@ -1,5 +1,4 @@
 <?php
-XG_App::ningLoaderRequire('xg.index.membership.list');
 XG_App::includeFileOnce('/lib/XG_Message.php');
 
 /* Adjust column widths based on number of columns; currently there's just a single extra column that can be passed */
@@ -24,16 +23,15 @@ $statusSortUrl = XG_HttpHelper::addParameter(XG_HttpHelper::currentUrl(), 'sort'
 $dateSortUrl = XG_HttpHelper::addParameter(XG_HttpHelper::currentUrl(), 'sort', ($_GET['sort'] === 'date_a' || $_GET['sort'] == '' ? 'date_d' : 'date_a'));
 $sortable = ($this->dateTitle !== xg_text('DATE_INVITED') && $this->dateTitle !== xg_text('DATE_REQUESTED'));
 $statusSortable = (isset($this->statusSortable) ? $this->statusSortable : true);
-$nameHeader = ($sortable ? '<a href="' . $nameSortUrl . '">' . xg_html('NAME') . '</a>' : xg_html('NAME'));
-$statusHeader = ($sortable && $statusSortable ? '<a href="' . $statusSortUrl . '">' . xg_html('STATUS') . '</a>' : xg_html('STATUS'));
-$dateHeader = ($sortable ? '<a href="' . $dateSortUrl . '">' . xnhtmlentities($this->dateTitle) . '</a>' : xnhtmlentities($this->dateTitle));
+$nameHeader = ($sortable ? '<a href="' . xnhtmlentities($nameSortUrl) . '">' . xg_html('NAME') . '</a>' : xg_html('NAME'));
+$statusHeader = ($sortable && $statusSortable ? '<a href="' . xnhtmlentities($statusSortUrl) . '">' . xg_html('STATUS') . '</a>' : xg_html('STATUS'));
+$dateHeader = ($sortable ? '<a href="' . xnhtmlentities($dateSortUrl) . '">' . xnhtmlentities($this->dateTitle) . '</a>' : xnhtmlentities($this->dateTitle));
 
 ?>
 <table class="members">
     <thead>
-        <tr><?php
-             /* IE7 doesn't fire onChange when a checkbox changes - it does fire onClick */ ?>
-            <th width="20px"><input type="checkbox" onClick="xg.index.membership.list.setCheckboxes(dojo.byId('xg_member_form'), this.checked)" /></th>
+        <tr>
+            <th width="20px"><?php if (array_filter(array_column($this->users, 'checkboxName'))) { ?><input type="checkbox" data-check-all aria-label="<?= xg_html('SELECT_ALL') ?>"><?php } ?></th>
             <th width="20px">&nbsp;</th>
             <th width="<?= $columnWidths['name'] ?>"><?= $nameHeader ?></th>
             <?php if ($this->showEmails) { ?>
@@ -52,7 +50,7 @@ $dateHeader = ($sortable ? '<a href="' . $dateSortUrl . '">' . xnhtmlentities($t
             $profile = $user['ningId'] ? XG_Cache::profiles($user['ningId']) : ($user['email'] ? XG_Cache::profiles($user['email']) : '');
             $checkboxValue = $user['checkboxValue'] ? $user['checkboxValue'] : 'on'; ?>
             <tr<?= $i % 2 ? ' class="alt"' : '' ?>>
-                <td><?= $user['checkboxName'] ? '<input type="checkbox" name="' . $user['checkboxName'] . '" value="' . $checkboxValue . '" />' : '' ?></td>
+                <td><?= $user['checkboxName'] ? '<input type="checkbox" name="' . xnhtmlentities($user['checkboxName']) . '" value="' . xnhtmlentities($checkboxValue) . '" aria-label="' . xnhtmlentities($user['name']) . '">' : '' ?></td>
                 <td>
                     <?php
                     if ($profile && $user['profileUrl']) {
@@ -61,7 +59,7 @@ $dateHeader = ($sortable ? '<a href="' . $dateSortUrl . '">' . xnhtmlentities($t
                         <img class="photo" src="<?= XG_UserHelper::getThumbnailUrl($profile, 14, 14) ?>" height="14" width="14" />
                     <?php
                     } else { ?>
-                        <img class="photo" src="http://api.ning.com/icons/profile/-1?default=-1&size=14" height="14" width="14"/>
+                        <?= xg_icon('people') ?>
                     <?php
                     } ?>
                 </td>

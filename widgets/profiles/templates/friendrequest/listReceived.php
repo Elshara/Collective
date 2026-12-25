@@ -30,10 +30,7 @@
                             <blockquote><p><?= xg_html('QUOTED_TEXT', xnhtmlentities($message)) ?></p></blockquote>
                             <?php
                         } ?>
-                        <?php /* This form works with or without JavaScript [Jon Aquino 2008-06-10] */ ?>
-                        <?php XG_App::ningLoaderRequire('xg.profiles.friendrequest.ReceivedFriendRequest') ?>
-                        <form dojoType="ReceivedFriendRequest" action="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('screenName' => $profile->screenName, 'page' => $this->page))) ?>" method="post"
-                                _friendLimitExceededMessage="<?= xnhtmlentities($this->friendLimitExceededMessage) ?>">
+                        <form action="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('screenName' => $profile->screenName, 'page' => $this->page))) ?>" method="post">
                             <p class="last-child">
                                 <input name="accept" type="submit" class="button" value="<?= xg_html('ACCEPT') ?>" />
                                 <input name="ignore" type="submit" class="button" value="<?= xg_html('IGNORE') ?>" />
@@ -47,13 +44,12 @@
                 if ($this->count > 1) { ?>
                     <p class="buttons">
                         <?php
-                        XG_App::ningLoaderRequire('xg.shared.PostLink');
                         if ($this->showAcceptAllLink) { ?>
-                            <a dojoType="PostLink" href="#" _url="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('acceptAll' => 1))) ?>"><?= xg_html('ACCEPT_ALL_N', $this->count) ?></a>
+                            <?= XG_ActionHelper::button($this->_buildUrl('friendrequest', 'process', array('acceptAll' => 1)), xg_html('ACCEPT_ALL_N', $this->count)) ?>
                             <span class="xg_lightfont">|</span>
                         <?php
                         } ?>
-                        <a dojoType="PostLink" href="#" _url="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('ignoreAll' => 1))) ?>"><?= xg_html('IGNORE_ALL_N', $this->count) ?></a>
+                        <?= XG_ActionHelper::button($this->_buildUrl('friendrequest', 'process', array('ignoreAll' => 1)), xg_html('IGNORE_ALL_N', $this->count)) ?>
                     </p>
                 <?php
                 } ?>

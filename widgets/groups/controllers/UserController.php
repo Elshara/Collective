@@ -262,6 +262,11 @@ class Groups_UserController extends XG_GroupEnabledController {
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (640863359)'); }
         $group = Group::load($_GET['groupId']);
         if (! Groups_SecurityHelper::currentUserCanEditMemberships($group)) { $this->redirectTo('show', 'group', array('id' => $group->id)); return; }
+        if (! is_array($_POST['selectedIds'])) {
+            W_Cache::getWidget('main')->dispatch('error', 'message', array(xg_text('PLEASE_SELECT_A_MEMBER'), Collective_Request::ownAddress($_GET['target'])));
+            return $this->renderNothing();
+        }
+        $invitationCount = 0;
         if ($_POST['operation'] == 'resendInvitation') {
             Index_InvitationHelper::resendUnusedInvitations($_POST['selectedIds']);
             $invitationCount = xg_count($_POST['selectedIds']);
@@ -286,29 +291,8 @@ class Groups_UserController extends XG_GroupEnabledController {
                 }
             }
         }
-        header('Location: ' . XG_HttpHelper::addParameter($_GET['target'], 'invitationCount', $invitationCount));
-    }
-
-    /**
-     * Bans the given users. $this->contentRemaining will be set to 1 or 0
-     * depending on whether or not there are content objects remaining to delete.
-     * Used with the BulkActionLink widget.
-     *
-     * Expected GET variables:
-     *     groupId - content ID for the group
-     *     xn_out - "json"
-     *
-     * Expected POST variables:
-     *     user - username of the person to ban
-     */
-    public function action_ban() {
-        $this->_widget->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (224077123)'); }
-        $group = Group::load($_GET['groupId']);
-        if (Groups_SecurityHelper::currentUserCanBan($group, $_POST['user'])) {
-            Group::setStatus($group, $_POST['user'], 'banned');
-        }
-        $this->contentRemaining = 0;
+        $target = XG_HttpHelper::removeParameter(Collective_Request::ownAddress($_GET['target']), 'invitationCount');
+        $this->redirectTo($invitationCount ? XG_HttpHelper::addParameter($target, 'invitationCount', $invitationCount) : $target);
     }
 
     /**

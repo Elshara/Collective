@@ -131,9 +131,9 @@ abstract class NF_Controller {
     /** Shows cached output, and ends the action. */
     protected function _showCached(array $output) {
         if ($output['type'] !== '' && ! headers_sent()) { header($output['type']); }
+        if ($output['isJson']) { Collective_Output::answer($output['text']); }
         echo $output['text'];
         foreach ($output['effects'] as list($callback, $arguments)) { call_user_func_array($callback, $arguments); }
-        if ($output['isJson']) { exit; }
         throw new NF_Exception_Cache_Hit();
     }
 
@@ -154,8 +154,9 @@ abstract class NF_Controller {
     protected function _doRender($template, $controller, $behaviors = null, $args = null, $isImplied = false) {
         if (PHP_SAPI !== 'cli' && preg_grep('/^Location:/i', headers_list())) { exit; } // the action has sent the browser elsewhere by itself
         $strategy = self::_getRenderingStrategy();
-        if ($isImplied && $strategy !== 'json' && $this->_templatePath($controller, $template) === null) {
-            if ($strategy === 'html') { return null; }
+        if ($isImplied && $this->_templatePath($controller, $template) === null) {
+            // Actions that other actions perform return their result
+            if ($strategy === 'html' || W_BaseWidget::isPart()) { return null; }
             $strategy = 'json';
         }
         $isCached = isset($behaviors[self::CACHE_AT_LOCATION]);
@@ -176,8 +177,8 @@ abstract class NF_Controller {
             list($key, $labels) = $behaviors[self::CACHE_AT_LOCATION];
             XN_Cache::put($key, array('time' => time(), 'text' => $text, 'type' => $type, 'effects' => Collective_Output::stopRecording(), 'isJson' => $strategy !== 'html'), $labels);
         }
+        if ($strategy !== 'html') { Collective_Output::answer($text); }
         echo $text;
-        if ($strategy !== 'html') { exit; } // nothing may follow
         return $result;
     }
 

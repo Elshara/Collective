@@ -32,7 +32,7 @@ class Groups_BulkController extends XG_GroupEnabledController {
      *     xn_out - "json"
      *
      * Expected POST variables:
-     *     user - username of the person
+     *     selectedIds - usernames
      */
     public function action_banAndRemoveContent() {
         W_Cache::getWidget('forum')->includeFileOnce('/lib/helpers/Forum_BulkHelper.php');
@@ -40,14 +40,26 @@ class Groups_BulkController extends XG_GroupEnabledController {
         W_Cache::getWidget('forum')->includeFileOnce('/lib/helpers/Forum_UserHelper.php');
         W_Cache::getWidget('forum')->includeFileOnce('/lib/helpers/Forum_CommentHelper.php');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (473509034)'); }
+        $this->_widget->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
         $group = Group::load($_GET['groupId']);
-        if (! Groups_SecurityHelper::currentUserCanBan($group, $_POST['user'])) { throw new Exception('Not allowed (1424160840)'); }
-        // Ensure W_Cache::current('W_Widget') returns the correct value [Jon Aquino 2007-05-01]
-        W_Cache::push(W_Cache::getWidget('forum'));
-        list($changed, $remaining) = Forum_BulkHelper::removeByUser($_GET['limit'], $_POST['user'], $group->id);
-        W_Cache::pop(W_Cache::current('W_Widget'));
-        $this->contentRemaining = $remaining;
-        Group::setStatus($group, $_POST['user'], 'banned');
+        if (! is_array($_POST['selectedIds'])) { return $this->errorMessage = xg_text('PLEASE_SELECT_A_MEMBER'); }
+        $forumWidget = W_Cache::getWidget('forum');
+        $limit = max(1, min(50, (int) $_GET['limit']));
+        $this->contentRemaining = 0;
+        foreach ($_POST['selectedIds'] as $username) {
+            if (! Group::userIsBanned($group, $username)) {
+                if (! Groups_SecurityHelper::currentUserCanBan($group, $username)) { continue; }
+                Group::setStatus($group, $username, 'banned');
+            }
+            // Ensure W_Cache::current('W_Widget') returns the correct value [Jon Aquino 2007-05-01]
+            W_Cache::push($forumWidget);
+            $result = Forum_BulkHelper::removeByUser($limit, $username, $group->id);
+            W_Cache::pop($forumWidget);
+            if ($result['remaining']) {
+                $this->contentRemaining = 1;
+                break;
+            }
+        }
     }
 
     /**
@@ -172,10 +184,12 @@ class Groups_BulkController extends XG_GroupEnabledController {
         $groups = Groups_Filter::get('moderation')->execute($query, $user);
         $groupIds = array();
         foreach($groups as $group) {
-            $groupIds[$group->id];
+            $groupIds[] = $group->id;
         }
-        $groupObjects = XN_Query::create('Content')->filter('owner')->filter('type', '=', 'GroupMembership')->filter('my.groupId', 'in', $groupIds)->end(20)->execute();
-        XN_Content::delete(array_merge((array) $groupObjects, (array) $groups));
+        if ($groupIds) {
+            $groupObjects = XN_Query::create('Content')->filter('owner')->filter('type', '=', 'GroupMembership')->filter('my.groupId', 'in', $groupIds)->end(100)->execute();
+            XN_Content::delete(array_merge((array) $groupObjects, (array) $groups));
+        }
         // Invalidate the approval-link cache
         W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
         $this->contentRemaining = xg_count($groups) >= $limit ? 1 : 0;

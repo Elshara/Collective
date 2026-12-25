@@ -103,11 +103,7 @@
                         <input id="bulk_invitation_url_field" type="text" class="textfield" value="<?= xnhtmlentities($this->bulkInvitationUrl) ?>" style="width:300px" />
                     </p>
                     <p class="buttongroup">
-                        <a dojoType="PostLink" class="button" href="#"
-                            _url="<?= $this->_buildUrl('privacy', 'generateBulkInvitationUrl') ?>"
-                            _confirmTitle="<?= xg_html('DISABLE_INVITATION_LINK') ?>"
-                            _confirmQuestion="<?= xg_html('CREATING_LINK_WILL_DISABLE') ?>"
-                            ><?= xg_html('CREATE_INVITATION_LINK') ?></a>
+                        <?= XG_ActionHelper::button($this->_buildUrl('privacy', 'generateBulkInvitationUrl'), xg_html('CREATE_INVITATION_LINK'), array('class' => 'button', 'confirm' => xg_text('CREATING_LINK_WILL_DISABLE'))) ?>
                     </p>
                 </div>
               </fieldset>

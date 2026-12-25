@@ -174,11 +174,11 @@ class Photo_BulkController extends W_Controller {
             Comment::removeComments($x['comments']);
             $changed += xg_count($x['comments']);
         }
+        $this->contentRemaining = 1;
         if ($changed < $limit) {
             Photo_PhotoHelper::deletePhotos(array($photo), $limit - $changed);
-            $changed += 1;
+            $this->contentRemaining = 0;
         }
-        $this->contentRemaining = $changed >= $limit ? 1 : 0;
     }
 
 

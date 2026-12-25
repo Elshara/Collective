@@ -119,5 +119,4 @@
         <?php xg_sidebar($this); ?>
     </div>
 </div>
-<?php XG_MapHelper::outputScriptTag(); ?>
 <?php xg_footer(); ?>

@@ -94,11 +94,11 @@ class Video_BulkController extends W_Controller {
             Comment::removeComments($x['comments']);
             $changed += xg_count($x['comments']);
         }
+        $this->contentRemaining = 1;
         if ($changed < $limit) {
             Video_VideoHelper::deleteVideos(array($video), $limit - $changed);
-            $changed += 1;
+            $this->contentRemaining = 0;
         }
-        $this->contentRemaining = $changed >= $limit ? 1 : 0;
     }
 
     /**

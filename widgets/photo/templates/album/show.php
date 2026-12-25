@@ -7,7 +7,6 @@ if ($this->coverPhoto[0] && $this->coverPhoto[0]->my->approved != 'N') {
 }
 XG_App::includeFileOnce('/lib/XG_ShareHelper.php');
 xg_header(W_Cache::current('W_Widget')->dir, $this->album->title, NULL, array('about' => $this->album, 'metaDescription' => $this->album->description));
-XG_App::ningLoaderRequire('xg.photo.album.show');
 if (! XG_App::appIsPrivate()) { Photo_HtmlHelper::outputFeedAutoDiscoveryLink($this->_buildUrl('album','show', '?rss=yes&xn_auth=no&id=' . $this->album->id), $this->album->title); }
 ?><div id="xg_body">
     <div class="xg_column xg_span-16">
@@ -52,8 +51,8 @@ if (! XG_App::appIsPrivate()) { Photo_HtmlHelper::outputFeedAutoDiscoveryLink($t
                             $links[] = '<a class="desc edit" href="' . xnhtmlentities($this->_buildUrl('album', 'edit') . '?id=' . $this->album->id) . '">' . xg_html('EDIT_ALBUM') . '</a>';
                         }
                         if (Photo_SecurityHelper::passed(Photo_SecurityHelper::checkCurrentUserCanDeleteAlbum($this->_user, $this->album))) {
-                            XG_App::ningLoaderRequire('xg.shared.PostLink');
-                            $links[] = '<a class="desc delete" href="#" dojoType="PostLink" _confirmTitle="' . xg_html('DELETE_ALBUM') . '" _confirmOkButtonText="' . xg_html('DELETE') . '" _confirmQuestion="' . xg_html('DELETE_THIS_ALBUM') . '" _url="' . xnhtmlentities($this->_buildUrl('album', 'delete', array('id' => $this->album->id, 'target' => $this->_buildUrl('album', 'listForOwner', array('screenName' => $this->album->contributorName))))) . '">' . xg_html('DELETE_ALBUM') . '</a>';
+                            $links[] = XG_ActionHelper::button($this->_buildUrl('album', 'delete', array('id' => $this->album->id, 'target' => $this->_buildUrl('album', 'listForOwner', array('screenName' => $this->album->contributorName)))),
+                                    xg_html('DELETE_ALBUM'), array('class' => 'desc delete', 'confirm' => xg_text('DELETE_THIS_ALBUM')));
                         }
                         if ($links) {
                             echo '<p class="relative">' . implode('<br />', (array) $links) . '</p>';
@@ -96,7 +95,7 @@ if (! XG_App::appIsPrivate()) { Photo_HtmlHelper::outputFeedAutoDiscoveryLink($t
 <?php
 if (! isset($_GET['page'])) {
     /* TODO: Move this inline JavaScript into show.js [Jon Aquino 2008-02-20] */ ?>
-    <script type="text/javascript">xg.addOnRequire(function() { incrementViewCount('<?php echo $this->album->id ?>'); });</script>
+    <span data-count-view="<?= xnhtmlentities($this->_buildUrl('album', 'registershown', array('id' => $this->album->id))) ?>"></span>
 <?php
 }
 xg_footer(); ?>

@@ -15,20 +15,13 @@
     <div class="xg_module_body">
         <ul class="nobullets last-child">
             <?php if ($this->canFeature) {?>
-                <li>
-                <?php if (XG_PromotionHelper::isPromoted($this->note)) { ?>
-					<a class="desc feature-remove" href="<?=xnhtmlentities(Notes_UrlHelper::noteUrl($this->note,'setFeatured','featured=0'))?>"><?=xg_html('REMOVE_FROM_HOME')?></a>
-                <?php } else {?>
-                    <a class="desc feature-add" href="<?=xnhtmlentities(Notes_UrlHelper::noteUrl($this->note,'setFeatured','featured=1'))?>"><?=xg_html('FEATURE_ON_HOME')?></a>
-                <?php }?>
-                </li>
+                <li data-part="feature"><?php
+                    $isFeatured = XG_PromotionHelper::isPromoted($this->note);
+                    echo XG_ActionHelper::button(Notes_UrlHelper::noteUrl($this->note, 'setFeatured', 'featured=' . ($isFeatured ? 0 : 1)), xg_html($isFeatured ? 'REMOVE_FROM_HOME' : 'FEATURE_ON_HOME'),
+                            array('class' => $isFeatured ? 'desc feature-remove' : 'desc feature-add', 'part' => 'feature')); ?></li>
             <?php }?>
             <?php if ($this->canEdit) {?><li><a class="desc edit" href="<?=xnhtmlentities(Notes_UrlHelper::noteUrl($this->note,'edit'))?>"><?=xg_html('EDIT')?></a></li><?php }?>
-            <?php if ($this->canDelete) {?><li><a href="#" class="desc delete" dojoType="PostLink"
-                _confirmTitle="<?=xg_html('DELETE_NOTE') ?>"
-                _confirmQuestion="<?=xg_html('ARE_YOU_SURE_DELETE_NOTE') ?>"
-                _url="<?=Notes_UrlHelper::noteUrl($this->note,'delete') ?>"
-                _reload="false"><?= xg_html('DELETE_NOTE') ?></a></li><?php }?>
+            <?php if ($this->canDelete) {?><li><?= XG_ActionHelper::button(Notes_UrlHelper::noteUrl($this->note, 'delete'), xg_html('DELETE_NOTE'), array('class' => 'desc delete', 'confirm' => xg_text('ARE_YOU_SURE_DELETE_NOTE'))) ?></li><?php }?>
         </ul>
     </div>
 </div>

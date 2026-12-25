@@ -137,11 +137,71 @@ class Index_MembershipHelper {
     }
 
     /**
-     * To what file is member data exported?
-     * @return string
+     * Returns what a member is allowed to do.
+     *
+     * @param $profile XN_Profile  the member
+     * @return array  constant of XG_MembershipHelper, HTML for the column "Status"
      */
-    public static function memberDataExportFile() {
-        return $_SERVER['DOCUMENT_ROOT'] . '/xn_private/memberdata.csv';
+    public static function status($profile) {
+        XG_App::includeFileOnce('/lib/XG_MembershipHelper.php');
+        if (XG_SecurityHelper::userIsOwner($profile)) { return array(XG_MembershipHelper::OWNER, '<td><div class="creator">' . xg_html('NETWORK_CREATOR') . '</div></td>'); }
+        if (XG_SecurityHelper::userIsAdmin($profile)) { return array(XG_MembershipHelper::ADMINISTRATOR, '<td><div class="admin">' . xg_html('NETWORK_ADMINISTRATOR') . '</div></td>'); }
+        return array(XG_MembershipHelper::MEMBER, '<td><div class="member">' . xg_html('MEMBER') . '</div></td>');
+    }
+
+    /**
+     * Returns the IDs of the entries that were checked in a table of members.
+     *
+     * @param $prefix string  what the names of the boxes start with, e.g., "user_"
+     * @return array  the rest of the names
+     */
+    public static function checkedIds($prefix) {
+        $ids = array();
+        foreach (array_keys($_POST) as $name) {
+            if (strncmp($name, $prefix, strlen($prefix)) === 0) { $ids[] = substr($name, strlen($prefix)); }
+        }
+        return $ids;
+    }
+
+    /**
+     * Writes the profiles of all members to the output, as a table that spreadsheet programs can open.
+     */
+    public static function exportMembers() {
+        $profilesWidget = W_Cache::getWidget('profiles');
+        $profilesWidget->includeFileOnce('/lib/helpers/Profiles_ProfileQuestionHelper.php');
+        $questions = Profiles_ProfileQuestionHelper::getQuestions($profilesWidget);
+        $output = fopen('php://output', 'w');
+        fwrite($output, "\xEF\xBB\xBF"); // tells spreadsheet programs that this is UTF-8
+        $titles = array(xg_text('NAME'), xg_text('PAGE_ADDRESS'), xg_text('EMAIL_ADDRESS'), xg_text('GENDER'), xg_text('CITY_TOWN'), xg_text('COUNTRY'), xg_text('AGE'), xg_text('BIRTHDAY'), xg_text('DATE_JOINED'));
+        foreach ($questions as $question) { $titles[] = $question['question_title']; }
+        self::writeRow($output, $titles);
+        for ($begin = 0; ; $begin += 100) {
+            @set_time_limit(60);
+            $members = User::find(array(), $begin, $begin + 100, 'createdDate', 'asc');
+            $profiles = XG_Cache::profiles(User::screenNames($members['users']));
+            foreach ($members['users'] as $user) {
+                if (! ($profile = $profiles[$user->contributorName])) { continue; }
+                $gender = mb_strtolower((string) XG_UserHelper::getGender($profile));
+                $country = XG_UserHelper::getCountry($profile);
+                $row = array(xg_username($profile), xg_absolute_url('/profile/' . User::profileAddress($user->contributorName)), $profile->email,
+                        $gender === 'm' ? xg_text('MALE') : ($gender === 'f' ? xg_text('FEMALE') : ''), XG_UserHelper::getLocation($profile),
+                        $country ? xg_text('COUNTRY_' . $country) : '', XG_UserHelper::getAge($profile), XG_UserHelper::getBirthdate($profile), xg_date('Y-m-d', $user->createdDate));
+                foreach ($questions as $question) {
+                    $answer = $user->my->{'xg_profiles_answer_q' . $question['questionCounter']};
+                    $values = is_string($answer) && preg_match('/^a:\d+:/', $answer) ? @unserialize($answer, array('allowed_classes' => false)) : null;
+                    $row[] = is_array($values) ? implode(', ', $values) : $answer;
+                }
+                self::writeRow($output, $row);
+            }
+            if (xg_count($members['users']) < 100) { break; }
+        }
+    }
+
+    /** Writes a line of the table. Spreadsheet programs must not take what members have written for a formula. */
+    private static function writeRow($output, array $values) {
+        fputcsv($output, array_map(static function ($value) {
+            return preg_match('/^[=+\-@\t\r]/', (string) $value) ? "'$value" : (string) $value;
+        }, $values), ',', '"', '');
     }
 
     //TODO There is now an awkward half-crossover between my->status and my->memberStatus.  Is there any way they can be combined?

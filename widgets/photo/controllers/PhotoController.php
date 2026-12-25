@@ -41,7 +41,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
         $this->_widget->includeFileOnce('/lib/helpers/Photo_GeocodingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_LogHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Photo_PrivacyHelper.php');
-        XG_App::includeFileOnce('/lib/XG_MapHelper.php');
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
         Photo_PrivacyHelper::checkMembership();
@@ -578,8 +577,9 @@ class Photo_PhotoController extends XG_BrowserAwareController {
      */
     public function action_registershown() {
         try {
-            $photo = Photo_ContentHelper::findByID('Photo', $_POST['id'], true, false);
-            if ($photo && (!$this->_user->isLoggedIn() || ($this->_user->screenName != $this->photo->contributorName))) {
+            if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1065400138)'); }
+            $photo = Photo_ContentHelper::findByID('Photo', $_REQUEST['id'], true, false);
+            if ($photo && (!$this->_user->isLoggedIn() || ($this->_user->screenName != $photo->contributorName))) {
                 $photo->incrementViewCount();
                 // BAZ-1507: Don't invalidate cache here, or the cache gets blown away on each detail view
                 XG_App::setInvalidateFromHooks(false);
@@ -1200,34 +1200,20 @@ class Photo_PhotoController extends XG_BrowserAwareController {
 
     public function action_approve() {
         XG_SecurityHelper::redirectIfNotMember();
-        try {
-            $photo = Photo_PhotoHelper::load($_POST['id']);
-            if (($photo != null) && (Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user) == null)) {
-                $this->approveOrReject($photo, $_POST['approved'] == 'Y', true, false);
-                if ($_POST['approved'] == 'Y') {
-                    Photo_PhotoHelper::logPhotoCreation($photo, false);
-                    $photo->save();
-                }
-            }
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
+        if (Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) { throw new Exception('Not allowed'); }
+        if (! in_array($_POST['approved'], array('Y', 'N'), true)) { throw new Exception('Expected Y or N'); }
+        $photo = Photo_PhotoHelper::load($_REQUEST['id']);
+        if ($photo && $photo->my->approved != 'Y') {
+            $this->approveOrReject($photo, $_POST['approved'] == 'Y', true, false);
             if ($_POST['approved'] == 'Y') {
+                Photo_PhotoHelper::logPhotoCreation($photo, false);
+                $photo->save();
                 Photo_UserHelper::addPhotos(User::load($photo->contributorName))->save();
             }
-            self::handleSortingAndPagination($this->_user, array('forApproval' => true), self::NUM_THUMBS_TWOCOLUMNVIEW);
-            Photo_FullNameHelper::initialize($this->photos);
-            ob_start();
-            $this->renderPartial('fragment_listForApproval',
-                                 'photo',
-                                 array('photos'    => $this->photos,
-                                       'changeUrl' => $this->_buildUrl('photo', 'listForApproval'),
-                                       'curPage'   => $this->page,
-                                       'numPages'  => $this->numPages));
-            $html = trim(ob_get_contents());
-            ob_end_clean();
-
-            Photo_JsonHelper::outputAndExit(array('html' => $html));
-        } catch (Exception $e) {
-            Photo_JsonHelper::handleExceptionInAjaxCall($e);
         }
+        W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
+        Photo_JsonHelper::outputAndExit(array());
     }
 
 

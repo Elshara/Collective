@@ -52,9 +52,10 @@ class Forum_BulkHelper {
                 Category::updateDiscussionCountAndActivity($categoryId, null, true);
             }
             $changed++;
+            $isComplete = true;
         }
         Forum_UserHelper::updateActivityCount(User::load(XN_Profile::current()->screenName));
-        return array($changed, $changed >= $limit ? 1 : 0);
+        return array($changed, empty($isComplete) ? 1 : 0);
     }
 
     /**

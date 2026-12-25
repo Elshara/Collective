@@ -1,5 +1,4 @@
 <?php xg_header('manage', $title = xg_text('GROUPNAME_MEMBERS', $this->group->title)) ?>
-<?php XG_App::ningLoaderRequire('xg.index.bulk'); ?>
     <div id="xg_body">
         <div class="xg_colgroup">
             <div class="xg_3col first-child">
@@ -19,15 +18,11 @@
                                     array('text' => xg_text('REQUESTED_INVITE'), 'count' => $this->invitationRequestCount, 'url' => $this->_buildUrl('user', 'editInvitationRequests', array('groupId' => $this->group->id))),
                                     array('text' => xg_text('BANNED'), 'count' => $this->bannedCount, 'url' => $this->_buildUrl('user', 'editBanned', array('groupId' => $this->group->id)))))); ?>
                             <?php if ($this->searchable) { ?>
-                                <?= $this->renderPartial('fragment_search_members') ?>
+                                <?php $this->renderPartial('fragment_search_members') ?>
                             <?php } ?>
-                            <?php /* TODO: Fix: The opening and closing <form> tags are at different levels of nesting [Jon Aquino 2008-05-27] */ ?>
-                            <form method="post" id="xg_member_form" action="<?= $this->_widget->buildUrl('user', 'update', array('groupId' => $this->group->id, 'target' => XG_HttpHelper::currentUrl())) ?>">
+                            <form method="post" id="xg_member_form" action="<?= xnhtmlentities($this->_widget->buildUrl('user', 'update', array('groupId' => $this->group->id, 'target' => XG_HttpHelper::currentUrl()))) ?>">
                                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                                <input type="hidden" name="operation" value="default">
-                            <p>
-                                <small><?php $this->renderPartial($this->buttonTemplate, 'user', array('group' => $this->group)); ?></small>
-                            </p>
+                                <p class="buttongroup"><?php $this->renderPartial($this->buttonTemplate, 'user', array('group' => $this->group)); ?></p>
                             <?php
                             if ($this->buttonTemplate == 'fragment_membersTabButtons' && (Groups_SecurityHelper::currentUserCanSeePromoteToAdministratorButton($this->group) || Groups_SecurityHelper::currentUserCanSeeDemoteFromAdministratorButton($this->group))) { ?>
                                 <p style="margin:.5em 0 0">
@@ -35,12 +30,12 @@
                                 </p>
                             <?php
                             }
-                            W_Cache::getWidget('main')->dispatch('membership', 'table', array($this->dateTitle, $this->users));
-                            XG_PaginationHelper::outputPagination($this->totalCount, Groups_UserController::EDIT_PAGE_SIZE); ?>
+                            W_Cache::getWidget('main')->dispatch('membership', 'table', array($this->dateTitle, $this->users)); ?>
+                            </form>
+                            <?php XG_PaginationHelper::outputPagination($this->totalCount, Groups_UserController::EDIT_PAGE_SIZE); ?>
                             <p class="right"><a href="<?= xnhtmlentities($this->_buildUrl('invitation','new', array('groupId' => $this->group->id))) ?>" class="desc add"><strong><?= xg_html('INVITE_MORE_PEOPLE') ?></strong></a></p>
                         </div>
                     </div>
-                </form>
             </div>
             <div class="xg_1col">
                 <?php xg_sidebar($this) ?>

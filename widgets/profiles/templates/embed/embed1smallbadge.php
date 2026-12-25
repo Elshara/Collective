@@ -3,7 +3,6 @@ $myPage = $this->embed->isOwnedByCurrentUser();
 if ($myPage && $this->hideLinks) {
     return;
 }
-XG_App::ningLoaderRequire('xg.shared.PostLink');
 W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_GadgetHelper.php');
 ?>
 <div class="xg_module module_user_summary">
@@ -34,7 +33,7 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
             <?php
             $currUser = User::load(XN_Profile::current());
             if (!$myPage) {
-                $link = xg_add_as_friend_link($this->profile->screenName, $this->friendStatus, 'desc addfriend', 'friend-pending desc', '');
+                $link = xg_add_as_friend_link($this->profile->screenName, $this->friendStatus, 'desc addfriend', 'friend-pending desc', '', true);
                 if ($link) {
                     echo '<dd id="relationship">' . $link . '</dd>';
                 }
@@ -46,30 +45,16 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
                 XG_App::includeFileOnce('/lib/XG_ShareHelper.php');
                 echo '<dd>' . XG_ShareHelper::menu(User::quickProfileUrl($this->profile->screenName), xg_text('XS_PAGE', xg_username($this->profile)), array('id' => User::load($this->profile->screenName)->id)) . '</dd>';
             }
+            $username = xg_username($this->profile);
             if ($this->friendStatus == XN_Profile::FRIEND) {
-                XG_App::ningLoaderRequire('xg.profiles.embed.unfriend'); ?>
-                <dd><a class="desc removefriend" href="#" _isProfilePage="true" _username="<?= xnhtmlentities(xg_username($this->profile)) ?>"
-                    _url="<?= $this->_buildUrl('profile','unfriend',array('xn_out' => 'json', 'user' => $this->profile->screenName)) ?>"
-                    dojoType="UnfriendLink"><?= xg_html('REMOVE_AS_FRIEND') ?></a></dd>
-                <?php
+                echo '<dd>', XG_ActionHelper::button($this->_buildUrl('profile', 'unfriend', array('user' => $this->profile->screenName)), xg_html('REMOVE_AS_FRIEND'),
+                        array('class' => 'desc removefriend', 'confirm' => xg_text('ARE_YOU_SURE_YOU_WANT_TO_REMOVE_X', $username), 'back' => true)), '</dd>';
             }
-            if (!$myPage && XN_Profile::current()->isLoggedIn()) {
-                $showBlockLink = (($this->friendStatus !== XN_Profile::BLOCKED) && !$this->isBlocked);
-                $username      = xnhtmlentities(xg_username($this->profile));
-                $blockMsgUrl   = $this->_buildUrl('profile',"blockMessage",array('json' => 'yes', 'user' => $this->profile->screenName));
-                $unblockMsgUrl = $this->_buildUrl('profile',"unblockMessage",array('json' => 'yes', 'user' => $this->profile->screenName));
-                XG_App::ningLoaderRequire('xg.profiles.embed.blocking');?>
-                <dd dojoType="BlockingLink">
-                    <a id="xj_block_messages" <?=($showBlockLink) ? "" : "style=\"display:none\"" ?>
-                        class="desc msgblock" href="#" _isProfilePage="true"
-                        _url="<?= $blockMsgUrl ?>" _confirmTitle="<?=xg_html('BLOCK_MESSAGES_TITLE', $username)?>"
-                        _confirmMessage="<?=xg_html('BLOCK_MESSAGES_CONFIRM')?>"><?= xg_html('BLOCK_MESSAGES') ?></a>
-                    <a id="xj_unblock_messages" <?=($showBlockLink) ? "style=\"display:none\"" : "" ?>
-                        class="desc msgunblock" href="#" _isProfilePage="true"
-                        _url="<?= $unblockMsgUrl ?>" _confirmTitle="<?=xg_html('UNBLOCK_MESSAGES_TITLE', $username)?>"
-                        _confirmMessage="<?=xg_html('UNBLOCK_MESSAGES_CONFIRM')?>"><?= xg_html('UNBLOCK_MESSAGES') ?></a>
-                </dd>
-            <?php } ?>
+            if (! $myPage && XN_Profile::current()->isLoggedIn()) {
+                $isBlocked = $this->friendStatus === XN_Profile::BLOCKED || $this->isBlocked;
+                echo '<dd data-part="block">', XG_ActionHelper::button($this->_buildUrl('profile', $isBlocked ? 'unblockMessage' : 'blockMessage', array('user' => $this->profile->screenName)), xg_html($isBlocked ? 'UNBLOCK_MESSAGES' : 'BLOCK_MESSAGES'),
+                        array('class' => $isBlocked ? 'desc msgunblock' : 'desc msgblock', 'confirm' => xg_text($isBlocked ? 'UNBLOCK_MESSAGES_CONFIRM' : 'BLOCK_MESSAGES_CONFIRM'), 'back' => true, 'part' => 'block')), '</dd>';
+            } ?>
             <?php
                 if ($myPage && XG_App::openSocialEnabled()) { ?>
                         <dd><span><a href="<?= xnhtmlentities(W_Cache::getWidget('opensocial')->buildUrl('application', 'list')) ?>" class="desc add"><?= xg_html('ADD_APPLICATIONS') ?></a></span></dd>
@@ -105,17 +90,8 @@ if (XG_SecurityHelper::userIsAdmin()) { ?>
                 </li>
                 <?php if ($this->canBan) { ?>
                     <li>
-                        <?php XG_App::ningLoaderRequire('xg.index.bulk'); ?>
-                        <a
-                            dojoType="BulkActionLink"
-                            title="<?= xg_html('BAN_USERNAME', xnhtmlentities(xg_username($this->profile))) ?>"
-                            _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('user' => $this->profile->screenName, 'xn_out' => 'json'))) ?>"
-                            _verb="<?= xg_html('OK') ?>"
-                            _confirmMessage="<?= xg_html('ARE_YOU_SURE_BAN_X_AND_CONTENT', xnhtmlentities(xg_username($this->profile))) ?>"
-                            _progressTitle="<?= xg_html('REMOVING_X', xnhtmlentities(xg_username($this->profile))) ?>"
-                            _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED_2', xnhtmlentities(xg_username($this->profile))) ?>"
-                            _successUrl="<?= xg_origin() ?>/"
-                            href="#" class="desc ban-member"><?= xg_html('BAN_MEMBER_FROM_NETWORK') ?></a>
+                        <?= XG_ActionHelper::button(W_Cache::getWidget('main')->buildUrl('bulk', 'removeByUser', array('user' => $this->profile->screenName)), xg_html('BAN_MEMBER_FROM_NETWORK'),
+                                array('class' => 'desc ban-member', 'confirm' => xg_text('ARE_YOU_SURE_BAN_X_AND_CONTENT', $username), 'back' => '/')) ?>
                     </li>
                 <?php } ?>
             </ul>

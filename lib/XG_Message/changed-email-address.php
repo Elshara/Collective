@@ -10,5 +10,5 @@
  */
 
 $mail->heading($subject);
-if ($undoUrl) { $mail->button($undoUrl, xg_text('CHANGE_IT_BACK'), xg_text('IF_DID_NOT_CHANGE_EMAIL_ADDRESS')); }
-else { $mail->button($signInUrl, xg_text('SIGN_IN'), xg_text('CLICK_HERE_TO_SIGN_IN_WITH_YOUR_NEW_EMAIL_ADDRESS')); }
+$mail->text($undoUrl ? xg_text('IF_DID_NOT_CHANGE_EMAIL_ADDRESS') : xg_text('CLICK_HERE_TO_SIGN_IN_WITH_YOUR_NEW_EMAIL_ADDRESS'));
+$mail->button($undoUrl ?: $signInUrl, $undoUrl ? xg_text('CHANGE_IT_BACK') : xg_text('SIGN_IN'));

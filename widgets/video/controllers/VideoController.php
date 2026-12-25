@@ -48,7 +48,6 @@ class Video_VideoController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Video_GeocodingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_TrackingHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Video_PrivacyHelper.php');
-        XG_App::includeFileOnce('/lib/XG_MapHelper.php');
         XG_App::includeFileOnce('/lib/XG_TagHelper.php');
         Video_PrivacyHelper::checkMembership();
         Video_TrackingHelper::insertHeader();
@@ -188,12 +187,14 @@ class Video_VideoController extends W_Controller {
             $this->query = Video_VideoHelper::query($this->_user, $_GET['page'], $this->pageSize, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
             $this->query->filter('my->approved', '=', 'N');
             $this->videos = $this->query->execute();
-            if (xg_count($this->videos) == 0 && $this->query->getTotalCount() > 0) {
+            $this->numVideos = $this->query->getTotalCount();
+            if (xg_count($this->videos) == 0 && $this->numVideos > 0) {
                 $this->redirectTo('listForApproval');
                 return;
             }
         } else {
             $this->videos = array();
+            $this->numVideos = 0;
         }
         Video_FullNameHelper::initialize($this->videos);
     }
@@ -920,40 +921,14 @@ class Video_VideoController extends W_Controller {
     }
 
     public function action_approve() {
+        XG_SecurityHelper::redirectIfNotMember();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
+        if (Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) { throw new Exception('Not allowed'); }
+        if (! in_array($_POST['approved'], array('Y', 'N'), true)) { throw new Exception('Expected Y or N'); }
         $video = Video_ContentHelper::findByID('Video', $_GET['id']);
-        if ($this->error = Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->approveOrReject($video, $_GET['approved'] == 'Y');
-        if ($_GET['json'] != 'yes') {
-            header('Location: ' . $_GET['target']);
-            exit;
-        }
-        $parsedUrl = parse_url($_GET['target']);
-        parse_str($parsedUrl['query'], $urlParameters);
-        $query = Video_VideoHelper::query($this->_user, $urlParameters['page'], self::APPROVAL_PAGE_SIZE, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
-        $query->filter('my->approved', '=', 'N');
-        $videos = $query->execute();
-        ob_start();
-        $paginationValues = Video_HtmlHelper::pagination($query->getTotalCount(), self::APPROVAL_PAGE_SIZE, $_GET['target']);
-        $this->renderPartial('fragment_pagination', 'video', $paginationValues);
-        $this->pagination = trim(ob_get_contents());
-        ob_end_clean();
-        $this->html = '';
-        if (xg_count($videos) == self::APPROVAL_PAGE_SIZE) {
-            ob_start();
-            $this->renderPartial('fragment_approvalListPlayer', array('video' => $videos[xg_count($videos)-1], 'currentUrl' => $_GET['target']));
-            $this->html = trim(ob_get_contents());
-            ob_end_clean();
-        }
-        if (xg_count($videos) == 0) {
-            ob_start();
-            $this->renderPartial('fragment_noVideosToApprove');
-            $this->html = trim(ob_get_contents());
-            ob_end_clean();
-        }
-        Video_JsonHelper::outputAndExit(array('page' => intval($paginationValues['curPage']), 'html' => $this->html, 'pagination' => $this->pagination, 'currentPageVideoCount' => xg_count($videos)));
+        if ($video->my->approved != 'Y') { $this->approveOrReject($video, $_POST['approved'] == 'Y'); }
+        W_Controller::invalidateCache(XG_Cache::key('moderation', XN_Application::load(), W_Cache::current('W_Widget')));
+        Video_JsonHelper::outputAndExit(array());
     }
 
 

@@ -1,35 +1,24 @@
 <?php
 xg_header('manage', xg_text('XS_PAGE', xg_username($this->profile)));
-// is xg.index.actionicons needed here? [ywh 2008-06-25]
-XG_App::ningLoaderRequire('xg.index.actionicons','xg.shared.util','xg.index.bulk','xg.index.membership.list');
 ?>
 <div id="xg_body">
     <div class="xg_column xg_span-20">
       <?=xg_headline(xg_username($this->profile), array('byline1Html' => '<a href="' . qh($this->listPendingUrl) . '">' . xg_html('LARR_BACK_TO_PENDING_MEMBERS') . '</a>'))?>
         <div class="xg_column xg_span-16">
           <div class="xg_module">
-            <form method="post" id="xg_member_form_1" action="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('membership','savePending')) ?>" >
-              <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-              <div class="xg_module_body notification">
+            <div class="xg_module_body notification">
                 <p><?= xg_html('X_IS_AWAITING_APPROVAL_TO_BECOME_MEMBER_OF_Y', xnhtmlentities(xg_username($this->profile)), xnhtmlentities(XN_Application::load()->name)) ?></p>
-                <p class="buttongroup">
-                  <a id="ban_button_1" dojoType="BulkActionLink"
-                    title="<?= xg_html('BAN_FROM_NETWORK') ?>"
-                    _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('user' => $this->profile->screenName, 'xn_out' => 'json'))) ?>"
-                    _verb="<?= xg_html('BAN') ?>"
-                    _confirmMessage="<?= xg_html('ARE_YOU_SURE_BAN_MEMBERS') ?>"
-                    _progressTitle="<?= xg_html('REMOVING_MEMBERS') ?>"
-                    _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_MEMBERS_DELETED') ?>"
-                    _successUrl="<?= xnhtmlentities($this->listPendingUrl) ?>" href="#" class="button">
-                    <?= xg_html('BAN_FROM_NETWORK') ?></a>
-                  <input type="hidden" name="operation" value="" />
-                  <input type="hidden" name="page" value="<?= xnhtmlentities($this->page) ?>" />
-                  <input type="hidden" name="user_<?= xnhtmlentities($this->profile->screenName) ?>" value="1" />
-                  <a href="javascript:xg.index.membership.list.submitWithOp('decline','xg_member_form_1')" class="button"><?= xg_html('DECLINE') ?></a>
-                  <a href="javascript:xg.index.membership.list.submitWithOp('accept','xg_member_form_1')" class="button button-primary"><?= xg_html('ACCEPT') ?></a>
-                </p>
-              </div>
-            </form>
+                <form method="post" action="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('membership', 'savePending')) ?>">
+                    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                    <input type="hidden" name="page" value="<?= (int) $this->page ?>">
+                    <input type="hidden" name="user_<?= xnhtmlentities($this->profile->screenName) ?>" value="1">
+                    <p class="buttongroup">
+                        <button type="submit" name="operation" value="accept" class="button button-primary"><?= xg_html('ACCEPT') ?></button>
+                        <button type="submit" name="operation" value="decline" class="button"><?= xg_html('DECLINE') ?></button>
+                        <?= XG_ActionHelper::button(W_Cache::getWidget('main')->buildUrl('bulk', 'removeByUser', array('user' => $this->profile->screenName)), xg_html('BAN_FROM_NETWORK'), array('class' => 'button', 'confirm' => xg_text('ARE_YOU_SURE_BAN_MEMBERS'), 'back' => $this->listPendingUrl)) ?>
+                    </p>
+                </form>
+            </div>
           </div>
           <div class="xg_column xg_span-4">
             <div class="xg_module">
@@ -79,25 +68,6 @@ if ($country) {
                 </dl>
               </div>
             </div>
-           <form method="post" id="xg_member_form_2" action="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('membership','savePending')) ?>" >
-            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-            <p class="buttongroup">
-              <a id="ban_button_2" dojoType="BulkActionLink"
-              title="<?= xg_html('BAN_FROM_NETWORK') ?>"
-              _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('user' => $this->profile->screenName, 'xn_out' => 'json'))) ?>"
-              _verb="<?= xg_html('BAN') ?>"
-              _confirmMessage="<?= xg_html('ARE_YOU_SURE_BAN_MEMBERS') ?>"
-              _progressTitle="<?= xg_html('REMOVING_MEMBERS') ?>"
-              _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_MEMBERS_DELETED') ?>"
-              _successUrl="<?= xnhtmlentities($this->listPendingUrl) ?>" href="#" class="button">
-              <?= xg_html('BAN_FROM_NETWORK') ?></a>
-              <input type="hidden" name="operation" value="" />
-              <input type="hidden" name="page" value="<?= xnhtmlentities($this->page) ?>" />
-              <input type="hidden" name="user_<?= xnhtmlentities($this->profile->screenName) ?>" value="1" />
-              <a href="javascript:xg.index.membership.list.submitWithOp('decline','xg_member_form_2')" class="button"><?= xg_html('DECLINE') ?></a>
-              <a href="javascript:xg.index.membership.list.submitWithOp('accept','xg_member_form_2')" class="button button-primary"><?= xg_html('ACCEPT') ?></a>
-            </p>
-           </form>
           </div>
         </div>
         <div class="xg_column xg_span-4 xg_last">

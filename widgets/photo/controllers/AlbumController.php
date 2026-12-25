@@ -220,8 +220,9 @@ class Photo_AlbumController extends W_Controller {
      */
     public function action_registershown() {
         try {
-            $album = Photo_ContentHelper::findByID('Album', $_POST['id'], true, false);
-            if ($album && (!$this->_user->isLoggedIn() || ($this->_user->screenName != $this->album->contributorName))) {
+            if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1065400139)'); }
+            $album = Photo_ContentHelper::findByID('Album', $_REQUEST['id'], true, false);
+            if ($album && (!$this->_user->isLoggedIn() || ($this->_user->screenName != $album->contributorName))) {
                 $album->my->viewCount = $album->my->viewCount + 1;
                 // BAZ-1507: Don't invalidate cache here, or the cache gets blown away on each detail view
                 XG_App::setInvalidateFromHooks(false);

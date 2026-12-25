@@ -228,7 +228,7 @@ class XG_Message_Group_Invitation extends XG_Message_From_Member {
         parent::_initTemplateData($to);
         W_Cache::getWidget('groups')->includeFileOnce('/controllers/GroupController.php');
         $group = $this->_data['group'];
-        $options = Groups_GroupController::getGroupDisplayOptions($group);
+        $options = $group->id ? Groups_GroupController::getGroupDisplayOptions($group) : array(); // an example of the e-mail is about a group that does not exist
         $discussionCount = 0;
         if ($options['forum'] == 'yes') {
             $query = XN_Query::create('Content')
@@ -359,7 +359,7 @@ class XG_Message_Request_Group_Invitation extends XG_Message {
         // The addresses of members stay private
         $options = array('fromName' => $name, 'replyTo' => $profile ? '' : Collective_Mailer::format($name, $usernameOrEmailAddress));
         // Keep it down to 20 to avoid possible timeouts [Jon Aquino 2007-04-26]
-        foreach (Group::adminProfiles($group) as $admin) { $this->_sendProper($admin->screenName, $options); }
+        foreach ($group->id ? Group::adminProfiles($group) : array(XN_Profile::current()) as $admin) { $this->_sendProper($admin->screenName, $options); }
     }
 }
 

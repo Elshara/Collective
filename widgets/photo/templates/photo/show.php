@@ -2,7 +2,6 @@
 <?php if (! is_null($this->commentFeedUrl)) {
     xg_autodiscovery_link($this->commentFeedUrl, xg_text('COMMENTS_TITLE', $this->photo->title), 'atom');
 } ?>
-<?php XG_App::ningLoaderRequire('xg.photo.photo.show') ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16">
 		<?php XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget)) ?>
@@ -60,7 +59,7 @@
                         if ($this->_user->isLoggedIn()) {
                             $rating = Photo_UserHelper::getRating($this->user, $this->photo->id);
                             $setRatingUrl = $this->_buildUrl('rating', 'update', '?photoId=' . $this->photo->id); ?>
-                            <small class="left"><?= xg_html('RATE_COLON') ?>&nbsp;</small> <?= xg_rating_widget($rating, $setRatingUrl, 'xj_photo_rating') ?> <br/>
+                            <small class="left"><?= xg_html('RATE_COLON') ?>&nbsp;</small> <?= xg_rating_widget($rating, $setRatingUrl) ?> <br/>
                         <?php
                         } ?>
                         <a target="_blank" class="desc view" href="<?= xnhtmlentities($this->originalUrl) ?>"><?= xg_html('VIEW_FULL_SIZE') ?></a><br/>
@@ -68,43 +67,26 @@
                         // TODO: Put this check in Photo_SecurityHelper::currentUserCanEditPhoto($photo) [Jon Aquino 2008-02-08]
                         if (XG_SecurityHelper::userIsContributor($this->_user, $this->photo)) {
                         ?>
-                            <a class="desc rotate" href="#" dojoType="PostLink" _url="<?= xnhtmlentities($this->_buildUrl('photo', 'rotate', array('id' => $this->photo->id, 'target' => XG_HttpHelper::currentUrl(), 'save' => 1))) ?>"><?= xg_html('ROTATE_PHOTO') ?></a><br/>
+                            <?= XG_ActionHelper::button($this->_buildUrl('photo', 'rotate', array('id' => $this->photo->id, 'target' => XG_HttpHelper::currentUrl(), 'save' => 1)), xg_html('ROTATE_PHOTO'), array('class' => 'desc rotate')) ?><br/>
                             <a class="desc edit" href="<?= xnhtmlentities($this->_buildUrl('photo', 'edit', '?id=' . $this->photo->id)) ?>"><?= xg_html('EDIT_PHOTO') ?></a><br/>
                         <?php
                         }
                         if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->photo)) {
-                            XG_App::ningLoaderRequire('xg.index.bulk');
-                            // TODO: This refreshes the page, so use a PostLink instead of Ajax [Jon Aquino 2008-02-08]
-                            XG_App::ningLoaderRequire('xg.shared.PostLink', 'xg.shared.TagLink');
-                            $addOrEdit = mb_strlen($this->currentUserTagString) ? 'edit' : 'add'; ?>
-                            <span class="relative">
-                            <span dojoType="TagLink"
-                                _actionUrl="<?= xnhtmlentities($this->_buildUrl('photo', 'tag', array('id' => $this->photo->id, 'xn_out' => 'json'))); ?>"
-                                _popOver="true"
-                                _tags="<?= xnhtmlentities($this->currentUserTagString); ?>">
-                                <a class="desc <?= $addOrEdit ?>" href="#"><?= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') ?></a>
-                            </span>
-                            </span><br/>
-                            <a class="desc delete" href="#"
-                                    dojoType="BulkActionLink"
-                                    title ="<?= xg_html('DELETE_THIS_PHOTO_Q') ?>"
-                                    _confirmMessage ="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_PHOTO', xnhtmlentities(Photo_FullNameHelper::fullName($this->user->title))) ?>"
-                                    _url = "<?= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->photo->id, 'xn_out' => 'json'))) ?>"
-                                    _successUrl = "<?= xnhtmlentities($this->context ? Photo_Context::get($this->context)->getListPageUrl($this->photo) : $this->_buildUrl('photo', 'index')) ?>"
-                                    _progressTitle = "<?= xg_html('DELETING') ?>"
-                                    ><?= xg_html('DELETE_PHOTO') ?></a><br/>
+                            echo '<div data-part="tags">' . XG_ActionHelper::tagForm($this->_buildUrl('photo', 'tag', array('id' => $this->photo->id)), $this->currentUserTagString, 'tags') . '</div>';
+                            echo XG_ActionHelper::button($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->photo->id)), xg_html('DELETE_PHOTO'), array('class' => 'desc delete',
+                                    'confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_PHOTO', Photo_FullNameHelper::fullName($this->user->title)),
+                                    'back' => $this->context ? Photo_Context::get($this->context)->getListPageUrl($this->photo) : $this->_buildUrl('photo', 'index'))); ?>
+                            <br/>
                         <?php
                         } ?>
                     </div>
                     <p class="small">
                         <?= xg_html('RATING') ?>
-						<span id="xj_photo_rating"><?= xg_rating_image($this->photo->my->ratingAverage) ?></span><br/>
+                        <span data-part="rating"><?= xg_rating_image($this->photo->my->ratingAverage) ?></span><br/>
                         <?php
-                        if ($this->tags) {
-                            $tagUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'listTagged'); ?>
-                            <span id="tagsList"><?= xg_html('TAGS') ?> <?= xg_tag_links($this->tags, $tagUrl, 5, true) ?></span><br/>
+                        $tagUrl = W_Cache::getWidget('photo')->buildUrl('photo', 'listTagged'); ?>
+                        <span data-part="tags"><?php if ($this->tags) { ?><?= xg_html('TAGS') ?> <?= xg_tag_links($this->tags, $tagUrl, 5, true) ?><br/><?php } ?></span>
                         <?php
-                        }
                         if ($this->albums) {
                             $links = array();
                             foreach ($this->albums as $album) {
@@ -115,18 +97,14 @@
                         <?php
                         } ?>
                         <?= xg_html('VIEWS') ?> <?= xnhtmlentities($this->photo->my->viewCount + 1) ?><br/>
+                        <span data-part="favorite"><?php if ($this->photo->my->favoritedCount) { ?><?= xg_html('FAVORITE_OF_N_PEOPLE', $this->photo->my->favoritedCount) ?><br/><?php } ?></span>
                         <?php
-                        if ($this->photo->my->favoritedCount) { ?>
-                            <?= xg_html('FAVORITE_OF_N_PEOPLE', $this->photo->my->favoritedCount) ?><br/>
-                        <?php
-                        }
-                        $locationLinks = xg_location_links($this->photo->my->lat, $this->photo->my->lng, $this->photo->my->locationInfo, $this->photo->my->location, $this->_buildUrl('photo', 'listForLocation', array('location' => $this->photo->my->location)), $mapDiv);
+                        $locationLinks = xg_location_links($this->photo->my->lat, $this->photo->my->lng, $this->photo->my->locationInfo, $this->photo->my->location, $this->_buildUrl('photo', 'listForLocation', array('location' => $this->photo->my->location)));
                         if ($locationLinks) { ?>
                             <?= xg_html('LOCATION_COLON') ?> <?= $locationLinks ?><br/>
                         <?php
                         } ?>
                     </p>
-                    <?= $mapDiv ?>
                 </div>
                 <?php
                 if ($this->_user->isLoggedIn() || Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->photo)) { ?>
@@ -137,13 +115,9 @@
                             echo XG_ShareHelper::menu($this->_buildUrl('photo', 'show', array('id' => $this->photo->id)), $this->photo->title, array('id' => $this->photo->id, 'image' => $this->originalUrl));
                         }
                         if ($this->_user->isLoggedIn()) {
-                            XG_App::ningLoaderRequire('xg.shared.FavoriteLink'); ?>
-                            <a class="desc <?= Photo_UserHelper::hasFavorite($this->user, $this->photo->id) ? 'favorite-remove' : 'favorite-add' ?>" dojotype="FavoriteLink" href="#"
-                                    _addurl="<?= $this->_buildUrl('user', 'favorize', '?photoId=' . $this->photo->id); ?>"
-                                    _removeUrl="<?= $this->_buildUrl('user', 'defavorize', '?photoId=' . $this->photo->id); ?>"
-                                    _hasFavorite="<?= Photo_UserHelper::hasFavorite($this->user, $this->photo->id) ?>">
-                                <?= Photo_UserHelper::hasFavorite($this->user, $this->photo->id) ? xg_html('REMOVE_FROM_FAVORITES') : xg_html('ADD_TO_FAVORITES') ?>
-                            </a>
+                            $isFavorite = Photo_UserHelper::hasFavorite($this->user, $this->photo->id); ?>
+                            <span data-part="favorite"><?= XG_ActionHelper::button($this->_buildUrl('user', $isFavorite ? 'defavorize' : 'favorize', array('photoId' => $this->photo->id)), xg_html($isFavorite ? 'REMOVE_FROM_FAVORITES' : 'ADD_TO_FAVORITES'),
+                                    array('class' => 'desc ' . ($isFavorite ? 'favorite-remove' : 'favorite-add'), 'back' => true, 'part' => 'favorite')) ?></span>
                             <?php W_Cache::getWidget('main')->dispatch('promotion', 'link', array($this->photo, 'photo')); ?>
                         <?php
                         } ?>
@@ -185,6 +159,5 @@
         <?php xg_sidebar($this); ?>
     </div>
 </div>
-<script type="text/javascript">xg.addOnRequire(function() { xg.photo.photo.show.incrementViewCount('<?php echo $this->photo->id ?>'); });</script>
-<?php if (mb_strlen($this->photo->my->lat)) { XG_MapHelper::outputScriptTag(); }  ?>
+<span data-count-view="<?= xnhtmlentities($this->_buildUrl('photo', 'registershown', array('id' => $this->photo->id))) ?>"></span>
 <?php xg_footer(); ?>

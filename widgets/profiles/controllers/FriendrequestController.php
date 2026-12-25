@@ -177,7 +177,12 @@ class Profiles_FriendrequestController extends XG_BrowserAwareController {
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (160014621)'); }
         if (mb_strpos($_GET['screenName'], '@') !== FALSE) { throw new Exception('Not a screen name (1501762795)'); }
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_FriendHelper.php');
-        if (Profiles_FriendHelper::instance()->willFriendLimitBeExceeded(1)) { throw new Exception('Friend limit exceeded (2107976589)'); }
+        if (Profiles_FriendHelper::instance()->willFriendLimitBeExceeded(1)) {
+            return $this->errorMessage = xg_text('REACHED_LIMIT_N_FRIENDS', Profiles_FriendHelper::FRIEND_LIMIT);
+        }
+        if (Profiles_FriendHelper::instance()->willSentFriendRequestLimitBeExceeded(1)) {
+            return $this->errorMessage = xg_text('REACHED_LIMIT_N_FRIEND_REQUESTS', Profiles_FriendHelper::SENT_FRIEND_REQUEST_LIMIT);
+        }
         Profiles_FriendHelper::instance()->createFriendRequest($_GET['screenName'], $_POST['message']);
         $this->success = TRUE;
     }

@@ -48,7 +48,7 @@
             <strong><a href="<?= $this->_buildUrl('video', 'show') . '?id=' . $video->id ?>#comments"><?= str_replace(' ', '&nbsp;', xg_html('N_COMMENTS', $commentCounts['commentCount'])) ?></a></strong>
         </small></p>
         <?php if ($deleteUrl) { ?>
-            <p><small><a href="#null" dojoType="PostLink" _confirmTitle="<?= $deleteText ?>" _confirmOkButtonText="<?= xg_html('OK') ?>" _confirmQuestion="<?= $deleteConfirmQuestion ?>" _url="<?= sprintf($deleteUrl, $video->id) ?>" _reload="true"><?= $deleteText ?></a></small></p>
+            <p><small><?= XG_ActionHelper::button(sprintf($deleteUrl, $video->id), $deleteText, array('confirm' => html_entity_decode($deleteConfirmQuestion, ENT_QUOTES, 'UTF-8'), 'back' => true)) ?></small></p>
         <?php } ?>
     </div>
 </div>

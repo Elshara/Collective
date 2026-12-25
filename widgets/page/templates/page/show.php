@@ -27,17 +27,8 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->page->title, null, array('ab
                                     <?php
                                     }
                                     if (Page_SecurityHelper::currentUserCanDeletePage($this->page)) {
-                                        XG_App::ningLoaderRequire('xg.index.bulk'); ?>
-                                        <a style="display: none" class="desc delete" href="#"
-                                            dojoType="BulkActionLink"
-                                            title="<?= xg_html('DELETE_THIS_PAGE_Q') ?>"
-                                            _confirmMessage="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_PAGE') ?>"
-                                            _url="<?= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->page->id, 'xn_out' => 'json'))) ?>"
-                                            _successUrl="<?= $this->_buildUrl('index', 'index') ?>"
-                                            _verb="<?= xg_html('DELETE') ?>"
-                                            _progressTitle="<?= xg_html('DELETING') ?>"
-                                            ><?= xg_html('DELETE_PAGE') ?></a>
-                                        </a>
+                                        echo XG_ActionHelper::button($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->page->id)), xg_html('DELETE_PAGE'),
+                                                array('class' => 'desc delete', 'confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_PAGE'), 'back' => $this->_buildUrl('index', 'index'))); ?>
                                     <?php
                                     } ?>
                                     </p>

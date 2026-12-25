@@ -31,9 +31,7 @@
                             <blockquote><p><?= xg_html('QUOTED_TEXT', xnhtmlentities($message)) ?></p></blockquote>
                             <?php
                         } ?>
-                        <?php /* This form works with or without JavaScript [Jon Aquino 2008-06-10] */ ?>
-                        <?php XG_App::ningLoaderRequire('xg.profiles.friendrequest.SentFriendRequest') ?>
-                        <form dojoType="SentFriendRequest" _maxSentRequests="<?= $this->maxSentRequests ?>" action="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('screenName' => $profile->screenName, 'page' => $this->page))) ?>" method="post">
+                        <form action="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('screenName' => $profile->screenName, 'page' => $this->page))) ?>" method="post">
                             <p class="last-child">
                                 <input name="withdraw" type="submit" class="button" value="<?= xg_html('WITHDRAW') ?>" />
                                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
@@ -44,8 +42,7 @@
                 }
                 if ($this->count > 1) { ?>
                     <p class="buttons">
-                        <?php XG_App::ningLoaderRequire('xg.shared.PostLink'); ?>
-                        <a dojoType="PostLink" href="#" _url="<?= xnhtmlentities($this->_buildUrl('friendrequest', 'process', array('withdrawAll' => 1))) ?>"><?= xg_html('WITHDRAW_ALL_N', $this->count) ?></a>
+                        <?= XG_ActionHelper::button($this->_buildUrl('friendrequest', 'process', array('withdrawAll' => 1)), xg_html('WITHDRAW_ALL_N', $this->count)) ?>
                     </p>
                 <?php
                 } ?>

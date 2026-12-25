@@ -1,12 +1,6 @@
 <?php
-if (XG_PromotionHelper::currentUserCanPromote($this->content)) {
-    XG_App::ningLoaderRequire('xg.index.actionicons'); ?>
-    <a dojoType="PromotionLink"
-           _action="<?= $this->action ?>"
-           _type="<?= xnhtmlentities($this->type) ?>"
-           _id="<?= $this->content->id ?>"
-           _afterAction="<?= $this->afterAction ?>"
-           href="#" title="<?= $this->linkText ?>" class="desc <?= $this->linkClass ?>"><?= $this->linkText ?></a>
+if (XG_PromotionHelper::currentUserCanPromote($this->content)) { ?>
+    <span data-part="feature_<?= $this->content->id ?>"><?= XG_ActionHelper::button($this->_buildUrl('promotion', $this->action, array('src' => 'link', 'id' => $this->content->id, 'type' => $this->type)), xnhtmlentities($this->linkText),
+            array('class' => "desc $this->linkClass", 'part' => 'feature_' . $this->content->id, 'back' => true)) ?></span>
 <?php
-} ?>
-
+}

@@ -85,6 +85,5 @@
         <?php xg_sidebar($this); ?>
     </div>
 </div>
-<?php XG_MapHelper::outputScriptTag(); ?>
 <?php XG_App::ningLoaderRequire('xg.video.index._shared', 'xg.video.video.edit'); ?>
 <?php xg_footer(); ?>
