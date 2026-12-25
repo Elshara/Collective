@@ -1,0 +1,45 @@
+<?php
+namespace Collective;
+
+return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'show' => static function (Page $page): ?Html {
+    $space = $page->thing;
+    $person = Person::current();
+    $url = $space->url();
+    if ($page->path !== rawurldecode($url) && ! $page->rest) { return $page->go($url, 301); }
+    Page::about($page, $space);
+    $page->trail = [];
+    $page->beside = [];
+    $page->feeds["$url/feed"] = $space->title;
+    $tab = (string) ($page->rest[0] ?? '');
+    $maySeeInside = $space->contents !== 'insiders' && ($space->contents !== 'members' || $person->id) || array_intersect(['insider', 'moderator'], $person->roles($space));
+    $isGuide = (bool) array_intersect(['guide', 'host', 'moderator'], $person->roles($space));
+    $counts = $maySeeInside ? (new Find(['place' => $space->id, 'deep' => true]))->groups('kind', 50) : [];
+    $page->tabs = [$url => [t('News'), 'rows-2']];
+    foreach (Kind::used($space) as $name => $kind) { if ($maySeeInside && $name !== 'post' && (! empty($counts[$name]) || in_array($name, (array) $space->offers, true))) { $page->tabs["$url/$kind->address"] = [t((string) $kind->plural), $kind->icon, $counts[$name] ?? null]; } }
+    $page->tabs["$url/members"] = [t('Members'), 'users', $space->members];
+    $page->tabs["$url/about"] = [t('About'), 'info'];
+    if ($isGuide) { $page->tabs["$url/manage"] = [t('Manage'), 'sliders', count(Link::sources($space->id, 'asks')) ?: null]; }
+    $head = Space::header($space, $page);
+    if ($space->guidelines) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('Rules of the space')), Html::div(['class' => 'prose'], Html::raw((string) $space->guidelines))); }
+    if ($tab === 'about') { return Html::join([$head, Html::section(['class' => 'card'], $space->contents('about'), $space->contents('facts'), Html::p(['class' => 'muted'], t('Started on {date} by {name}', ['date' => Time::date($space->created, t('j F Y')), 'name' => $space->author()->title])))]); }
+    if ($tab === 'manage') { if (! $isGuide) { throw new Problem(t('You are not allowed to see this page.'), '', $person->id ? 403 : 401); } $page->isIndexed = false; return Html::join([$head, Space::board($space, $page)]); }
+    if ($tab === 'members') {
+        if (! $maySeeInside) { throw new Problem(t('Only members of the space can see this.'), '', $person->id ? 403 : 401); }
+        $page->isIndexed = false;
+        return Html::join([$head, (new View(['kinds' => ['person'], 'ids' => [$space->person, ...Link::sources($space->id, 'member')], 'display' => 'people', 'filters' => [], 'sorts' => ['popular', 'newest', 'title', 'active']], $page->query, "$url/members"))->show()]);
+    }
+    if (! $maySeeInside) { return Html::join([$head, Html::section(['class' => 'card empty'], Icon::show('lock'), Html::p(t('Only members of the space can see what is in it.')), $space->together())]); }
+    if ($tab === '') {
+        if (! empty($space->blocks)) { return Html::join([$head, Blocks::show((array) $space->blocks, $space)]); }
+        $view = new View(['place' => $space->id, 'deep' => true, 'sort' => 'newest', 'display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => 'Nothing has been posted here yet.'], $page->query, $url);
+        return Html::join([$head, $view->page === 1 ? Thing::composer($space) : null, $view->page === 1 ? Space::pinned($space) : null, $view->show()]);
+    }
+    foreach (Kind::used($space) as $name => $kind) {
+        if ($kind->address !== $tab) { continue; }
+        $page->title = "$space->title: " . t((string) $kind->plural);
+        $page->address = "$url/$tab";
+        if ($person->may('fill', $space) && $person->may('publish', Thing::make($name, ['place' => $space->id], $person))) { $add = Html::p(Html::a(['href' => "/do/publish?kind=$name&place=$space->id", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New: {kind}', ['kind' => t((string) $kind->title)]))); }
+        return Html::join([$head, $add ?? null, (new View(['kinds' => [$name], 'place' => $space->id, 'deep' => true, 'display' => $kind->display ?? 'cards', 'sort' => $kind->sort ?? 'newest', 'size' => 24], $page->query, "$url/$tab"))->show()]);
+    }
+    throw new Problem(t('This page does not exist.'), '', 404);
+}];

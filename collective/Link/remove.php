@@ -11,5 +11,6 @@ namespace Collective;
  */
 return function (int $source, string $relation, int $target): bool {
     Person::forgetRoles();
+    Link::learn($source, $relation, $target, null);
     return Db::exec('DELETE FROM {link} WHERE source = ? AND relation = ? AND target = ?', [$source, $relation, $target]) > 0;
 };

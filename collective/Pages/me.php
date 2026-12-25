@@ -1,0 +1,27 @@
+<?php
+namespace Collective;
+
+return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'who' => ['member'], 'show' => static function (Page $page): Html {
+    $person = Person::current();
+    $page->isIndexed = false;
+    $tab = is_string($page->query['tab'] ?? null) ? $page->query['tab'] : '';
+    $page->tabs = ['/me' => [t('What I have made'), 'file-text'], '/me?tab=saved' => [t('Saved'), 'bookmark'], '/me?tab=liked' => [t('Liked'), 'heart'], '/me?tab=answers' => [t('My answers'), 'message-circle'], '/me?tab=people' => [t('People I follow'), 'users'], '/me?tab=built' => [t('Built by me'), 'blocks'], '/me?tab=history' => [t('History'), 'history']];
+    $path = '/me' . ($tab === '' ? '' : "?tab=$tab");
+    $chosen = array_diff_key($page->query, ['tab' => 0]);
+    if ($tab === 'history') { return Html::section(['class' => 'card'], History::show(History::of(['person' => $person->id], 100, 100 * (max(1, (int) ($page->query['page'] ?? 1)) - 1)), true, true)); }
+    $all = ['public', 'draft', 'scheduled', 'waiting', 'hidden', 'deleted'];
+    $views = [
+        '' => ['person' => $person->id, 'states' => $all, 'display' => 'table', 'bulk' => true, 'columns' => ['title', 'state', 'published', 'views', 'reactions', 'replies', 'menu']],
+        'saved' => ['where' => [['id', 'have', 'saves']], 'display' => 'list', 'bulk' => false, 'empty' => 'You have not saved anything yet.'], 'liked' => ['where' => [['id', 'have', 'likes']], 'display' => 'list', 'empty' => 'You have not liked anything yet.'],
+        'answers' => ['kinds' => ['comment'], 'answers' => true, 'person' => $person->id, 'states' => $all, 'display' => 'table', 'bulk' => true, 'columns' => ['title', 'state', 'published', 'reactions', 'menu']],
+        'people' => ['kinds' => ['person'], 'ids' => Link::targets($person->id, 'follows') ?: [0], 'display' => 'table', 'bulk' => true, 'columns' => ['title', 'active', 'followers', 'menu']],
+        'built' => ['kinds' => array_keys(array_filter(Kinds::all(), static fn ($kind) => $kind->group === 'building')), 'person' => $person->id, 'states' => $all, 'display' => 'table', 'bulk' => true, 'columns' => ['title', 'state', 'published', 'menu'], 'empty' => 'You have not built anything yet: buttons, automations, views, kinds of content.'],
+    ];
+    if (! isset($views[$tab])) { throw new Problem(t('This page does not exist.'), '', 404); }
+    if ($tab === '') {
+        $states = Db::pairs('SELECT state, COUNT(*) FROM {thing} WHERE person = ? AND parent = 0 AND kind IN (' . Db::marks(array_keys(Kind::used())) . ') GROUP BY state', [$person->id, ...array_keys(Kind::used())]);
+        $numbers = Html::div(['class' => 'numbers-row'], array_map(static fn ($state) => empty($states[$state]) && $state !== 'public' ? null : Html::a(Html::b(Text::number((int) ($states[$state] ?? 0))), Html::small(View::nameOf('state', $state)), ['class' => 'number-tile', 'href' => "/me?states%5B%5D=$state"]), $all));
+        $page->buttons[] = Html::a(['href' => '/import', 'class' => 'button plain'], Icon::show('upload'), t('Import')); $page->buttons[] = Html::a(['href' => '/export', 'class' => 'button plain'], Icon::show('download'), t('Export'));
+    }
+    return Html::join([$numbers ?? null, (new View($views[$tab] + ['size' => 30], $chosen, $path))->show()]);
+}];

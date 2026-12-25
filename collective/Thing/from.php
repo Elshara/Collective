@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Makes a thing of a row of the table: a Person or a Space if it is one. A thing that has been read before stays the same
+ * Makes a thing of a row of the table: a Person, a Space or a Chat if it is one. A thing that has been read before stays the same
  * object, so that a change is seen everywhere.
  *
  *     get_class(Thing::from(['id' => 9001, 'kind' => 'person']))  →  'Collective\Person'
@@ -13,6 +13,7 @@ return function (array $row): Thing {
     if ($id && ($known = Thing::known($id)) && $known->revision >= (int) ($row['revision'] ?? 0)) { return $known; }
     $class = match (true) {
         ($row['kind'] ?? '') === 'person' => Person::class,
+        ($row['kind'] ?? '') === 'chat' => Chat::class,
         (bool) Kinds::find((string) ($row['kind'] ?? ''))?->is('space') => Space::class,
         default => Thing::class,
     };

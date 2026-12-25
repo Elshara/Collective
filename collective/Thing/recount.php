@@ -16,6 +16,7 @@ return function (Thing $thing): Thing {
         'replies' => (int) Db::value('SELECT COUNT(*) FROM {thing} WHERE root = ? AND parent <> 0 AND state = \'public\'', [$thing->id]),
         'shares' => (int) Db::value('SELECT COUNT(*) FROM {link} l JOIN {thing} t ON t.id = l.source WHERE l.target = ? AND l.relation = \'shares\' AND t.state = \'public\'', [$thing->id])];
     $counts['rating'] = Db::value('SELECT AVG(number) FROM {link} WHERE target = ? AND relation = \'rates\'', [$thing->id]);
+    if ($thing instanceof Space && $thing->person && ! Link::exists($thing->person, 'member', $thing->id)) { $counts['members']++; } // whoever has made a space belongs to it
     if ($thing->parent) { $counts['replies'] = (int) Db::value('SELECT COUNT(*) FROM {thing} WHERE parent = ? AND state = \'public\'', [$thing->id]); }
     foreach ($counts as $name => $count) { $thing->$name = $count; }
     $counts['score'] = $thing->score = Thing::score($thing);

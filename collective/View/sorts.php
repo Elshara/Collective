@@ -1,0 +1,22 @@
+<?php
+namespace Collective;
+
+/**
+ * Returns the ways in which a list can be sorted: name => title. Fields of the kinds that make sense for it are among them.
+ *
+ *     array_keys((new View(['sorts' => ['newest', 'best']]))->sorts())  →  ['newest', 'best']
+ *     isset((new View(['kinds' => ['product']]))->sorts()['field:price'])  →  true
+ */
+return function (View $view): array {
+    $sorts = [];
+    if (isset($view->facts['sorts'])) { foreach ((array) $view->facts['sorts'] as $name) { $sorts[$name] = str_starts_with($name, 'field:') ? t((string) (Field::all(((array) ($view->facts['kinds'] ?? ['any']))[0])[substr($name, 6)]?->title ?? $name)) : t((string) (Measures::find($name)?->title ?? $name)); } return $sorts; }
+    $kinds = (array) ($view->facts['kinds'] ?? []) ?: array_keys(Kind::used());
+    $measures = Measures::all();
+    uasort($measures, static fn ($a, $b) => $a->order <=> $b->order);
+    foreach ($measures as $name => $measure) {
+        if ($measure->inner && $name !== ($view->find->view['sort'] ?? '') || $measure->for && ! array_intersect((array) $measure->for, $kinds)) { continue; }
+        $sorts[$name] = t((string) $measure->title);
+    }
+    foreach ($kinds as $kind) { foreach (Field::all($kind) as $name => $field) { if ($field->sort) { $sorts["field:$name"] = t((string) $field->title); } } }
+    return $sorts;
+};

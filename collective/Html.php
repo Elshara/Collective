@@ -7,7 +7,7 @@ namespace Collective;
  *     Html::p('Fish & ', Html::b('chips'), ['class' => 'menu'])   makes   <p class="menu">Fish &amp; <b>chips</b></p>
  *
  * Every element can be written like this. Arrays with names are attributes: true means without a value; null and false
- * leave one out. Other arrays are lists of contents.
+ * leave one out. If an attribute is given twice, the later one counts. Other arrays are lists of contents.
  */
 final class Html implements \Stringable {
 
@@ -37,9 +37,11 @@ final class Html implements \Stringable {
 
     /** Makes an element whose name cannot be written as a function: Html::of('xg-player', …). */
     public static function of(string $name, mixed ...$parts): self {
-        $attributes = $contents = '';
+        $attributes = [];
+        $contents = $text = '';
         foreach ($parts as $part) { self::add($part, $attributes, $contents); }
-        return new self("<$name$attributes>" . (in_array($name, self::WITHOUT_CONTENTS, true) ? '' : "$contents</$name>"));
+        foreach ($attributes as $attribute => $value) { if ($value !== false) { $text .= self::attribute($attribute, $value); } }
+        return new self("<$name$text>" . (in_array($name, self::WITHOUT_CONTENTS, true) ? '' : "$contents</$name>"));
     }
 
     public static function __callStatic(string $name, array $parts): self {
@@ -50,11 +52,11 @@ final class Html implements \Stringable {
         return trim($this->html) === '';
     }
 
-    private static function add(mixed $part, string &$attributes, string &$contents): void {
+    private static function add(mixed $part, array &$attributes, string &$contents): void {
         if (! is_array($part)) { $contents .= self::escape($part); return; }
         foreach ($part as $name => $value) {
             if (is_int($name)) { self::add($value, $attributes, $contents); }
-            elseif ($value !== null && $value !== false) { $attributes .= self::attribute($name, $value); }
+            elseif ($value !== null) { $attributes[$name] = $value; }
         }
     }
 

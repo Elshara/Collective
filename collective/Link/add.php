@@ -13,6 +13,7 @@ return function (int $source, string $relation, int $target, string $value = '',
     $row = ['value' => mb_substr($value, 0, 100), 'number' => $number, 'data' => $data === null ? null : json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
     $key = ['source' => $source, 'relation' => $relation, 'target' => $target];
     Person::forgetRoles();
+    Link::learn($source, $relation, $target, $row['value']);
     if (Db::insertIgnore('link', $key + $row + ['created' => time()])) { return true; }
     Db::update('link', $row, $key);
     return false;

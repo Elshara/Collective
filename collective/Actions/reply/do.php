@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     $post = make('post', [], ada());
  *     $outcome = Action::run('reply', $post, ['text' => 'Nice!'], ben());
- *     [$outcome->made->parent === $post->id, $outcome->made->text, $post->replies]  →  [true, 'Nice!', 1]
+ *     [$outcome->made->parent === $post->id, $outcome->made->text, $post->replies]  →  [true, '<p>Nice!</p>', 1]
  *     $second = Action::run('reply', $outcome->made, ['text' => 'Thank you'], ada())->made;
  *     [$second->root === $post->id, $post->replies, $outcome->made->replies]  →  [true, 2, 1]
  */

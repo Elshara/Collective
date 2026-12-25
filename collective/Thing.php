@@ -60,6 +60,7 @@ class Thing extends Folder {
     /** Forgets all remembered things. */
     final public static function forget(): void {
         self::$known = [];
+        Link::forget();
         Person::current(false);
         Words::forget();
     }

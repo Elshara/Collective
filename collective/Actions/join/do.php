@@ -5,7 +5,7 @@ namespace Collective;
  * Makes somebody a member, or asks the hosts if they decide about it.
  *
  *     $space = make('space', [], ada()); Action::run('join', $space, [], ben());
- *     [$space->roleOf(ben()), $space->members]  →  ['insider', 1]
+ *     [$space->roleOf(ben()), $space->members]  →  ['insider', 2]
  *     $careful = make('space', ['joining' => 'ask'], ada()); $outcome = Action::run('join', $careful, [], ben());
  *     [$careful->roleOf(ben()), Link::exists(ben()->id, 'asks', $careful->id), $outcome->message]  →  [null, true, 'The hosts have been asked. You will hear from them.']
  */

@@ -1,5 +1,53 @@
 <?php
 namespace Collective;
 
-/** Pages: finds the one that belongs to an address, and shows it in the frame that all pages have. */
-final class Page extends Folder { }
+/**
+ * A page that somebody looks at. A word in Pages/ makes what is in it; the page itself knows its address and what belongs
+ * around the contents: the title, tabs, the column on the right, what search engines are told.
+ */
+final class Page extends Folder {
+
+    public string $title = '';
+    /** A sentence below the title */
+    public string $about = '';
+    /** What search engines and other networks show; without it, $about */
+    public string $description = '';
+    public string $picture = '';
+    /** The address that search engines should use, if several lead to this page */
+    public string $address = '';
+    public bool $isIndexed = true;
+    public int $status = 200;
+    /** Where the person is sent instead, see Page/go.php */
+    public string $goes = '';
+    /** What is around the contents: "full", "alone" for a single form, "bare" for nothing at all */
+    public string $frame = 'full';
+    /** Whether the title is shown above the contents. If not, the contents have a heading of their own. */
+    public bool $hasHeading = true;
+    /** Pages above this one, and pages next to it: address => title, or [title, icon, count] */
+    public array $trail = [], $tabs = [];
+    /** Buttons next to the title, and what is on the right */
+    public array $buttons = [], $beside = [];
+    /** Descriptions for search engines, as in schema.org; and feeds: address => title */
+    public array $facts = [], $feeds = [];
+    /** What the page is about, if it is about one thing */
+    public ?Thing $thing = null;
+
+    private static ?Page $current = null;
+
+    /**
+     * @param Word $word  what makes the contents
+     * @param string $path  the address, without parameters
+     * @param array $rest  parts of the address that the word can use: ['ada', 'photos']
+     * @param array $query  parameters of the address
+     */
+    public function __construct(public readonly Word $word, public readonly string $path = '/', public readonly array $rest = [], public readonly array $query = []) {
+        $this->frame = (string) ($word->frame ?? 'full');
+        $this->title = t((string) $word->title);
+        $this->about = $word->about ? t((string) $word->about) : '';
+    }
+
+    /** Returns the page that is being made, or remembers it. */
+    public static function current(?Page $page = null): ?Page {
+        return $page ? self::$current = $page : self::$current;
+    }
+}

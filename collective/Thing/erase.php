@@ -16,6 +16,7 @@ return function (Thing $thing): void {
     $ids = array_map('intval', array_merge([$thing->id], Db::column('SELECT id FROM {thing} WHERE root = ? OR parent = ?', [$thing->id, $thing->id])));
     foreach (array_chunk($ids, 200) as $part) {
         $marks = Db::marks($part);
+        $tags = Db::column("SELECT DISTINCT text FROM {thing_value} WHERE field = 'tags' AND thing IN ($marks)", $part);
         Db::transaction(static function () use ($part, $marks) {
             Db::exec("DELETE FROM {thing} WHERE id IN ($marks)", $part);
             Db::exec("DELETE FROM {thing_value} WHERE thing IN ($marks)", $part);
@@ -25,5 +26,6 @@ return function (Thing $thing): void {
             Db::exec("DELETE FROM {notice} WHERE thing IN ($marks) OR person IN ($marks)", array_merge($part, $part));
         });
         foreach ($part as $id) { Thing::known($id, false); }
+        if ($tags) { Tag::count($tags); }
     }
 };

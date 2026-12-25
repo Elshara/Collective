@@ -21,6 +21,7 @@ return function (Thing $thing): void {
         }
         if ($fields[$name]->search) { $words[] = $fields[$name]->text($value); }
     }
+    $tags = $thing->kind === 'person' ? [] : Db::column('SELECT text FROM {thing_value} WHERE thing = ? AND field = \'tags\'', [$thing->id]);
     Db::exec('DELETE FROM {thing_value} WHERE thing = ?', [$thing->id]);
     foreach (array_chunk($rows, 100) as $part) {
         Db::exec('INSERT INTO {thing_value} (thing, field, position, text, number) VALUES ' . implode(', ', array_fill(0, count($part), '(?, ?, ?, ?, ?)')), array_merge(...$part));
@@ -28,4 +29,5 @@ return function (Thing $thing): void {
     $words = mb_substr(implode("\n", array_filter($words, static fn ($text) => trim((string) $text) !== '')), 0, 200000);
     if ($words === '' || in_array($thing->state, ['deleted', 'draft'], true)) { Db::exec('DELETE FROM {thing_search} WHERE thing = ?', [$thing->id]); }
     else { Db::upsert('thing_search', ['thing' => $thing->id, 'words' => $words], ['thing']); }
+    if (! in_array($thing->kind, ['person', 'tag'], true) && ($tags || $thing->tags())) { Tag::count(array_merge($tags, $thing->tags())); }
 };

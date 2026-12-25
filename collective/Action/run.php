@@ -37,7 +37,7 @@ return function (string $name, Thing|array|null $about = null, array $values = [
         }
         $fields = Action::fields($action, $things, $values);
         if ($fields && $via !== 'bulk') { // the answers for the rest of many things have been read already
-            [$read, $problems] = Form::read($fields, $values, $action->can('before') ? (array) $action->before(array_values($things)) : []);
+            [$read, $problems] = Form::read($fields, $values, $action->can('before') ? (array) $action->before(array_values($things), $values) : []);
             if ($problems) { $outcome->problems = $problems; $outcome->message = t('Please check what is marked.'); return $outcome; }
             $values = $read + array_intersect_key($values, array_flip((array) $action->takes)); // nothing that has not been checked
         }

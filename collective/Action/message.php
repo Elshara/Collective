@@ -11,7 +11,10 @@ namespace Collective;
  */
 return function (Outcome $outcome): string {
     $done = count($outcome->done);
-    $said = $outcome->action->after ?? $outcome->action->said;
+    $action = $outcome->action;
+    // What can be switched on and off says which of the two has happened
+    $isOff = $done && ($action->relation || $action->switch) && ($first = Thing::get($outcome->done[0])) && ! Action::isOn($action, $first);
+    $said = $isOff ? ($action->undone ?? 'Taken back') : ($action->after ?? $action->said);
     $text = $done === 0 ? '' : ($done === 1 ? t($said ? (string) $said : 'Done') . '.' : t($said ? (string) $said : 'Done') . ': ' . Text::count($done, 'one thing', '{n} things') . '.');
     if ($outcome->later) { $text .= ' ' . Text::count($outcome->later, 'One more follows in the background.', '{n} more follow in the background.'); }
     if ($outcome->refused) {

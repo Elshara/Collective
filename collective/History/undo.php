@@ -9,7 +9,7 @@ namespace Collective;
  *     Action::run('edit', $post, ['text' => 'Something else'], ada());
  *     $entry = History::of(['thing' => $post->id])[1];
  *     History::undo($entry['id'], ada())  →  true
- *     [$post->title, $post->text]  →  ['A', 'Something else']
+ *     [$post->title, $post->text]  →  ['A', '<p>Something else</p>']
  *     History::undo($entry['id'], ada())  →  false
  *     History::undo(History::of(['thing' => $post->id])[1]['id'], ben())  →  throws
  */

@@ -5,7 +5,7 @@ namespace Collective;
  * Ends a membership.
  *
  *     $space = make('space', [], ada()); $space->admit(ben()); Action::run('leave', $space, [], ben());
- *     [$space->roleOf(ben()), $space->members]  →  [null, 0]
+ *     [$space->roleOf(ben()), $space->members]  →  [null, 1]
  */
 return function (Space $space, array $values, Person $person): void {
     Link::remove($person->id, 'member', $space->id);

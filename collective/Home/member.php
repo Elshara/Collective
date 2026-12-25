@@ -1,0 +1,29 @@
+<?php
+namespace Collective;
+
+/**
+ * What members see first: a field for posting something, stories, and the feed. "For you" is what they follow first, then
+ * what goes on elsewhere; "Following" is only what they follow, in order; "New" is everything.
+ *
+ *     $post = make('post', ['title' => 'Slugs again'], ben()); Person::current(ada());
+ *     str_contains(Home::member(new Page(Pages::get('home'), '/', [], ['tab' => 'following'])), 'Slugs again')  →  false
+ *     Link::add(ada()->id, 'follows', ben()->id);
+ *     str_contains(Home::member(new Page(Pages::get('home'), '/', [], ['tab' => 'following'])), 'Slugs again')  →  true
+ */
+return function (Page $page): Html {
+    $person = Person::current();
+    $tab = in_array($page->query['tab'] ?? '', ['following', 'new'], true) ? $page->query['tab'] : 'you';
+    $follows = ['any', [['person', 'followed'], ['place', 'joined'], ['id', 'followed'], ['person', 'is', $person->id]]];
+    $views = ['you' => ['sort' => 'chosen'], 'following' => ['sort' => 'newest', 'where' => [$follows]], 'new' => ['sort' => 'newest']];
+    $page->tabs = ['/' => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('New'), 'clock']];
+    $view = new View($views[$tab] + ['display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => $tab === 'following' ? 'You do not follow anybody yet. Look around for people and spaces that you like.' : 'There is nothing here yet. Post something!', 'start' => Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button main-button'])], ['page' => $page->query['page'] ?? 1], $page->address(['page' => null]));
+    $page->beside = Suggest::beside($person);
+    $stories = $view->page === 1 && isset(Kind::used()['story']) ? Find::kind('story', ['sort' => 'newest'])->things(60) : [];
+    return Html::join([
+        $view->page === 1 ? Thing::composer() : null,
+        $stories ? Displays::get('stories')->show(Thing::warm($stories), $view) : null,
+        Page::tabs($page),
+        Html::div(['data-does' => 'pulse', 'data-beat' => Pulse::file($person->id), 'data-for' => 'feed']),
+        $view->show(),
+    ]);
+};
