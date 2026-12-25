@@ -1,48 +1,19 @@
-<?php
-// Note that this page is fully functional without JavaScript. This is important, because the user
-// may enter a syntax error into one of the JavaScript functions.  [Jon Aquino 2007-08-08]
-XG_App::ningLoaderRequire('xg.index.language.new');
-xg_header('manage', $title = xg_text('CREATE_NEW_TRANSLATION')); ?>
-
+<?php xg_header('manage', xg_text('ADD_A_LANGUAGE')); ?>
 <div id="xg_body">
-    <div class="xg_colgroup">
-        <div class="xg_3col first-child">
-			<?= xg_headline($title)?>
-            <div class="easyclear"><ul class="backlink navigation"><li><a href="<?= xnhtmlentities($this->_widget->buildUrl('language', 'list')) ?>"><?= xg_html('BACK_TO_LANGUAGE_EDITOR') ?></a></li></ul></div>
-            <form id="translation_form" action="<?= xnhtmlentities($this->_buildUrl('language', 'create')) ?>" method="POST">
-                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                <?= $this->form->hidden('target') ?>
-                <div class="xg_module">
-                    <div class="xg_module_body">
-                        <p><?= xg_html('START_FROM_SCRATCH_CREATE') ?></p>
-                        <?php
-                        if ($this->error) { ?>
-                            <dl class="errordesc msg">
-                                <dt><?= xg_html('THERE_HAS_BEEN_AN_ERROR') ?></dt>
-                                <dd><ol><li><?= xnhtmlentities($this->error) ?></li></ol></dd>
-                            </dl>
-                        <?php
-                        } ?>
-                        <fieldset class="nolegend">
-                            <dl>
-                                <dt><strong><label for="language_name"><?= xg_html('LANGUAGE_NAME') ?></label></strong></dt>
-                                <dd>
-                                    <?= $this->form->text('name','id="language_name" class="textfield" maxlength="' . Index_LanguageHelper::MAX_LANGUAGE_NAME_LENGTH . '"') ?>
-                                    <br />
-                                    <small><?= xg_html('EXAMPLES_SWEDISH_FINLAND') ?></small>
-                                </dd>
-                                <dt><strong><label for="language_base"><?= xg_html('BASED_ON') ?></label></strong></dt>
-                                <dd><?= $this->form->select('baseLocale', XG_LanguageHelper::nonCustomLocalesAndNames(), false, 'id="language_BASE"') ?></dd>
-                            </dl>
-                        </fieldset>
-                    </div>
-                </div>
-                <p class="align-right"><input type="submit" class="button" value="<?= xg_text('CREATE') ?>" title="<?= xg_html('SAVE_ITEMS_ON_PAGE') ?>"></p>
-            </form>
-        </div>
-        <div class="xg_1col last-child">
-            <?php xg_sidebar($this) ?>
-        </div>
-    </div>
+    <?= Index_ManageHelper::start('language', xg_text('ADD_A_LANGUAGE'), xg_html('ADD_A_LANGUAGE_ABOUT')) ?>
+    <?= Index_ManageHelper::error($this->error) ?>
+    <form id="xg_language_form" method="post" action="<?= xnhtmlentities($this->_buildUrl('language', 'new')) ?>">
+        <section class="xg_section">
+            <?= Index_ManageHelper::field('name', xg_text('LANGUAGE_NAME'), '<input type="text" class="textfield" id="name" name="name" value="' . xnhtmlentities($this->values['name']) . '" maxlength="'
+                    . Index_LanguageHelper::MAX_LANGUAGE_NAME_LENGTH . '" required>', xg_html('EXAMPLES_SWEDISH_FINLAND')) ?>
+            <?= Index_ManageHelper::field('code', xg_text('LANGUAGE_CODE'), '<input type="text" class="textfield" id="code" name="code" value="' . xnhtmlentities($this->values['code'])
+                    . '" maxlength="20" size="10" autocapitalize="off" spellcheck="false" required>', xg_html('LANGUAGE_CODE_ABOUT')) ?>
+            <?= Index_ManageHelper::field('baseLocale', xg_text('BASED_ON'), '<select id="baseLocale" name="baseLocale">'
+                    . Index_ManageHelper::options(XG_LanguageHelper::nonCustomLocalesAndNames(), $this->values['baseLocale']) . '</select>') ?>
+        </section>
+        <p class="buttongroup"><button type="submit" class="button button-primary"><?= xg_html('ADD_A_LANGUAGE') ?></button>
+            <a class="button" href="<?= xnhtmlentities($this->_buildUrl('language', 'edit')) ?>"><?= xg_html('CANCEL') ?></a></p>
+    </form>
+    <?= Index_ManageHelper::end() ?>
 </div>
 <?php xg_footer(); ?>

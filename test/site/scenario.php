@@ -656,6 +656,7 @@ class Scenario {
         $this->guest->open('/');
         $this->guest->open('/chat', 404);
         $this->guest->open('/opensocial', 404);
+        $this->olivia->open('/main/facebook/setup', 404);
     }
 
     /** Who may see and join the network, and what members may do. */
@@ -727,6 +728,116 @@ class Scenario {
         $mail = $this->mail($this->addressOf('Ben Fern'), 'Harvest & feast');
         $this->ok(strpos($mail['text'], 'See you there!') !== false, 'The message to everybody is incomplete');
         $this->ok($this->hasMail($this->email), 'The sender got no copy');
+    }
+
+    /** Categories of the forum, and its styles. */
+    public function categories() {
+        $form = 'xg_forum_form';
+        $new = function ($title, $rights, $description = '') use ($form) {
+            $i = count($this->olivia->open('/forum/manage/index')->find('//ul[@data-sortable="categories"]/li'));
+            $this->olivia->submit($form, array("categories[$i][title]" => $title, "categories[$i][rights]" => $rights, "categories[$i][description]" => $description))->sees('successfully saved');
+        };
+        $this->ada->open('/forum/manage/index', 403);
+        $new('General', 'all');
+        $new('News', 'none', 'From <b>the team</b>');
+        $new('Questions', 'reply');
+        $this->guest->open('/forum')->sees('General')->sees('News')->sees('From the team');
+        $this->olivia->open('/forum/topic/new')->submit('add_topic_form', array('title' => 'We have a greenhouse', 'description' => 'It is warm in there.', 'categoryId' => $this->category('News')));
+        $news = $this->olivia->url;
+        $this->olivia->open('/forum/topic/new')->submit('add_topic_form', array('title' => 'What grows in shade?', 'description' => 'Tell us.', 'categoryId' => $this->category('Questions')));
+        $question = $this->olivia->url;
+        $this->ada->open('/forum/topic/new')->doesNotSee('News');
+        $newsId = array_search('News', $this->categories, true);
+        $this->ada->submit('add_topic_form', array('title' => 'Compost', 'description' => 'Hot or cold?', 'categoryId' => $newsId), 403);
+        $this->ada->open('/forum/topic/new')->submit('add_topic_form', array('title' => 'Compost', 'description' => 'Hot or cold?', 'categoryId' => ''))->sees('General');
+        $topic = $this->ada->url;
+        $this->ok(! $this->ada->open($news)->find('//form[contains(@action, "comment/create")]'), 'Members can reply where only administrators may write');
+        $this->olivia->open($news)->submit('comment/create', array('description' => 'And bright.'))->sees('And bright.');
+        $this->ada->open($question)->submit('comment/create', array('description' => 'Hostas and ferns.'))->sees('Hostas and ferns.');
+        foreach (array('categories', 'latestByTime', 'latestByCategory') as $style) {
+            $this->olivia->open('/forum/manage/index')->submit($form, array('forumMainStyle' => $style));
+            $this->guest->open('/forum')->sees($style === 'latestByTime' ? 'Compost' : 'Questions');
+            $this->guest->open('/')->sees('Compost');
+        }
+        // Replies below replies
+        $this->olivia->submit($form, array('threadingModel' => 'threaded'));
+        $this->ben->open($topic)->submit('comment/create', array('description' => 'Hot, because of the seeds.'))->sees('Hot, because of the seeds.');
+        $this->ada->open($topic)->sees('Hot, because of the seeds.');
+        $forms = $this->ada->find('//form[contains(@action, "comment/create")][contains(@action, "parentCommentId")]');
+        $this->ok(count($forms) === 1, 'A reply cannot be answered: ' . count($forms));
+        $this->ada->submit($forms[0]->getAttribute('action'), array('description' => 'Good point!'))->sees('Good point!');
+        // Moving and removing
+        $ids = array_map(static fn ($field) => $field->getAttribute('value'), $this->olivia->open('/forum/manage/index')->find('//ul[@data-sortable="categories"]//input[contains(@name, "[id]")]'));
+        $this->olivia->submit($form, array(), 200, 'move=1:-1');
+        $this->same('News', $this->olivia->data($form)['categories[0][title]'], 'The first category after moving');
+        $this->olivia->submit($form, array(), 200, 'remove=2');
+        $this->ada->open($question)->sees('What grows in shade?')->sees('News');
+        $this->olivia->open('/forum/manage/index')->submit($form, array('threadingModel' => 'flat', 'forumMainStyle' => 'categories'));
+    }
+
+    /** Returns the ID of a category on the form for new discussions. */
+    private function category($title) {
+        foreach ($this->olivia->find('//select[@name="categoryId"]/option') as $option) { $this->categories[$option->getAttribute('value')] = trim($option->textContent); }
+        $id = array_search($title, $this->categories, true);
+        $this->ok($id !== false, "There is no category “{$title}” to choose at " . $this->olivia->url);
+        return $id;
+    }
+
+    /** @var array  ID => name of each category */
+    private $categories = array();
+
+    /** Changing texts, and adding a language. */
+    public function language() {
+        $editor = '/main/language/edit';
+        // The number of the field in which a text is changed
+        $field = function ($key) {
+            foreach ($this->olivia->data('xg_texts_form') as $name => $value) { if ($value === $key) { return str_replace('[key]', '[text]', $name); } }
+            throw new RuntimeException("$key is missing at " . $this->olivia->url);
+        };
+        $this->ada->open($editor, 403);
+        $this->olivia->open($editor)->sees('English (US) is the language of your network');
+        $this->olivia->open($editor . '?q=LATEST_ACTIVITY')->submit('xg_texts_form', array($field('LATEST_ACTIVITY') => 'News from the "garden" & 100 % <b>green</b>'))->sees('successfully saved');
+        $this->guest->open('/')->sees('News from the "garden" & 100 % green')->doesNotSee('Latest Activity');
+        $this->olivia->open($editor . '?filter=changed')->sees('Original: Latest Activity');
+        // What is not in the original cannot be added
+        $this->ada->open('/forum/topic/new')->submit('add_topic_form', array('title' => 'Words', 'description' => 'How do you call it?'));
+        $this->olivia->open($editor . '?q=N_REPLIES');
+        $wrong = array($field('N_REPLIES[1]') => 'One answer <script>alert(1)</script>', $field('N_REPLIES[n]') => '%s of %s answers');
+        $this->olivia->submit('xg_texts_form', $wrong)->sees('The HTML tag “script” is not in the original text.')->sees('There are more “%s” than in the original.');
+        $this->same('%s of %s answers', $this->olivia->data('xg_texts_form')[$field('N_REPLIES[n]')], 'What was entered is still there');
+        $this->olivia->submit('xg_texts_form', array($field('N_REPLIES[1]') => 'One answer', $field('N_REPLIES[n]') => '%s answers'))->sees('successfully saved');
+        $this->ada->submit('comment/create', array('description' => 'Words.'));
+        $this->guest->open('/')->sees('One answer');
+        $this->olivia->open($editor)->press('Reset Text to Original Version')->sees('successfully saved');
+        $this->guest->open('/')->sees('Latest Activity')->doesNotSee('News from the');
+
+        // A language that the program does not know
+        $this->olivia->open($editor)->follow('Add a Language')->submit('xg_language_form', array('name' => 'Deutsch (Deutschland)', 'code' => 'de'))->sees('already been taken');
+        $this->olivia->submit('xg_language_form', array('name' => 'Plattdüütsch', 'code' => 'nds', 'baseLocale' => 'de_DE'))->sees('Texts without a translation');
+        $locale = array_search('Plattdüütsch', array_map('trim', $this->optionsOf('locale')), true);
+        $this->olivia->press('Use Plattdüütsch in the network');
+        $this->same('nds', $this->guest->open('/')->find('/html')[0]->getAttribute('lang'), 'The language of the page');
+        $this->guest->sees('Anmelden');
+        $this->olivia->open("/main/language/export?locale=$locale");
+        $this->ok(strncmp($this->olivia->body, "\xEF\xBB\xBFname,original,text\n", 22) === 0 && strpos($this->olivia->headers['content-type'], 'text/csv') === 0, 'The table of texts: ' . substr($this->olivia->body, 0, 80));
+        $upload = function ($table) use ($editor, $locale) { return $this->olivia->open("$editor?locale=$locale")->submit('xg_texts_file', array('file' => $this->textFile($table))); };
+        $upload("something else\n")->sees('name')->sees('text');
+        $upload("Name;Original;Text\nSIGN_IN;Sign In;Anmellen\nSIGN_UP;Sign Up;\n")->sees('Texts without a translation');
+        $this->guest->open('/')->sees('Anmellen');
+        $upload("name\ttext\nSIGN_IN\tAn%s\nSIGN_OUT\tAfmellen\n")->sees('SIGN_IN');
+        $this->guest->open('/')->sees('Anmellen');
+        $this->ok(strpos($this->olivia->open("$editor?locale=$locale&q=SIGN_OUT")->body, 'Afmellen') !== false, 'The other text of the table has been saved');
+        $this->olivia->press('Sprache löschen');
+        $this->same('de-DE', $this->guest->open('/')->find('/html')[0]->getAttribute('lang'), 'The language after deleting');
+        $this->olivia->open($editor . '?locale=en_US')->press('English (US)');
+        $this->same('en-US', $this->guest->open('/')->sees('Sign In')->find('/html')[0]->getAttribute('lang'), 'The language at the end');
+    }
+
+    /** Returns the choices of a list on the page that Olivia sees: value => name. */
+    private function optionsOf($name) {
+        $options = array();
+        foreach ($this->olivia->find("//select[@name=\"$name\"]/option") as $option) { $options[$option->getAttribute('value')] = $option->textContent; }
+        return $options;
     }
 
     /** Administrators accept, promote, ban and remove members. */

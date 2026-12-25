@@ -91,7 +91,7 @@ class Category extends W_Model {
 
 
     /**
-     * A comma separated list of timestamps and ids denoting discussion updates within this category; up to 10 ordered with the most recent first
+     * A comma separated list of timestamps and ids denoting discussion updates within this category; up to 5 ordered with the most recent first
      *
      * @var XN_Attribute::STRING optional
      */
@@ -115,42 +115,69 @@ class Category extends W_Model {
         return $category;
     }
 
+    /** What members may do in a category => whether they can start discussions, and reply */
+    const RIGHTS = array('all' => array(true, true), 'reply' => array(false, true), 'none' => array(false, false));
+
+    /**
+     * Returns what members may do in a category.
+     *
+     * @param $category XN_Content|W_Content  the category
+     * @return string  a key of RIGHTS
+     */
+    public static function rights($category) {
+        return $category->my->membersCanAddTopics === 'Y' ? 'all' : ($category->my->membersCanReply === 'Y' ? 'reply' : 'none');
+    }
+
+    /**
+     * Returns the metadata for buildCategories() that belong to a key of RIGHTS.
+     */
+    public static function fromRights($rights) {
+        list($canStart, $canReply) = self::RIGHTS[$rights] ?? self::RIGHTS['all'];
+        return array('membersCanAddTopics' => $canStart, 'membersCanReply' => $canReply);
+    }
+
     /**
      * Creates, updates, and deletes the app's Category objects, based on the given metadata.
+     *
+     * The discussions of categories that are missing in the metadata move to the first category, as well as those
+     * without a category.
      *
      * @param $metadata array  metadata for each Category object: id (optional), title, description, membersCanAddTopics, membersCanReply
      * @return array  The W_Content Category objects
      */
     public static function buildCategories($metadata) {
-        $currentWidget = W_Cache::current('W_Widget')->dir;
-        XG_Query::invalidateCache('category-ids-and-titles-' . $currentWidget);
+        XG_Query::invalidateCache('category-ids-and-titles-' . W_Cache::current('W_Widget')->dir);
         $oldCategories = self::idsToObjects(self::findAll());
         $categories = array();
-        $i = 0;
-        foreach ($metadata as $categoryMetadata) {
-            $i++;
-            $category = $categoryMetadata['id'] ? W_Content::load($categoryMetadata['id']): Category::create();
-            if ($category->type != 'Category') { xg_echo_and_throw('Type of ' . $category->id . ' is not Category'); }
-            $category->my->order = $i;
-            $category->title = self::cleanTitle($categoryMetadata['title']);
-            $category->description = self::cleanDescription($categoryMetadata['description']);
-            $category->my->membersCanAddTopics = $categoryMetadata['membersCanAddTopics'] ? 'Y' : 'N';
-            $category->my->membersCanReply = $categoryMetadata['membersCanReply'] ? 'Y' : 'N';
-            $category->my->alternativeIds = $categoryMetadata['alternativeIds'];
-            if ($category->my->membersCanAddTopics == 'Y') { $category->my->membersCanReply = 'Y'; }
+        foreach (array_values($metadata) as $i => $categoryMetadata) {
+            $id = (string) ($categoryMetadata['id'] ?? '');
+            if ($id !== '' && ! isset($oldCategories[$id])) { throw new Exception('Not a category: ' . $id); }
+            $category = $id === '' ? self::create() : W_Content::create($oldCategories[$id]);
+            $category->my->order = $i + 1;
+            $category->title = self::cleanTitle($categoryMetadata['title'] ?? '');
+            $category->description = self::cleanDescription($categoryMetadata['description'] ?? '');
+            $category->my->membersCanAddTopics = empty($categoryMetadata['membersCanAddTopics']) ? 'N' : 'Y';
+            $category->my->membersCanReply = empty($categoryMetadata['membersCanReply']) && empty($categoryMetadata['membersCanAddTopics']) ? 'N' : 'Y';
+            if (isset($categoryMetadata['alternativeIds'])) { $category->my->alternativeIds = $categoryMetadata['alternativeIds']; }
             $errors = $category->validate();
-            if (xg_count($errors)) { xg_echo_and_throw('Invalid content: ' . var_export($errors, true)); }
+            if ($errors) { throw new Exception('Invalid content: ' . var_export($errors, true)); }
             $categories[] = $category;
-            unset($oldCategories[$category->id]);
+            unset($oldCategories[$id]);
         }
         // Only save if no errors occurred [Jon Aquino 2007-03-27]
-        foreach ($categories as $category) {
-            $category->save(); // save is required here
-            if (! $category->my->alternativeIds || ! in_array($category->id, explode(' ', $category->my->alternativeIds))) {
-                $category->my->alternativeIds = trim($category->my->alternativeIds . ' ' . $category->id);
-                $category->save();
-            }
-            $category = self::updateDiscussionCountAndActivity($category, null, true);
+        $ids = array(); // IDs of each category, see $alternativeIds
+        foreach ($categories as $i => $category) {
+            $category->save(); // it needs an ID first
+            $ids[$i] = array_filter(array_unique(array_merge(explode(' ', (string) $category->my->alternativeIds), array($category->id))), 'strlen');
+        }
+        if ($categories) {
+            $homeless = array('null');
+            foreach ($oldCategories as $id => $category) { $homeless = array_merge($homeless, array($id), explode(' ', (string) $category->my->alternativeIds)); }
+            $ids[0] = array_unique(array_merge($ids[0], array_filter(array_diff($homeless, ...$ids), 'strlen')));
+        }
+        foreach ($categories as $i => $category) {
+            $category->my->alternativeIds = implode(' ', $ids[$i]);
+            self::updateDiscussionCountAndActivity($category, null, true);
         }
         foreach ($oldCategories as $id => $category) {
             // Delete the category rather than the ID; otherwise the query cache won't get invalidated [Jon Aquino 2007-03-27]
@@ -230,19 +257,14 @@ class Category extends W_Model {
         if ($category->type != 'Category') {
             throw new Exception("Assertion failed (84231983): Type is: " . $category->type);
         }
-        $attributeArray = explode(',', $category->my->latestDiscussionActivity);
-        // don't do anything if the submitted timestamp is older than the current latest one
-        if (count($attributeArray)) {
-            $activeTopic = explode(' ', $attributeArray);
-            if ($activeTopic[0] >= strtotime($topic->my->lastEntryDate)) {
-                return $category;
-            }
-        }
-        array_unshift($attributeArray, strtotime($topic->my->lastEntryDate) . ' ' . $topic->id);
-        if (count($attributeArray) > 10) {
-            $attributeArray = array_slice((array) $attributeArray, 0, 5, true);
-        }
-        $category->my->latestDiscussionActivity = implode(',', $attributeArray);
+        // Each entry consists of a time and an ID. Entries of deleted discussions disappear when newer ones are added
+        $time = strtotime($topic->my->lastEntryDate);
+        $entries = array_filter(explode(',', (string) $category->my->latestDiscussionActivity), static function ($entry) use ($topic) {
+            return $entry !== '' && substr(strrchr($entry, ' '), 1) !== (string) $topic->id;
+        });
+        $entries[] = $time . ' ' . $topic->id;
+        rsort($entries, SORT_NATURAL);
+        $category->my->latestDiscussionActivity = implode(',', array_slice($entries, 0, 5));
         if ($save) {
             $category->save();
         }

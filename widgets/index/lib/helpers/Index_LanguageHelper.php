@@ -1,316 +1,220 @@
 <?php
 
 /**
- * Useful functions for working with I18N and translations.
+ * The language editor: shows the texts of the program next to those of the network, checks and saves changes,
+ * and exchanges the texts with spreadsheet programs.
+ *
+ * A text whose words depend on a number has several entries: N_PHOTOS[1] for one photo, N_PHOTOS[n] for all numbers
+ * that have no entry of their own.
  */
 class Index_LanguageHelper {
 
     /** Maximum number of characters allowed for the language name */
-    const MAX_LANGUAGE_NAME_LENGTH = 200;
+    const MAX_LANGUAGE_NAME_LENGTH = 100;
 
-    /** Key used for the special-rules code in the data array */
-    const SPECIAL_RULES_KEY = '<Special Rules>';
+    /** Number of texts on a page. PHP usually accepts only 1000 fields. */
+    const PAGE_SIZE = 50;
 
-    /** Key used for the tab-naming rules code in the data array */
-    const TAB_NAMES_KEY = '<Tab Names>';
+    /** Longest text that can be saved */
+    const MAX_TEXT_LENGTH = 5000;
 
-    /** Special drop-down value indicating that the user wants to create a new translation */
-    const NEW_TRANSLATION_LOCALE = '[New Translation]';
+    /** Which texts are shown => name of the text for the choice */
+    const FILTERS = array('all' => 'SHOW_ALL_TEXT', 'missing' => 'SHOW_MISSING_TEXT', 'changed' => 'SHOW_CHANGED_TEXT');
+
+    /** HTML tags that a text may have even if the original does not. */
+    const TAGS = array('<b>', '</b>', '<i>', '</i>', '<em>', '</em>', '<strong>', '</strong>', '<br>', '<br/>');
 
     /**
-     * Returns the data for the 2-column translation table.
+     * Returns the texts of a language.
      *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @param $searchText string  search terms, separated by spaces
-     * @param $filter string  "all" (default), "missing", or "changed"
-     * @param $submittedMessages array  messages submitted by the user: message name => string or JavaScript/PHP code
-     * @param $submissionErrors array  error messages keyed by message name (e.g., "POPULAR_MEMBERS", "xg.forum.nls.deleteCategory", "SPECIAL RULES", "TAB NAMES")
-     * @return array  name => message, each of which is an array containing:
-     *     name - name of the message, e.g., "POPULAR_MEMBERS", "xg.forum.nls.deleteCategory", "SPECIAL RULES", "TAB NAMES"
-     *     sourceText - original string or JavaScript/PHP code, in the base language
-     *     targetText - corresponding text in the current language
-     *     changed - whether the sourceText and targetText differ
-     *     missing - whether the target text is missing
-     *     errorMessage - description of a problem with the target text
-     *     rows - estimated number of rows to use for textareas for this message
-     *     wrap - false if the textarea should not word-wrap
-     *     note - brief HTML message to display (optional)
-     *     isTabText - whether this text is for a header tab
-     * @param $percentComplete int  output for the percent complete (0-100)
+     * @param $locale string  the language
+     * @return array  key => array(source: the original; own: the text of the program in this language, or null; text: the one that is used, or null)
      */
-    public static function messages($locale, $searchText = null, $filter = 'all', &$submittedMessages = null, &$submissionErrors = array(), &$percentComplete = null) {
-        // @todo  This function is too big. Refactor it into smaller functions.  [Jon Aquino 2007-08-10]
-         W_Cache::current('W_Widget')->includeFileOnce('/lib/helpers/Index_MessageCatalogReader.php');
-        $reader = new Index_MessageCatalogReader();
-        $reader->read(file_get_contents(NF_APP_BASE . '/lib/XG_MessageCatalog_en_US.php'));
-        $reader->read(file_get_contents(NF_APP_BASE . '/xn_resources/widgets/shared/js/messagecatalogs/en_US.js'));
-        if (XG_LanguageHelper::isCustomLocale($locale) && XG_LanguageHelper::baseLocale($locale) != 'en_US') {
-            $reader->read(file_get_contents(NF_APP_BASE . '/lib/XG_MessageCatalog_' . XG_LanguageHelper::baseLocale($locale) . '.php'));
-            $reader->read(file_get_contents(NF_APP_BASE . '/xn_resources/widgets/shared/js/messagecatalogs/' . XG_LanguageHelper::baseLocale($locale) . '.js'));
+    public static function entries($locale) {
+        $isCustom = XG_LanguageHelper::isCustomLocale($locale);
+        $base = XG_LanguageHelper::baseLocale($locale);
+        $english = self::flatten(XG_LanguageHelper::texts('en_US'));
+        $own = $base === 'en_US' ? $english : self::flatten(XG_LanguageHelper::texts($base));
+        $custom = self::flatten(XG_LanguageHelper::customTexts($locale));
+        $entries = array();
+        foreach ($english + array_intersect_key($own, self::formsOf($english, $own)) as $key => $text) {
+            $entries[$key] = array('source' => $isCustom ? ($own[$key] ?? $text) : $text, 'own' => $isCustom ? null : ($own[$key] ?? null));
+            $entries[$key]['text'] = $custom[$key] ?? $entries[$key]['own'];
         }
-        $sourceData = $reader->getData();
-        $reader = new Index_MessageCatalogReader();
-        foreach (array(XG_LanguageHelper::phpCatalogPath($locale), XG_LanguageHelper::customPhpCatalogPath($locale), XG_LanguageHelper::javaScriptCatalogPath($locale), XG_LanguageHelper::customJavaScriptCatalogPath($locale)) as $path) {
-            if (file_exists($path)) { $reader->read(file_get_contents($path)); }
-        }
-        $targetData = $reader->getData();
-        return self::messagesProper($sourceData, $targetData, $searchText, $filter, $submittedMessages, $submissionErrors, $percentComplete);
+        return $entries;
     }
 
-    /**
-     * Returns the data for the 2-column translation table.
-     *
-     * @param $sourceData array  texts for the left column, keyed by name
-     * @param $targetData array  texts for the right column, keyed by name
-     * @param $searchText string  search terms, separated by spaces
-     * @param $filter string  "all" (default), "missing", or "changed"
-     * @param $submittedMessages array  messages submitted by the user: message name => string or JavaScript/PHP code
-     * @param $submissionErrors array  error messages keyed by message name (e.g., "POPULAR_MEMBERS", "xg.forum.nls.deleteCategory", "SPECIAL RULES", "TAB NAMES")
-     * @return array  name => message, each of which is an array containing:
-     *     name - name of the message, e.g., "POPULAR_MEMBERS", "xg.forum.nls.deleteCategory", "SPECIAL RULES", "TAB NAMES"
-     *     sourceText - original string or JavaScript/PHP code, in the base language
-     *     targetText - corresponding text in the current language
-     *     changed - whether the sourceText and targetText differ
-     *     missing - whether the target text is missing
-     *     errorMessage - description of a problem with the target text
-     *     rows - estimated number of rows to use for textareas for this message
-     *     wrap - false if the textarea should not word-wrap
-     *     note - brief HTML message to display (optional)
-     *     isTabText - whether this text is for a header tab
-     * @param $percentComplete int  output for the percent complete (0-100)
-     */
-    protected static function messagesProper(&$sourceData, &$targetData, $searchText = null, $filter = 'all', &$submittedMessages = null, &$submissionErrors = array(), &$percentComplete = null) {
-        // TODO: Move the SmartSearch functionality out of this function  [Jon Aquino 2007-08-31]
-        $tabSmartSearches = array('tab', 'tabs', mb_strtolower(xg_text('TAB')), mb_strtolower(xg_text('TABS')));
-        if ($sourceData['TAB']) { $tabSmartSearches[] = mb_strtolower($sourceData['TAB']); }
-        if ($targetData['TAB']) { $tabSmartSearches[] = mb_strtolower($targetData['TAB']); }
-        if ($sourceData['TABS']) { $tabSmartSearches[] = mb_strtolower($sourceData['TABS']); }
-        if ($targetData['TABS']) { $tabSmartSearches[] = mb_strtolower($targetData['TABS']); }
-        $tabSmartSearch =  in_array(mb_strtolower($searchText), $tabSmartSearches);
-        $submittedMessages = $submittedMessages ? $submittedMessages : array();
-        $searchTerms = $searchText ? explode(' ', $searchText) : null;
-        $earlyMessages = array();
-        $middleMessages = array();
-        $lateMessages = array();
-        $errorCount = 0;
-        $targetTextCount = 0;
-        $totalMessageCount = 0;
-        foreach (array_keys((array) $sourceData) as $name) {
-            $handledInTargetSpecialRules = mb_strpos($targetData[self::SPECIAL_RULES_KEY], "'" . $name . "'") !== false || mb_strpos($targetData[self::SPECIAL_RULES_KEY], '"' . $name . '"') !== false;
-            $message = array(
-                    'name' => $name,
-                    'sourceText' => $sourceData[$name],
-                    'targetText' => $targetData[$name],
-                    'changed' => $targetData[$name] && ! self::messagesSame($sourceData[$name], $targetData[$name]),
-                    'missing' => (! $targetData[$name] && ! $handledInTargetSpecialRules) || ($targetData[$name] && $handledInTargetSpecialRules),
-                    'rows' => max(1, ceil(max(mb_strlen($sourceData[$name]), mb_strlen($targetData[$name])) / 60)));
-            if (mb_strpos($message['name'], '_TAB_TEXT') !== false) {
-                $message['isTabText'] = true;
-            }
-            if ($name == self::SPECIAL_RULES_KEY || $name == self::TAB_NAMES_KEY) {
-                $message['rows'] = max(1, mb_substr_count($message['sourceText'], "\n"), mb_substr_count($message['targetText'], "\n"));
-                $message['wrap'] = false;
-            }
-            if ($name == self::SPECIAL_RULES_KEY) {
-                $missingSpecialRulesNames = self::missingSpecialRulesNames($sourceData[$name], $targetData[$name]);
-                if ($targetData[$name] && $missingSpecialRulesNames) {
-                    $message['missing'] = true;
-                    $message['note'] = xg_html('FOLLOWING_ARE_MISSING_FROM_RULES', implode(', ', (array) $missingSpecialRulesNames));
-                }
-            }
-            if ($name == self::TAB_NAMES_KEY) {
-                $message['missing'] = false; // This function is deprecated [Jon Aquino 2007-08-20]
-            }
-            if ($name == 'STOPWORDS') {
-                $message['note'] = xg_html('STOPWORDS_ARE', 'href="http://en.wikipedia.org/wiki/Stopwords"');
-                if (! $message['targetText']) { $message['missing'] = false; }
-            }
-            if ($message['errorMessage'] || $message['missing']) { $errorCount++; }
-            if ($message['targetText']) { $targetTextCount++; }
-            $totalMessageCount++;
-            if (! $message['missing'] && $filter == 'missing') { continue; }
-            if (! $message['changed'] && $filter == 'changed') { continue; }
-            if ($tabSmartSearch && $message['isTabText']) {
-                $earlyMessages[$name] = $message;
-                continue;
-            }
-            if ($searchTerms) {
-                $messageText = $message['sourceText'] . ' ' . $message['targetText'];
-                foreach ($searchTerms as $searchTerm) {
-                    if (mb_strlen($searchTerm) && mb_stripos($messageText, $searchTerm) === false) { continue 2; }
-                }
-            }
-            if ($name == self::SPECIAL_RULES_KEY || $name == self::TAB_NAMES_KEY) {
-                $lateMessages[$name] = $message;
+    /** Returns the entries for numbers that exist in one language only, such as 2 in N_DAYS[2]. */
+    private static function formsOf($english, $own) {
+        return array_filter($own, static function ($key) use ($english) { return substr($key, -1) === ']' && isset($english[strtok($key, '[') . '[n]']); }, ARRAY_FILTER_USE_KEY);
+    }
+
+    /** Turns name => array(number => text) into name[number] => text. */
+    private static function flatten($texts) {
+        $flat = array();
+        foreach ($texts as $name => $text) {
+            if (is_array($text)) {
+                foreach ($text as $number => $form) { $flat["{$name}[$number]"] = $form; }
             } else {
-                $middleMessages[$name] = $message;
+                $flat[$name] = $text;
             }
         }
-        $messages = array_merge((array) $earlyMessages, (array) $middleMessages, (array) $lateMessages);
-        foreach (array_keys($messages) as $name) {
-            // Set submitted targetText and errorMessage after processing filter,
-            // so the list won't change between submissions [Jon Aquino 2007-08-20]
-            if (! is_null($submittedMessages[$name])) {
-                $messages[$name]['targetText'] = $submittedMessages[$name];
-            }
-            if ($submissionErrors[$name]) {
-                $messages[$name]['errorMessage'] = $submissionErrors[$name];
-            }
-        }
-        $percentComplete = 100 - round(100 * $errorCount / $totalMessageCount);
-        if ($percentComplete == 0 && $errorCount < $totalMessageCount) { $percentComplete = 1; }
-        if ($percentComplete == 100 && $errorCount > 0) { $percentComplete = 99; }
-        if ($targetTextCount == 0) { $percentComplete = 0; }
-        return $messages;
+        return $flat;
+    }
+
+    /** Returns whether a text has no translation yet. A language need not have a word for one thing. */
+    public static function isMissing($key, $entry) {
+        return $entry['text'] === null && ! preg_match('/\[\d+\]$/', $key);
+    }
+
+    /** Returns whether the owner has changed a text of the program. */
+    public static function isChanged($entry) {
+        return $entry['text'] !== null && $entry['own'] !== null && $entry['text'] !== $entry['own'];
     }
 
     /**
-     * Returns whether the two messages are the same (ignoring whitespace differences).
+     * Returns how much of the language has been translated.
      *
-     * @param $a string  the first message
-     * @param $b string  the second message
-     * @return boolean  whether the two messages are basically equivalent
+     * @return array  number of missing texts, percentage of the others (100 only if none is missing)
      */
-    public static function messagesSame($a, $b) {
-        return preg_replace('@\s@u', '', $a) == preg_replace('@\s@u', '', $b);
+    public static function progress($entries) {
+        $missing = 0;
+        foreach ($entries as $key => $entry) { if (self::isMissing($key, $entry)) { $missing++; } }
+        return array($missing, $missing ? min(99, (int) floor(100 - 100 * $missing / count($entries))) : 100);
     }
 
     /**
-     * Parses the decentralized catalogs.
+     * Returns the entries that somebody looks for.
      *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @return array  the data, with keys being the message names (e.g. "POPULAR_MEMBERS",
-     * "xg.forum.nls.deleteCategory", "SPECIAL RULES", "TAB NAMES") and values being a string or JavaScript
-     * function code
+     * @param $entries array  see entries()
+     * @param $search string  words that must all occur in the original, in the text or in its name
+     * @param $filter string  a key of FILTERS
      */
-    public static function customMessages($locale) {
-        W_Cache::current('W_Widget')->includeFileOnce('/lib/helpers/Index_MessageCatalogReader.php');
-        $reader = new Index_MessageCatalogReader();
-        foreach (array(XG_LanguageHelper::customPhpCatalogPath($locale), XG_LanguageHelper::customJavaScriptCatalogPath($locale)) as $path) {
-            if (file_exists($path)) { $reader->read(file_get_contents($path)); }
-        }
-        return $reader->getData();
+    public static function find($entries, $search, $filter) {
+        $words = preg_split('/\s+/u', mb_strtolower(trim($search)), -1, PREG_SPLIT_NO_EMPTY);
+        $found = array_filter($entries, static function ($entry, $key) use ($words, $filter) {
+            if ($filter === 'missing' && ! self::isMissing($key, $entry) || $filter === 'changed' && ! self::isChanged($entry)) { return false; }
+            $text = mb_strtolower($key . ' ' . $entry['source'] . ' ' . $entry['text']);
+            foreach ($words as $word) { if (mb_strpos($text, $word) === false) { return false; } }
+            return true;
+        }, ARRAY_FILTER_USE_BOTH);
+        if (! $words) { return $found; }
+        // Texts that consist of nothing but these words come first, e.g., those of tabs and buttons
+        $length = static function ($entry) { return mb_strlen($entry['source']); };
+        uasort($found, static function ($a, $b) use ($length) { return $length($a) <=> $length($b); });
+        return $found;
     }
 
     /**
-     * Checks the messages for problems.
+     * Saves texts. Empty ones, and those that are the same as in the program, are no longer kept as changes.
      *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @param $messages array  message names and texts
-     * @return array  message names and error messages, or an empty array if no problems were detected
+     * @param $locale string  the language
+     * @param $texts array  key => text; the others stay as they are
+     * @return array  key => what is wrong with the text. The other texts have been saved.
      */
-    public static function validate($locale, $messages) {
+    public static function save($locale, $texts) {
+        $entries = self::entries($locale);
+        $custom = self::flatten(XG_LanguageHelper::customTexts($locale));
+        $before = $custom;
         $errors = array();
-        foreach ($messages as $name => $text) {
-            $text = trim($text);
-            if (mb_strpos($text, 'function') !== false) {
-                if (mb_substr_count($text, '{') != mb_substr_count($text, '}')) { $errors[$name] = xg_text('MISMATCHED_CURLY_BRACKETS', $name); }
-                if (mb_substr_count($text, '(') != mb_substr_count($text, ')')) { $errors[$name] = xg_text('MISMATCHED_PARENTHESES', $name); }
-                if (mb_substr_count($text, '[') != mb_substr_count($text, ']')) { $errors[$name] = xg_text('MISMATCHED_SQUARE_BRACKETS', $name); }
-            }
-            if ($name == Index_LanguageHelper::SPECIAL_RULES_KEY) {
-                $error = self::validatePhp($name, $text, $locale);
-                if ($error) { $errors[$name] = strip_tags($error); }
-            }
-            if ($name == Index_LanguageHelper::TAB_NAMES_KEY) {
-                $error = self::validatePhp($name, $text, $locale);
-                if ($error) { $errors[$name] = strip_tags($error); }
-            }
+        foreach ($texts as $key => $text) {
+            if (! isset($entries[$key])) { continue; }
+            $text = self::normalize($text);
+            // Browsers change line breaks, and spaces at the ends cannot be seen
+            if ($text === '' || $text === self::normalize((string) $entries[$key]['own'])) { unset($custom[$key]); continue; }
+            $error = self::problem($entries[$key]['source'], $text);
+            if ($error === null) { $custom[$key] = $text; } else { $errors[$key] = $error; }
         }
+        if ($custom !== $before) { XG_LanguageHelper::saveCustomTexts($locale, self::unflatten($custom, $entries)); }
         return $errors;
     }
 
-    /**
-     * Tests the given PHP code.
-     *
-     * @param $name string  name of the code
-     * @param $code string  the PHP code
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @retun string  an error message, or null if no error occurred
-     */
-    private static function validatePhp($name, $code, $locale) {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageCatalogReader.php');
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageCatalogWriter.php');
-         XG_App::includeFileOnce('/lib/XG_LangHelper.php');
-        $writer = new Index_MessageCatalogWriter();
-        $className = 'XG_CustomMessageCatalog_' . mt_rand();
-        list($php, $javaScript) = $writer->write($locale, array($name => $code));
-        ob_start();
-        $success = eval(str_replace('XG_CustomMessageCatalog_' . $locale, $className, XG_LangHelper::replaceOnce('<?php', '', $php)));
-        $message = trim(str_replace("\r", ' ', str_replace("\n", ' ', ob_get_contents())));
-        ob_end_clean();
-        if ($message) { return $message; }
-        // Can't catch fatal errors, so use register_shutdown_function. [Jon Aquino 2007-08-11]
-        register_shutdown_function(array('Index_LanguageHelper', 'handleShutdown'));
-        $messageCatalog = new $className;
-        self::$shutdownError = xg_text('ERROR_PROCESSING_SPECIAL_RULES');
-        ob_start();
-        foreach (self::specialRulesNames(Index_MessageCatalogReader::extractPhpSpecialRules(file_get_contents(NF_APP_BASE . '/lib/XG_MessageCatalog_en_US.php'))) as $name) {
-            $messageCatalog->text(array($name, 1, 1, 1, 1, 1));
+    /** The opposite of flatten(). Texts that depend on a number are complete, even if only one of them has been changed. */
+    private static function unflatten($flat, $entries) {
+        $texts = array();
+        foreach ($flat as $key => $text) {
+            if (! preg_match('/^(\w+)\[(\w+)\]$/', $key, $match)) { $texts[$key] = $text; continue; }
+            $texts[$match[1]][$match[2]] = $text;
         }
-        ob_end_clean();
-        self::$shutdownError = xg_text('ERROR_PROCESSING_TAB_NAMES');
-        ob_start();
-        $messageCatalog->translateDefaultWidgetTitle('Forum');
-        ob_end_clean();
-        self::$shutdownError = '';
+        foreach ($texts as $name => $forms) {
+            if (! is_array($forms)) { continue; }
+            foreach ($entries as $key => $entry) {
+                if ($entry['text'] !== null && strncmp($key, $name . '[', strlen($name) + 1) === 0) { $texts[$name] += array(substr($key, strlen($name) + 1, -1) => $entry['text']); }
+            }
+        }
+        return $texts;
+    }
+
+    /** Removes what editors add, and doubles percent signs that do not belong to a placeholder. */
+    private static function normalize($text) {
+        $text = trim(str_replace(array("\r\n", "\r"), "\n", Collective_Text::clean($text)));
+        return preg_replace_callback('/%%|%(?:\d+\$)?[sd]|%/', static function ($match) { return $match[0] === '%' ? '%%' : $match[0]; }, $text);
+    }
+
+    /**
+     * Returns what is wrong with a translation: it can only have the placeholders and the links of the original,
+     * because the program fills them in.
+     *
+     * @param $source string  the original
+     * @param $text string  the translation
+     * @return string  plain text, or null if everything is fine
+     */
+    public static function problem($source, $text) {
+        if (mb_strlen($text) > self::MAX_TEXT_LENGTH) { return xg_text('TEXT_TOO_LONG', mb_strlen($text), self::MAX_TEXT_LENGTH); }
+        if (self::placeholders($text) > self::placeholders($source)) {
+            return self::placeholders($source) ? xg_text('TOO_MANY_PLACEHOLDERS', '%s') : xg_text('NO_PLACEHOLDERS_ALLOWED', '%s');
+        }
+        $allowed = array_merge(self::TAGS, self::tags($source));
+        foreach (self::tags($text) as $tag) {
+            if (! in_array($tag, $allowed, true)) { return xg_text('HTML_NOT_IN_ORIGINAL', trim($tag, '<>')); }
+        }
         return null;
     }
 
-    /** Error message to display if a fatal error occurs during PHP validation. */
-    private static $shutdownError;
-
-    /**
-     * Handles fatal errors that occur during PHP validation.
-     */
-    public static function handleShutdown() {
-        if (! self::$shutdownError) { return; }
-        $fatalErrorMessage = strip_tags(ob_get_contents());
-        ob_end_clean();
-        $requestedRoute = XG_App::getRequestedRoute();
-        W_Cache::getWidget('main')->dispatch('language', $requestedRoute['actionName'] == 'doUpload' ? 'upload' : 'edit', array(array('' => self::$shutdownError . ' ' . $fatalErrorMessage)));
-        self::$shutdownError = null; // handleShutdown seems to be called twice sometimes [Jon Aquino 2007-08-08]
-    }
-
-    /**
-     * Converts the given message name into a friendlier one for display to the user.
-     *
-     * @param $name string  name of the message, e.g., "POPULAR_MEMBERS", "xg.forum.nls.deleteCategory", "SPECIAL RULES", "TAB NAMES"
-     * @return string  a friendlier name, e.g., Special Rules
-     */
-    public static function displayName($name) {
-        if ($name === Index_LanguageHelper::SPECIAL_RULES_KEY) { return xg_text('SPECIAL_RULES'); }
-        if ($name === Index_LanguageHelper::TAB_NAMES_KEY) { return xg_text('TAB_NAMES'); }
-        return $name;
-    }
-
-    /**
-     * Returns an array of message names present in the source special rules but absent from the target special rules.
-     *
-     * @param $sourceSpecialRulesCode string  en_US code for special translation logic, e.g., handling plurals
-     * @param $targetSpecialRulesCode string  corresponding code in the target language
-     * @return array  message names missing from the target
-     */
-    protected static function missingSpecialRulesNames($sourceSpecialRulesCode, $targetSpecialRulesCode) {
-        $missingSpecialRulesNames = array();
-        foreach (self::specialRulesNames($sourceSpecialRulesCode) as $sourceName) {
-            if (mb_strpos($targetSpecialRulesCode, "'" . $sourceName . "'") === false && mb_strpos($targetSpecialRulesCode, '"' . $sourceName . '"') === false) {
-                $missingSpecialRulesNames[] = $sourceName;
-            }
+    /** Returns how many values a text needs. */
+    private static function placeholders($text) {
+        preg_match_all('/%%|%(?:(\d+)\$)?[sd]/', $text, $matches, PREG_SET_ORDER);
+        $highest = $count = 0;
+        foreach ($matches as $match) {
+            if ($match[0] === '%%') { continue; }
+            if (isset($match[1])) { $highest = max($highest, (int) $match[1]); } else { $count++; }
         }
-        return $missingSpecialRulesNames;
+        return max($highest, $count);
+    }
+
+    /** Returns the HTML tags of a text, without the numbers of their placeholders. A "<" that is not followed by a tag is no HTML. */
+    private static function tags($text) {
+        preg_match_all('/<[a-z\/!?][^>]*>?/i', $text, $matches);
+        return array_map(static function ($tag) { return preg_replace(array('/%\d+\$/', '/\s+/', '/ ?\/>$/'), array('%', ' ', '/>'), strtolower($tag)); }, $matches[0]);
+    }
+
+    // Spreadsheets -----------------------------------------------------------------------------------
+
+    /** Returns all texts of a language as a table: name, original, text. */
+    public static function table($locale) {
+        yield array('name', 'original', 'text');
+        foreach (self::entries($locale) as $key => $entry) { yield array($key, $entry['source'], (string) $entry['text']); }
     }
 
     /**
-     * Returns an array of message names present in the source special rules
+     * Saves the texts of a table that was made by table() and then filled in.
      *
-     * @param $sourceSpecialRulesCode string  en_US code for special translation logic, e.g., handling plurals
-     * @return array  message names
+     * @param $locale string  the language
+     * @param $data string  the contents of the file
+     * @return array  number of texts in the table (0 if it is something else), key => what is wrong with a text that has not been saved
      */
-    protected static function specialRulesNames($sourceSpecialRulesCode) {
-        preg_match_all('@\$s\s*==\s*[\'"]([^\'"]+)[\'"]@u', $sourceSpecialRulesCode, $matches);
-        $missingSpecialRulesNames = array();
-        return $matches[1];
+    public static function import($locale, $data) {
+        $texts = array();
+        $columns = null;
+        foreach (Collective_Table::read($data) as $row) {
+            if ($columns === null) {
+                $columns = array_flip(array_map('strtolower', array_map('trim', $row)));
+                if (! isset($columns['name'], $columns['text'])) { return array(0, array()); }
+                continue;
+            }
+            if (trim($row[$columns['text']] ?? '') !== '') { $texts[trim($row[$columns['name']])] = $row[$columns['text']]; }
+        }
+        $texts = array_intersect_key($texts, self::entries($locale));
+        return array(count($texts), self::save($locale, $texts));
     }
-
 }

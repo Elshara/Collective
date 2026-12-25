@@ -367,11 +367,7 @@ class Index_MembershipController extends W_Controller {
     public function action_downloadMemberData() {
         XG_SecurityHelper::redirectIfNotAdmin();
         $this->_widget->includeFileOnce('/lib/helpers/Index_MembershipHelper.php');
-        while (ob_get_level()) { ob_end_clean(); }
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="members-' . xg_date('Y-m-d') . '.csv"');
-        header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: no-store');
+        Collective_Files::startDownload('members-' . xg_date('Y-m-d') . '.csv', 'text/csv; charset=utf-8');
         Index_MembershipHelper::exportMembers();
         exit;
     }

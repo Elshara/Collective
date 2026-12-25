@@ -115,8 +115,9 @@ class XG_App extends XG_ConfigCachingApp {
         array('widgetName' => 'main', 'controllerName' => 'membership', 'actionName' => 'questions'), // BAZ-7608  [Jon Aquino 2008-05-13]
     );
 
-    /** Widgets that depended on servers which no longer exist: Ning's chat, and the directory of OpenSocial applications. Their pages are not found. */
-    const RETIRED_WIDGETS = array('chat', 'opensocial');
+    /** Widgets, or controllers of widgets, that depended on servers which no longer exist: Ning's chat, the directory of
+     * OpenSocial applications, and the first platform of Facebook. Their pages are not found. */
+    const RETIRED = array('chat', 'opensocial', 'main/facebook');
 
     /**
      * Which routes are allowed for all in public apps in which nonregistered users can only see the homepage?
@@ -976,7 +977,7 @@ class XG_App extends XG_ConfigCachingApp {
      * @return  boolean
      */
     public static function openSocialEnabled() {
-        return false; // see RETIRED_WIDGETS
+        return false; // see RETIRED
     }
 
     /**
@@ -1135,9 +1136,6 @@ class XG_App extends XG_ConfigCachingApp {
             self::$ningLoaderRequireArgs[] = 'xg.shared.util';
             self::$ningLoaderRequireArgs[] = 'xg.shared.messagecatalogs.en_US';
             self::$ningLoaderRequireArgs[] = 'xg.shared.messagecatalogs.' . XG_LanguageHelper::baseLocale(XG_LOCALE);
-            if (XG_LanguageHelper::currentLocaleHasCustomCatalog()) {
-                self::$ningLoaderRequireArgs[] = 'xg.custom.shared.messagecatalogs.' . XG_LOCALE;
-            }
         }
         $args = func_get_args();
         Collective_Output::record('XG_App::ningLoaderRequire', $args);
@@ -1336,7 +1334,8 @@ class XG_App extends XG_ConfigCachingApp {
         $exists = false;
         try {
             $requestedWidget = W_Cache::getWidget($route['widgetName']);
-            $exists = ! in_array($requestedWidget->root, self::RETIRED_WIDGETS, true) && $requestedWidget->controllerHasAction($route['controllerName'], $route['actionName']);
+            $exists = ! array_intersect(array($requestedWidget->root, $requestedWidget->dir . '/' . $route['controllerName']), self::RETIRED)
+                    && $requestedWidget->controllerHasAction($route['controllerName'], $route['actionName']);
         } catch (NF_Exception $e) { }
         if ($exists) {
             try {

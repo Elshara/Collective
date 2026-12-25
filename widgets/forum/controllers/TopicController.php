@@ -386,7 +386,13 @@ class Forum_TopicController extends XG_GroupEnabledController {
         $this->_widget->includeFileOnce('/lib/helpers/Forum_HtmlHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Forum_FileHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Forum_UserHelper.php');
-        if ($_POST['categoryId'] && ! Forum_SecurityHelper::currentUserCanAddTopicToCategory(Category::findById($_POST['categoryId']))) { xg_echo_and_throw('Not allowed (1650948551)'); }
+        $category = is_string($_POST['categoryId']) && $_POST['categoryId'] !== '' ? Category::findById($_POST['categoryId']) : null;
+        if ($category && ! Forum_SecurityHelper::currentUserCanAddTopicToCategory($category)) { throw new Exception('Not allowed to write in this category'); }
+        if (! $category) {
+            $categories = Category::findAll(XG_SecurityHelper::userIsAdmin() || XG_GroupHelper::isGroupAdmin());
+            $category = $categories ? $categories[0] : null;
+            if (! $category && Category::findAll()) { throw new Exception('Not allowed to write in any category'); }
+        }
         XG_HttpHelper::trimGetAndPostValues();
         $topic->title = Topic::cleanTitle($_POST['title']);
         $topic->description = Topic::cleanDescription($_POST['description']);
@@ -404,10 +410,8 @@ class Forum_TopicController extends XG_GroupEnabledController {
         if ($_POST['file2']) { Forum_FileHelper::addAttachment('file2', $topic); }
         if ($_POST['file3']) { Forum_FileHelper::addAttachment('file3', $topic); }
 
-        if ($_POST['categoryId'] && $actionOnError == "edit") {
-            $oldCategory = $topic->my->categoryId;
-        }
-        Category::setCategoryId($topic, $_POST['categoryId'] ? $_POST['categoryId'] : null);
+        $oldCategory = $actionOnError === 'edit' ? $topic->my->categoryId : null;
+        Category::setCategoryId($topic, $category ? $category->id : null);
 
         if (!$topic->my->lastEntryDate) {
             $topic->my->set('lastEntryDate', date('c'), XN_Attribute::DATE);
@@ -421,9 +425,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
         XG_TagHelper::updateTagsAndSave($topic, $_POST['tags']);
         if ($topic->my->categoryId || $oldCategory) {
             $category = Category::updateDiscussionCountAndActivity($topic->my->categoryId, null, true);
-            if ($oldCategory && $oldCategory != $category->id) {
-                $oldCategory = Category::updateDiscussionCountAndActivity(is_null($oldCategory) ? 'null' : $oldCategory, null, true);
-            }
+            if ($oldCategory && $oldCategory !== $category->id) { Category::updateDiscussionCountAndActivity($oldCategory, null, true); }
         }
         Forum_UserHelper::updateActivityCount(User::load($this->_user));
         if($actionOnError == 'new'){

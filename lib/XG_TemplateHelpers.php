@@ -281,21 +281,6 @@ function xg_number($number, $decimal=false) {
 }
 
 /**
- * Returns a locale-dependent version of a url. The first argument is the url name, e.g., 'FLICKR_SUMMARY_SCREENSHOT'.
- * Subsequent arguments are substitution values (if the url contains sprintf format elements). Please note that these urls
- * are not xhtml encoded, rather it is up to the user to do that. Likewise, any argument needs to be properly
- * url encoded by the user before passing them in.
- *
- * @param $name string the url key, e.g., 'FLICKR_SUMMARY_SCREENSHOT'
- * @param ... optional substitution strings and numbers
- * @return string the url for this catalog
- */
-function xg_localized_url($name) {
-    $args = func_get_args();
-    return XG_LanguageHelper::url($args);
-}
-
-/**
  * Return the preferred way of referring to a user (full name, then screen name)
  *
  * @param $p XN_Profile

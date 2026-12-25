@@ -56,7 +56,7 @@ class Forum_SecurityHelper {
         $category = Category::findById($topic->my->categoryId);
         if (! $category) { return true; }
         if ($category->type != 'Category') { throw new Exception('Not a Category:' . $category->type); }
-        return $category->my->membersCanReply == 'Y';
+        return $category->my->membersCanReply == 'Y' || XG_SecurityHelper::userIsAdmin();
     }
 
     /**
@@ -202,7 +202,7 @@ class Forum_SecurityHelper {
     public static function currentUserCanCloseComments($topic) {
         if ($topic->my->commentsClosed == 'Y') { return false; }
         $category = Category::findById($topic->my->categoryId);
-        if ($category && $category->my->membersCanReply == 'N') { return false; }
+        if ($category && $category->my->membersCanReply == 'N' && ! XG_SecurityHelper::userIsAdmin()) { return false; }
         if (XN_Profile::current()->screenName == $topic->contributorName) { return true; }
         if (XG_GroupHelper::inGroupContext()) { return XG_GroupHelper::isGroupAdmin(); }
         return XG_SecurityHelper::userIsAdmin();
@@ -217,7 +217,7 @@ class Forum_SecurityHelper {
     public static function currentUserCanOpenComments($topic) {
         if ($topic->my->commentsClosed != 'Y') { return false; }
         $category = Category::findById($topic->my->categoryId);
-        if ($category && $category->my->membersCanReply == 'N') { return false; }
+        if ($category && $category->my->membersCanReply == 'N' && ! XG_SecurityHelper::userIsAdmin()) { return false; }
         if (XN_Profile::current()->screenName == $topic->contributorName) { return true; }
         if (XG_GroupHelper::inGroupContext()) { return XG_GroupHelper::isGroupAdmin(); }
         return XG_SecurityHelper::userIsAdmin();

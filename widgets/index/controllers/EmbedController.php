@@ -46,7 +46,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->hideNavigation = isset($options['hideNavigation']);
         $this->displaySearch = $isLaunched && (XG_App::everythingIsVisible() || $this->isMember);
         $this->canSignUp = $isLaunched && (! XG_App::appIsPrivate() || XG_App::allowJoinByAll());
-        $this->language = preg_match('/^([a-z]{2})_([A-Z]{2})$/', XG_LOCALE) ? str_replace('_', '-', XG_LOCALE) : 'en';
+        $this->language = XG_LanguageHelper::code();
         $this->tagline = trim((string) $config['tagline']);
         $this->logoImage = $config['logoImageUrl'];
 

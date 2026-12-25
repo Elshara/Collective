@@ -179,7 +179,7 @@ class XG_MessageLayout {
         if (! empty($footer['unsubscribeUrl'])) { $lines[] = xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_CLICK_HERE', self::escape($name), 'class="mail-note" href="' . self::escape($footer['unsubscribeUrl']) . '" style="color:' . self::NOTE . '"'); }
         $preview = $this->preview === '' ? '' : '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">' . self::escape(xg_excerpt($this->preview, 140)) . str_repeat('&#8199;&#65279;', 60) . '</div>';
         return '<!DOCTYPE html>
-<html lang="' . self::escape(str_replace('_', '-', XG_LOCALE)) . '">
+<html lang="' . self::escape(XG_LanguageHelper::code()) . '" dir="' . XG_LanguageHelper::direction() . '">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -14,7 +14,7 @@ final class Collective_Contacts {
      * @return array  e-mail address in lower case => name, or '' if the file has none
      */
     public static function read(string $data): array {
-        $data = self::toUtf8($data);
+        $data = Collective_Table::toUtf8($data);
         $people = stripos(substr($data, 0, 200), 'BEGIN:VCARD') !== false ? self::fromCards($data) : self::fromTable($data);
         $contacts = array();
         foreach ($people as list($name, $addresses)) {
@@ -28,16 +28,6 @@ final class Collective_Contacts {
             }
         }
         return $contacts;
-    }
-
-    /** Outlook writes files in the character set of the computer or in UTF-16. */
-    private static function toUtf8(string $data): string {
-        foreach (array("\xEF\xBB\xBF" => 'UTF-8', "\xFF\xFE" => 'UTF-16LE', "\xFE\xFF" => 'UTF-16BE') as $mark => $charset) {
-            if (strncmp($data, $mark, strlen($mark)) === 0) { return mb_convert_encoding(substr($data, strlen($mark)), 'UTF-8', $charset); }
-        }
-        if (isset($data[3]) && $data[1] === "\0" && $data[3] === "\0") { return mb_convert_encoding($data, 'UTF-8', 'UTF-16LE'); }
-        if (isset($data[3]) && $data[0] === "\0" && $data[2] === "\0") { return mb_convert_encoding($data, 'UTF-8', 'UTF-16BE'); }
-        return mb_check_encoding($data, 'UTF-8') ? $data : mb_convert_encoding($data, 'UTF-8', 'Windows-1252');
     }
 
     /** Reads vCard files, versions 2.1 to 4.0. Returns a list of array(name, addresses). */
@@ -71,18 +61,9 @@ final class Collective_Contacts {
 
     /** Reads a table of values separated by commas, semicolons or tabs. Its first line usually names the columns. */
     private static function fromTable(string $data): array {
-        $firstLine = strtok(ltrim($data), "\r\n");
-        if ($firstLine === false) { return array(); }
-        $counts = array(',' => substr_count($firstLine, ','), ';' => substr_count($firstLine, ';'), "\t" => substr_count($firstLine, "\t"));
-        arsort($counts);
-        $separator = key($counts);
-        $file = fopen('php://temp', 'r+');
-        fwrite($file, ltrim($data));
-        rewind($file);
         $titles = null;
         $people = array();
-        while (($row = fgetcsv($file, 0, $separator, '"', '')) !== false) {
-            if ($row === array(null)) { continue; }
+        foreach (Collective_Table::read($data) as $row) {
             $addresses = array();
             foreach ($row as $cell) {
                 // One cell can hold several addresses, as in Gmail's "a@example.com ::: b@example.com"
@@ -94,7 +75,6 @@ final class Collective_Contacts {
             }
             if ($addresses) { $people[] = array(self::nameIn($row, $titles), $addresses); }
         }
-        fclose($file);
         return $people;
     }
 

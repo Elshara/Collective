@@ -269,6 +269,20 @@ final class Collective_Files {
         fclose($handle);
     }
 
+    /**
+     * Starts an answer that the browser saves as a file. Afterwards, output the contents and call exit.
+     *
+     * @param string $name  name of the file
+     */
+    public static function startDownload(string $name, string $type): void {
+        while (ob_get_level()) { ob_end_clean(); }
+        header('Content-Type: ' . $type);
+        header('Content-Disposition: attachment; filename="' . preg_replace('/[^\w. -]+/', '_', Collective_Text::toPlainLetters($name)) . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+    }
+
     private static function notFound(): void {
         http_response_code(404);
         header('Content-Type: text/plain; charset=utf-8');

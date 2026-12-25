@@ -753,6 +753,17 @@ textarea.code { max-width:none; font-family:ui-monospace, "Cascadia Code", Menlo
 .xg_gallery a > span { display:block; margin-top:6px; overflow:hidden; font-size:.93rem; font-weight:550; text-overflow:ellipsis; white-space:nowrap; }
 .xg_default_button, .xg_unseen { position:absolute !important; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); border:0; }
 
+.xg_line { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 14px; }
+.xg_line > .is-wide { flex:1 1 14rem; min-width:0; }
+.xg_texts_head { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0 6px; color:var(--xg-muted); font-size:.85rem; }
+.xg_texts { margin:0 0 20px; padding:0; list-style:none; }
+.xg_texts > li { display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:10px 0; border-top:1px solid var(--xg-line); }
+.xg_texts label { overflow-wrap:anywhere; }
+.xg_texts small { display:block; color:var(--xg-muted); font-size:.78rem; overflow-wrap:anywhere; }
+.xg_texts textarea { width:100%; min-height:0; }
+.xg_texts .is-missing textarea { border-color:var(--xg-note); }
+.xg_texts .has-error textarea { border-color:var(--xg-bad); }
+.xg_texts .is-changed textarea { border-color:var(--xg-good); }
 .xg_rows { display:grid; gap:10px; margin:0 0 26px; padding:0; list-style:none; }
 .xg_rows > li { display:grid; gap:8px 14px; grid-template-columns:18px minmax(0, 1fr) minmax(0, 1.3fr) minmax(130px, 170px) 104px; align-items:end; padding:12px 14px; border:1px solid var(--xg-line); border-radius:10px; background:var(--xg-page); }
 .xg_rows > li.is-below { margin-left:34px; }
@@ -841,6 +852,8 @@ table.xg_facts th { width:45%; font-weight:500; color:var(--xg-muted); }
     .xg_manage_menu { display:none; }
     .xg_manage_back { display:block; margin:0 0 8px; }
     .xg_arrange { grid-template-columns:minmax(0, 1fr); }
+    .xg_texts_head { display:none; }
+    .xg_texts > li { grid-template-columns:1fr; gap:6px; }
     .xg_rows > li { grid-template-columns:18px minmax(0, 1fr); align-items:center; }
     .xg_rows > li > :not(.xg_handle) { grid-column:2; }
     .xg_rows > li > .xg_row_buttons { grid-area:auto / 2; justify-self:start; }

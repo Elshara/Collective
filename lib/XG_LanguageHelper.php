@@ -1,314 +1,41 @@
 <?php
 
 /**
- * Useful functions for working with I18N and translations.
+ * Finds the texts of the program in the language of the network.
+ *
+ * Each language has a file with its texts: XG_MessageCatalog_<locale>.php. The owner can change texts, and add languages
+ * that the program does not know ("custom" ones, based on another language). These texts are kept in the database.
+ * Texts that are missing in a language appear in English.
  */
 class XG_LanguageHelper {
 
-    /**
-     * Returns all available languages.
-     *
-     * @return array  language names keyed by locale code, e.g., en_US => English (U.S.)
-     */
-    public static function localesAndNames() {
-        $localesAndNames = array_merge((array) self::customLocalesAndNames(), (array) self::nonCustomLocalesAndNames());
-        asort($localesAndNames);
-        return $localesAndNames;
-    }
-
-    /**
-     * Array of popular languages for a user to select.
-     */
-    public static function popularCountryCodes() {
-        $popularCountryCodes = array(
-            'US',
-            'GB',
-            'FR',
-            'DE'
-        );
-        return $popularCountryCodes;
-   }
-
-    /**
-     * Non-custom languages keyed by locale code, e.g. en_US => English (U.S.)
-     *
-     * @var array
-     */
+    /** The languages for which there is a file, with their names in these languages. */
     protected static $nonCustomLocalesAndNames = array(
-            'en_US' => 'English (US)',
+            'cs_CZ' => 'Čeština (Česko)',
+            'de_DE' => 'Deutsch (Deutschland)',
             'en_GB' => 'English (UK)',
+            'en_US' => 'English (US)',
             'es_AR' => 'Español (Argentina)',
             'es_ES' => 'Español (España)',
             'fr_CA' => 'Français (Canada)',
-            'pt_BR' => 'Português (Brasil)',
-            'zh_CN' => '简体中文 (中国)',
+            'it_IT' => 'Italiano (Italia)',
+            'hu_HU' => 'Magyar (Magyarország)',
             'nl_NL' => 'Nederlands (Nederland)',
-        	'it_IT' => 'Italiano (Italia)',
-        	'de_DE' => 'Deutsch (Deutschland)',
-            'cs_CZ' => 'Čeština (Česko)',
-            'sv_SE' => 'Svenska (Sverige)',
-            'fi_FI' => 'Suomi (Suomi)',
             'no_NO' => 'Norsk (Norge)',
-            'el_GR' => 'Ελληνικά (Ελλάδα)',
             'pl_PL' => 'Polski (Polska)',
-            'ko_KR' => '한국어 (대한민국)',
+            'pt_BR' => 'Português (Brasil)',
+            'ro_RO' => 'Română (România)',
+            'sk_SK' => 'Slovenčina (Slovensko)',
+            'fi_FI' => 'Suomi (Suomi)',
+            'sv_SE' => 'Svenska (Sverige)',
+            'el_GR' => 'Ελληνικά (Ελλάδα)',
+            'bg_BG' => 'Български (България)',
+            'ja_JP' => '日本語 (日本)',
+            'zh_CN' => '简体中文 (中国)',
             'zh_TW' => '繁體中文 (台灣)',
-			'bg_BG' => 'Български (България)',
-			'hu_HU' => 'Magyar (Magyarország)',
-			'ja_JP' => '日本語 (日本)',
-			'ro_RO' => 'Română (România)',
-			'sk_SK' => 'Slovenčina (Slovensko)',
-     );
+            'ko_KR' => '한국어 (대한민국)');
 
-    /**
-     * Returns non-custom languages only.
-     *
-     * @return array  language names keyed by locale code, e.g., en_US => English (U.S.)
-     */
-    public static function nonCustomLocalesAndNames() {
-        asort(self::$nonCustomLocalesAndNames);
-        return self::$nonCustomLocalesAndNames;
-    }
-
-    /**
-     * Returns custom languages only.
-     *
-     * @return array  language names keyed by locale code, e.g., custom_108442 => Kyrgyz (Cyrillic)
-     */
-    public static function customLocalesAndNames() {
-        $customLocalesAndNames = array();
-        foreach (self::customLocaleMetadata() as $locale => $metadata) {
-            $customLocalesAndNames[$locale] = $metadata['name'];
-        }
-        return $customLocalesAndNames;
-    }
-
-    /**
-     * Returns the list of custom languages.
-     *
-     * @param array  locale code => [name, baseLocale]
-     */
-    protected static function customLocaleMetadata() {
-        $customLocalesAndNamesJson = W_Cache::getWidget('main')->config['customLocales'];
-        if (! $customLocalesAndNamesJson || $customLocalesAndNamesJson[0] == 'a' /* Old serialized format [Jon Aquino 2007-08-11] */) {
-            self::setCustomLocaleMetadata(array());
-            return array();
-        }
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $customLocaleMetadata = $json->decode($customLocalesAndNamesJson);
-        asort($customLocaleMetadata);
-        // Upgrade from old format [Jon Aquino 2007-08-20]
-        foreach ($customLocaleMetadata as $locale => $metadata) {
-            if (is_string($metadata)) {
-                $customLocaleMetadata[$locale] = array('name' => $metadata, 'baseLocale' => 'en_US');
-            }
-        }
-        return $customLocaleMetadata;
-    }
-
-    /**
-     * Saves the list of custom languages.
-     *
-     * @param array  locale code => [name, baseLocale]
-     */
-    private static function setCustomLocaleMetadata($customLocaleMetadata) {
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-        W_Cache::getWidget('main')->config['customLocales'] = $json->encode($customLocaleMetadata);
-        if (! defined('UNIT_TESTING')) {
-            W_Cache::getWidget('main')->saveConfig();
-        }
-    }
-
-    /**
-     * If the locale is a custom locale (e.g., custom_12345), returns its base locale (e.g., fr_CA).
-     * If the locale is a non-custom locale (e.g., fr_CA), simply returns the locale.
-     *
-     * @param $locale string  locale code for the translation, e.g., custom_12345
-     * @return  the "base locale", i.e., the locale for filling in missing strings, e.g., fr_CA
-     */
-    public static function baseLocale($locale) {
-        if (! self::isCustomLocale($locale)) { return $locale; }
-        $customLocaleMetadata = self::customLocaleMetadata();
-        return $customLocaleMetadata[$locale]['baseLocale'];
-    }
-
-    /**
-     * Adds a new user-created language.
-     *
-     * @param $locale string  locale code for the translation, e.g., custom_12345
-     * @param $name string  name of the locale, e.g., French (France)
-     * @param $baseLocale string  locale for filling in missing strings, e.g., fr_CA
-     */
-    public static function addCustomLocaleMetadata($locale, $name, $baseLocale) {
-        if (! self::isCustomLocale($locale)) { xg_echo_and_throw('Assertion failed (166452267)'); }
-        $customLocaleMetadata = self::customLocaleMetadata();
-        $customLocaleMetadata[$locale] = array('name' => $name, 'baseLocale' => $baseLocale);
-        self::setCustomLocaleMetadata($customLocaleMetadata);
-    }
-
-    /**
-     * Removes a user-created language.
-     *
-     * @param $locale string  locale code for the translation, e.g., custom_12345
-     */
-    public static function removeCustomLocaleMetadata($locale) {
-        if (! self::isCustomLocale($locale)) { xg_echo_and_throw('Assertion failed (675660166)'); }
-        $customLocaleMetadata = self::customLocaleMetadata();
-        unset($customLocaleMetadata[$locale]);
-        self::setCustomLocaleMetadata($customLocaleMetadata);
-    }
-
-    /**
-     * Returns whether a decentralized message catalog exists for the current locale.
-     *
-     * @return boolean  whether a custom message catalog exists
-     */
-    public static function currentLocaleHasCustomCatalog() {
-        if (is_null(W_Cache::getWidget('main')->config['localeHasCustomCatalog'])) {
-            self::updateLocaleConfig();
-        }
-        return W_Cache::getWidget('main')->config['localeHasCustomCatalog'];
-    }
-
-    /**
-     * Sets the current locale and associated config properties.
-     * Note that this does not change the value of XG_LOCALE.
-     *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     */
-    public static function setCurrentLocale($locale) {
-        W_Cache::getWidget('main')->config['locale'] = $locale;
-        self::updateLocaleConfig();
-    }
-
-    /**
-     * Updates and saves the locale-related config properties.
-     * Note that this function incurs a performance hit in that it invalidates the caches,
-     * so call it only when necessary (i.e., only when the translation that changed is the current translation).
-     */
-    public static function updateLocaleConfig() {
-        // Not XG_LOCALE, as the current locale may have just changed [Jon Aquino 2007-08-09]
-        $locale = W_Cache::getWidget('main')->config['locale'];
-        W_Cache::getWidget('main')->config['localeHasCustomCatalog'] = file_exists(self::customPhpCatalogPath($locale)) ? 1 : 0;
-        W_Cache::getWidget('main')->config['languageVersion'] += 1;
-        if (! defined('UNIT_TESTING')) {
-            W_Cache::getWidget('main')->saveConfig();
-        }
-        NF_Controller::invalidateCache(NF::INVALIDATE_ALL);
-    }
-
-    /**
-     * Returns the path for the centralized PHP message catalog.
-     *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @return  the absolute path to the file
-     */
-    public static function phpCatalogPath($locale) {
-        return XG_App::includePrefix() . '/lib/XG_MessageCatalog_' . $locale . '.php';
-    }
-
-    /**
-     * Returns the path for the decentralized PHP message catalog.
-     *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @return  the absolute path to the file
-     */
-    public static function customPhpCatalogPath($locale) {
-        return NF_APP_BASE . '/instances/main/messagecatalogs/XG_CustomMessageCatalog_' . $locale . '.php';
-    }
-
-    /**
-     * Returns the path for the centralized JavaScript message catalog.
-     *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @return  the absolute path to the file
-     */
-    public static function javaScriptCatalogPath($locale) {
-        return W_INCLUDE_PREFIX . '/xn_resources/widgets/shared/js/messagecatalogs/' . $locale . '.js';
-    }
-
-    /**
-     * Returns the path for the decentralized JavaScript message catalog.
-     *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @return  the absolute path to the file
-     */
-    public static function customJavaScriptCatalogPath($locale) {
-        return NF_APP_BASE . '/xn_resources/instances/shared/js/messagecatalogs/' . $locale . '.js';
-    }
-
-    /**
-     * Returns a localized version of a string. The first argument is the message name, e.g., 'ADD_A_PHOTO'.
-     * Subsequent arguments are substitution values (if the message contains sprintf format elements).
-     *
-     * @param $args array the message name, plus optional substitution values
-     * @return string the localized string
-     * @see xg_html()
-     */
-    public static function text($args) {
-        // Add dummy substitution values to prevent extra %s's from failing [Jon Aquino 2007-09-07]
-        $args[] = $args[] = '';
-        $text = self::getCustomCatalog()->text($args);
-        if ($text != $args[0]) { return $text; }
-        $text = self::getCatalog()->text($args);
-        if ($text != $args[0]) { return $text; }
-        return self::getDefaultCatalog()->text($args);
-    }
-
-    /**
-     * Returns a localized version of a number. The first argument is the number, and the second a bool
-     * to indicate whether its needs the decimal point or not.  For fr_CA: 25 000,00 | de_DE: 25.000,00
-     * default: 25,000.00
-     *
-	 * @param $number number to be
-	 * @param $decimal bool to indicate a decimal number or not, default is false
-     * @return string the localized number
-     */
-    public static function number($number, $decimal=false) {
-    	$decimals = $decimal ? 2 : 0;
-    	// Default - return
-    	$arr = self::getNumberFormat();
-    	return number_format($number, $decimals, $arr['decimal'], $arr['thousand']);
-    }
-    /**
-	 *  Returns current number format info
-     *
-     *  @return     {thousand,decimal}
-     */
-    public static function getNumberFormat() {
-    	$arr = self::getCustomCatalog()->numformat();
-    	if (xg_count($arr) == 0) $arr = self::getCatalog()->numformat();
-    	if (xg_count($arr) == 0) $arr = self::getDefaultCatalog()->numformat();
-		return array('thousand' => $arr['THOUSAND_SEPARATOR'], 'decimal' => $arr['DECIMAL_POINT']);
-    }
-
-
-    /**
-     * Returns a locale-dependent version of a url. The first argument is the url name, e.g., 'FLICKR_SUMMARY_SCREENSHOT'.
-     * Subsequent arguments are substitution values (if the url contains sprintf format elements). Please note that these urls
-     * are not xhtml encoded, rather it is up to the user to do that. Likewise, any argument needs to be properly
-     * url encoded by the user before passing them in.
-     *
-     * @param $args array the url name, plus optional substitution values
-     * @return string the url for this catalog
-     */
-    public static function url($args) {
-        // Add dummy substitution values to prevent extra %s's from failing [Jon Aquino 2007-09-07]
-        $args[] = $args[] = '';
-        $url = self::getCustomCatalog()->url($args);
-        if ($url != $args[0]) {
-            return xg_cdn($url);
-        }
-        $url = self::getCatalog()->url($args);
-        if ($url != $args[0]) {
-            return xg_cdn($url);
-        }
-        return xg_cdn(self::getDefaultCatalog()->url($args));
-    }
-
-    /** Mapping from widget-config titles to message-catalog names. */
-    // _TAB_TEXT prefix will trigger "This text is for a header tab" note to be
-    // displayed in the Language Editor [Jon Aquino 2007-08-20]
+    /** Titles of features in the settings => names of their texts. "_TAB_TEXT" says that the text appears on a tab. */
     protected static $widgetTitleNames = array(
             'Blog' => 'BLOG',
             'RSS' => 'RSS',
@@ -323,151 +50,233 @@ class XG_LanguageHelper {
             'Music' => 'MUSIC',
             'Chat' => 'CHAT');
 
+    // Languages --------------------------------------------------------------------------------------
+
     /**
-     * If the given widget title is the default English title for the widget,
-     * translate it into the current language.
+     * Returns all languages.
+     *
+     * @return array  names keyed by locale, e.g., en_US => English (US)
+     */
+    public static function localesAndNames() {
+        return self::nonCustomLocalesAndNames() + self::customLocalesAndNames();
+    }
+
+    /** Returns the languages that belong to the program, keyed by locale. */
+    public static function nonCustomLocalesAndNames() {
+        return self::$nonCustomLocalesAndNames;
+    }
+
+    /** Returns the languages that the owner has added, keyed by locale, e.g., custom_108442 => Kyrgyz (Cyrillic). */
+    public static function customLocalesAndNames() {
+        return array_map(static function ($metadata) { return $metadata['name']; }, self::customLocaleMetadata());
+    }
+
+    /**
+     * Returns the languages that the owner has added.
+     *
+     * @return array  locale => array(name, baseLocale, code)
+     */
+    protected static function customLocaleMetadata() {
+        $metadata = json_decode((string) W_Cache::getWidget('main')->config['customLocales'], true);
+        $locales = array();
+        foreach (is_array($metadata) ? $metadata : array() as $locale => $values) {
+            if (is_string($values)) { $values = array('name' => $values); } // the format of the oldest networks
+            $locales[$locale] = $values + array('name' => $locale, 'baseLocale' => 'en_US', 'code' => '');
+        }
+        return $locales;
+    }
+
+    private static function setCustomLocaleMetadata($metadata) {
+        W_Cache::getWidget('main')->config['customLocales'] = json_encode($metadata, JSON_UNESCAPED_UNICODE);
+        W_Cache::getWidget('main')->saveConfig();
+    }
+
+    /**
+     * Adds a language.
+     *
+     * @param $name string  its name, e.g., Türkçe
+     * @param $baseLocale string  the language for texts that have not been translated yet, e.g., fr_CA
+     * @param $code string  its code for browsers and search engines, e.g., tr or pt-PT
+     * @return string  the new locale
+     */
+    public static function addCustomLocale($name, $baseLocale = 'en_US', $code = '') {
+        $metadata = self::customLocaleMetadata();
+        do { $locale = 'custom_' . random_int(100000, 999999); } while (isset($metadata[$locale]));
+        $metadata[$locale] = array('name' => $name, 'baseLocale' => isset(self::$nonCustomLocalesAndNames[$baseLocale]) ? $baseLocale : 'en_US', 'code' => $code);
+        self::setCustomLocaleMetadata($metadata);
+        return $locale;
+    }
+
+    /** Removes a language that the owner has added, with its texts. */
+    public static function removeCustomLocale($locale) {
+        $metadata = self::customLocaleMetadata();
+        if (! isset($metadata[$locale])) { throw new Exception('Not a language that was added: ' . $locale); }
+        if ($locale === XG_LOCALE) { self::setCurrentLocale($metadata[$locale]['baseLocale']); }
+        unset($metadata[$locale]);
+        self::setCustomLocaleMetadata($metadata);
+        self::saveCustomTexts($locale, array());
+    }
+
+    /** Returns whether the language has been added by the owner. */
+    public static function isCustomLocale($locale) {
+        return strncmp((string) $locale, 'custom_', 7) === 0;
+    }
+
+    /** Returns the locale whose texts fill the gaps: the locale itself if it belongs to the program. */
+    public static function baseLocale($locale) {
+        return self::isCustomLocale($locale) ? (self::customLocaleMetadata()[$locale]['baseLocale'] ?? 'en_US') : $locale;
+    }
+
+    /** Returns the name of a language, e.g., Français (Canada); null if there is no such language. */
+    public static function name($locale) {
+        return self::localesAndNames()[$locale] ?? null;
+    }
+
+    /**
+     * Returns the code of a language for browsers and search engines (BCP 47), e.g., fr-CA.
+     *
+     * @param $locale string  the locale; null for the language of the network
+     */
+    public static function code($locale = null) {
+        $locale = $locale === null ? XG_LOCALE : $locale;
+        $code = self::isCustomLocale($locale) ? (self::customLocaleMetadata()[$locale]['code'] ?? '') : '';
+        return $code !== '' ? $code : str_replace('_', '-', self::baseLocale($locale));
+    }
+
+    /** Returns "rtl" if the language is written from right to left, otherwise "ltr". */
+    public static function direction($locale = null) {
+        return preg_match('/^(ar|arc|ckb|dv|fa|ha-arab|he|khw|ks|ps|sd|ug|ur|yi)\b/i', self::code($locale)) ? 'rtl' : 'ltr';
+    }
+
+    /**
+     * Sets the language of the network.
+     * Note that this does not change the value of XG_LOCALE.
+     */
+    public static function setCurrentLocale($locale) {
+        W_Cache::getWidget('main')->config['locale'] = $locale;
+        self::textsHaveChanged();
+    }
+
+    /** Empties the caches, and makes browsers load the texts again that are part of scripts. */
+    private static function textsHaveChanged() {
+        $config =& W_Cache::getWidget('main')->config;
+        $config['languageVersion'] = (int) $config['languageVersion'] + 1;
+        W_Cache::getWidget('main')->saveConfig();
+        NF_Controller::invalidateCache(NF::INVALIDATE_ALL);
+    }
+
+    /** Sets the constant XG_LOCALE to the language of the network. */
+    public static function setXgLocale() {
+        $locale = (string) W_Cache::getWidget('main')->config['locale'];
+        define('XG_LOCALE', isset(self::localesAndNames()[$locale]) ? $locale : 'en_US');
+    }
+
+    /** Array of popular countries for a user to select. */
+    public static function popularCountryCodes() {
+        return array('US', 'GB', 'FR', 'DE');
+    }
+
+    // Texts ------------------------------------------------------------------------------------------
+
+    /** @var array  locale => texts that the owner has changed or added */
+    private static $customTexts = array();
+
+    /**
+     * Returns the texts that the owner has changed or added.
+     *
+     * @return array  name => text, or array(number or "n" => text) if the text depends on a number
+     */
+    public static function customTexts($locale) {
+        if (! isset(self::$customTexts[$locale])) {
+            $texts = json_decode((string) Collective_Settings::text('language.' . $locale), true);
+            self::$customTexts[$locale] = is_array($texts) ? $texts : array();
+        }
+        return self::$customTexts[$locale];
+    }
+
+    /** Saves the texts that the owner has changed or added; see customTexts(). */
+    public static function saveCustomTexts($locale, $texts) {
+        Collective_Settings::setText('language.' . $locale, $texts ? json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) : null);
+        self::$customTexts[$locale] = $texts;
+        self::textsHaveChanged();
+    }
+
+    /**
+     * Returns all texts of a language that belongs to the program, as they are in its file.
+     *
+     * @return array  see customTexts()
+     */
+    public static function texts($locale) {
+        $class = self::catalog($locale);
+        $class::text(array('')); // fills the variable below
+        $numbers = (new ReflectionMethod($class, 'text'))->getStaticVariables()['a'];
+        return $numbers + (new ReflectionClass($class))->getStaticPropertyValue('messages');
+    }
+
+    /** Loads the texts of a language that belongs to the program, and returns the name of the class. */
+    private static function catalog($locale) {
+        $class = 'XG_MessageCatalog_' . $locale;
+        if (! class_exists($class, false)) { XG_App::includeFileOnce("/lib/$class.php"); }
+        return $class;
+    }
+
+    /**
+     * Returns a localized version of a string. The first argument is the message name, e.g., 'ADD_A_PHOTO'.
+     * Subsequent arguments are substitution values (if the message contains sprintf format elements).
+     *
+     * @param $args array the message name, plus optional substitution values
+     * @return string the localized string
+     * @see xg_html()
+     */
+    public static function text($args) {
+        // Add dummy substitution values to prevent extra %s's from failing [Jon Aquino 2007-09-07]
+        $args[] = $args[] = '';
+        $name = $args[0];
+        $custom = self::customTexts(XG_LOCALE)[$name] ?? null;
+        if (is_array($custom)) { $custom = $custom[is_scalar($args[1]) ? (string) $args[1] : ''] ?? $custom['n'] ?? null; }
+        if ($custom !== null) {
+            try { return sprintf($custom, ...array_slice($args, 1)); } catch (ValueError $e) { /* see below */ } catch (ArgumentCountError $e) { /* the original text is better than none */ }
+        }
+        $locale = self::baseLocale(XG_LOCALE);
+        $text = self::catalog($locale)::text($args);
+        return $text !== $name || $locale === 'en_US' ? $text : self::catalog('en_US')::text($args);
+    }
+
+    /**
+     * Returns a localized version of a number. The first argument is the number, and the second a bool
+     * to indicate whether its needs the decimal point or not.  For fr_CA: 25 000,00 | de_DE: 25.000,00
+     * default: 25,000.00
+     *
+     * @param $number number to be
+     * @param $decimal bool to indicate a decimal number or not, default is false
+     * @return string the localized number
+     */
+    public static function number($number, $decimal = false) {
+        $format = self::getNumberFormat();
+        return number_format((float) $number, $decimal ? 2 : 0, $format['decimal'], $format['thousand']);
+    }
+
+    /**
+     * Returns how numbers are written.
+     *
+     * @return array  thousand (separator of thousands), decimal (decimal point)
+     */
+    public static function getNumberFormat() {
+        $language = substr(self::code(), 0, 2);
+        return array(
+                'thousand' => in_array($language, array('de', 'el', 'es', 'it', 'nl', 'pt', 'ro', 'da', 'tr', 'id', 'hr', 'sl', 'sr', 'vi'), true) ? '.'
+                        : (in_array($language, array('bg', 'cs', 'fi', 'fr', 'hu', 'no', 'nb', 'nn', 'pl', 'sk', 'sv', 'ru', 'uk', 'et', 'lv', 'lt'), true) ? "\u{A0}" : ','),
+                'decimal' => in_array($language, array('en', 'ja', 'ko', 'zh', 'he', 'th', 'hi'), true) ? '.' : ',');
+    }
+
+    /**
+     * If the given title is the default English title of a feature, translates it into the language of the network.
      *
      * @param $widgetTitle string  The title of the widget
      * @return string  A translated title if the title is the English default; otherwise, the title unchanged
      */
     public static function translateDefaultWidgetTitle($widgetTitle) {
-        $tabName = self::$widgetTitleNames[$widgetTitle];
-        if (! $tabName) { $tabName = '<dummy>'; }
-        $translatedTitle = self::getCustomCatalog()->text(array($tabName));
-        if ($translatedTitle != $tabName) { return $translatedTitle; }
-        $translatedTitle = self::getCustomCatalog()->translateDefaultWidgetTitle($widgetTitle); // Deprecated [Jon Aquino 2007-08-20]
-        if ($translatedTitle != $widgetTitle) { return $translatedTitle; }
-        $translatedTitle = self::getCatalog()->text(array($tabName));
-        if ($translatedTitle != $tabName) { return $translatedTitle; }
-        $translatedTitle = self::getCatalog()->translateDefaultWidgetTitle($widgetTitle); // Deprecated [Jon Aquino 2007-08-20]
-        if ($translatedTitle != $widgetTitle) { return $translatedTitle; }
-        $translatedTitle = self::getDefaultCatalog()->text(array($tabName));
-        if ($translatedTitle != $tabName) { return $translatedTitle; }
-        $translatedTitle = self::getDefaultCatalog()->translateDefaultWidgetTitle($widgetTitle); // Deprecated [Jon Aquino 2007-08-20]
-        if ($translatedTitle != $widgetTitle) { return $translatedTitle; }
-        return $widgetTitle;
-    }
-
-    /** Singleton instance of the decentralized message catalog */
-    private static $customCatalog;
-
-    /** Singleton instance of the centralized message catalog */
-    private static $catalog;
-
-    /** Singleton instance of the default message catalog */
-    private static $defaultCatalog;
-
-    /**
-     * Returns the singleton instance of the decentralized message catalog.
-     *
-     * @return Object  The custom message catalog, e.g., XG_CustomMessageCatalog_fr_CA
-     */
-    private static function getCustomCatalog() {
-        if (is_null(self::$customCatalog) && self::currentLocaleHasCustomCatalog()) {
-            $path = self::customPhpCatalogPath(XG_LOCALE);
-            XG_App::includeFileOnce($path, false); // Full path, don't add prefix
-            $klass = str_replace('.php', '', basename($path));
-            self::$customCatalog = new $klass;
-        } elseif (is_null(self::$customCatalog)) {
-            XG_App::includeFileOnce('/lib/XG_NullMessageCatalog.php');
-            self::$customCatalog = new XG_NullMessageCatalog();
-        }
-        return self::$customCatalog;
-    }
-
-    /**
-     * Returns the singleton instance of the centralized message catalog.
-     *
-     * @return Object  The "base" message catalog, e.g., XG_MessageCatalog_fr_CA
-     */
-    private static function getCatalog() {
-        if (is_null(self::$catalog)) {
-            $path = self::phpCatalogPath(self::baseLocale(XG_LOCALE));
-            $klass = str_replace('.php', '', basename($path));
-            if (! class_exists($klass)) { // BAZ-5378 [Jon Aquino 2007-11-27]
-                XG_App::includeFileOnce($path, false); // Full path, don't add prefix
-            }
-            self::$catalog = new $klass;
-        }
-        return self::$catalog;
-    }
-
-    /**
-     * Returns the singleton instance of the default message catalog.
-     *
-     * @return Object  The default message catalog: XG_CustomMessageCatalog_en_US
-     */
-    private static function getDefaultCatalog() {
-        if (self::baseLocale(XG_LOCALE) == 'en_US') { return self::getCatalog(); }
-        if (is_null(self::$defaultCatalog)) {
-            $path = self::phpCatalogPath('en_US');
-            $klass = str_replace('.php', '', basename($path));
-            if (! class_exists($klass)) { // BAZ-5378 [Jon Aquino 2007-11-27]
-                XG_App::includeFileOnce($path, false); // Full path, don't add prefix
-            }
-            self::$defaultCatalog = new $klass;
-        }
-        return self::$defaultCatalog;
-    }
-
-    /**
-     * Returns whether the locale has been created by the user.
-     *
-     * @return boolean  whether the locale is not one of the built-in locales
-     */
-    public static function isCustomLocale($locale) {
-        return mb_strpos($locale, 'custom_') !== false;
-    }
-
-    /**
-     * Returns the name of the locale.
-     *
-     * @param $locale string  locale code for the translation, e.g., fr_CA
-     * @return string  name of the locale, e.g., French (France)
-     */
-    public static function name($locale) {
-        $localesAndNames = self::localesAndNames();
-        return $localesAndNames[$locale];
-    }
-
-    /**
-     * Sets the XG_LOCALE constant appropriately given the network's
-     * configuration and availability of message catalog files
-     */
-    public static function setXgLocale() {
-        $locale = W_Cache::getWidget('main')->config['locale'];
-        /* If it's a built-in locale, assume the file exists */
-        if (! isset(self::$nonCustomLocalesAndNames[$locale])) {
-            $phpCatalogPath = self::customPhpCatalogPath($locale);
-            if (! is_readable($phpCatalogPath)) {
-                self::setCurrentLocale('en_US');
-                $locale = 'en_US';
-            }
-        }
-        define('XG_LOCALE', $locale);
-    }
-
-
-    /**
-	 *  Sorts array using a locale-specific order and returns the sorted array
-     *
-     *  @param      $list   array	Source array
-     *  @return     array
-	 */
-	protected static function _sort($list, $function) {
-		$orig = setlocale(LC_COLLATE, "0");
-		setlocale(LC_COLLATE, XG_LOCALE);
-		$function($list, SORT_LOCALE_STRING);
-		setlocale(LC_COLLATE, $orig);
-		return $list;
-    }
-    public static function sort($list) {
-    	return self::_sort($list, 'sort');
-    }
-	public static function ksort($list) {
-    	return self::_sort($list, 'ksort');
-    }
-	public static function asort($list) {
-    	return self::_sort($list, 'asort');
+        $name = self::$widgetTitleNames[$widgetTitle] ?? null;
+        return $name === null ? $widgetTitle : self::text(array($name));
     }
 }

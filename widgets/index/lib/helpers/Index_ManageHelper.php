@@ -24,7 +24,7 @@ class Index_ManageHelper {
                 'tabs' => XG_TabLayout::isEnabled() ? array('tabs', xg_text('TAB_MANAGER'), xg_text('MANAGE_TABS_ABOUT'), $main->buildUrl('tablayout', 'edit')) : null,
                 'forum' => $forum && $forum->privateConfig['isEnabled'] ? array('forum', xg_text('MANAGE_FORUM'), xg_text('MANAGE_FORUM_ABOUT'), $forum->buildUrl('manage', 'index')) : null,
                 'activity' => array('activity', xg_text('LATEST_ACTIVITY'), xg_text('MANAGE_ACTIVITY_ABOUT'), $main->buildUrl('activity', 'edit')),
-                'language' => array('language', xg_text('LANGUAGE_EDITOR'), xg_text('MANAGE_LANGUAGE_ABOUT'), $main->buildUrl('language', 'list'))),
+                'language' => array('language', xg_text('LANGUAGE_EDITOR'), xg_text('MANAGE_LANGUAGE_ABOUT'), $main->buildUrl('language', 'edit'))),
             xg_text('YOUR_MEMBERS') => array(
                 'members' => array('people', xg_text('MEMBERS'), xg_text('MANAGE_MEMBERS_ABOUT'), $main->buildUrl('membership', 'listMembers')),
                 'questions' => array('question', xg_text('PROFILE_QUESTIONS'), xg_text('MANAGE_QUESTIONS_ABOUT'), $main->buildUrl('membership', 'questions')),

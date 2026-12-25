@@ -139,7 +139,7 @@ class XG_EmbeddableHelper {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
         $image = array_key_exists('bgImage', $options) ? self::ownFile($options['bgImage']) : self::getBackgroundImageUrl(); ?>
 <!DOCTYPE html>
-<html lang="<?= xnhtmlentities(str_replace('_', '-', XG_LOCALE)) ?>">
+<html lang="<?= xnhtmlentities(XG_LanguageHelper::code()) ?>" dir="<?= XG_LanguageHelper::direction() ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

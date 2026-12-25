@@ -143,7 +143,7 @@ final class Collective_Seo {
         $type = $facts['openGraphType'] ?? (! empty($page['isMainPage']) || ! isset($facts['schema']) ? 'website' : 'article');
         $html .= self::meta('property', 'og:site_name', $app->name) . self::meta('property', 'og:type', $type)
                 . self::meta('property', 'og:title', ! empty($page['isMainPage']) ? $page['siteTitle'] : $page['title'])
-                . self::meta('property', 'og:url', $url) . self::meta('property', 'og:locale', XG_LOCALE);
+                . self::meta('property', 'og:url', $url) . self::meta('property', 'og:locale', str_replace('-', '_', XG_LanguageHelper::code()));
         if ($description !== '') { $html .= self::meta('property', 'og:description', $description); }
         if ($image) {
             $html .= self::meta('property', 'og:image', self::absolute($image['url']));
@@ -211,7 +211,7 @@ final class Collective_Seo {
         $facts = self::$facts;
         $origin = Collective_Request::origin();
         $app = XN_Application::load();
-        $language = str_replace('_', '-', preg_match('/^[a-z]{2}_[A-Z]{2}$/', XG_LOCALE) ? XG_LOCALE : 'en_US');
+        $language = XG_LanguageHelper::code();
         $graph = array(
             array('@type' => 'WebSite', '@id' => "$origin/#website", 'url' => "$origin/", 'name' => $app->name, 'description' => (string) XG_MetatagHelper::networkDescription(), 'inLanguage' => $language,
                 'publisher' => array('@id' => "$origin/#organization"),
@@ -327,7 +327,7 @@ final class Collective_Seo {
         if (! $icons) { $icons[] = array('src' => '/icon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml'); }
         $isVisible = XG_App::homepageIsVisible();
         echo json_encode(array('id' => '/', 'name' => $app->name, 'short_name' => mb_substr($app->name, 0, 30), 'description' => $isVisible ? XG_MetatagHelper::networkDescription() : '', 'start_url' => '/?source=app', 'scope' => '/', 'display' => 'standalone',
-                'lang' => str_replace('_', '-', XG_LOCALE), 'theme_color' => Index_AppearanceHelper::barColors()[0], 'background_color' => '#ffffff', 'icons' => $icons,
+                'lang' => XG_LanguageHelper::code(), 'dir' => XG_LanguageHelper::direction(), 'theme_color' => Index_AppearanceHelper::barColors()[0], 'background_color' => '#ffffff', 'icons' => $icons,
                 'shortcuts' => array(array('name' => xg_text('INBOX'), 'url' => '/profiles/message/listInbox'), array('name' => xg_text('SEARCH'), 'url' => '/search'))), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
