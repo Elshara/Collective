@@ -5,9 +5,6 @@ XG_App::includeFileOnce('/lib/XG_Layout.php');
  */
 class Notes_EmbedController extends W_Controller {
 
-    /** Prefix for URL parameters. */
-    public $prefix          = 'xg_module_notes';
-
     /**
      * Displays a module that spans 1 column.
      *
@@ -22,14 +19,7 @@ class Notes_EmbedController extends W_Controller {
      */
     public function action_embed2($args) { $this->renderEmbed($args['embed'], 2); }
 
-    /**
-     * Configures the embed module
-     * The new HTML will be in the moduleBody property of the JSON output.
-     *
-     * Expected GET parameters:
-     *     id - The embed instance ID, used to retrieve the module data
-     *     columnCount - The number of columns that the module spans
-     */
+    /** Saves the settings of the box; see XG_BoxHelper. */
     public function action_setValues() {
         XG_BoxHelper::save(array('display' => array('details', 'titles', 'note'), 'from' => array('updated', 'created', 'featured'), 'title' => 'text', 'count' => 'count'));
     }
@@ -51,6 +41,7 @@ class Notes_EmbedController extends W_Controller {
      * @param $columnCount integer  The number of columns that the module will span
      */
     protected function renderEmbed($embed, $columnCount) {
+        $this->embed = $embed;
         $this->columns  = $columnCount;
 
         if ($this->isHomepage = ($embed->getType() == 'homepage')) {
@@ -65,15 +56,7 @@ class Notes_EmbedController extends W_Controller {
 
         $this->_fetchData($embed);
 
-        if ($this->isOwner = $embed->isOwnedByCurrentUser()) {
-            XG_App::includeFileOnce('/lib/XG_Form.php');
-            $values = array();
-            foreach ($this->settings as $k=>$v) {
-                $values["{$this->prefix}_{$k}_{$columnCount}"] = $v;
-            }
-            $this->form         = new XG_Form($values);
-            $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
-        }
+        $this->isOwner = $embed->isOwnedByCurrentUser();
         $this->render('embed');
     }
 

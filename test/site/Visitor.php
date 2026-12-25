@@ -259,6 +259,11 @@ class Visitor {
         return $data;
     }
 
+    /** Returns what the form of the page would send. */
+    public function data($which) {
+        return $this->fields($this->form($which), null);
+    }
+
     /** Returns the names of all fields of the form as keys. */
     private function names(DOMElement $form) {
         $names = array();

@@ -435,7 +435,7 @@ class Profiles_EmbedController extends XG_LockingCacheController {
     }
 
     public function action_membersSetValues() {
-        XG_BoxHelper::save(array('displaySet' => '/^\w+$/', 'sortSet' => array('recent', 'active', 'featured'), 'rowsSet' => 'count'));
+        XG_BoxHelper::save(array('displaySet' => '/^\w+$/', 'sortSet' => array('recent', 'popular', 'featured'), 'rowsSet' => 'count'));
     }
     /**
      * Returns the number of avatars to display per row

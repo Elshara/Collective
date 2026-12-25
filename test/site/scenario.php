@@ -181,24 +181,25 @@ class Scenario {
 
     /** People sign up and fill in their profiles. */
     public function members() {
-        $this->join($this->ada, 'Ada Moss', "ada-$this->run@example.com");
-        $this->join($this->ben, 'Ben Fern', "ben-$this->run@example.com");
+        $this->join(array('Ada Moss' => $this->ada, 'Ben Fern' => $this->ben));
         $this->guest->open('/members')->sees('Ada Moss')->sees('Ben Fern');
         $this->made['Ada'] = $this->guest->link('Ada Moss');
         $this->made['Ben'] = $this->guest->link('Ben Fern');
         $this->guest->open($this->made['Ada'])->sees('Ada Moss');
     }
 
-    private function join(Visitor $person, $name, $email) {
-        $person->open('/sign-up');
-        $token = $person->find('//input[@name="captchaToken"]')[0]->getAttribute('value');
+    /** @param $people array  name => person */
+    private function join(array $people) {
+        foreach ($people as $person) { $person->open('/sign-up'); }
         sleep(3); // people need some time to fill in a form
-        $person->submit('doSignUp', array('emailAddress' => $email, 'password' => self::PASSWORD, 'passwordConfirmation' => self::PASSWORD,
-                'birthdateMonth' => '4', 'birthdateDay' => '12', 'birthdateYear' => '1988', 'tosAgree' => 'true', 'captchaValue' => self::captcha($token)));
-        $person->submit('createProfile', array('fullName' => $name, 'photo' => $this->picture($name, 'jpeg', 500, 500), 'location' => 'Greenfield', 'country' => 'GB'));
-        $person->open('/')->sees($name);
+        foreach ($people as $name => $person) {
+            $token = $person->data('doSignUp')['captchaToken'];
+            $person->submit('doSignUp', array('emailAddress' => strtolower(strtok($name, ' ')) . "-$this->run@example.com", 'password' => self::PASSWORD, 'passwordConfirmation' => self::PASSWORD,
+                    'birthdateMonth' => '4', 'birthdateDay' => '12', 'birthdateYear' => '1988', 'tosAgree' => 'true', 'captchaValue' => self::captcha($token)));
+            $person->submit('createProfile', array('fullName' => $name, 'photo' => $this->picture($name, 'jpeg', 500, 500), 'location' => 'Greenfield', 'country' => 'GB'));
+            $person->open('/')->sees($name);
+        }
     }
-
     public function photos() {
         $this->ada->open('/photo/photo/new')->submit('add_photos_form', array('photo01' => $this->picture('Red Tulips'), 'photo02' => $this->picture('Blue Asters', 'png', 900, 1200), 'photo03' => $this->picture('White Lilies', 'webp', 2000, 1100)));
         $names = array_keys($this->ada->form('updateMultiple') ? $this->fieldsOf($this->ada, 'updateMultiple') : array());
@@ -293,5 +294,95 @@ class Scenario {
 
     public function search() {
         $this->guest->open('/search?q=slugs')->sees('How do you keep slugs away?');
+    }
+
+    /** The owner puts every kind of box on the main page, and tries all of their settings. */
+    public function boxes() {
+        $this->olivia->open('/main/feature/add');
+        $data = $this->olivia->data('xg_features_form');
+        foreach ($data['items[]'] as $i => $item) { if ($data['places[]'][$i] === 'none') { $data['places[]'][$i] = in_array('center', $this->placesOf($i)) ? 'center' : 'right'; } }
+        $this->olivia->submit('xg_features_form', array('places[]' => $data['places[]']));
+        $this->olivia->open('/');
+        $boxes = $this->tryBoxes($this->olivia, '/');
+        foreach (array('membersSetValues', 'events/', 'groups/', 'activity/', 'photo/', 'forum/', 'blogpostsSetValues', 'video/', 'music/', 'notes/', 'html/', 'feed/') as $box) {
+            $this->ok((bool) preg_grep('@' . $box . '@', $boxes), "The main page has no settings for the box $box, only for " . implode(', ', $boxes));
+        }
+        $this->olivia->submit('html/embed/setValues', array('title' => 'Welcome', 'html' => 'Come <b>in</b>!<script>alert(1)</script>'));
+        $this->guest->open('/')->sees('Welcome');
+        $this->ok(strpos($this->guest->body, 'Come <b>in</b>!') !== false, 'The text of the text box is not on the page');
+        $this->ok(strpos($this->guest->body, 'alert(1)') === false, 'A script of the text box is on the page');
+        $this->ada->open('/')->doesNotSee('Launch');
+        $this->ok(! $this->ada->find('//form[contains(@action, "setValues")]'), 'A member can change the boxes of the main page');
+        $this->ada->post('/activity/embed/setValues?id=6/homepage/index', array('activityNum' => '4'), 403);
+    }
+
+    /** What people did is listed on a page of its own; they can delete their entries. */
+    public function activity() {
+        $this->guest->open('/activity')->sees('Ada Moss')->sees('Ben Fern');
+        $this->ok(! $this->guest->hasButton('activity/log/remove'), 'A visitor can delete entries of the latest activity');
+        $feed = new DOMDocument();
+        $this->ok($feed->loadXML($this->guest->open('/activity/log/list?fmt=rss')->body), 'The feed of the latest activity is not valid');
+        $this->ok($feed->getElementsByTagName('item')->length > 1, 'The feed of the latest activity is empty');
+        $count = count($this->ben->open('/activity')->find('//*[contains(@class, "activityitem")]'));
+        $this->ben->press('activity/log/remove');
+        $this->same($count - 1, count($this->ben->open('/activity')->find('//*[contains(@class, "activityitem")]')), 'Entries after one was deleted');
+    }
+
+    /** The owner changes the menu of the network. */
+    public function tabs() {
+        $this->olivia->open('/main/tablayout/edit');
+        $before = $this->olivia->data('xg_tabs_form');
+        $new = max(array_map(function ($name) { return preg_match('/^tabs\[(\d+)\]\[label\]$/', $name, $match) ? (int) $match[1] : 0; }, array_keys($before)));
+        $this->olivia->submit('xg_tabs_form', array("tabs[$new][label]" => 'Our Garden Rules', "tabs[$new][createPage]" => '1'));
+        $this->guest->open('/')->sees('Our Garden Rules');
+        $this->guest->follow('Our Garden Rules');
+        $page = $this->guest->url;
+        $this->olivia->open('/main/tablayout/edit');
+        $this->ok(count($this->olivia->data('xg_tabs_form')) > count($before), 'There is no new tab in the form');
+        $this->olivia->press('main/tablayout/reset');
+        $this->guest->open('/')->doesNotSee('Our Garden Rules');
+        $this->guest->open($page);
+    }
+
+    /** Colours and pictures of the network. */
+    public function appearance() {
+        $this->olivia->open('/main/appearance/edit');
+        $this->ok(count($this->olivia->find('//button[@name="theme"]')) >= 30, 'There are too few themes to choose from');
+        $this->olivia->submit('xg_appearance', array('siteLinkColor' => '#123456', 'customCss' => '.xg_test { color: red } </style><script>'));
+        $this->guest->open('/');
+        $sheets = '';
+        foreach ($this->guest->find('//link[@rel="stylesheet"]') as $link) { $sheets .= (new Visitor('Sheet', $this->url))->open($link->getAttribute('href'))->body; }
+        $this->ok(strpos($sheets, '#123456') !== false, 'The colour of links is in none of the style sheets');
+        $this->ok(strpos($sheets, '.xg_test') !== false, 'The own CSS is in none of the style sheets');
+        $this->same('#123456', $this->olivia->open('/main/appearance/edit')->data('xg_appearance')['siteLinkColor'], 'The saved colour');
+        $this->ada->open('/profiles/appearance/edit');
+        $this->ada->open('/main/appearance/edit', 403);
+    }
+
+    /** Tries every choice of every box on a page. Returns the addresses to which the settings were sent. */
+    private function tryBoxes(Visitor $person, $page) {
+        $boxes = array();
+        foreach ($person->open($page)->find('//form[contains(@action, "etValues")]') as $form) { $boxes[] = preg_replace('/&xg_back=.*/', '', parse_url($form->getAttribute('action'), PHP_URL_PATH) . '?' . parse_url($form->getAttribute('action'), PHP_URL_QUERY)); }
+        foreach ($boxes as $box) {
+            for ($round = 0, $rounds = 1; $round < $rounds; $round++) {
+                $values = $chosen = array();
+                foreach ($person->document()->query('.//select | .//input[@type="checkbox"]', $person->form($box)) as $field) {
+                    if ($field->nodeName === 'input') { $values[$field->getAttribute('name')] = $round % 2 ? $field->getAttribute('value') : '0'; continue; }
+                    $options = $field->getElementsByTagName('option');
+                    $rounds = max($rounds, $options->length);
+                    $values[$field->getAttribute('name')] = $chosen[$field->getAttribute('name')] = $options[$round % $options->length]->getAttribute('value');
+                }
+                $person->submit($box, $values);
+                $saved = $person->data($box);
+                foreach ($chosen as $name => $value) { $this->same($value, $saved[$name], "The setting $name of the box $box"); }
+            }
+        }
+        return $boxes;
+    }
+
+    /** Returns the places that the main page has for one of the boxes on the page with the features. */
+    private function placesOf($i) {
+        $select = $this->olivia->document()->query('.//select[@name="places[]"]', $this->olivia->form('xg_features_form'))[$i];
+        return array_map(function ($option) { return $option->getAttribute('value'); }, iterator_to_array($select->getElementsByTagName('option')));
     }
 }

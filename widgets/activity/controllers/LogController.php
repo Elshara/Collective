@@ -3,8 +3,8 @@ class Activity_LogController extends XG_BrowserAwareController {
 
     protected function _before() {
         XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
+        $this->_widget->includeFileOnce('/lib/helpers/Activity_LogHelper.php');
     }
-
     public function action_overridePrivacy($action) {
         return ($action == 'list' && $_GET['fmt'] == 'rss');
     }
@@ -31,7 +31,6 @@ class Activity_LogController extends XG_BrowserAwareController {
      *     begin, end - the entries for a feed
      */
     public function action_list() {
-        $this->_widget->includeFileOnce('/lib/helpers/Activity_LogHelper.php');
         $screenName = is_string($_GET['screenName'] ?? null) && $_GET['screenName'] !== '' ? $_GET['screenName'] : null;
         $this->profile = $screenName ? XG_Cache::profiles($screenName) : null;
         if ($screenName && ! ($this->profile && User::isMember($this->profile))) {

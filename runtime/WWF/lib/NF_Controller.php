@@ -101,6 +101,8 @@ abstract class NF_Controller {
 
     /** The action may do more after redirectTo(), so the browser is told only when the action has finished. */
     protected function _sendRedirect($url) {
+        // Search engines should learn at once that a page does not exist, not from another page
+        if (preg_match('@/error/404$@', $url)) { XG_App::showNotFound(); exit; }
         header('Location: ' . str_replace(array("\r", "\n"), '', $url));
         // Anything the page would still write is of no use to the browser
         if (PHP_SAPI !== 'cli') { exit; }

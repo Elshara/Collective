@@ -1390,9 +1390,12 @@ class XG_App extends XG_ConfigCachingApp {
                 throw $e; // The database is not available. Search engines must not take that for a missing page
             } catch (NF_Exception $e) {
                 error_log('Page not shown: ' . $e->getMessage() . ' @ ' . $_SERVER['REQUEST_URI']);
-            } catch (XN_Exception $e) {
-                // Usually an address with the ID of something that has been deleted
+            } catch (Exception $e) {
+                $status = self::refusalStatus($e);
+                if (! $status) { throw $e; }
+                if ($status === 403) { return self::showForbidden(); }
                 error_log('Page not shown: ' . $e->getMessage() . ' @ ' . $_SERVER['REQUEST_URI']);
+                return self::showNotFound($status);
             }
         }
         // No? Then show the 404 page. We don't have to check for privacy here, since
@@ -1401,18 +1404,47 @@ class XG_App extends XG_ConfigCachingApp {
     }
 
     /**
-     * Shows the page for addresses that lead nowhere, with the status 404.
+     * Tells requests that cannot be fulfilled from failures of the program. Actions check who asks for what, and throw
+     * an exception if it does not fit. The reason is mostly a program that tries addresses, or a page that was opened
+     * before something was deleted.
+     *
+     * @param $e Exception  what the action has thrown
+     * @return integer|null  403 (not allowed), 404 (does not exist) or 405 (needs a form), or null for a failure of the program
      */
-    public static function showNotFound() {
+    private static function refusalStatus(Exception $e) {
+        $message = $e->getMessage();
+        if (preg_match('/^Not a POST|POST requests|by POST|cannot be called directly/', $message)) { return 405; }
+        if (preg_match('/^(Not allowed|Permission denied|Forbidden|Not (signed|logged) in|Not a member|Not contact list owner|You must be a member|You( a|\')re not allowed|This person cannot)/', $message)) { return 403; }
+        // Usually an address with the ID of something that has been deleted
+        if ($e instanceof XN_Exception) { return 404; }
+        if (preg_match('/^(Not an? |No [\w ]+ (specified|supplied|found)|Nothing specified|Missing |Empty |Invalid |Expected |Unknown |Error loading |Couldn\'t find |Couldn\'t load |(Track|Playlist|Group) (not found|deleted))/i', $message)) { return 404; }
+        return null;
+    }
+
+    /** Says that the person may not do that, or asks visitors to sign in first. */
+    public static function showForbidden() {
+        if (! XN_Profile::current()->isLoggedIn() && $_SERVER['REQUEST_METHOD'] === 'GET' && ! isset($_GET['xn_out'])) {
+            header('Location: ' . XG_AuthorizationHelper::signInUrl());
+            exit;
+        }
+        self::showNotFound(403);
+    }
+
+    /**
+     * Shows the page for addresses that lead nowhere, instead of what has been written so far.
+     *
+     * @param $status integer  the status: 404, 405 for addresses that only accept forms, or 403 for things that this person may not do
+     */
+    public static function showNotFound($status = 404) {
         while (ob_get_level() > 1) { ob_end_clean(); }
+        if (ob_get_level()) { ob_clean(); }
+        http_response_code($status);
         self::$sectionStarted = 0;
         self::$replacementSections = self::$userSectionMarkers = array();
         self::$defaultSectionMarker = self::$defaultCssSectionMarker = null;
-        self::$requestedRoute = self::$nonexistentWidgetRoute;
-        W_Cache::getWidget(self::$nonexistentWidgetRoute['widgetName'])
-                ->dispatch(self::$nonexistentWidgetRoute['controllerName'], self::$nonexistentWidgetRoute['actionName']);
+        self::$requestedRoute = array('actionName' => $status === 403 ? '403' : '404') + self::$nonexistentWidgetRoute;
+        W_Cache::getWidget(self::$requestedRoute['widgetName'])->dispatch(self::$requestedRoute['controllerName'], self::$requestedRoute['actionName']);
     }
-
     /**
      * This is called after objects are saved. If the shape of the object that was just saved hasn't
      * had its indexing status set yet, then it gets set here.

@@ -249,25 +249,19 @@ class XG_SecurityHelper {
     }
 
     /**
-     * If no admin is logged in, redirect to the index page
+     * Asks visitors to sign in, and tells everybody but administrators that they may not open the page.
      */
     public static function redirectIfNotAdmin() {
         self::redirectToSignInPageIfSignedOut();
-        if (!self::userIsAdmin()) {
-            header('Location: ' . xg_origin() . '/');
-            exit;
-        }
+        if (! self::userIsAdmin()) { throw new Exception('Not allowed: this is for administrators'); }
     }
 
     /**
-     * If the network creator is not logged in, redirect to the index page
+     * Asks visitors to sign in, and tells everybody but the owner that they may not open the page.
      */
     public static function redirectIfNotOwner() {
         self::redirectToSignInPageIfSignedOut();
-        if (!self::userIsOwner()) {
-            header('Location: ' . xg_origin() . '/');
-            exit;
-        }
+        if (! self::userIsOwner()) { throw new Exception('Not allowed: this is for the owner'); }
     }
 
     /**

@@ -7,10 +7,9 @@
  *
  *		$this->isHomepage
  *  	$this->isOwner
- *			$this->form			XG_Form
- *			$this->columns		int			the number of columns
- *			$this->setValuesUrl	string
- *			$this->settings		hash
+ *		$this->embed		XG_Embed	the settings of the box
+ *		$this->columns		int			the number of columns
+ *		$this->settings		hash
  *
  *		$this->hasContent	bool
  *		$this->content		Note|XG_PagingList<Note>

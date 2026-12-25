@@ -254,6 +254,7 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
      * Message names and texts. Use UTF-8 byte sequences instead of HTML entities, e.g., & instead of &amp;, … instead of &hellip;
      */
     private static $messages = array(
+        'YOU_MAY_NOT_DO_THIS' => 'You do not have permission to do this. An administrator of the network can help you.',
         'CREATE_A_GROUP' => 'Create a group',
         'NO_ACTIVITY_OF_X' => 'There is nothing new about %s yet.',
         'TITLE_OF_SINGLE_NOTE' => 'Title of the single note:',
