@@ -30,7 +30,7 @@
         if (button && document.body.classList.contains('xg_menu_open')) { button.click(); button.focus(); }
     });
 
-    // Phones have a dialog of their own for sharing; elsewhere the button copies the address
+    // Phones, and some browsers on computers, have a dialog of their own for sharing; elsewhere the button copies the address
     document.addEventListener('click', function(event) {
         var element = event.target.closest ? event.target.closest('[data-share]') : null;
         if (! element) { return; }
@@ -58,10 +58,17 @@
         try { if (document.execCommand('copy')) { done(); } } finally { field.remove(); }
     }
 
-    // Buttons that copy the text of a field, such as the code of a badge
+    // Buttons that copy the text of a field, such as the code of a badge, or a text of their own
     document.addEventListener('click', function(event) {
-        var element = event.target.closest ? event.target.closest('[data-copy]') : null;
-        var field = element && document.getElementById(element.getAttribute('data-copy'));
-        if (field) { event.preventDefault(); field.select && field.select(); copy(field.value || field.textContent, element); }
+        var element = event.target.closest ? event.target.closest('[data-copy], [data-copy-text]') : null;
+        if (! element) { return; }
+        event.preventDefault();
+        if (element.hasAttribute('data-copy-text')) { copy(element.getAttribute('data-copy-text'), element); return; }
+        var field = document.getElementById(element.getAttribute('data-copy'));
+        if (field) { field.select && field.select(); copy(field.value || field.textContent, element); }
     });
+
+    if (navigator.share) {
+        document.querySelectorAll('[data-share][hidden]').forEach(function(element) { element.hidden = false; });
+    }
 })();

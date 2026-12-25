@@ -116,8 +116,8 @@
                 <?php
                 }
                 if (Profiles_PrivacyHelper::canCurrentUserSeeShareLinks($this->post) && ! $this->isPreview) {
-                    $shareUrl = W_Cache::getWidget('main')->buildUrl('sharing', 'share', array('id' => urlencode($this->post->id))); ?>
-                    <p><a class="desc share" href="<?= $shareUrl ?>"><?= xg_html('SHARE') ?></a></p>
+                    XG_App::includeFileOnce('/lib/XG_ShareHelper.php'); ?>
+                    <?= XG_ShareHelper::menu($this->_buildUrl('blog', 'show', array('id' => $this->post->id)), BlogPost::getTextTitle($this->post), array('id' => $this->post->id)) ?>
                 <?php
                 } ?>
                 <?php

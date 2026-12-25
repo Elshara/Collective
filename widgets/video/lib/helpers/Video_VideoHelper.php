@@ -171,11 +171,6 @@ class Video_VideoHelper {
         return $query;
     }
 
-    public static function embedCount($embedCode) {
-        return max(preg_match_all('/<\s*\bobject\b/u', mb_strtolower($embedCode), $matches),
-                   preg_match_all('/<\s*\bembed\b/u', mb_strtolower($embedCode), $matches));
-    }
-
     /**
      * Returns the given number of promoted videos.
      *
@@ -455,10 +450,6 @@ class Video_VideoHelper {
     public static function delete($video, $saveUser = true) {
 		$user = $video->contributorName ? Video_UserHelper::load($video->contributorName) : NULL;
         $numObjectsDeleted = 0;
-        if ($video->my->sourceVideoAttachment) {
-            XN_Content::delete(XG_Cache::content($video->my->sourceVideoAttachment));
-            $numObjectsDeleted++;
-        }
         if ($video->my->videoAttachment) {
             XN_Content::delete(XG_Cache::content($video->my->videoAttachment));
             $numObjectsDeleted++;
@@ -517,115 +508,87 @@ class Video_VideoHelper {
         return Video_ContentHelper::findByID('Video', $id, $useWContent, $useCache);
     }
 
-    public static function previewFrameDimensions($video) {
-        if ($video->my->previewFrameWidth) { return array ($video->my->previewFrameWidth, $video->my->previewFrameHeight); }
-        $previewFrame = Video_ContentHelper::findById('VideoPreviewFrame', $video->my->previewFrame);
-        $previewFrameDimensions = $previewFrame->imageDimensions('data');
-        $video->my->previewFrameWidth = $previewFrameDimensions[0];
-        $video->my->previewFrameHeight = $previewFrameDimensions[1];
-        $video->save();
-        return $previewFrameDimensions;
-    }
-
-
-
-    public static function previewFrameWidth($video) {
-        $previewFrameDimensions = self::previewFrameDimensions($video);
-        return $previewFrameDimensions[0];
-    }
-
-
-
-    public static function previewFrameHeight($video) {
-        $previewFrameDimensions = self::previewFrameDimensions($video);
-        return $previewFrameDimensions[1];
-    }
-
+    // The files of a video ------------------------------------------------------------------------
 
     /**
-     * Return the preview frame dimensions that would fit a box of $boxWidth x $boxHeight,
-     * use $upscale=true if you want to also upscale to fit, the default is to downscale only
+     * Returns the address of the picture of a video.
+     *
+     * @param $video XN_Content|W_Content  the Video
+     * @return string  the address, or null if the video has no picture
      */
-    public static function previewFrameDimensionsScaled($video, $boxWidth, $boxHeight, $upscale = false) {
-        XG_App::includeFileOnce('/lib/XG_ImageHelper.php');
-        $originalSize = self::previewFrameDimensions($video);
-        list ($w, $h) = $originalSize;
-        return XG_ImageHelper::getDimensionsScaled($w, $h, $boxWidth, $boxHeight, $upscale);
-    }
-
-    public static function fillExtent($width, $height, $minWidth, $minHeight) {
-        $scaledHeight = $height * $minWidth / $width;
-        if ($scaledHeight >= $minHeight) { return array($minWidth, intval($scaledHeight)); }
-        $scaledWidth = $width * $minHeight / $height;
-        return array(intval($scaledWidth), $minHeight);
-    }
-
-
     public static function previewFrameUrl($video) {
-        return self::previewFrameUrlProper($video, 'previewFrame', 'previewFrameUrl');
+        $previewFrame = self::file($video->my->previewFrame);
+        return $previewFrame ? $previewFrame->fileUrl('data') : null;
     }
 
-    public static function previewFrameUrlProper($video, $previewFrameAttributeName, $previewFrameUrlAttributeName) {
-        if ($video->my->$previewFrameUrlAttributeName) { return $video->my->$previewFrameUrlAttributeName; }
-        if ($video->my->$previewFrameAttributeName) {
-            try{
-                W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_ContentHelper.php');
-                $previewFrame = XG_Cache::content($video->my->$previewFrameAttributeName);
-                $previewFrameUrl = $previewFrame->fileUrl('data');
-            }catch(Exception $e){
-                error_log('no previewFrame: '.$e->getMessage());
-            }
-        }
-        if ($previewFrame && !$previewFrameUrl) {
-            $widget = W_Cache::current('W_Widget');
-            $previewFrameUrl = xg_cdn($widget->buildResourceUrl('gfx/placeholders/150_generic.gif'));
-            $video->my->$previewFrameUrlAttributeName = $previewFrameUrl;
-            $video->save();
-        }
-        if ($previewFrame && $previewFrame->isPrivate) {
-            // Private URLs change  [Jon Aquino 2006-07-26]
-            return $previewFrameUrl;
-        }
-        return $previewFrameUrl;
+    /**
+     * Returns the address of an uploaded video file.
+     *
+     * @param $video XN_Content|W_Content  the Video
+     * @return string  the address, or null if another website shows the video
+     */
+    public static function videoAttachmentUrl($video) {
+        $videoAttachment = self::file($video->my->videoAttachment);
+        return $videoAttachment ? $videoAttachment->fileUrl('data') : null;
     }
 
-
-
-    public static function embedPreviewFrameUrlAndMimeType($embedCode) {
-        $include = 'xn-app://SnazzyApps/thumbnailUrl.php';
-        if (! file_exists($include)) {
-            // App core may be down  [Jon Aquino 2006-08-28]
+    /** Returns the VideoAttachment or VideoPreviewFrame with the given ID, or null. */
+    private static function file($id) {
+        if (! $id) { return null; }
+        try {
+            return XG_Cache::content($id);
+        } catch (Exception $e) {
+            error_log("File $id of a video is missing: " . $e->getMessage());
             return null;
         }
-        XG_App::includeFileOnce($include, false); /* No prefix, full path supplied */
-        return thumbnail_url_and_mime_type($embedCode, $app);
     }
 
-
-
-    public static function videoAttachmentUrl($video) {
-        if ($video->my->videoAttachmentUrl) { return $video->my->videoAttachmentUrl; }
-        $videoAttachment = Video_ContentHelper::findById('VideoAttachment', $video->my->videoAttachment);
-        $videoAttachmentUrl = $videoAttachment->fileUrl('data');
-        if ($videoAttachment->isPrivate) {
-            // Private URLs change  [Jon Aquino 2006-07-26]
-            return $videoAttachmentUrl;
+    /**
+     * Returns the HTML of the player of a video.
+     *
+     * @param $video XN_Content|W_Content  the Video
+     * @param $options array  autoplay - whether the video starts by itself, as far as the browser allows it
+     */
+    public static function player($video, $options = array()) {
+        if ($video->my->embedCode) {
+            $embed = Collective_Embed::fromCode($video->my->embedCode);
+            return $embed ? $embed->html((string) $video->title) : '<p class="xg_empty">' . xg_html('CANNOT_BE_PLAYED') . '</p>';
         }
-        $video->my->videoAttachmentUrl = $videoAttachmentUrl;
-        $video->save();
-        return $videoAttachmentUrl;
+        $url = self::videoAttachmentUrl($video);
+        if (! $url) { return '<p class="xg_empty">' . xg_html('CANNOT_BE_PLAYED') . '</p>'; }
+        $previewFrame = self::file($video->my->previewFrame);
+        list($width, $height) = $previewFrame ? $previewFrame->imageDimensions('data') : array(0, 0);
+        return XG_PlayerHelper::video($url, array('poster' => self::previewFrameUrl($video), 'title' => $video->title, 'autoplay' => ! empty($options['autoplay']))
+                + ($width && $height ? array('width' => $width, 'height' => $height) : array()));
     }
 
-
-
-    public static function conversionFailed($video, $reason) {
-        $video->my->reasonForConversionFailure = $reason;
-        $video->my->conversionStatus = 'failed';
-        Video_LogHelper::log('Conversion of ' . $video->id . ' failed.');
-        Video_LogHelper::log($reason);
+    /**
+     * Returns the HTML with which other websites show a video, with a link to its page on this network.
+     *
+     * @param $video XN_Content|W_Content  the Video
+     */
+    public static function codeForOtherWebsites($video) {
+        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
+        $widget = W_Cache::getWidget('video');
+        $title = mb_strlen((string) $video->title) ? $video->title : xg_text('VIEW_THIS_VIDEO');
+        $url = $widget->buildUrl('video', 'show', array('id' => $video->id));
+        $embed = $video->my->embedCode ? Collective_Embed::fromCode($video->my->embedCode) : null;
+        if ($embed) { return XG_EmbeddableHelper::code($embed->source, $title, $embed->width, $embed->height, $url, xnhtmlentities($title)); }
+        $previewFrame = self::file($video->my->previewFrame);
+        list($width, $height) = $previewFrame ? $previewFrame->imageDimensions('data') : array(0, 0);
+        // The player has a line above and a line below the video
+        $height = $width && $height ? min(900, (int) round(560 * $height / $width) + 74) : 389;
+        return XG_EmbeddableHelper::code($widget->buildUrl('video', 'embeddable', array_filter(array('id' => $video->id, 'x' => XG_EmbeddableHelper::accessCode()))), $title, 560, $height, $url, xnhtmlentities($title));
     }
 
-
+    /**
+     * Returns whether browsers can play a type of file. Nothing converts videos on a shared host.
+     *
+     * @param $type string  MIME type
+     */
+    public static function isPlayable($type) {
+        return in_array($type, array('video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'));
+    }
 
     public static function visibilityDescription($value) {
         if ($value == 'all') { return xg_text('ANYONE'); }
@@ -653,23 +616,11 @@ class Video_VideoHelper {
 
     private static function updatePrivacy($video) {
         $video->isPrivate = XG_App::contentIsPrivate() || $video->my->visibility != 'all' || Video_VideoHelper::isAwaitingApproval($video);
-        if ($video->isPrivate) {
-            // URLs for private objects are not constant  [Jon Aquino 2006-07-31]
-            $video->my->previewFrameUrl = null;
-            $video->my->videoAttachmentUrl = null;
-        }
         if ($video->my->videoAttachment) {
             $videoAttachment = Video_ContentHelper::findById('VideoAttachment', $video->my->videoAttachment);
             if ($videoAttachment->isPrivate != $video->isPrivate) {
                 $videoAttachment->isPrivate = $video->isPrivate;
                 $videoAttachment->save();
-            }
-        }
-        if ($video->my->sourceVideoAttachment) {
-            $sourceVideoAttachment = Video_ContentHelper::findById('VideoAttachment', $video->my->sourceVideoAttachment);
-            if ($sourceVideoAttachment->isPrivate != $video->isPrivate) {
-                $sourceVideoAttachment->isPrivate = $video->isPrivate;
-                $sourceVideoAttachment->save();
             }
         }
         if ($video->my->previewFrame) {
@@ -708,56 +659,16 @@ class Video_VideoHelper {
 
 
     /**
-     * Sets the embedCode's wmode to opaque, so action dialogs and other divs
-     * can appear above the player.
-     */
-    public static function opaqueEmbedCode($embedCode) {
-        return preg_replace('/<\/object>/u', '<param name="wmode" value="opaque" /></object>', preg_replace('/<embed /ui', '<embed wmode="opaque" ', $embedCode));
-    }
-
-    public static function disableScriptAccess($embedCode) {
-        return
-            preg_replace('/<\/object>/u', '<param name="allowScriptAccess" value="never" /></object>',
-                preg_replace('/<embed /ui', '<embed allowScriptAccess="never" ',
-                    preg_replace('/(allowscriptaccess)/ui', 'x-${1}', $embedCode)));
-    }
-
-    public static function thumbnailUrl($video, $thumbWidth, $thumbHeight=null) {
-        W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_HtmlHelper.php');
-        $widget = W_Cache::getWidget('video');
-        if ($video->my->previewFrame && ! $_GET['test_embed_code']) {
-            $url = Video_HtmlHelper::addParamToUrl(Video_VideoHelper::previewFrameUrl($video), 'width', $thumbWidth, false);
-            if($thumbHeight) Video_HtmlHelper::addParamToUrl(Video_VideoHelper::previewFrameUrl($video), 'height', $thumbHeight, false);
-            return $url;
-        }
-        if ($_GET['test_embed_code']) { $video->my->embedCode = $_GET['test_embed_code']; }
-        if (preg_match('/youtube.com/u', $video->my->embedCode)) {
-            return xg_cdn($widget->buildResourceUrl('gfx/placeholders/' . $thumbWidth . '_youtube.gif'));
-        }
-        if (preg_match('/google.com/u', $video->my->embedCode)) {
-            return xg_cdn($widget->buildResourceUrl('gfx/placeholders/' . $thumbWidth . '_google.gif'));
-        }
-        if (preg_match('/ifilm.com/u', $video->my->embedCode)) {
-            return xg_cdn($widget->buildResourceUrl('gfx/placeholders/' . $thumbWidth . '_ifilm.gif'));
-        }
-        return xg_cdn($widget->buildResourceUrl('gfx/placeholders/' . $thumbWidth . '_generic.gif'));
-    }
-
-    /**
-     * Returns whether the filename's extension is that of a recognized video format.
+     * Returns the address of a small picture of a video.
      *
-     * @param $filename string  the video's filename
-     * @return boolean  whether the extension indicates that the file is a video
+     * @param $video XN_Content|W_Content  the Video
+     * @param $thumbWidth integer  width in pixels
+     * @param $thumbHeight integer  (optional) height in pixels
      */
-    public static function hasVideoExtension($filename) {
-        // Extension list from http://www.fileinfo.net/filetypes/video  [Jon Aquino 2006-12-11]
-        $extensions = array('.3g2', '.3gp', '.3gp2', '.3gpp', '.3mm', '.60d', '.ajp', '.asf', '.asx', '.avi', '.avs', '.bik', '.bix', '.box', '.byu', '.cvc', '.dce', '.dif', '.dir', '.divx', '.dv', '.dvr-ms', '.dxr', '.eye', '.fla', '.flc', '.fli', '.flv', '.flx', '.gl', '.grasp', '.gvi', '.gvp', '.ifo', '.imovieproject', '.ivf', '.ivs', '.izz', '.lsf', '.lsx', '.m1v', '.m2v', '.m4e', '.m4u', '.m4v', '.mjp', '.mkv', '.moov', '.mov', '.movie', '.mp4', '.mpe', '.mpeg', '.mpg', '.mpv2', '.mswmm', '.mvb', '.mvc', '.nvc', '.ogm', '.omf', '.prproj', '.prx', '.qt', '.qtch', '.rm', '.rmvb', '.rp', '.rts', '.rts', '.scm', '.smil', '.smv', '.spl', '.ssm', '.svi', '.swf', '.tivo', '.vfw', '.vid', '.viewlet', '.viv', '.vivo', '.vob', '.vro', '.wm', '.wmd', '.wmv', '.wmx', '.wvx');
-        foreach ($extensions as $extension) {
-            if (preg_match('@\\' . $extension . '$@ui', $filename)) {
-                return true;
-            }
-        }
-        return false;
+    public static function thumbnailUrl($video, $thumbWidth, $thumbHeight = null) {
+        $url = self::previewFrameUrl($video);
+        if (! $url) { return xg_cdn(W_Cache::getWidget('video')->buildResourceUrl('gfx/placeholder.svg')); }
+        return XG_HttpHelper::addParameters($url, array_filter(array('width' => $thumbWidth, 'height' => $thumbHeight, 'crop' => $thumbHeight ? "$thumbWidth:$thumbHeight" : null)));
     }
 
     /**

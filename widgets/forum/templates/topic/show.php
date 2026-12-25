@@ -77,8 +77,8 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                 <?php
                 }
                 if (Forum_SecurityHelper::currentUserCanSeeShareLinks($this->topic)) {
-                    $shareUrl = W_Cache::getWidget('main')->buildUrl('sharing', 'share', array('id' => urlencode($this->topic->id))); ?>
-                    <p><a class="desc share" href="<?= $shareUrl ?>"><?= xg_html('SHARE') ?></a></p>
+                    XG_App::includeFileOnce('/lib/XG_ShareHelper.php'); ?>
+                    <?= XG_ShareHelper::menu(XG_GroupHelper::buildUrl($this->_widget->dir, 'topic', 'show', array('id' => $this->topic->id)), $this->topic->title, array('id' => $this->topic->id)) ?>
                 <?php
                 } ?>
                 <dl class="discussion noindent">

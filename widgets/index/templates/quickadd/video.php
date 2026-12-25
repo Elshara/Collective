@@ -10,18 +10,18 @@ $video = W_Cache::getWidget('video');
 			<h2><span class="png-fix"><img src="<?=xg_cdn('/xn_resources/widgets/index/gfx/icon/quickpost/video.png')?>" alt="" /></span><?=xg_html('ADD_A_VIDEO3')?></h2>
 		</div>
 		<div class="xg_module_body">
-			<form id="xg_quickadd_video" action="<?=qh($video->buildUrl('video','createQuick','/.txt?xn_out=json'))?>" method="post" enctype="multipart/form-data">
+			<form id="xg_quickadd_video" action="<?=qh($video->buildUrl('video','createQuick','/.txt?xn_out=json'))?>" method="post" enctype="multipart/form-data"<?= XG_MediaUploaderHelper::settings() ?>>
 				<?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
 				<div class="msg" id="xg_quickadd_video_notify" style="display:none"></div>
 				<fieldset class="nolegend">
 					<ul class="options">
-						<li><input type="file" class="file" name="file"/></li>
+						<li><input type="file" class="file" name="file" accept="<?= XG_MediaUploaderHelper::acceptedTypes('videos') ?>" data-video aria-label="<?= xg_html('UPLOAD_A_VIDEO_FROM_YOUR_COMPUTER') ?>" /></li>
 					</ul>
 				</fieldset>
 				<fieldset class="nolegend">
 				  <p>
-  					<label><?=xg_html('PASTE_CODE_HERE')?></label><br />
-  					<textarea class="wide" rows="3" name="embedCode"></textarea>
+  					<label for="xg_quickadd_video_address"><?=xg_html('PASTE_CODE_HERE')?></label><br />
+  					<textarea class="wide" rows="2" name="embedCode" id="xg_quickadd_video_address" placeholder="https://www.youtube.com/watch?v=…"></textarea>
 					</p>
 				</fieldset>
 				<?php if (XG_SecurityHelper::userIsAdmin()) { ?>

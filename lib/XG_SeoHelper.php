@@ -88,11 +88,11 @@ class XG_SeoHelper {
         if ($player) {
             $embed = $player->source;
             $facts['video'] = array('url' => $embed, 'type' => 'text/html', 'width' => $player->width, 'height' => $player->height);
-        } elseif ($content->my->videoAttachmentUrl) {
-            $file = self::absolute((string) $content->my->videoAttachmentUrl);
+        } elseif ($content->my->videoAttachment) {
+            $file = self::absolute((string) Video_VideoHelper::videoAttachmentUrl($content));
             $facts['video'] = array('url' => $file, 'type' => preg_match('/\.webm$/i', $file) ? 'video/webm' : 'video/mp4');
         }
-        $seconds = (int) $content->my->duration;
+        $seconds = (int) round($content->my->duration / 1000);
         $schema['name'] = (string) $content->title !== '' ? (string) $content->title : (string) ($options['title'] ?? '');
         return array('@type' => 'VideoObject', 'description' => $text !== '' ? $text : $schema['name'], 'thumbnailUrl' => $image ? self::absolute($image['url']) : null, 'uploadDate' => $schema['datePublished'],
                 'duration' => $seconds ? 'PT' . intdiv($seconds, 60) . 'M' . ($seconds % 60) . 'S' : null, 'contentUrl' => $file, 'embedUrl' => $embed) + self::comments($content, $options, $url) + $schema;
@@ -194,7 +194,7 @@ class XG_SeoHelper {
         switch ($content->type) {
             case 'Photo': $picture = $content; break;
             case 'Album': $picture = self::load($content->my->coverPhotoId); break;
-            case 'Video': $picture = $content->my->previewFrameUrl ? null : self::load($content->my->previewFrame); break;
+            case 'Video': $picture = self::load($content->my->previewFrame); break;
             case 'Event': $picture = $content->my->photoUrl ? null : self::load($content->my->photoId); break;
             case 'Group': $picture = $content->my->iconUrl ? null : self::load($content->my->iconId); break;
             case 'User': $picture = $content->my->thumbnailUrl ? null : self::load($content->my->thumbnailId); break;

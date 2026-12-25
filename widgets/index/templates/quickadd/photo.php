@@ -12,17 +12,15 @@ XG_App::includeFileOnce('/lib/XG_MediaUploaderHelper.php');
 		</div>
 		<div class="xg_module_body">
 			<form id="xg_quickadd_photo" action="<?php
-					// .txt to prevent IE6 from showing download dialog for IFrameTransport [Jon Aquino 2007-01-30]. See also bazel-1385.
 					echo qh($photo->buildUrl('photo', 'createMultipleQuick','/.txt?xn_out=json'))
-				?>" method="post" enctype="multipart/form-data">
+				?>" method="post" enctype="multipart/form-data"<?= XG_MediaUploaderHelper::settings() ?>>
 				<?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
 				<div class="msg" id="xg_quickadd_photo_notify" style="display:none"></div>
 				<fieldset class="nolegend">
 					<ol class="options">
-						<li><input type="file" name="photo01" /></li>
-						<li><input type="file" name="photo02" /></li>
-						<li><input type="file" name="photo03" /></li>
-						<li><input type="file" name="photo04" /></li>
+						<?php for ($i = 1; $i <= 4; $i++) { ?>
+							<li><input type="file" name="photo0<?= $i ?>" accept="<?= XG_MediaUploaderHelper::acceptedTypes('photos') ?>" aria-label="<?= xg_html('PHOTO') . ' ' . $i ?>" /></li>
+						<?php } ?>
 					</ol>
 					<?php if (XG_SecurityHelper::userIsAdmin()) { ?>
 						<p><label class="subdue"><input type="checkbox" class="checkbox" name="featureOnMain" value="1"/><?=xg_html('FEATURE_ON_HOME')?></label></p>

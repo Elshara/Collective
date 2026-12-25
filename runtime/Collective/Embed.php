@@ -9,18 +9,19 @@ final class Collective_Embed {
 
     /**
      * Websites whose players can be shown: pattern of an address (without the scheme), the address of the player
-     * with $1 for the first part in parentheses, width, height, and optionally the address of a picture.
+     * with $1 for the first part in parentheses, width, height, and optionally the address of a picture and of the
+     * page about the item (without the scheme).
      */
     const PROVIDERS = array(
-            'YouTube' => array('~^(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|v/|embed/(?!videoseries)|shorts/|live/|e/)|youtu\.be/)([\w-]{11})(?![\w-])~i', 'www.youtube-nocookie.com/embed/$1', 560, 315, 'https://i.ytimg.com/vi/$1/hqdefault.jpg'),
+            'YouTube' => array('~^(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|v/|embed/(?!videoseries)|shorts/|live/|e/)|youtu\.be/)([\w-]{11})(?![\w-])~i', 'www.youtube-nocookie.com/embed/$1', 560, 315, 'https://i.ytimg.com/vi/$1/hqdefault.jpg', 'www.youtube.com/watch?v=$1'),
             'YouTube playlist' => array('~^(?:www\.|m\.)?youtube(?:-nocookie)?\.com/(?:playlist|embed/videoseries)\?(?:[^#]*&)?list=([\w-]{10,64})~i', 'www.youtube-nocookie.com/embed/videoseries?list=$1', 560, 315),
-            'Vimeo' => array('~^(?:www\.|player\.)?vimeo\.com/(?:video/|channels/[\w-]+/|groups/[\w-]+/videos/|moogaloop\.swf\?(?:[^#]*&)?clip_id=)?(\d{4,12})(?!\d)~i', 'player.vimeo.com/video/$1?dnt=1', 560, 315),
-            'Dailymotion' => array('~^(?:www\.|geo\.)?(?:dailymotion\.com/(?:embed/)?(?:video|swf(?:/video)?)/|dailymotion\.com/player\.html\?video=|dai\.ly/)([a-z0-9]{5,12})(?![a-z0-9])~i', 'www.dailymotion.com/embed/video/$1', 560, 315, 'https://www.dailymotion.com/thumbnail/video/$1'),
-            'TED' => array('~^(?:www\.|embed\.)?ted\.com/talks/([\w-]+)~i', 'embed.ted.com/talks/$1', 560, 315),
+            'Vimeo' => array('~^(?:www\.|player\.)?vimeo\.com/(?:video/|channels/[\w-]+/|groups/[\w-]+/videos/|moogaloop\.swf\?(?:[^#]*&)?clip_id=)?(\d{4,12})(?!\d)~i', 'player.vimeo.com/video/$1?dnt=1', 560, 315, null, 'vimeo.com/$1'),
+            'Dailymotion' => array('~^(?:www\.|geo\.)?(?:dailymotion\.com/(?:embed/)?(?:video|swf(?:/video)?)/|dailymotion\.com/player\.html\?video=|dai\.ly/)([a-z0-9]{5,12})(?![a-z0-9])~i', 'www.dailymotion.com/embed/video/$1', 560, 315, 'https://www.dailymotion.com/thumbnail/video/$1', 'www.dailymotion.com/video/$1'),
+            'TED' => array('~^(?:www\.|embed\.)?ted\.com/talks/([\w-]+)~i', 'embed.ted.com/talks/$1', 560, 315, null, 'www.ted.com/talks/$1'),
             'Twitch video' => array('~^(?:(?:www\.|m\.)?twitch\.tv/videos/|player\.twitch\.tv/\?(?:[^#]*&)?video=v?)(\d{6,12})~i', 'player.twitch.tv/?video=$1&parent={host}&autoplay=false', 560, 315),
             'Twitch clip' => array('~^(?:clips\.twitch\.tv/(?:embed\?(?:[^#]*&)?clip=)?|(?:www\.|m\.)?twitch\.tv/\w+/clip/)([\w-]{6,100})~i', 'clips.twitch.tv/embed?clip=$1&parent={host}', 560, 315),
-            'Loom' => array('~^(?:www\.)?loom\.com/(?:share|embed)/([0-9a-f]{32})~i', 'www.loom.com/embed/$1', 560, 315),
-            'Streamable' => array('~^(?:www\.)?streamable\.com/(?:[eos]/)?([a-z0-9]{5,8})(?![a-z0-9])~i', 'streamable.com/e/$1', 560, 315),
+            'Loom' => array('~^(?:www\.)?loom\.com/(?:share|embed)/([0-9a-f]{32})~i', 'www.loom.com/embed/$1', 560, 315, null, 'www.loom.com/share/$1'),
+            'Streamable' => array('~^(?:www\.)?streamable\.com/(?:[eos]/)?([a-z0-9]{5,8})(?![a-z0-9])~i', 'streamable.com/e/$1', 560, 315, null, 'streamable.com/$1'),
             'Internet Archive' => array('~^(?:www\.)?archive\.org/(?:details|embed)/([\w.-]{3,100})~i', 'archive.org/embed/$1', 560, 315),
             'TikTok' => array('~^(?:www\.|m\.)?tiktok\.com/(?:@[\w.-]+/video/|embed/(?:v2/)?|player/v1/)(\d{15,22})~i', 'www.tiktok.com/player/v1/$1', 325, 580),
             'Instagram' => array('~^(?:www\.)?instagram\.com/((?:p|reel|tv)/[\w-]{5,40})~i', 'www.instagram.com/$1/embed', 400, 560),
@@ -44,15 +45,18 @@ final class Collective_Embed {
     public $source;
     /** @var string|null  address of a picture */
     public $picture;
+    /** @var string  address of the page about the item, or what the member has pasted */
+    public $page;
     /** @var int */
     public $width;
     /** @var int */
     public $height;
 
-    private function __construct(string $provider, string $source, ?string $picture, int $width, int $height) {
+    private function __construct(string $provider, string $source, ?string $picture, string $page, int $width, int $height) {
         $this->provider = $provider;
         $this->source = $source;
         $this->picture = $picture;
+        $this->page = $page;
         $this->width = $width;
         $this->height = $height;
     }
@@ -67,9 +71,11 @@ final class Collective_Embed {
                 return str_replace(array('$1', '$2', '{host}'), array($match[1], $match[2] ?? '', preg_replace('/:\d+$/', '', Collective_Request::host())), $pattern);
             };
             list(, $source, $defaultWidth, $defaultHeight) = $provider;
+            if (stripos($address, 'youtube.com/shorts/') !== false) { list($defaultWidth, $defaultHeight) = array(315, 560); }
             // Keep the shape that the member has chosen, if it is plausible
             if ($width >= 100 && $height >= 60 && $width <= 2000 && $height <= 1200) { $defaultWidth = $width; $defaultHeight = $height; }
-            return new self(strtok($name, ' ') === 'SoundCloud' ? 'SoundCloud' : preg_replace('/ (page|playlist|video|clip)$/', '', $name), 'https://' . $insert($source), isset($provider[4]) ? $insert($provider[4]) : null, $defaultWidth, $defaultHeight);
+            return new self(strtok($name, ' ') === 'SoundCloud' ? 'SoundCloud' : preg_replace('/ (page|playlist|video|clip)$/', '', $name), 'https://' . $insert($source),
+                    isset($provider[4]) ? $insert($provider[4]) : null, 'https://' . (isset($provider[5]) ? $insert($provider[5]) : $address), $defaultWidth, $defaultHeight);
         }
         return null;
     }

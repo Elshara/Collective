@@ -260,26 +260,63 @@ dojo.require('xg.shared.IframeUpload');
      *  @return     void
      */
 	xg.index.quickadd.submitForm = function(conf) {
-		setTimeout(function(){ // setTimeout should prevent spinner freezing
-			isContent = conf.isContent || false;
+		var form = conf.form, item = {}, fields = [];
+		isContent = conf.isContent || false;
 
-			xg.shared.IframeUpload.start(conf.form, function(response) {
+		// Files are sent in parts beforehand (see uploads.js), and the form contains only their keys
+		var restore = function() {
+			for (var i = 0; i < fields.length; i++) { fields[i].disabled = false; }
+			fields = [];
+		};
+		var submit = function() {
+			xg.shared.IframeUpload.start(form, function(response) {
+				restore();
 				self.hideProgress();
 				(conf.success || xg.index.quickadd.onDefaultServerResponse)(response);
 			});
+		};
 
-			self.hideDialog();
-			self.showProgress(
-				conf.title || xg.uploader.nls.text('uploadingLabel'),
-				conf.text || xg.uploader.nls.text('uploadingInstructions'),
-				function () {
-					xg.shared.IframeUpload.stop();
-					self.hideProgress();
-					(conf.cancel||self.cancelDialog)();
-				}
-			);
+		self.hideDialog();
+		self.showProgress(
+			conf.title || xg.uploader.nls.text('uploadingLabel'),
+			conf.text || xg.uploader.nls.text('uploadingInstructions'),
+			function () {
+				item.isCancelled = true;
+				if (item.request) { item.request.abort(); }
+				xg.shared.IframeUpload.stop();
+				restore();
+				self.hideProgress();
+				(conf.cancel||self.cancelDialog)();
+			}
+		);
+		loadUploads(function() {
+			if (item.isCancelled) { return; }
+			if (! window.xgUploads || ! form.getAttribute('data-upload')) { submit(); return; }
+			var settings = JSON.parse(form.getAttribute('data-upload')), bar = document.createElement('progress');
+			bar.max = 1;
+			bar.value = 0;
+			xg.$('.spinner_msg', dojo.byId('xg_quickadd_spinner')).appendChild(bar);
+			xgUploads.prepare(form, settings, function(part) { bar.value = part; }, item).then(function(sentFields) {
+				fields = sentFields;
+				if (item.isCancelled) { restore(); } else { submit(); }
+			}, function(error) {
+				if (item.isCancelled) { return; }
+				self.hideProgress();
+				xg.index.util.FormHelper.showErrorMessages(form, {x : settings.texts[error.code] || settings.texts.failed});
+				self.showDialog();
+			});
 		});
 	}
+
+	/** Loads the script that sends files, which the dialogs need only when something is added. */
+	var loadUploads = function(callback) {
+		if (window.xgUploads) { callback(); return; }
+		var script = document.createElement('script');
+		script.src = xg.shared.util.cdn('/xn_resources/widgets/shared/js/uploads.js');
+		script.onload = script.onerror = callback;
+		document.head.appendChild(script);
+	}
+
 	// The same as submitForm() but uses XHR as a transport (instead of iframe). Implies no input type=file fields.
 	xg.index.quickadd.submitFormXhr = function(conf) {
 		setTimeout(function(){ // setTimeout should prevent spinner freezing

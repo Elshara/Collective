@@ -164,23 +164,24 @@
      * Sends the files that are chosen in a form, and names them in hidden fields instead.
      *
      * @param onProgress function  receives a number from 0 to 1
+     * @param item object  (optional) set item.isCancelled to stop
      * @return promise  is rejected with an error whose property "code" names a text of the settings
      */
-    async function prepare(form, settings, onProgress) {
+    async function prepare(form, settings, onProgress, item) {
         form.querySelectorAll('.xg_upload_hidden').forEach(function (field) { field.remove(); });
         var fields = Array.prototype.filter.call(form.querySelectorAll('input[type=file]'), function (field) { return field.name && ! field.disabled && field.files.length === 1; });
         var all = fields.reduce(function (sum, field) { return sum + field.files[0].size; }, 0), before = 0;
         for (var field of fields) {
             var file = field.files[0], isVideo = field.hasAttribute('data-video');
             var facts = isVideo ? await inspectVideo(file) : null;
-            var key = await send(file, settings, function (part) { onProgress(Math.min(1, (before + part * file.size) / all)); });
+            var key = await send(file, settings, function (part) { onProgress(Math.min(1, (before + part * file.size) / all)); }, item);
             before += file.size;
             addHidden(form, 'uploaded[' + field.name + ']', key);
             addHidden(form, 'uploadedName[' + field.name + ']', file.name);
             if (! facts) { continue; }
             addHidden(form, 'duration', facts.duration);
             if (facts.poster) {
-                addHidden(form, 'uploaded[poster]', await send(facts.poster, settings, function () { }));
+                addHidden(form, 'uploaded[poster]', await send(facts.poster, settings, function () { }, item));
                 addHidden(form, 'uploadedName[poster]', 'poster.jpg');
             }
         }

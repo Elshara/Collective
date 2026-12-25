@@ -300,8 +300,8 @@ class Photo_AlbumController extends W_Controller {
         $this->numPhotos = $photosData['numPhotos'];
         Photo_FullNameHelper::initialize(array_merge(array($this->album), (array) $this->photos));
         Photo_ContentHelper::sortByAttribute($this->photos, $photoIds);
-        if ($this->album->my->photoCount != xg_count($this->photos)) {
-            $this->album->my->photoCount = xg_count($this->photos);
+        if ($this->isOwner && $this->album->my->photoCount != $this->numPhotos) {
+            $this->album->my->photoCount = $this->numPhotos;
             $this->album->save();
         }
         if($_GET['rss']=='yes'){

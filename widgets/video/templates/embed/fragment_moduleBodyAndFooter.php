@@ -1,13 +1,14 @@
 <?php
-/** TODO: docs [Thomas David Baker 2007-03-28]
- * @param $videos
- * @param $columnCount
- * @param $embed
- * @param $numVideos
+/**
+ * The body and the footer of the Videos module.
+ *
+ * @param $videos array  the Videos to show
+ * @param $columnCount integer  how wide the module is
+ * @param $embed XG_Embed  the settings of the module
+ * @param $numVideos integer  how many videos there are
  */
 ?>
 <?php
-XG_App::includeFileOnce('/lib/XG_FacebookHelper.php');
 if (xg_count($videos) && $embed->get('videoNum') != 0) {
 ?>
 <div class="xg_module_body body_large">
@@ -57,15 +58,7 @@ if ($numVideos && $embed->get('videoNum') == 0 && $embed->isOwnedByCurrentUser()
 <?php
 } else if (xg_count($videos)) { 
     $viewAllUrl = $embed->getType() == 'profiles' ? $this->_buildUrl('video', 'listForContributor', array('screenName' => $embed->getOwnerName())) : $this->_buildUrl('video', 'index');
-    if (XG_FacebookHelper::isAppEnabled('video')) { ?>
-        <div class="xg_module_body xg_module_facebook">
-            <p class="left">
-                <small><img src="<?= qh(xg_cdn('/xn_resources/widgets/index/gfx/icon/facebook.gif')) ?>"><a href="<?= qh(XG_FacebookHelper::getFacebookEmbedAppUrl('video')) ?>"><?= xg_html('FACEBOOK_ADD_TO_FACEBOOK') ?></a></small>
-            </p>
-            <p class="right"><small><a href="<?= xnhtmlentities($viewAllUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></small></p>
-        </div>
-    <?php 
-    } else { ?>
+    ?>
         <div class="xg_module_foot">
             <ul>
                 <?php if (Video_SecurityHelper::checkCurrentUserCanAddVideos(XN_Profile::current()) == NULL) { ?>
@@ -74,6 +67,5 @@ if ($numVideos && $embed->get('videoNum') == 0 && $embed->isOwnedByCurrentUser()
                 <li class="right"><a href="<?= xnhtmlentities($viewAllUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></li>
             </ul>
         </div>
-    <?php 
-    }
+<?php
 } ?>

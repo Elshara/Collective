@@ -46,7 +46,6 @@ class Music_TrackController extends W_Controller {
             $this->render('error', 'index');
             return;
         }
-        XG_MediaUploaderHelper::setUsingMediaUploader(false);
         // we might have come here because the previous upload failed
         $this->hideBulkUploaderReferences = W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes';
         $this->sizeLimitError       = $_GET['sizeLimitError'];
@@ -64,7 +63,7 @@ class Music_TrackController extends W_Controller {
     }
 
     /**
-     * Displays the applet-based uploader.
+     * Displays the uploader for many songs.
      */
     public function action_newWithUploader() {
         if (W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes') {
@@ -73,7 +72,6 @@ class Music_TrackController extends W_Controller {
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
         XG_SecurityHelper::redirectIfNotMember();
         if ($this->error = Music_SecurityHelper::checkCurrentUserCanAddMusic($this->_user)) { return $this->render('error', 'index'); }
-        XG_MediaUploaderHelper::setUsingMediaUploader(true);
         $this->addToMainPlaylist = $_GET['isMainPlaylist'];
         $this->playlistId = $_GET['playlistId'];
         $playlist = Music_PlaylistHelper::loadOrCreatePlaylist($this->playlistId, $this->addToMainPlaylist, $this->getUploadHelpers());
@@ -85,6 +83,7 @@ class Music_TrackController extends W_Controller {
             'type' => 'music',
             'uploadUrl' => $this->_widget->buildUrl('track', 'createWithUploader', array('isMainPlaylist'=>$this->addToMainPlaylist, 'playlistId' => $this->playlistId)),
             'maxItems' => $this->maxItems,
+            'simpleUrl' => $this->_buildUrl('track', 'new', array('isMainPlaylist' => $this->addToMainPlaylist, 'playlistId' => $this->playlistId)),
             'successUrl' => $this->_buildUrl('playlist', 'edit', array('id' => $playlist->id, 'uploaded' => 1)));
     }
 

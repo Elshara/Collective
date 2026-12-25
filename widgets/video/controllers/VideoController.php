@@ -12,19 +12,14 @@ class Video_VideoController extends W_Controller {
     const NUM_COMMENTS_DETAILVIEW  = 10;
     const NUM_THUMBS_RSS = 5;
     const APPROVAL_PAGE_SIZE = 6;
-    /** The width in pixels of an embed that turns off the 'related videos' strip on the right side */
-    const EMBED_RELATED_THRESHHOLD_WIDTH = 540;
-    /** Invalidation condition indicating that the video-player logo has been updated. */
-    const PLAYER_LOGO_CHANGED = 'PLAYER_LOGO_CHANGED';
+
+    /** What was wrong when createVideo() returned null, as plain text. */
+    private $problem;
 
     public function action_overridePrivacy($action) {
         return
-            // Player feeds implement their own privacy mechanism [Jon Aquino 2006-12-09]
-            $action == 'showPlayerConfig' ||
-            $action == 'showFacebookPlayerConfig' ||
-            // Called by the video transcoder [Jon Aquino 2006-10-24]
-            $action == 'conversionUpdated' ||
-
+            // This page checks the access code itself
+            $action == 'embeddable' ||
             (! XG_App::appIsPrivate() && $action == 'rss') ||
             (! XG_App::appIsPrivate() && $action == 'listFavorites' && $_GET['rss'] == 'yes') ||
             (! XG_App::appIsPrivate() && $action == 'listForContributor' && $_GET['rss'] == 'yes') ||
@@ -81,61 +76,22 @@ class Video_VideoController extends W_Controller {
         return $result;
     }
 
-    // @todo Move these queries out of the controller and into, for example, Video or VideoHelper.
-    // Is there a reason they are actions instead of normal functions? [Jon Aquino 2007-06-26]
-
-    public function action_getMostRecentVideo() {
-       $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
-       $query->filter('my->approved', '=', 'Y');
-       return $query->uniqueResult();
-    }
-
-    public function action_getMostRecentLocalVideo($screenName = NULL) {
-       $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
-       $query->filter('my->approved', '=', 'Y');
-       $query->filter('my->videoAttachment', '!=', NULL);
-       if ($screenName) {
-           $query->filter('contributorName', 'eic', $screenName);
-       }
-       return $query->uniqueResult();
-    }
-
-    public function action_getMostRecentPromotedVideo() {
-       XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
-       if (! XG_PromotionHelper::areQueriesEnabled()) { return null; }
-       $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
-       XG_PromotionHelper::addPromotedFilterToQuery($query);
-       $query->filter('my->approved', '=', 'Y');
-       return $query->uniqueResult();
-    }
-
-    public function action_getMostRecentPromotedLocalVideo($screenName = NULL) {
-       XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
-       if (! XG_PromotionHelper::areQueriesEnabled()) { return null; }
-       $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
-       XG_PromotionHelper::addPromotedFilterToQuery($query);
-       $query->filter('my->approved', '=', 'Y');
-       $query->filter('my->videoAttachment', '!=', NULL);
-       if ($screenName) {
-           $query->filter('contributorName', 'eic', $screenName);
-       }
-       return $query->uniqueResult();
-    }
-
-    public function action_getHighestRatedVideo() {
-       $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[Video_VideoHelper::SORT_ORDER_HIGHESTRATED], false);
-       $query->filter('my->approved', '=', 'Y');
-       return $query->uniqueResult();
-    }
-
-    public function action_getHighestRatedLocalVideo($screenName = NULL) {
-       $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[Video_VideoHelper::SORT_ORDER_HIGHESTRATED], false);
-       $query->filter('my->approved', '=', 'Y');
-       $query->filter('my->videoAttachment', '!=', NULL);
-       if ($screenName) {
-           $query->filter('contributorName', 'eic', $screenName);
-       }
-       return $query->uniqueResult();
+    /**
+     * Returns the first video of a list, for the player on other websites.
+     *
+     * @param $list string  most_recent, highest_rated, or promoted
+     * @param $screenName string  (optional) whose videos to choose from
+     * @return XN_Content|W_Content  the Video, or null if there is none
+     */
+    private function firstVideo($list, $screenName = null) {
+        if ($list == 'promoted' && ! XG_PromotionHelper::areQueriesEnabled()) { return null; }
+        $query = Video_VideoHelper::query(null, 1, 1, $this->sorts[$list == 'highest_rated' ? Video_VideoHelper::SORT_ORDER_HIGHESTRATED : Video_VideoHelper::SORT_ORDER_MOSTRECENT], false);
+        $query->filter('my->approved', '=', 'Y');
+        $query->filter('my->visibility', '=', 'all');
+        if ($list == 'promoted') { XG_PromotionHelper::addPromotedFilterToQuery($query); }
+        if (mb_strlen((string) $screenName)) { $query->filter('contributorName', 'eic', $screenName); }
+        $videos = $query->execute();
+        return $videos ? reset($videos) : null;
     }
 
     public function action_index() {
@@ -221,13 +177,6 @@ class Video_VideoController extends W_Controller {
         }
     }
 
-    public function action_gfx() {
-        Video_LogHelper::log('debug: ' . Video_HttpHelper::currentUrl());
-        Video_LogHelper::log('referrer: ' . $_SERVER['HTTP_REFERER']);
-        Video_LogHelper::log('screen name: ' . $this->_user->screenName);
-    }
-
-
     public function action_listForApproval() {
         $this->pageSize = self::APPROVAL_PAGE_SIZE;
         if ($this->error = Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
@@ -258,10 +207,11 @@ class Video_VideoController extends W_Controller {
         $this->videos = $query->execute();
         $this->title = xg_text('LATEST_VIDEOS');
         foreach ($this->videos as $video) {
+            $thumbnail = '';
             if ($video->my->previewFrame) {
                 ob_start(); ?>
                 <a href="<?php echo $this->_buildUrl('video', 'show') . '?id=' . $video->id ?>">
-                    <img src="<?php echo xnhtmlentities(Video_HtmlHelper::addParamToUrl(Video_VideoHelper::previewFrameUrl($video), 'width', 320, false)) ?>" width="320" alt="<?= xg_html('THUMBNAIL') ?>" />
+                    <img src="<?php echo xnhtmlentities(Video_HtmlHelper::addParamToUrl(xg_absolute_url(Video_VideoHelper::previewFrameUrl($video)), 'width', 320, false)) ?>" width="320" alt="<?= xg_html('THUMBNAIL') ?>" />
                 </a>
                 <?php
                 $thumbnail = trim(ob_get_contents()) . '<br />';
@@ -484,39 +434,8 @@ class Video_VideoController extends W_Controller {
     }
 
 
-    public function action_conversionStatus() {
-        try {
-            $video = Video_ContentHelper::findByID('Video', $_GET['id']);
-        } catch (Exception $e) {
-            // Video likely deleted in conversionUpdated because of an error during conversion [Jon Aquino 2006-12-19]
-            Video_JsonHelper::outputAndExit(array('conversionStatus' => 'failed'));
-        }
-        if ($this->error = Video_SecurityHelper::checkVisibleToCurrentUser($this->_user, $video)) {
-            $this->render('error', 'index');
-            return;
-        }
-        if ($video->my->conversionStatus != 'complete') {
-            Video_JsonHelper::outputAndExit(array('conversionStatus' => $video->my->conversionStatus));
-        }
-        ob_start();
-        $this->renderPartial('fragment_player', array('video' => $video, 'autoplay' => false, 'layout' => 'on_detail_page'));
-        $playerHtml = trim(ob_get_contents());
-        ob_end_clean();
-        Video_JsonHelper::outputAndExit(array(
-                'conversionStatus' => $video->my->conversionStatus,
-                'playerHtml' => $playerHtml,
-                'sharable' => Video_PrivacyHelper::canCurrentUserSeeShareLinks($video),
-                'embeddable' => Video_SecurityHelper::isEmbeddable($video),
-                'appPrivacyType' => Video_PrivacyHelper::getPrivacyType(),
-                'embedHtml' => $this->embedCode));
-    }
-
-
     public function action_show() {
         XG_App::includeFileOnce('/lib/XG_CommentHelper.php');
-        if ($_GET['open_share_dialog'] == 'yes') {
-            XG_SecurityHelper::redirectIfNotMember();
-        }
         try {
             $this->video = Video_ContentHelper::findByID('Video', $_GET['id']);
         } catch (Exception $e) {
@@ -524,8 +443,6 @@ class Video_VideoController extends W_Controller {
             $mainWidget->dispatch('error','404');
             exit;
         }
-
-        $this->showRelated = false;
 
         if (!$this->_user->isLoggedIn()) {
             //  Users not logged in can see a cached page
@@ -543,34 +460,17 @@ class Video_VideoController extends W_Controller {
         if (XG_CommentHelper::feedAvailable($this->video)) {
             $this->commentFeedUrl = $this->_buildUrl('comment', 'feed', array('attachedTo' => $this->video->id, 'xn_auth' => 'no'));
         }
-        $this->title = xg_text('VIDEO_DETAILS');
+        $this->title = mb_strlen((string) $this->video->title) ? $this->video->title : xg_text('VIDEO_BY_X', Video_FullNameHelper::fullName($this->video->contributorName));
         $this->pageSize = self::NUM_COMMENTS_DETAILVIEW;
         $commentResults = Video_CommentHelper::getCommentsFor($this->video->id, $_GET['page'], $this->pageSize);
         $this->commentQuery = $commentResults['query'];
         $this->comments = $commentResults['comments'];
         $this->numComments = $commentResults['numComments'];
-        $this->withLocation = ! is_null($this->video->my->lat);
-        ob_start();
-        $this->renderPartial('fragment_player', array('video' => $this->video, 'embedVisible' => Video_PrivacyHelper::canCurrentUserSeeShareLinks($this->video)?'on':'off','autoplay' => $_GET['autoplay'] != 'no' && $_GET['open_share_dialog'] != 'yes', 'layout' => 'on_detail_page'));
-        $this->playerHtml = trim(ob_get_contents());
-        ob_end_clean();
-        if (preg_match('/(width)([:=" ]*)(\d+)/u', $this->playerHtml, $matches)) {
-            $this->embedWidth = $matches[3];
-        }
-        if ($this->video->my->conversionStatus == 'in progress') {
-            $this->embedWidth = '450';
-        }
 
-        $related = Video_VideoHelper::getRelatedVideos($this->_user,$this->video,5);
+        $related = Video_VideoHelper::getRelatedVideos($this->_user, $this->video, 5);
         $this->relatedVideos = $related['videos'];
         $this->relatedTitle = $related['title'];
 
-        if ($this->relatedVideos && $this->embedWidth < self::EMBED_RELATED_THRESHHOLD_WIDTH) {
-            $this->showRelated = true;
-        }
-
-        // Unlike photos, videos calls incrementViewCount immediately instead of after a 5-second
-        // delay; otherwise the video may stutter. [Jon Aquino 2008-02-04]
         // TODO: Move this call before the setCaching() call; otherwise it won't be called
         // when the page is cached. But this would greatly increase the number of saves,
         // which will cause heavy database load on very active networks like thisis50. [Jon Aquino 2008-04-09]
@@ -580,14 +480,8 @@ class Video_VideoController extends W_Controller {
         $this->video->save();
         XG_App::setInvalidateFromHooks(true);
 
-        $this->context          = isset($_GET['context'])?$_GET['context']:'user';
-
-        $friendStatusArray = Video_UserHelper::getFriendStatusFor($this->_user, array($this->video->contributorName));
-        $this->friendStatus = $friendStatusArray[$this->video->contributorName];
-        if ($_GET['test_conversion_status']) { $this->video->my->conversionStatus = $_GET['test_conversion_status']; }
         Video_FullNameHelper::initialize(array_merge((array) $this->comments, (array) $this->relatedVideos, array($this->video)));
         $this->tags = XG_TagHelper::getTagNamesForObject($this->video);
-
 
         // get tags for user if they're admin/NC or contributor
         if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->video)) {
@@ -596,85 +490,26 @@ class Video_VideoController extends W_Controller {
     }
 
     /**
-     * the facebook player config; use the facebook contentMode setting,
-     * obtain the appropriate video and then dispatch showPlayerConfig
-     */
-    public function action_showFacebookPlayerConfig() {
-        if (! Video_SecurityHelper::canAccessEmbeddableData($_GET)) {
-            throw new Exception("Not allowed");
-        }
-        try {
-            XG_App::includeFileOnce('/lib/XG_FacebookHelper.php');
-            $dispType = XG_FacebookHelper::getFacebookDisplayType('video');
-            if ($dispType === 'promoted') {
-                $video = self::action_getMostRecentPromotedLocalVideo();
-            } else if ($dispType === 'rated') {
-                $video = self::action_getHighestRatedLocalVideo();
-            } else {
-                $video = self::action_getMostRecentLocalVideo();
-            }
-            if (! is_object($video)) { throw new Exception("Returned video was not an object"); }
-        } catch (Exception $e) {
-            error_log('Error retrieving video content for Facebook player config: ' . $e->getMessage());
-            exit;
-        }
-        $this->_widget->dispatch('video', 'showPlayerConfig', array(array_merge($_GET, array('id' => $video->id))));
-    }
-
-
-    /**
-     * Displays the config XML for the video player.
+     * Shows a video inside a frame, usually on another website.
      *
      * Expected GET parameters:
-     *     id - ID of the video, or null for a blank video player (used in the Widget Gallery page)
-     *     internalView -
-     *     x - access code, for private apps
+     *     id - content ID of the video; or
+     *     list - which video to show: most_recent (default), highest_rated, or promoted
+     *     contributorName - (optional) whose videos to choose from
+     *     x - access code, for networks whose videos are not public
+     *     autoplay - whether the video starts by itself
+     *     and settings for a preview: see XG_EmbeddableHelper::startPage() and brand()
      */
-    public function action_showPlayerConfig($args = array()) {
-        foreach ($args as $k => $v) { $_GET[$k] = $v; }
+    public function action_embeddable() {
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        if (! Video_SecurityHelper::canAccessEmbeddableData($_GET)) { throw new Exception("Not allowed"); }
-                if ($_GET['internalView'] != 'true') {
-            header("Content-Type: text/xml");
-                }
+        $this->video = null;
+        $this->options = $_GET;
+        if (! Video_SecurityHelper::canAccessEmbeddableData($_GET)) { return; }
         if ($_GET['id']) {
-            $video = Video_ContentHelper::findByID('Video', $_GET['id']);
-            if (! Video_SecurityHelper::isEmbeddable($video) && Video_SecurityHelper::failed(Video_SecurityHelper::checkVisibleToCurrentUser($this->_user, $video))) {
-                throw new Exception();
-            }
-            ob_start();
-            $this->_widget->dispatch('video', 'embeddableProper', array(array('id' => $video->id, 'width' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_WIDTH, 'height' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_HEIGHT, 'includeFooterLink' => true)));
-            $this->embedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-            ob_end_clean();
-            $this->videoAttachmentUrl = Video_VideoHelper::videoAttachmentUrl($video);
-            $this->previewFrameUrl = Video_VideoHelper::previewFrameUrl($video);
-            $this->videoSizeInBytes = $video->my->videoSizeInBytes;
-            $this->videoId = $video->id;
-        }
-    }
-
-    /**
-     * Displays the video player in full-screen mode.
-     *
-     * Expected GET variables:
-     *     id - the ID of the Video object
-     */
-    public function action_showFullScreen() {
-        $this->id = $_GET['id'];
-    }
-
-    public function action_adjacentVideo() {
-        try {
-            $video = Video_ContentHelper::findByID('Video', $_GET['id']);
-            $adjacentVideos = Video_VideoHelper::adjacentVideos($this->_user, $_GET['direction'] == 'previous' ? '<' : '>', $video, $_GET['idToFilterOut']);
-            if (xg_count($adjacentVideos) == 0) { Video_JsonHelper::outputAndExit(array('found' => false, 'more' => false)); }
-            ob_start();
-            $this->renderPartial('fragment_thumbnailForScrolling', array('video' => $adjacentVideos[0]));
-            $html = trim(ob_get_contents());
-            ob_end_clean();
-            Video_JsonHelper::outputAndExit(array('found' => true, 'more' => xg_count($adjacentVideos)>1, 'id' => $adjacentVideos[0]->id, 'html' => $html));
-        } catch (Exception $e) {
-            Video_JsonHelper::handleExceptionInAjaxCall($e);
+            try { $this->video = Video_ContentHelper::findByID('Video', $_GET['id']); } catch (Exception $e) { }
+            if ($this->video && ! Video_SecurityHelper::isEmbeddable($this->video)) { $this->video = null; }
+        } else {
+            $this->video = $this->firstVideo($_GET['list'], $_GET['contributorName']);
         }
     }
 
@@ -788,13 +623,6 @@ class Video_VideoController extends W_Controller {
         }
         $this->bodyId = 'add-photos';
         $this->tags = XG_TagHelper::getTagsForUser($this->_user->screenName, 25);
-        $this->filename = $_GET['filename'];
-        if (!$this->video->title && $this->filename) {
-            $prefix = explode('.',$this->filename);
-            if (count($prefix)) {
-                $this->video->title = $prefix[0];
-            }
-        }
     }
 
     public function action_update() {
@@ -811,7 +639,7 @@ class Video_VideoController extends W_Controller {
     }
 
     /**
-     * Displays the form for a new video.
+     * Displays the form for uploading a video.
      *
      * @param $error string  An error message to display (optional).
      */
@@ -821,47 +649,30 @@ class Video_VideoController extends W_Controller {
             $this->render('error', 'index');
             return;
         }
-        XG_MediaUploaderHelper::setUsingMediaUploader(false);
         $this->errors = $error ? array($error) : NULL;
-        $this->bodyId = 'add-photos';
         $this->hideBulkUploaderReferences = W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes';
-        if (!Video_SecurityHelper::isApprovalRequired() ||
-            !Video_SecurityHelper::failed(Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user))) {
-            $this->uploadingFragment = 'fragment_uploadingUnmoderated';
-        } else {
-            $this->uploadingFragment = 'fragment_uploadingModerated';
-        }
-        if ($_GET['test_approval_required']) {
-            $this->uploadingFragment = $_GET['test_approval_required'] == 'yes' ? 'fragment_uploadingModerated' : 'fragment_uploadingUnmoderated';
-        }
-        $this->tags = XG_TagHelper::getTagsForUser($this->_user->screenName, 25);
-        $app = XN_Application::load();
-        $this->appName = $app->name;
     }
 
     /**
-     * Displays the applet-based uploader.
+     * Displays the uploader for many videos.
      */
     public function action_newWithUploader() {
         if (W_Cache::getWidget('main')->config['hideBulkUploader'] == 'yes') {
             $this->redirectTo('new');
         }
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
         XG_SecurityHelper::redirectIfNotMember();
         if ($this->error = Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user)) { return $this->render('error', 'index'); }
-        XG_MediaUploaderHelper::setUsingMediaUploader(true);
     }
 
     /**
-     * Redirects to the Media Uploader or the simple uploader, depending on the
-     * capabilities of the browser. The current GET parameters will be preserved.
+     * Redirects to the page for adding videos.
      */
     public function action_chooseUploader() {
         W_Cache::getWidget('main')->dispatch('mediauploader', 'chooseUploader');
     }
 
     /**
-     * Displays the form for a new embedded video.
+     * Displays the form for adding a video of another website.
      *
      * @param $error string  An error message to display (optional).
      */
@@ -872,39 +683,8 @@ class Video_VideoController extends W_Controller {
             return;
         }
         $this->errors = $error ? array($error) : NULL;
-        $this->bodyId = 'add-photos';
-        if (!Video_SecurityHelper::isApprovalRequired() ||
-            !Video_SecurityHelper::failed(Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user))) {
-            $this->uploadingFragment = 'fragment_uploadingUnmoderated';
-        } else {
-            $this->uploadingFragment = 'fragment_uploadingModerated';
-        }
-        if ($_GET['test_approval_required']) {
-            $this->uploadingFragment = $_GET['test_approval_required'] == 'yes' ? 'fragment_uploadingModerated' : 'fragment_uploadingUnmoderated';
-        }
-        $this->tags = XG_TagHelper::getTagsForUser($this->_user->screenName, 25);
         $this->embedCode = $_REQUEST['embedCode'];
-        $app = XN_Application::load();
-        $this->appName = $app->name;
     }
-
-
-    /**
-     * Displays the information for submitting a video by phone or email.
-     *
-     */
-    public function action_addByPhone($error = NULL) {
-        XG_SecurityHelper::redirectIfNotMember();
-        if ($this->error = Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->errors = $error ? array($error) : NULL;
-        $this->bodyId = 'add-photos';
-        $app = XN_Application::load();
-        $this->appName = $app->name;
-    }
-
 
     /**
      * AJAX action for accessing the internal geocoder.
@@ -926,89 +706,60 @@ class Video_VideoController extends W_Controller {
     }
 
 
-    public function action_testYouTubeThumbnailExtractionScript() {
-        header('Content-Type: text/plain');
-        var_dump(Video_VideoHelper::embedPreviewFrameUrlAndMimeType('<object width="425" height="350"><param name="movie" value="http://www.youtube.com/v/2KrdBUFeFtY"></param><embed src="http://www.youtube.com/v/2KrdBUFeFtY" type="application/x-shockwave-flash" width="425" height="350"></embed></object>'));
-    }
-
-
-    public function action_testNingThumbnailExtractionScript() {
-        header('Content-Type: text/plain');
-        var_dump(Video_VideoHelper::embedPreviewFrameUrlAndMimeType('<embed src="http://networkcreators.ning.com/xn_resources/widgets/video/flvplayer/flvplayer.swf" FlashVars="config_url=http%3A%2F%2Fnetworkcreators.ning.com%2Fvideo%2Fvideo%2FshowPlayerConfig%3Fid%3D492224%3AVideo%3A188%26x%3DWaLpQm98u1aIP67Av7KvBiutbQ4zGNXE&share_btn=off&fullscreen_btn=off&app_link=on" width="426" height="356" scale="noscale" wmode="window" type="application/x-shockwave-flash" pluginspage="http://www.macromedia.com/go/getflashplayer"> <noembed>Ning Visualization</noembed> </embed>'));
-    }
-
     /**
-     * The uploaded file (if any) is expected to be a post variable named "file".
+     * Adds a video that has been uploaded, or that another website shows.
      *
-     * @param $uploadName The name of the POST variable for the uploaded data (if any)
-     * @param $args       Other arguments (typically $_POST): title, description, visibility,
-     *                    locationType, address, lat, lng, zoomLevel, tags, embedCode
-     * @return the newly created Video, or null if an error occurred.
+     * @param $uploadName string  name of the field with the file
+     * @param $args array  other arguments, usually $_POST: embedCode (the address of the video on another website, or its code for embedding),
+     *                    title, description, visibility, locationType, address, lat, lng, zoomLevel, tags
+     * @return W_Content  the new Video, or null if there was a problem, which is described by $this->problem
      */
     private function createVideo($uploadName, $args) {
+        $this->problem = null;
         $video = Video::create();
-        Video_VideoHelper::setApproved($video,
-                                       !Video_SecurityHelper::failed(Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) ||
-                                       !Video_SecurityHelper::isApprovalRequired() ? 'Y' : 'N');
-        if ($args['embedCode']) {
-            if (Video_VideoHelper::embedCount($args['embedCode']) > 1) { throw new Exception('More than one embed code specified'); }
-            $video->my->embedCode = Video_HtmlHelper::scrub(mb_substr($args['embedCode'], 0, 4000));
-            if ($embedPreviewFrameUrlAndMimeType = Video_VideoHelper::embedPreviewFrameUrlAndMimeType($args['embedCode'])) {
-                try {
-                    $previewFrame = VideoPreviewFrame::createFromUrl($embedPreviewFrameUrlAndMimeType['url'], $embedPreviewFrameUrlAndMimeType['mimeType']);
-                    $video->my->previewFrame = $previewFrame->id;
-                } catch (Exception $e) {
-                    error_log($e->getMessage());
-                    error_log($e->getTraceAsString());
-                }
-            }
-        } elseif ($_POST[$uploadName . ':status']) {
-            XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-            Video_VideoHelper::conversionFailed($video, XG_FileHelper::uploadErrorMessage($_POST[$uploadName . ':status']) . ' (status ' . $_POST[$uploadName . ':status'] . ')');
-        } elseif ($_POST[$uploadName]) {
-            $sourceVideoAttachment = VideoAttachment::create($_POST[$uploadName], $video, TRUE, $uploadName);
-            $sourceVideoAttachment->save();
-            $video->my->sourceVideoAttachment = $sourceVideoAttachment->id;
-            $video->my->conversionStatus = 'in progress';
+        Video_VideoHelper::setApproved($video, Video_SecurityHelper::passed(Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) || ! Video_SecurityHelper::isApprovalRequired() ? 'Y' : 'N');
+        $videoAttachment = $previewFrame = null;
+        if (mb_strlen(trim((string) $args['embedCode']))) {
+            $this->_widget->includeFileOnce('/lib/helpers/Video_ImportHelper.php');
+            $found = Video_ImportHelper::find($args['embedCode']);
+            if (! $found['embed']) { $this->problem = xg_text('VIDEO_WEBSITE_NOT_SUPPORTED'); return null; }
+            if ($found['isBlocked']) { $this->problem = xg_text('VIDEO_CANNOT_BE_EMBEDDED'); return null; }
+            if (! mb_strlen(trim((string) $args['title']))) { $args['title'] = $found['title']; }
+            if (! mb_strlen(trim((string) $args['description']))) { $args['description'] = xnhtmlentities($found['description']); }
+            $video->my->embedCode = $found['embed']->html((string) $args['title']);
+            if ($found['duration']) { $video->my->duration = $found['duration']; }
+            if ($found['picture']) { $previewFrame = VideoPreviewFrame::createFromData($video, $found['picture'], $args['title']); }
         } else {
-            Video_VideoHelper::conversionFailed($video, xg_text('NEITHER_FILE_NOR_EMBED_CODE'));
-        }
-        if ($video->my->conversionStatus == 'failed') {
-            Video_VideoHelper::delete($video);
-            return null;
-        }
-        if ($_POST['featureOnMain']) {
-            XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
-            if (XG_PromotionHelper::currentUserCanPromote($video)) {
-                XG_PromotionHelper::promote($video);
-            }
-        }
-        $this->updateWithPostValuesAndSave($video, $args);
-
-        if ($sourceVideoAttachment) {
-            $sourceVideoAttachment->my->video = $video->id;
-            $sourceVideoAttachment->save();
+            XG_App::includeFileOnce('/lib/XG_FileHelper.php');
+            if ($_POST[$uploadName . ':status']) { $this->problem = XG_FileHelper::uploadErrorMessage($_POST[$uploadName . ':status']); return null; }
+            if (! $_POST[$uploadName]) { $this->problem = xg_text('CHOOSE_VIDEO_FILE'); return null; }
+            if (! Video_VideoHelper::isPlayable($_POST[$uploadName . ':type'])) { $this->problem = xg_text('VIDEO_FORMAT_NOT_SUPPORTED'); return null; }
+            if (! mb_strlen(trim((string) $args['title']))) { $args['title'] = trim(str_replace('_', ' ', preg_replace('@^.*[/\\\\]|\.\w+$@u', '', $_POST[$uploadName]))); }
+            $videoAttachment = VideoAttachment::create($_POST[$uploadName], $video, false, $uploadName);
+            $videoAttachment->save();
+            $video->my->videoAttachment = $videoAttachment->id;
+            $video->my->videoSizeInBytes = (int) $_POST[$uploadName . ':size'];
+            // The browser has measured the video, and has taken a picture out of it: see uploads.js
+            if ((int) $_POST['duration'] > 0) { $video->my->duration = min(86400000, (int) $_POST['duration']); }
+            if ($_POST['poster'] && ! $_POST['poster:status'] && mb_substr((string) $_POST['poster:type'], 0, 6) === 'image/') { $previewFrame = VideoPreviewFrame::create($video, 'poster'); }
+            $video->my->conversionStatus = 'complete';
         }
         if ($previewFrame) {
-            $previewFrame->my->video = $video->id;
             $previewFrame->save();
+            $video->my->previewFrame = $previewFrame->id;
         }
-        // This should be after the preview frame is saved so it can be used in
-        // the "awaiting approval" message
-        if ($args['embedCode'] && $video->my->approved == 'N') {
-            Video_MessagingHelper::videoAwaitingApproval($video, $this->_user->screenName);
+        if ($_POST['featureOnMain'] && XG_PromotionHelper::currentUserCanPromote($video)) { XG_PromotionHelper::promote($video); }
+        $this->updateWithPostValuesAndSave($video, $args);
+        foreach (array_filter(array($videoAttachment, $previewFrame)) as $part) {
+            // Load it again, because its privacy may have been changed together with that of the video
+            $part = Video_ContentHelper::findByID($part->type, $part->id);
+            $part->my->video = $video->id;
+            $part->save();
         }
-
-        if ($video->my->conversionStatus == 'in progress') {
-            $url = '/content(id=' . $video->my->sourceVideoAttachment . ')/convert';
-            $postData = '<conversion xmlns="http://www.ning.com/atom/1.0"><callback>' . xg_xmlentities(XG_SecurityHelper::addCsrfToken($this->_buildUrl('video', 'conversionUpdated', '?id=' . $video->id))) . '</callback><specification>flv</specification></conversion>';
-            XN_REST::post($url, $postData);
-        }
+        if ($video->my->approved == 'N') { Video_MessagingHelper::videoAwaitingApproval($video, $this->_user->screenName); }
         $user = Video_UserHelper::load($this->_user);
         // BAZ-3343 You only get credit for videos once they are approved.
-        if ($video->my->approved !== 'N') {
-        	Video_VideoHelper::updateVideoCount($user, false);
-        }
+        if ($video->my->approved !== 'N') { Video_VideoHelper::updateVideoCount($user, false); }
         Video_UserHelper::set($user, 'lastUploadOn', date('c'), XN_Attribute::DATE);
         $user->save();
         self::logVideoCreation($video);
@@ -1017,53 +768,33 @@ class Video_VideoController extends W_Controller {
 
     // handler for the "quick post" feature
     public function action_createQuick () { # void
-        if ($_POST['embedCode']) {
-            if (preg_match('#^\s*(https?://\S+)#', $_POST['embedCode'], $m)) { // quick check that embedCode looks like URL
-                $this->_widget->includeFileOnce('/lib/helpers/Video_ImportHelper.php');
-                if ( !($info = Video_ImportHelper::parseVideoUrl(trim($m[1]))) || !$info['embedCode'] ) {
-                    $this->status = 'fail';
-                    $this->message = xg_html('CANNOT_ADD_YOUR_VIDEO_FROM_URL');
-                    $this->render('blank');
-                    return;
-                }
-                $_POST['embedCode'] = $info['embedCode'];
-                $_POST['title'] = $info['title'];
-                $_POST['description'] = $info['description'];
-                //$_POST['tags'] = $info['tags'] ? '"' . join('","', $info['tags']) . '"' : '';
-            }
-        } elseif ($_POST['file']) {
-            $_POST['title'] = preg_replace('#^.*[/\\\\]#', '', preg_replace('/\.\w+$/iu', '', $_POST['file']));
-        }
-        $this->action_create();
         $this->render('blank');
-        if ($this->_video) { // _video is set if video was successfully created
-            if ($this->_video->my->approved != 'Y') {
-                $this->status = 'not_approved';
-                $this->message = xg_html('YOUR_VIDEO_WAS_SUCCESSFULLY');
-            } else {
-                $this->status = 'ok';
-                $this->viewUrl = $this->_buildUrl('video', 'show', array('id' => $this->_video->id));
-                $this->viewText = xg_html('VIEW_THIS_VIDEO');
-                $this->message = xg_html('YOUR_VIDEO_WAS_UPLOADED');
-            }
-            unset($this->_video);
-        } else {
+        XG_SecurityHelper::redirectIfNotMember();
+        XG_JoinPromptHelper::joinGroupOnSave();
+        $error = Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user);
+        $video = $error ? null : $this->createVideo('file', $_POST);
+        if (! $video) {
             $this->status = 'fail';
-            $this->message = xg_html('CANNOT_ADD_YOUR_VIDEO');
+            $this->message = xnhtmlentities($error ? $error['description'] : $this->problem);
+        } elseif ($video->my->approved != 'Y') {
+            $this->status = 'not_approved';
+            $this->message = xg_html('YOUR_VIDEO_WAS_SUCCESSFULLY');
+        } else {
+            $this->status = 'ok';
+            $this->viewUrl = $this->_buildUrl('video', 'show', array('id' => $video->id));
+            $this->viewText = xg_html('VIEW_THIS_VIDEO');
+            $this->message = xg_html('YOUR_VIDEO_WAS_UPLOADED');
         }
     }
 
     public function action_create() {
-        // Used from action_createQuick()
         XG_SecurityHelper::redirectIfNotMember();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo(XG_MediaUploaderHelper::action(), 'video'); }
         XG_JoinPromptHelper::joinGroupOnSave();
         if ($this->error = Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user)) { return $this->render('error', 'index'); }
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-        if ($_POST['file:status']) { return $this->forwardTo('new', 'video', array(XG_FileHelper::uploadErrorMessage($_POST['file:status']))); }
-        $this->_video = $this->createVideo('file', $_POST);
-        $this->redirectTo('edit', 'video', array(
-                'filename' => preg_replace('@.*[\\\\/]@u', '', $_POST['file']),
-                'new' => 'yes', 'id' => $this->_video->id, 'ts' => $_POST['embedCode'] ? 'Embedded Video' : 'Uploaded Video', 'tst' => time()));
+        $video = $this->createVideo('file', $_POST);
+        if (! $video) { return $this->forwardTo(isset($_POST['embedCode']) ? 'addEmbed' : 'new', 'video', array($this->problem)); }
+        $this->redirectTo('edit', 'video', array('new' => 'yes', 'id' => $video->id));
     }
 
     /**
@@ -1078,10 +809,11 @@ class Video_VideoController extends W_Controller {
             if ($_SERVER['REQUEST_METHOD'] != 'POST') { XG_MediaUploaderHelper::exitWithError('media-uploader:4'); }
             if ($error = Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user)) { XG_MediaUploaderHelper::exitWithError('media-uploader:2'); }
             if ($_POST['content:status']) { XG_MediaUploaderHelper::exitWithError('media-uploader:1', XG_FileHelper::uploadErrorMessage($_POST['content:status'])); }
-            if (! Video_VideoHelper::hasVideoExtension($_POST['content'])) { XG_MediaUploaderHelper::exitWithError('media-uploader:5'); }
-            $this->createVideo('content', $_POST);
+            if (! Video_VideoHelper::isPlayable($_POST['content:type'])) { XG_MediaUploaderHelper::exitWithError('media-uploader:5'); }
+            if (! $this->createVideo('content', array('embedCode' => null) + $_POST)) { XG_MediaUploaderHelper::exitWithError('media-uploader:6', $this->problem); }
             XG_MediaUploaderHelper::exitWithSuccess(!XG_SecurityHelper::userIsAdmin(XN_Profile::current()) && Video_SecurityHelper::isApprovalRequired());
         } catch (Exception $e) {
+            error_log($e->getMessage() . ' ' . $e->getTraceAsString());
             XG_MediaUploaderHelper::exitWithError('media-uploader:6', $e->getMessage());
         }
     }
@@ -1114,17 +846,6 @@ class Video_VideoController extends W_Controller {
         }
     }
 
-    public function action_createTestVideos() {
-        if (XN_Profile::current()->screenName != 'JonathanAquino' && ! XG_SecurityHelper::userIsAdmin()) { throw new Exception(); }
-        for ($i = 0; $i < $_GET['n']; $i++) {
-            $video = $this->createVideo('file', array('visibility' => 'all', 'embedCode' => '<embed style="width:400px; height:326px;" id="VideoPlayback" type="application/x-shockwave-flash" src="http://video.google.com/googleplayer.swf?docId=7830246530742207581"> </embed>'));
-            $video->title = $video->id;
-            $video->save();
-            echo $video->debugHTML();
-        }
-        echo 'Done';
-    }
-
     /**
      * The uploaded file (if any) is expected to be a post variable named "file".
      *
@@ -1154,37 +875,6 @@ class Video_VideoController extends W_Controller {
         if (XG_PromotionHelper::isPromoted($video) && $video->my->visibility != 'all') { XG_PromotionHelper::remove($video); }
         XG_TagHelper::updateTagsAndSave($video, $args['tags']);
         self::logVideoUpdate($video);
-    }
-
-    /**
-     * Endpoint for uploading videos by mail. To enable it, you have to
-     * define this URL mapping for the pattern '/xn/content(?:\?(.*))?' :
-     *
-     * /index.php/main/video/uploadByMail
-     */
-    public function action_uploadByMail() {
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-
-        if (! preg_match('@video@u', $_POST['content:type']) && ! Video_VideoHelper::hasVideoExtension($_POST['content'])) { return false; }
-
-        if ($this->_user->isLoggedIn()) {
-            // The uploading user will be logged in automatically because we don't support/allow
-            // anonymous uploading
-            if (Video_PrivacyHelper::isAppBlockingCurrentUser()) {
-                Video_MessagingHelper::uploadedToPrivateApp($this->_user, $_POST['subject']);
-                return;
-            }
-            $uploader    = $this->_user;
-            $title       = ($_POST['subject'] ? $_POST['subject'] : xg_text('VIDEO_UPLOADED_ON_X', xg_date(xg_text('F_J_Y'))));
-            $description = $_POST['body'];
-            $video = $this->createVideo('content', array('title' => $title,
-                                                'description' => $description,
-                                                //TODO Test that the visibility gets set properly  [Jon Aquino 2006-08-02]
-                                                'visibility' => Video_UserHelper::load($uploader)->my->defaultVisibility  ));
-            // Messaging is handled by Video_MessagingHelper in the transcoder callback  [Jon Aquino 2006-08-02]
-            return true;
-        }
     }
 
     /**
@@ -1220,116 +910,6 @@ class Video_VideoController extends W_Controller {
             if ($notifyContributor) { Video_MessagingHelper::videoRejected($video); }
             Video_VideoHelper::delete($video);
         }
-    }
-
-    /**
-     * Displays the form for uploading a logo image.
-     *
-     * @param $error string  An error message to display.
-     */
-    public function action_customizePlayer($error = null) {
-        if ($this->error = Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->currentHeader = NULL;
-        $this->currentWatermark = NULL;
-        if ($this->_widget->privateConfig['playerLogoType'] == 'header_image') {
-            $this->currentHeader = $this->_widget->privateConfig['playerLogoUrl'];
-        }
-        else if ($this->_widget->privateConfig['playerLogoType'] == 'watermark_image') {
-            $this->currentWatermark = $this->_widget->privateConfig['playerLogoUrl'];
-        }
-        $this->error = $error;
-    }
-
-    /**
-     * Processes the form for uploading a logo image.
-     */
-    public function action_doCustomizePlayer() {
-        $this->_widget->privateConfig['playerHeaderBackground'] = $_POST['player_header_background'];
-        if ($this->error = Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-
-        if (isset($_POST['header_logo_file_action'])) {
-            switch($_POST['header_logo_file_action']) {
-                case 'add':
-                    if ($_POST['header_logo_file:status'] > 0) {
-                        $this->forwardTo('customizePlayer', 'video', array(XG_FileHelper::uploadErrorMessage($_POST['header_logo_file:status'])));
-                        return;
-                    }
-                    else if ($_POST['header_logo_file']) {
-                        $this->_widget->privateConfig['playerLogoUrl'] = VideoPlayerImage::updateWithPostValues('header_logo_file');
-                        $this->_widget->privateConfig['playerLogoType'] = 'header_image';
-                    } else {
-                        throw new Exception('Action is add but header_logo_file not specified.');
-                    }
-                    break;
-                case 'remove':
-                    if($_POST['watermark_logo_file_action']=='remove'){
-                        $this->_widget->privateConfig['playerImageUrl'] = "";
-                        $this->_widget->privateConfig['playerLogoType'] = 'header_text';
-                    }
-                    break;
-            }
-        }
-        if (isset($_POST['watermark_logo_file_action'])) {
-            switch($_POST['watermark_logo_file_action']) {
-                case 'add':
-                    if ($_POST['watermark_logo_file:status'] > 0) {
-                        $this->forwardTo('customizePlayer', 'video', array(XG_FileHelper::uploadErrorMessage($_POST['watermark_logo_file:status'])));
-                        return;
-                    }
-                    else if ($_POST['watermark_logo_file']) {
-                        $this->_widget->privateConfig['playerLogoUrl'] = VideoPlayerImage::updateWithPostValues('watermark_logo_file');
-                        $this->_widget->privateConfig['playerLogoType'] = 'watermark_image';
-                    } else {
-                        throw new Exception('Action is add but header_logo_file not specified.');
-                    }
-                    break;
-                case 'remove':
-                    if($_POST['header_logo_file_action']=='remove'){
-                        $this->_widget->privateConfig['playerLogoUrl'] = "";
-                        $this->_widget->privateConfig['playerLogoType'] = 'header_text';
-                    }
-                    break;
-            }
-        }
-        if ( (!isset($_POST['watermark_logo_file_action'])) && (!isset($_POST['header_logo_file_action']))) {
-            throw new Exception('Neither header_logo_file nor watermark_logo_file specified.');
-        }
-        $this->_widget->privateConfig['playerHeaderBackground'] = $_POST['player_header_background'];
-
-        $this->_widget->saveConfig();
-        header('Location: ' . self::getUrlForPostPlayerLogoCustomization());
-    }
-
-    /**
-     * Returns the URL to go to after the site owner changes or removes the logo for the video player.
-     *
-     * @return string  The URL to redirect to.
-     */
-    private function getUrlForPostPlayerLogoCustomization() {
-        return $this->_buildUrl('video', 'index');
-    }
-
-    /**
-     * Removes the logo image from the player and puts the app name in the player header.
-     */
-    public function action_removePlayerLogo() {
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
-        if ($this->error = Video_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) {
-            $this->render('error', 'index');
-            return;
-        }
-        $this->_widget->privateConfig['playerLogoUrl'] = "";
-        $this->_widget->privateConfig['playerLogoType'] = 'header_text';
-        $this->_widget->saveConfig();
-        header('Location: ' . self::getUrlForPostPlayerLogoCustomization());
     }
 
     public function action_approve() {
@@ -1370,64 +950,6 @@ class Video_VideoController extends W_Controller {
     }
 
 
-    public function action_conversionUpdated() {
-        // Output something, to work around 404'ing on no output (BAZ-827) [Jon Aquino 2006-12-19]
-        echo '.';
-
-        // There is a chance that the person has already deleted the video  [Jon Aquino 2006-07-05]
-        $video = Video_ContentHelper::findById('Video', $_GET['id']);
-        if ($_REQUEST['xn_progress_string']) {
-            //TODO: Report progress on detail page  [Jon Aquino 2006-07-24]
-            return;
-        }
-        // Protect against some forms of hacking  [Jon Aquino 2006-06-29]
-        if ($video->my->conversionStatus != 'in progress') {
-            exit;
-        }
-        Video_FullNameHelper::initialize(array($video));
-
-        if ($_REQUEST['xn_error']) {
-            Video_VideoHelper::conversionFailed($video, xg_text('PROBLEM_OCCURRED_CONVERTING_VIDEO', $_REQUEST['xn_error']));
-        } elseif ($_POST['xn_converted_video:status']) {
-            Video_VideoHelper::conversionFailed($video, xg_text('STATUS_N', $_POST['xn_converted_video:status']) . ' (xn_converted_video: ' . $_POST['xn_converted_video'] . ')');
-        } elseif ($_POST['xn_converted_video_frame:status']) {
-            Video_VideoHelper::conversionFailed($video, xg_text('STATUS_N', $_POST['xn_converted_video_frame:status']) . ' (xn_converted_video_frame: ' . $_POST['xn_converted_video_frame'] . ')');
-        }
-        if ($video->my->conversionStatus == 'failed') {
-            Video_MessagingHelper::conversionFailed($video);
-            Video_VideoHelper::delete($video);
-            return;
-        }
-
-        // Use Video_ContentHelper::findByID rather than W_Model::findByID, which does a query - see
-        // BAZ-803. This action is called from a different computer (the video transcoding server) than
-        // the one that called the create action (the user's computer). Because they do not have the same
-        // ID cookie, there is a potential timing issue and the query may return no results for a few seconds. [Jon Aquino 2006-12-18]
-        $videoAttachment = VideoAttachment::create(Video_ContentHelper::findById('VideoAttachment', $video->my->sourceVideoAttachment)->title, $video, FALSE, 'xn_converted_video');
-        $videoAttachment->save();
-        $video->my->videoAttachment = $videoAttachment->id;
-        $previewFrame = VideoPreviewFrame::create($video, 'xn_converted_video_frame');
-        $previewFrame->save();
-        $video->my->previewFrame = $previewFrame->id;
-        XN_Content::delete(XG_Cache::content($video->my->sourceVideoAttachment));
-        $video->my->sourceVideoAttachment = NULL;
-        $video->my->videoSizeInBytes = $_POST['xn_converted_video:size'];
-        $video->my->duration = $_POST['xn_duration'];
-        $video->my->conversionStatus = 'complete';
-        $video->save();
-        Video_MessagingHelper::conversionSucceeded($video, Video_SecurityHelper::isApprovalRequired());
-        Video_VideoHelper::updateVideoCount(User::load($this->_user));
-        // Removed pre-emptive call to previewFrameUrl (NING-4769) [Jon Aquino 2006-11-13]
-    }
-
-    /**
-     * Returns a string to uniquely identify a cache in the current action. Can be used anywhere to invalidate the cache.
-     */
-    private function invalidationConditionForCurrentAction($qualifier = null) {
-        $names = XG_App::getRequestedRoute();
-        return $names['widgetName'] . '-' . $names['controllerName'] . '-' . $names['actionName'] . ($qualifier ? '-' . $qualifier : '');
-    }
-
     /**
      * Supply an 'add content' form for the site and user setup.
      * If the request method is POST, attempt to save any provided info
@@ -1446,184 +968,12 @@ class Video_VideoController extends W_Controller {
                 $uploadName = $this->prefix . '_file';
                 $input = $_POST[$this->prefix];
                 if (! $_POST[$uploadName] && ! $input['embedCode']) { return; }
-                if ($input['selectedTab'] == $this->prefix . '_embed_tab') {
-                    unset($_POST[$uploadName]);
-                } elseif ($input['selectedTab'] == $this->prefix . '_upload_tab') {
-                    unset($input['embedCode']);
-                } else {
-                    throw new Exception('Invalid value for selectedTab: ' . $input['selectedTab']);
-                }
-                $input['title'] = $input['title'] == xg_text('DEFAULT_TITLE') ? null : $input['title'];
-                $input['description'] = $input['description'] == xg_text('DEFAULT_DESCRIPTION') ? null : $input['description'];
                 $video = $this->createVideo($uploadName, $input);
+                if (! $video) { error_log("$this->prefix addContent: $this->problem"); }
             }
         } catch (Exception $e) {
             error_log("$this->prefix addContent error: {$e->getMessage()}");
             Video_LogHelper::log($e->getTraceAsString(), true);
-            if (is_callable(array($e,'getErrorsAsString'))) {
-                error_log($e->getErrorsAsString());
-            }
         }
     }
-
-    /**
-     * Returns the embed code for the video player, and the embed code for its preview.
-     * If no video was found, the embed code will be blank and the preview's embed code will
-     * be for a dummy video player.
-     *
-     * Expected GET parameters:
-     *     xn_out - set this to xn_json
-     *     videoID - the content object ID for the video to display, or
-     *             'highest_rated', 'most_recent', 'promoted', 'user_most_recent',
-     *             'user_highest_rated'
-     *     contributorName - screenName of user to use for 'user_most_recent'
-     *             and 'user_highest_rated'
-     *     autoplay - whether the video should start playing immediately
-     *     layout - fullscreen, within_app, on_detail_page, dummy_external_site, or external_site (default)
-     *     noVideosMessage - optional text to display if no videos are available
-     */
-    public function action_embeddableWithPreview() {
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        ob_start();
-        // Keep array_merge args in sync with embeddable/list.php [Jon Aquino 2008-01-15]
-        $this->_widget->dispatch('video', 'embeddable', array(array_merge($_GET, array('width' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_WIDTH, 'height' => XG_EmbeddableHelper::EXTERNAL_VIDEO_PLAYER_HEIGHT, 'includeFooterLink' => true))));
-        $this->embedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-        ob_start();
-        // Keep array_merge args in sync with embeddable/list.php [Jon Aquino 2008-01-15]
-        $this->_widget->dispatch('video', 'embeddable', array(array_merge($_GET, array('width' => 300, 'height' => 253, 'externalPreview' => true, 'showDummyVideoIfNoneFound' => true))));
-        $this->previewEmbedCode = preg_replace('/\s+/u', ' ', trim(ob_get_contents()));
-        ob_end_clean();
-    }
-
-    /**
-     * Displays the Flash object for the video player.
-     *
-     * Expected GET parameters:
-     *     Any of the $args parameters can also be passed as GET parameters
-     *
-     * @param $args array  parameters:
-     *     width - width of the player, in pixels
-     *     height - height of the player, in pixels
-     *     videoID - the content object ID for the video to display, or
-     *             'highest_rated', 'most_recent', 'promoted', 'user_most_recent',
-     *             'user_highest_rated'
-     *     showDummyVideoIfNoneFound - if no video is found, whether to display a dummy video player or nothing
-     *     contributorName - screenName of user to use for 'user_most_recent'
-     *             and 'user_highest_rated'
-     *     autoplay - whether the video should start playing immediately
-     *     layout - fullscreen, within_app, on_detail_page, dummy_external_site, or external_site (default)
-     *     includeFooterLink - whether to add a link back to the app
-     *     bgColor - optional background color to override the value in showPlayerConfig, e.g., 333333
-     *     bgImage - optional background image URL to override the value in showPlayerConfig; use "none" to specify no image
-     *     brand - optional brand setting to override the value in showPlayerConfig: name, logo, or none
-     *     logoImage - optional brand-logo URL to override the value in showPlayerConfig, or 'none' to show none
-     *     logoImageWidth - optional brand-logo width to override the value in showPlayerConfig
-     *     logoImageHeight - optional brand-logo height to override the value in showPlayerConfig
-     *     externalPreview - whether this is for a preview of how the player will look on an external site.
-     *             Do not use this for the actual external embed code.
-     *     noVideosMessage - optional text to display if no videos are available
-     */
-    public function action_embeddable($args = array()) {
-        $this->args = array_merge($_GET, $args);
-        if (!isset($this->args['videoID'])) {
-            $this->args['videoID'] = 'most_recent';
-        }
-        switch($this->args['videoID']) {
-            case 'most_recent':
-                $this->args['video'] = self::action_getMostRecentLocalVideo();
-                break;
-            case 'highest_rated':
-                $this->args['video'] = self::action_getHighestRatedLocalVideo();
-                break;
-            case 'promoted':
-                $this->args['video'] = self::action_getMostRecentPromotedLocalVideo();
-                break;
-            case 'user_most_recent':
-                $this->args['video'] = self::action_getMostRecentLocalVideo($this->args['contributorName']);
-                break;
-            case 'user_highest_rated':
-                $this->args['video'] = self::action_getHighestRatedLocalVideo($this->args['contributorName']);
-                break;
-            default:
-                $this->args['video'] = XN_Content::load($this->args['videoID']);
-        }
-        if (! $this->args['video']->id && $this->args['showDummyVideoIfNoneFound']) {
-            $this->args['layout'] = 'dummy_external_site';
-        } elseif (! $this->args['video']->id) {
-            $this->render('blank');
-        } else {
-            $this->args['id'] = $this->args['video']->id;
-            //  dispatch() should only be called within templates - it outputs
-            //    the result directly and thus can bypass the output buffer used
-            //    by capture() and xn_out=json/html_json!  DC 20070627
-        }
-    }
-
-    /**
-     * Displays the Flash object for the video player.
-     *
-     * Expected GET parameters:
-     *     Any of the $args parameters can also be passed as GET parameters
-     *
-     * @param $args array  parameters:
-     *     id - ID of the Video object
-     *     width - width of the player, in pixels
-     *     height - height of the player, in pixels
-     *     autoplay - whether the video should start playing immediately
-     *     layout - fullscreen, within_app, on_detail_page, dummy_external_site, or external_site (default)
-     *     includeFooterLink - whether to add a link back to the app
-     *     bgColor - optional background color to override the value in showPlayerConfig, e.g., 333333
-     *     bgImage - optional background image URL to override the value in showPlayerConfig; use "none" to specify no image
-     *     brand - optional brand setting to override the value in showPlayerConfig: name, logo, or none
-     *     logoImage - optional brand-logo URL to override the value in showPlayerConfig, or 'none' to show none
-     *     logoImageWidth - optional brand-logo width to override the value in showPlayerConfig
-     *     logoImageHeight - optional brand-logo height to override the value in showPlayerConfig
-     *     externalPreview - whether this is for a preview of how the player will look on an external site.
-     *             Do not use this for the actual external embed code.
-     *     noVideosMessage - optional text to display if no videos are available
-     */
-    public function action_embeddableProper($args = array()) {
-        $args = array_merge($_GET, (array) $args);
-        if (array_key_exists('logoImage', $args) && $args['logoImage']!== 'none') {
-            if (!array_key_exists('logoImageWidth', (array) $args)) {
-                if (preg_match('@\Wwidth=(\d+)@u', $args['logoImage'], $matches)) {
-                    $args['logoImageWidth'] = $matches[1];
-                }
-            }
-            if (!array_key_exists('logoImageHeight', (array) $args)) {
-                if (preg_match('@\Wheight=(\d+)@u', $args['logoImage'], $matches)) {
-                    $args['logoImageHeight'] = $matches[1];
-                }
-            }
-        }
-        foreach ($args as $key => $value) { $this->{$key} = $value; }
-        $this->videoSmoothing = ($this->_widget->privateConfig['playerSmoothing'] == 'N')?'off':'on';
-        $this->flashVars = array(
-                'config_url' => $this->_buildUrl('video', 'showPlayerConfig', array('id' => $this->id, 'x' => Video_SecurityHelper::embeddableAccessCode())),
-                'video_smoothing' => $this->videoSmoothing,
-                'autoplay' => $this->autoplay ? 'on' : 'off',
-                'embed_visible' => $this->embedVisible,
-                'layout' => $this->layout,
-                // Not bgcolor, a deprecated Bazel FlashVar which may be present in existing <embed> code on the web [Jon Aquino 2007-06-27]
-                'background_color' => $this->bgColor,
-                'bg_image_url' => $this->bgImage,
-                'brand_format' => $this->brand,
-                'watermark_url' => $this->logoImage,
-                'watermark_width' => $this->logoImageWidth,
-                'watermark_height' => $this->logoImageHeight,
-                'no_videos_message' => $this->noVideosMessage);
-        if ($args['externalPreview']) {
-            // Work around caching of showPlayerConfig (BAZ-3631) [Jon Aquino 2007-07-02]
-            if (! $this->flashVars['background_color']) { $this->flashVars['background_color'] = XG_EmbeddableHelper::getBackgroundColor(); }
-            if (! $this->flashVars['bg_image_url']) { $this->flashVars['bg_image_url'] = XG_EmbeddableHelper::getBackgroundImageUrl(); }
-            if (! $this->flashVars['brand_format']) { $this->flashVars['brand_format'] = XG_EmbeddableHelper::getPlayerBrandFormat(); }
-            if (! $this->flashVars['watermark_url']) { $this->flashVars['watermark_url'] = XG_EmbeddableHelper::getPlayerLogoUrl(); }
-            if (! $this->flashVars['watermark_width']) { $this->flashVars['watermark_width'] = XG_EmbeddableHelper::getPlayerLogoWidth(); }
-            if (! $this->flashVars['watermark_height']) { $this->flashVars['watermark_height'] = XG_EmbeddableHelper::getPlayerLogoHeight(); }
-        }
-        XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
-        $this->swfUrl = xg_cdn($this->_widget->buildResourceUrl('flvplayer/flvplayer.swf'));
-    }
-
 }

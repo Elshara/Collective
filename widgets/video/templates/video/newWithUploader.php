@@ -22,19 +22,7 @@
                 <div class="xg_3col first-child">
                     <div class="xg_module">
                         <div class="xg_module_body pad">
-                            <div class="block left">
-                                <h4><?= xg_html('ADD_VIDEOS_FROM_YOUTUBE') ?></h4>
-                                <span id="youtubelogo"><a href="<?= xnhtmlentities($this->_buildUrl('video', 'addEmbed')) ?>"><img src="<?= xnhtmlentities(xg_cdn($this->_widget->buildResourceUrl('gfx/youtube.png'))) ?>" width="90" height="35" alt="<?= xg_html('YOUTUBE') ?>" /></a></span>
-                                <span id="googlelogo"><a href="<?= xnhtmlentities($this->_buildUrl('video', 'addEmbed')) ?>"><img src="<?= xnhtmlentities(xg_cdn($this->_widget->buildResourceUrl('gfx/google.png'))) ?>" width="90" height="35" alt="<?= xg_html('GOOGLE') ?>" /></a></span>
-                                <p><?= xg_html('GRAB_HTML_EMBED') ?></p>
-                                <p class="left"><strong><a href="<?= xnhtmlentities($this->_buildUrl('video', 'addEmbed')) ?>"><?= xg_html('ADD_VIDEO') ?></a></strong></p>
-                            </div>
-                            <div class="block right">
-                                <h4><?= xg_html('ADD_VIDEOS_BY_PHONE_OR') ?></h4>
-                                <img class="left" alt="" src="<?= xg_cdn(W_Cache::getWidget('photo')->buildResourceUrl('gfx/phoneadd_large.gif')) ?>" width="32" height="32" />
-                                <p style="margin-left:40px"><?= xg_html('ADD_VIDEOS_OR_PHOTOS_TO_APPNAME', xnhtmlentities(XN_Application::load()->name)) ?></p>
-                                <p class="left"><strong><a href="<?= xnhtmlentities($this->_buildUrl('video', 'addByPhone')) ?>"><?= xg_html('MORE_INFORMATION') ?></a></strong></p>
-                            </div>
+                            <?php $this->renderPartial('fragment_addEmbed'); ?>
                         </div>
                     </div>
                 </div>

@@ -11,9 +11,8 @@ $music = W_Cache::getWidget('music');
 		</div>
 		<div class="xg_module_body">
 			<form id="xg_quickadd_music" action="<?php
-					// .txt to prevent IE6 from showing download dialog for IFrameTransport [Jon Aquino 2007-01-30]. See also bazel-1385.
 					echo qh($music->buildUrl('track', 'createMultipleQuick','/.txt?xn_out=json'))
-				?>" method="post" enctype="multipart/form-data">
+				?>" method="post" enctype="multipart/form-data"<?= XG_MediaUploaderHelper::settings() ?>>
 				<?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
 				<input type="hidden" name="linkMode" value="0"/>
                 <input type="hidden" name="uploadMarker" value="present"/>
@@ -21,14 +20,14 @@ $music = W_Cache::getWidget('music');
 				<fieldset class="nolegend">
 					<p>
 						<ul class="options">
-							<li><input type="file" class="file" name="track_01"/></li>
+							<li><input type="file" class="file" name="track_01" accept="<?= XG_MediaUploaderHelper::acceptedTypes('music') ?>" aria-label="<?= xg_html('TRACK_TITLE') ?>" /></li>
 						</ul>
 					</p>
 				</fieldset>
 				<fieldset class="nolegend">
 					<p>
-						<label><?=xg_html('OR_PASTE_THE_URL')?></label><br/>
-						<input type="text" name="track_02" class="textfield wide" /><br/>
+						<label for="xg_quickadd_music_address"><?=xg_html('OR_PASTE_THE_URL')?></label><br/>
+						<input type="text" name="track_02" id="xg_quickadd_music_address" class="textfield wide" /><br/>
 					</p>
 				</fieldset>
 				<?php if (XG_SecurityHelper::userIsAdmin()) { ?>

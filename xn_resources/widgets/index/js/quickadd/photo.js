@@ -45,7 +45,7 @@ dojo.provide('xg.index.quickadd.photo');
 			// run simple euristic to check files on early stage
 			var it = files(), el, bad = 0;
 			while(el = it()) {
-				if (el.value != '' && !el.value.match(/\.(jpeg|jpg|jpe|gif|png|bmp)$/i)) {
+				if (el.value != '' && !el.value.match(/\.(jpeg|jpg|jpe|gif|png|webp|avif)$/i)) {
 					bad = 1;
 				}
 			}

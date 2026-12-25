@@ -183,7 +183,7 @@ class Admin_MessageHelper {
                 break;
             case 'notify-activity:video':
                 if (!$video = self::content('Video')) { break; }
-                $thumbUrl = ($video->my->conversionStatus != 'in progress') ? Video_VideoHelper::previewFrameUrl($video) : null;
+                $thumbUrl = Video_VideoHelper::previewFrameUrl($video);
                 $opts = array(
                     'viewActivity' => xg_text('TO_VIEW_THE_NEW_COMMENT_VISIT'),
                     'activity' => mb_strlen($video->title) ? xg_text('USER_COMMENTED_ON_YOUR_OBJECT_TITLE_ON_X',xg_username(XN_Profile::current()),

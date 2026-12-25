@@ -49,11 +49,9 @@
 		   	?>
             <div class="xg_module_body">
                 <div class="imgarea" >
-                    <p class="small last-child nobr right">
-                    </p>
                     <div class="mainimg easyclear">
                         <div class="photo" style="<?php if ($this->scaledHeight < 200) { ?>height:200px; line-height:200px;<?php } ?>">
-                            <a target="_blank" href="<?= xnhtmlentities($this->originalUrl) ?>"><img width="<?= $this->scaledWidth ?>" height="<?= $this->scaledHeight ?>" alt="" src="<?= xnhtmlentities($this->scaledUrl) ?>" /></a>
+                            <a target="_blank" href="<?= xnhtmlentities($this->originalUrl) ?>"><img width="<?= $this->scaledWidth ?>" height="<?= $this->scaledHeight ?>" alt="<?= xnhtmlentities(Photo_HtmlHelper::alternativeText($this->photo)) ?>" src="<?= xnhtmlentities($this->scaledUrl) ?>" fetchpriority="high" /></a>
                         </div>
                         <div class="description"><?= xg_nl2br(xg_resize_embeds($this->photo->description, 737)) ?></div>
                     </div>
@@ -83,7 +81,7 @@
                             <span dojoType="TagLink"
                                 _actionUrl="<?= xnhtmlentities($this->_buildUrl('photo', 'tag', array('id' => $this->photo->id, 'xn_out' => 'json'))); ?>"
                                 _popOver="true"
-                                _tags="<?= xnhtmlentities($this->currentUserTagString); ?>"">
+                                _tags="<?= xnhtmlentities($this->currentUserTagString); ?>">
                                 <a class="desc <?= $addOrEdit ?>" href="#"><?= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') ?></a>
                             </span>
                             </span><br/>
@@ -132,11 +130,11 @@
                 </div>
                 <?php
                 if ($this->_user->isLoggedIn() || Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->photo)) { ?>
-                    <p class="clear">
+                    <div class="clear xg_actions">
                         <?php
-                        if (Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->photo)) { ?>
-                            <a class="desc share" href="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('sharing', 'share', array('id' => urlencode($this->photo->id)))) ?>"><?= xg_text('SHARE') ?></a>&nbsp;
-                        <?php
+                        if (Photo_PrivacyHelper::canCurrentUserSeeShareLinks($this->photo)) {
+                            XG_App::includeFileOnce('/lib/XG_ShareHelper.php');
+                            echo XG_ShareHelper::menu($this->_buildUrl('photo', 'show', array('id' => $this->photo->id)), $this->photo->title, array('id' => $this->photo->id, 'image' => $this->originalUrl));
                         }
                         if ($this->_user->isLoggedIn()) {
                             XG_App::ningLoaderRequire('xg.shared.FavoriteLink'); ?>
@@ -145,11 +143,11 @@
                                     _removeUrl="<?= $this->_buildUrl('user', 'defavorize', '?photoId=' . $this->photo->id); ?>"
                                     _hasFavorite="<?= Photo_UserHelper::hasFavorite($this->user, $this->photo->id) ?>">
                                 <?= Photo_UserHelper::hasFavorite($this->user, $this->photo->id) ? xg_html('REMOVE_FROM_FAVORITES') : xg_html('ADD_TO_FAVORITES') ?>
-                            </a>&nbsp;
+                            </a>
                             <?php W_Cache::getWidget('main')->dispatch('promotion', 'link', array($this->photo, 'photo')); ?>
                         <?php
                         } ?>
-                    </p>
+                    </div>
                 <?php
                 } ?>
             </div>

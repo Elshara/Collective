@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="<?= xnhtmlentities($this->touchIconUrl) ?>">
 <?= XG_App::sectionMarker() ?>
 <?= $this->headScript ?>
+<link rel="stylesheet" href="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/css/players.css')) ?>">
 <?php foreach ($this->programCssUrls as $url) { ?>
 <link rel="stylesheet" href="<?= xnhtmlentities($url) ?>">
 <?php }
@@ -19,6 +20,7 @@ echo XG_App::cssSectionMarker(); ?>
 <link rel="stylesheet" href="<?= xnhtmlentities($url) ?>">
 <?php } ?>
 <script src="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/js/page.js')) ?>" defer></script>
+<script src="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/js/players.js')) ?>" defer></script>
 </head>
 <body class="<?= $this->_user->isLoggedIn() ? 'xg_signedin' : 'xg_signedout' ?>">
 <a class="xg_skip" href="#xg_main"><?= xg_html('SKIP_TO_CONTENT') ?></a>

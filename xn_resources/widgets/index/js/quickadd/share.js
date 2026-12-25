@@ -11,7 +11,7 @@ dojo.require('xg.index.invitation.FriendList'); /** @explicit for quickadd/share
 
     xg.index.quickadd.listen('share', 'load', function(){
         var f = dojo.byId('xg_quickadd_share');
-        var title = document.title, url = window.location.href;
+        var title = document.title, canonical = document.querySelector('link[rel=canonical]'), url = canonical ? canonical.href : window.location.href;
         var appName = ning.CurrentApp.name;
         if (title.substr(title.length-appName.length) == appName) {
             title = title.substr(0,title.length-appName.length).replace(/\s*-\s*$/,'');
@@ -67,40 +67,15 @@ dojo.require('xg.index.invitation.FriendList'); /** @explicit for quickadd/share
         }
 
         //
-        // Install external resources handlers
+        // Links to other services
         //
-        var init = function (a, url) {
-            a = xg.$(a, f);
-            a.href = url;
-            a.onclick = function(evt) { f.cancel.value = xg.index.nls.text('done') }
-        }
-
-        init('a.service-myspace', 'http://www.myspace.com/Modules/PostTo/Pages/'
-            + '?t=' + encodeURIComponent(title)
-            + '&c=' + encodeURIComponent( xg.qh( title == appName ? xg.index.nls.text('checkPageOut', appName) : xg.index.nls.text('checkingOutTitle', title, appName) ) )
-            + '&u=' + encodeURIComponent(url)
-            + '&l=' + 2);
-
-        init('a.service-twitter', 'http://twitter.com/home/'
-                + '?status=' + encodeURIComponent('Checking out '+url));
-
-        init('a.service-delicious', 'http://del.icio.us/post'
-                + '?url=' + encodeURIComponent(url)
-                + '&title=' + encodeURIComponent(title));
-
-        init('a.service-facebook', 'http://www.facebook.com/share.php'
-                + '?u=' + encodeURIComponent(url));
-
-        init('a.service-stumbleupon', 'http://www.stumbleupon.com/submit'
-                + '?url=' + encodeURIComponent(url)
-                + '&title=' + encodeURIComponent(title));
-
-        // Digg needs a working URL because their service scans the URL before submission starts, otherwise it throws an error
-        init('a.service-digg', 'http://digg.com/submit'
-                + '?phase=2'
-                + '&url=' + encodeURIComponent(url)
-                + '&title=' + encodeURIComponent(title));
-
+        var values = {url: url, title: title, text: title + ' ' + url};
+        dojo.lang.forEach(xg.$$('a', f), function(a) {
+            var address = a.getAttribute('data-address');
+            if (! address) { return; }
+            a.href = address.replace(/\{(\w+)\}/g, function(all, name) { return encodeURIComponent(values[name] || ''); });
+            xg.listen(a, 'onclick', function() { f.cancel.value = xg.index.nls.text('done'); });
+        });
     });
 
     xg.index.quickadd.listen('share', 'open', function(){

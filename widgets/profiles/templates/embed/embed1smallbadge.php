@@ -43,10 +43,8 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
                 }
             }
             if (Profiles_PrivacyHelper::canCurrentUserSeeShareLinks()) {
-                $shareUrl = W_Cache::getWidget('main')->buildUrl('sharing', 'share', array(
-                    'id' => urlencode(User::load($this->profile->screenName)->id),
-                ));
-                echo '<dd><a class="desc share" href="'. qh($shareUrl) .'">'.xg_html('SHARE').'</a>';
+                XG_App::includeFileOnce('/lib/XG_ShareHelper.php');
+                echo '<dd>' . XG_ShareHelper::menu(User::quickProfileUrl($this->profile->screenName), xg_text('XS_PAGE', xg_username($this->profile)), array('id' => User::load($this->profile->screenName)->id)) . '</dd>';
             }
             if ($this->friendStatus == XN_Profile::FRIEND) {
                 XG_App::ningLoaderRequire('xg.profiles.embed.unfriend'); ?>

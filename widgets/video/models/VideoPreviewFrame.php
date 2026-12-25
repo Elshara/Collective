@@ -44,23 +44,20 @@ class VideoPreviewFrame extends W_Model {
         return $previewFrame;
     }
 
-    public static function createFromUrl($url, $mimeType) {
-        $response = XN_REST::post('/content?binary=true&type=VideoPreviewFrame', self::file_get_contents($url), $mimeType);
-        $previewFrame = XN_AtomHelper::loadFromAtomFeed($response, 'XN_Content');
+    /**
+     * Creates the picture of a video from data that have been fetched from another website.
+     *
+     * @param $video W_Content  the Video
+     * @param $data string  contents of the image file
+     * @param $title string  title of the video, for the name of the file
+     */
+    public static function createFromData($video, $data, $title) {
+        $previewFrame = W_Content::create('VideoPreviewFrame');
         $previewFrame->my->mozzle = W_Cache::current('W_Widget')->dir;
+        $previewFrame->isPrivate = $video->isPrivate;
+        $name = Collective_Text::slug((string) $title);
+        W_Content::unwrap($previewFrame)->_attachFile(Collective_Files::storeData($data, ($name === '' ? 'video' : $name) . '.jpg'));
         return $previewFrame;
-    }
-
-    private static function file_get_contents($url) {
-        for ($i = 0; $i < 3; $i++) {
-            $contents = file_get_contents($url);
-            if (preg_match('/test_thumbnail_failure_probability=([0-9.]+)/u', $_POST['title'], $matches)) {
-                if (mt_rand(0, 100) < $matches[1] * 100) { $contents = false; }
-            }
-            if ($contents) { return $contents; }
-            Video_LogHelper::log('file_get_contents failed: ' . $url);
-        }
-        return file_get_contents('images/placeholders/210_generic.gif');
     }
 
 /** You can put any additional property definitions

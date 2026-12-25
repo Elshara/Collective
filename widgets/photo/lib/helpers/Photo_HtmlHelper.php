@@ -192,6 +192,16 @@ class Photo_HtmlHelper {
     }
 
     /**
+     * Returns what to say instead of showing a photo: its title or the beginning of its description.
+     *
+     * @param $photo XN_Content|W_Content  the Photo
+     * @return string  plain text, possibly empty
+     */
+    public static function alternativeText($photo) {
+        return xg_excerpt((string) (mb_strlen((string) $photo->title) ? $photo->title : $photo->description), 100);
+    }
+
+    /**
      * Determines the width and height to use for an IMG tag so that the given photo fits into the
      * specified thumb while preserving its aspect ratio.
      *

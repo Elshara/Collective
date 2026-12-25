@@ -40,7 +40,7 @@ dojo.provide('xg.index.quickadd.video');
 			if (!qa.validateForm(f, validate)) {
 				return;
 			}
-			if (f.file.value && !f.file.value.match(/\.(mov|mpe?g|mp4|avi|3gp|wmv)$/i) && !confirm(xg.index.nls.text('looksLikeNotVideo'))) {
+			if (f.file.value && !f.file.value.match(/\.(mp4|m4v|webm|ogv|mov)$/i) && !confirm(xg.index.nls.text('looksLikeNotVideo'))) {
 				return;
 			}
             qa.submitForm({isContent: true, form: f});

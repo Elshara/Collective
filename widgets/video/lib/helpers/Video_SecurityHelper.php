@@ -225,8 +225,10 @@ class Video_SecurityHelper {
         }
     }
 
+    /** Whether a video may be shown inside a frame, where nobody is asked who they are. */
     public static function isEmbeddable($video) {
-        return $video->my->visibility == 'all';
+        W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_VideoHelper.php');
+        return $video->my->visibility == 'all' && ! Video_VideoHelper::isAwaitingApproval($video);
     }
 
     private static function checkCurrentUserIsAdminOrFriendOf($curUser, $screenName) {
@@ -244,15 +246,6 @@ class Video_SecurityHelper {
         return array('title'       => xg_text('SLOW_DOWN_THERE_CHIEF'),
                      'subtitle'    => '',
                      'description' => xg_text('YOU_NEED_TO_BE_A_FRIEND', Video_FullNameHelper::fullName($screenName)));
-    }
-
-    public static function checkConversionComplete($video) {
-        if ($video->my->conversionStatus != null && $video->my->conversionStatus != 'complete') {
-            return array('title'       => xg_text('SLOW_DOWN_THERE_CHIEF'),
-                         'subtitle'    => '',
-                         'description' => xg_text('THIS_VIDEO_IS_BEING_PROCESSED'));
-        }
-        return null;
     }
 
     /** @deprecated 2.0  Use XG_SecurityHelper::redirectIfNotMember instead */

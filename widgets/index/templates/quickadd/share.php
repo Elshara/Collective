@@ -22,22 +22,22 @@ $friendDataUrl = $this->_buildUrl('sharing', 'friendData', array('xn_out' => 'js
                 <input type="hidden" name="title" value="">
                 <input type="hidden" name="contentId" value="">
                 <div class="msg" id="xg_quickadd_share_notify" style="display:none"></div>
-                <fieldset class="nolegend">
-                    <p>
-                        <label><?=xg_html('SHARE_ON_COLON')?></label>
-                        <br/>
-                        <span class="block left xg_append-2">
-                            <a class="desc service-myspace" href="#" target="_blank"><?=xg_html('MYSPACE')?></a><br/>
-                            <a class="desc service-twitter" href="#" target="_blank"><?=xg_html('TWITTER')?></a><br/>
-                            <a class="desc service-delicious" href="#" target="_blank"><?=xg_html('DEL_ICIO_US')?></a><br/>
-                        </span>
-                        <span class="block left">
-                            <a class="desc service-facebook" href="#" target="_blank"><?=xg_html('FACEBOOK')?></a><br/>
-                            <a class="desc service-stumbleupon" href="#" target="_blank"><?=xg_html('STUMBLEUPON')?></a><br/>
-                            <a class="desc service-digg" href="#" target="_blank"><?=xg_html('DIGG')?></a><br/>
-                        </span>
-                    </p>
-                </fieldset>
+                <?php
+                if (! XG_App::appIsPrivate()) {
+                    XG_App::includeFileOnce('/lib/XG_ShareHelper.php'); ?>
+                    <fieldset class="nolegend">
+                        <p><?= xg_html('SHARE_ON_COLON') ?></p>
+                        <ul class="xg_services">
+                            <?php
+                            // share.js replaces what is in braces
+                            foreach (XG_ShareHelper::links() as $name => $address) { ?>
+                                <li><a href="#" data-address="<?= xnhtmlentities($address) ?>" target="_blank" rel="noopener nofollow"><?= $name ?></a></li>
+                            <?php
+                            } ?>
+                        </ul>
+                    </fieldset>
+                <?php
+                } ?>
                 <fieldset class="nolegend last-child">
                     <p>
                         <label><?=xg_html('OR_SEND_TO_COLON')?><input type="text" name="emailAddresses" class="textfield wide" /></label><br />
