@@ -56,12 +56,8 @@
                                                 <?= XG_FileHelper::pictureField("track$index-artwork", $track->my->artworkUrl, (bool) $track->my->artworkUrl) ?>
                                             </div>
                                         </fieldset>
-                                        <fieldset class="nolegend">
-                                            <legend class="toggle">
-                                                <?php XG_App::ningLoaderRequire('xg.music.track.MetadataToggleLink'); ?>
-                                                <a href="#" dojoType="MetadataToggleLink" style="visibility: hidden;"><span><!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]></span><?= xg_html('MORE_ELLIPSIS') ?></a>
-                                            </legend>
-                                            <div id="advanced<?= $index ?>" style="display:<?= ($_GET['advanced']=='yes')?'block':'none' ?>;">
+                                        <details class="xg_fold" <?= $_GET['advanced'] == 'yes' ? 'open' : '' ?>>
+                                            <summary><?= xg_html('MORE_ELLIPSIS') ?></summary>
                                                 <div class="left block">
                                                     <dl>
                                                         <dt><label for="track<?= $index ?>-genre"><?= xg_html('GENRE') ?></label></dt>
@@ -83,24 +79,23 @@
                                                         <dd><input id="track<?= $index ?>-labelUrl" name="track<?= $index ?>-labelUrl" type="text" class="textfield" size="25" value="<?= xnhtmlentities($track->my->labelUrl); ?>" /></dd>
                                                         <dt><label for="track<?= $index ?>-licenseUrl"><?= xg_html('LICENSE') ?></label></dt>
                                                         <dd>
-                                                            <select class="license" style="width:180px" id="track<?= $index ?>-licenseUrl" name="track<?= $index ?>-licenseUrl" onChange="licenseChanged(this.value, 'track<?= $index ?>-otherLicense')">
+                                                            <select class="license" id="track<?= $index ?>-licenseUrl" name="track<?= $index ?>-licenseUrl" data-shows="track<?= $index ?>-otherLicense" data-shows-for="other">
                                                                 <option><?= xg_html('SELECT_LICENSE') ?></option><?php
                                                             foreach($this->availableLicenses as $licenseUrl=>$licenseName) {?>
                                                                 <option value="<?= xnhtmlentities($licenseUrl); ?>" <?= ($track->my->licenseUrl == $licenseUrl)?'selected="selected"':'' ?>><?= xnhtmlentities($licenseName); ?></option><?php
                                                             }?>
-                                                                <option value="other"><?= xg_html('OTHER') ?></option>
+                                                                <option value="other" <?= $otherLicense ? 'selected' : '' ?>><?= xg_html('OTHER') ?></option>
                                                             </select>
                                                         </dd>
                                                     </dl>
-                                                    <dl style="display:<?= (!$otherLicense)?'none':'block' ?>" id="track<?= $index ?>-otherLicense">
+                                                    <dl id="track<?= $index ?>-otherLicense">
                                                         <dt><label for="track<?= $index ?>-otherlicenseName"><?= xg_html('LICENSE_NAME') ?></label></dt>
                                                         <dd><input id="track<?= $index ?>-otherlicenseName" name="track<?= $index ?>-otherlicenseName" type="text" class="textfield" size="25" value="<?= ($otherLicense)?xnhtmlentities($track->my->licenseName):''; ?>" /></dd>
                                                         <dt><label for="track<?= $index ?>-otherlicenseUrl"><?= xg_html('LICENSE_URL') ?></label></dt>
                                                         <dd><input id="track<?= $index ?>-otherlicenseUrl" name="track<?= $index ?>-otherlicenseUrl" type="text" class="textfield" size="25" value="<?= ($otherLicense)?xnhtmlentities($track->my->licenseUrl):''; ?>" /></dd>
                                                     </dl>
                                                 </div>
-                                            </div>
-                                        </fieldset>
+                                        </details>
                                     </div>
                                 <?php
                                 }
@@ -119,5 +114,4 @@
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.music.track.editMultiple'); ?>
 <?php xg_footer(); ?>

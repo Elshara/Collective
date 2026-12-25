@@ -68,7 +68,7 @@ class Video_CommentController extends W_Controller {
     public function action_delete() {
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
-        $comment = Video_CommentHelper::load($_POST['id']);
+        $comment = Video_CommentHelper::load($_REQUEST['id']);
         $video   = Video_VideoHelper::load($comment->my->attachedTo);
         if (! Video_SecurityHelper::userCanDeleteComment($this->_user, $comment)) {
             header("HTTP/1.0 403 Forbidden");

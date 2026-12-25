@@ -40,18 +40,8 @@
         event.preventDefault();
         var data = new URLSearchParams(new FormData(form));
         if (button) { button.disabled = true; if (button.name) { data.append(button.name, button.value); } }
-        fetch(button && button.hasAttribute('formaction') ? button.formAction : form.action, {method: 'POST', body: data, credentials: 'same-origin'}).then(function(response) {
-            if (! response.ok) { throw new Error('status ' + response.status); }
-            return response.text().then(function(html) {
-                var page = new DOMParser().parseFromString(html, 'text/html'), parts = find(page, name), old = find(document, name);
-                if (parts.length !== old.length) { location.href = response.url; return; }
-                var hadFocus = old.some(function(part) { return part.contains(button); });
-                old.forEach(function(part, i) { parts[i] = document.importNode(parts[i], true); part.replaceWith(parts[i]); prepare(parts[i]); });
-                var target = hadFocus && parts[0].querySelector('button, summary, a[href]');
-                if (target) { target.focus(); }
-                if (button) { button.disabled = false; }
-                showNotice(page.querySelector('.xg_notice'));
-            });
+        exchange(name, button, fetch(button && button.hasAttribute('formaction') ? button.formAction : form.action, {method: 'POST', body: data, credentials: 'same-origin'})).then(function() {
+            if (button) { button.disabled = false; }
         }).catch(function() {
             // The page that the browser would show without scripts explains what is wrong
             if (button) { button.disabled = false; }
@@ -59,6 +49,34 @@
             if (button && button.click) { addField(form, 'xg_sure', '1'); button.removeAttribute('data-confirm'); submitWith(form, button); } else { form.submit(); }
         });
     });
+
+    // Links that change only a part of the page, such as those to another month of a calendar
+    document.addEventListener('click', function(event) {
+        var link = event.target.closest ? event.target.closest('a[data-update]') : null;
+        if (! link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || ! window.fetch) { return; }
+        event.preventDefault();
+        exchange(link.getAttribute('data-update'), link, fetch(link.href, {credentials: 'same-origin'})).catch(function() { location.href = link.href; });
+    });
+
+    /**
+     * Replaces the parts of this page that have the given name by those of a page that is being loaded.
+     *
+     * @param element  the button or link that was used
+     */
+    function exchange(name, element, request) {
+        return request.then(function(response) {
+            if (! response.ok) { throw new Error('status ' + response.status); }
+            return response.text().then(function(html) {
+                var page = new DOMParser().parseFromString(html, 'text/html'), parts = find(page, name), old = find(document, name);
+                if (parts.length !== old.length) { location.href = response.url; return; }
+                var hadFocus = old.some(function(part) { return part.contains(element); });
+                old.forEach(function(part, i) { parts[i] = document.importNode(parts[i], true); part.replaceWith(parts[i]); prepare(parts[i]); });
+                var target = hadFocus && parts[0].querySelector('button, summary, a[href]');
+                if (target) { target.focus(); }
+                showNotice(page.querySelector('.xg_notice'));
+            });
+        });
+    }
 
     /** Shows a message that came with a page loaded in the background. */
     function showNotice(notice) {
@@ -87,6 +105,67 @@
         event.target.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function(box) { box.checked = event.target.checked; });
     });
 
+    // Fields that belong together: a date chooses the option that it is for, and some options need more fields
+    function showFields(list) {
+        var fields = document.getElementById(list.getAttribute('data-shows'));
+        if (fields) { fields.hidden = list.value !== list.getAttribute('data-shows-for'); }
+    }
+    document.addEventListener('change', function(event) {
+        if (! event.target.getAttribute) { return; }
+        var box = event.target.hasAttribute('data-checks') && document.getElementById(event.target.getAttribute('data-checks'));
+        if (box) { box.checked = true; }
+        if (event.target.hasAttribute('data-shows')) { showFields(event.target); }
+    });
+
+    // A field that shows only those entries of a list that contain what was typed
+    document.addEventListener('input', function(event) {
+        var list = event.target.hasAttribute && event.target.hasAttribute('data-filter') && document.getElementById(event.target.getAttribute('data-filter'));
+        if (! list) { return; }
+        var words = event.target.value.toLowerCase().split(/\s+/);
+        list.querySelectorAll('li').forEach(function(entry) {
+            var text = entry.textContent.toLowerCase();
+            entry.hidden = ! words.every(function(word) { return text.indexOf(word) >= 0; });
+        });
+    });
+
+    // Lists that can be put in another order: by dragging, or with buttons, which also work on phones and with the keyboard.
+    // The order is that of the hidden fields in the entries; it is saved with the form.
+    document.addEventListener('click', function(event) {
+        var button = event.target.closest ? event.target.closest('[data-sortable] button[data-move]') : null;
+        if (! button) { return; }
+        event.preventDefault();
+        var entry = button.closest('li'), other = button.getAttribute('data-move') < 0 ? entry.previousElementSibling : entry.nextElementSibling;
+        if (! other) { return; }
+        other.parentNode.insertBefore(entry, button.getAttribute('data-move') < 0 ? other : other.nextElementSibling);
+        renumber(entry.parentNode);
+        button.focus();
+    });
+    document.addEventListener('dragstart', function(event) {
+        var entry = event.target.closest ? event.target.closest('[data-sortable] > li[draggable]') : null;
+        if (! entry) { return; }
+        entry.classList.add('is-moving');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', '');
+    });
+    document.addEventListener('dragover', function(event) {
+        var entry = document.querySelector('[data-sortable] > li.is-moving'), list = entry && entry.parentNode;
+        if (! entry || ! list.contains(event.target)) { return; }
+        event.preventDefault();
+        var other = event.target.closest('li');
+        if (! other || other === entry) { return; }
+        var box = other.getBoundingClientRect();
+        list.insertBefore(entry, event.clientY < box.top + box.height / 2 ? other : other.nextElementSibling);
+    });
+    document.addEventListener('dragend', function() {
+        var entry = document.querySelector('[data-sortable] > li.is-moving');
+        if (entry) { entry.classList.remove('is-moving'); renumber(entry.parentNode); }
+    });
+    function renumber(list) {
+        var numbers = Array.prototype.map.call(list.children, function(entry) { return entry.value; }).sort(function(a, b) { return a - b; });
+        if (list.tagName === 'OL' && numbers[0]) { Array.prototype.forEach.call(list.children, function(entry, i) { entry.value = numbers[i]; }); }
+        list.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+
     // Work that takes longer than one request may last
     var next = document.querySelector('form[data-continue]');
     if (next) { setTimeout(function() { next.submit(); }, 300); }
@@ -104,6 +183,10 @@
             rest.hidden = true;
             rest.parentNode.insertBefore(button, rest);
         });
+        // Fields that are needed only for one choice of a list
+        root.querySelectorAll('select[data-shows]').forEach(showFields);
+        root.querySelectorAll('[data-sortable] > li').forEach(function(entry) { entry.draggable = true; });
+        if (root !== document) { root.dispatchEvent(new CustomEvent('xg-part', {bubbles: true})); }
     }
     prepare(document);
 

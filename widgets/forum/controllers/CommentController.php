@@ -48,12 +48,7 @@ class Forum_CommentController extends XG_GroupEnabledController {
         $topic = XG_GroupHelper::checkCurrentUserCanAccess(W_Content::load($_GET['topicId']));
         if ($topic->type != 'Topic') { throw new Exception('Not a Topic'); }
         if ($topic->my->commentsClosed == 'Y') {
-            if ($_GET['xn_out'] == 'json') {
-                $this->commentsClosed = true;
-            } else {
-                $this->redirectTo('show', 'topic', array('id' => $_GET['topicId'], 'repliedToClosedDiscussion' => 1));
-            }
-            return;
+            return $this->redirectTo('show', 'topic', array('id' => $_GET['topicId'], 'repliedToClosedDiscussion' => 1));
         }
         if (! Forum_SecurityHelper::currentUserCanAddComment($topic)) { throw new Exception('Not allowed (122304363)'); }
         $parentComment = null;
@@ -95,13 +90,6 @@ class Forum_CommentController extends XG_GroupEnabledController {
 		XG_Browser::execInEmailContext(array($this,'_sendCommentNotification'), $topic, $comment);
         XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
         XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NEW_COMMENT, XG_ActivityHelper::SUBCATEGORY_TOPIC, $comment->contributorName, array($comment));
-        if ($_GET['xn_out'] == 'json') {
-            // Workaround for BAZ-1366 [Jon Aquino 2007-02-01]
-            $_REQUEST['dojo_transport'] = '';
-            // Provide the HTML in a separate request, as the IFrameTransport in IE has problems with returned HTML [Jon Aquino 2007-01-30]
-            $this->commentHtmlUrl = $this->_buildUrl('comment', 'show', array('id' => $comment->id, 'xn_out' => 'json', 'firstPage' => $_GET['firstPage'], 'lastPage' => $_GET['lastPage']));
-            return;
-        }
         header('Location: ' . Forum_CommentHelper::url($comment));
     }
 
@@ -147,32 +135,6 @@ class Forum_CommentController extends XG_GroupEnabledController {
     }
 
     /**
-     * Returns JSON containing HTML for a Comment
-     *
-     * Expected GET variables:
-     *     id - ID of the Comment to display
-     *     xn_out - Set this to "json"
-     *     firstPage - 1 if we are on the first page; otherwise, 0
-     *     lastPage - 1 if we are on the last page; otherwise, 0
-     */
-    public function action_show() {
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_FileHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_HtmlHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_SecurityHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_CommentHelper.php');
-        $threadingModel = $this->_widget->config['threadingModel'];
-        $comment = XG_GroupHelper::checkCurrentUserCanAccess(W_Content::load($_GET['id']));
-        if ($comment->type != 'Comment') { throw new Exception('Not a Comment'); }
-        $topic = XG_GroupHelper::checkCurrentUserCanAccess(W_Content::load($comment->my->attachedTo));
-        if ($topic->type != 'Topic') { throw new Exception('Not a Topic'); }
-        ob_start();
-        $this->renderPartial('fragment_comment', 'topic', array('topic' => $topic, 'comment' => $comment, 'firstPage' => $_GET['firstPage'], 'lastPage' => $_GET['lastPage'], 'threaded' => $threadingModel == 'threaded'));
-        $this->html = trim(ob_get_contents());
-        ob_end_clean();
-        $this->positionOfNewComment = Forum_CommentHelper::positionOfNewComment(Forum_CommentHelper::getAncestorCommentCount($comment), $_GET['firstPage'], $_GET['lastPage'], Forum_CommentHelper::newestPostsFirst());
-    }
-
-    /**
      * Displays an error page saying that the comment has been deleted.
      *
      * Expected GET variables:
@@ -191,25 +153,19 @@ class Forum_CommentController extends XG_GroupEnabledController {
     public function action_update() {
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
-        $json = new NF_JSON();
-        header('Content-Type: text/plain');
-        XG_App::includeFileOnce('/lib/XG_HttpHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Forum_SecurityHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Forum_HtmlHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Forum_CommentHelper.php');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
-        XG_HttpHelper::trimGetAndPostValues();
         $comment = XG_GroupHelper::checkCurrentUserCanAccess(W_Content::load($_GET['id']));
         if ($comment->type != 'Comment') { throw new Exception('Not a Comment'); }
         if (! Forum_SecurityHelper::currentUserCanEditComment($comment)) { throw new Exception('Not allowed'); }
-        $description = Forum_CommentHelper::cleanDescription($_POST['value']);
+        $description = Forum_CommentHelper::cleanDescription(trim($_POST['description']));
         if ($description != xg_text('NO_DESCRIPTION')) {
             $comment->description = $description;
             $comment->save();
         }
-        // The nl2br and other function calls should be kept in sync with the same set of calls in fragment_comment.php [Jon Aquino 2007-02-27]
-        $maxEmbedWidth = Forum_CommentHelper::maxEmbedWidth(Forum_CommentHelper::getAncestorCommentCount($comment));
-        echo '(' . $json->encode(array('html' => xg_nl2br(xg_resize_embeds(xg_shorten_linkText($comment->description), $maxEmbedWidth)))) . ')';
+        $this->redirectTo(Forum_CommentHelper::url($comment));
     }
 
     /**

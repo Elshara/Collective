@@ -121,10 +121,10 @@ class XG_CommentHelper {
      *         - comment - the Comment object
      *         - canDelete - whether the current user is allowed to delete the comment
      *         - deleteEndpoint - URL of the action for deleting a comment. The comment ID will be passed
-     *                 as a POST variable named "id". Should return a JSON object with success: true
+     *                 as a variable named "id". Should return a JSON object with success: true
      *         - canApprove - whether the current user is allowed to approve the comment
      *         - approveEndpoint - URL of the action for approving a comment. The comment ID will be passed
-     *                 as a POST variable named "id". Should return a JSON object with success: true
+     *                 as a variable named "id". Should return a JSON object with success: true
      * @param $numComments integer  the total number of Comments
      * @param $pageSize integer  the number of Comments per page
      * @param $attachedTo XN_Content|W_Content  the content object that the comments are attached to
@@ -144,21 +144,11 @@ class XG_CommentHelper {
      * @param $newestCommentsFirst boolean  whether newer comments appear before older comments
      * @param $pageParamName string  The name of the url parameter for the page number; defaults to 'page'
      * @param $createCommentEndpoint string  URL of the action to post new comments to.
-     *         If JavaScript is enabled, xn_out=json will be appended to this URL, which should return
-     *         JSON containing:
-     *
-     *             - html - HTML for the comment
-     *             - approved - whether the comment is approved
-     *             - userIsNowFollowing - whether submitting the comment caused the user to start following comments
-     *
-     *         The URL should also handle a regular, non-Ajax post (no xn_out specified),
-     *         which happens if JavaScript is not enabled. It should redirect to the page with
-     *         the new comment - this URL will be in a GET variable named "target".
+     *         It should redirect to the page with the new comment - this URL will be in a GET variable named "target".
 	 * @param $addCommentsHeader  boolean (optional) Whether to show comments header (.xg_module_head h2)
      */
     public static function outputComments($args) {
         XG_App::includeFileOnce('/lib/XG_PaginationHelper.php');
-        XG_App::ningLoaderRequire('xg.shared.comment', 'xg.shared.SimpleToolbar');
         foreach ($args as $key => $value) { ${$key} = $value; }
         $commentsBelowForm = $formAboveComments = $newestCommentsFirst;
         $commentsAboveForm = $formBelowComments = ! $newestCommentsFirst;
@@ -183,25 +173,16 @@ class XG_CommentHelper {
                     <?php
                     if (! isset($currentUserCanAddComment)) { $currentUserCanAddComment = XG_GroupHelper::inGroupContext() ? Group::userIsMember(XG_GroupHelper::currentGroup(), XN_Profile::current()->screenName) : User::isMember(XN_Profile::current()); }
                     if ($currentUserCanAddComment) {
+                        // Shows the page with the new comment
                         $paginationAfterCommentAdded = XG_PaginationHelper::computePagination(1 + $numComments, $pageSize, null, $pageParamName);
-                        if ($newestCommentsFirst) {
-                            $commentUrl = XG_HttpHelper::addParameter($paginationAfterCommentAdded['targetUrl'], $paginationAfterCommentAdded['pageParamName'], 1) . '#first_comment';
-                            $ajax = $paginationAfterCommentAdded['curPage'] == 1;
-                        } else {
-                            $commentUrl = XG_HttpHelper::addParameter($paginationAfterCommentAdded['targetUrl'], $paginationAfterCommentAdded['pageParamName'], $paginationAfterCommentAdded['numPages']) . '#last_comment';
-                            $ajax =  $paginationAfterCommentAdded['curPage'] == $paginationAfterCommentAdded['numPages'];
-                        }
-                        XG_App::ningLoaderRequire('xg.shared.CommentForm'); ?>
-                        <dl id="comment_form_notify" style="display: none"></dl>
-                        <form _ajax="<?= $ajax ? 'true' : 'false' ?>" _addAtTop="<?= $newestCommentsFirst ? 'true' : 'false' ?>" id="comment_form" action="<?= xnhtmlentities(XG_HttpHelper::addParameter($createCommentEndpoint, 'target', $commentUrl)) ?>" method="post">
+                        $commentUrl = XG_HttpHelper::addParameter($paginationAfterCommentAdded['targetUrl'], $paginationAfterCommentAdded['pageParamName'], $newestCommentsFirst ? 1 : $paginationAfterCommentAdded['numPages']) . ($newestCommentsFirst ? '#first_comment' : '#last_comment'); ?>
+                        <form id="comment_form" action="<?= xnhtmlentities(XG_HttpHelper::addParameter($createCommentEndpoint, 'target', $commentUrl)) ?>" method="post">
                             <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                             <fieldset class="nolegend">
                                 <dl class="vcard comment xg_lightborder">
                                     <dt><img class="photo" src="<?= XG_UserHelper::getThumbnailUrl(XN_Profile::current(), 48, 48) ?>" height="48" width="48" alt=""/></dt>
                                     <dd class="easyclear">
-                                        <div class="texteditor">
-                                            <textarea name="comment" rows="4" cols="60" dojoType="SimpleToolbar"></textarea>
-                                        </div>
+                                        <textarea name="comment" rows="4" cols="60" required aria-labelledby="add-comment"<?= XG_EditorHelper::attributes(array('maxLength' => 4000)) ?>></textarea>
                                         <p class="buttongroup">
                                             <input type="submit" class="button" value="<?= xg_html('ADD_COMMENT') ?>" />
                                         </p>
@@ -295,10 +276,10 @@ class XG_CommentHelper {
      *         - comment - the Comment object
      *         - canDelete - whether the current user is allowed to delete the comment
      *         - deleteEndpoint - URL of the action for deleting a comment. The comment ID will be passed
-     *                 as a POST variable named "id". Should return a JSON object with success: true
+     *                 as a variable named "id". Should return a JSON object with success: true
      *         - canApprove - whether the current user is allowed to approve the comment
      *         - approveEndpoint - URL of the action for approving a comment. The comment ID will be passed
-     *                 as a POST variable named "id". Should return a JSON object with success: true
+     *                 as a variable named "id". Should return a JSON object with success: true
      * @param $numComments integer  the total number of Comments
      * @param $pageSize integer  the number of Comments per page
      * @param $pageParamName string  The name of the url parameter for the page number; defaults to 'page'
@@ -306,12 +287,12 @@ class XG_CommentHelper {
      */
     private static function outputCommentsProper($args, $showPagination) {
         foreach ($args as $key => $value) { ${$key} = $value; } ?>
-        <div class="xg_module_body" id="comments" <?= $numComments == 0 ? 'style="display: none"' : '' ?> _numComments="<?= $numComments ?>">
+        <div class="xg_module_body" id="comments" <?= $numComments == 0 ? 'style="display: none"' : '' ?>>
             <p><?=  xg_html('N_COMMENTS', xg_number($numComments)) ?></p>
             <?php
             $n = xg_count($commentData);
             for ($i = 0; $i < $n; $i++) {
-                self::outputComment($commentData[$i], $i == $n - 1 ? 'last_comment' : ($i == 0 ? 'first_comment' : null));
+                self::outputComment($commentData[$i], $i == 0 && $newestCommentsFirst ? 'first_comment' : ($i == $n - 1 ? 'last_comment' : ($i == 0 ? 'first_comment' : null)));
             }
             if ($showPagination) { XG_PaginationHelper::outputPagination($numComments, $pageSize, null, null, $pageParamName, false, '#comments'); } ?>
         </div>
@@ -324,22 +305,22 @@ class XG_CommentHelper {
      * @param $comment XN_Content|W_Content  the Comment object
      * @param $canDelete boolean  whether the current user is allowed to delete the comment
      * @param $deleteEndpoint string  URL of the action for deleting a comment.
-     *         The comment ID will be passed as a POST variable named "id". Should return a JSON object with success: true
+     *         The comment ID will be passed as a variable named "id". Should return a JSON object with success: true
      * @param $canApprove boolean  whether the current user is allowed to approve the comment
      * @param $approveEndpoint string  URL of the action for approving a comment.
-     *         The comment ID will be passed as a POST variable named "id". Should return a JSON object with success: true
+     *         The comment ID will be passed as a variable named "id". Should return a JSON object with success: true
      * @param $anchorName string  name for an anchor tag, or null to skip
      */
     public static function outputComment($args, $anchorName = null) {
         foreach ($args as $key => $value) { ${$key} = $value; }
-        if ($deleteEndpoint && mb_strpos($deleteEndpoint, 'xn_out') === false) { throw new Exception('$deleteEndpoint should contain xn_out=json'); }
-        if ($approveEndpoint && mb_strpos($approveEndpoint, 'xn_out') === false) { throw new Exception('$approveEndpoint should contain xn_out=json'); }
-        $deleteAttributes = 'href="#" _url="' . xnhtmlentities($deleteEndpoint) . '" class="delete_link"';
-        $approveAttributes = 'href="#" _url="' . xnhtmlentities($approveEndpoint) . '" class="approve_link"';
+        $isWaiting = $canApprove && $comment->my->approved == 'N';
+        $back = XG_HttpHelper::currentUrl() . '#comments';
+        $deleteButton = ! $canDelete ? '' : XG_ActionHelper::button(XG_HttpHelper::addParameter($deleteEndpoint, 'id', $comment->id), xg_html($isWaiting ? 'DELETE' : 'DELETE_COMMENT'),
+                array('class' => $isWaiting ? '' : 'icon delete', 'back' => $back, 'confirm' => xg_text('ARE_YOU_SURE_DELETE_COMMENT'))) . "\n";
         $contributor = XG_Cache::profiles($comment->contributorName);
         $commentAnchorId = XG_CommentHelper::commentAnchorId($comment);
         $contributorLink = xg_userlink(XG_Cache::profiles($comment->contributorName), 'class="fn url"', true); ?>
-        <dl _id="<?= $comment->id ?>" id="<?= $commentAnchorId ?>" class="comment vcard xg_lightborder<?= $anchorName == 'last_comment' ? ' last-child' : '' ?>">
+        <dl id="<?= $commentAnchorId ?>" class="comment vcard xg_lightborder<?= $anchorName == 'last_comment' ? ' last-child' : '' ?>">
             <dt>
                 <?= $anchorName ? '<a name="' . $anchorName . '"></a>' : '' ?>
                 <?= xg_avatar($contributor, 48, 'photo') ?>
@@ -353,26 +334,15 @@ class XG_CommentHelper {
                 } ?>
             </dt>
             <dd>
-                <?php
-                if ($canDelete && ! ($canApprove && $comment->my->approved == 'N')) { ?>
-                    <a <?= str_replace('delete_link', 'icon delete delete_link', $deleteAttributes) ?> title="<?= xg_html('DELETE_COMMENT') ?>"><?= xg_html('DELETE_COMMENT') ?></a>
-                <?php
-                } ?>
+                <?= $isWaiting ? '' : $deleteButton ?>
                 <?= xg_nl2br(xg_resize_embeds($comment->description, 646)) ?>
             </dd>
             <?php
-            if ($canDelete && $canApprove && $comment->my->approved == 'N') { ?>
-                <dd class="item_approval">
-                    <div class="pad5 right notification">
-                        <small><?= xg_html('AWAITING_APPROVAL_APPROVE_DELETE', $approveAttributes, $deleteAttributes) ?></small>
-                    </div>
-                </dd>
-            <?php
-            } elseif ($canApprove && $comment->my->approved == 'N') { ?>
-                <dd class="item_approval">
-                    <div class="pad5 right notification">
-                        <small><?= xg_html('AWAITING_APPROVAL_APPROVE', $approveAttributes) ?></small>
-                    </div>
+            if ($isWaiting) { ?>
+                <dd class="item_approval notification">
+                    <?= xg_html('COMMENT_IS_AWAITING_APPROVAL') ?>
+                    <?= XG_ActionHelper::button(XG_HttpHelper::addParameter($approveEndpoint, 'id', $comment->id), xg_html('APPROVE'), array('class' => 'button', 'back' => $back)) ?>
+                    <?= $deleteButton ?>
                 </dd>
             <?php
             } ?>

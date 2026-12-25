@@ -1,5 +1,4 @@
 <?php xg_header($this->tab,$this->pageTitle, null); ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.blog.new', 'xg.shared.SimpleToolbar'); ?>
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
@@ -9,46 +8,38 @@
                 <div class="xg_3col first-child">
                     <div class="xg_module" style="z-index:2">
                         <div class="xg_module_body pad">
-                            <dl id="post_form_notify" style="display: none"></dl>
                             <form id="post_form" action="<?= xnhtmlentities($this->formAction) ?>" method="post">
                                 <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                                 <fieldset class="nolegend">
                                     <p>
                                         <label for="post_title"><?= xg_html('POST_TITLE') ?></label>
-                                        <?= $this->form->text('post_title','id="post-title" class="textfield" size="64" style="width:98%"') ?>
+                                        <?= $this->form->text('post_title','id="post_title" class="textfield" size="64" style="width:98%"') ?>
                                     </p>
-                                    <p class="last-child">
-                                        <label for="post_body"><?= xg_html('ENTRY') ?></label></p>
-                                    <div class="texteditor normal"><?= $this->form->textarea('post_body', 'id="post_body" rows="25" cols="105" style="width:98%" dojoType="SimpleToolbar"'); ?></div>
-                                    <p>
+                                    <div class="normal">
+                                        <label for="post_body"><?= xg_html('ENTRY') ?></label>
+                                        <?= $this->form->textarea('post_body', 'id="post_body" rows="20" cols="105" required' . XG_EditorHelper::attributes(array('isPage' => true, 'withFiles' => true))) ?>
+                                    </div>
+                                    <div class="normal">
                                         <label for="tags"><?= xg_html('TAGS') ?></label>
                                         <?php XG_App::includeFileOnce('/lib/XG_TagHelper.php'); ?>
                                         <?= $this->form->text('tags','id="tags" class="textfield" style="width:95%;" maxlength="' . XG_TagHelper::MAX_TAGS_LENGTH . '"') ?>
-                                        <?php XG_App::ningLoaderRequire('xg.shared.ContextHelpToggler'); ?>
-                                        <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                            <span class="context_help_popup" style="display:none">
-                                                <span class="context_help_content">
-                            <?= xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_POST') ?>
-                                                    <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                                </span>
-                                            </span>
-                                        </span>
-                                    </p>
+                                        <?= xg_help(xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_POST')) ?>
+                                    </div>
                                     <fieldset>
                                         <div class="legend"><?= xg_html('WHAT_DATE_FOR_YOUR_POST') ?></div>
                                         <ul class="options">
                                             <li><label for="post_when_now"><?= $this->form->radio('post_when','now','id="post_when_now" class="radio"') ?><?= xg_html('NOW') ?></label></li>
                                             <li><label for="post_when_later"><?= $this->form->radio('post_when','later','id="post_when_later" class="radio"') ?><?= xg_html('CHOOSE_DATE_AND_TIME') ?></label><br />
-                                                <div style="margin-left:20px" class="<?= xnhtmlentities($this->post_when_timedate_class) ?>" id="post_when_timedate">
+                                                <div style="margin-left:20px" id="post_when_timedate">
                                                 <?= xg_html('DATE_COLON') ?>
-                                                    <?= $this->form->select('post_month', $this->months, FALSE, 'onChange="dojo.byId(\'post_when_later\').click()"'); ?>
-                                                    <?= $this->form->text('post_day', 'class="textfield" size="2" maxlength="2" onChange="dojo.byId(\'post_when_later\').click()"'); ?>
-                                                    <?= $this->form->text('post_year', 'class="textfield" size="4" maxlength="4" onChange="dojo.byId(\'post_when_later\').click()"'); ?>&#160;&#160;
+                                                    <?= $this->form->select('post_month', $this->months, FALSE, 'data-checks="post_when_later"'); ?>
+                                                    <?= $this->form->text('post_day', 'class="textfield" size="2" maxlength="2" data-checks="post_when_later"'); ?>
+                                                    <?= $this->form->text('post_year', 'class="textfield" size="4" maxlength="4" data-checks="post_when_later"'); ?>&#160;&#160;
                                                     <span style="white-space:nowrap;">
                                                         <?= xg_html('TIME_COLON') ?>
-                                                        <?= $this->form->select('post_hour', $this->hours, FALSE, 'onChange="dojo.byId(\'post_when_later\').click()"'); ?>
-                                                        <?= $this->form->select('post_min', $this->minutes, FALSE, 'onChange="dojo.byId(\'post_when_later\').click()"'); ?>
-                                                        <?= $this->form->select('post_ampm', $this->ampm, FALSE, 'onChange="dojo.byId(\'post_when_later\').click()"'); ?>
+                                                        <?= $this->form->select('post_hour', $this->hours, FALSE, 'data-checks="post_when_later"'); ?>
+                                                        <?= $this->form->select('post_min', $this->minutes, FALSE, 'data-checks="post_when_later"'); ?>
+                                                        <?= $this->form->select('post_ampm', $this->ampm, FALSE, 'data-checks="post_when_later"'); ?>
                                                         <?= xnhtmlentities($this->timezone) ?>
                                                     </span>
                                                 </div>
@@ -80,22 +71,20 @@
                                      (<a href="<?= xnhtmlentities($this->_buildUrl('profile','settings')) ?>" target="_blank"><?= xg_html('CHANGE') ?></a>)</p>
                                     </fieldset>
                                 </fieldset>
-                                <input type="hidden" id="post_action" name="post_action" value=""/>
-                                <input type="hidden" name="post_istext" value=""/>
                                 <p class="buttongroup">
                                 <?php if ($this->showDraftButton || $this->showDeleteButton) { ?>
                                     <span class="left">
                                     <?php if ($this->showDraftButton) { ?>
-										<input type="submit" class="button" name="post_action_draft" id="post_draft" value="<?= qh(xg_html('SAVE_AS_DRAFT')) ?>" />
+										<input type="submit" class="button" name="post_action_draft" formnovalidate value="<?= qh(xg_html('SAVE_AS_DRAFT')) ?>" />
                                     <?php } ?>
                                     <?php if ($this->showDeleteButton) { ?>
-										<input type="button" class="button" name="post_action_delete" id="post_delete" value="<?= qh(xg_html('DELETE')) ?>" />
+										<input type="submit" class="button" name="post_action_delete" formnovalidate data-confirm="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_BLOG_POST') ?>" value="<?= xg_html('DELETE') ?>">
                                     <?php } ?>
                                     </span>
                                 <?php } ?>
                                     <span class="right">
-										<input type="submit" class="button" name="post_action_preview" id="post_preview" value="<?= qh(xg_text('PREVIEW')) ?>" />
-										<input type="submit" class="button button-primary" name="post_action_publish" id="post_publish" value="<?= qh(xg_text('PUBLISH_POST')) ?>" />
+										<input type="submit" class="button" name="post_action_preview" value="<?= qh(xg_text('PREVIEW')) ?>" />
+										<input type="submit" class="button button-primary" name="post_action_publish" value="<?= qh(xg_text('PUBLISH_POST')) ?>" />
                                     </span>
                                 </p>
                             </form>

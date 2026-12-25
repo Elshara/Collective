@@ -226,6 +226,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
             $this->metaKeywords = implode(', ',$metaKeywords);
         }
         $this->showDiscussionClosedModule = $_GET['repliedToClosedDiscussion'];
+        if ($_GET['quote']) { $this->quotation = Forum_CommentHelper::quotation($_GET['quote'], $this->topic); }
         // get tags for user if they're admin/NC or contributor
         if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->topic)) {
             $this->currentUserTagString = XG_TagHelper::implode(XG_TagHelper::getTagNamesForObjectAndUser($this->topic, $this->_user->screenName));
@@ -233,7 +234,7 @@ class Forum_TopicController extends XG_GroupEnabledController {
 
         $categories = Category::findAll(XG_SecurityHelper::userIsAdmin() || XG_GroupHelper::isGroupAdmin());
         if (Forum_SecurityHelper::currentUserCanSetCategory($this->topic) && xg_count($categories) > 1) {
-            $this->categoryPickerOptionsJson = $this->categoryPickerOptionsJson($categories, $this->category);
+            $this->selectableCategories = $categories;
         }
         XG_Cache::profiles($this->topic, $this->comments);
         if($_GET['output']=='items'){
@@ -857,22 +858,6 @@ class Forum_TopicController extends XG_GroupEnabledController {
                     'selected' => $sortName == $currentSortName);
         }
         return $filterMetadata;
-    }
-
-    /**
-     * Returns JSON for the given categories, for initializing the combobox.
-     *
-     * @param $categories array  The Category objects
-     * @param $currentCategory XN_Content|W_Content  Category for the current Topic
-     * @return string  JSON to pass to the CategoryPicker
-     */
-    private function categoryPickerOptionsJson($categories, $currentCategory) {
-        $filterMetadata = array();
-        foreach ($categories as $category) {
-            $filterMetadata[] = array('displayText' => $category->title, 'id' => $category->id);
-        }
-        $json = new NF_JSON();
-        return $json->encode($filterMetadata);
     }
 
     /**

@@ -97,6 +97,7 @@ class Music_PlaylistController extends W_Controller {
      * with the given trackList (a comma separated track ids list)
     */
     public function action_reorder() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('edit', 'playlist', array('id' => $_REQUEST['id'])); }
         XG_SecurityHelper::redirectIfNotMember();
         if (! isset($_REQUEST['id'])) { throw new Exception("No playlist specified"); }
         $playlist = Playlist::load($_REQUEST['id']);
@@ -104,20 +105,22 @@ class Music_PlaylistController extends W_Controller {
             $this->render('error', 'index');
             return;
         }
-        if  (($_SERVER['REQUEST_METHOD'] == 'POST') && ($_REQUEST['trackList'])){
-            $begin       = isset($_REQUEST['begin'])?$_REQUEST['begin']:0;
-            $end         = isset($_REQUEST['end'])?$_REQUEST['end']:100;
-            $trackIds    = explode(',',$playlist->my->tracks);
-            $newTrackIds = explode(',',$_REQUEST['trackList']);
-            $oldTrackIds = array_splice($trackIds, 0+$begin, ($end-$begin), explode(',',$_REQUEST['trackList']));
-            $playlist->my->set('tracks', implode(',', $trackIds));
+        $trackIds = array_filter(explode(',', (string) $playlist->my->tracks), 'strlen');
+        $newTrackIds = array_values(array_unique(array_intersect(array_filter((array) $_POST['tracks'], 'is_string'), $trackIds)));
+        list($movedId, $step) = explode(' ', $_POST['move'] . ' ');
+        $from = array_search($movedId, $newTrackIds, true);
+        if ($from !== false) {
+            $moved = array_splice($newTrackIds, $from, 1);
+            array_splice($newTrackIds, max(0, $from + (int) $step), 0, $moved);
+        }
+        if ($newTrackIds) {
+            $begin = max(0, (int) $_POST['begin']);
+            array_splice($trackIds, $begin, max(0, (int) $_POST['end'] - $begin), $newTrackIds);
+            $playlist->my->set('tracks', implode(',', array_unique($trackIds)));
             $playlist->save();
         }
-        if ($playlist->id == $this->_widget->privateConfig['mainPlaylist']) {
-            header('Location: ' . xg_absolute_url('/'));
-        } else {
-            header('Location: ' . W_Cache::getWidget('profiles')->buildUrl('profile', 'show','?id='.$playlist->contributorName));
-        }
+        if ($from !== false) { return $this->redirectTo('edit', 'playlist', array('id' => $playlist->id, 'begin' => $_POST['begin'], 'end' => $_POST['end'])); }
+        $this->redirectTo($playlist->id == $this->_widget->privateConfig['mainPlaylist'] ? xg_absolute_url('/') : W_Cache::getWidget('profiles')->buildUrl('profile', 'show', '?id=' . $playlist->contributorName));
     }
 
     public function action_show($playlistId = null, $playlistFormat = null) {

@@ -1,6 +1,5 @@
-<?php /* Is this file still used? [Jon Aquino 2008-01-11] */ ?>
 <?php xg_header('profile', $this->pageTitle, null) ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.embed.chatterwall','xg.shared.SimpleToolbar');
+<?php
     $isMyPage = $this->profile->screenName == XN_Profile::current()->screenName;
 ?>
 <div id="xg_body">

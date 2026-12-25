@@ -49,7 +49,7 @@ class Page_CommentController extends W_Controller {
         $this->_widget->includeFileOnce('/lib/helpers/Page_FileHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Page_UserHelper.php');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST'); }
-        $comment = XN_Content::load($_POST['id']);
+        $comment = XN_Content::load($_REQUEST['id']);
         if ($comment->type != 'Comment') { throw new Exception('Not a Comment'); }
         if (! Page_SecurityHelper::currentUserCanDeleteComment($comment)) { throw new Exception('Not allowed'); }
         $pageId = $comment->my->attachedTo;

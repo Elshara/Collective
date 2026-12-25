@@ -97,6 +97,8 @@ class Index_BulkController extends W_Controller {
 	    
             $this->contentDeleted = $this->contentRemaining = 0;
             foreach ($usernames as $username) {
+                $isLeaving = $username === $this->_user->screenName && ! XG_SecurityHelper::userIsOwner();
+                if ($isLeaving && ! User::load($username)) { break; }
                 if (! XG_SecurityHelper::currentUserCanDeleteUser($username)) { throw new Exception("Permission denied."); }
                 $bulkInfo = $this->bulkAction('bulk', 'removeByUser', $deleteLimit - $this->contentDeleted, array($username));
                 $this->contentDeleted += $bulkInfo['changed'];
@@ -106,6 +108,8 @@ class Index_BulkController extends W_Controller {
                     break;
                 }
             }
+            // Somebody who leaves takes the account with them
+            if ($isLeaving && ! $this->contentRemaining) { XN_Profile::_delete($username); }
         } catch (Exception $e) {
 	    error_log("Removing user {$username} failed: {$e->getMessage()}");
 	    $this->errorMessage = xg_text('BAN_FAILED_TRY_LATER');

@@ -65,9 +65,9 @@ class Groups_CommentController extends XG_GroupEnabledController  {
     public function action_delete() {
         $this->_widget->includeFileOnce('/lib/helpers/Groups_CommentHelper.php');
         try {
-            if (! isset($_POST['id'])) { throw new Exception("No comment specified"); }
+            if (! isset($_REQUEST['id'])) { throw new Exception("No comment specified"); }
             // Is the current user allowed to delete this comment?
-            $comment = Comment::load($_POST['id']);
+            $comment = Comment::load($_REQUEST['id']);
             if (Groups_CommentHelper::userCanDeleteComment($this->_user,$comment)) {
                 if (Comment::remove($comment) === FALSE) {
                     throw new Exception("Comment::remove failed!");

@@ -37,15 +37,11 @@
                                 Photo_HtmlHelper::fitImageIntoThumb($photo, $maxWidth = 218, $maxHeight = 218, $imgUrl, $imgWidth, $imgHeight); ?>
                                 <input name="photo<?= $i ?>-id" id="photo-<?= $i ?>-id" type="hidden" value="<?= $photo->id ?>"/>
                                 <div class="xg_column xg_span-5">
-                                    <p class="pad5">
+                                    <p class="pad5" data-part="photo-<?= $i ?>">
                                         <img class="photo" src="<?= xnhtmlentities($imgUrl) ?>" alt="<?= xnhtmlentities($photo->title) ?>" />
                                         <br />
-                                        <?php XG_App::ningLoaderRequire('xg.photo.photo.RotateLink'); ?>
-                                        <a class="desc rotate" href="#"
-                                            dojoType="RotateLink"
-                                            _url="<?= xnhtmlentities($this->_buildUrl('photo', 'rotate', array('id' => $photo->id, 'xn_out' => 'json', 'maxWidth' => $maxWidth, 'maxHeight' => $maxHeight))) ?>"
-                                            ><?= xg_html('ROTATE_PHOTO') ?></a>
-                                        <input type="hidden" name="photo<?= $i ?>-rotation" value="<?= xnhtmlentities($photo->my->rotation) ?>" />
+                                        <?= XG_ActionHelper::button($this->_buildUrl('photo', 'rotate', array('id' => $photo->id, 'save' => 1, 'target' => XG_HttpHelper::currentUrl())), xg_html('ROTATE_PHOTO'),
+                                                array('class' => 'desc rotate', 'part' => 'photo-' . $i)) ?>
                                     </p>
                                 </div>
                                 <div class="xg_column xg_span-6">
@@ -61,15 +57,7 @@
                                         <p>
                                             <label for="photo-<?= $i ?>-tags"><?= xg_html('TAGS') ?></label><br />
                                             <input style="width: 90%;" class="textfield tags" size="22" name="photo<?= $i ?>-tags" id="photo-<?= $i ?>-tags" type="text"  value="<?= xnhtmlentities($this->tags[$i]) ?>" />
-                                            <?php XG_App::ningLoaderRequire('xg.shared.ContextHelpToggler'); ?>
-                                            <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                                <span class="context_help_popup" style="display:none">
-                                                    <span class="context_help_content">
-                                                        <?= xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_PHOTO') ?>
-                                                        <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                                    </span>
-                                                </span>
-                                            </span>
+                                            <?= xg_help(xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_PHOTO')) ?>
                                         </p>
                                     </div>
                                 </div>

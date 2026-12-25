@@ -25,23 +25,6 @@
 <?php if ($this->isMain) {
      xg_autodiscovery_link($this->_buildUrl('index','feed', array('xn_auth' => 'no')), xg_text('MOST_RECENTLY_UPDATED'), 'atom');
 } ?>
-<?php
-if ($this->showEditBox && $this->note) {
-    XG_App::ningLoaderRequire('xg.shared.util');
-?>
-<script type="text/javascript">
-    xg.addOnRequire(function() {
-        xg.shared.util.confirm({
-            title: <?=json_encode(xg_html('EDIT_NOTE'))?>,
-            bodyHtml: <?=json_encode(xg_html('NOTE_EXISTS',xnhtmlentities($this->note->title)))?>,
-            okButtonText: <?=json_encode(xg_html('EDIT'))?>,
-            onOk: function () {
-                window.location = <?=json_encode(Notes_UrlHelper::noteUrl($this->note,'edit'))?>;
-            }
-        });
-    });
-</script>
-<?php }?>
 <div id="xg_body">
     <div class="xg_column xg_span-16">
         <?php
@@ -56,6 +39,13 @@ if ($this->showEditBox && $this->note) {
 				# BAZ-10884: Commenting this line out since Notes never has the "View xxx" link that other Mozzles have.
                 # 'byline2Html' => xg_message_and_friend_links($this->note->contributorName)
 				))?>
+        <?php
+        if ($this->showEditBox && $this->note) { ?>
+            <div class="xg_module"><div class="xg_module_body notification">
+                <p class="last-child"><?= xg_html('NOTE_EXISTS', xnhtmlentities($this->note->title)) ?> <a class="button" href="<?= xnhtmlentities(Notes_UrlHelper::noteUrl($this->note, 'edit')) ?>"><?= xg_html('EDIT_NOTE') ?></a></p>
+            </div></div>
+        <?php
+        } ?>
         <div class="xg_module">
             <?php if ($this->note) {?>
                 <div class="xg_module_body">

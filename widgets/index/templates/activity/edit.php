@@ -1,5 +1,4 @@
 <?php xg_header('manage',xg_text('LATEST_ACTIVITY')); ?>
-<?php XG_App::ningLoaderRequire('xg.index.activity.edit'); ?>
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
@@ -32,57 +31,48 @@ if (xg_count($this->errors)) { ?>
 <?php
 } ?>
                     <div class="xg_module_body pad">
-                        <fieldset class="nolegend" <?php if (!$this->hasActivityFeature) { echo 'style="opacity:.6;"'; } ?>>
-                            <div class="left block" style="280px !important">
+                        <fieldset class="nolegend" <?php if (!$this->hasActivityFeature) { echo 'style="opacity:.6"'; } ?>>
+                            <div class="left block">
                                 <h3><?= xg_html('DISPLAY_PREFERENCES')?></h3>
                                 <fieldset>
                                     <div class="legend"><?= xg_html('WHAT_DISPLAYS_LATEST_ACTIVITY')?></div>
                                     <ul class="options">
-                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logNewContentChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logNewContent"     name="logNewContent"     /><?= xg_html('NEW_CONTENT')?></label></li>
-                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logNewCommentsChecked ? 'checked="checked" ' : ''      ?> class="checkbox" value="Y" id="logNewComments"    name="logNewComments"    /><?= xg_html('NEW_COMMENTS')?></label></li>
-                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logFriendshipsChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logFriendships"     name="logFriendships"     /><?= xg_html('NEW_FRIENDSHIPS')?></label></li>
-                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logNewMembersChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logNewMembers"     name="logNewMembers"     /><?= xg_html('NEW_MEMBERS')?></label></li>
-                                        <?php if ($this->hasEvents) {?><li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logNewEventsChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logNewEvents"     name="logNewEvents"     /><?= xg_html('NEW_EVENTS')?></label></li><?php }?>
-                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logProfileUpdatesChecked ? 'checked="checked" ' : ''   ?> class="checkbox" value="Y" id="logProfileUpdates" name="logProfileUpdates" /><?= xg_html('MEMBER_UPDATES')?></label></li>
-                                        <?php if ($this->hasOpenSocial) {?><li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> <?= $this->logOpenSocialChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logOpenSocial"     name="logOpenSocial"     /><?= xg_html('THIRD_PARTY_FEATURE_ACTIVITY')?></label></li><?php }?>
+                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logNewContentChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logNewContent"     name="logNewContent"     /><?= xg_html('NEW_CONTENT')?></label></li>
+                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logNewCommentsChecked ? 'checked="checked" ' : ''      ?> class="checkbox" value="Y" id="logNewComments"    name="logNewComments"    /><?= xg_html('NEW_COMMENTS')?></label></li>
+                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logFriendshipsChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logFriendships"     name="logFriendships"     /><?= xg_html('NEW_FRIENDSHIPS')?></label></li>
+                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logNewMembersChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logNewMembers"     name="logNewMembers"     /><?= xg_html('NEW_MEMBERS')?></label></li>
+                                        <?php if ($this->hasEvents) {?><li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logNewEventsChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logNewEvents"     name="logNewEvents"     /><?= xg_html('NEW_EVENTS')?></label></li><?php }?>
+                                        <li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logProfileUpdatesChecked ? 'checked="checked" ' : ''   ?> class="checkbox" value="Y" id="logProfileUpdates" name="logProfileUpdates" /><?= xg_html('MEMBER_UPDATES')?></label></li>
+                                        <?php if ($this->hasOpenSocial) {?><li><label><input type="checkbox" <?= (!$this->hasActivityFeature)?'disabled':'' ?> <?= $this->logOpenSocialChecked ? 'checked="checked" ' : ''       ?> class="checkbox" value="Y" id="logOpenSocial"     name="logOpenSocial"     /><?= xg_html('THIRD_PARTY_FEATURE_ACTIVITY')?></label></li><?php }?>
                                     </ul>
                                 </fieldset>
                             </div>
                             <div class="right block">
                                 <h3><?= xg_html('ADD_MESSAGE_TO_LATEST_ACTIVITY') ?></h3>
-                                <input type="hidden" name="addMessage" id="add_message_input" value="false" />
-                                <input type="hidden" id="activitymessage" name="message" />
-                                <input type="hidden" id="custom_message_flag" name="custom_message" />
                                 <p>
-                                    <label for="activitymessage"><?= xg_html('ADD_FACTS_ABOUT_THE_NETWORK_ELLIPSIS')?></label><br />
-                                    <select style="width:425px;" name="choice" id='fact_selector'  <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?>><?php
-                                    foreach($this->optiongroups as $groupname => $options){
-                                        if(xg_count($options)>0){?>
-                                        <optgroup label="<?= xnhtmlentities($groupname) ?>"> <?php
-                                            foreach($options as $option){ ?>
-                                            <option value="<?= $option['type'].','.$option['content'] ?>" _html="<?= xnhtmlentities($option['html']) ?>"><?= xnhtmlentities($option['label']) ?></option>
+                                    <label for="fact_selector"><?= xg_html('ADD_FACTS_ABOUT_THE_NETWORK_ELLIPSIS')?></label><br />
+                                    <select name="fact" id="fact_selector" <?= $this->hasActivityFeature ? '' : 'disabled' ?>><?php
+                                    foreach ($this->optiongroups as $groupname => $options) {
+                                        if (! $options) { continue; } ?>
+                                        <optgroup label="<?= xnhtmlentities($groupname) ?>"><?php
+                                            foreach ($options as $option) { ?>
+                                                <option value="<?= xnhtmlentities($option['type'] . ',' . $option['content']) ?>"><?= xnhtmlentities($option['label']) ?></option>
                                             <?php
                                             } ?>
                                         </optgroup><?php
-                                        }
                                     } ?>
                                     </select>
-                                    <p class="buttongroup">
-                                        <input type="button" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> class="button" value="<?= xg_html('ADD_MESSAGE') ?>" id="add_message_fact_button" />
-                                    </p>
                                 </p>
+                                <p class="buttongroup"><button type="submit" class="button" name="addMessage" value="fact" <?= $this->hasActivityFeature ? '' : 'disabled' ?>><?= xg_html('ADD_MESSAGE') ?></button></p>
                                 <p>
-                                    <small class="right">(<span id="character_count" dojoType="charCountDown" _inputId="customMessageBox" _limit="<?= $this->characterLimit ?>"><?= $this->characterLimit ?></span>)</small>
-                                    <label for="activitymessage"><?= xg_html('ELLIPSIS_OR_WRITE_YOUR_OWN_MESSAGE') ?></label><br />
-                                    <textarea <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> id="customMessageBox" name="custommessage" style="width:425px" rows="2" cols="40"></textarea><br />
-                                    <p class="buttongroup">
-                                        <input type="button" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?> class="button" value="<?= xg_html('ADD_MESSAGE') ?>" id="add_custom_message_button" />
-                                    </p>
+                                    <label for="customMessageBox"><?= xg_html('ELLIPSIS_OR_WRITE_YOUR_OWN_MESSAGE') ?></label><br />
+                                    <textarea <?= $this->hasActivityFeature ? '' : 'disabled' ?> id="customMessageBox" name="custommessage" maxlength="<?= $this->characterLimit ?>" rows="2" cols="40"></textarea>
                                 </p>
+                                <p class="buttongroup"><button type="submit" class="button" name="addMessage" value="custom" <?= $this->hasActivityFeature ? '' : 'disabled' ?>><?= xg_html('ADD_MESSAGE') ?></button></p>
                             </div>
                         </fieldset>
-                        <p class="buttongroup" <?php if (!$this->hasActivityFeature) { echo 'style="opacity:.6;"'; } ?>>
-                            <input type="submit" class="button button-primary" value="<?= xg_html('SAVE')?>" <?= (!$this->hasActivityFeature)?'disabled="true"':'' ?>/>
+                        <p class="buttongroup" <?php if (!$this->hasActivityFeature) { echo 'style="opacity:.6"'; } ?>>
+                            <input type="submit" class="button button-primary" value="<?= xg_html('SAVE')?>" <?= (!$this->hasActivityFeature)?'disabled':'' ?>/>
                             <a class="button" href="<?= $this->_widget->buildUrl('admin', 'manage') ?>"><?= xg_html('CANCEL')?></a>
                         </p>
                     </div>

@@ -447,15 +447,12 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
     }
 
     public function action_setPageTitle() {
-        if (!isset($_POST['screenName']) || $_POST['screenName'] != $this->_user->screenName) {
-            $this->error = xg_text('NOT_ALLOWED');
-            return;
-        }
-        $title = trim($_POST['value']);
-        $user = User::load($_POST['screenName']);
-        $user->my->{XG_App::widgetAttributeName($this->_widget, 'pageTitle')} = $title;
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1423087715)'); }
+        XG_SecurityHelper::redirectIfNotMember();
+        $user = User::load($this->_user);
+        $user->my->{XG_App::widgetAttributeName($this->_widget, 'pageTitle')} = mb_substr(trim($_POST['value']), 0, 200);
         $user->save();
-        $this->html = $title === '' ? xg_text('WELCOME_ADD_YOUR_TITLE') : qh($title);
+        $this->saved = true;
     }
 
     /**

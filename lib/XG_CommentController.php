@@ -147,7 +147,7 @@ abstract class XG_CommentController extends XG_BrowserAwareController {
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (74040886)'); }
-        $comment = Comment::load($_POST['id']);
+        $comment = Comment::load($_REQUEST['id']);
         if ($comment->my->attachedToType != $this->getAttachedToType()) { throw new Exception('Expected ' . $this->getAttachedToType() . ' but found ' . $comment->my->attachedToType . ' (653967397)'); }
         if (! $this->canCurrentUserDeleteComment($comment)) { throw new Exception('Current user is not allowed to delete ' . $comment->id); }
         Comment::remove($comment);

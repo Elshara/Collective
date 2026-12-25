@@ -187,11 +187,9 @@ class Notes_IndexController extends W_Controller {
 
         if ($_REQUEST['fromQuickPost']) {
 			$this->noteKey = $_REQUEST['noteKey'];
-			$this->activeTab = 1; // activate the Source tab
 			$defaultContent = "".$_REQUEST['content'];
 		} else {
 			$this->noteKey = $_GET['noteKey'];
-			$this->activeTab = 0;
 			$defaultContent = '';
 
 		}
@@ -199,6 +197,10 @@ class Notes_IndexController extends W_Controller {
             return $this->redirectTo(W_Cache::getWidget('main')->buildUrl('error', '404'));
         }
         $this->isMain = Note::isMain($this->noteKey);
+        if ($this->_user->isLoggedIn() && $_SERVER['REQUEST_METHOD'] == 'GET' && preg_match('/\s/u', $this->noteKey) && ! $this->isMain) {
+            // The form for new notes sends a title; addresses have underscores instead of spaces
+            return $this->redirectTo(Notes_UrlHelper::noteUrl($this->noteKey, 'edit', $_GET['create'] ? array('create' => 1) : ''));
+        }
 
 		// If we came from the quick post, pretend that note doesn't exist
         if ( !$_REQUEST['fromQuickPost'] && ($this->note = Note::byKey($this->noteKey)) ) {
@@ -218,11 +220,37 @@ class Notes_IndexController extends W_Controller {
     }
 
     /**
+     *  Saves the form for a note.
+     *
+     *  Expected GET variables:
+     *      noteKey - the note. An empty key means Notes Home
+     *  Expected POST variables:
+     *      content - HTML
+     *      version - version that the text is based on
+     *      title - title of Notes Home
+     */
+    public function action_save() {
+        XG_SecurityHelper::redirectIfNotAdmin();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo(Notes_UrlHelper::noteUrl($_GET['noteKey'], 'edit')); }
+        $this->action_update();
+        if ($this->status == 'ok') { return $this->redirectTo(Notes_UrlHelper::noteUrl($_GET['noteKey'])); }
+        // Somebody else changed the note, or it cannot be saved now. Nothing is lost: saving once more replaces the other version
+        $this->problem = $this->message;
+        $this->noteKey = $_GET['noteKey'];
+        $this->isMain = Note::isMain($this->noteKey);
+        $this->title = $this->isMain ? $_POST['title'] : Note::title($this->noteKey);
+        $this->noteContent = $_POST['content'];
+        $this->noteVersion = $this->status == 'deleted' ? 0 : ($this->version ?: $_POST['version']);
+        $this->render('edit');
+    }
+
+    /**
      *  Removes note
      *
      *  @param      $noteKey	string 		Note to delete. Empty key is disallowed
      */
     public function action_delete() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1874012365)'); }
         if ( XG_SecurityHelper::userIsAdmin() && !Note::isMain($key = $_GET['noteKey']) ) {
             Note::delete($key);
         }
@@ -306,6 +334,7 @@ class Notes_IndexController extends W_Controller {
      *	@param		$featured 	bool		Set/reset fatured flag for the note
      */
     public function action_setFeatured() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1874012366)'); }
         if (XG_SecurityHelper::userIsAdmin()) {
             Note::setFeatured($_GET['noteKey'], $_REQUEST['featured'] ? 1 : 0);
         }

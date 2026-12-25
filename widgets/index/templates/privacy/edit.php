@@ -65,34 +65,13 @@
                             <li><label><input type="checkbox" class="checkbox" value="yes" <?= $this->approveMediaChecked ? 'checked="checked" ' : '' ?> name="approveMedia" /><?= xg_html('APPROVE_PHOTOS_VIDEOS') ?></label></li>
                             <?php XG_App::ningLoaderRequire('xg.shared.ContextHelpToggler'); ?>
                             <li><label><input type="checkbox" class="checkbox" value="yes" <?= $this->allowCustomizeThemeChecked ? 'checked="checked" ' : '' ?> name="allowCustomizeTheme" /><?= xg_html('ALLOW_MEMBERS_TO_CUSTOMIZE_THEIR_MY_PAGE_THEME') ?></label>
-                                    <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                        <span class="context_help_popup" style="display:none">
-                                            <span class="context_help_content">
-                                                <?= xg_html('SELECT_IF_YOU_WANT_MEMBERS_CUSTOMIZE_THEME') ?>
-                                                <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                            </span>
-                                        </span>
-                                    </span>
+                                    <?= xg_help(xg_html('SELECT_IF_YOU_WANT_MEMBERS_CUSTOMIZE_THEME')) ?>
                                 </li>
                             <li><label><input type="checkbox" class="checkbox" value="yes" <?= $this->allowCustomizeLayoutChecked ? 'checked="checked" ' : '' ?> name="allowCustomizeLayout" /><?= xg_html('ALLOW_MEMBERS_TO_ADJUST_THEIR_MY_PAGE_LAYOUT') ?></label>
-                                    <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                        <span class="context_help_popup" style="display:none">
-                                            <span class="context_help_content">
-                                                <?= xg_html('SELECT_IF_YOU_WANT_MEMBERS_CUSTOMIZE_LAYOUT') ?>
-                                                <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                            </span>
-                                        </span>
-                                    </span>
+                                    <?= xg_help(xg_html('SELECT_IF_YOU_WANT_MEMBERS_CUSTOMIZE_LAYOUT')) ?>
                             </li>
                             <li><label><input type="checkbox" class="checkbox" value="yes" <?= $this->allow3rdPartyApplicationsChecked ? 'checked="checked" ' : '' ?> name="allow3rdPartyApplications" /><?= xg_html('ALLOW_MEMBERS_TO_ADD_3RD_PARTY_APPLICATIONS') ?></label>
-                                    <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                        <span class="context_help_popup" style="display:none">
-                                            <span class="context_help_content">
-                                                <?= xg_html('ALL_APPLICATIONS_WILL_BE_REMOVED') ?>
-                                                <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                            </span>
-                                        </span>
-                                    </span>
+                                    <?= xg_help(xg_html('ALL_APPLICATIONS_WILL_BE_REMOVED')) ?>
                             </li>
                         </ul>
                     </fieldset>

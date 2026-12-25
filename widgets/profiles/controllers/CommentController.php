@@ -14,7 +14,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 throw new Exception("You must be a member to comment.");
             }
 
-            if (! (isset($_POST['comment']) && (mb_strlen($comment = trim(xg_scrub($_POST['comment'])))))) {
+            if (! (isset($_POST['comment']) && (mb_strlen($comment = trim(xg_scrub(xg_linkify(mb_substr($_POST['comment'], 0, 4000)))))))) {
                 throw new Exception("No comment specified");
             }
             if (! isset($_POST['attachedTo']) && mb_strlen($_POST['attachedTo'])) {
@@ -57,9 +57,9 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NEW_COMMENT, XG_ActivityHelper::SUBCATEGORY_PROFILE, $this->_user->screenName.','.$this->attachedToContent->contributorName, array($this->comment));
             }
         } catch (Exception $e) {
-            $_GET['xn_out'] = 'json';
-            $this->errorMessages = $e->getMessage();
             error_log($e->getMessage());
+            $this->errorMessage = xg_text('COMMENT_NOT_ADDED');
+            return W_Cache::getWidget('main')->dispatch('error', 'message', array($this->errorMessage, $_POST['successTarget'] ? $_POST['successTarget'] : $_GET['target']));
         }
 
         try {
@@ -92,21 +92,8 @@ class Profiles_CommentController extends XG_BrowserAwareController {
             error_log('Chatter notification: ' . $e->getMessage());
         }
 
-        try {
-            // chatter form submited before page load or from user with javascript turned off BAZ-2458
-            if ( ($attachedToType == 'User') && ($_GET['xn_out']!='htmljson') ) {
-                header('Location:'.$_POST['successTarget']);
-            } else {
-                $renderInfo = $this->getRenderingInfo($attachedToType, $this->_user, $this->comment);
-                $this->partialTemplate = $renderInfo['template'];
-                $this->partialController = $renderInfo['controller'];
-                $this->partialArgs = $renderInfo['args'];
-            }
-        } catch (Exception $e) {
-            $_GET['xn_out'] = 'json';
-            $this->errorMessages = $e->getMessage();
-            error_log($e->getMessage());
-        }
+        if ($this->comment && $commentIsModerated) { XG_ActionHelper::notice(xg_text('YOUR_COMMENT_HAS_BEEN_ADDED_BUT')); }
+        $this->redirectTo($_POST['showCommentUrl'] ? $_POST['showCommentUrl'] : $_POST['successTarget'] . ($this->comment ? '#chatter-' . $this->comment->id : ''));
     }
     public function action_create_iphone() {
         XG_SecurityHelper::redirectIfNotMember(null, true);
@@ -185,7 +172,7 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 throw new Exception("You must be a member to comment.");
             }
 
-            if (! (isset($_POST['comment']) && (mb_strlen($comment = trim(xg_scrub($_POST['comment'])))))) {
+            if (! (isset($_POST['comment']) && (mb_strlen($comment = trim(xg_scrub(xg_linkify(mb_substr($_POST['comment'], 0, 4000)))))))) {
                 throw new Exception("No comment specified");
             }
             if (! isset($_GET['attachedTo']) && mb_strlen($_GET['attachedTo'])) {
@@ -239,9 +226,9 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NEW_COMMENT, XG_ActivityHelper::SUBCATEGORY_BLOG, $comment->contributorName, array($comment,$attachedToContent));
             }
         } catch (Exception $e) {
-            $_GET['xn_out'] = 'json';
-            $this->errorMessages = $e->getMessage();
             error_log($e->getMessage());
+            $this->errorMessage = xg_text('COMMENT_NOT_ADDED');
+            return W_Cache::getWidget('main')->dispatch('error', 'message', array($this->errorMessage, $_POST['successTarget'] ? $_POST['successTarget'] : $_GET['target']));
         }
 
         try {
@@ -284,21 +271,8 @@ class Profiles_CommentController extends XG_BrowserAwareController {
             error_log('Chatter notification: ' . $e->getMessage());
         }
 
-        if ($_GET['xn_out'] == 'json') {
-            XG_App::includeFileOnce('/lib/XG_CommentHelper.php');
-            $this->approved = $comment->my->approved == 'Y';
-            ob_start();
-            XG_CommentHelper::outputComment(array(
-                    'comment' => $comment,
-                    'canDelete' => Profiles_CommentHelper::userCanDeleteComment($this->_user, $comment),
-                    'deleteEndpoint' => $this->_buildUrl('comment','delete', array('xn_out' => 'json')),
-                    'canApprove' => Profiles_CommentHelper::userCanApproveComment($this->_user, $comment),
-                    'approveEndpoint' => $this->_buildUrl('comment','approve', array('xn_out' => 'json'))));
-            $this->html = trim(ob_get_contents());
-            ob_end_clean();
-        } else {
-            $this->redirectTo($_GET['target']);
-        }
+        if ($commentIsModerated) { XG_ActionHelper::notice(xg_text('YOUR_COMMENT_HAS_BEEN_ADDED_BUT')); }
+        $this->redirectTo($_GET['target']);
     }
 
     /**
@@ -307,9 +281,10 @@ class Profiles_CommentController extends XG_BrowserAwareController {
     public function action_delete() {
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_CommentHelper.php');
         try {
-            if (! isset($_POST['id'])) { throw new Exception("No comment specified"); }
+            if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1207708125)'); }
+            if (! isset($_REQUEST['id'])) { throw new Exception("No comment specified"); }
             // Is the current user allowed to delete this comment?
-            $comment = Comment::load($_POST['id']);
+            $comment = Comment::load($_REQUEST['id']);
             $attachedToType = $comment->my->attachedToType;
             $attachedToAuthor = $comment->my->attachedToAuthor;
             if ($attachedToType == 'BlogPost') {
@@ -337,8 +312,8 @@ class Profiles_CommentController extends XG_BrowserAwareController {
             $user->save();
             $this->success = true;
         } catch (Exception $e) {
-            header('HTTP/1.0 403 Forbidden');
-            $this->errorMessages = $e->getMessage();
+            error_log($e->getMessage());
+            $this->errorMessage = xg_text('A_PROBLEM_OCCURRED');
         }
     }
 
@@ -348,9 +323,10 @@ class Profiles_CommentController extends XG_BrowserAwareController {
     public function action_approve() {
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_CommentHelper.php');
         try {
-            if (! isset($_POST['id'])) { throw new Exception("No comment specified"); }
+            if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1207708125)'); }
+            if (! isset($_REQUEST['id'])) { throw new Exception("No comment specified"); }
             // Is the current user allowed to delete this comment?
-            $comment = Comment::load($_POST['id']);
+            $comment = Comment::load($_REQUEST['id']);
             if ($comment->my->attachedToType == 'BlogPost') {
                 if (! Profiles_CommentHelper::userCanApproveComment($this->_user, $comment)) {
                     throw new Exception("You're not allowed to approve this comment.");
@@ -384,8 +360,8 @@ class Profiles_CommentController extends XG_BrowserAwareController {
                 }
             }
         } catch (Exception $e) {
-                header('HTTP/1.0 403 Forbidden');
-                $this->errorMessages = $e->getMessage();
+            error_log($e->getMessage());
+            $this->errorMessage = xg_text('A_PROBLEM_OCCURRED');
         }
     }
 
@@ -534,40 +510,6 @@ class Profiles_CommentController extends XG_BrowserAwareController {
         $this->redirectTo($url);
     }
 
-
-    /**
-     * Retrieves the first comment before a particular time attached to a particular object. This action
-     * should only be called by doing a GET via AJAX
-     */
-	public function action_previous() {
-         try {
-             if (! (isset($_GET['attachedTo']) && isset($_GET['when']) && isset($_GET['attachedToType']))) {
-                 throw new Exception("No attachedTo & when specified");
-             }
-             $when = preg_match('/^\d+$/u', $_GET['when']) ? $_GET['when'] : time();
-             $timestamp = gmdate('Y-m-d\TH:i:s\Z', $when);
-             $filters['createdDate'] = array('<', $timestamp, XN_Attribute::DATE);
-             $approved = 'Y'; // Only retrieve approved comments
-             $attachedTo = self::getAttachedTo($_GET['attachedToType'], $_GET['attachedTo']);
-             if ($this->_user->isLoggedIn()) {
-                 if (($this->_user->screenName == $attachedTo->contributorName) || XG_SecurityHelper::userIsAdmin()) {
-                     $approved = null; // Retrieve unapproved comments, too
-                 }
-             }
-             $commentInfo = Comment::getCommentsFor($attachedTo->id, 0, 1, $approved, 'createdDate', 'desc', $filters);
-             if (xg_count($commentInfo['comments']) == 1) {
-                 $renderInfo = $this->getRenderingInfo($attachedTo->type, $this->_user, $commentInfo['comments'][0]);
-                 $this->partialTemplate = $renderInfo['template'];
-                 $this->partialController = $renderInfo['controller'];
-                 $this->partialArgs = $renderInfo['args'];
-                 $this->render('create');
-             }
-         } catch (Exception $e) {
-             header('HTTP/1.0 403 Forbidden');
-             $this->errorMessages = $e->getMessage();
-         }
-     }
-
      /**
       * Sets a user's moderation preference for a type of comment.
       *
@@ -642,23 +584,6 @@ class Profiles_CommentController extends XG_BrowserAwareController {
         $this->numPages = ceil($this->commentInfo['numComments'] / $this->pageSize);
         $this->paginationTargetParams = array('screenName' => $_GET['screenName']);
     }
-
-	private function getRenderingInfo($attachedToType, $user, $comment) {
-         $this->_widget->includeFileOnce('/lib/helpers/Profiles_CommentHelper.php');
-         $args = array('comment' => $comment);
-         if ($attachedToType == 'BlogPost') {
-            $args['canDelete'] = Profiles_CommentHelper::userCanDeleteComment($user, $comment);
-            $args['canApprove'] = Profiles_CommentHelper::userCanApproveComment($user, $comment);
-            $template = 'comment';
-            $controller = 'blog';
-         } elseif ($attachedToType == 'User') {
-            $args['canDelete'] = Profiles_CommentHelper::userCanDeleteChatter($user, $comment);
-            $args['canApprove'] = Profiles_CommentHelper::userCanApproveChatter($user, $comment);
-            $template = 'fragment_chatter';
-            $controller = 'chatter';
-         }
-         return array('template' => $template, 'controller' => $controller, 'args' => $args);
-     }
 
 	private static function getAttachedTo($attachedToType, $attachedTo) {
          if ($attachedToType == 'BlogPost') {

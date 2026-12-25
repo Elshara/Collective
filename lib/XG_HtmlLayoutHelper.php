@@ -71,6 +71,13 @@ class XG_HtmlLayoutHelper {
     }
 
     /**
+     * Adds data for a script to this page. The script finds it as JSON in the element with the given ID.
+     */
+    public static function addData($id, $data) {
+        self::$scripts["#$id"] = '<script type="application/json" id="' . xnhtmlentities($id) . '">' . self::json($data) . "</script>\n";
+    }
+
+    /**
      * Returns the libraries and the scripts of this page, for the end of the page.
      *
      * @return string  HTML

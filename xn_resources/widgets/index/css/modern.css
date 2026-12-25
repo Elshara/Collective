@@ -439,3 +439,141 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 }
 .xg_colgroup > .xg_1col { flex:0 0 250px; }
 .xg_colgroup > .xg_2col, .xg_colgroup > .xg_3col, .xg_colgroup > .xg_4col { flex:1 1 0; }
+
+/*----------------------------------------------------------------------
+    The editor (editor.js)
+----------------------------------------------------------------------*/
+.xg_editor {
+    clear:both;
+    margin:.4em 0 1em;
+    border:1px solid var(--xg-line);
+    border-radius:var(--xg-radius);
+    background:var(--xg-page);
+    color:var(--xg-text);
+    font-size:1rem;
+}
+.xg_editor:focus-within {
+    border-color:var(--xg-link);
+    box-shadow:0 0 0 1px var(--xg-link);
+}
+.xg_editor.is-wrong {
+    border-color:#c62828;
+    box-shadow:0 0 0 1px #c62828;
+}
+.xg_editor_tools {
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px;
+    padding:4px;
+    border-bottom:1px solid var(--xg-line);
+    border-radius:var(--xg-radius) var(--xg-radius) 0 0;
+    background:var(--xg-soft);
+}
+.xg_editor_tools button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:36px;
+    height:36px;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:6px;
+    background:none;
+    color:inherit;
+    cursor:pointer;
+}
+.xg_editor_tools button:hover {
+    background:var(--xg-soft);
+}
+.xg_editor_tools button[aria-pressed="true"] {
+    background:var(--xg-link);
+    color:var(--xg-button-text);
+}
+.xg_editor_tools button:disabled {
+    opacity:.35;
+    cursor:default;
+}
+.xg_editor_tools svg {
+    width:20px;
+    height:20px;
+}
+.xg_editor_text, .xg_editor > textarea {
+    display:block;
+    width:100%;
+    min-height:9em;
+    max-height:75vh;
+    margin:0;
+    padding:12px 14px;
+    overflow:auto;
+    border:0;
+    border-radius:0 0 var(--xg-radius) var(--xg-radius);
+    background:none;
+    color:inherit;
+    line-height:1.5;
+    white-space:pre-wrap;
+    outline:none;
+}
+.xg_editor_text[hidden], .xg_editor > textarea[hidden] {
+    display:none;
+}
+.xg_editor > textarea {
+    resize:vertical;
+    font-family:ui-monospace, Menlo, Consolas, monospace;
+    font-size:.9rem;
+}
+.xg_editor.is-page .xg_editor_text, .xg_editor.is-page > textarea {
+    min-height:22em;
+}
+.xg_editor_text > :first-child {
+    margin-top:0;
+}
+.xg_editor_text p, .xg_editor_text ul, .xg_editor_text ol, .xg_editor_text blockquote {
+    margin:0 0 .8em;
+}
+.xg_editor_text img {
+    cursor:pointer;
+}
+.xg_editor_text::after {
+    content:"";
+    display:block;
+    clear:both;
+}
+.xg_editor_island {
+    display:inline-block;
+    max-width:100%;
+    padding:.5em .9em;
+    border:1px dashed var(--xg-line);
+    border-radius:8px;
+    background:var(--xg-soft);
+    font-size:.9em;
+}
+.xg_editor_panel {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 14px;
+    align-items:flex-end;
+    padding:12px 14px;
+    border-bottom:1px solid var(--xg-line);
+    background:var(--xg-soft);
+}
+.xg_editor_panel label {
+    flex:1 1 220px;
+    font-size:.85rem;
+}
+.xg_editor_panel label input, .xg_editor_panel label select, .xg_editor_panel label textarea {
+    display:block;
+    width:100%;
+    margin-top:3px;
+}
+.xg_editor_panel .buttongroup {
+    flex:1 1 100%;
+    margin:0;
+}
+.xg_editor_message {
+    margin-right:auto;
+    font-size:.9rem;
+}
+.is-wrong .xg_editor_message {
+    color:#c62828;
+}

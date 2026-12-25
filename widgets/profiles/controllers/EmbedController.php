@@ -39,8 +39,8 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         $this->profile = XG_Cache::profiles($screenName);
         $titleAttributeName = XG_App::widgetAttributeName($this->_widget, 'pageTitle');
         $user = User::load($this->profile);
-        $title = $user->my->{$titleAttributeName};
-        if ($title) {
+        $this->ownTitle = $title = (string) $user->my->{$titleAttributeName};
+        if ($title !== '') {
             $this->pageTitle = $title;
         } else {
 			$this->pageTitle = $this->embed->isOwnedByCurrentUser() ? xg_text('WELCOME_ADD_YOUR_TITLE') : xg_text('XS_PAGE', xg_username($user->title));

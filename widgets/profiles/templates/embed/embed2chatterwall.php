@@ -1,4 +1,3 @@
-<?php XG_App::ningLoaderRequire('xg.profiles.embed.chatterwall','xg.shared.SimpleToolbar') ?>
 <div class="no_cross_container xg_module xg_module_comment_wall"<?php
 if ($this->embed->isOwnedByCurrentUser()) {
     XG_App::ningLoaderRequire('xg.profiles.embed.ChatterModule'); ?>

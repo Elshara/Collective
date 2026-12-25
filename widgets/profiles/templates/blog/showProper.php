@@ -1,6 +1,5 @@
 <?php xg_header($this->tab, $this->pageTitle, null, array('about' => $this->isPreview ? null : $this->post, 'comments' => $this->isPreview ? null : $this->commentInfo['comments'], 'metaDescription' => $this->metaDescription, 'metaKeywords' => $this->metaKeywords)); ?>
 <?php xg_autodiscovery_link(Profiles_FeedHelper::feedUrl($this->_buildUrl('blog','feed',array('user' => $this->postContributorName, 'xn_auth' => 'no'))), xg_text('XS_POSTS', ucfirst(xg_username($this->profile))), 'atom') ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.blog.show', 'xg.index.actionicons', 'xg.shared.TagLink'); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16">
 		<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
@@ -60,29 +59,11 @@
                     ob_end_clean();
                 }
                 if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->post)) {
-                    $addOrEdit = mb_strlen($this->currentUserTagString) ? 'edit' : 'add';
-                    ob_start(); ?>
-                    <li dojoType="TagLink"
-                        _actionUrl="<?= xnhtmlentities($this->_buildUrl('blog', 'tag', array('id' => $this->post->id, 'xn_out' =>'json'))); ?>"
-                        _tags="<?= xnhtmlentities($this->currentUserTagString); ?>">
-                        <a class="desc <?= $addOrEdit ?>" href="#"><?= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') ?></a>
-                    </li>
-                    <?php
-                    $adminOptionListItems[] = ob_get_contents();
-                    ob_end_clean();
+                    $adminOptionListItems[] = '<li>' . XG_ActionHelper::tagForm($this->_buildUrl('blog', 'tag', array('id' => $this->post->id)), $this->currentUserTagString) . '</li>';
                 }
                 if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->post)) {
-                    ob_start(); ?>
-                    <li>
-                        <a class="desc delete" id="deleteBlogPostLink" href="#"
-                            _url="<?= xnhtmlentities($this->_buildUrl('blog', 'update', '?id='.$this->post->id)) ?>"
-                            title ="<?= xg_html('DELETE_THIS_BLOG_POST_Q') ?>"
-                            _confirmQuestion ="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_BLOG_POST') ?>"
-                            ><?= xg_html('DELETE_BLOG_POST') ?></a>
-                    </li>
-                    <?php
-                    $adminOptionListItems[] = ob_get_contents();
-                    ob_end_clean();
+                    $adminOptionListItems[] = '<li>' . XG_ActionHelper::button($this->_buildUrl('blog', 'update', array('id' => $this->post->id, 'post_action' => 'delete')), xg_html('DELETE_BLOG_POST'),
+                            array('class' => 'desc delete', 'confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_BLOG_POST'))) . '</li>';
                 }
                 if (XG_SecurityHelper::userIsContributor($this->_user, $this->post)) {
                     ob_start(); ?>
@@ -160,7 +141,7 @@
                     'feedTitle' => xg_text('COMMENTS_TITLE', $this->pageTitle),
                     'feedFormat' => 'atom',
                     'newestCommentsFirst' => false)); ?>
-            <input type="hidden" id="incrementViewCountEndpoint" value="<?= xnhtmlentities($this->_buildUrl('blog','incrementViewCount', array('id' => $this->post->id, 'xn_out' => 'json'))) ?>" />
+            <span data-count-view="<?= xnhtmlentities($this->_buildUrl('blog', 'incrementViewCount', array('id' => $this->post->id))) ?>"></span>
         <?php
         } ?>
     </div>

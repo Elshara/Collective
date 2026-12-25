@@ -50,9 +50,9 @@ if (XG_SecurityHelper::userIsAdmin()) {
         echo '<p>' . xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') . '</p>';
         echo '</div>';
     } else {
-		$this->renderPartial('fragment_addNoteForm','index');
-        $links[] = '<li class="left"><a class="desc add" style="display:none" href="#" dojoType="AddNoteLink" _baseUrl="' .
-            xnhtmlentities(Notes_UrlHelper::noteUrl(NULL)).'" _maxLength="'.Note::MAX_TITLE_LENGTH.'">'.xg_html('ADD_NOTE').'</a></li>';
+        ob_start();
+        $this->renderPartial('fragment_addNoteForm', 'index');
+        $links[] = '<li class="left">' . ob_get_clean() . '</li>';
     }
 }
 if (xg_count($content)) {

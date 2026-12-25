@@ -25,7 +25,7 @@
             <div class="xg_module_body">
                 <p><?=$this->notFoundMsg?></p>
                 <?php if($this->canCreate) {?>
-                    <p><a class="desc add" style="display:none" href="#" dojoType="AddNoteLink" _baseUrl="<?=xnhtmlentities(Notes_UrlHelper::noteUrl(NULL))?>" _maxLength="<?=Note::MAX_TITLE_LENGTH?>"><?=xg_html('ADD_NOTE')?></a></p>
+                    <?php $this->renderPartial('fragment_addNoteForm', 'index') ?>
                 <?php }?>
             </div>
         </div>

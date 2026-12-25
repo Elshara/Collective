@@ -796,47 +796,6 @@ class Events_EventController extends W_Controller {
     }
 
     /**
-     *  Returns the calendar for the specific period.
-     *  To avoid extra queries, returns multiple calendars.
-     *
-     *  @param      $current    string  YYYY-MM
-     *  @param      $show_user  string  returns user calendar instead of widget-wide
-     *  @param		$embed		string	return calendar for embed module
-     *  @param      $direction  string  forward|backward
-     */
-    public function action_getCalendar() {
-        if (($user = $_REQUEST['show_user']) && !Events_SecurityHelper::currentUserCanSeeUserEvents($user)) {
-            return;
-        }
-        $current        = XG_DateHelper::strToYm($_REQUEST['current']);
-        list($min,$max) = $user ? EventAttendee::getMinMaxEventDates($user) : EventWidget::getMinMaxEventDates();
-        $min            = XG_DateHelper::strToYm($min);
-        $max            = XG_DateHelper::strToYm($max);
-        $embed			= isset($_REQUEST['embed']) ? (bool)$_REQUEST['embed'] : 0;
-        if ($_REQUEST['direction'] == 'forward') {
-            $start      = $current;
-            $end        = min($current+2,$max);
-            $this->more = $end < $max ? $end+1 : '';
-        } else {
-            $start      = max($current-2,$min);
-            $end        = $current;
-            $this->more = $start > $min ? $start-1 : '';
-        }
-        if ($this->more) {
-            $this->more = XG_DateHelper::ymToStr($this->more);
-        }
-        $this->data = array();
-        $start = XG_DateHelper::ymToStr($start);
-        $end = XG_DateHelper::ymToStr($end);
-        $calendar = $user ? EventAttendee::getCalendar($user, $start, $end) : EventCalendar::getCalendar($start, $end);
-        foreach ($calendar as $month=>$days) {
-            ob_start();
-            $this->renderPartial('fragment_calendarMonth', '_shared', array( 'month' => $month, 'days' => $days, 'embed' => $embed, 'user' => $user));
-            $this->data[] = trim(ob_get_clean());
-        }
-    }
-
-    /**
      *  Performs an update to the Event location or Type via post operation from the event detail page
      *
      *  @param      $id    string  event id

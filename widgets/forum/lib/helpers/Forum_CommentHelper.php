@@ -5,6 +5,20 @@
  */
 class Forum_CommentHelper {
 
+    /**
+     * Returns the text of a reply as a quotation, for the form of another reply.
+     *
+     * @param $id string  ID of the Comment
+     * @param $topic XN_Content|W_Content  the Topic
+     * @return string  HTML, or an empty string if the topic has no such reply
+     */
+    public static function quotation($id, $topic) {
+        try { $comment = XG_Cache::content($id); } catch (Exception $e) { return ''; }
+        if (! $comment || $comment->type != 'Comment' || $comment->my->attachedTo != $topic->id || self::isMarkedAsDeleted($comment)) { return ''; }
+        $text = str_replace("\n", '', xg_nl2br($comment->description));
+        return '<cite>' . xg_html('X_SAID', xnhtmlentities(xg_username($comment->contributorName))) . "</cite>\n<blockquote>$text</blockquote>\n";
+    }
+
     /** Number of comments per page when viewing a discussion topic. */
     const COMMENTS_PER_PAGE = 12;
 

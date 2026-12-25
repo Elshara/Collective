@@ -10,6 +10,7 @@
  *		$this->noteVersion			int			The version at this moment or 0 for a new note.
  *		$this->noteVisibility		string		Current note visibility
  *		$this->isMain				bool		Is this Notes home?
+ *		$this->problem				string		HTML that explains why the note could not be saved, if so
  */
 ?>
 <?php xg_header(W_Cache::current('W_Widget')->dir, $this->title); ?>
@@ -22,6 +23,4 @@
 		<?php xg_sidebar($this); ?>
 	</div>
 </div>
-<script language='javascript' src='/xn_resources/widgets/notes/editor/com.ning.NoteEditor.nocache.js'></script>
-<?php XG_App::ningLoaderRequire('xg.notes.NoteEditor','xg.shared.AddImageDialog');?>
 <?php xg_footer(); ?>

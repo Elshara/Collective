@@ -274,52 +274,31 @@ class Index_ActivityController extends W_Controller {
      */
     public function action_save() {
         XG_SecurityHelper::redirectIfNotAdmin();
-        if($_POST['addMessage']!='true'){
-        	$enabledModules = XG_ModuleHelper::getEnabledModules();
-			if (!$enabledModules['events']) {
-				$_POST['logNewEvents'] = XG_App::logNewEvents() ? 'Y' : null;
-			}
-			if (! XG_App::openSocialEnabled()) {
-			    $_POST['logOpenSocial'] = XG_App::logOpenSocial() ? 'Y' : null;
-		    }
-            Index_ActivityHelper::setActivitySettings($_POST);
-            $this->redirectTo('edit', 'activity', array('saved' => 1));
-            return;
-        } else {
-            XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
-            if(mb_strlen($_POST['message'])>0){
-                if($_POST['custom_message']=='true') {
-                    $choice = XG_ActivityHelper::SUBCATEGORY_MESSAGE;
-                } else {
-                    $choiceParts = explode(',',$_POST['choice']);
-                    $choice = $choiceParts[0];
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('edit', 'activity'); }
+        if ($_POST['addMessage'] == 'custom') {
+            $message = mb_substr(trim((string) $_POST['custommessage']), 0, 140);
+            if ($message === '') { return $this->redirectTo('edit', 'activity'); }
+            XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, XG_ActivityHelper::SUBCATEGORY_MESSAGE, null, null, $message);
+        } elseif ($_POST['addMessage']) {
+            // The text of a fact is built here again instead of being accepted from the browser
+            $this->action_edit();
+            foreach ($this->optiongroups as $options) {
+                foreach ($options as $option) {
+                    if ($option['type'] . ',' . $option['content'] !== $_POST['fact']) { continue; }
+                    $isAboutMember = in_array($option['type'], array(XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION, XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION, XG_ActivityHelper::SUBCATEGORY_FACT_MUSIC_CHAMPION));
+                    XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, $option['type'], $isAboutMember ? $option['content'] : null,
+                            $option['content'] && ! $isAboutMember && $option['type'] != XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE ? array(XN_Content::load($option['content'])) : null, $option['html'] ? $option['html'] : $option['label']);
+                    break 2;
                 }
-                switch($choice){
-					case XG_ActivityHelper::SUBCATEGORY_FACT_TODAY_EVENT :
-					case XG_ActivityHelper::SUBCATEGORY_FACT_TOMORROW_EVENT :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_TOP_PHOTO :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_TOP_VIDEO :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_TOP_MUSIC :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_TOP_TOPIC :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_TOP_BLOGPOST :
-                        $item = XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, $choice, null, array(XN_Content::load($choiceParts[1])), $_POST['message']);
-                        break;
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_MUSIC_CHAMPION :
-                        $item = XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, $choice, $choiceParts[1], null, $_POST['message']);
-                        break;
-                    case XG_ActivityHelper::SUBCATEGORY_MESSAGE :
-                    case XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE :
-                    default:
-                        $item = XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, $choice, null, null, $_POST['message']);
-                }
-                $this->redirectTo('edit', 'activity', array('saved' => 1));
-                return;
             }
+        } else {
+            $enabledModules = XG_ModuleHelper::getEnabledModules();
+            if (! $enabledModules['events']) { $_POST['logNewEvents'] = XG_App::logNewEvents() ? 'Y' : null; }
+            if (! XG_App::openSocialEnabled()) { $_POST['logOpenSocial'] = XG_App::logOpenSocial() ? 'Y' : null; }
+            Index_ActivityHelper::setActivitySettings($_POST);
         }
-        $this->redirectTo('edit', 'activity');
-    } // action_save
+        $this->redirectTo('edit', 'activity', array('saved' => 1));
+    }
 
 }
 ?>

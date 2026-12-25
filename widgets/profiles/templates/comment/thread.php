@@ -1,5 +1,4 @@
 <?php xg_header('profile', xg_html('COMMENT_THREAD'), null) ?>
-<?php XG_App::ningLoaderRequire('xg.profiles.embed.chatterwall','xg.shared.SimpleToolbar'); ?>
 
     <div id="xg_body">
         <div class="xg_colgroup">

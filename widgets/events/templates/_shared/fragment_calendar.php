@@ -1,59 +1,33 @@
 <?php
-/*  $Id: $
- *
- *  Renders calendar block
+/**
+ *  Renders one month of the calendar, with links to the months before and after it.
  *
  *  Parameters:
- *		$calendar		hash<yyyy-mm:<day=>count>>
- *		$showUser		string				If non-empty, specifies screenName of user instead of widget-wide (for URLs only)
+ *		$calendar		hash<yyyy-mm:<day=>count>>; the first month is shown unless the visitor has chosen another one
+ *		$showUser		string				If non-empty, specifies screenName of user instead of widget-wide
  *		$embed			bool				If true, do not display some CSS
- *
  */
-if (!isset($embed)) {
-	$embed = 0;
-}
-if (!isset($showUser)) {
-	$showUser = '';
-}
-
-$args 	= array();
-if ($embed) {
-	$args['embed'] = 1;
-}
-
-if ($showUser) {
-	$args['show_user'] = $showUser;
-	list($min,$max) = EventAttendee::getMinMaxEventDates($showUser);
-} else {
-	list($min,$max) = EventWidget::getMinMaxEventDates();
-}
-
+$embed = $embed ?? false;
+$showUser = $showUser ?? '';
+list($min, $max) = array_map(array('XG_DateHelper', 'strToYm'), $showUser ? EventAttendee::getMinMaxEventDates($showUser) : EventWidget::getMinMaxEventDates());
 $months = array_keys((array) $calendar);
 sort($months);
-
-$first	= XG_DateHelper::strToYm(reset($months));
-$last	= XG_DateHelper::strToYm(end($months));
-$min	= XG_DateHelper::strToYm($min);
-$max	= XG_DateHelper::strToYm($max);
-
-XG_App::ningLoaderRequire('xg.events.Scroller');
+$month = $months ? $months[0] : xg_date('Y-m');
+$isChosen = is_string($_GET['calendar']) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $_GET['calendar']);
+if ($isChosen && XG_DateHelper::strToYm($_GET['calendar']) >= $min && XG_DateHelper::strToYm($_GET['calendar']) <= $max) { $month = $_GET['calendar']; }
+if (! $calendar[$month]) { $calendar = $showUser ? EventAttendee::getCalendar($showUser, $month, $month) : EventCalendar::getCalendar($month, $month); }
+$number = XG_DateHelper::strToYm($month);
+$link = function($number, $class, $labelHtml) {
+    echo '<a class="', $class, '" rel="nofollow" data-update="calendar" href="', xnhtmlentities(XG_HttpHelper::addParameter(XG_HttpHelper::currentUrl(), 'calendar', XG_DateHelper::ymToStr($number))), '">', $labelHtml, '</a>';
+};
 ?>
-<div class="calendarWrap">
-  <div dojoType="Scroller"
-      _buttonContainer="evt_cal_btn_container"
-      _nextButton="evt_cal_next"
-      _prevButton="evt_cal_last"
-      _prevSeqId="<?=$min<$first ? XG_DateHelper::ymToStr($first-1) : ''?>"
-      _nextSeqId="<?=$max>$last ? XG_DateHelper::ymToStr($last+1) : ''?>"
-      _scrollBy="1"
-      _threshold="2"
-  	_url="<?=$this->_buildUrl('event','getCalendar',$args)?>">
-  <?php foreach ($calendar as $month=>$days) {
-      $this->renderPartial('fragment_calendarMonth', '_shared', array('month'=>$month, 'days'=>$days, 'embed'=>$embed, 'user' => $showUser));
-  } ?>
-  </div>
-  <div id="evt_cal_btn_container"<?=$embed?' class="easyclear"':' class="xg_module_foot"'?> style="display:none">
-      <p class="left"><a id="evt_cal_last" href="#" style="display:none"><?= xg_html('LAST_MONTH') ?></a></p>
-      <p class="right"><a id="evt_cal_next" href="#" style="display:none"><?= xg_html('NEXT_MONTH') ?></a></p>
-  </div>
+<div class="calendarWrap" data-part="calendar">
+    <?php $this->renderPartial('fragment_calendarMonth', '_shared', array('month' => $month, 'days' => $calendar[$month], 'embed' => $embed, 'user' => $showUser)); ?>
+    <?php if ($number > $min || $number < $max) { ?>
+        <p class="xg_calendar_months">
+            <?php
+            if ($number > $min) { $link($number - 1, 'left', xg_html('LAST_MONTH')); }
+            if ($number < $max) { $link($number + 1, 'right', xg_html('NEXT_MONTH')); } ?>
+        </p>
+    <?php } ?>
 </div>

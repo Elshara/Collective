@@ -31,33 +31,25 @@ xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('EDIT_PAGE')); ?>
                                 <fieldset class="nolegend">
                                     <dl>
                                         <dt><label for="title"><?= xg_html('PAGE_TITLE_COLON') ?></label></dt>
-                                        <dd><input type="text" id="title" name="title" style="width: 552px;" class="textfield large" size="54" maxlength="<?= Page::MAX_TITLE_LENGTH ?>" value="<?= $this->page->title ?>"/></dd>
+                                        <dd><input type="text" id="title" name="title" class="textfield" size="54" maxlength="<?= Page::MAX_TITLE_LENGTH ?>" value="<?= xnhtmlentities($this->page->title) ?>" required></dd>
                                     </dl>
                                     <dl>
                                         <dt><label for="post"><?= xg_html('PAGE_CONTENT') ?></label></dt>
-                                        <dd><div class="texteditor"><textarea id="post" style="width: 552px;" cols="75" rows="20" _maxlength="100000" name="description" dojoType="SImpleToolbar" /><?= $this->page->description ?></textarea></div></dd>
+                                        <dd><textarea id="post" cols="75" rows="20" name="description" required<?= XG_EditorHelper::attributes(array('isPage' => true, 'withFiles' => true, 'maxLength' => Page::MAX_DESCRIPTION_LENGTH)) ?>><?= xnhtmlentities($this->page->description) ?></textarea></dd>
                                     </dl>
                                     <dl>
-                                        <dt><label for="post"><?= xg_html('ALLOW_COMMENTS') ?></label></dt>
-                                        <dd><input type="checkbox" name="allowComments" class="checkbox" <?= $this->page->my->allowComments == 'Y' ? 'checked="checked"' : '' ?> /></dd>
+                                        <dt><label for="allowComments"><?= xg_html('ALLOW_COMMENTS') ?></label></dt>
+                                        <dd><input type="checkbox" id="allowComments" name="allowComments" class="checkbox" <?= $this->page->my->allowComments == 'Y' ? 'checked="checked"' : '' ?> /></dd>
                                     </dl>
                                     <dl>
                                         <dt><label for="tags"><?= xg_html('TAGS') ?></label></dt>
-                                        <dd><input id="tags" class="textfield large" type="text" maxlength="2000" style="width: 535px;" size="51" name="tags" value="<?= xnhtmlentities(XG_TagHelper::getTagStringForObjectAndUser($this->page, XN_Profile::current()->screenName)) ?>"/>
-                                            <?php XG_App::ningLoaderRequire('xg.shared.ContextHelpToggler'); ?>
-                                            <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                                <span class="context_help_popup" style="display:none">
-                                                    <span class="context_help_content">
-                                                        <?= xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_PAGE') ?>
-                                                        <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                                    </span>
-                                                </span>
-                                            </span>
+                                        <dd><input id="tags" class="textfield large" type="text" maxlength="2000" size="51" name="tags" value="<?= xnhtmlentities(XG_TagHelper::getTagStringForObjectAndUser($this->page, XN_Profile::current()->screenName)) ?>"/>
+                                            <?= xg_help(xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_PAGE')) ?>
                                         </dd>
                                     </dl>
                                     <p class="buttongroup">
                                         <input type="submit" class="button" value="<?= xg_html('UPDATE_PAGE') ?>">
-										<input class="button" type="button" value="<?= xg_html('CANCEL')?>" onclick="window.location='<?=qh($this->_buildUrl('page','list'))?>'">
+										<a class="button" href="<?= xnhtmlentities($this->_buildUrl('page', 'list')) ?>"><?= xg_html('CANCEL') ?></a>
                                     </p>
                                 </fieldset>
                             </form>
@@ -71,5 +63,4 @@ xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('EDIT_PAGE')); ?>
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.shared.SimpleToolbar'); ?>
 <?php xg_footer(); ?>

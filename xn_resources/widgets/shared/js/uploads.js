@@ -1,10 +1,10 @@
 /**
  * Sends files in parts, so that neither the small limits of a web host nor a short break of the connection stop them.
  *
- * <form data-upload="settings">   a form with file fields: shows how far the upload is, then submits the form
- * <xg-uploader data-upload="…">   adds many photos, videos or songs at once (see templates/mediauploader/container.php)
+ * <form data-upload>              a form with file fields: shows how far the upload is, then submits the form
+ * <xg-uploader data-upload>       adds many photos, videos or songs at once (see templates/mediauploader/container.php)
  *
- * Settings are made by XG_MediaUploaderHelper::settings(): address, part (bytes per request), largest (bytes per file), texts.
+ * The settings are in #xg_upload_data and made by XG_MediaUploaderHelper::settings(): address, part (bytes per request), largest (bytes per file), texts.
  */
 (function () {
     'use strict';
@@ -148,7 +148,7 @@
 
     // Forms ----------------------------------------------------------------------------------------
 
-    function settingsOf(element) { return JSON.parse(element.getAttribute('data-upload')); }
+    function settingsOf() { return JSON.parse(document.getElementById('xg_upload_data').textContent); }
 
     /** Adds a hidden field to a form. */
     function addHidden(form, name, value) {

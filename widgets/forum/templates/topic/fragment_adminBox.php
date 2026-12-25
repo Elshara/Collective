@@ -18,6 +18,12 @@ if (Forum_SecurityHelper::currentUserCanEditTopic($this->topic)) {
     $adminOptionListItems[] = ob_get_contents();
     ob_end_clean();
 }
+if ($this->selectableCategories) {
+    $options = '';
+    foreach ($this->selectableCategories as $category) { $options .= '<option value="' . xnhtmlentities($category->id) . '"' . ($category->id == $this->topic->my->categoryId ? ' selected' : '') . '>' . xnhtmlentities($category->title) . '</option>'; }
+    $adminOptionListItems[] = '<li>' . XG_ActionHelper::popupForm($this->_buildUrl('topic', 'setCategory', array('id' => $this->topic->id)), xg_html('CHANGE_CATEGORY'),
+            '<p><label>' . xg_html('CATEGORY') . ' <select name="categoryId">' . $options . '</select></label></p>', array('class' => 'desc edit')) . '</li>';
+}
 if (Forum_SecurityHelper::currentUserCanCloseComments($this->topic)) {
     $adminOptionListItems[] = '<li>' . XG_ActionHelper::button($this->_buildUrl('topic', 'closeComments', array('id' => $this->topic->id, 'target' => XG_HttpHelper::currentUrl())),
             xg_html('CLOSE_DISCUSSION'), array('class' => 'desc close-discussion', 'title' => xg_text('CLOSING_DISCUSSION_PREVENTS'))) . '</li>';

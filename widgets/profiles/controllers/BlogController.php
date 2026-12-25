@@ -46,7 +46,6 @@ class Profiles_BlogController extends W_Controller {
         $defaults['post_min'] = 30 * floor($min / 30);
 
         $defaults['post_when'] = 'now';
-        $this->post_when_timedate_class = ($defaults['post_when'] == 'now') ? 'disabled' : '';
         $user = User::load($this->_user->screenName);
         $defaults['post_add_comment_permission'] = $user->my->addCommentPermission;
         $defaults['post_privacy'] = $user->my->defaultVisibility;
@@ -91,7 +90,6 @@ class Profiles_BlogController extends W_Controller {
             $this->selectedMood = $this->post->my->mood;
 
             $defaults = self::formDefaults($this->post, User::load($this->post->contributorName));
-            $this->post_when_timedate_class = ($defaults['post_when'] == 'now') ? 'disabled' : '';
 
             if ($this->post->my->publishStatus == 'draft') {
                 $this->showDraftButton = true;
@@ -928,87 +926,6 @@ class Profiles_BlogController extends W_Controller {
         // @todo Remove the above line (and retest cancelling an upload), as xn_out=json always outputs something [Jon Aquino 2007-04-25]
     }
 
-    public function action_upload() {
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-        /* If there is a valid file, save it to the content store */
-        if (isset($_POST['file']) && isset($_POST['file:status']) && ($_POST['file:status'] == 0)) {
-            $isImage = (isset($_POST['image']) && ($_POST['image'] == 1));
-            $this->isImage = (integer) $isImage;
-            try {
-                // Force uploaded stuff to be private in case the post isn't viewable by everyone
-                list($file, $filename) = XG_FileHelper::createUploadedFileObject('file', true);
-                $id = $file->id;
-                $fileUrl = $file->fileUrl('data');
-                if ($isImage) {
-                    $wrap = (isset($_POST['wrap']) && ($_POST['wrap'] == 'yes'));
-                    $attrs = 'alt=""';
-
-                    /* BAZ-1694: compute appropriate image dimensions */
-                    list ($imageWidth, $imageHeight) = $file->imageDimensions('data');
-
-                    // Thumbnail
-                    if (isset($_POST['thumb']) && ($_POST['thumb'] == 'yes') &&
-                    isset($_POST['size']) && ($size = (integer) $_POST['size'])) {
-                        XG_App::includeFileOnce('/lib/XG_ImageHelper.php');
-                        $imgSrc = XG_HttpHelper::addParameter($fileUrl, 'width', $size);
-                        if ($imageWidth && $imageHeight) {
-                            list($finalImageWidth, $finalImageHeight) = XG_ImageHelper::getDimensionsScaled($imageWidth, $imageHeight, $size, $size);
-                            $imgSrc = XG_HttpHelper::addParameter($fileUrl, 'width', $finalImageWidth);
-                        }
-                    } else {
-                        // We're not scaling the image, so the final dims are the original ones
-                        $imgSrc = $fileUrl;
-                        $finalImageWidth = $imageWidth;
-                        $finalImageHeight = $imageHeight;
-                    }
-                    if ($finalImageWidth && $finalImageHeight) {
-                        $attrs .= ' width="' . $finalImageWidth . '" height="' . $finalImageHeight . '"';
-                    }
-                    // Image alignment
-                    $aligned = false;
-                    if (isset($_POST['align']) &&
-                    (($_POST['align'] == 'left') || ($_POST['align'] == 'right'))) {
-                        $aligned = true;
-                        if ($wrap) {
-                            $attrs .= ' style="float: '.$_POST['align'].';"';
-                        } else {
-                            $prefix = '<p style="text-align: ' . $_POST['align'] . ';">';
-                            $suffix = '</p>';
-                        }
-                    } else if (! $wrap) {
-                        $prefix = '<p>';
-                        $suffix = '</p>';
-                    }
-
-                    $html = '<img src="'. xnhtmlentities($imgSrc).'" ' . $attrs . '/>';
-
-                    // Popup
-                    if (isset($_POST['popup']) && ($_POST['popup'] == 'yes')) {
-                        $html = $prefix . '<a class="noborder" href="'.xnhtmlentities($fileUrl).'" target="_blank">' . $html . '</a>' . $suffix;
-                    } else {
-                        $html = $prefix . $html . $suffix;
-                    }
-
-                    $this->html = $html;
-                } else {
-                    $this->html = '<a href="'.xnhtmlentities($fileUrl).'">'.xnhtmlentities($filename).'</a>';
-                }
-                // Encode to work around IE's broken JSON parsing
-                $this->html = rawurlencode($this->html);
-
-                if ($_GET['xn_out'] == 'json') {
-                    // Workaround for BAZ-1366
-                    $_REQUEST['dojo_transport'] = '';
-                }
-
-            } catch (Exception $e) {
-                error_log('File upload error: ' . $e->getMessage());
-                $this->error = xg_text('UPLOAD_DID_NOT_WORK');
-            }
-        } else {
-            $this->error = xg_text('UPLOAD_DID_NOT_WORK');
-        }
-    }
 
     private static function getAttachedTo($attachedToType, $attachedTo) {
         if ($attachedToType == 'BlogPost') {

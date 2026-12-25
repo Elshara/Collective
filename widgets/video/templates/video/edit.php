@@ -35,15 +35,7 @@
                                 <p>
                                     <label for="video_tags"><?= xg_html('TAGS') ?></label><br />
                                     <input id="video_tags" type="text" style="width: 90%;" class="textfield tags" size="22" name="tags" value="<?=xnhtmlentities(Video_VideoHelper::getTagStringForUser($this->_user, $this->video)) ?>" maxlength="2000" />
-                                    <?php XG_App::ningLoaderRequire('xg.shared.ContextHelpToggler'); ?>
-                                    <span class="context_help"><a dojoType="ContextHelpToggler" href="#"><img src="<?= xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/help.gif')) ?>" alt="?" title="<?= xg_html('WHAT_IS_THIS') ?>" /></a>
-                                        <span class="context_help_popup" style="display:none">
-                                            <span class="context_help_content">
-                                                <?= xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_VIDEO') ?>
-                                                <small><a dojoType="ContextHelpToggler" href="#"><?= xg_html('CLOSE') ?></a></small>
-                                            </span>
-                                        </span>
-                                    </span>
+                                    <?= xg_help(xg_html('TAGS_ARE_SHORT_DESCRIPTIONS_VIDEO')) ?>
                                 </p>
                             </div>
                         </div>

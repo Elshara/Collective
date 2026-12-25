@@ -8,6 +8,25 @@ class Index_ContentController extends W_Controller {
 
 
     /**
+     * Receives a picture or another file for a text that somebody is writing (see editor.js).
+     *
+     * Expected POST variables:
+     *     file - the file
+     *
+     * The answer in JSON has the properties url, name and, for pictures, width and height; or error, a text for the person.
+     */
+    public function action_upload() {
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1480651297)'); }
+        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
+        if (! User::isMember(XN_Profile::current())) { $this->error = xg_text('YOU_MUST_BE_SIGNED'); return; }
+        if (! $_POST['file'] || $_POST['file:status']) { $this->error = XG_FileHelper::uploadErrorMessage($_POST['file'] ? $_POST['file:status'] : 4); return; }
+        // Private: not everybody may be allowed to read the text
+        list($file, $this->name) = XG_FileHelper::createUploadedFileObject('file', true);
+        $this->url = $file->fileUrl('data');
+        if (XG_FileHelper::isValidImageType('file')) { list($this->width, $this->height) = $file->imageDimensions('data'); }
+    }
+
+    /**
      * For the app owner to add their initial profile
      */
     public function action_profile() {

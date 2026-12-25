@@ -1,4 +1,4 @@
-<?php xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('EDIT_PLAYLIST'), null, array('forceDojo' => true));?>
+<?php xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('EDIT_PLAYLIST'), null);?>
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
@@ -36,58 +36,49 @@
                                     if($this->canReorder) { ?>
                                     <p><?= xg_html('DRAG_TO_CHANGE_ORDER_PLAYLIST') ?></p><?php
                                     } ?>
-                                    <ol class="playlist<?= ($this->canReorder)?' can_reorder':'' ?>" id="playlist"><?php
-                                    $count = $this->begin;
-                                    foreach($this->tracks as $track) {
-                                        $myTrack = XG_SecurityHelper::passed(XG_SecurityHelper::checkCurrentUserContributed($this->_user, $track));
-                                        $even = ++$count%2==0;?>
-                                        <li class="<?= ($this->canReorder)?' draggable':'' ?><?= ($even)?' alt':'' ?><?= (!$track->my->enableProfileUsage && !$myTrack && ! XG_SecurityHelper::userIsAdmin())?' notshared':'' ?>" _trackId="<?= $track->id; ?>" >
-                                            <span class="number"><?= $count ?>.</span><?php
-                                        if($myTrack || XG_SecurityHelper::userIsAdmin()){
-                                            XG_App::ningLoaderRequire('xg.index.bulk'); ?>
-                                            <a class="right desc delete"
-                                                href="<?= xnhtmlentities($this->_buildUrl('track', 'delete', '?id='.$track->id.'&playlistId='.$this->playlist->id)) ?>"
-                                                onClick="return deleteLinkClicked(this);"
-                                                title ="<?= xg_html('DELETE_THIS_TRACK_Q') ?>"
-                                                _confirmMessage ="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_TRACK', xnhtmlentities(XG_FullNameHelper::fullName($this->user->title))) ?>"
-                                                _url = "<?= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $track->id, 'playlistId' => $this->playlist->id , 'xn_out' => 'json'))) ?>"
-                                                _displaySuccesDialog = "false"
-                                                _successCallback = "removeTrackEntry"
-                                                _progressTitle = "<?= xg_html('DELETING') ?>"
-                                                ><?= mb_strtolower(xg_html('DELETE')) ?>
-                                            </a><?php
-                                            if($myTrack){ ?>
-                                            <a href="<?= xnhtmlentities($this->_buildUrl('track', 'edit',  array('id' => $track->id, 'playlistId'=>$this->playlist->id))) ?>" class="right desc edit"><?= mb_strtolower(xg_html('EDIT')) ?></a><?php
-                                            }
-                                        } else {
-                                            XG_App::ningLoaderRequire('xg.music.playlist.RemoveTrackLink'); ?>
-                                            <a class="right desc delete" dojoType="RemoveTrackLink" style="visibility: hidden;" href="#"
-                                                _url="<?= xnhtmlentities($this->_buildUrl('playlist', 'removeTrack', array('id' => $this->playlist->id, 'trackId' => $track->id, 'xn_out' => 'json'))) ?>">
-                                                <?= mb_strtolower(xg_html('DELETE')) ?></a>
-                                            </a>
-                                        <?php
-                                        }
-                                        if($myTrack || XG_SecurityHelper::userIsAdmin() || ($track->my->enableProfileUsage) ){
-                                            echo XG_PlayerHelper::playButton($track, 'left');
+                                    <form method="post" id="reorder-form" action="<?= xnhtmlentities($this->_buildUrl('playlist', 'reorder', array('id' => $this->playlist->id))) ?>">
+                                        <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                                        <input type="hidden" name="begin" value="<?= (int) $this->begin ?>" />
+                                        <input type="hidden" name="end" value="<?= (int) $this->end ?>" />
+                                        <ol class="playlist" id="playlist" <?= $this->canReorder ? 'data-sortable' : '' ?>><?php
+                                        $count = $this->begin;
+                                        foreach ($this->tracks as $track) {
+                                            $myTrack = XG_SecurityHelper::passed(XG_SecurityHelper::checkCurrentUserContributed($this->_user, $track));
+                                            $isManaged = $myTrack || XG_SecurityHelper::userIsAdmin(); ?>
+                                            <li class="<?= ! $track->my->enableProfileUsage && ! $isManaged ? 'notshared' : '' ?>" value="<?= ++$count ?>">
+                                                <input type="hidden" name="tracks[]" value="<?= $track->id ?>" />
+                                                <?php
+                                                if ($isManaged || $track->my->enableProfileUsage) { echo XG_PlayerHelper::playButton($track); } ?>
+                                                <span class="song"><?= xnhtmlentities($track->my->artist) ?><?= ($track->my->artist && $track->my->trackTitle)?' &mdash;':'' ?>
+                                                <?= xnhtmlentities($track->my->trackTitle) ?></span>
+                                                <span class="time"><?= XG_PlayerHelper::duration($track) ?></span>
+                                                <span class="xg_actions">
+                                                    <?php
+                                                    if ($this->canReorder) { ?>
+                                                        <button type="submit" class="xg_action" name="move" value="<?= $track->id ?> -1" data-move="-1" aria-label="<?= xg_html('MOVE_UP') ?>" title="<?= xg_html('MOVE_UP') ?>">&#8593;</button>
+                                                        <button type="submit" class="xg_action" name="move" value="<?= $track->id ?> 1" data-move="1" aria-label="<?= xg_html('MOVE_DOWN') ?>" title="<?= xg_html('MOVE_DOWN') ?>">&#8595;</button>
+                                                    <?php
+                                                    }
+                                                    if ($myTrack) { ?>
+                                                        <a href="<?= xnhtmlentities($this->_buildUrl('track', 'edit',  array('id' => $track->id, 'playlistId'=>$this->playlist->id))) ?>" class="desc edit"><?= mb_strtolower(xg_html('EDIT')) ?></a>
+                                                    <?php
+                                                    }
+                                                    if ($isManaged) {
+                                                        echo XG_ActionHelper::button($this->_buildUrl('track', 'delete', array('id' => $track->id, 'playlistId' => $this->playlist->id)), mb_strtolower(xg_html('DELETE')),
+                                                                array('class' => 'desc delete', 'title' => xg_text('DELETE_THIS_TRACK_Q'), 'confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_TRACK', XG_FullNameHelper::fullName($this->_user->screenName))));
+                                                    } else {
+                                                        echo XG_ActionHelper::button($this->_buildUrl('playlist', 'removeTrack', array('id' => $this->playlist->id, 'trackId' => $track->id)), mb_strtolower(xg_html('REMOVE')), array('class' => 'desc delete', 'back' => true));
+                                                    } ?>
+                                                </span>
+                                            </li><?php
                                         } ?>
-                                            <span class="time"><?= XG_PlayerHelper::duration($track) ?></span>
-                                            <span class="song"><?= xnhtmlentities($track->my->artist) ?><?= ($track->my->artist && $track->my->trackTitle)?' &mdash;':'' ?>
-                                            <?= xnhtmlentities($track->my->trackTitle) ?></span>
-                                        </li><?php
-                                    } ?>
-                                    </ol>
-                                    <?php if($this->canReorder) { ?>
-                                        <form method="post" id="reorder-form" action="<?= xnhtmlentities($this->_buildUrl('playlist', 'reorder')) ?>">
-                                            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
-                                            <p class="buttongroup">
-                                                <input type="hidden" name="id" value="<?= $this->playlist->id ?>" style="width:500px" />
-                                                <input type="hidden" name="begin" id="begin-field" value="<?= $this->begin ?>" style="width:500px" />
-                                                <input type="hidden" name="end" value="<?= $this->end ?>" style="width:500px" />
-                                                <input type="hidden" id="track-list" name="trackList" value="<?= $this->playlist->my->tracks ?>" style="width:500px" />
-                                                <input type="submit" id="done-button" class="button" value="<?= xg_html('DONE') ?>" />
-                                            </p>
-                                        </form>
-                                    <?php } ?>
+                                        </ol>
+                                        <?php
+                                        if ($this->canReorder) { ?>
+                                            <p class="buttongroup"><input type="submit" class="button" value="<?= xg_html('DONE') ?>" /></p>
+                                        <?php
+                                        } ?>
+                                    </form>
                                 </div>
                             </div>
                         </div><?php
@@ -119,5 +110,4 @@
         </div>
     </div>
 </div>
-<?php XG_App::ningLoaderRequire('xg.music.playlist.edit'); ?>
 <?php xg_footer(); ?>

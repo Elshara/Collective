@@ -1,24 +1,19 @@
 <?php
 // This page is designed to function acceptably with Javascript turned off. [Jon Aquino 2007-01-24]
 xg_header(W_Cache::current('W_Widget')->dir, $this->topic->title, null, array('about' => $this->topic, 'comments' => $this->comments, 'metaDescription' => $this->metaDescription, 'metaKeywords' => $this->metaKeywords));
-$pagination = XG_PaginationHelper::computePagination($this->totalCount, $this->pageSize);
-$firstPage = $pagination['curPage'] == 1;
-$lastPage = $pagination['curPage'] == $pagination['numPages'] || 0 == $pagination['numPages'];
-$setCategoryUrl = $this->_buildUrl('topic', 'setCategory', array('id' => $this->topic->id)); ?>
-<?php
-// is xg.index.actionicons needed here? [ywh 2008-06-25]
-XG_App::ningLoaderRequire('xg.shared.InPlaceEditor', 'xg.index.actionicons', 'xg.index.bulk', 'xg.shared.PostLink', 'xg.forum.topic.DeleteCommentLink', 'xg.shared.TagLink');
-XG_App::ningLoaderRequire('xg.forum.topic.show');
 ?>
 <div id="xg_body" class="xg_forum">
     <div class="xg_column xg_span-16">
         <?= $this->renderPartial('fragment_navigation', '_shared', array('categoryId' => $this->category ? $this->category->id : null)) ?>
-        <div id="discussion_closed_module" class="xg_module" <?= $this->showDiscussionClosedModule ? '' : 'style="display:none"'; ?>>
-            <div class="xg_module_body errordesc">
-                <p class="last-child"><?= xg_html('SORRY_DISCUSSION_CLOSED') ?></p>
-            </div>
-        </div>
         <?php
+        if ($this->showDiscussionClosedModule) { ?>
+            <div class="xg_module">
+                <div class="xg_module_body errordesc">
+                    <p class="last-child"><?= xg_html('SORRY_DISCUSSION_CLOSED') ?></p>
+                </div>
+            </div>
+        <?php
+        }
         if ($_GET['shareInvitesSent']) { ?>
             <div class="xg_module">
                 <div class="xg_module_body success">
@@ -42,9 +37,6 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                 $time = xg_date(xg_text('G_IA'), $this->topic->createdDate);
 				if (XG_GroupHelper::inGroupContext()) {
 					$line1 = xg_html('POSTED_BY_USER_ON_DATE_AT_TIME_IN_GROUP', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time), 'href="' . xnhtmlentities(XG_GroupHelper::buildUrl('groups', 'group', 'show', array('id' => XG_GroupHelper::currentGroupId()))) . '"', xnhtmlentities(XG_GroupHelper::currentGroup()->title));
-				} elseif (Forum_SecurityHelper::currentUserCanManageForum() && $this->categoryPickerOptionsJson) {
-					XG_App::ningLoaderRequire('xg.forum.topic.CategoryPicker');
-					$line1 = xg_html('POSTED_BY_USER_ON_DATE_AT_TIME_IN_CATEGORY_CHANGE', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time), 'href="' . xnhtmlentities($this->categoryUrl) . '"', xnhtmlentities($this->category->title), 'href="#" dojoType="CategoryPicker" _setValueUrl="' . xnhtmlentities($setCategoryUrl) . '" _options="' . xnhtmlentities($this->categoryPickerOptionsJson) . '" _currentCategoryId="' . xnhtmlentities($this->category->id) . '"');
 				} elseif ($this->category) {
 					$line1 = xg_html('POSTED_BY_USER_ON_DATE_AT_TIME_IN_CATEGORY', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time), 'href="' . xnhtmlentities($this->categoryUrl) . '"', xnhtmlentities($this->category->title));
 				} else {
@@ -87,7 +79,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                         $this->renderPartial('fragment_attachments', 'topic', array('attachedTo' => $this->topic));
                     }
                     if (Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($this->topic)) {
-                        $this->renderPartial('fragment_commentForm', 'topic', array('heading' => xg_text('REPLY_TO_THIS'), 'topic' => $this->topic, 'open' => TRUE, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'buttonText' => xg_text('ADD_YOUR_REPLY')));
+                        $this->renderPartial('fragment_commentForm', 'topic', array('heading' => xg_text('REPLY_TO_THIS'), 'topic' => $this->topic, 'open' => true, 'buttonText' => xg_text('ADD_YOUR_REPLY'), 'id' => 'reply', 'text' => $this->quotation));
                     } ?>
                 </dl>
             </div>
@@ -114,11 +106,11 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                     if (xg_count($this->comments)) { ?>
                         <?php
                         foreach ($this->comments as $comment) {
-                            $this->renderPartial('fragment_comment', 'topic', array('topic' => $this->topic, 'comment' => $comment, 'highlight' => $comment->id == $this->currentCommentId, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'hasChildComments' => $this->threadingModel == 'flat' ? '' : $this->commentIdsWithChildComments[$comment->id], 'threaded' => $this->threadingModel == 'threaded'));
+                            $this->renderPartial('fragment_comment', 'topic', array('topic' => $this->topic, 'comment' => $comment, 'highlight' => $comment->id == $this->currentCommentId, 'hasChildComments' => $this->threadingModel == 'flat' ? '' : $this->commentIdsWithChildComments[$comment->id], 'threaded' => $this->threadingModel == 'threaded'));
                         }
                         if ($this->threadingModel != 'threaded') {
 							echo '<dl class="last-reply">';
-                            $this->renderPartial('fragment_commentForm', 'topic', array('heading' => xg_text('REPLY_TO_THIS'), 'topic' => $this->topic, 'parentComment' => null, 'open' => FALSE, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'buttonText' => xg_text('ADD_YOUR_REPLY'), 'autoClose' => true));
+                            $this->renderPartial('fragment_commentForm', 'topic', array('heading' => xg_text('REPLY_TO_THIS'), 'topic' => $this->topic, 'parentComment' => null, 'open' => false, 'buttonText' => xg_text('ADD_YOUR_REPLY')));
 							echo '</dl>';
                         }
                     } ?>

@@ -305,6 +305,13 @@ define('XG_BLOCK_LEVEL_ELEMENT_PATTERN', '(?:OBJECT|EMBED|PARAM|APPLET|IFRAME|SC
  * @return string  The text with <br />s inserted
  * @see xg.shared.util.nl2br
  */
+function xg_help($html) {
+    return '<details class="xg_help"><summary aria-label="' . xg_html('WHAT_IS_THIS') . '" title="' . xg_html('WHAT_IS_THIS') . '">?</summary><div>' . $html . '</div></details>';
+}
+
+/**
+ * Turns the line breaks of a text into <br>, except next to block-level elements.
+ */
 function xg_nl2br($s) {
     $result = '';
     foreach (explode("\n", $s) as $line) {

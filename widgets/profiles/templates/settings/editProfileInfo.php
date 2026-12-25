@@ -65,19 +65,9 @@
                             </fieldset>
                             <p class="buttongroup">
                                     <?php
-                                    if (! XG_SecurityHelper::userIsOwner()) { ?>
-                                        <?php XG_App::ningLoaderRequire('xg.index.bulk'); ?>
-                                        <a href="javascript:void(0)" class="left"
-                                           dojoType="BulkActionLink"
-                                           title="<?= xg_html('LEAVE_X_Q', xnhtmlentities(XN_Application::load()->name)) ?>"
-                                           _confirmMessage="<?= xg_html('ARE_YOU_SURE_LEAVE_X', xnhtmlentities(XN_Application::load()->name)) ?>"
-                                           _progressTitle="<?= xg_html('DELETING_CONTENT') ?>"
-                                           _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED') ?>"
-                                           _successUrl="<?= xnhtmlentities(XG_AuthorizationHelper::signOutUrl()) ?>"
-                                           _verb="<?= xg_html('DELETE') ?>"
-                                           _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('user' => $this->_user->screenName, 'xn_out' => 'json'))) ?>"
-                                           ><?= xg_html('LEAVE_X',xnhtmlentities(XN_Application::load()->name)) ?></a>
-                                <?php
+                                    if (! XG_SecurityHelper::userIsOwner()) {
+                                        echo XG_ActionHelper::button(W_Cache::getWidget('main')->buildUrl('bulk', 'removeByUser', array('user' => $this->_user->screenName)), xg_html('LEAVE_X', xnhtmlentities(XN_Application::load()->name)),
+                                                array('class' => 'left', 'confirm' => xg_text('ARE_YOU_SURE_LEAVE_X', XN_Application::load()->name), 'back' => xg_absolute_url('/')));
                                 } ?>
                                 <input type="submit" class="button" value="<?= xg_html('SAVE') ?>" />
                         </p>

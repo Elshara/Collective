@@ -41,24 +41,19 @@ if (($comment->my->approved == 'N') && (! $canApprove)) { ?>
 			: xg_add_as_friend_link($comment->contributorName, $friendStatus, 'nobr') ?></span>
     </small>
   <?php }
+  $deleteUrl = $this->_widget->buildUrl('comment', 'delete', array('id' => $comment->id));
+  $options = array('back' => XG_HttpHelper::currentUrl() . '#xg_profiles_chatterwall_list', 'confirm' => xg_text('ARE_YOU_SURE_DELETE_COMMENT'));
   if ($canDelete && $comment->my->approved == 'Y') {
-      echo '<a href="javascript:void(0)" id="chatter-remove-'.$comment->id.'" class="chatter-remove icon delete">'.xg_html('DELETE_COMMENT').'</a>';
+      echo XG_ActionHelper::button($deleteUrl, xg_html('DELETE_COMMENT'), $options + array('class' => 'icon delete'));
   }
   ?></dd>
   <?php if ($comment->my->approved == 'N') {
-      $actionLinks = array();
-        if ($canApprove) {
-            $actionLinks[] = '<a href="javascript:void(0)" class="chatter-approve" id="chatter-approve-'.$comment->id.'">' . xg_html('APPROVE') . '</a>';
-        }
-        if ($canDelete) {
-            $actionLinks[] = '<a href="javascript:void(0)" class="chatter-remove" id="chatter-remove-'.$comment->id.'">' . xg_html('DELETE') .'</a>';
-        }
-        if (xg_count($actionLinks)) {
-            /* The span needs and ID so it can be removed dynamically if the comment is approved in-page */
-            echo '<dd class="item_approval"><div class="pad5 right notification" id="chatter-spacer-'.$comment->id.'"><small><strong>' . xg_html('CONTENT_AWAITING_APPROVAL') . ":</strong> " . implode(" " . xg_html('OR') . " ", (array) $actionLinks) . '</small></div></dd>';
-        }
+      if ($canApprove || $canDelete) {
+          echo '<dd class="item_approval notification">', xg_html('COMMENT_IS_AWAITING_APPROVAL'), ' ';
+          if ($canApprove) { echo XG_ActionHelper::button($this->_widget->buildUrl('comment', 'approve', array('id' => $comment->id)), xg_html('APPROVE'), array('class' => 'button', 'back' => $options['back'])), ' '; }
+          if ($canDelete) { echo XG_ActionHelper::button($deleteUrl, xg_html('DELETE'), $options + array('class' => 'button')); }
+          echo '</dd>';
+      }
   }?>
 <?php } /* show chatter or not-yet-approved message? */ ?>
-<?php /* This is used for retrieving the next earliest chatter after in-page actions */ ?>
-    <span class="chatter-timestamp" id="chatter-timestamp-<?= $timestamp ?>"></span>
 </dl>

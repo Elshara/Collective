@@ -76,7 +76,7 @@ class Photo_CommentController extends W_Controller {
     public function action_delete() {
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnDelete();
-        $comment = Photo_CommentHelper::load($_POST['id']);
+        $comment = Photo_CommentHelper::load($_REQUEST['id']);
         $photo   = Photo_PhotoHelper::load($comment->my->attachedTo);
         if (! Photo_SecurityHelper::checkCurrentUserCanDeleteComment($this->_user, $comment, $photo) == null) {
             header("HTTP/1.0 403 Forbidden");

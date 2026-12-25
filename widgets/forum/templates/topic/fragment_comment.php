@@ -5,8 +5,6 @@
  * @param $topic XN_Content|W_Content  The Topic object (the discussion)
  * @param $comment XN_Content|W_Content  The Comment object (the post or reply)
  * @param $highlight boolean  Whether to apply a visual highlight
- * @param $firstPage boolean  Whether this comment is on the first page
- * @param $lastPage boolean  Whether this comment is on the last page
  * @param $hasChildComments boolean  Whether this comment has child comments;
  *         used only for comments that haven't been marked as deleted
  * @param $threaded boolean Whether comments are threaded or flat
@@ -37,7 +35,7 @@ $ancestorCommentCount = $threaded ? Forum_CommentHelper::getAncestorCommentCount
     }
     if (Forum_SecurityHelper::currentUserCanDeleteComment($comment)) {
         $options = array('class' => 'icon delete', 'back' => $listUrl = XG_HttpHelper::removeParameters(XG_HttpHelper::currentUrl(), array('id', 'x')));
-        $links[1] = XG_ActionHelper::button($this->_buildUrl('comment', 'delete', array('id' => $comment->id, 'firstPage' => $firstPage ? 1 : 0, 'lastPage' => $lastPage ? 1 : 0)), xg_html('DELETE'), $options + array('confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_REPLY')));
+        $links[1] = XG_ActionHelper::button($this->_buildUrl('comment', 'delete', array('id' => $comment->id)), xg_html('DELETE'), $options + array('confirm' => xg_text('ARE_YOU_SURE_DELETE_THIS_REPLY')));
         if ($hasChildComments && Forum_SecurityHelper::currentUserCanDeleteCommentAndSubComments($comment)) {
             $links[1] .= ' ' . XG_ActionHelper::button($this->_buildUrl('bulk', 'removeCommentAndSubComments', array('limit' => 20, 'id' => $comment->id)), xg_html('DELETE_WITH_REPLIES'), $options + array('confirm' => xg_text('ARE_YOU_SURE_DELETE_WITH_REPLIES')));
         }
@@ -59,24 +57,18 @@ $ancestorCommentCount = $threaded ? Forum_CommentHelper::getAncestorCommentCount
             <p><em><?= xg_html('REPLY_WAS_DELETED') ?></em></p>
         <?php
         } else {
-            // The nl2br and other function calls should be kept in sync with the same set of calls in CommentController#action_update [Jon Aquino 2007-02-27]
-            if (Forum_SecurityHelper::currentUserCanEditComment($comment)) { ?>
-                <div class="description" id="<?= 'desc_' . $nameAttribute ?>" dojoType="InPlaceEditor"
-                        _controlAttributes="<?= xnhtmlentities('rows="5" cols="60"') ?>"
-                        _html="true"
-                        _toolbar="true"
-                        _maxLength="4000"
-                        _setValueUrl="<?= xnhtmlentities($this->_buildUrl('comment', 'update', array('id' => $comment->id))) ?>"
-                        _value="<?= xnhtmlentities($html = xg_resize_embeds(xg_shorten_linkText($comment->description), 475)) ?>"
-                        _joinPromptText="<?= xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnSave()) ?>">
-                        <?= xg_nl2br($html) ?></div>
+            $html = xg_nl2br(xg_resize_embeds(xg_shorten_linkText($comment->description), 475)); ?>
+            <div class="description" id="<?= 'desc_' . $nameAttribute ?>"><?= $html ?></div>
             <?php
-            } else { ?>
-                <div class="description" id="<?= 'desc_' . $nameAttribute ?>"><?= xg_nl2br(xg_resize_embeds(xg_shorten_linkText($comment->description), 475)) ?></div>
-            <?php
-            }
             if (Forum_SecurityHelper::currentUserCanEditComment($comment)) { ?>
-                <em class="desc edit"><?= xg_html('N_MINUTES', Forum_CommentHelper::getEditMinutes($comment)) ?></em> &#160;
+                <details class="xg_fold">
+                    <summary class="desc edit"><?= xg_html('EDIT') ?> <small class="xg_lightfont"><?= xg_html('N_MINUTES', Forum_CommentHelper::getEditMinutes($comment)) ?></small></summary>
+                    <form method="post" action="<?= xnhtmlentities($this->_buildUrl('comment', 'update', array('id' => $comment->id))) ?>">
+                        <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                        <textarea name="description" rows="6" cols="60" required aria-label="<?= xg_html('EDIT') ?>"<?= XG_EditorHelper::attributes(array('maxLength' => Comment::MAX_COMMENT_LENGTH)) ?>><?= xnhtmlentities($comment->description) ?></textarea>
+                        <p class="buttongroup"><button type="submit" class="button button-primary"><?= xg_html('SAVE') ?></button></p>
+                    </form>
+                </details>
             <?php
             }
         } ?>
@@ -86,22 +78,17 @@ $ancestorCommentCount = $threaded ? Forum_CommentHelper::getAncestorCommentCount
         $this->renderPartial('fragment_attachments', 'topic', array('attachedTo' => $comment));
     }
     if ($ancestorCommentCount + 1 < Forum_CommentHelper::MAX_COMMENT_LEVEL && Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($topic) && $threaded) {
-        $this->renderPartial('fragment_commentForm', 'topic', array('heading' => xg_text('REPLY_TO_THIS'), 'topic' => $topic, 'parentComment' => $comment, 'open' => FALSE, 'firstPage' => $firstPage, 'lastPage' => $lastPage, 'buttonText' => xg_text('ADD_YOUR_REPLY'), 'autoClose' => true));
+        $this->renderPartial('fragment_commentForm', 'topic', array('heading' => xg_text('REPLY_TO_THIS'), 'topic' => $topic, 'parentComment' => $comment, 'open' => FALSE, 'buttonText' => xg_text('ADD_YOUR_REPLY')));
     } elseif (Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($topic) && ! $threaded) { ?>
         <dd>
             <?php
-            if (XG_JoinPromptHelper::promptToJoinOnSave($goesToAnotherPage) && $goesToAnotherPage) { ?>
-                <p class="toggle">
-                    <a <?= XG_JoinPromptHelper::promptToJoin(XG_HttpHelper::currentUrl()) ?>><span><!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]></span> <?= xnhtmlentities(xg_text('REPLY_TO_THIS')) ?></a>
-                </p>
-            <?php
-            } else {
-                XG_App::ningLoaderRequire('xg.forum.topic.QuoteLink'); ?>
-                <p class="toggle">
-                    <a href="#" dojoType="QuoteLink" _citeUrl="<?= xnhtmlentities(XG_HttpHelper::currentUrl() . '#' . $nameAttribute) ?>" _contributor="<?= xnhtmlentities(xg_username($comment->contributorName)) ?>" _descId="<?= 'desc_' . $nameAttribute ?>"><span><!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]></span> <?= xnhtmlentities(xg_text('REPLY_TO_THIS')) ?></a>
-                </p>
-            <?php }
-            ?>
+            // Without scripts the form comes back with the quotation. With scripts it is added to what is already in the form
+            $isGuest = XG_JoinPromptHelper::promptToJoinOnSave($goesToAnotherPage) && $goesToAnotherPage;
+            $quoteUrl = XG_HttpHelper::addParameter(XG_HttpHelper::currentUrl(), 'quote', $comment->id) . '#reply';
+            $said = '<cite>' . xg_html('X_SAID', xnhtmlentities(xg_username($comment->contributorName))) . '</cite>'; ?>
+            <p class="toggle">
+                <a <?= $isGuest ? XG_JoinPromptHelper::promptToJoin(XG_HttpHelper::currentUrl()) : 'href="' . xnhtmlentities($quoteUrl) . '" data-quote="desc_' . $nameAttribute . '" data-quote-heading="' . xnhtmlentities($said) . '"' ?> rel="nofollow"><?= xg_html('REPLY_TO_THIS') ?></a>
+            </p>
         </dd>
     <?php
     } ?>

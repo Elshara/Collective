@@ -22,11 +22,11 @@ class XG_MediaUploaderHelper {
     }
 
     /**
-     * Returns what uploads.js needs to know, as an HTML attribute for a form with file fields or for an xg-uploader.
+     * Returns the attribute for a form with file fields or for an xg-uploader. Also adds the script and what it needs to know to the page.
      */
     public static function settings() {
         XG_HtmlLayoutHelper::addScript('/xn_resources/widgets/shared/js/uploads.js');
-        return ' data-upload="' . xnhtmlentities(json_encode(array(
+        XG_HtmlLayoutHelper::addData('xg_upload_data', array(
                 'address' => Collective_Uploads::ADDRESS,
                 'part' => Collective_Uploads::partSize(),
                 'largest' => Collective_Uploads::largestFile(),
@@ -34,7 +34,8 @@ class XG_MediaUploaderHelper {
                         'waiting' => xg_text('WAITING_TO_UPLOAD'), 'uploading' => xg_text('UPLOADING'), 'sent' => xg_text('UPLOADED'), 'adding' => xg_text('ADDING'), 'added' => xg_text('ADDED'),
                         'finishing' => xg_text('ADDING_WHEN_UPLOADED'), 'failed' => xg_text('UPLOAD_DID_NOT_WORK'), 'tooLarge' => xg_text('FILE_LARGER_THAN_N_MB', self::largestFileInMegabytes()),
                         'diskFull' => xg_text('NO_SPACE_LEFT_FOR_FILE'), 'signedOut' => xg_text('YOU_MUST_BE_SIGNED'), 'wrongType' => xg_text('FILE_TYPE_NOT_SUPPORTED'),
-                        'cannotPlay' => xg_text('VIDEO_CANNOT_BE_PLAYED_HERE'), 'tooMany' => xg_text('CANNOT_ADD_MORE_ITEMS'))), JSON_UNESCAPED_UNICODE)) . '"';
+                        'cannotPlay' => xg_text('VIDEO_CANNOT_BE_PLAYED_HERE'), 'tooMany' => xg_text('CANNOT_ADD_MORE_ITEMS'))));
+        return ' data-upload';
     }
 
     /**

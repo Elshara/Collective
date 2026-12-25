@@ -208,14 +208,7 @@ class XG_Form {
      *  @return     string
      */
     public function editor($name, $required = 0, $html = '') {
-        $css = $required ? 'required' : '';
-        XG_App::ningLoaderRequire('xg.shared.SimpleToolbar');
-        return
-            '<div class="texteditor">'.
-                '<textarea id="'.$name.'" name="'.$name.'" dojoType="SimpleToolbar"'.($css ? ' class="'.$css.'"' : '') . ($html?' '.$html:'') . '>'.
-                    xg_xmlentities($this->_values[$name]).
-                '</textarea>'.
-            '</div>';
+        return '<textarea id="' . $name . '" name="' . $name . '" rows="8" cols="60"' . ($required ? ' required' : '') . ($html ? ' ' . $html : '') . XG_EditorHelper::attributes() . '>' . xnhtmlentities($this->_values[$name]) . '</textarea>';
     }
 
     /**
