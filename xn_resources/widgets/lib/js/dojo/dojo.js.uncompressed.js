@@ -1244,7 +1244,7 @@ if (!dojo.hostenv.findModule("ning.loader", false)) {
             require: function() {
 				var version = "@NING_RESOURCE_VERSION@_" + (ning.loader.version || (new Date()).valueOf());
 	            var maxLength = 800;
-				var url = "http://" + window.location.host + "/xn/loader?v=" + version + "&r=";
+				var url = "/xn/loader?v=" + version + "&r=";
                 var length = arguments.length-1;
                 var asyncFunc = false;
                 if (arguments[length] instanceof Function || typeof arguments[length] == "function") {

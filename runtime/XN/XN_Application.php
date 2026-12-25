@@ -58,7 +58,7 @@ class XN_Application {
     /** Returns the address of the icon, scaled if it is one that the owner has uploaded. */
     public function iconUrl($width = null, $height = null) {
         $icon = $this->icon;
-        if (! $icon) { return Collective_Request::origin() . '/xn_resources/instances/main/gfx/icon.svg'; }
+        if (! $icon) { return Collective_Request::origin() . '/icon.svg'; }
         $parameters = array_filter(array('width' => $width, 'height' => $height));
         if (count($parameters) === 2) { $parameters['crop'] = '1:1'; }
         return $icon . ($parameters ? '?' . http_build_query($parameters) : '');

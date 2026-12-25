@@ -10,6 +10,7 @@ class Index_AppearanceHelper {
     const APPEARANCE_CHANGED = 'APPEARANCE_CHANGED';
 
     protected static $_fontAlternatives = array(
+        'System' => 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         'Andale Mono' => '"Andale Mono", "Courier New", Courier, monospace',
         'Arial' => 'Arial, Helvetica, sans-serif',
         'Arial Black' => '"Arial Black", sans-serif',
@@ -155,6 +156,28 @@ class Index_AppearanceHelper {
         return isset($user) ? self::getUserCss($user, 'themeCssUrl') : (Collective_Styles::get('theme') ?? self::$cssTemplate);
     }
 
+    /**
+     * Returns the colors of the bar at the top of the network, which phones also use around the page.
+     *
+     * @return array  color of the bar and of the text on it, e.g., array('#17352a', '#fff')
+     */
+    public static function barColors() {
+        list($settings) = self::parseCss(self::getThemeCss());
+        $color = preg_match('/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', (string) $settings['ningbarColor']) ? '#' . $settings['ningbarColor'] : '#17352a';
+        return array($color, self::textColorOn($color));
+    }
+
+    /** Returns #222 or #fff, whichever can be read better on the given color. */
+    private static function textColorOn($color) {
+        $color = preg_replace('/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i', '$1$1$2$2$3$3', trim(strip_tags((string) $color)));
+        if (! preg_match('/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $color, $parts)) { return '#fff'; }
+        list($red, $green, $blue) = array_map(function ($part) {
+            $value = hexdec($part) / 255;
+            return $value <= 0.04045 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
+        }, array_slice($parts, 1));
+        return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue > 0.3 ? '#222' : '#fff';
+    }
+
     public static function setThemeCss($user, $css) {
         if (isset($user)) {
             self::setUserCss($user, 'themeCssUrl', 'ProfileCustomizationCss', $css);
@@ -201,7 +224,7 @@ class Index_AppearanceHelper {
         if (mb_strlen((string) $css) > 0) {
             $content = XN_Content::create($type);
             $content->isPrivate = XG_App::appIsPrivate();
-            $content->setData(self::sanitizeCss($css), 'style.css', 'text/css');
+            $content->_attachFile(Collective_Files::storeData(self::sanitizeCss($css), 'style.css', 'text/css'));
             $content->save();
             self::setAttribute($user, $attribute, $content->fileUrl('data'));
         }
@@ -410,20 +433,9 @@ class Index_AppearanceHelper {
         //  Default substitutions
         $substitutions['date'] = date('c');
 
-        // set the %buttonTextColor% based on the value of %siteLinkColor%
-
-        if ($post['siteLinkColor']) {
-            $siteLinkColor = strip_tags($post['siteLinkColor']);
-            $red = hexdec(mb_substr($siteLinkColor, 1, 2));
-            $green = hexdec(mb_substr($siteLinkColor, 3, 2));
-            $blue = hexdec(mb_substr($siteLinkColor, 5, 2));
-            $value = (0.3 * $red + 0.59 * $green + 0.118 * $blue);
-            if ($value > 160) {
-                $substitutions['buttonTextColor'] = '#222;';
-            } else {
-                $substitutions['buttonTextColor'] = '#fff;';
-            }
-        }
+        // Text on buttons and in the top bar has to be readable whatever color the owner chooses
+        if ($post['siteLinkColor']) { $substitutions['buttonTextColor'] = self::textColorOn($post['siteLinkColor']) . ';'; }
+        if ($post['ningbarColor']) { $substitutions['ningbarTextColor'] = self::textColorOn($post['ningbarColor']) . ';'; }
 
         //  Color values
         $colorKeys = array('siteBgColor', 'pageBgColor', 'siteLinkColor',
@@ -434,18 +446,6 @@ class Index_AppearanceHelper {
             if (isset($post[$key])) {
                 if (preg_match('/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i', trim($post[$key]), $matches)) { $substitutions[$key] = '#' . $matches[1] . ';'; }
             }
-        }
-        //  Use the ningbar color to determine whether we want light or dark text
-        $ningbarColor = strip_tags($post['ningbarColor']);
-        $red = hexdec(mb_substr($ningbarColor, 1, 2));
-        $green = hexdec(mb_substr($ningbarColor, 3, 2));
-        $blue = hexdec(mb_substr($ningbarColor, 5, 2));
-        $value = (0.3 * $red + 0.59 * $green + 0.118 * $blue);
-        if ($value > 130) {
-            self::setAttribute($user, 'darkNingbarText', '1');
-        }
-        else {
-            self::setAttribute($user, 'darkNingbarText', '0');
         }
         //  Fonts
         $fontKeys = array('textFont', 'headingFont');
@@ -776,6 +776,7 @@ class Index_AppearanceHelper {
     --xg-module-head:/* %moduleHeadBgColor% */ #ffffff;
     --xg-module-head-text:/* %moduleHeadTextColor% */ #17352a;
     --xg-bar:/* %ningbarColor% */ #17352a;
+    --xg-bar-text:/* %ningbarTextColor% */ #fff;
 }
 
 /*----------------------------------------------------------------------

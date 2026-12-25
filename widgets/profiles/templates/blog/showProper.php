@@ -1,4 +1,4 @@
-<?php xg_header($this->tab, $this->pageTitle, null, array('metaDescription' => $this->metaDescription, 'metaKeywords' => $this->metaKeywords)); ?>
+<?php xg_header($this->tab, $this->pageTitle, null, array('about' => $this->isPreview ? null : $this->post, 'comments' => $this->isPreview ? null : $this->commentInfo['comments'], 'metaDescription' => $this->metaDescription, 'metaKeywords' => $this->metaKeywords)); ?>
 <?php xg_autodiscovery_link(Profiles_FeedHelper::feedUrl($this->_buildUrl('blog','feed',array('user' => $this->postContributorName, 'xn_auth' => 'no'))), xg_text('XS_POSTS', ucfirst(xg_username($this->profile))), 'atom') ?>
 <?php XG_App::ningLoaderRequire('xg.profiles.blog.show', 'xg.index.actionicons', 'xg.shared.TagLink'); ?>
 <div id="xg_body">

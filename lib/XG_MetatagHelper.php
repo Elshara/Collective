@@ -18,39 +18,48 @@ class XG_MetatagHelper {
     protected static $appMetadata = null;
 
     /**
-     * Prepare a version of text suitable for the
-     * <meta type="description"/> tag
+     * Returns the text of a page's description, as search engines show it below the title: one or two
+     * sentences without markup.
      *
-	 * RETURNED STRING IS ALREADY HTML-QUOTED(!). SINGLE QUOTE IS LEFT AS-IS.
-     *
-     * @param $text string
-     * @return string
+     * @param $html string  text or HTML
+     * @return string  plain text
      */
-    public static function forDescription($text) {
-		$text = mb_substr(strip_tags($text), 0, 2000);
-		$text = strtr($text, '<>"', '   '); // BAZ-4895 [Andrey 2008-05-13]
-        $words = preg_split('/(\s+)|([\.!?]\s+)/u', $text, -1, PREG_SPLIT_NO_EMPTY);
-		$stopwords = array_flip(explode('|', str_replace(' ', '', xg_text('STOPWORDS'))));
-		foreach($words as $k=>$v) {
-			if (isset($stopwords[mb_strtolower($v)])) {
-				unset($words[$k]);
-			}
-		}
-		return htmlspecialchars(implode(' ', (array) $words), ENT_COMPAT, 'UTF-8');
+    public static function excerpt($html) {
+        $text = Collective_Text::fromHtml(mb_substr((string) $html, 0, 5000));
+        // Addresses say nothing and use up the space
+        $text = trim(preg_replace('@\s*\bhttps?://\S+@u', '', $text) ?? $text);
+        return Collective_Text::excerpt($text, 160);
     }
 
     /**
-	 *  Prepare a version of text suitable for the <meta type="keywords"/> tag
+     * Returns a description for the <meta> element.
      *
-     *  @param      $name   type    desc
-     *  @return     void
+     * @param $text string
+     * @return string  HTML
      */
-    public static function forMetatags($text) {
-        $text = strip_tags($text);
-		$text = strtr($text, '<>"', '   ');
-		return xg_excerpt(htmlspecialchars($text, ENT_COMPAT, 'UTF-8'), 4000);
+    public static function forDescription($text) {
+        return htmlspecialchars(self::excerpt($text), ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8');
     }
 
+    /**
+     *  Prepare a version of text suitable for the <meta type="keywords"/> tag
+     *
+     *  @param      $text   string  text or HTML
+     *  @return     string  HTML
+     */
+    public static function forMetatags($text) {
+        return htmlspecialchars(Collective_Text::excerpt(Collective_Text::fromHtml((string) $text), 500), ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    /**
+     * Returns one or two sentences about the network: what the owner has written, or a general text.
+     *
+     * @return string  plain text
+     */
+    public static function networkDescription() {
+        $own = array_filter(array(trim((string) self::appDescription()), trim((string) self::appTagline())), 'strlen');
+        return $own ? self::excerpt(reset($own)) : xg_text('X_IS_A_COMMUNITY', XN_Application::load()->name);
+    }
 
     /**
      * Get the app's description.

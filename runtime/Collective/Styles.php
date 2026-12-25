@@ -26,6 +26,10 @@ final class Collective_Styles {
     public static function serve(string $path): bool {
         if (! preg_match('@^/xn/style/(theme|custom)-\d+\.css$@', $path, $match)) { return false; }
         $css = self::get($match[1]);
+        if ($css === null && $match[1] === 'theme') {
+            require_once NF_APP_BASE . '/widgets/index/lib/helpers/Index_AppearanceHelper.php';
+            $css = Index_AppearanceHelper::getThemeCss();
+        }
         header('Content-Type: text/css; charset=utf-8');
         header('X-Robots-Tag: noindex');
         header('Cache-Control: ' . ($css === null ? 'no-store' : 'public, max-age=31536000, immutable'));

@@ -1,4 +1,4 @@
-<?php xg_header(W_Cache::current('W_Widget')->dir, $this->pageTitle, null, array('showFacebookMeta' => $this->showFacebookMeta)); ?>
+<?php xg_header(W_Cache::current('W_Widget')->dir, $this->pageTitle); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
 		<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>

@@ -321,26 +321,6 @@ class XG_App extends XG_ConfigCachingApp {
                      }
                  }
 
-                /* If the app hasn't had its timezone settings set yet, set them. These could come
-                 * from various requests during the pre-launch process. The XG_App::launchApp() is
-                 * responsible for setting defaults if this hasn't been set by launch-time.
-                 */
-                 if ((! $mainWidget->privateConfig['tzSet']) && isset($_GET['tzOffset'])) {
-                     $mainWidget->privateConfig['tzSet'] = 1;
-                     $shouldSaveConfig = true;
-                     $mainWidget->config['tzOffset'] = (integer) $_GET['tzOffset'];
-                     if (isset($_GET['tzUseDST'])) {
-                         if ((integer) $_GET['tzUseDST']) {
-                             $mainWidget->config['tzUseDST'] = 1;
-                         } else {
-                             $mainWidget->config['tzUseDST'] = 0;
-                         }
-                     } else {
-                         /* Default to observing DST */
-                         $mainWidget->config['tzUseDST'] = 1;
-                     }
-                 }
-
                 /* Save the config if any we just set any initial values */
                 if ($shouldSaveConfig) { $mainWidget->saveConfig(); }
 
@@ -748,12 +728,6 @@ class XG_App extends XG_ConfigCachingApp {
         $widget = W_Cache::getWidget(self::$prelaunchWidget);
         if ($widget) {
             $widget->config['launched'] = 1;
-            /* Set timezone if it hasn't been set yet */
-            if (! $widget->privateConfig['tzSet']) {
-                /* Default to PST8PDT */
-                $widget->config['tzOffset'] = 480;
-                $widget->config['tzUseDST'] = 1;
-            }
             $widget->saveConfig();
         }
 
@@ -917,9 +891,6 @@ class XG_App extends XG_ConfigCachingApp {
             }
             try {
                 XG_App::includeFileOnce('/lib/XG_JobHelper.php');
-                W_Cache::getWidget('main')->privateConfig[XG_JobHelper::GRACE_PERIOD_KEY] = date('c', 0);
-                W_Cache::getWidget('main')->privateConfig[XG_SecurityHelper::CSRF_GRACE_PERIOD_KEY] = date('c', 0);
-                W_Cache::getWidget('main')->saveConfig();
                 XG_JobHelper::getSecretKey(); // Generate the async job key immediately, to avoid concurrency problems [Jon Aquino 2008-05-02]
             } catch (Exception $e) {
                 error_log($e->getMessage() . "\n" . $e->getTraceAsString());
@@ -1402,9 +1373,6 @@ class XG_App extends XG_ConfigCachingApp {
 
         // register browser type for mobile differentiation before calling XG_App::go calls dispatchRequest (BAZ-9165) [ywh 2008-08-22]
         XG_Browser::initFromRequest();
-
-        // Take any necessary actions if the centralized code has been updated
-        XG_Version::noticeNewCodeVersion();
     }
 
     /**
@@ -1413,11 +1381,8 @@ class XG_App extends XG_ConfigCachingApp {
      */
     public static function dispatchRequest($route = null) {
         XG_PerfLogger::$usefulTime = microtime(true); // track the beginning of a useful work
-        W_Cache::getWidget('admin')->includeFileOnce('/lib/helpers/Admin_DomainRedirectionHelper.php');
-        if ($headers = Admin_DomainRedirectionHelper::domainRedirectionHeaders(W_Cache::getWidget('main')->config['domainName'], $_SERVER['HTTP_X_NING_REQUEST_URI'], $_SERVER['REQUEST_METHOD'])) {
-            foreach ($headers as $header) { header($header); }
-            exit;
-        }
+        if (Collective_Seo::serve($_SERVER['PATH_INFO'])) { return; }
+        Collective_Seo::redirectOldAddress($_SERVER['PATH_INFO']);
         // fix redirection target if it exists (BAZ-8305) [ywh 2008-07-03]
         if (array_key_exists('target', $_GET)) {
             $_GET['target'] = XG_HttpHelper::replaceUrlHost($_GET['target'], $_SERVER['SERVER_NAME']);
@@ -1427,7 +1392,6 @@ class XG_App extends XG_ConfigCachingApp {
          * places in the flow. Also turn off XNHTML parsing since we
          * no longer need it. */
         // actual ob_start() is happening inside startSectionMarkerProcessing()
-        header('X-XN-XNHTML: false');
         XG_App::sendNoCacheHeaders();
 
         // If no route is specified (which is what usually happens), calculate
@@ -1541,14 +1505,14 @@ class XG_App extends XG_ConfigCachingApp {
     public static function sectionMarker($section = null) {
         if (is_null($section)) {
             if (is_null(self::$defaultSectionMarker)) {
-                self::$defaultSectionMarker = '<div id="baz8252" style="display: none;">' . md5(microtime(true)) . '</div>';
+                self::$defaultSectionMarker = '<!-- section ' . bin2hex(random_bytes(8)) . ' -->';
                 self::$replacementSections[self::$defaultSectionMarker] = '';
             }
             return self::$defaultSectionMarker;
         }
         else {
             if (! isset(self::$userSectionMarkers[$section])) {
-                self::$userSectionMarkers[$section] = '<div id="baz8252" style="display: none;">' . md5(microtime(true).$section) . '</div>';
+                self::$userSectionMarkers[$section] = '<!-- section ' . bin2hex(random_bytes(8)) . ' -->';
                 self::$replacementSections[self::$userSectionMarkers[$section]] ='';
             }
             return self::$userSectionMarkers[$section];
@@ -1643,13 +1607,6 @@ class XG_App extends XG_ConfigCachingApp {
             return $buffer;
         }
 
-        /* Log if the input buffer does not contain the replacement string(s) */
-        foreach (array_keys(self::$replacementSections) as $marker) {
-            if (mb_strpos($buffer, $marker) === false) {
-                error_log('BAZ-8252 [XG_App]; marker:[' . $marker . '] not present in [' . getenv('SCRIPT_URI') . ']; Referer: [' . getenv('HTTP_REFERER') . ']; User: [' . XN_Profile::current()->screenName . ']');
-            }
-        }
-
         /* If there are some sections in use, modify the buffer
          * appropriately and return it
          */
@@ -1719,3 +1676,6 @@ XN_Event::listen('xn/content/delete/before', array('XG_App', 'invalidateByConten
 
 /* Set up indexing on new content types after the first object of that type is saved */
 XN_Event::listen('xn/content/save/after', array('XG_App', 'verifyIndexing'));
+
+/* Tell search engines about new pages */
+XN_Event::listen('xn/content/save/after', array('Collective_IndexNow', 'noteContent'));

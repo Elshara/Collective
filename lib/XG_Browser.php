@@ -24,18 +24,23 @@ abstract class XG_Browser {
     /**
      *  Picks up the appropriate current browser instance.
      *
+     *  Every page adapts to the size of the screen, so all browsers get the same one. The addresses of
+     *  the former site for the iPhone, /m/... and ?xg_browser=iphone, lead to the normal pages.
+     *
      *  @return     void
      */
     public static function initFromRequest() {
-        $browser = 'desktop'; // good default
-        if ($_SERVER['PATH_INFO'] == '/m' || mb_substr($_SERVER['PATH_INFO'],0,3) == '/m/') { // /m/ style urls
-            $_SERVER['PATH_INFO'] = mb_substr($_SERVER['PATH_INFO'],2);
-            $browser = 'iphone';
+        self::$current = self::_browserByName('desktop');
+        $isMobileAddress = $_SERVER['PATH_INFO'] === '/m' || strncmp($_SERVER['PATH_INFO'], '/m/', 3) === 0;
+        if (! $isMobileAddress && ! isset($_GET['xg_browser'])) { return; }
+        $path = $isMobileAddress ? (mb_substr($_SERVER['PATH_INFO'], 2) ?: '/') : $_SERVER['PATH_INFO'];
+        if (in_array($_SERVER['REQUEST_METHOD'], array('GET', 'HEAD'), true)) {
+            $query = $_GET;
+            unset($query['xg_browser']);
+            header('Location: ' . xg_origin() . str_replace('%2F', '/', rawurlencode($path)) . ($query ? '?' . http_build_query($query) : ''), true, 301);
+            exit;
         }
-        if (isset($_GET['xg_browser'])) { // set browser implicitly
-            $browser = $_GET['xg_browser'];
-        }
-        self::$current = self::_browserByName($browser);
+        $_SERVER['PATH_INFO'] = $path;
     }
 
     /**

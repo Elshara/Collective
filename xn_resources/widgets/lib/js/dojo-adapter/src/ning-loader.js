@@ -54,7 +54,7 @@ dojo.provide("ning.loader");
 
         require: function() {
             var maxLength = 800;
-			var url = "http://" + window.location.host + "/xn/loader?v=" + "6.11.8.1_" + (ning.loader.version || (new Date()).valueOf());
+			var url = "/xn/loader?v=" + "6.11.8.1_" + (ning.loader.version || (new Date()).valueOf());
 
 			var asyncFunc = arguments[arguments.length-1];
 			if ("function" != typeof asyncFunc) {

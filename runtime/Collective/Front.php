@@ -16,7 +16,7 @@ final class Collective_Front {
         self::upgrade();
         Collective_Output::start();
         register_shutdown_function(array('Collective_Jobs', 'afterPage'));
-        if (Collective_Seo::serve($path) || Collective_Scripts::serve($path)) { return; }
+        if (Collective_Styles::serve($path) || Collective_Scripts::serve($path)) { return; }
         require NF_APP_BASE . '/lib/index.php';
     }
 

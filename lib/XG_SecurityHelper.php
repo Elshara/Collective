@@ -515,7 +515,7 @@ class XG_SecurityHelper {
      * @param $tokenName string  name of the token field in $_REQUEST
      */
     public static function checkCsrfToken($tokenName = self::CSRF_TOKEN_NAME) {
-        return self::checkCsrfTokenProper($_REQUEST[self::CSRF_TOKEN_NAME], time(), self::getCsrfTokens(XN_Profile::current()), W_Cache::getWidget('main')->privateConfig[self::CSRF_GRACE_PERIOD_KEY]);
+        return self::checkCsrfTokenProper($_REQUEST[self::CSRF_TOKEN_NAME], time(), self::getCsrfTokens(XN_Profile::current()));
     }
 
     /**
@@ -524,20 +524,13 @@ class XG_SecurityHelper {
      * @param $token string  the submitted token
      * @param $time integer  the current Unix timestamp
      * @param $validTokens  recent tokens for preventing CSRF-attacks, newest first, keyed by creation date
-     * @param $gracePeriodStart  date on which the 24-hour grace period begins
      */
-    protected static function checkCsrfTokenProper($token, $time, $validTokens, $gracePeriodStart) {
-        if (in_array($token, (array) $validTokens)) { return true; }
-        // 24-hour grace period to allow async jobs and video callbacks without the token to finish. [Jon Aquino 2008-04-25]
-        $gracePeriod = 24 * 3600;
-        return $time - strtotime($gracePeriodStart) < $gracePeriod;
+    protected static function checkCsrfTokenProper($token, $time, $validTokens) {
+        return is_string($token) && $token !== '' && in_array($token, (array) $validTokens, true);
     }
 
     /** Standard name for the token form field. */
     const CSRF_TOKEN_NAME = 'xg_token';
-
-    /** Name of the config parameter for the date on which the 24-hour grace period begins. */
-    const CSRF_GRACE_PERIOD_KEY = 'csrfTokenGracePeriodStart';
 
     /**
      * Returns HTML for a hidden <input> for the CSRF token.

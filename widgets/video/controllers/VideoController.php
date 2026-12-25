@@ -159,7 +159,6 @@ class Video_VideoController extends W_Controller {
         }
         $this->pageTitle = xg_text('VIDEOS');
         $this->title = xg_text('ALL_VIDEOS');
-        $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
         if ($_GET['q']) { $this->title = xg_text('SEARCH_RESULTS'); }
     }
 
@@ -589,7 +588,6 @@ class Video_VideoController extends W_Controller {
         Video_FullNameHelper::initialize(array_merge((array) $this->comments, (array) $this->relatedVideos, array($this->video)));
         $this->tags = XG_TagHelper::getTagNamesForObject($this->video);
 
-    $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
 
         // get tags for user if they're admin/NC or contributor
         if (XG_SecurityHelper::userIsAdminOrContributor($this->_user, $this->video)) {

@@ -304,7 +304,6 @@ class Photo_AlbumController extends W_Controller {
             $this->album->my->photoCount = xg_count($this->photos);
             $this->album->save();
         }
-        $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
         if($_GET['rss']=='yes'){
             $appname = XN_Application::load()->name;
             // TODO: Use xg_xmlentities instead of htmlspecialchars [Jon Aquino 2008-02-20]

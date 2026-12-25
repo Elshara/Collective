@@ -15,7 +15,15 @@ final class Collective_Output {
         if ($phase & PHP_OUTPUT_HANDLER_CLEAN) { return ''; }
         // Feeds and JSON are not valid with blank lines in front, which source files tend to produce
         $output = ltrim($output);
-        return self::linkToFinishedCopies(self::useOneOrigin($output));
+        if ($output === '') { return ''; }
+        $output = self::useOneOrigin($output);
+        try {
+            $output = Collective_Routes::shortenLinks($output);
+        } catch (Throwable $e) {
+            // The long addresses work as well
+            error_log('Could not shorten the addresses of a page: ' . $e->getMessage());
+        }
+        return self::linkToFinishedCopies($output);
     }
 
     /** Members' texts may contain addresses from before the network got its certificate. */

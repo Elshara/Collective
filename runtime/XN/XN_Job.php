@@ -12,6 +12,8 @@ class XN_Job {
     /** @var XN_Task[] */
     public $tasks = array();
     public $completionCallback = null;
+    /** Number of seconds to wait before the work is done. */
+    public $delay = 0;
 
     private function __construct() { }
 
@@ -27,7 +29,7 @@ class XN_Job {
     /** Hands the tasks over for execution, in no particular order. */
     public function save() {
         if (! $this->tasks) { return true; }
-        foreach ($this->tasks as $task) { $this->id = Collective_Jobs::add($task->executionCallback, $task->content, $task->type); }
+        foreach ($this->tasks as $task) { $this->id = Collective_Jobs::add($task->executionCallback, $task->content, $task->type, $this->delay); }
         $this->status = self::SAVED;
         return true;
     }

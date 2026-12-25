@@ -33,19 +33,15 @@ class Index_TablayoutHelper {
      * Format a navigation link for display
      *
      * @param       $tab        array       TabLayout Tab array
-     * @param       $subTab     boolean     is the tab a subtab?
-     * @return                  string      text of anchor link
+     * @param       $isCurrent  boolean     does the tab lead to the current page?
+     * @return                  string      HTML of the link
      */
-    public static function formatTabAnchor($tab, $subTab=false){
-        $anchor = '<a href="' . (mb_strlen($tab['url']) > 0 ? $tab['url'] : '#') . '"';
-        if($tab['windowTarget']){
-            $anchor .= ' target="' . $tab['windowTarget'] . '"';
-        }
-        if($subTab){
-            $anchor .= ' style="float:none;"';
-        }
-        $anchor .= ">" . $tab['label'] . '</a>';
-        return $anchor;
+    public static function formatTabAnchor($tab, $isCurrent = false){
+        $url = (string) $tab['url'];
+        $anchor = $url === '' ? '<a tabindex="0"' : '<a href="' . xnhtmlentities($url) . '"';
+        if ($tab['windowTarget']) { $anchor .= ' target="' . xnhtmlentities($tab['windowTarget']) . '" rel="noopener"'; }
+        if ($isCurrent) { $anchor .= ' aria-current="page"'; }
+        return $anchor . '>' . xnhtmlentities($tab['label']) . '</a>';
     }
 
     /**

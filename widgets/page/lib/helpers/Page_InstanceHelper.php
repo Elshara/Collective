@@ -25,14 +25,12 @@ class Page_InstanceHelper {
      * @return array  HTML error messages keyed by instance index and field name
      */
     public static function save($data) {
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
         XG_App::includeFileOnce('/lib/XG_TabLayout.php');
         $newInstances = self::directoriesToAdd($data, array_keys((array) self::pageWidgets(W_Cache::allWidgets())));
         if ($errors = self::validate($data)) { return $errors; }
         foreach (self::directoriesToDelete($data, array_keys((array) self::pageWidgets(W_Cache::allWidgets()))) as $directory) {
             XG_TabLayout::onFeatureRemove($directory);
-            XG_FileHelper::deltree($_SERVER['DOCUMENT_ROOT'] . '/instances/' . $directory);
-            @unlink($_SERVER['DOCUMENT_ROOT'] . '/xn_private/' . $directory . '-private-configuration.xml');
+            XG_Version::removeInstance($directory);
         }
         foreach ($data as $widgetData) {
             XG_Version::createNewInstance($widgetData['directory'], 'page', '<anyUserCanCreatePage type="number">0</anyUserCanCreatePage><usersCanComment type="number">1</usersCanComment>', 0, 1, 0);

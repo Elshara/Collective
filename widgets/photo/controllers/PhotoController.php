@@ -121,7 +121,6 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                 array_pop($this->featuredPhotos);
             }
         }
-        $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
         $this->slideshowLink = $this->numPhotos ? Photo_HtmlHelper::slideshowLink(array('sort' => $_GET['sort'])) : NULL;
         $this->subMenuItem = 'allPhotos';
         $this->title = xg_text('ALL_PHOTOS');

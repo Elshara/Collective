@@ -1,4 +1,4 @@
-<?php xg_header(W_Cache::current('W_Widget')->dir, $this->photo->title, null, array('metaKeywords' => $this->photo->my->topTags, 'metaDescription' => $this->photo->description)); ?>
+<?php xg_header(W_Cache::current('W_Widget')->dir, $this->photo->title, null, array('about' => $this->photo, 'comments' => $this->comments, 'metaKeywords' => $this->photo->my->topTags, 'metaDescription' => $this->photo->description)); ?>
 <?php if (! is_null($this->commentFeedUrl)) {
     xg_autodiscovery_link($this->commentFeedUrl, xg_text('COMMENTS_TITLE', $this->photo->title), 'atom');
 } ?>

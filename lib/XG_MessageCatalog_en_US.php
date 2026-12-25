@@ -254,6 +254,18 @@ class XG_MessageCatalog_en_US extends XG_AbstractMessageCatalog {
      * Message names and texts. Use UTF-8 byte sequences instead of HTML entities, e.g., & instead of &amp;, … instead of &hellip;
      */
     private static $messages = array(
+        'ABOUT_BLOGS_OF_X' => 'The latest blog posts by the members of %s.',
+        'ABOUT_MEMBERS_OF_X' => 'The members of %s and their profile pages.',
+        'ABOUT_GROUPS_OF_X' => 'Groups on %s, each with its own members, discussions and comments.',
+        'ABOUT_EVENTS_OF_X' => 'Upcoming events of %s: when and where they take place and who is coming.',
+        'ABOUT_VIDEOS_OF_X' => 'Videos that the members of %s have shared.',
+        'ABOUT_PHOTOS_OF_X' => 'Photos and albums that the members of %s have shared.',
+        'ABOUT_FORUM_OF_X' => 'Discussions in the forum of %s. Ask a question, share what you know and get to know the other members.',
+        'X_IS_A_COMMUNITY' => '%s is an online community. Sign up to meet the other members, join the discussions and share photos and videos.',
+        'PAGE_N' => 'Page %s',
+        'BREADCRUMB' => 'Where you are',
+        'MENU' => 'Menu',
+        'SKIP_TO_CONTENT' => 'Skip to content',
         'TOO_MANY_ATTEMPTS' => 'Too many attempts. Please wait a while and try again.',
         'COULD_NOT_CONFIRM_PERSON' => 'We could not confirm that you are a person. Please try again; it helps to take a few seconds.',
         'PASSWORD_LINK_EXPIRED' => 'This link is no longer valid. Enter your email address to get a new one.',

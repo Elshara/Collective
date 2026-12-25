@@ -1,16 +1,11 @@
 <?php
-$numEntries = xg_count($tabs);
-foreach ($tabs as $idx => $entry) {
+/**
+ * The tabs of a network whose owner has not arranged them.
+ *
+ * @param $tabs array  arrays of name, URL and key
+ */
+foreach ($tabs as $entry) {
     list($name, $link, $id) = $entry;
-    echo '<li id="xg_tab_' . $id . '"';
-    $classes = array();
-    //if (0 == $idx) { $classes[] = 'first-child'; }
-    //if (($numEntries - 1) == $idx) { $classes[] = 'last-child'; }
-    if ($id == $this->navHighlight) {
-        $classes[] = 'this';
-    }
-    if (xg_count($classes) > 0) {
-        echo " class='" . join(' ', (array) $classes) . "'";
-    }
-    echo "><a href='" . xnhtmlentities($link) . "'>" . xnhtmlentities($name) . "</a></li>\n";
-}
+    $isCurrent = $id == $this->navHighlight; ?>
+    <li id="xg_tab_<?= xnhtmlentities($id) ?>"<?= $isCurrent ? ' class="this"' : '' ?>><a href="<?= xnhtmlentities($link) ?>"<?= $isCurrent ? ' aria-current="page"' : '' ?>><?= xnhtmlentities($name) ?></a></li>
+<?php } ?>

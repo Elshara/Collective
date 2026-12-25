@@ -24,6 +24,21 @@ final class Collective_Scripts {
         return true;
     }
 
+    /** Returns a text that changes when one of the modules changes, so that browsers may keep them until then. */
+    public static function version(): string {
+        $version = XN_Cache::get('scripts-version', 600);
+        if (! is_string($version)) {
+            $newest = 0;
+            foreach (glob(NF_APP_BASE . '/xn_resources/widgets/*/js', GLOB_ONLYDIR) ?: array() as $folder) {
+                $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
+                foreach ($files as $file) { $newest = max($newest, $file->getMTime()); }
+            }
+            $version = base_convert((string) $newest, 10, 36);
+            XN_Cache::put('scripts-version', $version);
+        }
+        return $version;
+    }
+
     /** Returns the code of the modules and of those that they need, each after the ones it depends on. */
     public static function bundle(array $wanted, array $present = array()): string {
         $done = array_fill_keys($present, true);

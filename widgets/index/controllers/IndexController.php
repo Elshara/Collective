@@ -31,16 +31,6 @@ class Index_IndexController extends XG_BrowserAwareController {
 
         $this->app = XN_Application::load();
         $this->isMainPage = true;
-        $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
-        if ($this->showFacebookMeta) {
-            // overloading for music?
-            if (array_key_exists('fbmusic', $_GET)) {
-                $this->facebookPreviewImage = xg_cdn(W_Cache::getWidget('music')->buildResourceUrl('gfx/icon/music_lg.jpg'));
-            } else {
-                $this->facebookPreviewImage = preg_replace('@default=\d+@u', 'default=-1', $this->app->iconUrl());
-            }
-        }
-
         $this->enabledModules = XG_ModuleHelper::getEnabledModules();
         $this->disabledModules = XG_ModuleHelper::getDisabledModules();
         $this->layoutName = 'index';

@@ -27,6 +27,9 @@ spl_autoload_register(static function ($class) {
         $file = __DIR__ . '/WWF/lib/' . $class . '.php';
     } elseif (strncmp($class, 'XNC_', 4) === 0) {
         $file = __DIR__ . '/XNC/' . substr($class, 4) . '.php';
+    } elseif (strncmp($class, 'XG_', 3) === 0) {
+        // The application includes these itself, but now and then forgets it
+        $file = NF_APP_BASE . '/lib/' . $class . '.php';
     } else {
         return;
     }

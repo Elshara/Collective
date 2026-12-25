@@ -18,6 +18,7 @@
  */
 ?>
 <?php xg_header(W_Cache::current('W_Widget')->dir, $this->title, NULL, array(
+	'about' => $this->event,
 	'metaDescription' => $this->event->description,
 	'metaKeywords' => join(', ',(array) Events_EventHelper::typeToList($this->event->my->eventType)),
 )); ?>

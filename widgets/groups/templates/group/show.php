@@ -1,5 +1,5 @@
 <?php
-xg_header(W_Cache::current('W_Widget')->dir, $this->group->title, null, array('metaDescription' => $this->group->description)); ?>
+xg_header(W_Cache::current('W_Widget')->dir, $this->group->title, null, array('about' => $this->group, 'metaDescription' => $this->group->description)); ?>
 <div id="xg_body">
     <?php if(Group::userIsInvited($this->group)) {
         $this->renderPartial('fragment_invite', array('group' => $this->group,'invitation'=>$this->groupInvitation,'private'=> Group::isPrivate($this->group)));

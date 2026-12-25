@@ -17,11 +17,6 @@ class Index_AppearanceController extends W_Controller {
         $this->fontOptions = Index_AppearanceHelper::getFontAlternatives();
         $this->themes = Index_AppearanceHelper::getThemeNames();
 
-        $this->ningLogoDisplayChecked = (isset($this->defaults['ningLogoDisplay'])
-                && (mb_substr($this->defaults['ningLogoDisplay'], 0, 5) == 'block'));
-
-        $app = XN_Application::load(); //TODO what is this for?  Remove it?
-
         $this->submitUrl = W_Cache::getWidget('main')->buildUrl('appearance', 'edit');
 
         //  If we're in the prelaunch ('gyo') sequence, the buttons at the bottom
@@ -78,17 +73,17 @@ class Index_AppearanceController extends W_Controller {
      *     we return the settings for the currently applied sitewide theme
      */
     public function action_getThemeSettings() {
-        if (isset($_GET['theme']) && mb_strlen($_GET['theme']) > 0) {
-            $themeCssPath = NF_APP_BASE . $this->_widget->buildResourceUrl('css/themes/'
-                    . stripslashes($_GET['theme']) . '.css');
-            $customCssPath = NF_APP_BASE . $this->_widget->buildResourceUrl('css/themes/'
-                    . stripslashes($_GET['theme']) . '-custom.css');
+        $theme = (string) $_GET['theme'];
+        if ($theme !== '') {
+            $isKnown = in_array($theme, Index_AppearanceHelper::getThemeNames(), true);
+            $path = NF_APP_BASE . $this->_widget->buildResourceUrl('css/themes/' . $theme);
+            $themeCss = $isKnown ? (string) @file_get_contents($path . '.css') : '';
+            $customCss = $isKnown ? (string) @file_get_contents($path . '-custom.css') : '';
+        } else {
+            $themeCss = (string) Index_AppearanceHelper::getThemeCss();
+            $customCss = (string) Index_AppearanceHelper::getCustomCss(null);
         }
-        else {
-            $themeCssPath = Index_AppearanceHelper::getThemeCssFilename();
-            $customCssPath = Index_AppearanceHelper::getCustomCssFilename();
-        }
-        if (@$themeCss = file_get_contents($themeCssPath)) {
+        if ($themeCss !== '') {
             list($settings, $paths) = Index_AppearanceHelper::parseCss($themeCss);
             $fontKeys = array_flip((array) Index_AppearanceHelper::getFontAlternatives());
             $this->colors = array();
@@ -110,16 +105,8 @@ class Index_AppearanceController extends W_Controller {
             foreach ($paths as $key => $value) {
                 $this->images[$key] = $value;
             }
-            if (@$customCss = file_get_contents($customCssPath)) {
-                $this->customCss = $customCss;
-            }
+            if ($customCss !== '') { $this->customCss = $customCss; }
         }
     } // action_getThemeSettings()
-
-    public function action_index() {
-        error_log('BAZ-2332');
-        error_log('Current URL: ' . XG_HttpHelper::currentURL());
-        error_log('Referrer: ' . $_SERVER['HTTP_REFERER']);
-    }
 
 }

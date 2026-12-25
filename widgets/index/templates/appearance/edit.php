@@ -17,7 +17,6 @@
                 'notificationMessage' => $this->notificationMessage,
                 'defaults' => $this->defaults,
                 'imagePaths' => $this->imagePaths,
-                'ningLogoDisplayChecked' => $this->ningLogoDisplayChecked,
                 'fontOptions' => $this->fontOptions,
                 'displayPrelaunchButtons' => $this->displayPrelaunchButtons,
                 'inJoinFlow' => $this->inJoinFlow,

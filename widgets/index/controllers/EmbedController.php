@@ -13,360 +13,166 @@ class Index_EmbedController extends XG_BrowserAwareController {
     const MIN_SIDEBAR_CACHING_INTERVAL = 30;
 
     /**
-     * @param   $highlight                      Optional
-     * @param   $title                  string  Optional
-     * @param   $moduleCssFiles                 Optional
-     * @param   $typographyCssUrl               Optional
-     * @param   $profileThemeCssUrl     string  Optional URL for the theme CSS chosen by the owner of the page
-     * @param   $profileCustomCssUrl    string  Optional URL for the custom CSS chosen by the owner of the page
-     * @param   $options                array   Optional assoc. array of additional options.
-     *                                          Possible values include:
-     *                                              showFacebookMeta
-     *                                              facebookPreviewImage
-     *                                              xgDivClass
-     *                                              userObject
-     *                                              hideAdColors
-     *                                              hideNingbar
-     *                                              noHead
-     *                                              forceDojo
-     *                                              loadJQueryUi
-     *                                              isMainPage - boolean, is this header for the network main page.
+     * Prints the start of the page: <head>, the bar at the top, the name of the network and the menu.
+     *
+     * @param   $highlight              string  key of the tab to highlight
+     * @param   $title                  string  name of the page, or null for that of the network
+     * @param   $moduleCssFiles         array   URLs of the style sheets of the feature that the page belongs to
+     * @param   $typographyCssUrl       string  URL of the style sheet with the font sizes
+     * @param   $profileThemeCssUrl     string  URL of the theme chosen by the member whose page this is
+     * @param   $profileCustomCssUrl    string  URL of the CSS written by the member whose page this is
+     * @param   $options                array   isMainPage: whether this is the main page of the network
+     *                                          metaDescription: text or HTML for search engines and social networks. Not necessary with "about"; see xg_header()
+     *                                          metaKeywords: text or HTML
+     *                                          xgDivClass: CSS class of the whole page
+     *                                          displayHeader: whether to show the name of the network and the menu
+     *                                          hideNavigation: hides the menu
+     *                                          hideNingbar: hides the bar at the top
+     *                                          hideLaunchBar: hides the steps that lead to the launch of the network
+     *                                          noHead: whether the page works without the scripts of the program
+     *                                          forceDojo: whether the page needs Dojo itself
+     *                                          loadJQueryUi: whether the page needs jQuery UI
      */
     public function action_header($highlight = NULL, $title = NULL, $moduleCssFiles = NULL,
                   $typographyCssUrl = NULL, $profileThemeCssUrl = NULL, $profileCustomCssUrl = NULL, $options = NULL) {
-
-        $isAdmin = XG_SecurityHelper::userIsAdmin();
-        //  Load this later only if needed
-        $appInfo = NULL;
-
-        $this->typographyCssUrl = $typographyCssUrl;
-
         XG_App::includeFileOnce('/lib/XG_HtmlLayoutHelper.php');
-        /*  Refer to custom.css only if it's available - if we refer to an unavailable
-         *    CSS file Safari will parse the 404 page for CSS!
-         */
-        $widget = W_Cache::getWidget('main');
-        $widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-        $customCssPath = Index_AppearanceHelper::getCustomCssUrl();
-        $this->includeCustomCss = (XG_App::appIsLaunched() && is_readable($_SERVER['DOCUMENT_ROOT'] . $customCssPath));
-        $this->customCssUrl = $customCssPath;
-
-        //  Callers of this action can supply module or profile CSS files which
-        //    go in specific places
-        $this->moduleCssFiles = $moduleCssFiles;
-        $this->profileThemeCssUrl = $profileThemeCssUrl;
-        $this->profileCustomCssUrl = $profileCustomCssUrl;
-        $this->showFacebookMeta = $options['showFacebookMeta'];
-        $this->facebookPreviewImage = $options['facebookPreviewImage'];
-        $this->displayHeader = TRUE;
-        $this->displayLaunchBar = FALSE;
-        $this->displayBlankLaunchBar = FALSE;
-        $this->displayInvitePanelButton = FALSE;
-        $this->xgDivClass = $options['xgDivClass'];
-        $this->userObject = $options['userObject'];
-        $this->hideAdColors = $options['hideAdColors'];
-        $this->hideNingbar = $options['hideNingbar'];
-        $this->noHead = $options['noHead'];
+        $this->_widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
+        $options = (array) $options;
+        $config = $this->_widget->config;
         $this->app = XN_Application::load();
-        $this->forceDojo = $options['forceDojo'];
-        $this->loadJQueryUi = $options['loadJQueryUi'];
-        $this->isMainPage = $options['isMainPage'];
+        $isLaunched = XG_App::appIsLaunched();
+        $isMainPage = (bool) $options['isMainPage'];
+        $this->isMember = $this->_user->isLoggedIn() && User::isMember($this->_user);
+        $this->displayBar = ! $options['hideNingbar'];
+        $this->displayHeader = $isLaunched && ($options['displayHeader'] ?? true);
+        $this->hideNavigation = isset($options['hideNavigation']);
+        $this->displaySearch = $isLaunched && (XG_App::everythingIsVisible() || $this->isMember);
+        $this->canSignUp = $isLaunched && (! XG_App::appIsPrivate() || XG_App::allowJoinByAll());
+        $this->language = preg_match('/^([a-z]{2})_([A-Z]{2})$/', XG_LOCALE) ? str_replace('_', '-', XG_LOCALE) : 'en';
+        $this->tagline = trim((string) $config['tagline']);
+        $this->logoImage = $config['logoImageUrl'];
 
-        /*
-         * See BAZ-2808.  We need to read the sitewide theme CSS to see if the
-         *   ning logo is hidden there - if so, we need to hide it ourselves on
-         *   member pages, as the sitewide theme is no longer applied there
-         */
-        if (mb_strlen($profileThemeCssUrl) > 0) {
-            $ningLogoDisplay = '';
-            if (array_key_exists('ningLogoDisplay', (array) $widget->config)) {
-                $ningLogoDisplay = $widget->config['ningLogoDisplay'];
-            } else {
-                $defaults = array();
-                $imagePaths = array();
-                Index_AppearanceHelper::getAppearanceSettings(NULL, $defaults,$imagePaths);
-                $ningLogoDisplay = $defaults['ningLogoDisplay'];
-            }
-            $this->hideNingLogo = (mb_substr($ningLogoDisplay, 0, 4) == 'none');
+        // Titles and descriptions should not be the same on two pages, so that search engines can tell them apart
+        $name = $this->app->name;
+        $pageNumber = is_scalar($_GET['page'] ?? '') ? (int) ($_GET['page'] ?? 0) : 0;
+        $title = trim((string) $title);
+        if ($title === '') { $title = $name; }
+        if ($pageNumber > 1 && ! $isMainPage) { $title .= ' – ' . xg_text('PAGE_N', $pageNumber); }
+        if ($isMainPage) {
+            $this->siteTitle = $this->tagline === '' ? $name : "$name - $this->tagline";
         } else {
-            //  the logo will be hidden by the sitewide theme CSS if desired
-            $this->hideNingLogo = false;
+            $this->siteTitle = $title === $name ? $name : "$title - $name";
         }
+        $description = XG_MetatagHelper::excerpt($options['metaDescription'] ?? '');
+        if ($description === '') { $description = $isMainPage ? XG_MetatagHelper::networkDescription() : Collective_Seo::sectionDescription(); }
+        $keywords = $options['metaKeywords'] ?? ($isMainPage ? XG_MetatagHelper::appTags() : '');
+        $this->seoHtml = Collective_Seo::head(array('title' => $title, 'siteTitle' => $this->siteTitle, 'description' => $description,
+                'keywords' => Collective_Text::excerpt(Collective_Text::fromHtml((string) $keywords), 500), 'isMainPage' => $isMainPage));
+        $this->trail = $this->displayHeader ? Collective_Seo::trail() : array();
+        list($this->barColor) = Index_AppearanceHelper::barColors();
+        $this->iconUrl = Collective_Seo::iconUrl(64) ?? '/icon.svg';
+        $this->touchIconUrl = Collective_Seo::iconUrl(180) ?? '/icon.svg';
 
-        if (isset($options['blankLaunchBar'])) {
-            $this->displayBlankLaunchBar = TRUE;
-            $options['hideLaunchBar'] = TRUE;
+        // Style sheets: the program's, then the theme, so that owners and members can override everything.
+        // A member's theme replaces that of the network.
+        $this->headScript = XG_HtmlLayoutHelper::headScript($options);
+        $this->programCssUrls = array_map('xg_cdn', array_merge(array($this->_widget->buildResourceUrl('css/common.css')), (array) $moduleCssFiles, array($this->_widget->buildResourceUrl('css/modern.css'), $typographyCssUrl)));
+        $this->themeCssUrls = array($profileThemeCssUrl ?: Index_AppearanceHelper::getThemeCssUrl());
+        if ($profileThemeCssUrl || $profileCustomCssUrl) {
+            if ($profileCustomCssUrl) { $this->themeCssUrls[] = $profileCustomCssUrl; }
+        } elseif ($isLaunched && (string) Index_AppearanceHelper::getCustomCss(null) !== '') {
+            $this->themeCssUrls[] = Index_AppearanceHelper::getCustomCssUrl();
         }
+        $route = XG_App::getRequestedRoute();
+        $widgetClass = 'xg_widget_' . $route['widgetName'];
+        $this->cssClasses = trim("$options[xgDivClass] $widgetClass {$widgetClass}_$route[controllerName] {$widgetClass}_$route[controllerName]_$route[actionName]");
 
-        if (isset($options['displayHeader'])) {
-            $this->displayHeader = $options['displayHeader'];
-        }
-        $this->hideNavigation = (isset($options['hideNavigation']));
-
-        // <meta/> description and keywords (BAZ-1025 and friends)
-        if (isset($options['metaDescription'])) {
-            // false means "don't display a meta description element
-            if ($options['metaDescription'] === false || $options['metaDescription'] === '' || is_null($options['metaDescription'])) {
-                $this->metaDescription = false;
-            }
-            // Anything else means "use this as the meta description"
-            else {
-                $this->metaDescription = XG_MetatagHelper::forDescription($options['metaDescription']);
-            }
-        } else {
-            //  Default to the description set by the app owner on the directory
-            //    profile page
-            $this->metaDescription = XG_MetatagHelper::forDescription(XG_MetatagHelper::appDescription());
-        }
-        if (empty($this->metaDescription) && $this->metaDescription !== false) {
-            $this->metaDescription = xg_text('S_IS_A_SOCIAL_NETWORK_ON_NING', $this->app->name);
-        }
-
-        if (isset($options['metaKeywords'])) {
-            // false means "don't display a meta keywords element
-            if ($options['metaKeywords'] === false || $options['metaKeywords'] === '' || is_null($options['metaKeywords'])) {
-                $this->metaKeywords = false;
-            }
-            // Anything else means "use this as the meta keywaords"
-            else {
-                $this->metaKeywords = XG_MetatagHelper::forMetatags($options['metaKeywords']);
-            }
-        } else {
-            //  Default to app keywords
-            $this->metaKeywords = XG_MetatagHelper::forMetatags(XG_MetatagHelper::appTags());
-        }
-        if (isset($options['metaTitle'])) { // for facebook BAZ-7483
-            $this->metaTitle = $options['metaTitle'];
-        }
-        if (isset($options['videoThumbnail'])) {
-            $this->videoThumbnail = $options['videoThumbnail'];
-        }
-        if (isset($options['pageImage'])) {
-            $this->pageImage = $options['pageImage'];
-        }
-        if (isset($options['videoWithPlayer'])) {
-            $this->videoWithPlayer = $options['videoWithPlayer'];
-        }
-        if (isset($options['videoHeight'])) {
-            $this->videoHeight = $options['videoHeight'];
-        }
-        if (isset($options['videoWidth'])) {
-            $this->videoWidth = $options['videoWidth'];
-        }
-        if (!XG_App::appIsLaunched() && !isset($options['hideLaunchBar'])) {
-            //  If we're not yet launched, show launch bar
-            $this->displayLaunchBar = TRUE;
-            $this->includeCustomCss = FALSE;
+        // The steps that lead to the launch of the network
+        $this->displayLaunchBar = ! $isLaunched && ! isset($options['hideLaunchBar']) && ! isset($options['blankLaunchBar']) && XG_SecurityHelper::userIsAdmin();
+        if ($this->displayLaunchBar) {
             $this->prelaunchSteps = XG_App::getLaunchbarSteps();
             $this->requestedStep = XG_App::getRequestedStep();
             $this->backLink = XG_App::getPreviousStepUrl();
             $this->nextLink = XG_App::getNextStepUrl();
         }
 
-        //  If prelaunch steps have not been completed, we use the default theme
-        //    rather than the app's custom CSS
-        //  Also hide the standard app header
-        if (!XG_App::appIsLaunched()) {
-            $this->userCssFilename = $this->_widget->buildResourceUrl('css/theme-ning.css');
-            $this->displayHeader = FALSE;
-        }
-        else {
-            //  User CSS filename changes with every update to avoid cache problems
-            $filename = Index_AppearanceHelper::getThemeCssUrl();
-            $filepath = $_SERVER['DOCUMENT_ROOT'] . $filename;
-            $startTime = time();
-
-            //  newly updated CSS might not be available yet if NFS is really slow -
-            //  wait for it for a bit
-            if (!is_readable($filepath)) {
-                error_log("Waiting to read unavailable user CSS file " . $filename . "...");
-                while (!is_readable($filepath) && ((time() - $startTime) < 3)) {
-                    usleep(500000);
-                    clearstatcache();
-                }
-            }
-
-            //  If we timed out, log an error
-            if (!is_readable($filepath)) {
-                error_log("Timed out attempting to read user CSS file " . $filename);
-                $filename = '/xn_resources/widgets/index/css/themes/Blue%20Jeans.css';
-            }
-
-            $this->userCssFilename = $filename;
-        }
-
-        if ($this->displayHeader) {
-            if ($this->_widget->config['logoImageUrl']) {
-                $this->logoImage = $this->_widget->config['logoImageUrl'];
-            } else {
-                $this->logoImage = NULL;
-            }
-            $profilesWidget = W_Cache::getWidget('profiles');
-            $this->navEntries = XG_ModuleHelper::getNavEntries($isAdmin);
-            $this->navHighlight = (isset($highlight) ? $highlight : 'home');
+        if ($this->displayHeader && ! $this->hideNavigation) {
+            $this->navEntries = XG_ModuleHelper::getNavEntries(XG_SecurityHelper::userIsAdmin());
+            $this->navHighlight = $highlight ?? 'home';
             if ($this->navEntries['method'] == XG_ModuleHelper::TABS_TAB_MANAGER) {
                 $this->navHighlight = XG_ModuleHelper::getNavHighlightForTabManager($this->navEntries['tabs'], $this->navHighlight);
             }
-            $this->tagline = $this->_widget->config['tagline'];
         }
-
-        if (is_null($title)) {
-            $this->title = $this->app->name;
-        } else {
-            $this->title = $title;
-        }
-
-        /* BAZ-4641: if the user's logged in and there's a user object for them,
-         * use the app-specific full name and thumbnail URL for them in the
-         * Ningbar
-         */
-        if ($this->_user->isLoggedIn()) {
-            $this->fullNameForNingbar = XG_UserHelper::getFullName($this->_user);
-            $this->thumbnailUrlForNingbar = str_replace("'","\\'",XG_UserHelper::getThumbnailUrl($this->_user, null, null));
-        }
-        else {
-            $this->fullNameForNingbar = $this->thumbnailUrlForNingbar = '';
-        }
-    }
-    //
-    public function action_header_iphone($highlight = NULL, $title = NULL, $moduleCssFiles = NULL,
-                  $typographyCssUrl = NULL, $profileThemeCssUrl = NULL, $profileCustomCssUrl = NULL, $options = NULL) {
-        $this->action_header($highlight, $title, $moduleCssFiles, $typographyCssUrl, $profileThemeCssUrl, $profileCustomCssUrl, $options);
-        $this->largeIcon = $options['largeIcon'];
-        $this->contentClass = $options['contentClass'];
-        $this->user = $options['user'];
-
-        $isAdmin = XG_SecurityHelper::userIsAdmin();
-        //  Load this later only if needed
-        $appInfo = NULL;
-
-        $this->typographyCssUrl = $typographyCssUrl;
-
-        XG_App::includeFileOnce('/lib/XG_HtmlLayoutHelper.php');
-        /*  Refer to custom.css only if it's available - if we refer to an unavailable
-         *    CSS file Safari will parse the 404 page for CSS!
-         */
-        $widget = W_Cache::getWidget('main');
-        $widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-        $customCssPath = Index_AppearanceHelper::getCustomCssUrl();
-        $this->includeCustomCss = is_readable($_SERVER['DOCUMENT_ROOT'] . $customCssPath);
-        $this->customCssUrl = $customCssPath;
-        $widget->includeFileOnce('/lib/helpers/Index_AppearanceHelperIPhone.php');
-        $this->themeCSSUrl = Index_AppearanceHelperIPhone::getThemeCSSFilename();
-        $this->bookmarkIconUrl = XG_IPhoneHelper::bookmarkIconUrl();
-
-        //  Callers of this action can supply module or profile CSS files which
-        //    go in specific places
-        $this->moduleCssFiles = $moduleCssFiles;
-        $this->profileThemeCssUrl = $profileThemeCssUrl;
-        $this->profileCustomCssUrl = $profileCustomCssUrl;
-        $this->displayHeader = TRUE;
-
-        if (isset($options['displayHeader'])) {
-            $this->displayHeader = $options['displayHeader'];
-        }
-        $this->hideNavigation = (isset($options['hideNavigation']));
-
-        // <meta/> description and keywords (BAZ-1025 and friends)
-        if (isset($options['metaDescription'])) {
-            // false means "don't display a meta description element
-            if ($options['metaDescription'] === false || $options['metaDescription'] === '' || is_null($options['metaDescription'])) {
-                $this->metaDescription = false;
-            }
-            // Anything else means "use this as the meta description"
-            else {
-                $this->metaDescription = XG_MetatagHelper::forDescription($options['metaDescription']);
-            }
-        } else {
-            //  Default to the description set by the app owner on the directory
-            //    profile page
-            $this->metaDescription = XG_MetatagHelper::forDescription(XG_MetatagHelper::appDescription());
-        }
-        if (isset($options['metaKeywords'])) {
-            // false means "don't display a meta keywords element
-            if ($options['metaKeywords'] === false || $options['metaKeywords'] === '' || is_null($options['metaKeywords'])) {
-                $this->metaKeywords = false;
-            }
-            // Anything else means "use this as the meta keywaords"
-            else {
-                $this->metaKeywords = XG_MetatagHelper::forMetatags($options['metaKeywords']);
-            }
-        } else {
-            //  Default to app keywords
-            $this->metaKeywords = XG_MetatagHelper::forMetatags(XG_MetatagHelper::appTags());
-        }
-
-        //  If prelaunch steps have not been completed, we use the default theme
-        //    rather than the app's custom CSS
-        //  Also hide the standard app header
-        if (!XG_App::appIsLaunched()) {
-            $this->userCssFilename = $this->_widget->buildResourceUrl('css/theme-ning_iphone.css');
-        }
-        else {
-            //  User CSS filename changes with every update to avoid cache problems
-            $filename = Index_AppearanceHelper::getThemeCssUrl();
-            $filepath = $_SERVER['DOCUMENT_ROOT'] . $filename;
-            $startTime = time();
-
-            //  newly updated CSS might not be available yet if NFS is really slow -
-            //  wait for it for a bit
-            if (!is_readable($filepath)) {
-                error_log("Waiting to read unavailable user CSS file " . $filename . "...");
-                while (!is_readable($filepath) && ((time() - $startTime) < 3)) {
-                    usleep(500000);
-                    clearstatcache();
-                }
-            }
-
-            //  If we timed out, log an error
-            if (!is_readable($filepath)) {
-                error_log("Timed out attempting to read user CSS file " . $filename);
-                $filename = '/xn_resources/widgets/index/css/themes/Blue%20Jeans.css';
-            }
-
-            $this->userCssFilename = $filename;
-        }
-
-        if ($this->displayHeader) {
-            $this->navEntries = XG_IPhoneHelper::getNavEntries($this->user);
-        }
-
-        if (is_null($title)) {
-            $this->title = $this->app->name;
-        } else {
-            $this->title = $title;
+        if ($this->displayBar) {
+            $this->searchQuery = $route['controllerName'] === 'search' && is_string($_GET['q'] ?? null) ? $_GET['q'] : '';
+            if ($this->isMember) { $this->countNews(); }
+            $profilesWidget = W_Cache::getWidget('profiles');
+            $this->inboxUrl = $profilesWidget->buildUrl('message', 'listInbox');
+            $this->friendsUrl = $this->numFriendRequests > 0 ? $profilesWidget->buildUrl('friendrequest', 'listReceived') : User::quickFriendsUrl($this->_user->screenName);
         }
     }
 
+    /** Finds out how many messages and requests are waiting for the current user. */
+    private function countNews() {
+        $profilesWidget = W_Cache::getWidget('profiles');
+        $profilesWidget->includeFileOnce('/lib/helpers/Profiles_CachedCountHelper.php');
+        $profilesWidget->includeFileOnce('/lib/helpers/Profiles_MessageHelper.php');
+        $this->numFriendRequests = Profiles_CachedCountHelper::instance()->getApproximateReceivedFriendRequestCount();
+        $this->numUnreadMsgs = Profiles_MessageHelper::getInboxUnreadMessageCount();
+        $this->numUnreadAlertsMsgs = Profiles_MessageHelper::getAlertsUnreadMessageCount();
+    }
+
+    /**
+     * Prints the end of the page: the line at the bottom and the scripts.
+     *
+     * @param $extraHtml string  scripts or HTML to add at the very end
+     * @param $options array  displayFooter: whether to show the line at the bottom;
+     *         parseWidgets: whether the page has elements with a dojoType attribute. Setting it to false speeds up large pages without them.
+     */
     public function action_footer($extraHtml=null, $options = null) {
+        $options = (array) $options;
         $this->app = XN_Application::load();
-        $this->cloneLink = 'http://' . XN_AtomHelper::HOST_APP('www');
-        $this->ownerProfile = XG_Cache::profiles($this->app->ownerName);
-
-        //  Get widget names for xg.* prefixes
-        $this->widgets = XG_ModuleHelper::getAllModules();
-
         $this->extraHtml = $extraHtml;
         $this->hideLinks = ! XG_App::appIsLaunched();
-        $this->ningBranding = ! XG_App::protectYourNetwork();
         $this->displayFooter = $options['displayFooter'] !== false;
-        // Setting parseWidgets to false can speed up the page load for large pages
-        // with no Dojo widgets [Jon Aquino 2007-12-04]
         $this->parseWidgets = $options['parseWidgets'] !== false;
+        if ($this->displayFooter) {
+            $this->ownerProfile = XG_Cache::profiles($this->app->ownerName);
+            $isMember = $this->_user->isLoggedIn() && User::isMember($this->_user);
+            $this->showCreatorLink = XG_App::everythingIsVisible() || $isMember;
+            $this->links = array();
+            if ($this->showCreatorLink) { $this->links[$this->_widget->buildUrl('embeddable', 'list')] = xg_html('BADGES'); }
+            if (! XG_SecurityHelper::userIsAdmin()) { $this->links[$this->_widget->buildUrl('index', 'report')] = xg_html('REPORT_AN_ISSUE'); }
+            $this->links[$this->_widget->buildUrl('authorization', 'privacyPolicy')] = xg_html('PRIVACY');
+            $this->links[$this->_widget->buildUrl('authorization', 'termsOfService')] = xg_html('TERMS_OF_SERVICE');
+        }
+
+        XG_App::includeFileOnce('/lib/XG_HtmlLayoutHelper.php');
+        if (XG_HtmlLayoutHelper::hasScripts()) {
+            XG_App::ningLoaderRequire('xg.shared.util', 'xg.index.panel');
+            $route = XG_App::getRequestedRoute();
+            $numberFormat = XG_LanguageHelper::getNumberFormat();
+            // Browsers keep the scripts until the program or its texts change
+            $this->scriptVersion = COLLECTIVE_VERSION . '_' . Collective_Scripts::version() . '_' . $this->_widget->config['languageVersion'];
+            $this->scriptSettings = array(
+                'token' => XG_SecurityHelper::getCsrfToken(),
+                'cdn' => '',
+                'version' => $this->scriptVersion,
+                'num_thousand_sep' => $numberFormat['thousand'],
+                'global' => array(
+                    'currentMozzle' => $route['widgetName'],
+                    'userCanInvite' => (bool) XG_App::canSeeInviteLinks($this->_user),
+                    'appIsLaunched' => (bool) XG_App::appIsLaunched(),
+                    'requestBase' => NF_BASE_URL,
+                    'locale' => XG_LOCALE));
+            $this->modulePrefixes = array('xg.custom.shared' => '/xn_resources/instances/shared/js', 'xg.shared' => '/xn_resources/widgets/shared/js', 'xg.index' => '/xn_resources/widgets/index/js');
+            foreach (XG_ModuleHelper::getAllModules() as $widget) {
+                if ($widget->dir == $widget->root) { $this->modulePrefixes["xg.$widget->dir"] = "/xn_resources/widgets/$widget->dir/js"; }
+            }
+        }
 
         /* BAZ-4567: sync some User objects with system profiles */
         XG_UserHelper::syncMapWithProfiles();
-    }
-    //
-    public function action_footer_iphone($extraHtml=null, $options = null) {
-        $this->contentClass = $options['contentClass'];
-        $this->regularPageUrl = isset($options['regularPage']) ? $options['regularPage'] : XG_HttpHelper::currentUrl();
-        if ($this->regularPageUrl) {
-            $this->regularPageUrl = XG_Browser::browserUrl('desktop', $this->regularPageUrl);
-        }
-        if ($_GET['notification']) $this->notification = $_GET['notification'];
-        $this->userProfile = XN_Profile::current();
-        $this->action_footer($extraHtml, $options);
     }
 
     /* For actions outside of the index mozzle (add profile) that
@@ -511,14 +317,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
                 }
             }
         }
-        if (User::isMember($this->_user)) {
-            $profilesWidget = W_Cache::getWidget('profiles');
-            W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_CachedCountHelper.php');
-            $profilesWidget->includeFileOnce('/lib/helpers/Profiles_MessageHelper.php');
-            $this->numFriendRequests = Profiles_CachedCountHelper::instance()->getApproximateReceivedFriendRequestCount();
-            $this->numUnreadMsgs = Profiles_MessageHelper::getInboxUnreadMessageCount();
-            $this->numUnreadAlertsMsgs = Profiles_MessageHelper::getAlertsUnreadMessageCount();
-        }
+        if (User::isMember($this->_user)) { $this->countNews(); }
     }
 
     /** For actions outside of the index mozzle that need to render the

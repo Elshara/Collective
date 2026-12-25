@@ -255,6 +255,7 @@ class XG_HttpHelper {
         if ($path == '/profiles/') { return true; }
         $profile = XN_Profile::current();
         if (! $profile->isLoggedIn()) { return false; }
+        if ($path == '/profile/' . $profile->screenName || $path == '/profile/' . rawurlencode(User::profileAddress($profile->screenName))) { return true; }
         if ($path == '/profiles/profile/' . $profile->screenName) { return true; }
         if ($path == '/profiles/profile/show' && self::getParameter($url, 'id') == $profile->screenName) { return true; }
         if ($path == '/profiles/profile/show' && self::getParameter($url, 'screenName') == $profile->screenName) { return true; }

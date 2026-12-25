@@ -56,9 +56,7 @@ class Profiles_BlogController extends W_Controller {
         $this->showDeleteButton = false;
 
         // We need this to display the timezone name properly
-        $mainWidget = W_Cache::getWidget('main');
-        $mainWidget->includeFileOnce('/lib/helpers/Index_TimeHelper.php');
-        $this->timezone = Index_TimeHelper::offsetToTimezoneName($mainWidget->config['tzOffset'], $mainWidget->config['tzUseDST']);
+        $this->timezone = str_replace('_', ' ', xg_timezone()->getName());
 
         // Does the user have blog post moderation turned on or off?
         $moderationAttributeName = XG_App::widgetAttributeName($this->_widget, 'moderateBlogComments');
@@ -103,9 +101,7 @@ class Profiles_BlogController extends W_Controller {
             $this->showDeleteButton = true;
 
             // We need this to display the timezone name properly
-            $mainWidget = W_Cache::getWidget('main');
-            $mainWidget->includeFileOnce('/lib/helpers/Index_TimeHelper.php');
-            $this->timezone = Index_TimeHelper::offsetToTimezoneName($mainWidget->config['tzOffset'], $mainWidget->config['tzUseDST']);
+            $this->timezone = str_replace('_', ' ', xg_timezone()->getName());
 
             // Does the user have blog post moderation turned on or off?
             $user = User::load($this->_user->screenName);

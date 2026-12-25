@@ -126,12 +126,6 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         $this->userIsOwner = ($layoutOpts['viewAsOther'] === false) && ($this->_user->screenName == $this->user->contributorName);
         $this->pageOwner = $this->user;
         $profile = XG_Cache::profiles($this->user->contributorName);
-        $this->showFacebookMeta = array_key_exists('from', $_GET) && ($_GET['from'] === 'fb');
-        if ($this->showFacebookMeta) {
-            XG_App::includeFileOnce('/lib/XG_UserHelper.php');
-            $this->_widget->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
-            $this->facebookPreviewImage = XG_UserHelper::getThumbnailUrl($profile, Profiles_UserHelper::SMALL_BADGE_AVATAR_SIZE, Profiles_UserHelper::SMALL_BADGE_AVATAR_SIZE);
-        }
         $this->metaDescription = xg_text('XS_PAGE_ON_Y', xg_username($profile), $this->app->name);
 
         if ($this->_user->isLoggedIn() && XG_Cache::lock('profile-page-update-' . $profile->screenName)) {
@@ -167,7 +161,6 @@ class Profiles_ProfileController extends XG_BrowserAwareController {
         }
 
         $this->userIsOwner = $this->_user->screenName == $this->user->contributorName;
-        $this->metaDescription = xg_text('XS_PAGE_ON_Y', xg_username($profile), $this->app->name);
 
         $this->_widget->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
         list($this->userAgeSex, $this->userLocation) = Profiles_UserHelper::getPrivateUserInfo($this->user);

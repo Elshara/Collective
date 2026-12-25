@@ -8,9 +8,6 @@ class  XG_JobHelper {
     /** Name of the config parameter and URL parameter for the secret key used by sequenced jobs. */
     const KEY = 'asyncJobKey'; // Do not change this, as it is being used by existing async jobs [Jon Aquino 2008-04-15]
 
-    /** Name of the config parameter for the date on which the 24-hour grace period begins. */
-    const GRACE_PERIOD_KEY = 'asyncJobKeyGracePeriodStart';
-
 
     /**
      * Initiates a sequenced job. A sequenced job is an XN_Job that
@@ -44,9 +41,7 @@ class  XG_JobHelper {
      * @return  boolean true if chaining is allowed at this time.
      */
     public static function allowChaining() {
-        if (file_exists('xn-app://socialnetworkmain/xn/XG_JobHelper.stopChaining.txt')) { return false; } // global check
-        if (file_exists(NF_APP_BASE . '/xn_private/XG_JobHelper.stopChaining.txt')) { return false; } // local check
-        return true;
+        return ! file_exists(NF_APP_BASE . '/xn_private/XG_JobHelper.stopChaining.txt');
     }
 
     /**
@@ -98,12 +93,13 @@ class  XG_JobHelper {
     }
 
     /**
-     * Returns whether the current request specifies the correct secret key as a POST variable.
+     * Returns whether the current request may do postponed work: it has to be a job that this network has
+     * created itself, and has to specify the correct secret key as a POST variable.
      *
      * @return boolean  whether the security check passes
      */
     public static function checkSecretKey() {
-        return self::checkSecretKeyProper(W_Cache::getWidget('main'), $_POST[self::KEY], time());
+        return Collective_Jobs::isRunning() && self::checkSecretKeyProper(W_Cache::getWidget('main'), $_POST[self::KEY]);
     }
 
     /**
@@ -111,13 +107,11 @@ class  XG_JobHelper {
      *
      * @param $mainWidget W_Widget  the main widget, or a mock object for testing
      * @param $submittedKey  the key specified as a POST variable
-     * @param $time  the current Unix timestamp
      * @return boolean  whether the security check passes
      */
-    protected static function checkSecretKeyProper($mainWidget, $submittedKey, $time) {
-        if ($submittedKey == self::getSecretKeyProper($mainWidget)) { return true; }
-        $gracePeriod = 24 * 3600; // Allow existing async jobs to execute [Jon Aquino 2008-04-15]
-        return $time - strtotime($mainWidget->privateConfig[self::GRACE_PERIOD_KEY]) < $gracePeriod;
+    protected static function checkSecretKeyProper($mainWidget, $submittedKey) {
+        $key = (string) self::getSecretKeyProper($mainWidget);
+        return $key !== '' && hash_equals($key, (string) $submittedKey);
     }
 
     /** Singleton instance of this class. */
@@ -139,7 +133,7 @@ class  XG_JobHelper {
      * @return string  a string used to authorize requests to XG_SequencedjobControllers
      */
     protected function generateSecretKey() {
-        return md5(uniqid(mt_rand(), true));
+        return Collective_Crypto::token();
     }
 
     /** Async jobs data. For unit testing. */
@@ -158,9 +152,10 @@ class  XG_JobHelper {
      *  @param      $tasks   	list<TASK_DEF>    	List of tasks to run.
      *  @param		$fileToLoad string				Additional file to load before task is executed. Pass __FILE__ if your code is not in a file
      *  											that is loaded automatically.
+     *  @param      $delay      int                 Number of seconds to wait before the tasks are executed.
      *  @return     void
      */
-    public static function create(array $tasks, $fileToLoad = '') {
+    public static function create(array $tasks, $fileToLoad = '', $delay = 0) {
         if (!$tasks) {
             throw new Exception("Empty job! (2359672867)");
         }
@@ -170,6 +165,7 @@ class  XG_JobHelper {
             $asyncKey = self::getSecretKey();
             $url = XG_SecurityHelper::addCsrfToken(W_Cache::getWidget('main')->buildUrl('index','asyncJob'));
             $job = XN_Job::create();
+            $job->delay = $delay;
             foreach ($tasks as $task) {
                 $job->addTask( XN_Task::create($url, array(self::KEY => $asyncKey, 'extraFile' => $fileToLoad, 'task'=>$task) ) );
             }
@@ -187,17 +183,7 @@ class  XG_JobHelper {
      */
     public static function dispatch($args) {
         if ( !defined('UNIT_TESTING') ) {
-            if ( !self::checkSecretKeyProper(W_Cache::getWidget('main'), $args[self::KEY], time()) ) {
-                // BACKWARD COMPATIBILITY: As a last resort try to use the old events async key.
-                // This check can be removed after 3.3 release.
-                $asyncKey = '';
-                try {
-                    $asyncKey = W_Cache::getWidget('events')->privateConfig['asyncKey'];
-                } catch(Exception $e) { }
-                if (!$asyncKey || $args['asyncKey'] != $asyncKey) {
-                    throw new Exception("asyncKey mismatch");
-                }
-            }
+            if (! Collective_Jobs::isRunning() || ! self::checkSecretKeyProper(W_Cache::getWidget('main'), $args[self::KEY] ?? '')) { throw new Exception('asyncKey mismatch'); }
             // Try to load extraFile
             if ($args['extraFile']) {
                 $args['extraFile'] = realpath($args['extraFile']);
@@ -215,9 +201,7 @@ class  XG_JobHelper {
             throw new Exception("Malformed task handler:".var_export($callback,TRUE));
         }
         // run task
-        $start = microtime(true);
-        call_user_func_array($callback, (array) $task);
-        error_log("AsyncJob $callback[0]::$callback[1](".join(", ",(array) $task)."): done in ".sprintf('%.4f',microtime(true)-$start));
+        call_user_func_array($callback, array_values((array) $task));
     }
 
     /**

@@ -1,9 +1,7 @@
 <?php
 xg_header( ($this->userIsOwner ? 'profile' : 'members'), $this->userIsOwner ? xg_text('MY_PAGE') : xg_text('XS_PAGE', xg_username($this->pageOwner)), $this->pageOwner, array(
-	'metaDescription' => $this->metaDescription,
-	'showFacebookMeta' => $this->showFacebookMeta,
-	'facebookPreviewImage' => $this->facebookPreviewImage)
-);
+	'about' => User::load($this->pageOwner),
+	'metaDescription' => $this->metaDescription));
 // is xg.index.actionicons needed here? [ywh 2008-06-25]
 XG_App::ningLoaderRequire('xg.index.actionicons', 'xg.shared.util');
 ?>

@@ -835,14 +835,13 @@ xg.shared.util = {
     },
 
     /**
-     * Converts the URL to an equivalent URL served by the Ning CDN.
+     * Adds the program's version to the URL of a picture or other file that is part of the program.
      *
      * @param url  the URL to convert
-     * @param addVersionParameter  whether to append the app's current version to the URL
-     * @return   the CDN version of the URL, or the original URL if a CDN equivalent could not be determined.
+     * @return   the URL with the version, or the original URL if it is not below /xn_resources
      */
     cdn: function(url) {
-        var cdnUrl = url.replace(/.*\/xn_resources(.*)/, xg.cdn + '/' + ning.CurrentApp.id + '$1');
+        var cdnUrl = url.replace(/.*\/xn_resources(.*)/, xg.cdn + '/xn_resources$1');
         if (url !== cdnUrl) { cdnUrl = this.addParameter(cdnUrl, 'v', xg.version); }
         return cdnUrl;
     },

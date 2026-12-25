@@ -19,6 +19,7 @@
  */
 ?>
 <?php xg_header(W_Cache::current('W_Widget')->dir, $this->title, NULL, array(
+	'about' => $this->note,
 	'metaDescription' => $this->noteContent
 )); ?>
 <?php if ($this->isMain) {

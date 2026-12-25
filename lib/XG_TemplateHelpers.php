@@ -170,28 +170,41 @@ function xg_header($highlight = NULL, $title = NULL, $user = NULL, $options = NU
     $typographyCssUrl = $mainWidget->buildResourceUrl(Index_AppearanceHelper::getTypographyCssFile($mainWidget->config['typography']));
 
     //  Add user's css if a user has been specified
+    $profileThemeCssUrl = $profileCustomCssUrl = null;
     if (isset($user)) {
-        if ($user instanceof XN_Profile) {
-            $user = User::load($user);
-        }
+        if ($user instanceof XN_Profile) { $user = User::load($user); }
         if ($user) {
-            // BAZ-5004: fix bad profile-theme image URLs  [Jon Aquino 2007-10-17]
-            $fixedFlag = XG_App::widgetAttributeName(W_Cache::getWidget('profiles'), 'fixedBaz5004');
-            W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-            if (Index_AppearanceHelper::getThemeCssUrl($user) && $user->my->$fixedFlag != 'Y' && XG_Cache::lock('fixing-baz-5004-for-' . $user->title)) {
-                    Index_AppearanceHelper::setThemeCss($user, str_replace('url(/xn_resources', 'url(' . xg_origin() . '/xn_resources', Index_AppearanceHelper::getThemeCss($user)));
-                    $user->my->$fixedFlag = 'Y';
-                    $user->save();
-            }
-            $options['userObject'] = $user;
-            W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-            $profileThemeCssUrl = Index_AppearanceHelper::getThemeCssFilename($user);
-            $profileCustomCssUrl = Index_AppearanceHelper::getCustomCssFilename($user);
+            $profileThemeCssUrl = Index_AppearanceHelper::getThemeCssUrl($user);
+            $profileCustomCssUrl = Index_AppearanceHelper::getCustomCssUrl($user);
         }
     }
+
+    // Tell search engines and social networks what the page shows
+    if (isset($options['about'])) { XG_SeoHelper::describe($options['about'], array('title' => $title, 'comments' => $options['comments'] ?? null)); }
     XG_App::startSectionMarkerProcessing();
     $mainWidget->dispatch('embed', 'header', array($highlight, $title, $componentCss,
                            $typographyCssUrl, $profileThemeCssUrl, $profileCustomCssUrl, $options));
+}
+
+/**
+ * Returns a small picture for buttons and menus. It has the color and the size of the text around it.
+ *
+ * @param $name string  one of the names below
+ * @return string  HTML
+ */
+function xg_icon($name) {
+    static $paths = array(
+        'menu' => 'M4 6h16M4 12h16M4 18h16',
+        'search' => 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20.5 20.5 16 16',
+        'mail' => 'M3 6h18v12H3zM3 7l9 7 9-7',
+        'people' => 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.9 3.5 5.6',
+        'share' => 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',
+        'heart' => 'M12 20.5 4.2 12.9A4.8 4.8 0 0 1 11 6.1l1 1 1-1a4.8 4.8 0 0 1 6.8 6.8z',
+        'comment' => 'M4 5h16v11H10l-4 4v-4H4z',
+        'plus' => 'M12 5v14M5 12h14',
+        'close' => 'M6 6l12 12M18 6 6 18',
+        'play' => 'M7 4.5v15l12-7.5z');
+    return '<svg class="xg_icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' . ($paths[$name] ?? '') . '"/></svg>';
 }
 
 function xg_sidebar($controller, $onlySitewide = true, $isMemberProfilePage = false, $onlyUserBox = false) {
@@ -204,11 +217,7 @@ function xg_sidebar($controller, $onlySitewide = true, $isMemberProfilePage = fa
  */
 function xg_footer($extraHtml=null, $options = null) {
     $mainWidget = W_Cache::getWidget('main');
-    if (XG_Browser::current() instanceof XG_Browser_Iphone) {
-        $mainWidget->dispatch('embed', 'footer_iphone',array($extraHtml, $options));
-    } else {
-    $mainWidget->dispatch('embed', 'footer',array($extraHtml, $options));
-    }
+    $mainWidget->dispatch('embed', 'footer', array($extraHtml, $options));
     XG_App::finishSectionMarkerProcessing();
 }
 
@@ -427,96 +436,47 @@ function xg_age_and_location_proper($age, $gender, $location, $country, $singleL
  * @return string
  */
 function xg_date($fmt, $timestamp = null) {
-    $widget = W_Cache::getWidget('main');
     if (is_null($timestamp)) {
         $timestamp = time();
+    } elseif (! preg_match('/^-?\d+$/D', (string) $timestamp)) {
+        $timestamp = strtotime((string) $timestamp);
     }
-    elseif (! ctype_digit((string) $timestamp)) {
-        $timestamp = strtotime($timestamp);
+    $date = new DateTime('@' . (int) $timestamp);
+    $date->setTimezone(xg_timezone());
+    if (strncmp(XG_LOCALE, 'en', 2) !== 0) {
+        // PHP knows only the English names of months and days
+        $fmt = preg_replace_callback('/\\\\.|[FMlD]/su', static function ($match) use ($date) {
+            static $months = array('JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER');
+            static $days = array('SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY');
+            switch ($match[0]) {
+                case 'F': $name = xg_text($months[$date->format('n') - 1]); break;
+                case 'M': $name = xg_text($months[$date->format('n') - 1] . '_SHORT'); break;
+                case 'l': $name = xg_text($days[$date->format('w')]); break;
+                case 'D': $name = xg_text($days[$date->format('w')] . '_SHORT'); break;
+                default: return $match[0];
+            }
+            return preg_replace('/[a-z\\\\]/i', '\\\\$0', $name);
+        }, $fmt);
     }
+    return $date->format($fmt);
+}
 
-    /* Adjust the timestamp based on the app's tzOffset --  subtract since
-     * tzOffset is minutes west of GMT */
-    $localTimestamp = $timestamp - ($widget->config['tzOffset'] * 60);
-
-    /* If the app observes DST and DST is currently active, adjust further */
-    if ($widget->config['tzUseDST'] != 0) {
-    /* From http://webexhibits.org/daylightsaving/b.html */
-    /* In the EU, summer time begins at 0100 GMT on the last sunday in march
-     * In the EU, summer time ends   at 0100 GMT on the last sunday in october
-     * In the US (>= 2007) summer time begins at 0200 local on the second sunday in march
-     * In the US (>= 2007) summer time ends   at 0200 local on the first sunday in november
-     */
-
-     /* If your tzOffset is one that the US uses, use the US dates for DST
-         * switch, otherwise use the EU dates. This will need to be augmented
-         * when we actually know a location and can use the appropriate switch
-         * dates for that location
-         * @todo: build some testcases for this DST math
-         */
-         if (($widget->config['tzOffset'] >= 300) && ($widget->config['tzOffset'] <= 540)) {
-             list($localYr, $localMo, $localDy,$localHr) = explode(',',gmdate('Y,m,d,H', $localTimestamp));
-             if ($localYr >= 2007) {
-                 if (($localMo > 3) && ($localMo < 11)) {
-                     /* Always add an hour in April - October */
-                     if ($widget->config['tzUseDST'] == 1) {
-                        $localTimestamp += 3600;
-                     } else {
-                         $localTimestamp -= 3600;
-                     }
-                 } elseif ($localMo == 3) {
-                     $dayToSwitch = 14 - floor(1 + $localYr * 5 / 4) % 7;
-                     if (($localDy > $dayToSwitch) ||
-                         (($localDy == $dayToSwitch) && ($localHr >= 2))) {
-                             if ($widget->config['tzUseDST'] == 1) {
-                                $localTimestamp += 3600;
-                             } else {
-                                 $localTimestamp -= 3600;
-                             }
-                     }
-                 } elseif ($localMo == 11) {
-                     $dayToSwitch = 7 - floor(1 + $localYr * 5 / 4) % 7;
-                     if (($localDy < $dayToSwitch) ||
-                     (($localDy == $dayToSwitch) && ($localHr < 2))) {
-                         if ($widget->config['tzUseDST'] == 1) {
-                            $localTimestamp += 3600;
-                         } else {
-                             $localTimestamp -= 3600;
-                         }
-                     }
-                 }
-             }
-         } else {
-             list($yr,$mo,$dy,$hr) = explode(',',gmdate('Y,m,d,H', $timestamp));
-             if (($mo > 3)&&($mo < 10)) {
-                 if ($widget->config['tzUseDST'] == 1) {
-                    $localTimestamp += 3600;
-                 } else {
-                     $localTimestamp -= 3600;
-                 }
-             } elseif ($mo == 3) {
-                 $dayToSwitch = (31 - (floor($yr * 5 / 4) + 4) % 7);
-                 if (($dy > $dayToSwitch) || (($dy == $dayToSwitch) && ($hr >= 2))) {
-                     if ($widget->config['tzUseDST'] == 1) {
-                        $localTimestamp += 3600;
-                     } else {
-                         $localTimestamp -= 3600;
-                     }
-                 }
-             } elseif ($mo == 10) {
-                 $dayToSwitch = (31 - (floor($yr * 5 / 2) + 1) % 7);
-                 if (($dy < $dayToSwitch)||(($dy == $dayToSwitch) && ($hr < 1))) {
-                     if ($widget->config['tzUseDST'] == 1) {
-                        $localTimestamp += 3600;
-                     } else {
-                         $localTimestamp -= 3600;
-                     }
-                 }
-             }
-         }
+/**
+ * Returns the time zone in which the network shows and asks for times. The owner can choose it.
+ *
+ * @return DateTimeZone
+ */
+function xg_timezone() {
+    static $zones = array();
+    $name = (string) W_Cache::getWidget('main')->config['timezone'];
+    if (! isset($zones[$name])) {
+        try {
+            $zones[$name] = new DateTimeZone($name === '' ? 'UTC' : $name);
+        } catch (Exception $e) {
+            $zones[$name] = new DateTimeZone('UTC');
+        }
     }
-
-    return gmdate($fmt, $localTimestamp);
+    return $zones[$name];
 }
 
 /**
@@ -547,94 +507,9 @@ function xg_date_options($short = false) {
  * @return integer
  */
 function xg_mktime($hr, $min, $sec, $mo, $dy, $yr) {
-
-    $widget = W_Cache::getWidget('main');
-
-    /* Adjust the timestamp based on the app's tzOffset -- this is in the opposite
-     * direction as xg_date */
-    $timestamp = gmmktime($hr, $min, $sec, $mo, $dy, $yr);
-    $localTimestamp = $timestamp + ($widget->config['tzOffset'] * 60);
-
-    /* If the app observes DST and DST is currently active, adjust further */
-    if ($widget->config['tzUseDST'] != 0) {
-    /* From http://webexhibits.org/daylightsaving/b.html */
-    /* In the EU, summer time begins at 0100 GMT on the last sunday in march
-     * In the EU, summer time ends   at 0100 GMT on the last sunday in october
-     * In the US (>= 2007) summer time begins at 0200 local on the second sunday in march
-     * In the US (>= 2007) summer time ends   at 0200 local on the first sunday in november
-     */
-
-     /* If your tzOffset is one that the US uses, use the US dates for DST
-         * switch, otherwise use the EU dates. This will need to be augmented
-         * when we actually know a location and can use the appropriate switch
-         * dates for that location
-         * @todo: build some testcases for this DST math
-         * @todo: this is copied from xg_date() (except for the sign change) --
-         * we should consolidate
-         */
-         if (($widget->config['tzOffset'] >= 300) && ($widget->config['tzOffset'] <= 540)) {
-             list($localYr, $localMo, $localDy,$localHr) = array($yr, $mo, $dy, $hr);
-             if ($localYr >= 2007) {
-                 if (($localMo > 3) && ($localMo < 11)) {
-                     /* Always subtract an hour in April - October */
-                     if ($widget->config['tzUseDST'] == 1) {
-                        $localTimestamp -= 3600;
-                     } else {
-                         $localTimestamp += 3600;
-                     }
-                 } elseif ($localMo == 3) {
-                     $dayToSwitch = 14 - floor(1 + $localYr * 5 / 4) % 7;
-                     if (($localDy > $dayToSwitch) ||
-                         (($localDy == $dayToSwitch) && ($localHr >= 2))) {
-                             if ($widget->config['tzUseDST'] == 1) {
-                                $localTimestamp -= 3600;
-                             } else {
-                                 $localTimestamp += 3600;
-                             }
-                     }
-                 } elseif ($localMo == 11) {
-                     $dayToSwitch = 7 - floor(1 + $localYr * 5 / 4) % 7;
-                     if (($localDy < $dayToSwitch) ||
-                     (($localDy == $dayToSwitch) && ($localHr < 2))) {
-                         if ($widget->config['tzUseDST'] == 1) {
-                            $localTimestamp -= 3600;
-                         } else {
-                             $localTimestamp += 3600;
-                         }
-                     }
-                 }
-             }
-         } else {
-             list($yr,$mo,$dy,$hr) = explode(',',gmdate('Y,m,d,H', $timestamp));
-             if (($mo > 3)&&($mo < 10)) {
-                 if ($widget->config['tzUseDST'] == 1) {
-                    $localTimestamp -= 3600;
-                 } else {
-                     $localTimestamp += 3600;
-                 }
-             } elseif ($mo == 3) {
-                 $dayToSwitch = (31 - (floor($yr * 5 / 4) + 4) % 7);
-                 if (($dy > $dayToSwitch) || (($dy == $dayToSwitch) && ($hr >= 2))) {
-                     if ($widget->config['tzUseDST'] == 1) {
-                        $localTimestamp -= 3600;
-                     } else {
-                         $localTimestamp += 3600;
-                     }
-                 }
-             } elseif ($mo == 10) {
-                 $dayToSwitch = (31 - (floor($yr * 5 / 2) + 1) % 7);
-                 if (($dy < $dayToSwitch)||(($dy == $dayToSwitch) && ($hr < 1))) {
-                     if ($widget->config['tzUseDST'] == 1) {
-                        $localTimestamp -= 3600;
-                     } else {
-                         $localTimestamp += 3600;
-                     }
-                 }
-             }
-         }
-    }
-
-    return $localTimestamp;
+    $date = new DateTime('now', xg_timezone());
+    $date->setDate((int) $yr, (int) $mo, (int) $dy)->setTime((int) $hr, (int) $min, (int) $sec);
+    return $date->getTimestamp();
 }
 
 /**
@@ -927,28 +802,19 @@ function xg_relative_url($url) {
 }
 
 /**
- * Converts the URL to an equivalent URL served by the Ning CDN.
+ * Returns the path of a file that is part of the program, with a version that changes when the file does.
+ * Browsers may keep these files for a year, so always use this function for them.
  *
- * @param $url string  the URL to convert
- * @param $addVersionParameter boolean  whether to append the app's current version to the URL
- * @return string   the CDN version of the URL, or the original URL if a CDN equivalent could not be determined.
+ * @param $url string  the URL to convert, e.g., /xn_resources/widgets/index/gfx/x.gif
+ * @param $addVersionParameter boolean  whether to append the version
+ * @return string   the path, or the original URL if it is not for a file below /xn_resources
  */
 function xg_cdn($url, $addVersionParameter = true) {
-    $cdnUrl = preg_replace('@.*/xn_resources(.*)@u', 'http://' . XN_AtomHelper::HOST_APP('static') . '/' . XN_Application::load()->relativeUrl . '$1', $url);
-    if ($addVersionParameter && $url !== $cdnUrl) { $cdnUrl = XG_Version::addVersionParameter($cdnUrl); }
-    return $cdnUrl;
-}
-
-/**
- * Converts the URL to an equivalent URL served by Akamai.
- *
- * @param $url string  the URL to convert
- * @param $addVersionParameter boolean  whether to append the app's current version to the URL
- * @return string   the Akamai version of the URL, or the original URL if an Akamai equivalent could not be determined.
- * @deprecated 3.3  Use xg_cdn instead
- */
-function xg_akamai_url($url, $addVersionParameter = true) {
-    return xg_cdn($url, $addVersionParameter);
+    $url = (string) $url;
+    $position = strpos($url, '/xn_resources/');
+    if ($position === false || strncmp($url, 'data:', 5) === 0) { return $url; }
+    $path = substr($url, $position);
+    return $addVersionParameter ? XG_Version::addVersionParameter($path) : $path;
 }
 
 /**

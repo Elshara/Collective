@@ -40,7 +40,6 @@ class XG_AppearanceTemplateHelper {
      *                                              logoImage
      *                                              siteBgImage
      *                                              pageBgImage
-     * @param $ningLogoDisplayChecked   boolean Whether "Show Ning Logo?" is checked.
      * @param $fontOptions              array   Array of fontName=>CSS-style font list pairs.
      * @param $displayPrelaunchButtons  boolean Whether to show prelaunch buttons (are we in GYO state?)
      * @param $inJoinFlow               boolean Is the user currently in the process of joining the network?
@@ -196,9 +195,6 @@ class XG_AppearanceTemplateHelper {
                                     <dt><?= xg_html('TOP_BAR_AND_FOOTER') ?></dt>
                                     <dd>
                                         <?= self::colorPicker('ningbarColor', $defaults['ningbarColor']); ?>
-                                        <?php if ($networkAppearance) { ?>
-                                            <label><input class="checkbox" type="checkbox" name="ningLogoDisplay" value="block" <?= $ningLogoDisplayChecked ? 'checked="checked"' : '' ?> /><?= xg_html('SHOW_NING_LOGO') ?></label>
-                                        <?php } ?>
                                       </dd>
                                 </dl>
                                 <dl>

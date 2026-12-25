@@ -1,0 +1,441 @@
+/*----------------------------------------------------------------------
+    The layout of the network on every kind of screen.
+
+    Loaded after common.css and the style sheets of the features, and
+    before the theme. Colors come from the theme: see the variables at the
+    start of the generated theme (Index_AppearanceHelper).
+----------------------------------------------------------------------*/
+:root {
+    --xg-text:#1f2a30;
+    --xg-link:#1d6b52;
+    --xg-button-text:#fff;
+    --xg-margin:#eef1ee;
+    --xg-page:#fff;
+    --xg-head:#fff;
+    --xg-head-text:#17352a;
+    --xg-module-head:#fff;
+    --xg-module-head-text:#17352a;
+    --xg-bar:#17352a;
+    --xg-bar-text:#fff;
+    --xg-line:rgba(128, 136, 132, .32);
+    --xg-soft:rgba(128, 136, 132, .1);
+    --xg-radius:10px;
+    --xg-gap:20px;
+}
+*, *::before, *::after {
+    box-sizing:border-box;
+}
+html {
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    scroll-padding-top:64px;
+}
+body {
+    font-size:71%;
+    height:auto !important;
+    min-height:100vh;
+    overflow-wrap:break-word;
+    background-attachment:fixed;
+}
+img, video, iframe, object, embed {
+    max-width:100%;
+}
+img {
+    height:auto;
+}
+img[width][height] {
+    height:auto;
+    object-fit:cover;
+}
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline:2px solid var(--xg-link);
+    outline-offset:2px;
+}
+.xg_skip {
+    position:absolute;
+    left:-999em;
+    z-index:2000;
+    padding:.7em 1.2em;
+    background:var(--xg-page);
+    font-size:1.3em;
+}
+.xg_skip:focus {
+    left:8px;
+    top:8px;
+}
+.xg_icon {
+    width:1.5em;
+    height:1.5em;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    vertical-align:middle;
+}
+
+/*----------------------------------------------------------------------
+    Bar at the top
+----------------------------------------------------------------------*/
+#xn_bar {
+    float:none;
+    position:sticky;
+    top:0;
+    width:100%;
+    min-width:0;
+    z-index:900;
+}
+#xn_bar, #xn_bar a, #xn_bar button {
+    color:var(--xg-bar-text);
+    font:inherit;
+}
+#xn_bar a {
+    background:none;
+    color:var(--xg-bar-text) !important;
+}
+.xg_bar {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    max-width:1160px;
+    height:52px;
+    margin:0 auto;
+    padding:0 12px;
+    font-size:14px;
+}
+#xn_bar .xg_bar button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin:0;
+    padding:0;
+    border:0;
+    background:none;
+    cursor:pointer;
+}
+#xn_bar .xg_bar_menu {
+    display:none;
+    width:40px;
+    height:40px;
+    flex:none;
+}
+.xg_bar_menu .xg_icon, .xg_bar_icon .xg_icon {
+    width:24px;
+    height:24px;
+}
+#xn_bar .xg_bar_home {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+    float:none;
+    height:auto;
+    font-weight:600;
+}
+#xn_bar .xg_bar_home img {
+    flex:none;
+    float:none;
+    width:28px;
+    height:28px;
+    margin:0;
+    border-radius:6px;
+}
+#xn_bar .xg_bar_home span {
+    float:none;
+    width:auto;
+    height:auto;
+    overflow:hidden;
+    font-weight:600;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.xg_bar_search {
+    display:flex;
+    position:relative;
+    flex:0 1 340px;
+    margin:0 0 0 auto;
+}
+#xn_bar .xg_bar_search input {
+    width:100%;
+    height:34px;
+    padding:0 38px 0 14px;
+    border:1px solid transparent;
+    border-radius:17px;
+    background:rgba(255, 255, 255, .94);
+    color:#1f2a30;
+    font-size:14px;
+}
+#xn_bar .xg_bar_search button {
+    position:absolute;
+    right:3px;
+    top:0;
+    width:34px;
+    height:34px;
+    color:#52605a;
+}
+.xg_bar_search .xg_icon {
+    width:18px;
+    height:18px;
+}
+.xg_bar_account {
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex:none;
+}
+.xg_bar_search + .xg_bar_account {
+    margin-left:0;
+}
+.xg_bar_home + .xg_bar_account {
+    margin-left:auto;
+}
+#xn_bar .xg_bar_account > a {
+    float:none;
+    display:inline-flex;
+    align-items:center;
+    height:auto;
+    padding:8px 10px;
+    border-radius:8px;
+    font-weight:600;
+    line-height:1.2;
+    overflow:visible;
+}
+#xn_bar .xg_bar_account > a:hover, #xn_bar .xg_menu summary:hover {
+    background:rgba(128, 136, 132, .28);
+}
+#xn_bar .xg_bar_account > a.xg_bar_button {
+    background:var(--xg-bar-text);
+    color:var(--xg-bar) !important;
+}
+#xn_bar .xg_bar_icon {
+    position:relative;
+}
+#xn_bar .xg_bar_count {
+    position:absolute;
+    top:1px;
+    right:1px;
+    float:none;
+    display:block;
+    width:auto;
+    min-width:18px;
+    height:18px;
+    padding:0 4px;
+    border-radius:9px;
+    background:#d3364a;
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    line-height:18px;
+    text-align:center;
+}
+#xn_bar .xg_bar_count .xj_count {
+    float:none;
+    display:inline;
+    width:auto;
+    color:inherit;
+    font:inherit;
+}
+.xg_menu {
+    position:relative;
+}
+.xg_menu summary {
+    display:block;
+    padding:6px;
+    border-radius:8px;
+    list-style:none;
+    cursor:pointer;
+}
+.xg_menu summary::-webkit-details-marker {
+    display:none;
+}
+#xn_bar .xg_menu summary img {
+    display:block;
+    float:none;
+    width:32px;
+    height:32px;
+    margin:0;
+    border-radius:50%;
+}
+#xn_bar .xg_menu ul {
+    position:absolute;
+    right:0;
+    top:calc(100% + 4px);
+    width:230px;
+    margin:0;
+    padding:6px;
+    border:1px solid var(--xg-line);
+    border-radius:var(--xg-radius);
+    background:#fff;
+    box-shadow:0 10px 30px rgba(0, 0, 0, .18);
+    font-size:14px;
+}
+#xn_bar .xg_menu li {
+    float:none;
+    margin:0;
+    font-size:14px;
+}
+#xn_bar .xg_menu li a, #xn_bar .xg_menu li button {
+    display:block;
+    float:none;
+    width:100%;
+    height:auto;
+    padding:9px 12px;
+    border-radius:6px;
+    color:#1f2a30 !important;
+    font-weight:400;
+    line-height:1.35;
+    text-align:left;
+}
+#xn_bar .xg_menu li a:hover, #xn_bar .xg_menu li button:hover {
+    background:#eef1ee;
+}
+#xn_bar .xg_menu li strong, #xn_bar .xg_menu li small {
+    display:block;
+    color:inherit;
+    font-size:14px;
+}
+#xn_bar .xg_menu li strong {
+    font-weight:600;
+}
+#xn_bar .xg_menu li small {
+    color:#5f6b71;
+    font-size:12px;
+}
+
+/*----------------------------------------------------------------------
+    Name of the network and menu
+----------------------------------------------------------------------*/
+#xg {
+    width:auto;
+    max-width:1160px;
+    margin:0 auto;
+}
+#xg_head {
+    position:relative;
+    z-index:2;
+}
+#xg_masthead {
+    padding:26px 24px 16px;
+}
+#xg_masthead p#xg_sitename {
+    padding:0;
+    font-size:32px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.15;
+}
+#xg_masthead #xg_sitename img {
+    display:block;
+}
+#xg_masthead p#xg_sitedesc {
+    padding:6px 0 0;
+    font-size:16px;
+    opacity:.8;
+}
+#xg_navigation {
+    height:auto;
+    margin:0;
+    padding:0 16px;
+}
+#xg_navigation ul {
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px;
+    margin:0;
+    font-size:15px;
+}
+#xg_navigation ul li {
+    float:none;
+    position:relative;
+    margin:0;
+    font-size:15px;
+    font-weight:600;
+}
+#xg_navigation ul li a {
+    padding:10px 12px;
+    border-radius:8px 8px 0 0;
+    font-size:15px;
+    line-height:1.3;
+}
+#xg_navigation ul li a:hover {
+    background:var(--xg-soft);
+}
+#xg_navigation div.xg_subtab {
+    display:none;
+    position:absolute;
+    left:0;
+    top:100%;
+    z-index:20;
+    min-width:190px;
+    padding:4px;
+    border:1px solid var(--xg-line);
+    border-radius:0 8px 8px 8px;
+    background:var(--xg-page);
+    box-shadow:0 10px 26px rgba(0, 0, 0, .15);
+}
+#xg_navigation li:hover > div.xg_subtab, #xg_navigation li:focus-within > div.xg_subtab {
+    display:block;
+}
+#xg_navigation div.xg_subtab ul {
+    display:block;
+}
+#xg_navigation div.xg_subtab li a {
+    border-radius:6px;
+    font-weight:400;
+}
+.xg_trail {
+    padding:12px 24px 0;
+    background:var(--xg-page);
+    font-size:13px;
+}
+.xg_trail ol {
+    display:flex;
+    flex-wrap:wrap;
+    margin:0;
+    padding:0;
+    font-size:13px;
+}
+.xg_trail li {
+    margin:0;
+    font-size:13px;
+    list-style:none;
+}
+.xg_trail li + li::before {
+    content:"›";
+    margin:0 7px;
+    opacity:.6;
+}
+
+/*----------------------------------------------------------------------
+    Columns
+----------------------------------------------------------------------*/
+#xg_body {
+    width:auto;
+    min-height:420px;
+    padding:20px 24px 32px;
+}
+#xg_main::after {
+    content:"";
+    display:block;
+    clear:both;
+}
+.xg_colgroup {
+    display:flex;
+    align-items:flex-start;
+    gap:var(--xg-gap);
+    height:auto;
+}
+.xg_colgroup::before, .xg_colgroup::after {
+    display:none;
+}
+.xg_colgroup > .xg_1col, .xg_colgroup > .xg_2col, .xg_colgroup > .xg_3col, .xg_colgroup > .xg_4col,
+.xg_widget_main_index_index .xg_3col .xg_2col, .xg_widget_profiles_profile_show .xg_3col .xg_2col {
+    float:none;
+    display:block;
+    width:auto;
+    min-width:0;
+    margin:0;
+    padding:0;
+}
+.xg_colgroup > .xg_1col { flex:0 0 250px; }
+.xg_colgroup > .xg_2col, .xg_colgroup > .xg_3col, .xg_colgroup > .xg_4col { flex:1 1 0; }

@@ -1,6 +1,6 @@
 <?php
 // This page is designed to function acceptably with Javascript turned off. [Jon Aquino 2007-01-24]
-xg_header(W_Cache::current('W_Widget')->dir, $this->topic->title, null, array('metaDescription' => $this->metaDescription, 'metaKeywords' => $this->metaKeywords));
+xg_header(W_Cache::current('W_Widget')->dir, $this->topic->title, null, array('about' => $this->topic, 'comments' => $this->comments, 'metaDescription' => $this->metaDescription, 'metaKeywords' => $this->metaKeywords));
 $pagination = XG_PaginationHelper::computePagination($this->totalCount, $this->pageSize);
 $firstPage = $pagination['curPage'] == 1;
 $lastPage = $pagination['curPage'] == $pagination['numPages'] || 0 == $pagination['numPages'];

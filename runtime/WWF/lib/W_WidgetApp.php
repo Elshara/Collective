@@ -141,6 +141,8 @@ class W_WidgetApp {
      */
     public static function parsePath($path) {
         $parts = array_values(array_filter(explode('/', (string) $path), static fn ($part) => $part !== ''));
+        $names = Collective_Routes::parse($parts);
+        if ($names) { return $names; }
         $names = array('widgetName' => $parts[0] ?? 'main', 'controllerName' => $parts[1] ?? 'index', 'actionName' => $parts[2] ?? 'index');
         if ($names['widgetName'] === 'profile' && isset($parts[1])) {
             $_GET['id'] = $_REQUEST['id'] = $parts[1];
@@ -149,6 +151,8 @@ class W_WidgetApp {
         if ($names['widgetName'] === 'group' && isset($parts[1])) {
             $_GET['groupUrl'] = $_REQUEST['groupUrl'] = $parts[1];
             $parts = array_slice($parts, 2);
+            $names = $parts ? Collective_Routes::parse($parts) : null;
+            if ($names) { return $names; }
             switch (count($parts)) {
                 case 0: return array('widgetName' => 'groups', 'controllerName' => 'group', 'actionName' => 'show');
                 case 1:

@@ -765,7 +765,7 @@ _95.push(new RegExp("^"+_aa+"$"));
 },require:function(){
 var _ab="@NING_RESOURCE_VERSION@_"+(ning.loader.version||(new Date()).valueOf());
 var _ac=800;
-var url="http://"+window.location.host+"/xn/loader?v="+_ab+"&r=";
+var url="/xn/loader?v="+_ab+"&r=";
 var _ae=arguments.length-1;
 var _af=false;
 if(arguments[_ae] instanceof Function||typeof arguments[_ae]=="function"){
