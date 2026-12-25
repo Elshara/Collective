@@ -919,17 +919,6 @@ ul.services-vert li a.desc {line-height:16px;padding-left:20px;font-size:1em;}
 }
 
 
-.import-brands {
-  background:transparent url(../gfx/import-brands.png) no-repeat top right;
-  width:132px;
-  height:23px;
-  text-indent:-9999px;
-  display:block;
-}
-* html .import-brands {
-  background:none;
-	filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src='/xn_resources/widgets/index/gfx/import-brands.png',sizingMethod='crop');
-}
 .xg_widget_main_authorization_termsOfService h3,
 .xg_widget_main_authorization_privacyPolicy h3
 {

@@ -1,8 +1,7 @@
 <?php xg_header('invite', $title = xg_text('INVITE_TO_EVENT', $this->event->title)); ?>
-<?php XG_App::ningLoaderRequire('xg.index.invitation.pageLayout'); ?>
 <div id="xg_body">
     <div class="xg_colgroup">
-        <div class="xg_2col first-child" style="margin-left:235px;">
+        <div class="xg_2col first-child xg_center">
         	<?= xg_headline($title)?>
             <?php
             if ($this->showNoAddressesFoundMessage) { ?>

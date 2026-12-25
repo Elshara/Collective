@@ -40,24 +40,6 @@ class Index_AppearanceHelper {
         'Gamer'
     );
 
-    // Map mime type to file extensions
-    public function getExtension($mimetype) {
-        switch ($mimetype) {
-            case 'image/bmp':
-                return '.bmp';
-            case 'image/gif':
-                return '.gif';
-            case 'image/png':
-                return '.png';
-            case 'image/tiff':
-                return '.tif';
-            case 'image/jpeg':
-            case 'image/pjpeg':
-            default:
-                return '.jpg';
-        }
-    }
-
     public static function getFontAlternatives() {
         return self::$_fontAlternatives;
     }
@@ -297,11 +279,6 @@ class Index_AppearanceHelper {
             $newImageUrl = XG_HttpHelper::addParameter($newImageUrl, 'width', $newImageDimensions[0]);
             $newImageUrl = XG_HttpHelper::addParameter($newImageUrl, 'height', $newImageDimensions[1]);
         }
-        $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'xn_auth','no');
-        if (preg_match('@image/(.*)@u', $post[$key . ':type'], $matches)) {
-            $newImageUrl = XG_HttpHelper::addParameter($newImageUrl,'type',$matches[1]);
-        }
-
         return $newImageUrl;
     }
 
@@ -479,24 +456,12 @@ class Index_AppearanceHelper {
                     $substitutions[$key . '_repeat'] = self::getTileCssValue($post[$key . '_repeat']) . ';';
                     break;
                 case 'add':
-                    // TODO: This check for accepted image types is done in a number of places.
-                    // We should create a function for this in XG_FileHelper so that the logic is not duplicated. [Jon Aquino 2008-01-24]
-                    $acceptedTypes = array('image/jpeg','image/pjpeg','image/gif','image/png','image/x-png');
+                    XG_App::includeFileOnce('/lib/XG_FileHelper.php');
                     try {
-                        if (!isset($post[$key . ':status']) || !($post[$key . ':status'] == 0) || !(in_array($post[$key . ':type'], $acceptedTypes))) {
+                        if (!isset($post[$key . ':status']) || !($post[$key . ':status'] == 0) || ! in_array($post[$key . ':type'], XG_FileHelper::$imageTypes)) {
                             break;
                         }
                         $newFileUrl = self::storeUploadedImage($user, $key, $post);
-
-                        // Get width and height if storeUploadedImage wasn't able to calculate it
-                        if (mb_strpos($newFileUrl,'width=') === false) {
-                            // TODO: Do this in storeUploadedImage [Jon Aquino 2008-04-24]
-                            $imageInfo = getImageSize($newFileUrl);
-                            if (is_array($imageInfo) && isset($imageInfo[0]) && isset($imageInfo[1])) {
-                                $newFileUrl = XG_HttpHelper::addParameter($newFileUrl, 'width', $imageInfo[0]);
-                                $newFileUrl = XG_HttpHelper::addParameter($newFileUrl, 'height', $imageInfo[1]);
-                            }
-                        }
 
                         //  Set the user CSS (or instance config) to use it
                         if ($key == 'logoImage') {

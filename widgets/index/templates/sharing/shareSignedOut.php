@@ -1,8 +1,7 @@
 <?php xg_header(null, $this->pageTitle) ?>
-<?php XG_App::ningLoaderRequire('xg.index.invitation.pageLayout'); ?>
 <div id="xg_body">
     <div class="xg_colgroup">
-        <div class="xg_2col first-child" style="margin-left:235px;">
+        <div class="xg_2col first-child xg_center">
 			<?= xg_headline($this->pageTitle)?>
             <div class="xg_module">
                 <div class="xg_module_body pad">

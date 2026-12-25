@@ -40,6 +40,8 @@ $thumbHeight = 80;
 		'application/png',
 		'application/x-png',
 		'image/gif',
+		'image/webp',
+		'image/avif',
 		'image/x-gif',
 		'application/gif',
 		'application/x-gif'

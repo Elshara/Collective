@@ -77,9 +77,12 @@ class Index_SharingHelper {
 	/**
      * Get relevant sharing information for the page specified using the url & type.
      * @TODO: Merge this with the getItemInfo - and eliminate getItemInfoFromIdOrRaw wrapper - [Mohan Gummalam 2008-09-12]
-     * @param $appUrl string url of the app/feature
+     * @param $url string  the address of a page of this network, or of an OpenSocial application
+     * @return array  metadata, or null if members cannot send this address to others
      */
     public static function getPageInfo($url, $title, $type) {
+        // Only pages of this network, so that nobody can use its e-mails to spread other links
+        if ($type !== 'opensocialapp' && Collective_Request::ownAddress($url) !== $url) { return null; }
 		switch ($type) {
 			case 'url':
 				$itemInfo['share_title'] = $title;

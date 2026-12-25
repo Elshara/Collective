@@ -1,8 +1,7 @@
 <?php xg_header(null, $this->pageTitle) ?>
-<?php XG_App::ningLoaderRequire('xg.index.invitation.pageLayout'); ?>
 <div id="xg_body">
     <div class="xg_colgroup">
-        <div class="xg_2col first-child" style="margin-left:235px;">
+        <div class="xg_2col first-child xg_center">
 			<?= xg_headline($this->pageTitle)?>
             <?php
             if ($this->showNoAddressesFoundMessage) { ?>
@@ -27,7 +26,7 @@
                     <div class="share_preview">
                         <?php
                         if ($this->itemInfo['display_thumb']) { ?>
-                            <div class="share_thumbnail"><img width="110" src="<?= $this->itemInfo['display_thumb'] ?>" /></div>
+                            <div class="share_thumbnail"><img src="<?= xnhtmlentities($this->itemInfo['display_thumb']) ?>" alt="" /></div>
                         <?php
                         } ?>
                         <div class="share_description"><?= $this->itemInfo['description'] ?></div>

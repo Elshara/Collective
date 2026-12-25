@@ -34,7 +34,7 @@ class Events_InvitationController extends W_Controller {
      *     creatingEvent - whether the event has just been created
      *     eventId - the content ID of the associated Event.
      *
-     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, webAddressBook, or emailApplication
+     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
     public function action_new($formToOpen = 'enterEmailAddresses', $errors = array()) {
@@ -91,13 +91,6 @@ class Events_InvitationController extends W_Controller {
      *
      * or
      *
-     *     form - "webAddressBook"
-     *     emailLocalPart - the part of the email address before the "@"
-     *     emailDomain - the part of the email address after the "@"
-     *     password - the password for the email address
-     *
-     * or
-     *
      *     form - "emailApplication"
      *     file - a file containing CSV or VCF data
      */
@@ -138,15 +131,6 @@ class Events_InvitationController extends W_Controller {
                 } else {
                     $this->redirectTo('new', 'invitation', array('sent' => 1, 'eventId' => $event->id));
                 }
-                break;
-
-            case 'webAddressBook':
-                $result = Index_InvitationFormHelper::processWebAddressBookForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('webAddressBook', array($result['errorHtml']))); }
-                if ($_GET['creatingEvent']) {
-                    $result['target'] = XG_HttpHelper::addParameter($result['target'],'creatingEvent', 1);
-                }
-                $this->redirectTo($result['target']);
                 break;
 
             case 'emailApplication':

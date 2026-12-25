@@ -26,7 +26,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
      *     sent - whether invitations were just sent
      *     noAddressesFound - whether the address import found 0 addresses
      *
-     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, webAddressBook, or emailApplication
+     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
     public function action_new($formToOpen = 'enterEmailAddresses', $errors = array()) {
@@ -195,13 +195,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
      *
      * or
      *
-     *     form - "webAddressBook"
-     *     emailLocalPart - the part of the email address before the "@"
-     *     emailDomain - the part of the email address after the "@"
-     *     password - the password for the email address
-     *
-     * or
-     *
      *     form - "emailApplication"
      *     file - a file containing CSV or VCF data
      */
@@ -231,12 +224,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
                         'screenNamesExcluded' => $result['screenNamesExcluded'],
                         'message' => $_POST['inviteFriendsMessage']));
                 $this->redirectTo('new', 'invitation', array('sent' => 1));
-                break;
-
-            case 'webAddressBook':
-                $result = Index_InvitationFormHelper::processWebAddressBookForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('webAddressBook', array($result['errorHtml']))); }
-                $this->redirectTo($result['target']);
                 break;
 
             case 'emailApplication':
@@ -295,10 +282,10 @@ class Index_InvitationController extends XG_BrowserAwareController {
     //#############################################################################
 
     /**
-     * Displays a form for choosing the method of inviting: Enter Email Address,
-     * Web Address Book, or Email Application.
+     * Displays forms for the ways of inviting: entering e-mail addresses, choosing friends,
+     * and uploading an address book.
      *
-     * @param $formToOpen string  which form to open: enterEmailAddresses, inviteFriends, webAddressBook, or emailApplication
+     * @param $formToOpen string  which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  HTML error messages, optionally with keys field name
      * @param $createUrl string  the URL for processing the form for sending invitations
      * @param $enterEmailAddressesButtonText string  text for the submit button for the Enter Email Address form.
@@ -316,25 +303,8 @@ class Index_InvitationController extends XG_BrowserAwareController {
         $this->enterEmailAddressesErrors = $this->formToOpen == 'enterEmailAddresses' ? $this->errors : array();
         $this->showInviteFriendsForm = $this->numSelectableFriends > 0;
         $this->inviteFriendsErrors = $this->formToOpen == 'inviteFriends' ? $this->errors : array();
-        $this->webAddressBookErrors = $this->formToOpen == 'webAddressBook' ? $this->errors : array();
         $this->emailApplicationErrors = $this->formToOpen == 'emailApplication' ? $this->errors : array();
-        $this->emailDomains = Index_InvitationFormHelper::getEmailDomains();
-        $this->showWebAddressBookForm = xg_count($this->emailDomains) > 0;
-        $this->emailDomains = array_merge(
-                array('' => xg_text('SELECT_ELLIPSIS')),
-                (array) $this->emailDomains,
-                array('(other)' => xg_text('OTHER_ELLIPSIS')));
-        $importServices = XN_ContactImportService::listServices();
-        $this->showEmailApplicationForm = $importServices['csv'] || $importServices['vcf'];
-        $formDefaults = array(
-            'emailAddress' => $_REQUEST['emailAddresses'],
-        );
-        $emailParts = explode('@', $this->_user->email);
-        if ($this->emailDomains[$emailParts[1]]) {
-            $formDefaults['emailLocalPart'] = $emailParts[0];
-            $formDefaults['emailDomain'] = $emailParts[1];
-        }
-        $this->form = new XNC_Form($formDefaults);
+        $this->form = new XNC_Form(array('emailAddresses' => $_REQUEST['emailAddresses'], 'message' => $_POST['message'], 'inviteFriendsMessage' => $_POST['inviteFriendsMessage']));
     }
 
     /**
@@ -396,18 +366,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
     }
 
     /**
-     * An interstitial page with spinner, shown during a long contact-list import.
-     *
-     * Expected GET parameters:
-     *     jobId - a key identifying the job to monitor
-     *     target - URL to go to after the import (contactListId will be appended)
-     */
-    public function action_waitForImport() {
-        $this->jobId = $_GET['jobId'];
-        $this->target = $_GET['target'];
-    }
-
-    /**
      *  Checks message for strings that can be potentially marked as spam
      *
      *  @param      $messageParts	hash	part-name:part-text. Text parts to check for spam.
@@ -428,25 +386,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
         $this->status = (0 == $count ? 'ok' : ($count <= 5 ? 'warning' : 'error'));
     }
 
-
-    /**
-     * Checks the status of the job that extracts email addresses.
-     *
-     * Expected GET parameters:
-     *     xn_out - always "json"
-     *     jobId - a key identifying the job to check on
-     *
-     * JSON output:
-     *     complete - whether the job is finished
-     *     contactListId - content ID of a ContactList object, if the job is finished
-     */
-    public function action_checkImport() {
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1013274105)'); }
-        $result = XN_ContactImportResult::load($_GET['jobId']);
-        if (Index_InvitationHelper::isErrorArray($result)) { throw new Exception(Index_InvitationHelper::errorMessage(key($result))); }
-        $this->complete = $result->status == XN_ContactImportResult::COMPLETE;
-        if ($this->complete) { $this->contactListId = ContactList::create(Index_InvitationFormHelper::importedContactsToContactList(Index_InvitationFormHelper::allImportedContacts($result)))->id; }
-    }
 
     /**
      * Sends messages to the specified people.

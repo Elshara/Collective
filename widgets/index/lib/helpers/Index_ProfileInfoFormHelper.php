@@ -80,11 +80,10 @@ class Index_ProfileInfoFormHelper {
      */
     public static function validateForm() {
         $errors = array();
-         $acceptedTypes = array('image/jpeg','image/pjpeg','image/gif','image/png','image/x-png');
         if (! $_POST['fullName']) { $errors['fullName'] = xg_html('PLEASE_ENTER_NAME'); }
         XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-        if ($_POST['photo'] && $_POST['photo:status']) { $errors['photo'] = XG_FileHelper::uploadErrorMessage($_POST['photo']); }
-        if ($_POST['photo'] && ! in_array($_POST['photo:type'], $acceptedTypes)) {$errors['photo'] = xg_html('PHOTO_MUST_BE_TYPE'); }
+        if ($_POST['photo'] && $_POST['photo:status']) { $errors['photo'] = XG_FileHelper::uploadErrorMessage($_POST['photo:status']); }
+        elseif (! XG_FileHelper::isValidImageType('photo')) { $errors['photo'] = xg_html('PHOTO_MUST_BE_TYPE'); }
         if (! self::isBirthdateValid($_POST)) { $errors['birthdateMonth'] = xg_html('CHOOSE_VALID_BIRTHDAY'); }
         if (mb_strlen($_POST['fullName']) > User::MAX_FULL_NAME_LENGTH) { $errors['fullName'] = xg_html('NAME_MUST_BE_SHORTER', User::MAX_FULL_NAME_LENGTH); }
         if (mb_strlen($_POST['location']) > User::MAX_LOCATION_LENGTH) { $errors['location'] = xg_html('CITY_NAME_MUST_BE_SHORTER', User::MAX_LOCATION_LENGTH); }
@@ -114,23 +113,23 @@ class Index_ProfileInfoFormHelper {
      */
     public static function write(XN_Profile $profile, $user, $newNingUser, $newAppUser = false) {
         // The code in this function is similar to User::syncWithProfile [Jon Aquino 2007-10-02]
-        // Populate profile values if they are empty - see BAZ-4716  [Jon Aquino 2007-10-02]
-        XG_UserHelper::setFullName($profile, $_POST['fullName'], $profile->fullName == $profile->screenName || ! mb_strlen($profile->fullName));
+        // The account and the User object always have the same values, because the account belongs to this network alone
+        XG_UserHelper::setFullName($profile, $_POST['fullName'], true);
         if ($_POST['photo'] && ! $_POST['photo:status']) { // Works with both simple file field and BazelImagePicker [Jon Aquino 2007-09-21]
-            XG_UserHelper::setThumbnailFromPostParameter($profile, 'photo', $newNingUser, ! $newAppUser);
+            XG_UserHelper::setThumbnailFromPostParameter($profile, 'photo', ! $newAppUser);
         } else {
             // only set image if it doesn't already exist
             if (!$user->my->thumbnailUrl) { // [skip-Syntax7Test]
-                XG_UserHelper::setThumbnailFromDefaultAvatarOrProfile($profile, $user);
+                XG_UserHelper::setThumbnailFromProfile($profile, $user);
             }
         }
         if ($_POST['aboutQuestionsShown'] == 'Y') {
             $gender = array('m' => 'm', 'f' => 'f');
-            XG_UserHelper::setGender($profile, $gender[$_POST['gender']], ! $profile->gender);
+            XG_UserHelper::setGender($profile, $gender[$_POST['gender']], true);
             $birthdate = self::toBirthdate($_POST);
-            XG_UserHelper::setBirthdate($profile, $birthdate, ! $profile->birthdate);
-            XG_UserHelper::setLocation($profile, $_POST['location'], ! $profile->location);
-            XG_UserHelper::setCountry($profile, $_POST['country'], ! $profile->country);
+            XG_UserHelper::setBirthdate($profile, $birthdate, true);
+            XG_UserHelper::setLocation($profile, $_POST['location'], true);
+            XG_UserHelper::setCountry($profile, $_POST['country'], true);
             $user->my->displayAge = $_POST['doNotDisplayAge'] ? 'N' : 'Y';
             $user->my->displayGender = $_POST['doNotDisplayGender'] ? 'N' : 'Y';
         } else {

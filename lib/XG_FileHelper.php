@@ -5,6 +5,9 @@
  */
 class XG_FileHelper {
 
+    /** Types of pictures that members can upload and that every browser can show. */
+    public static $imageTypes = array('image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/bmp');
+
     /**
      * Creates (and saves) an UploadedFile content object.
      *
@@ -18,7 +21,7 @@ class XG_FileHelper {
         $file->my->mozzle = W_Cache::current('W_Widget')->dir;
         $file->set('data', $_POST[$postVariableName], XN_Attribute::UPLOADEDFILE);
         $file->save();
-        return array($file, self::basename($_POST[$postVariableName]), $_POST[$postVariableName . ':size'], $_POST[$postVariableName] . ':type');
+        return array($file, self::basename($_POST[$postVariableName]), $_POST[$postVariableName . ':size'], $_POST[$postVariableName . ':type']);
     }
 
 
@@ -30,9 +33,7 @@ class XG_FileHelper {
      * @return boolean  Whether the $_POST object is a valid image type
      */
     public static function isValidImageType($postVariableName, $validTypes = null) {
-        if (!is_array($validTypes)) {
-            $validTypes = array('image/jpeg','image/pjpeg','image/gif','image/png','image/x-png','image/bmp');
-        }
+        if (! is_array($validTypes)) { $validTypes = self::$imageTypes; }
         if ($_POST[$postVariableName] && $_POST[$postVariableName . ':status'] != 0) {
             return false;
         }
@@ -73,52 +74,17 @@ class XG_FileHelper {
     }
 
     /**
-     * Adds height and width parameters to an image's API URL and optionally
-     *   constrains either or both of those parameters maintaining aspect ratio
+     * Returns the address of a copy of a picture that fits in the given size and keeps its shape.
+     * Pictures on other websites are returned unchanged.
      *
-     * @param $imageUrl string an image's API URL ('http://api.ning.com/files/...')
-     * @param $maxWidth integer (Optional) The maximum width to which to
-     * 		constrain the image
-     * @param $maxHeight integer (Optional) The maximum height
-     * @return string a modified URL with dimensions as specified
+     * @param $imageUrl string  the address of the picture
+     * @param $maxWidth integer  the largest width in pixels, or null
+     * @param $maxHeight integer  the largest height in pixels, or null
+     * @return string  the address of the copy
      */
-    public static function setImageUrlDimensions($imageUrl, $maxWidth = NULL, $maxHeight = NULL) {
-        //  Get image dimensions.  Retrieve the actual image if necessary.
-        $width = $height = NULL;
-        if (preg_match('@\Wwidth=(\d+)@u', $imageUrl, $matches)) {
-            $width = $matches[1];
-        }
-        if (preg_match('@\Wheight=(\d+)@u', $imageUrl, $matches)) {
-            $height = $matches[1];
-        }
-
-        if ($width === NULL || $height === NULL) {
-            //  Get the actual dimensions by retrieving the image
-            $imageInfo = getimagesize($imageUrl);
-            if (! $imageInfo) {
-                return $imageUrl;
-            }
-            $width = $imageInfo[0];
-            $height = $imageInfo[1];
-        }
-
-        //  Now constrain the image dimensions if requested and necessary
-        if (($maxWidth && $width > $maxWidth) || ($maxHeight && $height > $maxHeight)) {
-            $ratio = (float) $width / (float) $height;
-            if ($maxWidth) {
-                $widthRatio = (float) $width / (float) $maxWidth;
-            }
-            if ($maxHeight) {
-                $heightRatio = (float) $height / (float) $maxHeight;
-            }
-            //  Scale by the larger factor (the greater reduction)
-            $scale = max($widthRatio, $heightRatio);
-            $width = floor($width / $scale);
-            $height = floor($height / $scale);
-        }
-        $imageUrl = XG_HttpHelper::addParameter($imageUrl, 'width', $width);
-        $imageUrl = XG_HttpHelper::addParameter($imageUrl, 'height', $height);
-        return $imageUrl;
+    public static function setImageUrlDimensions($imageUrl, $maxWidth = null, $maxHeight = null) {
+        if (strpos(Collective_Request::ownAddress($imageUrl), '/files/') === false) { return $imageUrl; }
+        return XG_HttpHelper::addParameters($imageUrl, array('width' => $maxWidth, 'height' => $maxHeight, 'crop' => null));
     }
 
     /**

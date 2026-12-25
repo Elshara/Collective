@@ -341,17 +341,11 @@ class Index_InvitationHelper {
     /**
      * Returns the error message corresponding to the given error code.
      *
-     * @param $errorCode string  error code returned by XN_ContactImportService, XN_ContactImportResult, XN_Invitation, or XN_Job
+     * @param $errorCode string  error code returned by XN_Invitation or XN_Job
      * @return string  the HTML error message
      */
     public static function errorMessage($errorCode) {
-        switch ($errorCode) {
-            case 'contact-import:2': return xg_html('IMPORT_FAILED');
-            case 'contact-import:auth:4': return xg_html('LOGIN_FAILED');
-            case 'contact-import:data:1': return xg_html('UNABLE_TO_FIND_EMAIL');
-            case 'contact-import:data:3': return xg_html('CANNOT_READ_VCARDS');
-            default: return xg_html('ERROR_OCCURRED');
-        }
+        return xg_html('ERROR_OCCURRED');
     }
 
     /**

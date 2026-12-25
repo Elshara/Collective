@@ -76,7 +76,7 @@ class Index_AdminController extends W_Controller {
         /* Default profile icon */
         $defaultAvatarUrl = W_Cache::getWidget('main')->config['defaultAvatarUrl'];
         if (!$defaultAvatarUrl) {
-            $defaultAvatarUrl = xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/avatar.png'));
+            $defaultAvatarUrl = xg_cdn('/xn_resources/instances/main/gfx/avatar.svg');
         }
         $this->defaultAvatar = XG_HttpHelper::addParameters($defaultAvatarUrl, array('width' => 64, 'height' => 64, 'crop' => '1:1'));
 

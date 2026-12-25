@@ -743,7 +743,7 @@ function xg_url($url = true, $args = '', $options = 'abs') {
             if (isset($i['pass'])) { $abs .= ":$i[pass]"; }
             $abs .= '@';
         }
-        $abs .= isset($i['host']) ? $i['host'] : $_SERVER['HTTP_HOST'];
+        $abs .= isset($i['host']) ? $i['host'] . (isset($i['port']) ? ':' . $i['port'] : '') : $_SERVER['HTTP_HOST'];
         $rel = isset($i['path']) ? $i['path'] : '/';
     }
 

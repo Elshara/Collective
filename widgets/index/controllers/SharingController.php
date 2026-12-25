@@ -20,7 +20,7 @@ class Index_SharingController extends W_Controller {
      *     sent - whether messages were just sent
      *     noAddressesFound - whether the address import found 0 addresses
      *
-     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, webAddressBook, or emailApplication
+     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
     public function action_share($formToOpen = 'enterEmailAddresses', $errors = array()) {
@@ -85,7 +85,7 @@ class Index_SharingController extends W_Controller {
             $this->message = xg_html('YOU_MUST_BE_SIGNED');
             return;
         }
-        if (! $_POST['url']) {
+        if (! $_POST['url'] || Collective_Request::ownAddress($_POST['url']) !== $_POST['url']) {
             $this->message = xg_html('URL_MUST_BE_SPECIFIED');
             return;
         }
@@ -165,13 +165,6 @@ class Index_SharingController extends W_Controller {
      *
      * or
      *
-     *     form - "webAddressBook"
-     *     emailLocalPart - the part of the email address before the "@"
-     *     emailDomain - the part of the email address after the "@"
-     *     password - the password for the email address
-     *
-     * or
-     *
      *     form - "emailApplication"
      *     file - a file containing CSV or VCF data
      */
@@ -212,12 +205,6 @@ class Index_SharingController extends W_Controller {
                 		'docTitle' => $_GET['title'],
                 		'shareType' => $_GET['type']));
                 $this->redirectTo('share', 'sharing', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'], array('sent' => 1)));
-                break;
-
-            case 'webAddressBook':
-                $result = Index_InvitationFormHelper::processWebAddressBookForm();
-                if ($result['errorHtml']) { return $this->forwardTo('share', 'sharing', array('webAddressBook', array($result['errorHtml']))); }
-                $this->redirectTo($result['target']);
                 break;
 
             case 'emailApplication':

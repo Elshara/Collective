@@ -22,7 +22,7 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      *     noAddressesFound - whether the address import found 0 addresses
      *     creatingGroup - whether the group has just been created
      *
-     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, webAddressBook, or emailApplication
+     * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
     public function action_new($formToOpen = 'enterEmailAddresses', $errors = array()) {
@@ -76,13 +76,6 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      *
      * or
      *
-     *     form - "webAddressBook"
-     *     emailLocalPart - the part of the email address before the "@"
-     *     emailDomain - the part of the email address after the "@"
-     *     password - the password for the email address
-     *
-     * or
-     *
      *     form - "emailApplication"
      *     file - a file containing CSV or VCF data
      */
@@ -122,15 +115,6 @@ class Groups_InvitationController extends XG_GroupEnabledController {
                 } else {
                     $this->redirectTo('new', 'invitation', array('sent' => 1, 'groupId' => XG_GroupHelper::currentGroupId()));
                 }
-                break;
-
-            case 'webAddressBook':
-                $result = Index_InvitationFormHelper::processWebAddressBookForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('webAddressBook', array($result['errorHtml']))); }
-                if ($_GET['creatingGroup']) {
-                    $result['target'] = XG_HttpHelper::addParameter($result['target'],'creatingGroup',1);
-                }
-                $this->redirectTo($result['target']);
                 break;
 
             case 'emailApplication':

@@ -57,34 +57,25 @@ class XG_UserHelper {
     }
 
     /**
-     * Sets the avatar on the profile object, the User object, or both.
+     * Stores a picture of a person that was uploaded with a form. The account and the User object refer to the same file.
      *
-     * @param $profile XN_Profile  the profile of the user to update
-     * @param $postParameterName string  the name of the post variable containing the upload, e.g., 'photo'
-     * @param $updateProfile boolean  whether to update the profile object
-     * @param $createActivityLogItem boolean  whether to create an activity log item for this change
+     * @param $profile XN_Profile  the person, who is saved by the caller
+     * @param $postParameterName string  the name of the form field with the file, e.g., 'photo'
+     * @param $createActivityLogItem boolean  whether to tell others about the new picture
      */
-    public static function setThumbnailFromPostParameter($profile, $postParameterName, $updateProfile, $createActivityLogItem = true) {
+    public static function setThumbnailFromPostParameter($profile, $postParameterName, $createActivityLogItem = true) {
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (1137980255)'); }
-        if (! $profile) { return null; }
+        if (! $profile) { return; }
         $user = User::loadOrRetrieveIfLoaded($profile);
-        if ($updateProfile) { $profile->thumbnailUrl = $_POST[$postParameterName]; }
-        if ($user) {
-            if ($user->my->thumbnailId) {
-                // store for later deletion BAZ-5374
-                $user->my->previousThumbnailId = $user->my->thumbnailId;
-            }
-            XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-            list($uploadedFile, $filename, $fileSize, $mimeType) = XG_FileHelper::createUploadedFileObject($postParameterName);
-            // Note that storing the URL is sub-optimal, as the URL may change in the future.
-            // If it did change, we would need to run some migration script to update all networks.
-            // But I talked with Martin and he said it is a reasonable solution for now. [Jon Aquino 2007-09-24]
-            $user->my->thumbnailUrl = XG_HttpHelper::addParameters($uploadedFile->fileUrl('data'), array('width' => null, 'height' => null, 'size' => null));
-            $user->my->thumbnailId = $uploadedFile->id;
-            if ($createActivityLogItem) {
-                self::addProfilePhotoChangeToActivityLog($user);
-            }
-        }
+        if (! $user) { $profile->thumbnailUrl = $_POST[$postParameterName]; return; }
+        // Deleted when the new picture has been saved [BAZ-5374]
+        if ($user->my->thumbnailId) { $user->my->previousThumbnailId = $user->my->thumbnailId; }
+        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
+        list($uploadedFile) = XG_FileHelper::createUploadedFileObject($postParameterName);
+        $user->my->thumbnailUrl = $uploadedFile->fileUrl('data');
+        $user->my->thumbnailId = $uploadedFile->id;
+        $profile->thumbnailUrl = $user->my->thumbnailUrl;
+        if ($createActivityLogItem) { self::addProfilePhotoChangeToActivityLog($user); }
     }
 
     /**
@@ -106,220 +97,38 @@ class XG_UserHelper {
     }
 
     /**
-     * Sets the avatar on the User object to a default avatar for the network.
+     * Uses the picture of the account for the User object as well. Somebody without a picture gets none:
+     * the network's default picture is shown as long as there is no other one, see getThumbnailUrl().
      *
-     * @param XN_Profile $profile  the profile of the user to update
-     * @param User       $user     User object to update avatar for
-     * @return void
+     * @param $profile XN_Profile  the person
+     * @param $user XN_Content|W_Content  the person's User object, which is saved by the caller
      */
-    public static function setThumbnailFromDefaultAvatarOrProfile($profile, $user) {
-        if (! $profile || ! $user) { return null; }
-        $widget = W_Cache::getWidget('main');
-        if ($widget->config['defaultAvatarUrl'] && self::hasDefaultNingAvatar($profile)) {
-            self::setThumbnailFromUrl($profile, $user, $widget->config['defaultAvatarUrl']);
-        } else {
-            self::setThumbnailFromProfile($profile);
-        }
-    }
-
-
-    /**
-     * Sets the avatar on the User object to the image in the profile object.
-     *
-     * @param $profile XN_Profile  the profile of the user to update
-     */
-    public static function setThumbnailFromProfile($profile) {
-        if (! $profile) { return null; }
-        $user = User::loadOrRetrieveIfLoaded($profile);
-        if (! $user) { return null; }
-
-        // try three times; workaround for BAZ-5029
-        $ok = self::setThumbnailFromProfileProper($profile, $user);
-        if (! $ok) {
-            $ok = self::setThumbnailFromProfileProper($profile, $user);
-        }
-        if (! $ok) {
-            $ok = self::setThumbnailFromProfileProper($profile, $user);
-        }
+    public static function setThumbnailFromProfile($profile, $user) {
+        if ($profile && $user && $profile->hasPicture()) { $user->my->thumbnailUrl = $profile->thumbnailUrl; }
     }
 
     /**
-     * Returns whether the user's avatar is not corrupt.
-     *
-     * @param $user XN_Content|W_Content  the User object whose thumbnail to examine
-     * @param $log boolean  whether to log bad thumbnail data
-     * @return boolean  false if corruption is detected.
-     * @see BAZ-5029
-     */
-    public static function isThumbnailDataOk($user, $log = true) {
-        $data = file_get_contents($user->my->thumbnailUrl);
-        $ok = self::isThumbnailDataOkProper($data);
-        if (!$ok && $log) {
-            error_log('BAZ-5029'
-                    . ', Screen Name: ' . $user->title
-                    . ', Current URL: ' . XG_HttpHelper::currentURL()
-                    . ', Referrer: ' . $_SERVER['HTTP_REFERER']
-                    . ', Avatar URL: ' . $user->my->thumbnailUrl
-                    . ', Avatar Data: ' . $data);
-            $x = new Exception();
-            error_log("Stack Trace:\n" . $x->getTraceAsString());
-        }
-        return $ok;
-    }
-
-    /**
-     * Returns whether the user's avatar is not corrupt.
-     *
-     * @param $thumbnailData string  the binary data for the thumbnail
-     * @return boolean  false if corruption is detected.
-     * @see BAZ-5029
-     */
-    protected static function isThumbnailDataOkProper(&$thumbnailData) {
-        return $thumbnailData && strpos($thumbnailData, 'i:') !== 0;
-    }
-
-
-    /**
-     * determines whether the XN_Profile has the default Ning.com 'gray man' profile based on
-     * whether the request for the avatar without the 'default' param returns a 404
-     *
-     * @param XN_Profile $profile  the profile of the user to update
-     * @param boolean  whether the avatar is the default or not
-     */
-    public static function hasDefaultNingAvatar($profile) {
-        $url = XG_HttpHelper::addParameters($profile->thumbnailUrl(50, 50), array('width' => null, 'height' => null, 'size' => null));
-        $url = XG_HttpHelper::removeParameter($url, 'default');
-        try {
-            $data = XN_REST::get($url);
-        } catch (Exception $e) {
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * Sets the avatar on the User object to the image from a url.
-     *
-     * @param XN_Profile $profile  the profile of the user to update
-     * @param XN_Content|W_Content $user  the associated User object
-     * @param string $url  the url of the avatar
-     * @param boolean  whether the operation succeeded
-     */
-    public static function setThumbnailFromUrl($profile, $user, $url) {
-        try {
-            $data = XN_REST::get($url);
-        } catch (Exception $e) {
-            return false;
-        }
-        if (! self::isThumbnailDataOkProper($data)) { return false; }
-        $headers = XN_REST::getLastResponseHeaders();
-        $contentType = $headers['Content-Type'] ? $headers['Content-Type'] : self::imageMimeType($data);
-        if (! $contentType) { return false; }
-        if ($contentType == 'image/null') { return false; } // BAZ-5507 [Jon Aquino 2007-12-07]
-
-        // BAZ-5031 test [Jon Aquino 2007-10-18]
-        if (mb_strlen($_GET['test_thumbnail_failure_probability'])) {
-            if (mb_strpos(XN_AtomHelper::$DOMAIN_SUFFIX, 'xna') === false) { xg_echo_and_throw('Only works on XNA'); }
-            if (mt_rand(0, 100) < $_GET['test_thumbnail_failure_probability']) {
-                $data = 'i:1192628831;';
-                echo 'Setting bad avatar data . . .<br/>';
-            }
-        }
-        $response = XN_REST::post( '/content?binary=true&type=UploadedFile', $data, $contentType);
-        $uploadedFile = XN_AtomHelper::loadFromAtomFeed($response, 'XN_Content');
-        $uploadedFile->isPrivate = XG_App::appIsPrivate();
-        $uploadedFile->my->mozzle = W_Cache::current('W_Widget')->dir;
-        $uploadedFile->save();
-        $user->my->thumbnailUrl = XG_HttpHelper::addParameters($uploadedFile->fileUrl('data'), array('width' => null, 'height' => null, 'size' => null));
-        $user->my->thumbnailId = $uploadedFile->id;
-        return self::isThumbnailDataOk($user);
-    }
-
-    /**
-     * Sets the avatar on the User object to the image in the profile object.
-     *
-     * @param XN_Profile $profile  the profile of the user to update
-     * @param XN_Content|W_Content $user  the associated User object
-     * @param boolean  whether the operation succeeded
-     */
-    public static function setThumbnailFromProfileProper($profile, $user) {
-        $url = XG_HttpHelper::addParameters($profile->thumbnailUrl(50, 50), array('width' => null, 'height' => null, 'size' => null));
-        return self::setThumbnailFromUrl($profile, $user, $url);
-    }
-
-    /**
-     * Returns the MIME type for the given image data.
-     *
-     * @param $data  the binary data for the image
-     * @return string  the MIME type, e.g., image/png
-     */
-    protected static function imageMimeType(&$data) {
-        $tempFilePath = tempnam(NF_APP_BASE . '/xn_private/xn_volatile/', 'image-mime-type-');
-        file_put_contents($tempFilePath, $data);
-        $imageInfo = getimagesize($tempFilePath);
-        unlink($tempFilePath);
-        return $imageInfo['mime'];
-    }
-
-    /**
-     * Returns the avatar URL on the profile object or the User object.
+     * Returns the address of a person's picture: the one that the person has chosen, or the default picture of the network.
      *
      * @param $profile XN_Profile  the profile of the user
      * @param $width integer  an optional width for the returned image url
      * @param $height integer  an optional height for the returned image url
-	 * @param $useNetworkDefault boolean	If profile doesn't have a network avatar and has a default ning avater, use default network avatar instead.
      * @return string  the URL for the user's photo
      */
-    public static function getThumbnailUrl($profile, $width = null, $height = null, $useNetworkDefault = false) {
+    public static function getThumbnailUrl($profile, $width = null, $height = null) {
         if (! $profile) { return null; }
         $user = User::loadOrRetrieveIfLoaded($profile);
-        if ($user && $user->my->syncdWithProfile == 'Y') {
-            if (!$user->my->thumbnailUrl) {
-                if (!$user->my->thumbnailId) {
-                    // fallback to XN_Profile
-                } else {
-                    try {
-                        $thumbnail = XN_Content::load($user->my->thumbnailId);
-                        $user->my->thumbnailUrl = $thumbnail->fileUrl();
-                    } catch(XN_Exception $e) {
-                        $user->my->thumbnailId = '';
-                    }
-                    $user->save();
-                }
-            }
-            if ($user->my->thumbnailUrl) {
-                /* Support XN_Profile::PRESERVE_ASPECT_RATIO (BAZ-4640) */
-                $opts = array();
-                if ((! is_null($width)) && ($width !== XN_Profile::PRESERVE_ASPECT_RATIO)) {
-                    $opts['width'] = $width;
-                }
-                if ((! is_null($width)) && ($height !== XN_Profile::PRESERVE_ASPECT_RATIO)) {
-                    $opts['height'] = $height;
-                }
-                /* Make sure the image is nice and square (BAZ-4921) */
-                $opts['crop'] = '1:1';
-                return XG_HttpHelper::addParameters($user->my->thumbnailUrl, $opts);
-            }
+        $picture = $user ? $user->my->thumbnailUrl : null;
+        if (! $picture) {
+            if (! $profile instanceof XN_Profile) { $profile = XN_Profile::load($profile->title); }
+            $picture = $profile->hasPicture() ? null : W_Cache::getWidget('main')->config['defaultAvatarUrl'];
+            if (! $picture) { return $profile->thumbnailUrl($width, $height); }
         }
-
-        // TODO: this happens when user has thumbnailId but doesn't have thumbnailUrl. In this case
-        if (!$profile instanceof XN_Profile) {
-               $profile = XN_Profile::load($profile->title);
-        }
-        // if the network has a default avatar, return that, otherwise default to the profile->thumbnailUrl
-		if ($useNetworkDefault && ($defaultAvatarUrl = W_Cache::getWidget('main')->config['defaultAvatarUrl']) && self::hasDefaultNingAvatar($profile)) {
-            $opts = array();
-            if ((! is_null($width)) && ($width !== XN_Profile::PRESERVE_ASPECT_RATIO)) {
-                $opts['width'] = $width;
-            }
-            if ((! is_null($width)) && ($height !== XN_Profile::PRESERVE_ASPECT_RATIO)) {
-                $opts['height'] = $height;
-            }
-            $opts['crop'] = '1:1';
-            return XG_HttpHelper::addParameters($defaultAvatarUrl, $opts);
-        } else {
-            return  $profile->thumbnailUrl($width, $height);
-        }
+        $parameters = array();
+        if ($width !== null && $width !== XN_Profile::PRESERVE_ASPECT_RATIO) { $parameters['width'] = $width; }
+        if ($height !== null && $height !== XN_Profile::PRESERVE_ASPECT_RATIO) { $parameters['height'] = $height; }
+        $parameters['crop'] = '1:1'; // the picture must be a square [BAZ-4921]
+        return XG_HttpHelper::addParameters($picture, $parameters);
     }
 
     /**

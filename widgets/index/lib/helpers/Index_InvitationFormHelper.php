@@ -75,73 +75,6 @@ class Index_InvitationFormHelper {
     }
 
     /**
-     * Handles the submission of the Web Address Book form
-     *
-     * Expected GET params:
-     *     id - content object ID for share; null for invite
-     *     groupId - the content ID of the associated Group, or null if none.
-     *     eventId - the content ID of the associated Event, or null if none.
-     *
-     * Expected POST variables:
-     *     emailLocalPart - the part of the email address before the "@"
-     *     emailDomain - the part of the email address after the "@"
-     *     password - the password for the email address
-     *
-     * @return array  an array containing:
-     *     errorHtml - HTML error message, if an error occurs
-     *     target - URL to go to, if no error occurs
-     */
-    public static function processWebAddressBookForm() {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
-        XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-        // Keep client-side and server-side validations in sync [Jon Aquino 2007-10-27]
-        if (! $_POST['emailLocalPart']) { return array('errorHtml' => xg_html('PLEASE_ENTER_EMAIL_ADDRESS')); }
-        if (! $_POST['emailDomain']) { return array('errorHtml' => xg_html('PLEASE_SELECT_SECOND_PART')); }
-        if (mb_strpos($_POST['emailLocalPart'], '@') !== false) { return array('errorHtml' => xg_html('AT_SYMBOL_NOT_ALLOWED')); }
-        if ($_POST['emailDomain'] == '(other)') { return array('errorHtml' => xg_html('SORRY_WE_DO_NOT_SUPPORT')); }
-        if (! $_POST['password']) { return array('errorHtml' => xg_html('PLEASE_ENTER_PASSWORD_FOR_EMAIL', xnhtmlentities($_POST['emailLocalPart'] . '@' . $_POST['emailDomain']))); }
-        $result = self::getImportService($_POST['emailDomain'])->import($_POST['emailLocalPart'] . '@' . $_POST['emailDomain'], $_POST['password']);
-        if (Index_InvitationHelper::isErrorArray($result)) { return array('errorHtml' => Index_InvitationHelper::errorMessage(key($result))); }
-        $currentRoute = XG_App::getRequestedRoute();
-        $finalTarget = XG_GroupHelper::buildUrl($currentRoute['widgetName'], $currentRoute['controllerName'], 'editContactList', array('id' => $_GET['id'], 'groupId' => XG_GroupHelper::currentGroupId(), 'eventId' => $_GET['eventId']));
-        if ($result->status == XN_ContactImportResult::IN_PROGRESS) {
-            return array('target' => W_Cache::getWidget('main')->buildUrl('invitation', 'waitForImport', array('jobId' => $result->id, 'target' => $finalTarget)));
-        }
-        return array('target' => XG_HttpHelper::addParameters($finalTarget, array('contactListId' => ContactList::create(self::importedContactsToContactList(self::allImportedContacts($result)))->id)));
-    }
-
-    /**
-     * Returns all contacts in the given contact-import result, automatically
-     * paging if there are more than 5000.
-     *
-     * @param XN_ContactImportResult  response from an XN_ContactImportService
-     * @return array  an array of XN_ImportedContact objects, or an array of error messages
-     */
-    public static function allImportedContacts($contactImportResult) {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationHelper.php');
-        $importedContacts = array();
-        $start = 0;
-        do {
-            $result = $contactImportResult->importedContacts($start, $start + 5000);
-            if (Index_InvitationHelper::isErrorArray($result)) { return $result; }
-            $importedContacts = array_merge((array) $importedContacts, (array) $result);
-            $start += 5000;
-        } while(count($importedContacts) < $contactImportResult->size);
-        return $importedContacts;
-    }
-
-    /**
-     * Returns the XN_ContactImportService corresponding to the specified email domain.
-     *
-     * @param $emailDomain string  the part of the email address after the "@"
-     * @return string XN_ContactImportService  the service for loading email addresses
-     */
-    protected static function getImportService($emailDomain) {
-        $importServices = XN_ContactImportService::listServices();
-        return $importServices[self::$emailDomainsAndServiceCodes[$emailDomain]];
-    }
-
-    /**
      * Handles the submission of the Email Application form
      *
      * Expected GET params:
@@ -160,39 +93,16 @@ class Index_InvitationFormHelper {
         XG_App::includeFileOnce('/lib/XG_FileHelper.php');
         if (! $_POST['file']) { return array('errorHtml' => xnhtmlentities(XG_FileHelper::uploadErrorMessage(4))); }
         if ($_POST['file:status']) { return array('errorHtml' => xnhtmlentities(XG_FileHelper::uploadErrorMessage($_POST['file:status']))); }
-        $data = XN_Request::uploadedFileContents($_POST['file']);
-        $importServices = XN_ContactImportService::listServices();
-        if (self::isVCardData($data)) {
-            if (! $importServices['vcf']) { return array('errorHtml' => xg_html('VCARD_IMPORT_UNAVAILABLE')); }
-            $result = $importServices['vcf']->import($data);
-        } else {
-            if (! $importServices['csv']) { return array('errorHtml' => xg_html('CSV_IMPORT_UNAVAILABLE')); }
-            $result = $importServices['csv']->import($data);
+        $contactList = array();
+        foreach (Collective_Contacts::read(XN_Request::uploadedFileContents($_POST['file'])) as $emailAddress => $name) {
+            if (strcasecmp(XN_Profile::current()->email, $emailAddress) !== 0) { $contactList[] = array('name' => $name, 'emailAddress' => $emailAddress); }
         }
-        if (Index_InvitationHelper::isErrorArray($result)) { return array('errorHtml' => Index_InvitationHelper::errorMessage(key($result))); }
         $currentRoute = XG_App::getRequestedRoute();
-        $finalTarget = XG_GroupHelper::buildUrl($currentRoute['widgetName'], $currentRoute['controllerName'], 'editContactList', array('id' => $_GET['id'], 'groupId' => XG_GroupHelper::currentGroupId(), 'eventId' => $_GET['eventId']));
-        if ($result->status == XN_ContactImportResult::IN_PROGRESS) {
-            return array('target' => W_Cache::getWidget('main')->buildUrl('invitation', 'waitForImport', array('jobId' => $result->id, 'target' => $finalTarget)));
-        }
-        return array('target' => XG_HttpHelper::addParameters($finalTarget, array('contactListId' => ContactList::create(self::importedContactsToContactList(self::allImportedContacts($result)))->id)));
-    }
-
-    /**
-     * Returns whether the data looks like VCard data.
-     *
-     * @param $data string  contents of the uploaded file
-     * @return boolean  whether the data is vcf (Virtual Card File) format
-     */
-    protected static function isVCardData(&$data) {
-        // First 100 bytes, as stripos seems to be pass-by-value and $data may be large;
-        // otherwise we may run out of memory [Jon Aquino 2007-12-11]
-        $firstBytes = substr($data, 0, 100);
-        return stripos($firstBytes, mb_convert_encoding('begin:vcard', 'UTF-8')) !== false ||
-                stripos($firstBytes, mb_convert_encoding('begin:vcard', 'UTF-16BE')) !== false ||
-                stripos($firstBytes, mb_convert_encoding('begin:vcard', 'UTF-16LE')) !== false ||
-                stripos($firstBytes, mb_convert_encoding('begin:vcard', 'UTF-32BE')) !== false ||
-                stripos($firstBytes, mb_convert_encoding('begin:vcard', 'UTF-32LE')) !== false;
+        return array('target' => XG_GroupHelper::buildUrl($currentRoute['widgetName'], $currentRoute['controllerName'], 'editContactList', array(
+                'id' => $_GET['id'],
+                'groupId' => XG_GroupHelper::currentGroupId(),
+                'eventId' => $_GET['eventId'],
+                'contactListId' => ContactList::create($contactList)->id)));
     }
 
     /**
@@ -341,57 +251,6 @@ class Index_InvitationFormHelper {
         }
         return $pseudoEmailAddresses;
     }
-
-    /**
-     * Converts the XN_ImportedContact to contact-list format.
-     * If a contact matches the current user's email address, it is skipped.
-     *
-     * @param $importedContacts array  an array of XN_ImportedContact objects
-     * @return array  an array of contacts, each an array with keys "name" and "emailAddress"
-     */
-    public static function importedContactsToContactList($importedContacts) {
-        $currentUserEmail = XN_Profile::current()->email;
-        $contactList = array();
-        foreach ($importedContacts as $importedContact) {
-            if (strcasecmp($currentUserEmail, $importedContact->email) === 0) { continue; }
-            $contactList[] = array('name' => $importedContact->name, 'emailAddress' => $importedContact->email);
-        }
-        return $contactList;
-    }
-
-    /**
-     * Returns the email domains corresponding to the available contact-import services.
-     *
-     * @return array  domain => domain, e.g., gmail.com => gmail.com
-     */
-    public static function getEmailDomains() {
-        return self::getEmailDomainsProper(XN_ContactImportService::listServices());
-    }
-
-    /**
-     * Returns the email domains corresponding to the given contact-import services.
-     *
-     * @param $importServices array  an array of XN_ContactImportServices, keyed by code, e.g., gmail
-     * @return array  domain => domain, e.g., gmail.com => gmail.com
-     */
-    protected static function getEmailDomainsProper($importServices) {
-        $emailDomains = array();
-        foreach (self::$emailDomainsAndServiceCodes as $emailDomain => $serviceCode) {
-            if ($importServices[$serviceCode]) { $emailDomains[$emailDomain] = $emailDomain; }
-        }
-        return $emailDomains;
-    }
-
-    /** Mapping of webmail domains to XN_ContactImportService codes */
-    protected static $emailDomainsAndServiceCodes = array(
-            'aol.com' => 'aol',
-            'gmail.com' => 'gmail',
-            'hotmail.com' => 'hotmail',
-            'hotmail.co.uk' => 'hotmail',
-            'msn.com' => 'hotmail',
-            'yahoo.com' => 'yahoo',
-            'yahoo.co.uk' => 'yahoo',
-            'yahoo.ca' => 'yahoo');
 
     /**
      * Creates a name based on the given email address.

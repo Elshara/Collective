@@ -704,8 +704,7 @@ class User extends W_Model {
 
             // unlock if we have the lock
             if ($haveLock) { XG_LockHelper::unlock($lockKey); }
-            XG_UserHelper::setThumbnailFromDefaultAvatarOrProfile($profile, $user);
-            // Merge the existing black list with the screenName
+            XG_UserHelper::setThumbnailFromProfile($profile, $user);
         }
         self::$screenNameToUserMap[mb_strtolower($screenName)] = $user;
         if ($user->id && ! $user->my->fullName) { // [skip-Syntax7Test]
@@ -730,11 +729,6 @@ class User extends W_Model {
         // BAZ-4567: sync current user's profile if necessary
         if ($user->id && XN_Profile::current()->isLoggedIn() && ($user->title == XN_Profile::current()->screenName)) {
             User::syncWithProfile($user, XN_Profile::current());
-        }
-        // BAZ-4982: fix improperly syncd avatar urls  [Jon Aquino 2007-10-15]
-        if ($user->id && ! $user->my->thumbnailId && XG_Cache::lock('avatar-sync-' . $user->title)) {
-            XG_UserHelper::setThumbnailFromDefaultAvatarOrProfile($profile, $user);
-            $user->save();
         }
     }
 
@@ -1508,7 +1502,7 @@ class User extends W_Model {
         if (! $profile) { return false; }
         if (! XG_Cache::lock('profile-sync-' . $profile->screenName)) { return false; };
         if ($user instanceof XN_Content) { $user = W_Content::create($user); }
-        if (! $user->my->thumbnailId) { XG_UserHelper::setThumbnailFromDefaultAvatarOrProfile($profile, $user); }
+        if (! $user->my->thumbnailUrl) { XG_UserHelper::setThumbnailFromProfile($profile, $user); }
         $gender = array('m' => 'm', 'f' => 'f'); // Map 'x' to null [Jon Aquino 2007-09-13]
         foreach (array('gender','birthdate','location','country') as $field) {
             if (mb_strlen($profile->$field)) {

@@ -1,0 +1,250 @@
+<?php
+/**
+ * A person who uses the network through its web pages, without JavaScript: follows links, fills in forms, uploads files.
+ *
+ * Every page is checked: a server error, a PHP message in the page or an unexpected status ends the test.
+ */
+class Visitor {
+
+    /** Name in error messages */
+    public $name;
+    /** Address of the network, without a slash at the end */
+    public $origin;
+    /** The page that was opened last: status, headers, body, and its address after redirects */
+    public $status, $headers = array(), $body = '', $url = '';
+    /** Addresses that redirects passed through */
+    public $redirects = array();
+    /** All pages opened by all visitors: address => status */
+    public static $log = array();
+    private $cookies;
+    private $document;
+
+    public function __construct($name, $origin) {
+        $this->name = $name;
+        $this->origin = rtrim($origin, '/');
+        $this->cookies = tempnam(sys_get_temp_dir(), 'visitor');
+        register_shutdown_function(function () { @unlink($this->cookies); });
+    }
+
+    /** Opens a page. */
+    public function open($path, $expectedStatus = 200) {
+        return $this->request('GET', $path, null, $expectedStatus);
+    }
+
+    /** Sends data without a form, as scripts of the network do. */
+    public function post($path, array $data = array(), $expectedStatus = 200, $headers = array()) {
+        return $this->request('POST', $path, $data, $expectedStatus, $headers);
+    }
+
+    public function request($method, $path, $data = null, $expectedStatus = 200, $headers = array()) {
+        $from = $this->url;
+        $url = $this->absolute($path);
+        $this->redirects = array();
+        for ($i = 0; ; $i++) {
+            $this->send($method, $url, $data, $headers);
+            self::$log[$method . ' ' . $url] = $this->status;
+            if (! in_array($this->status, array(301, 302, 303, 307, 308))) { break; }
+            if ($i === 8) { throw new RuntimeException("$this->name: too many redirects at $url"); }
+            $this->redirects[] = $url;
+            $url = $this->absolute($this->headers['location']);
+            if ($this->status < 307) { $method = 'GET'; $data = null; }
+        }
+        $this->url = $url;
+        $this->document = null;
+        $this->check($expectedStatus, "$method $path" . ($from ? " (after $from)" : ''));
+        return $this;
+    }
+
+    private function send($method, $url, $data, $headers) {
+        $curl = curl_init($url);
+        $this->headers = array();
+        curl_setopt_array($curl, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_COOKIEJAR => $this->cookies,
+            CURLOPT_COOKIEFILE => $this->cookies,
+            CURLOPT_TIMEOUT => 60,
+            CURLOPT_PROXY => '',
+            CURLOPT_ENCODING => '',
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (test visitor)',
+            CURLOPT_HTTPHEADER => array_merge(array('Accept: text/html,*/*', 'Accept-Language: en-US'), $method === 'GET' ? array() : array('Origin: ' . $this->origin), $headers),
+            CURLOPT_HEADERFUNCTION => function ($curl, $line) {
+                if (strpos($line, ':')) { list($name, $value) = explode(':', $line, 2); $this->headers[strtolower(trim($name))] = trim($value); }
+                return strlen($line);
+            },
+        ));
+        if ($this->url) { curl_setopt($curl, CURLOPT_REFERER, $this->url); }
+        if ($method !== 'GET') {
+            curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
+            $hasFile = is_array($data) && array_filter($data, function ($value) { return $value instanceof CURLFile; });
+            curl_setopt($curl, CURLOPT_POSTFIELDS, is_array($data) && ! $hasFile ? self::query($data) : ($data ?? ''));
+        }
+        $body = curl_exec($curl);
+        if ($body === false) { throw new RuntimeException("$this->name: no answer from $url: " . curl_error($curl)); }
+        $this->body = $body;
+        $this->status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        curl_close($curl); // writes the cookies
+    }
+
+    /** Encodes data whose keys are complete field names such as "tags[]", with several values if the value is an array. */
+    private static function query(array $data) {
+        $parts = array();
+        foreach ($data as $name => $value) {
+            foreach (is_array($value) ? $value : array($value) as $item) { $parts[] = rawurlencode($name) . '=' . rawurlencode((string) $item); }
+        }
+        return implode('&', $parts);
+    }
+
+    private function check($expectedStatus, $what) {
+        if ($expectedStatus !== null && $this->status !== $expectedStatus) {
+            throw new RuntimeException("$this->name: $what answered with status $this->status instead of $expectedStatus at $this->url\n" . self::excerpt($this->text(), 600));
+        }
+        if (preg_match('@(?:<b>)?(?:Fatal error|Parse error|Warning|Notice|Deprecated)(?:</b>)?: .{0,300} in (?:<b>)?/\S+\.php@s', $this->body, $match)) {
+            throw new RuntimeException("$this->name: PHP message at $this->url: " . strip_tags($match[0]));
+        }
+    }
+
+    public function document() {
+        if (! $this->document) {
+            $this->document = new DOMDocument();
+            $before = libxml_use_internal_errors(true);
+            $this->document->loadHTML('<?xml encoding="utf-8"?>' . ($this->body !== '' ? $this->body : '<p></p>'));
+            libxml_clear_errors();
+            libxml_use_internal_errors($before);
+        }
+        return new DOMXPath($this->document);
+    }
+
+    /** Returns the elements that an XPath expression finds. */
+    public function find($expression) {
+        return iterator_to_array($this->document()->query($expression));
+    }
+
+    /** Returns the readable text of the page. */
+    public function text() {
+        $html = preg_replace('@<(script|style|template)\b.*?</\1>@is', ' ', $this->body);
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', '$0 ', $html)), ENT_QUOTES, 'UTF-8')));
+    }
+
+    /** Fails unless the page shows the text. */
+    public function sees($text) {
+        if (mb_strpos($this->text(), $text) === false) { throw new RuntimeException("$this->name: “{$text}” is missing at $this->url\n" . self::excerpt($this->text(), 900)); }
+        return $this;
+    }
+
+    public function doesNotSee($text) {
+        if (mb_strpos($this->text(), $text) !== false) { throw new RuntimeException("$this->name: “{$text}” should not appear at $this->url"); }
+        return $this;
+    }
+
+    /** Returns the address of the first link whose text or address contains the given words. */
+    public function link($words) {
+        foreach ($this->find('//a[@href]') as $link) {
+            if (mb_stripos(trim($link->textContent), $words) !== false || strpos($link->getAttribute('href'), $words) !== false) { return $link->getAttribute('href'); }
+        }
+        throw new RuntimeException("$this->name: no link “{$words}” at $this->url\n" . self::excerpt($this->text(), 600));
+    }
+
+    public function follow($words, $expectedStatus = 200) {
+        return $this->open($this->link($words), $expectedStatus);
+    }
+
+    /**
+     * Fills in a form and sends it. Fields that are not mentioned keep the value they have in the page.
+     *
+     * @param string $which  part of the form's address, id or class, or the name of one of its fields
+     * @param array $values  field name => value; CURLFile for a file, null leaves a box unchecked. Every field must exist
+     * @param string|null $button  name of the button to press, if it matters
+     */
+    public function submit($which, array $values = array(), $expectedStatus = 200, $button = null) {
+        $form = $this->form($which);
+        $data = $this->fields($form, $button);
+        $known = $data + $this->names($form);
+        foreach ($values as $name => $value) {
+            if (! array_key_exists($name, $known)) { throw new RuntimeException("$this->name: the form “{$which}” at $this->url has no field “{$name}”, only " . implode(', ', array_keys($known))); }
+            if ($value === null) { unset($data[$name]); } else { $data[$name] = $value; }
+        }
+        $isMultipart = strtolower($form->getAttribute('enctype')) === 'multipart/form-data';
+        $hasFile = (bool) array_filter($data, function ($value) { return $value instanceof CURLFile; });
+        if ($hasFile && ! $isMultipart) { throw new RuntimeException("$this->name: the form “{$which}” at $this->url cannot send files"); }
+        $action = $form->getAttribute('action') !== '' ? $form->getAttribute('action') : $this->url;
+        if (strtoupper($form->getAttribute('method')) !== 'POST') {
+            return $this->open(preg_replace('/[?#].*/s', '', $this->absolute($action)) . '?' . self::query($data), $expectedStatus);
+        }
+        if ($isMultipart) {
+            $flat = array();
+            foreach ($data as $name => $value) {
+                foreach (is_array($value) ? $value : array($value) as $i => $item) { $flat[is_array($value) ? preg_replace('/\[\]$/', "[$i]", $name) : $name] = $item; }
+            }
+            if (! $hasFile) { $flat += array('xn_test_padding' => ''); }
+            return $this->request('POST', $action, $flat, $expectedStatus);
+        }
+        return $this->request('POST', $action, $data, $expectedStatus);
+    }
+
+    /** Returns the form that is meant, see submit(). */
+    public function form($which) {
+        $forms = $this->find('//form');
+        foreach ($forms as $form) {
+            foreach (array('action', 'id', 'name', 'class') as $attribute) {
+                if (strpos($form->getAttribute($attribute), $which) !== false) { return $form; }
+            }
+        }
+        foreach ($forms as $form) {
+            if (array_key_exists($which, $this->names($form))) { return $form; }
+        }
+        throw new RuntimeException("$this->name: no form “{$which}” at $this->url; there are " . implode(', ', array_map(function ($form) { return $form->getAttribute('action') ?: '#' . $form->getAttribute('id'); }, $forms))
+                . "\n" . self::excerpt($this->text(), 600));
+    }
+
+    /** Returns the values that the browser would send if the form were not changed. */
+    private function fields(DOMElement $form, $button) {
+        $data = array();
+        $add = function ($name, $value) use (&$data) {
+            if (substr($name, -2) === '[]') { $data[$name][] = $value; } else { $data[$name] = $value; }
+        };
+        foreach ($this->document()->query('.//input | .//select | .//textarea | .//button', $form) as $field) {
+            $name = $field->getAttribute('name');
+            if ($name === '' || $field->hasAttribute('disabled')) { continue; }
+            $type = strtolower($field->getAttribute('type'));
+            if ($field->nodeName === 'textarea') { $add($name, preg_replace('/^\r?\n/', '', $field->textContent)); }
+            elseif ($field->nodeName === 'select') {
+                $options = iterator_to_array($field->getElementsByTagName('option'));
+                $chosen = array_filter($options, function ($option) { return $option->hasAttribute('selected'); });
+                if (! $chosen && $options && ! $field->hasAttribute('multiple')) { $chosen = array(reset($options)); }
+                foreach ($chosen as $option) { $add($name, $option->hasAttribute('value') ? $option->getAttribute('value') : trim($option->textContent)); }
+            } elseif ($type === 'checkbox' || $type === 'radio') {
+                if ($field->hasAttribute('checked')) { $add($name, $field->hasAttribute('value') ? $field->getAttribute('value') : 'on'); }
+            } elseif ($type === 'submit' || $type === 'image' || $type === 'button' || $type === 'reset' || $field->nodeName === 'button') {
+                if ($button === $name) { $add($name, $field->getAttribute('value')); }
+            } elseif ($type !== 'file') { $add($name, $field->getAttribute('value')); }
+        }
+        return $data;
+    }
+
+    /** Returns the names of all fields of the form as keys. */
+    private function names(DOMElement $form) {
+        $names = array();
+        foreach ($this->document()->query('.//*[@name]', $form) as $field) {
+            if (in_array($field->nodeName, array('input', 'select', 'textarea', 'button'))) { $names[$field->getAttribute('name')] = null; }
+        }
+        return $names;
+    }
+
+    /** Returns the decoded JSON of an answer. */
+    public function json() {
+        $data = json_decode(preg_replace('@^/\*|\*/$@', '', trim($this->body)), true);
+        if (! is_array($data)) { throw new RuntimeException("$this->name: no JSON at $this->url: " . substr($this->body, 0, 300)); }
+        return $data;
+    }
+
+    public function absolute($path) {
+        if (preg_match('@^https?://@', $path)) { return $path; }
+        if ($path !== '' && $path[0] === '?') { return preg_replace('/[?#].*/s', '', $this->url) . $path; }
+        if ($path !== '' && $path[0] !== '/') { return preg_replace('@[^/]*$@', '', preg_replace('/[?#].*/s', '', $this->url)) . $path; }
+        return $this->origin . $path;
+    }
+
+    public static function excerpt($text, $length) {
+        return mb_strlen($text) > $length ? mb_substr($text, 0, $length) . '…' : $text;
+    }
+}
