@@ -3,7 +3,7 @@
     <div class="xg_module xg_lightborder">
         <div class="xg_module_body pad">
             <div class="easyclear">
-                <h3 class="left"><%= xnhtmlentities($title) %></h3>
+                <h3 class="left"><?= xnhtmlentities($title) ?></h3>
             </div>
             <?php echo Index_AuthorizationHelper::devTermsOfServiceHtml($this->previousUrl); ?>
         </div>

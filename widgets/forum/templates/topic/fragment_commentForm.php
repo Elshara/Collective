@@ -15,7 +15,7 @@
      <?php
     if (XG_JoinPromptHelper::promptToJoinOnSave($goesToAnotherPage) && $goesToAnotherPage) { ?>
         <p class="toggle">
-            <a <%= XG_JoinPromptHelper::promptToJoin(XG_HttpHelper::currentUrl()) %>><span><!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]></span> <%= xnhtmlentities($heading) %></a>
+            <a <?= XG_JoinPromptHelper::promptToJoin(XG_HttpHelper::currentUrl()) ?>><span><!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]></span> <?= xnhtmlentities($heading) ?></a>
         </p>
     <?php
     } else {
@@ -24,27 +24,27 @@
         // The form's ID is used in NewCommentForm.js  [Jon Aquino 2007-01-24]
         $n = mt_rand();
         XG_App::ningLoaderRequire('xg.forum.topic.NewCommentForm'); ?>
-        <form <%= $open ? 'dojoType="NewCommentForm"' : '' %> id="comment_form_<%= $n %>" method="post" enctype="multipart/form-data"
-                action="<%= xnhtmlentities($this->_buildUrl('comment', 'create', array('topicId' => $topic->id, 'parentCommentId' => $parentComment->id))) %>"
-                _maxlength="<%= Comment::MAX_COMMENT_LENGTH %>"
-                _emptyDescriptionErrorMessage="<%= xg_html('PLEASE_WRITE_SOMETHING_FOR_REPLY') %>"
-                _forceNormalFormSubmission="<%= $forceNormalFormSubmission ? 'true' : 'false' %>"
-                _firstPage="<%= $firstPage ? 'true' : 'false' %>"
-                _lastPage="<%= $lastPage ? 'true' : 'false' %>"
-                _open="<%= $open ? 'true' : 'false' %>"
-                _autoClose="<%= $autoClose ? 'true' : 'false' %>"
-                _joinPromptText="<%= xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnSave()) %>">
-            <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+        <form <?= $open ? 'dojoType="NewCommentForm"' : '' ?> id="comment_form_<?= $n ?>" method="post" enctype="multipart/form-data"
+                action="<?= xnhtmlentities($this->_buildUrl('comment', 'create', array('topicId' => $topic->id, 'parentCommentId' => $parentComment->id))) ?>"
+                _maxlength="<?= Comment::MAX_COMMENT_LENGTH ?>"
+                _emptyDescriptionErrorMessage="<?= xg_html('PLEASE_WRITE_SOMETHING_FOR_REPLY') ?>"
+                _forceNormalFormSubmission="<?= $forceNormalFormSubmission ? 'true' : 'false' ?>"
+                _firstPage="<?= $firstPage ? 'true' : 'false' ?>"
+                _lastPage="<?= $lastPage ? 'true' : 'false' ?>"
+                _open="<?= $open ? 'true' : 'false' ?>"
+                _autoClose="<?= $autoClose ? 'true' : 'false' ?>"
+                _joinPromptText="<?= xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnSave()) ?>">
+            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
             <p class="toggle">
-                <a href="#" class="comment_form_toggle toggle"><span><%= $open ? '&#9660;' : '<!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]>' %></span> <%= xnhtmlentities($heading) %></a>
+                <a href="#" class="comment_form_toggle toggle"><span><?= $open ? '&#9660;' : '<!--[if IE]>&#9658;<![endif]--><![if !IE]>&#9654;<![endif]>' ?></span> <?= xnhtmlentities($heading) ?></a>
             </p>
-            <div class="form_body" <%= $open ? 'style="display: block"' : 'style="display: none"' %>>
+            <div class="form_body" <?= $open ? 'style="display: block"' : 'style="display: none"' ?>>
                 <div class="texteditor clear">
-                    <textarea id="textarea_<%= $n %>" name="description" rows="8" cols="60"></textarea>
+                    <textarea id="textarea_<?= $n ?>" name="description" rows="8" cols="60"></textarea>
                 </div>
-                <p style="visibility: hidden"><a href="#" class="upload_link"><%= xg_html('WOULD_YOU_LIKE_TO_UPLOAD_FILES') %></a></p>
+                <p style="visibility: hidden"><a href="#" class="upload_link"><?= xg_html('WOULD_YOU_LIKE_TO_UPLOAD_FILES') ?></a></p>
                 <div style="display: none">
-                    <p><%= xg_html('UPLOAD_FILES') %></p>
+                    <p><?= xg_html('UPLOAD_FILES') ?></p>
                     <ul class="options nobullets">
                         <li><input type="file" class="file" name="file1" /></li>
                         <li><input type="file" class="file" name="file2" /></li>
@@ -52,7 +52,7 @@
                     </ul>
                 </div>
                 <p class="buttongroup">
-                    <input type="submit" class="button" value="<%= xnhtmlentities($buttonText) %>">
+                    <input type="submit" class="button" value="<?= xnhtmlentities($buttonText) ?>">
                 </p>
             </div>
         </form>

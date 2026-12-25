@@ -42,17 +42,17 @@ XG_App::ningLoaderRequire('xg.events.Scroller');
       _buttonContainer="evt_cal_btn_container"
       _nextButton="evt_cal_next"
       _prevButton="evt_cal_last"
-      _prevSeqId="<%=$min<$first ? XG_DateHelper::ymToStr($first-1) : ''%>"
-      _nextSeqId="<%=$max>$last ? XG_DateHelper::ymToStr($last+1) : ''%>"
+      _prevSeqId="<?=$min<$first ? XG_DateHelper::ymToStr($first-1) : ''?>"
+      _nextSeqId="<?=$max>$last ? XG_DateHelper::ymToStr($last+1) : ''?>"
       _scrollBy="1"
       _threshold="2"
-  	_url="<%=$this->_buildUrl('event','getCalendar',$args)%>">
+  	_url="<?=$this->_buildUrl('event','getCalendar',$args)?>">
   <?php foreach ($calendar as $month=>$days) {
       $this->renderPartial('fragment_calendarMonth', '_shared', array('month'=>$month, 'days'=>$days, 'embed'=>$embed, 'user' => $showUser));
   } ?>
   </div>
-  <div id="evt_cal_btn_container"<%=$embed?' class="easyclear"':' class="xg_module_foot"'%> style="display:none">
-      <p class="left"><a id="evt_cal_last" href="#" style="display:none"><%= xg_html('LAST_MONTH') %></a></p>
-      <p class="right"><a id="evt_cal_next" href="#" style="display:none"><%= xg_html('NEXT_MONTH') %></a></p>
+  <div id="evt_cal_btn_container"<?=$embed?' class="easyclear"':' class="xg_module_foot"'?> style="display:none">
+      <p class="left"><a id="evt_cal_last" href="#" style="display:none"><?= xg_html('LAST_MONTH') ?></a></p>
+      <p class="right"><a id="evt_cal_next" href="#" style="display:none"><?= xg_html('NEXT_MONTH') ?></a></p>
   </div>
 </div>

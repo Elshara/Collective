@@ -6,12 +6,12 @@ $online = XG_PresenceHelper::canShowPresenceIndicator(XG_Cache::profiles($user->
 ?>
 <div class="bd">
 	<div class="ib">
-		<a href="<%= $href %>">
-			<img width="96" height="96" alt="<%= xnhtmlentities(xg_username($user->title)) %>" src="<%= xnhtmlentities(XG_UserHelper::getThumbnailUrl($user,96,96)) %>" class="xg_lightborder" />
+		<a href="<?= $href ?>">
+			<img width="96" height="96" alt="<?= xnhtmlentities(xg_username($user->title)) ?>" src="<?= xnhtmlentities(XG_UserHelper::getThumbnailUrl($user,96,96)) ?>" class="xg_lightborder" />
 		</a>
 	</div>
 	<div class="tb">
-		<h3><a href="<%= $href %>"><%= xnhtmlentities(xg_username($user->title)) %></a></h3>
+		<h3><a href="<?= $href ?>"><?= xnhtmlentities(xg_username($user->title)) ?></a></h3>
 		<?php if($details || $online || $myFriends || XG_SecurityHelper::userIsAdmin()) { ?>
 		<p>
 			<?php
@@ -25,7 +25,7 @@ $online = XG_PresenceHelper::canShowPresenceIndicator(XG_Cache::profiles($user->
 				W_Cache::getWidget('main')->dispatch('promotion','link',array($user, null, null, true));
 			}
 			if ($myFriends) { ?>
-				<span><a class="smalldelete" href="#" _url="<%= XG_HttpHelper::addParameters($deleteUrl, array('user' => $user->title)) %>" _updateurl="<%= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('friend','updateFriendList',array_merge($_GET, array('xn_out' => 'json')))) %>" dojoType="UnfriendLink" _username="<%= xnhtmlentities(xg_username($this->title)) %>"><%= xg_html('DELETE') %></a></span>
+				<span><a class="smalldelete" href="#" _url="<?= XG_HttpHelper::addParameters($deleteUrl, array('user' => $user->title)) ?>" _updateurl="<?= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('friend','updateFriendList',array_merge($_GET, array('xn_out' => 'json')))) ?>" dojoType="UnfriendLink" _username="<?= xnhtmlentities(xg_username($this->title)) ?>"><?= xg_html('DELETE') ?></a></span>
 			<?php } ?>
 		</p>
 		<?php } ?>

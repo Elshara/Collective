@@ -21,11 +21,11 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
 <li>
     <?php if($showImage) { ?>
     <div class="ib">
-        <a href="<%=xnhtmlentities($url)%>">
+        <a href="<?=xnhtmlentities($url)?>">
             <?php if ($featuredMode) {
                 echo $event->my->photoUrl ? '<img src="'.Events_TemplateHelper::photoUrl($event,180).'" alt="" />' : '';
             } else if (!isset($showImage) || $showImage) { ?>
-    			<span class="image"<%=$event->my->photoUrl ? ' style="background-image:url(\''.Events_TemplateHelper::photoUrl($event,isset($imageSize) ? $imageSize : 100).'\');"': ''%>><!-- --></span>
+    			<span class="image"<?=$event->my->photoUrl ? ' style="background-image:url(\''.Events_TemplateHelper::photoUrl($event,isset($imageSize) ? $imageSize : 100).'\');"': ''?>><!-- --></span>
             <?php } ?>
         </a>
     </div>
@@ -33,7 +33,7 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
     <?php if($tbWrap) { ?>
         <div class="tb">
     <?php } ?>
-            <h3><a href="<%=qh($url)%>"><%=xnhtmlentities($event->title)%></a></h3>
+            <h3><a href="<?=qh($url)?>"><?=xnhtmlentities($event->title)?></a></h3>
             <p><?php
     			if ($canSee) {
     				echo xg_html('DATE_IN_LOCATION', Events_TemplateHelper::startDate($event), Events_TemplateHelper::location($event));
@@ -43,10 +43,10 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
     		</p>
     		<?php 
     			if (!isset($showExtra) || $showExtra) { ?>
-                    <?php if ($canSee) {?><p class="info"><%=xg_excerpt($event->description, 200, $url)%></p><?php } ?>
-                    <p class="xg_lightfont"><%= xg_html('ORGANIZED_BY_TYPE', Events_TemplateHelper::organizedBy($event), Events_TemplateHelper::type($event)) %></p>
+                    <?php if ($canSee) {?><p class="info"><?=xg_excerpt($event->description, 200, $url)?></p><?php } ?>
+                    <p class="xg_lightfont"><?= xg_html('ORGANIZED_BY_TYPE', Events_TemplateHelper::organizedBy($event), Events_TemplateHelper::type($event)) ?></p>
                 <?php } ?>
-            <%= (!isset($showRsvp) || $showRsvp) && $this->_user->isLoggedIn() ? '<span><strong>' . Events_TemplateHelper::rsvp($event,$this->rsvp) . '</strong></span>' : '' %>
+            <?= (!isset($showRsvp) || $showRsvp) && $this->_user->isLoggedIn() ? '<span><strong>' . Events_TemplateHelper::rsvp($event,$this->rsvp) . '</strong></span>' : '' ?>
     <?php if($tbWrap) { ?>
         </div>
     <?php } ?>

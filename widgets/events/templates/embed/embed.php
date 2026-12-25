@@ -21,14 +21,14 @@ if ($this->isOwner) {
 		return; // for the profile page display nothing if there are no events
     }
 ?>
-<div class="xg_module module_events" dojoType="EventEmbedModule" _url="<%=xnhtmlentities($this->setValuesUrl)%>" _updateEmbedUrl="<%= xnhtmlentities($this->updateEmbedUrl) %>">
+<div class="xg_module module_events" dojoType="EventEmbedModule" _url="<?=xnhtmlentities($this->setValuesUrl)?>" _updateEmbedUrl="<?= xnhtmlentities($this->updateEmbedUrl) ?>">
     <div class="xg_module_head">
-        <h2><%=$this->profileName
+        <h2><?=$this->profileName
             ? ($this->profileName == XN_Profile::current()->screenName
                 ? xg_html('MY_EVENTS')
                 : xg_html('USER_EVENTS',xnhtmlentities(xg_username($this->profileName))))
-            : xg_html('EVENTS')%></h2>
-        <p class="edit" style="display:none"><a class="button" href="#"><%=xg_html('EDIT')%></a></p>
+            : xg_html('EVENTS')?></h2>
+        <p class="edit" style="display:none"><a class="button" href="#"><?=xg_html('EDIT')?></a></p>
     </div>
 <?php
     XG_App::ningLoaderRequire('xg.events.EventEmbedModule');
@@ -38,7 +38,7 @@ if ($this->isOwner) {
 } else {?>
 <div class="xg_module module_events">
     <div class="xg_module_head">
-        <h2><%=$this->profileName ? xg_html('USER_EVENTS',xnhtmlentities(xg_username($this->profileName))) : xg_html('EVENTS')%></h2>
+        <h2><?=$this->profileName ? xg_html('USER_EVENTS',xnhtmlentities(xg_username($this->profileName))) : xg_html('EVENTS')?></h2>
     </div>
 <?php } ?>
     <?php $this->renderPartial('fragment_block','embed', array(

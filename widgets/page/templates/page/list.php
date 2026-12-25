@@ -2,8 +2,8 @@
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-            <%= $this->renderPartial('fragment_navigation', '_shared') %>
-			<%= xg_headline($this->title, array('count' => $this->totalCount))%>
+            <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+			<?= xg_headline($this->title, array('count' => $this->totalCount))?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child">
 					<?php XG_PageHelper::searchBar(array(
@@ -25,7 +25,7 @@
                         if (! XG_App::appIsPrivate()) {
                             xg_autodiscovery_link($this->feedUrl, $this->title, 'atom'); ?>
                             <div class="xg_module_foot">
-                                <p class="left"><%= xg_html('RSS_FEED_LABEL', 'class="desc rss" href="' . xnhtmlentities($this->feedUrl) . '"', xnhtmlentities($this->feedDescription)) %></p>
+                                <p class="left"><?= xg_html('RSS_FEED_LABEL', 'class="desc rss" href="' . xnhtmlentities($this->feedUrl) . '"', xnhtmlentities($this->feedDescription)) ?></p>
                             </div>
                         <?php
                         } ?>

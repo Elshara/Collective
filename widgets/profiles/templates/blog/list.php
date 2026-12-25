@@ -3,7 +3,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
 <div id="xg_body">
     <div class="xg_column xg_span-16">
 		<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
-		<%= xg_headline(strip_tags($this->titleHtml), array('count' => $this->posts['numPosts'], 'avatarUser' => $this->user))%>
+		<?= xg_headline(strip_tags($this->titleHtml), array('count' => $this->posts['numPosts'], 'avatarUser' => $this->user))?>
         <?php
         if ($this->posts['numPosts'] == 0 || $_GET['test_empty']) {
         	XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_html('SEARCH_BLOG_POSTS')));
@@ -13,11 +13,11 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                 if ($this->userIsOwner) { ?>
                   <div class="adminbox xg_module xg_span-4 adminbox-right">
                       <div class="xg_module_head">
-                          <h2><%= xg_html('ADMIN_OPTIONS') %></h2>
+                          <h2><?= xg_html('ADMIN_OPTIONS') ?></h2>
                       </div>
                       <div class="xg_module_body">
                           <ul class="nobullets last-child">
-                            <li><a class="desc settings" href="<%= xnhtmlentities($this->_buildUrl('blog','managePosts')) %>"><%= xg_html('MANAGE_BLOG') %></a></li>
+                            <li><a class="desc settings" href="<?= xnhtmlentities($this->_buildUrl('blog','managePosts')) ?>"><?= xg_html('MANAGE_BLOG') ?></a></li>
                           </ul>
                       </div>
                   </div>
@@ -32,7 +32,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
         } else { ?>
             <div class="xg_column xg_span-12">
             	<?php XG_PageHelper::searchBar(array('url' => '', 'buttonText' => xg_html('SEARCH_BLOG_POSTS'))); ?>
-                <div class="xg_module xg_blog xg_blog_list <%= $this->user ? 'xg_blog_mypage' : null %>">
+                <div class="xg_module xg_blog xg_blog_list <?= $this->user ? 'xg_blog_mypage' : null ?>">
                     <?php
                     $n = count($this->posts['posts']);
                     for ($i = 0; $i < $n; $i++) {
@@ -40,13 +40,13 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                         $contributor = XG_Cache::profiles($post->contributorName); ?>
                         <div class="xg_module_body">
                             <h3 class="title">
-                                <%= $this->user ? '' : xg_avatar($contributor, 48) %>
-                                <a href="<%= $this->_buildUrl('blog','show',array('id' => $post->id)) %>"><%= BlogPost::getHtmlTitle($post) %></a>
+                                <?= $this->user ? '' : xg_avatar($contributor, 48) ?>
+                                <a href="<?= $this->_buildUrl('blog','show',array('id' => $post->id)) ?>"><?= BlogPost::getHtmlTitle($post) ?></a>
                             </h3>
                             <div class="postbody">
-                              <%= xg_resize_embeds(BlogPost::summarize($post), 545) %>
+                              <?= xg_resize_embeds(BlogPost::summarize($post), 545) ?>
                               <?php
-                              if ($summary != $post->description || mb_strlen($post->title) == 0 || mb_strlen($post->description) > 545) { ?><a href="<%= xnhtmlentities($this->_buildUrl('blog','show',array('id' => $post->id))) %>"><%= xg_html('CONTINUE') %></a>
+                              if ($summary != $post->description || mb_strlen($post->title) == 0 || mb_strlen($post->description) > 545) { ?><a href="<?= xnhtmlentities($this->_buildUrl('blog','show',array('id' => $post->id))) ?>"><?= xg_html('CONTINUE') ?></a>
                               <?php
                               } ?>
                             </div>
@@ -54,15 +54,15 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                                     <?php
                                     $date = xg_date(xg_text('F_J_Y'), $post->my->publishTime);
                                     $time = xg_date(xg_text('G_IA'), $post->my->publishTime); ?>
-                                    <%= xg_html('POSTED_BY_USER_ON_DATE_AT_TIME', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time)) %>
+                                    <?= xg_html('POSTED_BY_USER_ON_DATE_AT_TIME', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time)) ?>
                                     —
                                     <?php
                                     $commentCounts = Comment::getCounts($post);
                                     if ($commentCounts['approvedCommentCount']) { ?>
-                                        <a href="<%= $this->_buildUrl('blog','show',array('id' => $post->id)) %>#comments"><%= xg_html('N_COMMENTS', $commentCounts['approvedCommentCount']) %></a>
+                                        <a href="<?= $this->_buildUrl('blog','show',array('id' => $post->id)) ?>#comments"><?= xg_html('N_COMMENTS', $commentCounts['approvedCommentCount']) ?></a>
                                     <?php
                                     } else { ?>
-                                        <%= xg_html('NO_COMMENTS') %>
+                                        <?= xg_html('NO_COMMENTS') ?>
                                     <?php
                                     } ?>
                             </p>
@@ -75,11 +75,11 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                             if ($this->previousPageUrl || $this->nextPageUrl) {
                                 echo '<ul class="pagination smallpagination">';
                                     if ($this->previousPageUrl) { ?>
-                                        <li class="left"><a href="<%= xnhtmlentities($this->previousPageUrl) %>"><%= xg_html('PREVIOUS_POST') %></a></li>
+                                        <li class="left"><a href="<?= xnhtmlentities($this->previousPageUrl) ?>"><?= xg_html('PREVIOUS_POST') ?></a></li>
                                     <?php
                                     }
                                     if ($this->nextPageUrl) { ?>
-                                        <li class="right"><a href="<%= xnhtmlentities($this->nextPageUrl) %>"><%= xg_html('NEXT_POST') %></a></li>
+                                        <li class="right"><a href="<?= xnhtmlentities($this->nextPageUrl) ?>"><?= xg_html('NEXT_POST') ?></a></li>
                                     <?php
                                     }
                                 echo '</ul>';
@@ -91,7 +91,7 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                         xg_autodiscovery_link($this->feedUrl, $title, 'atom'); ?>
                         <div class="xg_module_foot">
                             <ul>
-                                <li class="left"><a class="desc rss" href="<%= xnhtmlentities($this->feedUrl) %>"><%= xg_html('RSS') %></a></li>
+                                <li class="left"><a class="desc rss" href="<?= xnhtmlentities($this->feedUrl) ?>"><?= xg_html('RSS') ?></a></li>
                             </ul>
                         </div>
                     <?php
@@ -103,11 +103,11 @@ xg_header($this->tab, $this->pageTitle, null, array('metaKeywords' => $this->met
                 if ($this->userIsOwner) { ?>
                     <div class="xg_module adminbox">
                         <div class="xg_module_head">
-                            <h2><%= xg_html('ADMIN_OPTIONS') %></h2>
+                            <h2><?= xg_html('ADMIN_OPTIONS') ?></h2>
                         </div>
                         <div class="xg_module_body">
                             <ul class="nobullets last-child">
-                                <li><a class="desc settings" href="<%= xnhtmlentities($this->_buildUrl('blog','managePosts')) %>"><%= xg_html('MANAGE_BLOG') %></a></li>
+                                <li><a class="desc settings" href="<?= xnhtmlentities($this->_buildUrl('blog','managePosts')) ?>"><?= xg_html('MANAGE_BLOG') ?></a></li>
                             </ul>
                         </div>
                     </div>

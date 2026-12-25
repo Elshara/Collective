@@ -4,14 +4,14 @@ if ($this->embed->isOwnedByCurrentUser()) {
     XG_App::ningLoaderRequire('xg.profiles.embed.ChatterModule'); ?>
     dojoType="ChatterModule"
     isContainer="true"
-    _url="<%= xnhtmlentities($this->embedUrl) %>"
-    _moderate="<%= xnhtmlentities($this->userModeratesChatters) %>"
-    _itemCount="<%= $this->embed->get('itemCount') %>"
+    _url="<?= xnhtmlentities($this->embedUrl) ?>"
+    _moderate="<?= xnhtmlentities($this->userModeratesChatters) ?>"
+    _itemCount="<?= $this->embed->get('itemCount') ?>"
 <?php
 } ?>>
     <?php $this->renderPartial('fragment_chatter_head', 'chatter', array('numComments' => $this->chatterInfo['numComments'])) ?>
     <div class="xg_module_body">
         <?php $this->renderPartial('fragment_chatter_add','chatter',array('profile' => $this->profile, 'isOwner' => $this->embed->isOwnedByCurrentUser())) ?>
     </div>
-    <%= $this->moduleBodyAndFooterHtml %>
+    <?= $this->moduleBodyAndFooterHtml ?>
 </div>

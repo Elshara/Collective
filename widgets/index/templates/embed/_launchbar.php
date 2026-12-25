@@ -34,8 +34,8 @@
             echo ' href="javascript:void(0)">' . xnhtmlentities($step['displayName']) . '</a>';
             echo "</li>\n"; ?>
             <script type="text/javascript">xg.addOnRequire(function(){
-            	dojo.event.connect(dojo.byId('xg_setup_button_<%= $n %>'), 'onclick', function(evt) {
-                    xg_handleLaunchBarSubmit('<%= $link %>', evt);
+            	dojo.event.connect(dojo.byId('xg_setup_button_<?= $n ?>'), 'onclick', function(evt) {
+                    xg_handleLaunchBarSubmit('<?= $link ?>', evt);
                 });
 			})</script>
             <?php

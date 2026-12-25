@@ -7,14 +7,14 @@ $activity_off   = false;
 <div id="xg_body">
 	<div class="xg_colgroup">
 		<div class="xg_3col first-child">
-			<%= xg_headline(xg_text('DELETE_ACTIVITY_ITEM'))%>
+			<?= xg_headline(xg_text('DELETE_ACTIVITY_ITEM'))?>
 			<div class="xg_module">
 				<form action="" method="POST">
 					<div class="xg_module_body pad">
-						<%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+						<?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
 						<div class="activity">
-							<h2><%= xg_html('DELETE_THIS_ACTIVITY_MESSAGE_Q') %></h2>
-							<p><%= xg_html('THIS_WILL_PREVENT_ACTIVITY') %></p>
+							<h2><?= xg_html('DELETE_THIS_ACTIVITY_MESSAGE_Q') ?></h2>
+							<p><?= xg_html('THIS_WILL_PREVENT_ACTIVITY') ?></p>
 							<?php foreach($this->logItems as $item){
 								$this->renderPartial('fragment_logItem', 'log', array('item' => $item, 'isProfile' => false, 'removeOptionOff' => true));?>
 							<?php } ?>
@@ -22,9 +22,9 @@ $activity_off   = false;
 					</div>
 					<div class="xg_module_footer">
 						<p>
-							<input type="hidden" name="cancelUrl" value="<%= xnhtmlentities($this->cancelUrl) %>" />
-							<input type="submit" class="button" value="<%= xg_html('OK') %>" />
-							<a class="button" href="<%= xnhtmlentities($this->cancelUrl) %>"><%= xg_html('CANCEL') %></a>
+							<input type="hidden" name="cancelUrl" value="<?= xnhtmlentities($this->cancelUrl) ?>" />
+							<input type="submit" class="button" value="<?= xg_html('OK') ?>" />
+							<a class="button" href="<?= xnhtmlentities($this->cancelUrl) ?>"><?= xg_html('CANCEL') ?></a>
 						</p>
 					</div>
 				</form>

@@ -151,7 +151,7 @@ class XG_Cache {
           $returnScalar = false;
       }
 
-      $keyCallback = array('self', "key_$class");
+      $keyCallback = array(__CLASS__, "key_$class");
       if (! is_callable($keyCallback)) {
           throw new Exception("No key lookup callback for $class");
       }
@@ -169,7 +169,7 @@ class XG_Cache {
       }
 
       if (count($toRetrieve)) {
-          $callback = array('self', 'get_' . $class);
+          $callback = array(__CLASS__, 'get_' . $class);
           if (! is_callable($callback)) {
               throw new Exception("No cache retrieval callback for $class");
           }
@@ -803,31 +803,31 @@ class XG_Cache {
     * @return string
     */
    public static function baseConvert($in, $in_base, $out_base) {
-       if ($in_base <= 36) {
-           $g_in = gmp_init($in, $in_base);
-       } else {
-           $g_in = gmp_init(0);
-           $digits = strlen($in) - 1;
-           for ($place = $digits; $place >= 0; $place-- ) {
-               $place_value = strpos(self::$baseConversionCharacters, $in[$place]);
-               if ($place_value === false) {
-                   throw new Exception("Unknown character ({$in[$place]}) at position $place of $in");
-               }
-               // A digit in place X is worth base^X * (value of digit)
-               $g_in = gmp_add($g_in, gmp_mul(gmp_pow($in_base, $digits - $place), $place_value));
+       // Schoolbook long division on an array of digits, so that no maths extension is needed
+       $in = (string) $in;
+       if ($in_base <= 36) { $in = strtoupper($in); }
+       $digits = array();
+       for ($place = 0; $place < strlen($in); $place++) {
+           $digit = strpos(self::$baseConversionCharacters, $in[$place]);
+           if ($digit === false || $digit >= $in_base) {
+               throw new Exception("Unknown character ({$in[$place]}) at position $place of $in");
            }
-       }
-       XG_Cache::printDebug("converting $in (" . gmp_strval($g_in) . ") to base $out_base");
-       // Handle 0 properly (BAZ-1565)
-       if (gmp_strval($g_in) === '0') {
-           return '0';
+           $digits[] = $digit;
        }
        $out = '';
-       while (gmp_cmp($g_in, 0) > 0) {
-           list ($g_in, $g_rem) = gmp_div_qr($g_in, $out_base);
-           $out = self::$baseConversionCharacters[gmp_intval($g_rem)] . $out;
+       while ($digits) {
+           $quotient = array();
+           $remainder = 0;
+           foreach ($digits as $digit) {
+               $value = $remainder * $in_base + $digit;
+               $quotientDigit = intdiv($value, $out_base);
+               $remainder = $value % $out_base;
+               if ($quotient || $quotientDigit) { $quotient[] = $quotientDigit; }
+           }
+           $out = self::$baseConversionCharacters[$remainder] . $out;
+           $digits = $quotient;
        }
-       return $out;
+       return $out === '' ? '0' : $out;
    }
 
    /**

@@ -262,7 +262,7 @@ class Video_VideoController extends W_Controller {
             if ($video->my->previewFrame) {
                 ob_start(); ?>
                 <a href="<?php echo $this->_buildUrl('video', 'show') . '?id=' . $video->id ?>">
-                    <img src="<?php echo xnhtmlentities(Video_HtmlHelper::addParamToUrl(Video_VideoHelper::previewFrameUrl($video), 'width', 320, false)) ?>" width="320" alt="<%= xg_html('THUMBNAIL') %>" />
+                    <img src="<?php echo xnhtmlentities(Video_HtmlHelper::addParamToUrl(Video_VideoHelper::previewFrameUrl($video), 'width', 320, false)) ?>" width="320" alt="<?= xg_html('THUMBNAIL') ?>" />
                 </a>
                 <?php
                 $thumbnail = trim(ob_get_contents()) . '<br />';

@@ -276,11 +276,7 @@ class Facebook {
    * @return    string   val without added slashes
    */
   public static function no_magic_quotes($val) {
-    if (get_magic_quotes_gpc()) {
-      return stripslashes($val);
-    } else {
-      return $val;
-    }
+    return $val;
   }
 
   public function get_valid_fb_params($params, $timeout=null, $namespace='fb_sig') {

@@ -1,8 +1,8 @@
 <embed
-    src="<%= xnhtmlentities($this->swfUrl) %>"
-    FlashVars="<%= xnhtmlentities(http_build_query($this->flashVars)) %>"
-    width="<%= $this->width %>"
-    height="<%= $this->height %>"
+    src="<?= xnhtmlentities($this->swfUrl) ?>"
+    FlashVars="<?= xnhtmlentities(http_build_query($this->flashVars)) ?>"
+    width="<?= $this->width ?>"
+    height="<?= $this->height ?>"
     scale="noscale"
     wmode="transparent"
     allowScriptAccess="always"
@@ -12,6 +12,6 @@
 </embed>
 <?php
 if ($this->includeFooterLink) { ?>
-    <br /><small><a href="<%= xnhtmlentities($this->_widget->buildUrl('video', 'index')) %>"><%= xg_html('FIND_MORE_VIDEOS_LIKE_THIS', preg_replace('/&#039;/u', "'", xnhtmlentities(XN_Application::load()->name))) %></a></small><br />
+    <br /><small><a href="<?= xnhtmlentities($this->_widget->buildUrl('video', 'index')) ?>"><?= xg_html('FIND_MORE_VIDEOS_LIKE_THIS', preg_replace('/&#039;/u', "'", xnhtmlentities(XN_Application::load()->name))) ?></a></small><br />
 <?php
 }

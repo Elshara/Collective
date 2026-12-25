@@ -152,7 +152,7 @@ class Video_UserHelper {
      * @param $numActiveUsers output for the total number of active users found
      * @return The users with the most active user first
      */
-    public static function getMostActiveUsers($n = 7, &$numActiveUsers) {
+    public static function getMostActiveUsers($n, &$numActiveUsers) {
         return User::getMostActiveUsersForCurrentWidget($n, $numActiveUsers);
     }
 
@@ -167,7 +167,7 @@ class Video_UserHelper {
      * @param end     The number of the user after the last user to return
      * @return An array 'users' => the users, 'numUsers' => the total number of users that match the query
      */
-    public static function getSortedUsers($filters = null, $sort, $begin = 0, $end = 100) {
+    public static function getSortedUsers($filters, $sort, $begin = 0, $end = 100) {
         $query = XN_Query::create('Content')
                          ->filter('type', '=', 'User')
                          ->filter('owner')

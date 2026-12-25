@@ -71,7 +71,7 @@ class Events_BulkHelper {
      *
      *  @return Events_BulkHelper   the BulkHelper, or a mock object for testing
      */
-    private function _instance() {
+    private static function _instance() {
         if (! self::$instance) { self::$instance = new Events_BulkHelper(); }
         return self::$instance;
     }
@@ -81,7 +81,7 @@ class Events_BulkHelper {
      *
      *  @return Events_EventHelper   the EventHelper, or a mock object for testing
      */
-    private function _eventHelper() {
+    private static function _eventHelper() {
         if (! self::$eventHelper) { self::$eventHelper = new Events_EventHelper(); }
         return self::$eventHelper;
     }

@@ -257,7 +257,7 @@ class Music_TrackHelper {
      * @param oldRating The old rating by the user if any
      * @param newRating The new rating
      */
-    public function addRating($track, $oldRating, $newRating) {
+    public static function addRating($track, $oldRating, $newRating) {
         $oldTotal = $track->my->ratingAverage * $track->my->ratingCount;
         if ($oldRating) {
             $newTotal          = $oldTotal - $oldRating + $newRating;

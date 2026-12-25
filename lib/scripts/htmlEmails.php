@@ -24,10 +24,10 @@ $v = "".$widget->privateConfig['ignoreForceHtml'];
 	<title>HTML email configuration</title>
 </head>
 <body>
-	HTML Emails now are <b><%=$v ? 'DISABLED' : 'ENABLED'%></b>
+	HTML Emails now are <b><?=$v ? 'DISABLED' : 'ENABLED'?></b>
 	<form method="post" action="">
-		<input type="hidden" name="update" value="<%=$v ? 0 : 1%>">
-		<input class="submit" type="submit" name="submit" value="<%=$v?'Enable':'Disable'%>">
+		<input type="hidden" name="update" value="<?=$v ? 0 : 1?>">
+		<input class="submit" type="submit" name="submit" value="<?=$v?'Enable':'Disable'?>">
 	</form>
 </body>
 </html>

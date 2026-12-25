@@ -8,7 +8,7 @@ class Admin_MessageHelper {
         return reset(XN_Query::create('Content')->filter('owner')->filter('type', '=', $type)->execute());
     }
 
-    public function getAllTypes () { # list<string>
+    public static function getAllTypes () { # list<string>
         // grep for "case 'label':"
         preg_match_all('/^\s+case\s+\'([^\']+)\':/m',file_get_contents(__FILE__), $m, PREG_PATTERN_ORDER);
         return $m[1];

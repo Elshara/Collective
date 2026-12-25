@@ -41,23 +41,23 @@ $feed .= urlencode('&photo_width=' . ($slideshow_width));
 $feed .= urlencode('&photo_height=' . ($slideshow_height-23));
 $config_url = xnhtmlentities(urlencode($this->_buildUrl('photo','showPlayerConfig','?x='.Photo_SecurityHelper::embeddableAccessCode()).(($embed)?'&xn_auth=no':'')));
 ?>
-<embed class="xg_slideshow" src="<?php echo $slideshowplayer_url?>" quality="high" bgcolor="<%= $bgColor %>"
+<embed class="xg_slideshow" src="<?php echo $slideshowplayer_url?>" quality="high" bgcolor="<?= $bgColor ?>"
     width="<?php echo $slideshow_width;?>"
     height="<?php echo $slideshow_height;?>"
     allowFullScreen="true"
     allowScriptAccess="always"
-    <%= $wmode ? 'wmode="' . $wmode . '"' : '' %>
+    <?= $wmode ? 'wmode="' . $wmode . '"' : '' ?>
     scale="noscale"
-    FlashVars="feed_url=<%=$feed%>&config_url=<%= $config_url;%>&backgroundColor=<%= $bgColor %><%=
-    ($bgimage)?"&backgroundImageUrl=".xnhtmlentities(urlencode($bgimage)):''%><%=
-    ($brand)?"&brandFormat=".xnhtmlentities(urlencode($brand)):''%><%=
-    ($logoImage)?"&logoUrl=".xnhtmlentities(urlencode($logoImage)):''%><%=
-    ($logoImageHeight)?"&logoHeight=".xnhtmlentities(urlencode($logoImageHeight)):''%><%=
-    ($logoImageWidth)?"&logoWidth=".xnhtmlentities(urlencode($logoImageWidth)):''%><%=
-    ($start)?"&start_slide=$start":''%><%=
-    ($layout)?"&layout=$layout":''%><%=
-    ($noPhotosMessage)?"&noPhotosMessage=".xnhtmlentities(urlencode($noPhotosMessage)):''%><%=
-    '&slideshow_title='.urlencode($title).'&fullsize_url='.($fullsize_url?$fullsize_url:$currentpage); %>"
+    FlashVars="feed_url=<?=$feed?>&config_url=<?= $config_url;?>&backgroundColor=<?= $bgColor ?><?=
+    ($bgimage)?"&backgroundImageUrl=".xnhtmlentities(urlencode($bgimage)):''?><?=
+    ($brand)?"&brandFormat=".xnhtmlentities(urlencode($brand)):''?><?=
+    ($logoImage)?"&logoUrl=".xnhtmlentities(urlencode($logoImage)):''?><?=
+    ($logoImageHeight)?"&logoHeight=".xnhtmlentities(urlencode($logoImageHeight)):''?><?=
+    ($logoImageWidth)?"&logoWidth=".xnhtmlentities(urlencode($logoImageWidth)):''?><?=
+    ($start)?"&start_slide=$start":''?><?=
+    ($layout)?"&layout=$layout":''?><?=
+    ($noPhotosMessage)?"&noPhotosMessage=".xnhtmlentities(urlencode($noPhotosMessage)):''?><?=
+    '&slideshow_title='.urlencode($title).'&fullsize_url='.($fullsize_url?$fullsize_url:$currentpage); ?>"
     type="application/x-shockwave-flash" pluginspage="http://www.macromedia.com/go/getflashplayer">
 </embed>
 <?php

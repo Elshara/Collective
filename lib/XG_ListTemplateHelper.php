@@ -45,7 +45,7 @@ class XG_ListTemplateHelper {
 	 * 							Ignored for search result pages.
 	 * @param $itemCallback	callback	Callback to display items (@see XG_PageHelper::objectList())
      */
-	public function outputListPage($args) {
+	public static function outputListPage($args) {
 		$isSearch = isset($_GET['q']);
     	if ($_GET['test_empty']) {
 			$args['numObjects'] = 0;

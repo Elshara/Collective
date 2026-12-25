@@ -2,15 +2,15 @@
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-            <%= $this->renderPartial('fragment_navigation', '_shared') %>
-            <%= xg_headline($this->title)%>
+            <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+            <?= xg_headline($this->title)?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child">
                     <div class="xg_module">
                             <div class="xg_module_body">
-                                <p class="clear"><%= xnhtmlentities($this->noDiscussionsMessage) %></p>
+                                <p class="clear"><?= xnhtmlentities($this->noDiscussionsMessage) ?></p>
                                 <?php if ($this->canCreatePage) { ?>
-                                    <p><a href="<%= xnhtmlentities($this->_buildUrl('page', 'new')) %>" class="desc add"><%= xg_html('ADD_A_PAGE') %></a></p>
+                                    <p><a href="<?= xnhtmlentities($this->_buildUrl('page', 'new')) ?>" class="desc add"><?= xg_html('ADD_A_PAGE') ?></a></p>
                                 <?php } ?>
                             </div>
                         <?php

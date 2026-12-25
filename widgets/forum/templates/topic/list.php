@@ -1,8 +1,8 @@
 <?php xg_header(W_Cache::current('W_Widget')->dir, xg_text('DISCUSSION_FORUM')); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
-        <%= $this->renderPartial('fragment_navigation', '_shared') %>
-		<%= xg_headline($this->titleHtml, array('count' => $this->totalCount))%>
+        <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+		<?= xg_headline($this->titleHtml, array('count' => $this->totalCount))?>
         <?php XG_GroupHelper::groupLink() ?>
         <div class="xg_module">
         	<?php XG_PageHelper::searchBar(array(
@@ -20,9 +20,9 @@
                   <colgroup><col width="60%"></col><col width="15%"/></col><col width="25%"/></col></colgroup>
                     <thead>
                         <tr>
-                            <th class="xg_lightborder"><%= xg_html('DISCUSSIONS') %></th>
-                            <th class="bignum xg_lightborder" scope="col"><%= xg_html('REPLIES') %></th>
-                            <th width="136" scope="col" class="xg_lightborder"><%= xg_html('LATEST_ACTIVITY') %></th>
+                            <th class="xg_lightborder"><?= xg_html('DISCUSSIONS') ?></th>
+                            <th class="bignum xg_lightborder" scope="col"><?= xg_html('REPLIES') ?></th>
+                            <th width="136" scope="col" class="xg_lightborder"><?= xg_html('LATEST_ACTIVITY') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -44,10 +44,10 @@
                 </table>
                 <?php XG_PaginationHelper::outputPagination($this->totalCount, $this->pageSize); ?>
                 <?php } else { ?>
-                    <h3><%= xg_html('ADD_A_DISCUSSION') %></h3>
-                    <p><%= $this->noDiscussionsHtml %></p>
+                    <h3><?= xg_html('ADD_A_DISCUSSION') ?></h3>
+                    <p><?= $this->noDiscussionsHtml ?></p>
                     <?php if($this->userCanSeeAddTopicLinks) { ?>
-                        <p><a <%= XG_JoinPromptHelper::promptToJoin(Topic::newTopicUrl()) %> class="desc add"><%= xg_html('ADD_A_DISCUSSION') %></a></p>
+                        <p><a <?= XG_JoinPromptHelper::promptToJoin(Topic::newTopicUrl()) ?> class="desc add"><?= xg_html('ADD_A_DISCUSSION') ?></a></p>
                     <?php } ?>
                 <?php } ?>
             </div>
@@ -55,7 +55,7 @@
                 <?php
                 if ($this->showFeedLink) {
                     xg_autodiscovery_link($this->feedUrl, $this->titleText, 'atom');?>
-                    <p class="left"><a class="desc rss" href="<%= xnhtmlentities($this->feedUrl) %>"><%= xg_html('RSS') %></a></p>
+                    <p class="left"><a class="desc rss" href="<?= xnhtmlentities($this->feedUrl) ?>"><?= xg_html('RSS') ?></a></p>
                 <?php
                 }
                 if ($this->showFollowLink) {

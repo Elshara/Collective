@@ -4,48 +4,48 @@ $details = xg_age_and_location($this->user->title, true, true);
 ?>
 <div class="about">
     <div class="ib">
-        <img width="96" height="96" alt="" src="<%= xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->user,96,96)) %>"/>
+        <img width="96" height="96" alt="" src="<?= xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->user,96,96)) ?>"/>
     </div>
     <div class="tb">
-	       	<span class="name"><%= xnhtmlentities(xg_username($this->user->title)) %></span>
+	       	<span class="name"><?= xnhtmlentities(xg_username($this->user->title)) ?></span>
 		<?php
         if ($this->userAgeSex) { ?>
-   			<span class="ageSex"><%= xnhtmlentities($this->userAgeSex) %></span>
+   			<span class="ageSex"><?= xnhtmlentities($this->userAgeSex) ?></span>
    		<?php
         }
         if ($this->userLocation) { ?>
-        	<span class="location"><%= xnhtmlentities($this->userLocation) %></span>
+        	<span class="location"><?= xnhtmlentities($this->userLocation) ?></span>
 		<?php
         }
         if ($this->removeFriendUrl) {?>
-        	<span class="friend"><%=xg_html('IS_YOUR_FRIEND')%></span>
+        	<span class="friend"><?=xg_html('IS_YOUR_FRIEND')?></span>
         <?php } else if ($this->friendRequestSent) { ?>
-        	<span class="friend"><%=xg_html('REQUEST_SENT')%></span>
+        	<span class="friend"><?=xg_html('REQUEST_SENT')?></span>
         <?php }
         if ($this->sendMessageUrl || $this->addFriendUrl || $this->removeFriendUrl) {
         	if ($this->addFriendUrl) { ?>
-	        	<form name="add_friend_form" method="post" action="<%= xnhtmlentities($this->addFriendUrl) %>">
-	        		<%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+	        	<form name="add_friend_form" method="post" action="<?= xnhtmlentities($this->addFriendUrl) ?>">
+	        		<?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
 	        	</form>
         	<?php
         	}
         	if ($this->removeFriendUrl) { ?>
-	        	<form name="remove_friend_form" method="post" action="<%= xnhtmlentities($this->removeFriendUrl) %>">
-	        		<%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+	        	<form name="remove_friend_form" method="post" action="<?= xnhtmlentities($this->removeFriendUrl) ?>">
+	        		<?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
 	        	</form>
         	<?php
         	} ?>
         	<p class="buttongroup">
         	<?php
 	        if ($this->sendMessageUrl) { ?>
-	        	<a href="<%= xnhtmlentities($this->sendMessageUrl) %>"><%= xg_html('SEND_MESSAGE') %></a>
+	        	<a href="<?= xnhtmlentities($this->sendMessageUrl) ?>"><?= xg_html('SEND_MESSAGE') ?></a>
 			<?php
 	        }
 	        if ($this->addFriendUrl) { ?>
-        		<a id="add_friend_link" onclick="void(0)" href="#" _msg="<%= xg_html('ADD_X_AS_A_FRIEND', xnhtmlentities(xg_username($this->user->title))) %>"><%= xg_html('ADD_AS_FRIEND') %></a>
+        		<a id="add_friend_link" onclick="void(0)" href="#" _msg="<?= xg_html('ADD_X_AS_A_FRIEND', xnhtmlentities(xg_username($this->user->title))) ?>"><?= xg_html('ADD_AS_FRIEND') ?></a>
 			<?php
 			} else if ($this->removeFriendUrl) { ?>
-		        <a id="remove_friend_link" onclick="void(0)" href="#" _msg="<%= xg_html('ARE_YOU_SURE_YOU_WANT_TO_REMOVE_X', xnhtmlentities(xg_username($this->user->title))) %>"><%= xg_html('REMOVE_AS_FRIEND') %></a>
+		        <a id="remove_friend_link" onclick="void(0)" href="#" _msg="<?= xg_html('ARE_YOU_SURE_YOU_WANT_TO_REMOVE_X', xnhtmlentities(xg_username($this->user->title))) ?>"><?= xg_html('REMOVE_AS_FRIEND') ?></a>
 			<?php
 			} ?>
 			</p>
@@ -81,5 +81,5 @@ $_GET['attachedToType'] = 'User';
 W_Cache::getWidget('profiles')->dispatch('comment', 'list', array(array('output' => 'embed')));
 $currentpage = xnhtmlentities(XG_HttpHelper::currentUrl());
 ?>
-<script type="application/x-javascript" src="<%= xg_cdn($this->_widget->buildResourceUrl('js/profile/show_iphone.js')) %>"></script>
+<script type="application/x-javascript" src="<?= xg_cdn($this->_widget->buildResourceUrl('js/profile/show_iphone.js')) ?>"></script>
 <?php xg_footer(NULL,NULL); ?>

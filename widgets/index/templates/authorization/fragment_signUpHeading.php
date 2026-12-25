@@ -10,10 +10,10 @@
 $signInLink = xg_html('IF_ALREADY_MEMBER_SIGN_IN', 'href="' . xnhtmlentities(XG_AuthorizationHelper::signInUrl($target, $groupToJoin)) . '"');
 if (XG_App::membersAreModerated()) { $signInLink = xg_html('APPLY_FOR_MEMBERSHIP_SIGN_IN', 'href="' . xnhtmlentities(XG_AuthorizationHelper::signInUrl($target, $groupToJoin)) . '"'); }
 if ($invitation && $profile = XG_Cache::profiles($invitation->inviter)) { ?>
-    <h3><%= xg_html('USERNAME_INVITED_YOU_TO_JOIN_APPNAME', xnhtmlentities(XG_UserHelper::getFullName($profile)), xnhtmlentities(XN_Application::load()->name)) %></h3>
+    <h3><?= xg_html('USERNAME_INVITED_YOU_TO_JOIN_APPNAME', xnhtmlentities(XG_UserHelper::getFullName($profile)), xnhtmlentities(XN_Application::load()->name)) ?></h3>
 <?php
 } else { ?>
-    <h3><%= xnhtmlentities($title) %></h3>
+    <h3><?= xnhtmlentities($title) ?></h3>
 <?php
 } ?>
-<p class="small"><%= $signInLink %></p>
+<p class="small"><?= $signInLink ?></p>

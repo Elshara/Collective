@@ -26,7 +26,7 @@ $showingThread = isset($showingThread) ? $showingThread : false;
     }
 } ?>
   <ul class="list chatter nobullets">
-    <li class="sparse" id="xg_profiles_chatterwall_empty" <%= count($chatters) ? 'style="display:none;"' : '' %>><%= xg_html('NO_COMMENTS_YET') %></li>
+    <li class="sparse" id="xg_profiles_chatterwall_empty" <?= count($chatters) ? 'style="display:none;"' : '' ?>><?= xg_html('NO_COMMENTS_YET') ?></li>
   </ul>
 </div>
 

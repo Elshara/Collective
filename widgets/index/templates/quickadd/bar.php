@@ -40,11 +40,11 @@ $allowShare = preg_match('#^(show|list|index|search|detail)#',$route['actionName
 <form action="#">
 	<fieldset class="last-child">
 		<select dojoType="quickAddBar" disabled="disabled" class="quickpost">
-			<option value=""><%=xg_html('QUICK_ADD')%></option>
+			<option value=""><?=xg_html('QUICK_ADD')?></option>
 			<?php if ($quick) { echo '<optgroup label="---------------">' . join('', $quick) . '</optgroup>'; } ?>
-			<option value="invite" js="xg.index.quickadd.invite" url="<%=qh(W_Cache::getWidget('main')->buildUrl('quickadd','invite'))%>"><%=xg_html('INVITE_FRIENDS')%></option>
+			<option value="invite" js="xg.index.quickadd.invite" url="<?=qh(W_Cache::getWidget('main')->buildUrl('quickadd','invite'))?>"><?=xg_html('INVITE_FRIENDS')?></option>
 			<?php if ($allowShare) {?>
-				<option value="share" js="xg.index.quickadd.share" url="<%=qh(W_Cache::getWidget('main')->buildUrl('quickadd','share'))%>"><%=xg_html('SHARE_THIS_PAGE')%></option>
+				<option value="share" js="xg.index.quickadd.share" url="<?=qh(W_Cache::getWidget('main')->buildUrl('quickadd','share'))?>"><?=xg_html('SHARE_THIS_PAGE')?></option>
 			<?php }?>
 		</select>
 	</fieldset>
@@ -54,11 +54,11 @@ $allowShare = preg_match('#^(show|list|index|search|detail)#',$route['actionName
 		<div class="xg_module_head">
 			<h2></h2>
 		</div>
-		<div class="xg_module_body" _spinner="<%= /*otherwise img is loaded on every page */ qh('<img src="'.xg_cdn('/xn_resources/widgets/index/gfx/spinner.gif').
-			'" width="20" height="20" alt="'.qh(xg_html('UPLOADING')).'" class="left" style="margin-right:5px" />')%>">
+		<div class="xg_module_body" _spinner="<?= /*otherwise img is loaded on every page */ qh('<img src="'.xg_cdn('/xn_resources/widgets/index/gfx/spinner.gif').
+			'" width="20" height="20" alt="'.qh(xg_html('UPLOADING')).'" class="left" style="margin-right:5px" />')?>">
 			<p class="spinner_msg" style="margin-left:25px"></p>
 			<p class="buttongroup">
-				<a href="#" class="button"><%=xg_html('CANCEL')%></a>
+				<a href="#" class="button"><?=xg_html('CANCEL')?></a>
 			</p>
 		</div>
 	</div>

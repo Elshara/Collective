@@ -17,20 +17,20 @@ if ((count($this->posts) == 0) && (! $this->embed->isOwnedByCurrentUser())) {
       $json = new NF_JSON(); ?>
     dojoType="BlogModule"
     isContainer="true"
-    _url="<%= xnhtmlentities($this->embedUrl) %>"
-    _updateUrl="<%= xnhtmlentities($this->embedUpdateUrl) %>"
-    _displayOptionsJson="<%= xnhtmlentities($json->encode($this->display_options)) %>"
+    _url="<?= xnhtmlentities($this->embedUrl) ?>"
+    _updateUrl="<?= xnhtmlentities($this->embedUpdateUrl) ?>"
+    _displayOptionsJson="<?= xnhtmlentities($json->encode($this->display_options)) ?>"
   <?php if ($this->sort_options) { ?>
-      _sortOptionsJson="<%= xnhtmlentities($json->encode($this->sort_options)) %>"
+      _sortOptionsJson="<?= xnhtmlentities($json->encode($this->sort_options)) ?>"
   <?php } ?>
-    _postsOptionsJson="<%= xnhtmlentities($json->encode($this->posts_options)) %>"
-    _layoutType="<%= xnhtmlentities($this->embedLayoutType) %>"
-    _displaySet="<%= xnhtmlentities($this->embed->get('displaySet'))%>"
-    _sortSet="<%= xnhtmlentities($this->embedSelected) %>"
-    _postsSet="<%= xnhtmlentities($this->embed->get('postsSet'))%>"
+    _postsOptionsJson="<?= xnhtmlentities($json->encode($this->posts_options)) ?>"
+    _layoutType="<?= xnhtmlentities($this->embedLayoutType) ?>"
+    _displaySet="<?= xnhtmlentities($this->embed->get('displaySet'))?>"
+    _sortSet="<?= xnhtmlentities($this->embedSelected) ?>"
+    _postsSet="<?= xnhtmlentities($this->embed->get('postsSet'))?>"
 <?php } ?>>
     <div class="xg_module_head">
-        <h2><%= xnhtmlentities($this->embedTitle) %></h2>
+        <h2><?= xnhtmlentities($this->embedTitle) ?></h2>
     </div>
     <div class="xg_module_body_wrapper">
         <?php

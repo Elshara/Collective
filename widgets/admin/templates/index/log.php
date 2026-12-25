@@ -22,7 +22,7 @@ th.log-header {
 }
 </style>
 <table>
-<tr><th colspan='2' class='log-header'><%= xg_html('ERROR_LOG') %></th></tr>
+<tr><th colspan='2' class='log-header'><?= xg_html('ERROR_LOG') ?></th></tr>
 <?php
 $rowStyle = 0;
 // Loop from the most recent message to the oldest

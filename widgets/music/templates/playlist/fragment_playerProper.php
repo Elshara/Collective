@@ -80,10 +80,10 @@ if ($height) $playerHeight = $height;
 
 ?>
 <embed
-    src="<%= $player_url %>"
-    FlashVars="<%= $flashVars %>"
-    width="<%= $width %>"
-    height="<%= ($showplaylist)?$playerHeight:'130' %>"
+    src="<?= $player_url ?>"
+    FlashVars="<?= $flashVars ?>"
+    width="<?= $width ?>"
+    height="<?= ($showplaylist)?$playerHeight:'130' ?>"
     wmode="transparent"
     bgcolor="#000000"
     scale="noscale"
@@ -93,6 +93,6 @@ if ($height) $playerHeight = $height;
 </embed>
 <?php
 if ($includeFooterLink) { ?>
-    <br /><small><a href="<%= xnhtmlentities(xg_absolute_url('/')) %>"><%= xg_html('FIND_MORE_MUSIC_LIKE_THIS', preg_replace('/&#039;/u', "'", xnhtmlentities(XN_Application::load()->name))) %></a></small><br />
+    <br /><small><a href="<?= xnhtmlentities(xg_absolute_url('/')) ?>"><?= xg_html('FIND_MORE_MUSIC_LIKE_THIS', preg_replace('/&#039;/u', "'", xnhtmlentities(XN_Application::load()->name))) ?></a></small><br />
 <?php
 }

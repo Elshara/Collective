@@ -10,11 +10,11 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
     <?php
     $this->_widget->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
     $size = Profiles_UserHelper::SMALL_BADGE_AVATAR_SIZE; ?>
-    <img class="photo" src="<%= xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->profile,$size,$size))%>" width="<%= $size %>" height="<%= $size %>" alt="" />
+    <img class="photo" src="<?= xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->profile,$size,$size))?>" width="<?= $size ?>" height="<?= $size ?>" alt="" />
     <div class="xg_module_body profile vcard">
         <dl class="last-child">
             <dt class="fn">
-                <span class="fn"><%= xnhtmlentities(xg_username($this->profile)) %></span>
+                <span class="fn"><?= xnhtmlentities(xg_username($this->profile)) ?></span>
                 <?php
                     $additionalInfo = xg_age_and_location($this->profile);
                     if (mb_strlen($additionalInfo)) {
@@ -27,8 +27,8 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
 
                     if ($myPage) {
                         $key = (XG_App::membersCanCustomizeTheme() ? 'CHANGE_MY_PHOTO_OR_THEME' : 'CHANGE_MY_PHOTO'); ?>
-                        <span><%= xg_html($key, 'href="' . xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('settings', 'editProfileInfo')) . '"',
-                                'href="' . xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('appearance', 'edit')) . '"') %></span>
+                        <span><?= xg_html($key, 'href="' . xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('settings', 'editProfileInfo')) . '"',
+                                'href="' . xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('appearance', 'edit')) . '"') ?></span>
                     <?php } ?>
             </dt>
             <?php
@@ -50,9 +50,9 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
             }
             if ($this->friendStatus == XN_Profile::FRIEND) {
                 XG_App::ningLoaderRequire('xg.profiles.embed.unfriend'); ?>
-                <dd><a class="desc removefriend" href="#" _isProfilePage="true" _username="<%= xnhtmlentities(xg_username($this->profile)) %>"
-                    _url="<%= $this->_buildUrl('profile','unfriend',array('xn_out' => 'json', 'user' => $this->profile->screenName)) %>"
-                    dojoType="UnfriendLink"><%= xg_html('REMOVE_AS_FRIEND') %></a></dd>
+                <dd><a class="desc removefriend" href="#" _isProfilePage="true" _username="<?= xnhtmlentities(xg_username($this->profile)) ?>"
+                    _url="<?= $this->_buildUrl('profile','unfriend',array('xn_out' => 'json', 'user' => $this->profile->screenName)) ?>"
+                    dojoType="UnfriendLink"><?= xg_html('REMOVE_AS_FRIEND') ?></a></dd>
                 <?php
             }
             if (!$myPage && XN_Profile::current()->isLoggedIn()) {
@@ -62,19 +62,19 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
                 $unblockMsgUrl = $this->_buildUrl('profile',"unblockMessage",array('json' => 'yes', 'user' => $this->profile->screenName));
                 XG_App::ningLoaderRequire('xg.profiles.embed.blocking');?>
                 <dd dojoType="BlockingLink">
-                    <a id="xj_block_messages" <%=($showBlockLink) ? "" : "style=\"display:none\"" %>
+                    <a id="xj_block_messages" <?=($showBlockLink) ? "" : "style=\"display:none\"" ?>
                         class="desc msgblock" href="#" _isProfilePage="true"
-                        _url="<%= $blockMsgUrl %>" _confirmTitle="<%=xg_html('BLOCK_MESSAGES_TITLE', $username)%>"
-                        _confirmMessage="<%=xg_html('BLOCK_MESSAGES_CONFIRM')%>"><%= xg_html('BLOCK_MESSAGES') %></a>
-                    <a id="xj_unblock_messages" <%=($showBlockLink) ? "style=\"display:none\"" : "" %>
+                        _url="<?= $blockMsgUrl ?>" _confirmTitle="<?=xg_html('BLOCK_MESSAGES_TITLE', $username)?>"
+                        _confirmMessage="<?=xg_html('BLOCK_MESSAGES_CONFIRM')?>"><?= xg_html('BLOCK_MESSAGES') ?></a>
+                    <a id="xj_unblock_messages" <?=($showBlockLink) ? "style=\"display:none\"" : "" ?>
                         class="desc msgunblock" href="#" _isProfilePage="true"
-                        _url="<%= $unblockMsgUrl %>" _confirmTitle="<%=xg_html('UNBLOCK_MESSAGES_TITLE', $username)%>"
-                        _confirmMessage="<%=xg_html('UNBLOCK_MESSAGES_CONFIRM')%>"><%= xg_html('UNBLOCK_MESSAGES') %></a>
+                        _url="<?= $unblockMsgUrl ?>" _confirmTitle="<?=xg_html('UNBLOCK_MESSAGES_TITLE', $username)?>"
+                        _confirmMessage="<?=xg_html('UNBLOCK_MESSAGES_CONFIRM')?>"><?= xg_html('UNBLOCK_MESSAGES') ?></a>
                 </dd>
             <?php } ?>
             <?php
                 if ($myPage && XG_App::openSocialEnabled()) { ?>
-                        <dd><span><a href="<%= xnhtmlentities(W_Cache::getWidget('opensocial')->buildUrl('application', 'list')) %>" class="desc add"><%= xg_html('ADD_APPLICATIONS') %></a></span></dd>
+                        <dd><span><a href="<?= xnhtmlentities(W_Cache::getWidget('opensocial')->buildUrl('application', 'list')) ?>" class="desc add"><?= xg_html('ADD_APPLICATIONS') ?></a></span></dd>
             <?php } ?>
         </dl>
     </div>
@@ -96,7 +96,7 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
 if (XG_SecurityHelper::userIsAdmin()) { ?>
     <div class="xg_module">
         <div class="xg_module_head">
-            <h2><%= xg_html('ADMIN_OPTIONS') %></h2>
+            <h2><?= xg_html('ADMIN_OPTIONS') ?></h2>
         </div>
         <div class="xg_module_body">
             <ul class="nobullets last-child">
@@ -110,14 +110,14 @@ if (XG_SecurityHelper::userIsAdmin()) { ?>
                         <?php XG_App::ningLoaderRequire('xg.index.bulk'); ?>
                         <a
                             dojoType="BulkActionLink"
-                            title="<%= xg_html('BAN_USERNAME', xnhtmlentities(xg_username($this->profile))) %>"
-                            _url="<%= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('user' => $this->profile->screenName, 'xn_out' => 'json'))) %>"
-                            _verb="<%= xg_html('OK') %>"
-                            _confirmMessage="<%= xg_html('ARE_YOU_SURE_BAN_X_AND_CONTENT', xnhtmlentities(xg_username($this->profile))) %>"
-                            _progressTitle="<%= xg_html('REMOVING_X', xnhtmlentities(xg_username($this->profile))) %>"
-                            _progressMessage="<%= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED_2', xnhtmlentities(xg_username($this->profile))) %>"
-                            _successUrl="http://<%= $_SERVER['HTTP_HOST'] %>/"
-                            href="#" class="desc ban-member"><%= xg_html('BAN_MEMBER_FROM_NETWORK') %></a>
+                            title="<?= xg_html('BAN_USERNAME', xnhtmlentities(xg_username($this->profile))) ?>"
+                            _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('user' => $this->profile->screenName, 'xn_out' => 'json'))) ?>"
+                            _verb="<?= xg_html('OK') ?>"
+                            _confirmMessage="<?= xg_html('ARE_YOU_SURE_BAN_X_AND_CONTENT', xnhtmlentities(xg_username($this->profile))) ?>"
+                            _progressTitle="<?= xg_html('REMOVING_X', xnhtmlentities(xg_username($this->profile))) ?>"
+                            _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED_2', xnhtmlentities(xg_username($this->profile))) ?>"
+                            _successUrl="http://<?= $_SERVER['HTTP_HOST'] ?>/"
+                            href="#" class="desc ban-member"><?= xg_html('BAN_MEMBER_FROM_NETWORK') ?></a>
                     </li>
                 <?php } ?>
             </ul>

@@ -3,7 +3,7 @@
 									<div class="xg_module_head notitle"></div>
 									<div class="xg_module_body">
 										<p style="font-size:1.1em">
-                                            <%= xnhtmlentities($this->description) %>
+                                            <?= xnhtmlentities($this->description) ?>
 										</p>
 									</div>
 								</div>

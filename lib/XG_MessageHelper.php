@@ -157,9 +157,9 @@ class XG_MessageHelperHtml extends XG_MessageHelper {
 ?>
 <table cellpadding="0" cellspacing="0" border="0" width="600">
     <tr>
-        <td align="left" bgcolor="#<%=$this->message['cssDefaults']['moduleHeadBgColor']%>" height="44" valign="middle" style="padding-left:12px; color:#<%=$this->message['cssDefaults']['moduleHeadTextColor']%>;">
-            <div style="font-weight:bold; font-size:18px;"><%=xnhtmlentities($this->message['appName'])%></div>
-            <div style="font-size:12px;"><%=xnhtmlentities($this->message['appTagline'])%></div>
+        <td align="left" bgcolor="#<?=$this->message['cssDefaults']['moduleHeadBgColor']?>" height="44" valign="middle" style="padding-left:12px; color:#<?=$this->message['cssDefaults']['moduleHeadTextColor']?>;">
+            <div style="font-weight:bold; font-size:18px;"><?=xnhtmlentities($this->message['appName'])?></div>
+            <div style="font-size:12px;"><?=xnhtmlentities($this->message['appTagline'])?></div>
         </td>
     </tr>
 </table>
@@ -175,7 +175,7 @@ class XG_MessageHelperHtml extends XG_MessageHelper {
     public function unsubscribe() { # void
 ?>
 <div style="color:#777777; font-size:11px; padding-top: 5px;">
-    <%=xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_CLICK_HERE', qh($this->message['appName']), 'href="'.qh($this->message['unsubscribeUrl']).'"')%>
+    <?=xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_CLICK_HERE', qh($this->message['appName']), 'href="'.qh($this->message['unsubscribeUrl']).'"')?>
 </div>
 <?php
     }
@@ -184,8 +184,8 @@ class XG_MessageHelperHtml extends XG_MessageHelper {
     public function userUrl($from) { # void
         $userUrl = xnhtmlentities(xg_absolute_url(User::quickProfileUrl($from->screenName)));
 ?>
-    <a href="<%=$userUrl%>"><img height="96" width="96" border="0" alt="<%=xnhtmlentities(xg_excerpt(xg_username($from->screenName),14))%>" src="<%=$this->msg->addImageByUrl(xg_url(XG_UserHelper::getThumbnailUrl($from,96,96), 'xn_auth=no'))%>"></a>
-    <div style="padding-bottom:6px;text-align:center;font-size:12px"><a href="<%=$userUrl%>" style="text-decoration:none"><%=$this->shortUserName($from->screenName)%></a></div>
+    <a href="<?=$userUrl?>"><img height="96" width="96" border="0" alt="<?=xnhtmlentities(xg_excerpt(xg_username($from->screenName),14))?>" src="<?=$this->msg->addImageByUrl(xg_url(XG_UserHelper::getThumbnailUrl($from,96,96), 'xn_auth=no'))?>"></a>
+    <div style="padding-bottom:6px;text-align:center;font-size:12px"><a href="<?=$userUrl?>" style="text-decoration:none"><?=$this->shortUserName($from->screenName)?></a></div>
 <?php
     }
 
@@ -196,20 +196,20 @@ class XG_MessageHelperHtml extends XG_MessageHelper {
             return;
         }
 ?>
-      <div style="font-weight:bold; padding:8px 0;border-top:1px solid #aaa;"><%=xg_html('ABOUT_X',$appName)%></div>
+      <div style="font-weight:bold; padding:8px 0;border-top:1px solid #aaa;"><?=xg_html('ABOUT_X',$appName)?></div>
       <?php if ($this->message['appDescription']) { ?>
-        <div style="padding-bottom:12px"><%=xnhtmlentities(xg_excerpt($this->message['appDescription'],250))%></div>
+        <div style="padding-bottom:12px"><?=xnhtmlentities(xg_excerpt($this->message['appDescription'],250))?></div>
       <?php } ?>
       <?php $tdstyle = "style=\"padding-right:10px; font-size: 12px;\"";
             if (($sparse && $this->msg->net_features) || (!$sparse && $this->msg->net_counters)) { ?>
         <table width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
                 <?php if ($this->msg->enableImages) {?>
-                <td width="74" <%=$tdstyle%> valign="top">
-                    <a href="<%=xnhtmlentities($this->msg->url)%>"><img height="64" width="64" border="0" alt="<%=$appName%>" src="<%=$this->msg->addImageByUrl(XN_Application::load()->iconUrl(96,96))%>"></a>
+                <td width="74" <?=$tdstyle?> valign="top">
+                    <a href="<?=xnhtmlentities($this->msg->url)?>"><img height="64" width="64" border="0" alt="<?=$appName?>" src="<?=$this->msg->addImageByUrl(XN_Application::load()->iconUrl(96,96))?>"></a>
                 </td>
                 <?php }?>
-                <td <%=$tdstyle%> valign="top">
+                <td <?=$tdstyle?> valign="top">
                 <?php if ($sparse) {?>
                     <?php $half = ceil(count($this->msg->net_features)/2);
                         if ($this->msg->net_features) {?>

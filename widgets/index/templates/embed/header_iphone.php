@@ -1,5 +1,5 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" <%= XG_LanguageHelper::isCustomLocale(XG_LOCALE) ? '' : ' xml:lang="' . mb_substr(XG_LOCALE, 0, 2) . '"' %>>
+<html xmlns="http://www.w3.org/1999/xhtml" <?= XG_LanguageHelper::isCustomLocale(XG_LOCALE) ? '' : ' xml:lang="' . mb_substr(XG_LOCALE, 0, 2) . '"' ?>>
 <head>
 <?php
 $appName = XN_Application::load()->name;
@@ -12,17 +12,17 @@ $uiu = xg_cdn($this->_widget->buildResourceUrl('js/iui.js'));
 ?>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
-    <title><%= $title %></title>
-    <link rel="stylesheet" type="text/css" media="screen,projection" href="<%= XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/common_iphone.css')) %>" />
+    <title><?= $title ?></title>
+    <link rel="stylesheet" type="text/css" media="screen,projection" href="<?= XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/common_iphone.css')) ?>" />
     <?php
 	if ($this->themeCSSUrl) { ?>
-	    <link rel="stylesheet" type="text/css" media="screen,projection" href="<%= XG_Version::addXnVersionParameter($this->themeCSSUrl) %>" />
+	    <link rel="stylesheet" type="text/css" media="screen,projection" href="<?= XG_Version::addXnVersionParameter($this->themeCSSUrl) ?>" />
 	<?php
 	} ?>
-    <script type="application/x-javascript" src="<%= $uiu %>"></script>
+    <script type="application/x-javascript" src="<?= $uiu ?>"></script>
     <?php
     if ($this->bookmarkIconUrl) { ?>
-    	<link rel="apple-touch-icon" href="<%= xnhtmlentities($this->bookmarkIconUrl) %>"/>
+    	<link rel="apple-touch-icon" href="<?= xnhtmlentities($this->bookmarkIconUrl) ?>"/>
     <?php
     } ?>
 </head>
@@ -30,23 +30,23 @@ $uiu = xg_cdn($this->_widget->buildResourceUrl('js/iui.js'));
 	<div id="w">
 	<?php
 	if ($this->contentClass) { ?>
-		<div id="content" class="<%= $this->contentClass %>">
+		<div id="content" class="<?= $this->contentClass ?>">
 	<?php
 	}
 		if ($this->displayHeader !== false) { 
         	if ($this->largeIcon) { ?>
         	<div id="largeheader">
-        		<span class="logo large" style="background-image:url('<%= XG_IPhoneHelper::largeIconUrl() %>');"></span><strong><%= $appName %></strong>
+        		<span class="logo large" style="background-image:url('<?= XG_IPhoneHelper::largeIconUrl() ?>');"></span><strong><?= $appName ?></strong>
         	</div>
         	<?php
         	} else { ?>
         		<div id="header">
-					<a id="network" href="<%= xg_absolute_url('/') %>" class="">
-        			<span class="logo small" style="background-image:url(<%= XG_IPhoneHelper::smallIconUrl() %>);"></span>
-        			<strong><%= $appName %></strong>
+					<a id="network" href="<?= xg_absolute_url('/') ?>" class="">
+        			<span class="logo small" style="background-image:url(<?= XG_IPhoneHelper::smallIconUrl() ?>);"></span>
+        			<strong><?= $appName ?></strong>
 					</a>
 			<?php if ($this->_user->isLoggedIn()) { ?>
-					<a class="title-button" id="quick_add" href="#" onclick="javascript:void(0);"><%= xg_html('ADD') %></a>
+					<a class="title-button" id="quick_add" href="#" onclick="javascript:void(0);"><?= xg_html('ADD') ?></a>
 			<?php
 			} ?>
 				</div><!--/#header-->
@@ -72,8 +72,8 @@ $uiu = xg_cdn($this->_widget->buildResourceUrl('js/iui.js'));
                 	$highlight = 'class="this"';
                 }
                 ?>
-                <li id="nav-<%= $id %>" <%= $highlight %>>
-                    <a href="<%= $link %>" target="_self"><%= $name %></a>
+                <li id="nav-<?= $id ?>" <?= $highlight ?>>
+                    <a href="<?= $link ?>" target="_self"><?= $name ?></a>
                 </li> <?php
             } ?>
             </ul> <?php
@@ -86,8 +86,8 @@ $uiu = xg_cdn($this->_widget->buildResourceUrl('js/iui.js'));
                     if ($id == $this->navHighlight) {
                         $highlight = 'class="this"';
                     } ?>
-                    <li id="nav-<%= $id %>" <%= $highlight %>>
-                        <a href="<%= $link %>" target="_self"><%= $name %></a>
+                    <li id="nav-<?= $id ?>" <?= $highlight ?>>
+                        <a href="<?= $link ?>" target="_self"><?= $name ?></a>
                     </li> <?php
                 } ?>
             </ul> <?php

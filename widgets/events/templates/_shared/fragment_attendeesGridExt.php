@@ -14,8 +14,8 @@
 $size = 118;
 $currentUserCanDeleteAttendees = Events_SecurityHelper::currentUserCanDeleteAttendees($event); ?>
 <div class="xg_module">
-    <div class="xg_module_head"><h2><%=$statuses[$status]%> (<%=$counters[$status]%>)</h2></div>
-    <div class="xg_module_body<%=$status == EventAttendee::NOT_RSVP ? ' body_invited' : ''%>">
+    <div class="xg_module_head"><h2><?=$statuses[$status]?> (<?=$counters[$status]?>)</h2></div>
+    <div class="xg_module_body<?=$status == EventAttendee::NOT_RSVP ? ' body_invited' : ''?>">
 <?php
 if ($view == 'list') {
     echo '<ul class="nobullets">';
@@ -29,10 +29,10 @@ if ($view == 'list') {
         foreach ($list as $user) {
             $n = xnhtmlentities(xg_username($this->attendeesProfiles[$user->title]));
 ?>
-    <div class="vcard left<%=0 == (($i++) % 5) ? ' clear':''%>">
-        <h4><a class="fn url" href="<%=User::quickProfileUrl($user->title)%>">
-            <img class="photo" src="<%=xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->attendeesProfiles[$user->title],$size,$size))%>" height="<%=$size%>" width="<%=$size%>" alt="<%=$n%>"/><%=$n%></a>
-            <%=$currentUserCanDeleteAttendees ? Events_TemplateHelper::uninviteLinkForMember($user->title, $event) : ''%>
+    <div class="vcard left<?=0 == (($i++) % 5) ? ' clear':''?>">
+        <h4><a class="fn url" href="<?=User::quickProfileUrl($user->title)?>">
+            <img class="photo" src="<?=xnhtmlentities(XG_UserHelper::getThumbnailUrl($this->attendeesProfiles[$user->title],$size,$size))?>" height="<?=$size?>" width="<?=$size?>" alt="<?=$n?>"/><?=$n?></a>
+            <?=$currentUserCanDeleteAttendees ? Events_TemplateHelper::uninviteLinkForMember($user->title, $event) : ''?>
         </h4>
     </div>
 <?php

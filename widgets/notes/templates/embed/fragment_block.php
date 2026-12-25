@@ -26,7 +26,7 @@ if ($content === NULL || !($content instanceof XG_PagingList)) {
         <?php
         foreach($content as $note) { $url = Notes_UrlHelper::noteUrl($note); ?>
         <div class="note">
-            <h3><a href="<%=xnhtmlentities($url)%>"><%=xnhtmlentities($note->title)%></a></h3>
+            <h3><a href="<?=xnhtmlentities($url)?>"><?=xnhtmlentities($note->title)?></a></h3>
             <?php if($settings['display'] == 'details') {
                 echo '<p class="last-child">';
                 echo xg_resize_embeds(xg_excerpt_html($note->description, 500, $excerpted));
@@ -35,7 +35,7 @@ if ($content === NULL || !($content instanceof XG_PagingList)) {
                 }
                 echo '</p>';
             }?>
-            <p class="small xg_lightfont"><%=Notes_TemplateHelper::noteInfo($note)%></p>
+            <p class="small xg_lightfont"><?=Notes_TemplateHelper::noteInfo($note)?></p>
         </div>
         <?php
         } ?>

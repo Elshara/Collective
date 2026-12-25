@@ -6,25 +6,25 @@
             W_Cache::getWidget('profiles')->dispatch('profile', 'profileQuestionForm');
             $profileQuestionForm = trim(ob_get_contents());
             ob_end_clean(); ?>
-            <form id="profile_form" action="<%= xnhtmlentities($this->_buildUrl('authorization', 'createProfile', array('target' => $this->target, 'newNingUser' => $this->newNingUser, 'groupToJoin' => $this->groupToJoin))) %>" method="post" enctype="multipart/form-data">
-                <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+            <form id="profile_form" action="<?= xnhtmlentities($this->_buildUrl('authorization', 'createProfile', array('target' => $this->target, 'newNingUser' => $this->newNingUser, 'groupToJoin' => $this->groupToJoin))) ?>" method="post" enctype="multipart/form-data">
+                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                 <div class="xg_module xg_lightborder">
                     <div class="xg_module_body pad">
                         <?php if ($this->unfinishedProfile) {?>
-                            <div class="errordesc"><p><%=xg_html('YOUR_SIGN_UP_PROCESS')%></p></div>
+                            <div class="errordesc"><p><?=xg_html('YOUR_SIGN_UP_PROCESS')?></p></div>
                         <?php }?>
-                        <h3><%= xnhtmlentities($title) %></h3>
-                        <p><%= xg_html('ONE_MORE_STEP', xnhtmlentities(XN_Application::load()->name), 'class="private"') %></p>
-                        <p><small><%=xg_html('INDICATES_REQUIRED_QUESTION') %></small></p>
-                        <dl id="profile_form_notify" class="errordesc msg" <%= $this->errors ? '' : 'style="display: none"' %>>
+                        <h3><?= xnhtmlentities($title) ?></h3>
+                        <p><?= xg_html('ONE_MORE_STEP', xnhtmlentities(XN_Application::load()->name), 'class="private"') ?></p>
+                        <p><small><?=xg_html('INDICATES_REQUIRED_QUESTION') ?></small></p>
+                        <dl id="profile_form_notify" class="errordesc msg" <?= $this->errors ? '' : 'style="display: none"' ?>>
                             <?php
                             if ($this->errors) { ?>
-                                <dt><%= xg_html('A_PROBLEM_OCCURRED') %></dt>
+                                <dt><?= xg_html('A_PROBLEM_OCCURRED') ?></dt>
                                 <dd>
                                     <ol>
                                         <?php
                                         foreach ($this->errors as $error) { ?>
-                                            <li><%= $error %></li>
+                                            <li><?= $error ?></li>
                                         <?php
                                         } ?>
                                     </ol>
@@ -45,17 +45,17 @@
                                 'indicateRequiredFields' => true)));
                         if ($profileQuestionForm) { ?>
                             <fieldset class="nolegend profile">
-                                <%= $profileQuestionForm %>
+                                <?= $profileQuestionForm ?>
                             </fieldset>
                         <?php
                         } ?>
                         <p class="buttongroup">
                             <?php if ($this->unfinishedProfile) {?>
                                 <div class="right">
-                                    <input class="button" type="button" value="<%=xg_html('SIGN_OUT_TITLE')%>" onclick="window.location='<%=qh(XG_HttpHelper::signOutUrl())%>'"/>
+                                    <input class="button" type="button" value="<?=xg_html('SIGN_OUT_TITLE')?>" onclick="window.location='<?=qh(XG_HttpHelper::signOutUrl())?>'"/>
                                 </div>
                             <?php }?>
-                            <input type="submit" class="button left" value="<%= $this->unfinishedProfile ? xg_html('CONTINUE') : xg_html('JOIN') %>" />
+                            <input type="submit" class="button left" value="<?= $this->unfinishedProfile ? xg_html('CONTINUE') : xg_html('JOIN') ?>" />
                         </p>
                     </div>
                 </div>

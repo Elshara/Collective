@@ -31,11 +31,11 @@ if ($this->showEditBox && $this->note) {
 <script type="text/javascript">
     xg.addOnRequire(function() {
         xg.shared.util.confirm({
-            title: <%=json_encode(xg_html('EDIT_NOTE'))%>,
-            bodyHtml: <%=json_encode(xg_html('NOTE_EXISTS',xnhtmlentities($this->note->title)))%>,
-            okButtonText: <%=json_encode(xg_html('EDIT'))%>,
+            title: <?=json_encode(xg_html('EDIT_NOTE'))?>,
+            bodyHtml: <?=json_encode(xg_html('NOTE_EXISTS',xnhtmlentities($this->note->title)))?>,
+            okButtonText: <?=json_encode(xg_html('EDIT'))?>,
             onOk: function () {
-                window.location = <%=json_encode(Notes_UrlHelper::noteUrl($this->note,'edit'))%>;
+                window.location = <?=json_encode(Notes_UrlHelper::noteUrl($this->note,'edit'))?>;
             }
         });
     });
@@ -49,29 +49,29 @@ if ($this->showEditBox && $this->note) {
                $date = xg_date(xg_text('F_J_Y'), $this->note->createdDate);
                $time = xg_date(xg_text('G_IA'), $this->note->createdDate);
         ?>
-        <%=xg_headline($this->pageTitle, array(
+        <?=xg_headline($this->pageTitle, array(
 				'avatarUser' => $contributor,
 				'byline1Html' => $contributor ? xg_html('ADDED_BY_USER_ON_DATE_AT_TIME', xg_userlink($contributor), xnhtmlentities($date), xnhtmlentities($time)) : ''
 				# BAZ-10884: Commenting this line out since Notes never has the "View xxx" link that other Mozzles have.
                 # 'byline2Html' => xg_message_and_friend_links($this->note->contributorName)
-				))%>
+				))?>
         <div class="xg_module">
             <?php if ($this->note) {?>
                 <div class="xg_module_body">
                     <div class="notes_body">
                         <?php if ( $this->canFeature || $this->canEdit || $this->canDelete ) { $this->renderPartial('fragment_adminBox'); }?>
-                        <%=$this->noteContent%>
+                        <?=$this->noteContent?>
                     </div>
                 </div>
                 <?php if ($this->canRead) {?>
-                    <div class="xg_module_foot"><p><%=Notes_TemplateHelper::noteInfo($this->note, true)%></p></div>
+                    <div class="xg_module_foot"><p><?=Notes_TemplateHelper::noteInfo($this->note, true)?></p></div>
                 <?php }?>
             <?php } else {?>
                 <div class="xg_module_body">
                     <div class="notes_body">
-                        <p><%=$this->noteContent%></p>
+                        <p><?=$this->noteContent?></p>
                         <?php if ($this->canCreate) {?>
-                            <p><a class="desc edit" href="<%=Notes_UrlHelper::noteUrl($this->noteTitle,'edit')%>"><%=xg_html('CREATE_THIS_NOTE')%></a></p>
+                            <p><a class="desc edit" href="<?=Notes_UrlHelper::noteUrl($this->noteTitle,'edit')?>"><?=xg_html('CREATE_THIS_NOTE')?></a></p>
                         <?php }?>
                     </div>
                 </div>

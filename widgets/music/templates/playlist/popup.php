@@ -1,4 +1,4 @@
-<html><head><title><%= xg_xmlentities(is_null($appName) ? XN_Application::load()->name : $appName) %></title></head><body style="margin:0px;">
+<html><head><title><?= xg_xmlentities(is_null($appName) ? XN_Application::load()->name : $appName) ?></title></head><body style="margin:0px;">
 <?php
 $this->renderPartial('fragment_playerProper',   'playlist',
                                         array(  'autoplay'                  =>  $_GET['a'],

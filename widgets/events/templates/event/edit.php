@@ -13,9 +13,9 @@
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
 		<?php $this->renderPartial('fragment_navigation','_shared') ?>
-		<%= xg_headline($this->title) %>
-        <form id="event_form" action="<%=qh($this->_buildUrl('event','update',array('id'=>$this->eventId)))%>" method="post" enctype="multipart/form-data">
-            <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+		<?= xg_headline($this->title) ?>
+        <form id="event_form" action="<?=qh($this->_buildUrl('event','update',array('id'=>$this->eventId)))?>" method="post" enctype="multipart/form-data">
+            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
             <?php echo $this->renderPartial('fragment_eventForm', '_shared', array('form'=>$this->form,'edit'=>1))?>
         </form>
     </div>

@@ -30,22 +30,22 @@ function cb($self, $name, $default = 0){
     <td>
         <b>Options:</b>
         <div style="background-color:#D7D7D7;padding:5px">
-            <%=cb($this,'custom_msg',1)%>With user message<br>
-            <%=cb($this,'no_custom_msg')%>Without user message<br>
+            <?=cb($this,'custom_msg',1)?>With user message<br>
+            <?=cb($this,'no_custom_msg')?>Without user message<br>
             <br>
-            <%=cb($this,'non_sparse',1)%>Non-sparse view (only fmt=combined)<br>
-            <%=cb($this,'sparse')%>Sparse view (only fmt=combined)<br>
+            <?=cb($this,'non_sparse',1)?>Non-sparse view (only fmt=combined)<br>
+            <?=cb($this,'sparse')?>Sparse view (only fmt=combined)<br>
             <br>
-            <%=cb($this,'save_msgs')%>Save MIME messages in xn_private/<br>
-            <%=cb($this,'count_queries')%>Dump/count queries(not implemented)<br>
+            <?=cb($this,'save_msgs')?>Save MIME messages in xn_private/<br>
+            <?=cb($this,'count_queries')?>Dump/count queries(not implemented)<br>
         </div>
     </td>
     <td>
         <b>Formats:</b>
         <div style="background-color:#E0E0E0;padding:5px">
-            <%=cb($this,'fmt_text',1)%>TEXT format<br>
-            <%=cb($this,'fmt_html')%>HTML format<br>
-            <%=cb($this,'fmt_combined')%>New combined format (HTML+TEXT)<br>
+            <?=cb($this,'fmt_text',1)?>TEXT format<br>
+            <?=cb($this,'fmt_html')?>HTML format<br>
+            <?=cb($this,'fmt_combined')?>New combined format (HTML+TEXT)<br>
         </div>
         <br><br>
         <div style="text-align:center">

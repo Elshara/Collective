@@ -2,7 +2,7 @@
     <table class="categories">
         <thead>
             <tr>
-                <th class="xg_lightborder"><%= xg_html('FEATURED_DISCUSSIONS') %></th>
+                <th class="xg_lightborder"><?= xg_html('FEATURED_DISCUSSIONS') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -16,7 +16,7 @@
 <?php if ($showFeaturedViewAll) { ?>
     <div class="xg_module_foot">
         <p class="right">
-        <a href="<%= xnhtmlentities($this->_buildUrl('topic', 'featured')) %>"><%= xg_html('VIEW_ALL') %></a>
+        <a href="<?= xnhtmlentities($this->_buildUrl('topic', 'featured')) ?>"><?= xg_html('VIEW_ALL') ?></a>
         </p>
     </div>
 <?php } ?>

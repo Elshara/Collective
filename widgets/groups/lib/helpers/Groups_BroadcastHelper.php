@@ -121,7 +121,7 @@ class Groups_BroadcastHelper {
      * @param $group XN_Content|W_Content|string  the Group object or ID
      * @return XN_ProfileSet  the profile set
      */
-    public function loadOrCreateProfileSet($group) {
+    public static function loadOrCreateProfileSet($group) {
         $groupId = (is_string($group) ? $group : $group->id);
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_NotificationHelper.php');
         return XN_ProfileSet::loadOrCreate(self::profileSetId($groupId),

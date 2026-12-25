@@ -6,13 +6,13 @@
  */ ?>
  <div class="xg_module">
     <div class="xg_module_head">
-        <h2><%= xnhtmlentities($title) %></h2>
+        <h2><?= xnhtmlentities($title) ?></h2>
     </div>
     <div class="xg_module_body">
         <ul class="nobullets">
             <?php
             foreach ($posts as $post) { ?>
-                <li><a href="<%= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $post->id))) %>"><%= xnhtmlentities(BlogPost::getTextTitle($post)) %></a></li>
+                <li><a href="<?= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $post->id))) ?>"><?= xnhtmlentities(BlogPost::getTextTitle($post)) ?></a></li>
             <?php
             } ?>
         </ul>

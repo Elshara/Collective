@@ -16,13 +16,13 @@ if (mb_strlen($content->title)) {
 }
 ?>
     <div class="xg_body">
-        <h3><%= $intro %></h3>
+        <h3><?= $intro ?></h3>
         <table width="100%">
             <tr>
                 <td>
-                    <h4><%= xg_html('ADDED_BY') %></h4>
-                    <p><a href="http://<%= xnhtmlentities($_SERVER['HTTP_HOST']) %><%= xnhtmlentities(User::profileUrl($contentAdder->screenName)) %>"><%= xnhtmlentities(xg_username($contentAdder)) %></a></p>
-                    <p><%= xg_html('TO_APPROVE_THIS_X_VISIT', xnhtmlentities($type)) %><a href="<%= xnhtmlentities($moderationUrl) %>"><%= xnhtmlentities($moderationUrl) %></a></p>
+                    <h4><?= xg_html('ADDED_BY') ?></h4>
+                    <p><a href="http://<?= xnhtmlentities($_SERVER['HTTP_HOST']) ?><?= xnhtmlentities(User::profileUrl($contentAdder->screenName)) ?>"><?= xnhtmlentities(xg_username($contentAdder)) ?></a></p>
+                    <p><?= xg_html('TO_APPROVE_THIS_X_VISIT', xnhtmlentities($type)) ?><a href="<?= xnhtmlentities($moderationUrl) ?>"><?= xnhtmlentities($moderationUrl) ?></a></p>
                 </td>
             <?php if (isset($thumb)) {
                 echo '<td>';
@@ -35,7 +35,7 @@ if (mb_strlen($content->title)) {
         </table>
         <p class="smallprint"><small>
 			<?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-			<%= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) %><br />
-			<a href="<%= $unsubUrl %>"><%= $unsubUrl %></a>
+			<?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
+			<a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
         </small></p>
     </div>

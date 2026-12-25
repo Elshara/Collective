@@ -25,7 +25,7 @@ class Page_HtmlHelper {
      *
      * @param $html string  The HTML to tidy
      */
-    function scrub($html) {
+    static function scrub($html) {
        $tidyhtml =  tidy_repair_string($html, array('show-body-only' => true), 'utf8');
        return trim($tidyhtml);
     }
@@ -37,7 +37,7 @@ class Page_HtmlHelper {
      * @param $sizeInBytes string  The size of the file, in bytes
      * @return string  The file size converted to friendlier display text
      */
-    function fileSizeDisplayText($sizeInBytes) {
+    static function fileSizeDisplayText($sizeInBytes) {
         if ($sizeInBytes < 1024) { return xg_text('N_KB', 1); }
         if ($sizeInBytes < 1024 * 1024) { return xg_text('N_KB', round($sizeInBytes/1024)); }
         return xg_text('N_MB', round($sizeInBytes/1024/1024, 1));
@@ -49,7 +49,7 @@ class Page_HtmlHelper {
      * @param $filename string  The filename (no path necessary)
      * @return string  The URL of an image to use as an icon
      */
-    function attachmentIconUrl($filename) {
+    static function attachmentIconUrl($filename) {
         $widget = W_Cache::current('W_Widget');
         if (preg_match('/.(bmp|doc|gif|jpg|m4v|mov|mp3|mp4|pdf|png|ppt|psd|txt|wav|web|wmv|xls|zip)$/ui', $filename, $matches)) { return xg_cdn($widget->buildResourceUrl('gfx/bigicons_' . mb_strtolower($matches[1]) . '.gif')); }
         return xg_cdn($widget->buildResourceUrl('gfx/bigicons_web.gif'));

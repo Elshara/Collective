@@ -67,9 +67,9 @@ foreach ($pagesToShow as $curPageToShow) {
     if ($curPageToShow == '...') { ?>
   <li><span class="break">...</span></li>
 <?php } else if ($curPageToShow == $curPage) { ?>
-  <li><span class="this"><%= $curPageToShow %></span></li>
+  <li><span class="this"><?= $curPageToShow ?></span></li>
 <?php } else { ?>
-  <li><a href="<%= $targetUrl . $concatChar . rawurlencode($pageParamName) . '=' . rawurlencode($curPageToShow) %>"><%= $curPageToShow %></a></li>
+  <li><a href="<?= $targetUrl . $concatChar . rawurlencode($pageParamName) . '=' . rawurlencode($curPageToShow) ?>"><?= $curPageToShow ?></a></li>
 <?php } /* break/this/page */?>
 <?php } /* foreach */ ?>
 </ul>

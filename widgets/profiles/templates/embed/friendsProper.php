@@ -2,7 +2,7 @@
 xg_autodiscovery_link($this->feedUrl, xg_text('XS_FRIENDS', ucfirst(xg_username($this->profile))), 'atom'); ?>
 <div class="xg_module module_members">
     <div class="xg_module_head">
-        <h2><%= $this->embed->isOwnedByCurrentUser() ? xg_html('MY_FRIENDS') : xg_html('XS_FRIENDS', xnhtmlentities(ucfirst(xg_username($this->profile)))); %></h2>
+        <h2><?= $this->embed->isOwnedByCurrentUser() ? xg_html('MY_FRIENDS') : xg_html('XS_FRIENDS', xnhtmlentities(ucfirst(xg_username($this->profile)))); ?></h2>
     </div>
 
     <div class="xg_module_body body_small">
@@ -10,12 +10,12 @@ xg_autodiscovery_link($this->feedUrl, xg_text('XS_FRIENDS', ucfirst(xg_username(
         echo "<ul class=\"clist\">";
         $n = 0;
         foreach ($this->friendProfiles as $friend) { ?>
-            <li><a href="<%= User::quickProfileUrl($friend->screenName) %>" title="<%= xnhtmlentities(XG_UserHelper::getFullName($friend)) %>"><img class="<%= $n++ % 3 == 0 ? 'newrow ' : '' %>photo" src="<%= XG_UserHelper::getThumbnailUrl($friend, 48, 48) %>" alt="" height="48" width="48" style="width:48px; height:48px"></a></li>
+            <li><a href="<?= User::quickProfileUrl($friend->screenName) ?>" title="<?= xnhtmlentities(XG_UserHelper::getFullName($friend)) ?>"><img class="<?= $n++ % 3 == 0 ? 'newrow ' : '' ?>photo" src="<?= XG_UserHelper::getThumbnailUrl($friend, 48, 48) ?>" alt="" height="48" width="48" style="width:48px; height:48px"></a></li>
     <?php }
         echo "</ul>\n";
     } else {
         if ($this->embed->isOwnedByCurrentUser() && XG_App::canSeeInviteLinks(XN_Profile::current())) { ?>
-            <p><a href="/invite" class="button"><%= xg_html('INVITE_FRIENDS') %></a></p>
+            <p><a href="/invite" class="button"><?= xg_html('INVITE_FRIENDS') ?></a></p>
         <?php
         } elseif ($this->embed->isOwnedByCurrentUser()) {
             echo '<p>'.xg_html('YOU_DO_NOT_HAVE_ANY_FRIENDS').'</p>';

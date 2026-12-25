@@ -9,13 +9,13 @@ $description = $this->error ? $this->error['description'] : ''; ?>
         <div class="xg_colgroup">
             <div class="xg_3col first-child">
 				<?php XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget)) ?>
-				<%= xg_headline($title)%>
+				<?= xg_headline($title)?>
                 <div class="xg_module">
                     <div class="xg_module_body pad">
-                        <h3><%= xnhtmlentities($subtitle) %></h3>
-                        <p><%= xnhtmlentities($description) %> <%= xg_html('FOR_FURTHER_ASSISTANCE', 'href="http://www.ning.com/help/feedback.html"') %></p>
+                        <h3><?= xnhtmlentities($subtitle) ?></h3>
+                        <p><?= xnhtmlentities($description) ?> <?= xg_html('FOR_FURTHER_ASSISTANCE', 'href="http://www.ning.com/help/feedback.html"') ?></p>
                         <p>
-                            <%= xg_html('OR_YOU_CAN_GO', 'href="/"', xnhtmlentities(XN_Application::load()->name), 'href="http://browse' . XN_AtomHelper::$DOMAIN_SUFFIX . '"') %>.
+                            <?= xg_html('OR_YOU_CAN_GO', 'href="/"', xnhtmlentities(XN_Application::load()->name), 'href="http://browse' . XN_AtomHelper::$DOMAIN_SUFFIX . '"') ?>.
 
                     </div>
                 </div>

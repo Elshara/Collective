@@ -125,7 +125,7 @@ class Music_PlaylistController extends W_Controller {
             $trackIds    = explode(',',$playlist->my->tracks);
             $newTrackIds = explode(',',$_REQUEST['trackList']);
             $oldTrackIds = array_splice($trackIds, 0+$begin, ($end-$begin), explode(',',$_REQUEST['trackList']));
-            $playlist->my->set('tracks', implode($trackIds,','));
+            $playlist->my->set('tracks', implode(',', $trackIds));
             $playlist->save();
         }
         if ($playlist->id == $this->_widget->privateConfig['mainPlaylist']) {

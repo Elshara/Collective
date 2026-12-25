@@ -65,7 +65,7 @@ class Music_PlaylistHelper {
         return (self::PLAYLIST_TRACK_LIMIT - $playlist->my->trackCount);
     }
 
-    public function hostHasCrossdomainFile($url){
+    public static function hostHasCrossdomainFile($url){
         $parsedUrl = parse_url($url);
         $xmlUrl = $parsedUrl['scheme'].'://'.$parsedUrl['host'].'/crossdomain.xml';
         try{
@@ -132,7 +132,7 @@ class Music_PlaylistHelper {
                 $newtracks[] = $track->id;
             }
         }
-        $playlist->my->set('tracks', implode($newtracks,','), XN_Attribute::STRING);
+        $playlist->my->set('tracks', implode(',', $newtracks), XN_Attribute::STRING);
         $playlist->my->trackCount = count($newtracks);
         $playlist->save();
     }
@@ -184,7 +184,7 @@ class Music_PlaylistHelper {
         foreach($tracksData['tracks'] as $track){
             $trackIds[] = $track->id;
         }
-        $playlist->my->set('tracks', implode($trackIds,','), XN_Attribute::STRING);
+        $playlist->my->set('tracks', implode(',', $trackIds), XN_Attribute::STRING);
         $playlist->my->trackCount = count($trackIds);
         $playlist->save();
     }
@@ -245,7 +245,7 @@ class Music_PlaylistHelper {
         $playlist->my->trackCount += count($tracks);
         $trackIds = array();
         foreach ($tracks as $track) { $trackIds[] = $track->id; }
-        $playlist->my->set('tracks', implode($trackIds, ',') . ',' . $playlist->my->tracks, XN_Attribute::STRING);
+        $playlist->my->set('tracks', implode(',', $trackIds) . ',' . $playlist->my->tracks, XN_Attribute::STRING);
         $playlist->save();
         $user = $musicUserHelper->load(XN_Profile::current());
         $musicUserHelper->addTracks($user, count($tracks));

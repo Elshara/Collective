@@ -34,20 +34,20 @@ xg_autodiscovery_link($this->feedUrl, $this->title, 'atom');
 			<?php if (count($this->featuredNotes)) {
 				echo xg_headline($this->featuredNotesHeading);
                 if ($this->onlyFeatured) { ?>
-                    <%= XG_PageHelper::searchBar(array(
+                    <?= XG_PageHelper::searchBar(array(
                             'url' => $searchUrl,
-                            'buttonText' => xg_html('SEARCH_NOTES'))); %>
+                            'buttonText' => xg_html('SEARCH_NOTES'))); ?>
                 <?php } ?>
                 <div class="xg_module_body notes_list">
                     <?php foreach($this->featuredNotes as $note) { $url = Notes_UrlHelper::noteUrl($note); ?>
-                        <h3><a href="<%=$url%>"><%=xnhtmlentities($note->title)%></a></h3>
+                        <h3><a href="<?=$url?>"><?=xnhtmlentities($note->title)?></a></h3>
                         <p class="last-child"><?php
                             echo xg_resize_embeds(xg_excerpt_html($note->description, $this->excerptLength, $excerpted));
                             if ($excerpted) {
                                 echo ' <a href="',xnhtmlentities($url),'">',xg_html('CONTINUE'),'</a>';
                             }
                         ?>
-                        <p class="small xg_lightfont"><%=Notes_TemplateHelper::noteInfo($note)%></p>
+                        <p class="small xg_lightfont"><?=Notes_TemplateHelper::noteInfo($note)?></p>
                     <?php }?>
                     <?php if ($this->onlyFeatured) {
                         XG_PaginationHelper::outputPagination($this->featuredNotes->totalCount, $this->featuredNotes->pageSize);
@@ -55,7 +55,7 @@ xg_autodiscovery_link($this->feedUrl, $this->title, 'atom');
                 </div>
                 <?php if ($this->showViewAllFeaturedUrl) {?>
                     <div class="xg_module_foot">
-                        <p class="right"><a href="<%= xnhtmlentities($this->viewAllFeaturedUrl) %>"><%= xg_html('VIEW_ALL') %></a></p>
+                        <p class="right"><a href="<?= xnhtmlentities($this->viewAllFeaturedUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></p>
                     </div>
                 <?php } ?>
             <?php } ?>
@@ -66,23 +66,23 @@ xg_autodiscovery_link($this->feedUrl, $this->title, 'atom');
                                               'buttonText' => xg_html('SEARCH_NOTES'));
                 if (!$this->hideSort) $searchBarArray['sortOptions'] = $sortOptions;
                 ?>
-                <%= XG_PageHelper::searchBar($searchBarArray); %>
+                <?= XG_PageHelper::searchBar($searchBarArray); ?>
                 <div class="xg_module_body notes_list">
                     <?php foreach($this->allNotes as $note) { $url = Notes_UrlHelper::noteUrl($note); ?>
-                        <h3><a href="<%=$url%>"><%=xnhtmlentities($note->title)%></a></h3>
+                        <h3><a href="<?=$url?>"><?=xnhtmlentities($note->title)?></a></h3>
                         <p class="last-child"><?php
                             echo xg_resize_embeds(xg_excerpt_html($note->description, $this->excerptLength, $excerpted));
                             if ($excerpted) {
                                 echo ' <a href="',xnhtmlentities($url),'">',xg_html('CONTINUE'),'</a>';
                             }
                         ?>
-                        <p class="small xg_lightfont"><%=Notes_TemplateHelper::noteInfo($note)%></p>
+                        <p class="small xg_lightfont"><?=Notes_TemplateHelper::noteInfo($note)?></p>
                     <?php }?>
                     <?php XG_PaginationHelper::outputPagination($this->allNotes->totalCount, $this->allNotes->pageSize);?>
                 </div>
                 <?php if ($this->feedUrl && !XG_App::appIsPrivate()) { ?>
                     <div class="xg_module_foot">
-                        <p class="last-child"><a class="desc rss" href="<%= $this->feedUrl %>"><%= xg_html('RSS') %></a></p>
+                        <p class="last-child"><a class="desc rss" href="<?= $this->feedUrl ?>"><?= xg_html('RSS') ?></a></p>
                     </div>
                 <?php } ?>
             <?php } ?>

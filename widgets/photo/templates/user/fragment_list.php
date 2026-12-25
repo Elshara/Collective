@@ -23,7 +23,7 @@
         <?php
         if (count($users) == 0) { ?>
             <div>
-                <p><%= isset($searchFor) ? xg_html('WE_COULD_NOT_FIND_ANYONE') : xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') %>
+                <p><?= isset($searchFor) ? xg_html('WE_COULD_NOT_FIND_ANYONE') : xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') ?>
             </div>
         <?php
         } ?>
@@ -32,8 +32,8 @@
             foreach ($users as $user) {
                 if (Photo_UserHelper::get($user, 'photoCount')>0) { ?>
                 <dl class="vcard left">
-                    <dt><%= Photo_HtmlHelper::avatar($user->title, 54) %>  <%= Photo_HtmlHelper::linkedScreenName($user->title); %></dt>
-                    <dd><a href="<%= $this->_buildUrl('user', 'show', '?screenName=' . $user->title) %>"><%= xg_html('VIEW_PHOTOS') %></a></dd>
+                    <dt><?= Photo_HtmlHelper::avatar($user->title, 54) ?>  <?= Photo_HtmlHelper::linkedScreenName($user->title); ?></dt>
+                    <dd><a href="<?= $this->_buildUrl('user', 'show', '?screenName=' . $user->title) ?>"><?= xg_html('VIEW_PHOTOS') ?></a></dd>
                 </dl>
                 <?php } ?>
             <?php
@@ -41,7 +41,7 @@
         </div>
         <?php
         if ($showViewAllPeopleLink) { ?>
-            <p class="clear right"><a href="<%= $this->_buildUrl('user', 'list') %>"><%= xg_html('VIEW_POPULAR_CONTRIBUTORS') %>&nbsp;&#187;</a></p>
+            <p class="clear right"><a href="<?= $this->_buildUrl('user', 'list') ?>"><?= xg_html('VIEW_POPULAR_CONTRIBUTORS') ?>&nbsp;&#187;</a></p>
         <?php
         }
         $this->renderPartial('fragment_pagination', 'photo', array('targetUrl' => $paginationUrl, 'pageParamName' => 'page', 'curPage' => $page, 'numPages' => $numPages)); ?>

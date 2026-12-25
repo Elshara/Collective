@@ -13,7 +13,7 @@ class Index_NotificationHelper {
      * @param $type string
      * @param $user XN_Content (type User)
      */
-    public function canSendToUser($type, $user) {
+    public static function canSendToUser($type, $user) {
         switch ($type) {
             case self::SITE_BROADCAST_TYPE:
                 if (mb_strlen($user->my->emailSiteBroadcastPref)) {
@@ -33,7 +33,7 @@ class Index_NotificationHelper {
      *
      * @param $object XN_Content | W_Content
      */
-    public function contentNotificationAliasName($object) {
+    public static function contentNotificationAliasName($object) {
         $id = strtr($object->id, ':', '_');
         return self::CONTENT_FOLLOW_ALIAS_PREFIX . $id;
     }
@@ -56,7 +56,7 @@ class Index_NotificationHelper {
      * @param $profile XN_Profile | string (Optional) default current user
      * @return boolean
      */
-    public function userIsFollowing($object, $profile = NULL) {
+    public static function userIsFollowing($object, $profile = NULL) {
         if (isset($profile)) {
             if ($profile instanceof XN_Profile) {
                 $screenName = $profile->screenName;
@@ -78,7 +78,7 @@ class Index_NotificationHelper {
      * @param $profile XN_Profile | string (Optional) default current user
      * @return boolean TRUE on success
      */
-    public function startFollowing($object, $profile = NULL) {
+    public static function startFollowing($object, $profile = NULL) {
         if (isset($profile)) {
             if ($profile instanceof XN_Profile) {
                 $screenName = $profile->screenName;
@@ -110,7 +110,7 @@ class Index_NotificationHelper {
      * @param $profile XN_Profile | string (Optional) default current user
      * @return boolean TRUE on success
      */
-    public function stopFollowing($object, $profile = NULL) {
+    public static function stopFollowing($object, $profile = NULL) {
         if (isset($profile)) {
             if ($profile instanceof XN_Profile) {
                 $screenName = $profile->screenName;
@@ -135,7 +135,7 @@ class Index_NotificationHelper {
      * @param $profile XN_Profile | string (Optional) default current user
      * @return boolean TRUE on success
      */
-    public function stopAllFollowing($profile = NULL) {
+    public static function stopAllFollowing($profile = NULL) {
         if (isset($profile)) {
             if ($profile instanceof XN_Profile) {
                 $screenName = $profile->screenName;

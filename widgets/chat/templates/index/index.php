@@ -7,13 +7,13 @@ if (XN_Profile::current()->isLoggedIn()) {
         <div class="xg_module module_chat">
             <div class="xg_module_head">
                 <small class="right">
-                    <select id="xj_online_status" style="display:none;" _cookieName="<%= Chat_ConnectionHelper::CHAT_STATUS_COOKIE_NAME %>" _startChatUrl="<%= $this->startChatUrl %>" class="xg_lightfont disabled" disabled="disabled"><%= Chat_ConnectionHelper::getStatusOptions($this->userOnlineStatus) %></select>
+                    <select id="xj_online_status" style="display:none;" _cookieName="<?= Chat_ConnectionHelper::CHAT_STATUS_COOKIE_NAME ?>" _startChatUrl="<?= $this->startChatUrl ?>" class="xg_lightfont disabled" disabled="disabled"><?= Chat_ConnectionHelper::getStatusOptions($this->userOnlineStatus) ?></select>
                 </small>
 
-                <h2><%= xg_html('CHAT') %></h2>
+                <h2><?= xg_html('CHAT') ?></h2>
             </div>
             <div class="xg_module_body">
-              <%= $this->renderPartial('chat', 'embed'); %>
+              <?= $this->renderPartial('chat', 'embed'); ?>
             </div>
         </div>
     </div>

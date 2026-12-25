@@ -6,7 +6,7 @@ $title = $myFriends ? xg_text('MY_FRIENDS') : xg_text('XS_FRIENDS', Video_FullNa
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
-			<%= xg_headline($title, array('count' => $this->numUsers))%>
+			<?= xg_headline($title, array('count' => $this->numUsers))?>
             <?php
             if (count($this->users) == 0 && !isset($this->searchFor) && $myFriends) { ?>
                 <div class="xg_module">
@@ -14,13 +14,13 @@ $title = $myFriends ? xg_text('MY_FRIENDS') : xg_text('XS_FRIENDS', Video_FullNa
                     <div class="xg_module_body">
                         <?php
                         if (Video_PrivacyHelper::canCurrentUserSeeInviteLinks()) { ?>
-                            <p><%= xg_html('INVITE_YOUR_FRIENDS_TO', xnhtmlentities(XN_Application::load()->name)) %></p>
+                            <p><?= xg_html('INVITE_YOUR_FRIENDS_TO', xnhtmlentities(XN_Application::load()->name)) ?></p>
                             <p class="buttongroup">
-                                <a href="/invite" class="button"><%= xg_html('INVITE') %></a>
+                                <a href="/invite" class="button"><?= xg_html('INVITE') ?></a>
                             </p>
                         <?php
                         } else { ?>
-                            <p><%= xg_html('YOU_HAVE_NOT_ADDED_FRIENDS', xnhtmlentities(XN_Application::load()->name)) %></p>
+                            <p><?= xg_html('YOU_HAVE_NOT_ADDED_FRIENDS', xnhtmlentities(XN_Application::load()->name)) ?></p>
                         <?php
                         } ?>
                     </div>

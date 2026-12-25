@@ -209,7 +209,7 @@ class Index_MessageHelper {
             }
         }
         // Some fullNames may be out of order, so re-sort [Jon Aquino 2007-12-28]
-        usort($friends, create_function('$a, $b', 'return strcmp(mb_strtolower($a["fullName"]), mb_strtolower($b["fullName"]));'));
+        usort($friends, function($a, $b) { return strcmp(mb_strtolower($a["fullName"]), mb_strtolower($b["fullName"])); });
         return array('friends' => $friends, 'screenNames' => $screenNames);
     }
 

@@ -3,30 +3,30 @@
 
 <div class="xg_module_body xg_opensocial_body">
 
-    <%= OpenSocial_GadgetHelper::requireOpenSocialJavascript($this->renderUrl); %>
+    <?= OpenSocial_GadgetHelper::requireOpenSocialJavascript($this->renderUrl); ?>
 
     <div class="_opensocial_container">
         <div class="_opensocial_gadget">
-            <div id="_opensocial-chrome-<%= "$gadget->index" %>" class="_opensocial-gadget-chrome"></div>
+            <div id="_opensocial-chrome-<?= "$gadget->index" ?>" class="_opensocial-gadget-chrome"></div>
         </div>
     </div>
 
      <script type="text/javascript">
      xg.addOnRequire(function(){
              xg.opensocial.embed.moduleBodyAndFooter.renderGadgets({
-                     index: '<%= "$gadget->index" %>',
-                     url: '<%= $gadget->appUrl %>',
-                     domain: '<%= $gadget->domain %>',
-                     secureToken: '<%= $gadget->secureToken %>',
-                     baseUrl: '<%= $this->baseUrl %>',
-                     viewerId: '<%= $gadget->viewerName %>',
-                     ownerId: '<%= $gadget->ownerName %>',
-                     renderUrl: '<%= $this->renderUrl %>',
-                     viewParams: '<%= $this->viewParams %>',
-                     view: '<%= $this->openSocialView %>',
-                     viewerId: '<%= $gadget->viewerName %>',
-                     ownerId: '<%= $gadget->ownerName %>',
-                     iframeUrl: '<%= $gadget->iframeUrl %>'
+                     index: '<?= "$gadget->index" ?>',
+                     url: '<?= $gadget->appUrl ?>',
+                     domain: '<?= $gadget->domain ?>',
+                     secureToken: '<?= $gadget->secureToken ?>',
+                     baseUrl: '<?= $this->baseUrl ?>',
+                     viewerId: '<?= $gadget->viewerName ?>',
+                     ownerId: '<?= $gadget->ownerName ?>',
+                     renderUrl: '<?= $this->renderUrl ?>',
+                     viewParams: '<?= $this->viewParams ?>',
+                     view: '<?= $this->openSocialView ?>',
+                     viewerId: '<?= $gadget->viewerName ?>',
+                     ownerId: '<?= $gadget->ownerName ?>',
+                     iframeUrl: '<?= $gadget->iframeUrl ?>'
              });
      });
      </script>
@@ -43,7 +43,7 @@
             echo '</li>';
         } ?>
         <?php // TODO: deal with broken display in the left column ?>
-        <li class="right showcase-wide"><a href="<%= xnhtmlentities($this->canvasUrl) %>"><%= xg_html('VIEW_APPLICATION') %></a></li>
+        <li class="right showcase-wide"><a href="<?= xnhtmlentities($this->canvasUrl) ?>"><?= xg_html('VIEW_APPLICATION') ?></a></li>
         </ul>
     </div>
 <?php } ?>

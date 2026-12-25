@@ -135,7 +135,7 @@ class Admin_IndexController extends W_Controller {
                 $start += 100;
             }
             natcasesort($members);
-            echo "$setName($numMembers): (" . implode($members, ', ') , ") <br />\n";
+            echo "$setName($numMembers): (" . implode(', ', $members) , ") <br />\n";
         }
     }
 

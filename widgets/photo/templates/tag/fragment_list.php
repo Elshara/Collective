@@ -9,7 +9,7 @@ if (! $maxLength) { $maxLength = 30; } ?>
 for ($i = 0; $i < count($tags); $i++) {
     $url  = $this->_buildUrl('photo', 'listTagged') . '?tag=' . urlencode($tags[$i]);
     $displayTag = xnhtmlentities(Photo_HtmlHelper::excerpt($tags[$i], $maxLength)); ?>
-    <a class="tag" href="<%= xnhtmlentities($url) %>"><?php echo $displayTag ?></a><%= $i < count($tags) - 1 ? ', ' : '' %>
+    <a class="tag" href="<?= xnhtmlentities($url) ?>"><?php echo $displayTag ?></a><?= $i < count($tags) - 1 ? ', ' : '' ?>
 <?php
 } ?>
 

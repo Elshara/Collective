@@ -82,7 +82,7 @@ class Page extends W_Model {
      * @see Page.php for the max title and description lengths
      * @see HTML_Scrubber::scrub()
      */
-    public function create($title, $description) {
+    public static function create($title, $description) {
         $page = W_Content::create('Page');
         $page->title = $title;
         $page->description = $description;

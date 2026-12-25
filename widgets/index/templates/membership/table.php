@@ -35,15 +35,15 @@ $dateHeader = ($sortable ? '<a href="' . $dateSortUrl . '">' . xnhtmlentities($t
              /* IE7 doesn't fire onChange when a checkbox changes - it does fire onClick */ ?>
             <th width="20px"><input type="checkbox" onClick="xg.index.membership.list.setCheckboxes(dojo.byId('xg_member_form'), this.checked)" /></th>
             <th width="20px">&nbsp;</th>
-            <th width="<%= $columnWidths['name'] %>"><%= $nameHeader %></th>
+            <th width="<?= $columnWidths['name'] ?>"><?= $nameHeader ?></th>
             <?php if ($this->showEmails) { ?>
-                <th width="<%= $columnWidths['email'] %>"><%= xg_html('EMAIL') %></th>
+                <th width="<?= $columnWidths['email'] ?>"><?= xg_html('EMAIL') ?></th>
             <?php } ?>
-            <th width="<%= $columnWidths['status'] %>"><%= $statusHeader %></th>
+            <th width="<?= $columnWidths['status'] ?>"><?= $statusHeader ?></th>
             <?php if ($this->extraColumns['viewProfile']) { ?>
-                <th width="<%= $columnWidths['viewProfile'] %>"><%= xg_html('PROFILE') %></th>
+                <th width="<?= $columnWidths['viewProfile'] ?>"><?= xg_html('PROFILE') ?></th>
             <?php } ?>
-            <th width="<%= $columnWidths['date'] %>"><%= $dateHeader %></th>
+            <th width="<?= $columnWidths['date'] ?>"><?= $dateHeader ?></th>
         </tr>
     </thead>
     <tbody>
@@ -51,14 +51,14 @@ $dateHeader = ($sortable ? '<a href="' . $dateSortUrl . '">' . xnhtmlentities($t
         foreach ($this->users as $i => $user) {
             $profile = $user['ningId'] ? XG_Cache::profiles($user['ningId']) : ($user['email'] ? XG_Cache::profiles($user['email']) : '');
             $checkboxValue = $user['checkboxValue'] ? $user['checkboxValue'] : 'on'; ?>
-            <tr<%= $i % 2 ? ' class="alt"' : '' %>>
-                <td><%= $user['checkboxName'] ? '<input type="checkbox" name="' . $user['checkboxName'] . '" value="' . $checkboxValue . '" />' : '' %></td>
+            <tr<?= $i % 2 ? ' class="alt"' : '' ?>>
+                <td><?= $user['checkboxName'] ? '<input type="checkbox" name="' . $user['checkboxName'] . '" value="' . $checkboxValue . '" />' : '' ?></td>
                 <td>
                     <?php
                     if ($profile && $user['profileUrl']) {
                         echo xg_avatar($profile, 14);
                     } elseif ($profile) { ?>
-                        <img class="photo" src="<%= XG_UserHelper::getThumbnailUrl($profile, 14, 14) %>" height="14" width="14" />
+                        <img class="photo" src="<?= XG_UserHelper::getThumbnailUrl($profile, 14, 14) ?>" height="14" width="14" />
                     <?php
                     } else { ?>
                         <img class="photo" src="http://api.ning.com/icons/profile/-1?default=-1&size=14" height="14" width="14"/>
@@ -72,31 +72,31 @@ $dateHeader = ($sortable ? '<a href="' . $dateSortUrl . '">' . xnhtmlentities($t
                         // $fullName may be null for old Ning profiles [Jon Aquino 2008-01-03]
                         if (mb_strlen($name) == 0) { $name = $profile ? $profile->screenName : $name; }
                         if ($user['profileUrl']) { ?>
-                            <a href="<%= xnhtmlentities($user['profileUrl']) %>"><%= xnhtmlentities($name) %></a>
+                            <a href="<?= xnhtmlentities($user['profileUrl']) ?>"><?= xnhtmlentities($name) ?></a>
                         <?php
                         } else { ?>
-                            <%= xnhtmlentities($name) %>
+                            <?= xnhtmlentities($name) ?>
                         <?php
                         } ?>
                     </strong>
                 </td>
                 <?php if($this->showEmails) { ?>
-                    <td><%= xnhtmlentities($profile && $profile->email ? $profile->email : (XG_Message::isPseudoEmailAddress($user['email']) ? '' : $user['email'])) %></td>
+                    <td><?= xnhtmlentities($profile && $profile->email ? $profile->email : (XG_Message::isPseudoEmailAddress($user['email']) ? '' : $user['email'])) ?></td>
                 <?php } ?>
-                <%= $user['statusHtml'] %>
+                <?= $user['statusHtml'] ?>
                 <?php if ($this->extraColumns['viewProfile']) { ?><td>
                     <?php if ($user['viewProfileUrl']) { ?>
-                        <a href="<%= xnhtmlentities($user['viewProfileUrl']) %>"><%= xg_text('VIEW_PAGE') %></a>
+                        <a href="<?= xnhtmlentities($user['viewProfileUrl']) ?>"><?= xg_text('VIEW_PAGE') ?></a>
                     <?php } else { ?>
-                        <%= xg_html('NO_PAGE_YET') %>
+                        <?= xg_html('NO_PAGE_YET') ?>
                     <?php } ?>
                 </td><?php } ?>
-                <td><%= xg_date(xg_text('M_J_Y'), $user['date']) %></td>
+                <td><?= xg_date(xg_text('M_J_Y'), $user['date']) ?></td>
             </tr>
         <?php
         } ?>
     </tbody>
 </table>
 <?php if ((! $this->users) && (isset($_GET['q']))) { ?>
-    <p class="results"><%= xg_html('SORRY_NO_MEMBERS_MATCHING_X_WERE_FOUND', xnhtmlentities($_GET['q'])); %></p>
+    <p class="results"><?= xg_html('SORRY_NO_MEMBERS_MATCHING_X_WERE_FOUND', xnhtmlentities($_GET['q'])); ?></p>
 <?php } ?>

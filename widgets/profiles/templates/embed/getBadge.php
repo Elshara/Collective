@@ -1,7 +1,7 @@
 <?php $galleryUrl = W_Cache::getWidget('main')->buildUrl('embeddable', 'list'); ?>
 <div class="xg_module module_badge">
     <div class="xg_module_head">
-    <h2><%= xg_html('GET_NETWORK_BADGE', xnhtmlentities(XN_Application::load()->name)) %></h2>
+    <h2><?= xg_html('GET_NETWORK_BADGE', xnhtmlentities(XN_Application::load()->name)) ?></h2>
     </div>
     <div class="xg_module_body">
         <?php
@@ -12,6 +12,6 @@
         } ?>
     </div>
     <div class="xg_module_foot">
-        <p class="right"><a href="<%= xnhtmlentities($galleryUrl) %>"><%= xg_html('GET_MORE_BADGES') %></a></p>
+        <p class="right"><a href="<?= xnhtmlentities($galleryUrl) ?>"><?= xg_html('GET_MORE_BADGES') ?></a></p>
     </div>
 </div>

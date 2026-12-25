@@ -26,7 +26,7 @@ if(($_GET['mini'])&&(!$_GET['photo_width'])){
 $thumbWidth = 80;
 $thumbHeight = 80;
 
-?><?xml version="1.0" encoding="UTF-8" ?>
+?><?='<?'?>xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
     <channel>
 <?php
@@ -56,9 +56,9 @@ $thumbHeight = 80;
         $mimeType = xnhtmlentities($photo->my->mimeType);
         $imgUrl = xnhtmlentities($imgUrl);
       ?><item>
-            <link><%=$photolink;%></link>
-			<enclosure url="<%=$imgUrl;%>" type="<%=$mimeType;%>" length="<%=($photo->my->length)?$photo->my->length:'1';%>" />
-            <media:thumbnail url="<%=xnhtmlentities($thumbUrl);%>" width="<%=$imgThumbWidth;%>" height="<%=$imgThumbHeight;%>" />
+            <link><?=$photolink;?></link>
+			<enclosure url="<?=$imgUrl;?>" type="<?=$mimeType;?>" length="<?=($photo->my->length)?$photo->my->length:'1';?>" />
+            <media:thumbnail url="<?=xnhtmlentities($thumbUrl);?>" width="<?=$imgThumbWidth;?>" height="<?=$imgThumbHeight;?>" />
         </item>
 <?php
 	}

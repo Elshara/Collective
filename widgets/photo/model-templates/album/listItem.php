@@ -22,17 +22,17 @@ if ($coverPhotos[$i] && $coverPhotos[$i]->my->approved != 'N') {
 } ?>
 <div class="bd">
 	<div class="ib">
-    	<a href="<%= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show') . '?id=' . $album->id) %>" class="xg_lightborder"><img src="<%= qh($coverPhotoUrl) %>" height="<%=$coverPhotoHeight%>" width="<%=$coverPhotoWidth%>" alt="<%= xnhtmlentities($album->title) %>" /></a>
+    	<a href="<?= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show') . '?id=' . $album->id) ?>" class="xg_lightborder"><img src="<?= qh($coverPhotoUrl) ?>" height="<?=$coverPhotoHeight?>" width="<?=$coverPhotoWidth?>" alt="<?= xnhtmlentities($album->title) ?>" /></a>
     </div>
     <div class="tb">
-    	<h3><a href="<%=  xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show', array('id' => $album->id))) %>"><strong><%= xnhtmlentities($album->title) %></strong></a></h3>
-      	<p<%=$useLightfont ? ' class="xg_lightfont"':''%>>
+    	<h3><a href="<?=  xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show', array('id' => $album->id))) ?>"><strong><?= xnhtmlentities($album->title) ?></strong></a></h3>
+      	<p<?=$useLightfont ? ' class="xg_lightfont"':''?>>
         <?php if ($showCreator) { ?>
-			<span class="item_contributor"><%= xg_html('BY_X', xg_userlink(XG_Cache::profiles($album->contributorName), $useLightfont ? "class='xg_lightfont'" : '')) %></span>
+			<span class="item_contributor"><?= xg_html('BY_X', xg_userlink(XG_Cache::profiles($album->contributorName), $useLightfont ? "class='xg_lightfont'" : '')) ?></span>
         <?php } ?>
-        <span class="item_added"><%= xg_html('ADDED_DATE_AT_TIME', xnhtmlentities($date), xnhtmlentities($time)); %></span>
+        <span class="item_added"><?= xg_html('ADDED_DATE_AT_TIME', xnhtmlentities($date), xnhtmlentities($time)); ?></span>
         <?php if ($commentCounts['commentCount']) { ?>
-			<span class="item_comments"><%=  xg_html('N_COMMENTS', $commentCounts['commentCount']) %></span>
+			<span class="item_comments"><?=  xg_html('N_COMMENTS', $commentCounts['commentCount']) ?></span>
         <?php } ?>
       </p>
     </div>

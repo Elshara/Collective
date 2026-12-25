@@ -13,7 +13,7 @@
 $urlPrefix	= $this->_buildUrl('event','showAttendees',array('id'=>$event->id,'status'=>''));
 ?>
 <div class="xg_module eventmodule">
-	<div class="xg_module_head"><h2><%=xg_html('GUEST_LISTS')%></h2></div>
+	<div class="xg_module_head"><h2><?=xg_html('GUEST_LISTS')?></h2></div>
 	<div class="xg_module_body">
 		<p>
 			<ul class="nobullets">
@@ -22,6 +22,6 @@ $urlPrefix	= $this->_buildUrl('event','showAttendees',array('id'=>$event->id,'st
 }?>
 			</ul>
 		</p>
-		<p><a href="<%=qh($this->_buildUrl('invitation','new',array('eventId'=>$event->id)))%>" class="desc add"><%=xg_html('INVITE_MORE_PEOPLE')%></a></p>
+		<p><a href="<?=qh($this->_buildUrl('invitation','new',array('eventId'=>$event->id)))?>" class="desc add"><?=xg_html('INVITE_MORE_PEOPLE')?></a></p>
 	</div>
 </div>

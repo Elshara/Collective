@@ -28,10 +28,10 @@
 	    $this->renderPartial('fragment_navigation','_shared');
 	    $contributor = XG_Cache::profiles($this->event->contributorName);
 	?>
-        <%= xg_headline($this->title, array(
+        <?= xg_headline($this->title, array(
 				'avatarUser' => $contributor,
 				'byline1Html' => xg_html('ADDED_BY_X', xg_userlink($contributor)),
-				'byline2Html' => xg_message_and_friend_links($this->event->contributorName, $this->_buildUrl('event', 'listUserEvents', array('user' => $contributor->screenName)), xg_text('VIEW_EVENTS')))) %>
+				'byline2Html' => xg_message_and_friend_links($this->event->contributorName, $this->_buildUrl('event', 'listUserEvents', array('user' => $contributor->screenName)), xg_text('VIEW_EVENTS')))) ?>
         <div class="xg_column xg_span-12">
             <?php $this->renderPartial('fragment_eventInfo', '_shared', array('event'=>$this->event, 'compact'=>false, 'canAccessEventDetails'=>$this->canAccessEventDetails, 'showInviteLink'=>$this->showInviteLink, 'nextEvent' => $this->nextEvent, 'prevEvent' => $this->prevEvent))?>
             <?php if ($this->canAccessEventDetails) { $this->renderPartial('fragment_eventComments', '_shared', array('event'=>$this->event, 'status'=>$this->rsvp)); } ?>

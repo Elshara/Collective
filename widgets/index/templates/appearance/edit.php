@@ -8,7 +8,7 @@
     <div id="xg_body">
         <div class="xg_colgroup">
             <?php XG_App::includeFileOnce('/lib/XG_AppearanceTemplateHelper.php'); ?>
-            <%= XG_AppearanceTemplateHelper::outputEditAppearancePage(array(
+            <?= XG_AppearanceTemplateHelper::outputEditAppearancePage(array(
                 'networkAppearance' => true,
                 'themes' => $this->themes,
                 'showNotification' => $this->showNotification,
@@ -26,7 +26,7 @@
                 'appName' => $this->app->name,
                 'successMessageIfAny' => $this->successMessageIfAny,
                 'submitUrl' => $this->submitUrl
-            )) %>
+            )) ?>
             <div class="xg_1col last-child">
                 <?php xg_sidebar($this) ?>
             </div>

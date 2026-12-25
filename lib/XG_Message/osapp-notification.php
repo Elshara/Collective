@@ -11,8 +11,8 @@
 ?>
 <div class="xg_body">
     <table width="100%">
-        <tr><td><big><%= nl2br(xnhtmlentities($body)) %></big></td></tr>
-        <tr><td><%= xg_html('MESSAGE_SENT_ON_BEHALF_BY_APP', xnhtmlentities(xg_username($profile)), xnhtmlentities($osAppTitle)) %></td></tr>
-        <tr><td><%= xg_text('TO_VIEW_CLICK_HERE_COLON') %> <%= W_Cache::getWidget('profiles')->buildUrl('message', 'listAlerts')  %></td></tr>
+        <tr><td><big><?= nl2br(xnhtmlentities($body)) ?></big></td></tr>
+        <tr><td><?= xg_html('MESSAGE_SENT_ON_BEHALF_BY_APP', xnhtmlentities(xg_username($profile)), xnhtmlentities($osAppTitle)) ?></td></tr>
+        <tr><td><?= xg_text('TO_VIEW_CLICK_HERE_COLON') ?> <?= W_Cache::getWidget('profiles')->buildUrl('message', 'listAlerts')  ?></td></tr>
     </table>
 </div>

@@ -9,10 +9,10 @@
 
 if ($this->_user->isLoggedIn()) { ?>
 <ul class="navigation">
-	<li><a href="<%=qh($this->_buildUrl('members', ''))%>"><%=xg_html('ALL_MEMBERS')%></a></li>
-	<li><a href="<%=qh(User::quickFriendsUrl($this->_user->screenName))%>"><%=xg_html('MY_FRIENDS')%></a></li>
+	<li><a href="<?=qh($this->_buildUrl('members', ''))?>"><?=xg_html('ALL_MEMBERS')?></a></li>
+	<li><a href="<?=qh(User::quickFriendsUrl($this->_user->screenName))?>"><?=xg_html('MY_FRIENDS')?></a></li>
 	<?php if (XG_App::canSeeInviteLinks($this->_user)) { ?>
-		<li class="right"><a href="/invite" class="add desc"><%=xg_html('INVITE_FRIENDS')%></a></li>
+		<li class="right"><a href="/invite" class="add desc"><?=xg_html('INVITE_FRIENDS')?></a></li>
 	<?php } ?>
 </ul>
 <?php } ?>

@@ -7,14 +7,14 @@
         <div class="xg_module xg_blog xg_blog_detail xg_blog_mypage">
             <?php
             if ($this->isPreview || $this->post->my->publishStatus == 'draft') { ?>
-                <form method="post" action="<%= xnhtmlentities($this->_buildUrl('blog','previewSubmit',$this->formActionSuffix)) %>">
-                    <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+                <form method="post" action="<?= xnhtmlentities($this->_buildUrl('blog','previewSubmit',$this->formActionSuffix)) ?>">
+                    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                     <div class="notification easyclear">
-                        <p><%= xg_html('THIS_IS_PREVIEW_OF_BLOG_POST') %></p>
+                        <p><?= xg_html('THIS_IS_PREVIEW_OF_BLOG_POST') ?></p>
                         <input type="hidden" name="post_action" id="post_action"/>
                         <p class="buttongroup">
-                            <button id="post_edit" type="submit" name="post_edit" value="edit" >&#171; <%= xg_html('BACK') %></button>&nbsp;
-                            <button id="post_publish" type="submit" name="post_publish" value="publish"><strong><%= xg_html('PUBLISH') %></strong></button>
+                            <button id="post_edit" type="submit" name="post_edit" value="edit" >&#171; <?= xg_html('BACK') ?></button>&nbsp;
+                            <button id="post_publish" type="submit" name="post_publish" value="publish"><strong><?= xg_html('PUBLISH') ?></strong></button>
                         </p>
                     </div>
                     <?php foreach ($this->hiddenVariables as $v) { echo $this->form->hidden($v); } ?>
@@ -24,7 +24,7 @@
             if (isset($_GET['shareInvitesSent']) && $_GET['shareInvitesSent']) { ?>
                 <div class="xg_module">
                     <div class="xg_module_body success">
-                        <p class="last-child"><%= xg_html($_GET['shareInvitesSent'] > 1 ? 'YOUR_MESSAGES_SENT' : 'YOUR_MESSAGE_SENT') %></p>
+                        <p class="last-child"><?= xg_html($_GET['shareInvitesSent'] > 1 ? 'YOUR_MESSAGES_SENT' : 'YOUR_MESSAGE_SENT') ?></p>
                     </div>
                 </div>
             <?php
@@ -54,7 +54,7 @@
                 if ($featureLink) { $adminOptionListItems[] = '<li>' . $featureLink . '</li>'; }
                 if (XG_SecurityHelper::userIsContributor($this->_user, $this->post)) {
                     ob_start(); ?>
-                    <li><a href="<%= xnhtmlentities($this->_buildUrl('blog','edit',array('id' => $this->post->id)))%>" class="desc edit"><%= xg_html('EDIT_POST') %></a></li>
+                    <li><a href="<?= xnhtmlentities($this->_buildUrl('blog','edit',array('id' => $this->post->id)))?>" class="desc edit"><?= xg_html('EDIT_POST') ?></a></li>
                     <?php
                     $adminOptionListItems[] = ob_get_contents();
                     ob_end_clean();
@@ -63,9 +63,9 @@
                     $addOrEdit = mb_strlen($this->currentUserTagString) ? 'edit' : 'add';
                     ob_start(); ?>
                     <li dojoType="TagLink"
-                        _actionUrl="<%= xnhtmlentities($this->_buildUrl('blog', 'tag', array('id' => $this->post->id, 'xn_out' =>'json'))); %>"
-                        _tags="<%= xnhtmlentities($this->currentUserTagString); %>">
-                        <a class="desc <%= $addOrEdit %>" href="#"><%= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') %></a>
+                        _actionUrl="<?= xnhtmlentities($this->_buildUrl('blog', 'tag', array('id' => $this->post->id, 'xn_out' =>'json'))); ?>"
+                        _tags="<?= xnhtmlentities($this->currentUserTagString); ?>">
+                        <a class="desc <?= $addOrEdit ?>" href="#"><?= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') ?></a>
                     </li>
                     <?php
                     $adminOptionListItems[] = ob_get_contents();
@@ -75,10 +75,10 @@
                     ob_start(); ?>
                     <li>
                         <a class="desc delete" id="deleteBlogPostLink" href="#"
-                            _url="<%= xnhtmlentities($this->_buildUrl('blog', 'update', '?id='.$this->post->id)) %>"
-                            title ="<%= xg_html('DELETE_THIS_BLOG_POST_Q') %>"
-                            _confirmQuestion ="<%= xg_html('ARE_YOU_SURE_DELETE_THIS_BLOG_POST') %>"
-                            ><%= xg_html('DELETE_BLOG_POST') %></a>
+                            _url="<?= xnhtmlentities($this->_buildUrl('blog', 'update', '?id='.$this->post->id)) ?>"
+                            title ="<?= xg_html('DELETE_THIS_BLOG_POST_Q') ?>"
+                            _confirmQuestion ="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_BLOG_POST') ?>"
+                            ><?= xg_html('DELETE_BLOG_POST') ?></a>
                     </li>
                     <?php
                     $adminOptionListItems[] = ob_get_contents();
@@ -86,7 +86,7 @@
                 }
                 if (XG_SecurityHelper::userIsContributor($this->_user, $this->post)) {
                     ob_start(); ?>
-                    <li><a class="desc settings" href="<%= xnhtmlentities($this->_buildUrl('blog','managePosts')) %>"><%= xg_html('MANAGE_BLOG') %></a></li>
+                    <li><a class="desc settings" href="<?= xnhtmlentities($this->_buildUrl('blog','managePosts')) ?>"><?= xg_html('MANAGE_BLOG') ?></a></li>
                     <?php
                     $adminOptionListItems[] = ob_get_contents();
                     ob_end_clean();
@@ -94,7 +94,7 @@
                 if ($adminOptionListItems && !$this->isPreview && $this->post->my->publishStatus != 'draft') { ?>
                     <div class="adminbox xg_module xg_span-4 adminbox-right">
                         <div class="xg_module_head">
-                            <h2><%= xg_html('ADMIN_OPTIONS') %></h2>
+                            <h2><?= xg_html('ADMIN_OPTIONS') ?></h2>
                         </div>
                         <div class="xg_module_body">
                             <ul class="nobullets last-child">
@@ -111,13 +111,13 @@
                 <?php
                 if ($this->tags) { ?>
                     <p class="small" id="tagsList">
-                        <%= Profiles_HtmlHelper::tagHtmlForDetailPage($this->tags); %>
+                        <?= Profiles_HtmlHelper::tagHtmlForDetailPage($this->tags); ?>
                     </p>
                 <?php
                 }
                 if (Profiles_PrivacyHelper::canCurrentUserSeeShareLinks($this->post) && ! $this->isPreview) {
                     $shareUrl = W_Cache::getWidget('main')->buildUrl('sharing', 'share', array('id' => urlencode($this->post->id))); ?>
-                    <p><a class="desc share" href="<%= $shareUrl %>"><%= xg_html('SHARE') %></a></p>
+                    <p><a class="desc share" href="<?= $shareUrl ?>"><?= xg_html('SHARE') ?></a></p>
                 <?php
                 } ?>
                 <?php
@@ -125,11 +125,11 @@
                     <ul class="pagination smallpagination">
                     <?php
                     if ($this->previousPost) { ?>
-                        <li class="left"><a href="<%= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $this->previousPost->id))) %>" title="<%= xnhtmlentities(BlogPost::getTextTitle($this->previousPost)) %>"><%= xg_html('PREVIOUS_POST') %></a></li> <?php /* [skip-SyntaxTest] */ ?>
+                        <li class="left"><a href="<?= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $this->previousPost->id))) ?>" title="<?= xnhtmlentities(BlogPost::getTextTitle($this->previousPost)) ?>"><?= xg_html('PREVIOUS_POST') ?></a></li> <?php /* [skip-SyntaxTest] */ ?>
                     <?php
                     }
                     if ($this->nextPost) { ?>
-                        <li class="right"><a title="<%= xnhtmlentities(BlogPost::getTextTitle($this->nextPost)) %>" href="<%= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $this->nextPost->id))) %>"><%= xg_html('NEXT_POST') %></a></li>
+                        <li class="right"><a title="<?= xnhtmlentities(BlogPost::getTextTitle($this->nextPost)) ?>" href="<?= xnhtmlentities($this->_buildUrl('blog', 'show', array('id' => $this->nextPost->id))) ?>"><?= xg_html('NEXT_POST') ?></a></li>
                     <?php
                     } ?>
                     </ul>
@@ -160,7 +160,7 @@
                     'feedTitle' => xg_text('COMMENTS_TITLE', $this->pageTitle),
                     'feedFormat' => 'atom',
                     'newestCommentsFirst' => false)); ?>
-            <input type="hidden" id="incrementViewCountEndpoint" value="<%= xnhtmlentities($this->_buildUrl('blog','incrementViewCount', array('id' => $this->post->id, 'xn_out' => 'json'))) %>" />
+            <input type="hidden" id="incrementViewCountEndpoint" value="<?= xnhtmlentities($this->_buildUrl('blog','incrementViewCount', array('id' => $this->post->id, 'xn_out' => 'json'))) ?>" />
         <?php
         } ?>
     </div>

@@ -26,7 +26,7 @@
   			?>
   <div id='container'>
         <iframe id="chatRoom" class="chat-frame" frameborder="0"></iframe>
-        <div id="loadingChatRoom" class="chat-frame"><%= xg_html('LOADING_CHAT') %></div>
+        <div id="loadingChatRoom" class="chat-frame"><?= xg_html('LOADING_CHAT') ?></div>
     </div>
 <script>(function(){
 	var xhr = function (url, cb) {
@@ -66,8 +66,8 @@
 				}
 ?>
 
-    var width = <%= "$width" %>;
-    var height = <%= "$height" %>;
+    var width = <?= "$width" ?>;
+    var height = <?= "$height" ?>;
 
     container.style.width = width + 'px';
     if (before) before.style.width = width + 'px';
@@ -92,8 +92,8 @@
 	};
 	var loader = function() {
 	        // this route is exempt from CSRF check (BAZ-9736) [ywh 2008-09-12]
-		xhr(<%=json_encode($this->startChatUrl)%>, function(data) {
-			frame.src='http://<%= $this->chatServer %>/?a='
+		xhr(<?=json_encode($this->startChatUrl)?>, function(data) {
+			frame.src='http://<?= $this->chatServer ?>/?a='
 			+ data['appSubdomain']
 			+ '&h='
 			+ data['appHost']

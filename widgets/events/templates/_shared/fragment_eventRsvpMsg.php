@@ -39,10 +39,10 @@ if ($rsvpMsg == 'event_is_full') {
 }
 if (!$msg) { return; }?>
 <div class="xg_module">
-    <div class="xg_module_body <%=$class%> topmsg">
-        <%=$hdr ? "<h3>$hdr</h3>" : ''%>
+    <div class="xg_module_body <?=$class?> topmsg">
+        <?=$hdr ? "<h3>$hdr</h3>" : ''?>
         <p class="last-child">
-            <%=$msg%>
+            <?=$msg?>
         </p>
     </div>
 </div>

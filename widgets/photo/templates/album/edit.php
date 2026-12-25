@@ -3,7 +3,7 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget,'album')) ?>
-			<%= xg_headline($title)%>
+			<?= xg_headline($title)?>
             <?php $this->renderPartial('fragment_editForm', 'album', array(
                     'album' => $this->album, 'albumPhotos' => $this->albumPhotos, 'removedPhotoCount' => $this->removedPhotoCount)); ?>
         </div>

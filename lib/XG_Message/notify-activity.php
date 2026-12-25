@@ -11,12 +11,12 @@
  */
 ?>
 	<div class="xg_body">
-		<h3><%= xnhtmlentities($activity) %></h3>
+		<h3><?= xnhtmlentities($activity) ?></h3>
 		<table width="100%">
 			<tr>
 				<td>
-					<p><%= xnhtmlentities($viewActivity) %><br />
-						<a href="<%= xnhtmlentities($url) %>"><%= xnhtmlentities($url) %></a></p>
+					<p><?= xnhtmlentities($viewActivity) ?><br />
+						<a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></p>
 				</td>
 				<td>
 				<?php if (isset($thumb)) {
@@ -27,7 +27,7 @@
 		</table>
 		<p class="smallprint"><small>
 			<?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-			<%= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) %><br />
-			<a href="<%= $unsubUrl %>"><%= $unsubUrl %></a>
+			<?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
+			<a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
 		</small></p>
 	</div>

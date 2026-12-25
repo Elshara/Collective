@@ -7,10 +7,10 @@
 ?>
 <div class="xg_module module_opensocial">
     <div class="xg_module_head">
-        <h2><%= xg_html('APPLICATION_REMOVED') %></h2>
+        <h2><?= xg_html('APPLICATION_REMOVED') ?></h2>
     </div>
     <div class="xg_module_body">
-        <p><%= xg_html('NO_LONGER_IN_APP_DIR') %></p>
+        <p><?= xg_html('NO_LONGER_IN_APP_DIR') ?></p>
 	</div>
 	<div class="xg_module_foot">
         <p><?php $this->renderPartial('fragment_removeAppLink', '_shared', array('appUrl' => $appUrl)); ?></p>

@@ -8,6 +8,6 @@
 $counts = Comment::getCounts($topic);
 if ($counts['commentCount']) {
     if ($lineBreakBefore) { echo '<br />'; } ?>
-    <small <%= $lineBreakBefore ? '' : 'class="nobr"' %> ><%= str_replace(' ', '&nbsp;', xg_html('N_REPLIES', $counts['commentCount'])) %></small>
+    <small <?= $lineBreakBefore ? '' : 'class="nobr"' ?> ><?= str_replace(' ', '&nbsp;', xg_html('N_REPLIES', $counts['commentCount'])) ?></small>
 <?php
 } ?>

@@ -2,9 +2,9 @@
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_column xg_span-16 first-child">
-            <%= $this->renderPartial('fragment_navigation', '_shared') %>
-			<%= xg_headline($title)%>
-            <%= XG_GroupHelper::groupLink() %>
+            <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+			<?= xg_headline($title)?>
+            <?= XG_GroupHelper::groupLink() ?>
         	<?php XG_PageHelper::searchBar(array(
 				'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
 				'buttonText' => xg_html('SEARCH_FORUM'),
@@ -18,13 +18,13 @@
                             $recentTopics = $this->categoryIdToRecentTopics[$category->id];
                             if (count($recentTopics) == 0 && ! Forum_SecurityHelper::currentUserCanSeeAddTopicLinksForCategory($category)) { continue; } ?>
                             <div class="xg_module_body category">
-                                <h2><a href="<%= xnhtmlentities($this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id))) %>"><%= xnhtmlentities($category->title) %></a></h2>
+                                <h2><a href="<?= xnhtmlentities($this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id))) ?>"><?= xnhtmlentities($category->title) ?></a></h2>
                                 <p>
-                                    <%= $category->description %>
+                                    <?= $category->description ?>
                                     <?php
                                     if (count($recentTopics) > 0) { ?>
-                                        <a href="<%= xnhtmlentities($this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id))) %>" class="nobr">
-                                            <%= xg_html('VIEW_DISCUSSIONS') %>
+                                        <a href="<?= xnhtmlentities($this->_buildUrl('topic', 'listForCategory', array('categoryId' => $category->id))) ?>" class="nobr">
+                                            <?= xg_html('VIEW_DISCUSSIONS') ?>
                                         </a>
                                     <?php
                                     } ?>
@@ -33,9 +33,9 @@
                                 foreach ($recentTopics as $topic) {
 			      if (is_object($topic)) { ?>
                                     <div class="discussion vcard i1">
-                                        <%= xg_avatar(XG_Cache::profiles($topic->contributorName), 36) %>
+                                        <?= xg_avatar(XG_Cache::profiles($topic->contributorName), 36) ?>
                                         <h3>
-                                            <strong><a href="<%= xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) %>"><%= xg_excerpt($topic->title, 200) %></a></strong>
+                                            <strong><a href="<?= xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) ?>"><?= xg_excerpt($topic->title, 200) ?></a></strong>
                                             <?php $this->renderPartial('fragment_replyCount', '_shared', array('topic' => $topic)); ?>
                                         </h3>
                                         <p><small><?php $this->renderPartial('fragment_metadata', '_shared', array('topicOrComment' => $topic, 'showContributorName' => true)); ?></small></p>
@@ -45,8 +45,8 @@
                                 if (count($recentTopics) == 0) { ?>
                                     <div class="discussion vcard i1">
                                         <p>
-                                            <em><%= xg_html('NO_DISCUSSIONS_IN_CATEGORY') %></em><br />
-                                            <a <%= XG_JoinPromptHelper::promptToJoin(Topic::newTopicUrl($category->id)) %>><%= xg_html('ADD_A_DISCUSSION') %></a>
+                                            <em><?= xg_html('NO_DISCUSSIONS_IN_CATEGORY') ?></em><br />
+                                            <a <?= XG_JoinPromptHelper::promptToJoin(Topic::newTopicUrl($category->id)) ?>><?= xg_html('ADD_A_DISCUSSION') ?></a>
                                         </p>
                                     </div>
                                 <?php
@@ -66,7 +66,7 @@
                                             'xn_auth' => 'no', 'sort' => 'mostRecent'));
                                 xg_autodiscovery_link($feedUrlReplies,  xg_text('LATEST_REPLIES'), 'atom');
                                 xg_autodiscovery_link($feedUrl, $title, 'atom'); ?>
-                                <p class="left"><a class="desc rss" href="<%= xnhtmlentities($feedUrl) %>"><%= xg_html('RSS') %></a></p>
+                                <p class="left"><a class="desc rss" href="<?= xnhtmlentities($feedUrl) ?>"><?= xg_html('RSS') ?></a></p>
                             <?php
                             }
                             if ($this->showFollowLink) {

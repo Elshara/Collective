@@ -15,23 +15,23 @@ class  Index_SetupHelper {
     public static function nextButton($nextLink, $launchLink = false, $nextText = null) {
         if (!$nextText) {$nextText = xg_html('NEXT');}
         if ($launchLink) { ?>
-            <%= xg_html('LAUNCH_OR', 'id="xg_setup_button_launch" href="javascript:void(0)"') %>
+            <?= xg_html('LAUNCH_OR', 'id="xg_setup_button_launch" href="javascript:void(0)"') ?>
         <?php
         }
         $rnd = rand();
         if (isset($nextLink)) { ?>
-            <a href="javascript:void(0)" id="xg_setup_next_header_a<%= $rnd %>" class="next"><%= $nextText %></a>
+            <a href="javascript:void(0)" id="xg_setup_next_header_a<?= $rnd ?>" class="next"><?= $nextText ?></a>
 			<script type="text/javascript">
-				document.getElementById('xg_setup_next_header_a<%= $rnd %>').onclick = function(evt) {
-                    xg_handleLaunchBarSubmit('<%= $nextLink %>', evt||window.event);
+				document.getElementById('xg_setup_next_header_a<?= $rnd ?>').onclick = function(evt) {
+                    xg_handleLaunchBarSubmit('<?= $nextLink ?>', evt||window.event);
                 };
             </script>
         <?php
         } else { ?>
-            <a href="javascript:void(0)" id="xg_setup_next_header_a<%= $rnd %>" class="next"><%= $nextText %></a>
+            <a href="javascript:void(0)" id="xg_setup_next_header_a<?= $rnd ?>" class="next"><?= $nextText ?></a>
             <script type="text/javascript">
-                document.getElementById('xg_setup_next_header_a<%= $rnd %>').onclick = function(evt) {
-                    xg_handleLaunchBarSubmit('<%= W_Cache::getWidget('main')->buildUrl('admin', 'launch') %>', evt||window.event);
+                document.getElementById('xg_setup_next_header_a<?= $rnd ?>').onclick = function(evt) {
+                    xg_handleLaunchBarSubmit('<?= W_Cache::getWidget('main')->buildUrl('admin', 'launch') ?>', evt||window.event);
 				};
             </script>
         <?php
@@ -42,7 +42,7 @@ class  Index_SetupHelper {
 				// in dojo it's not possible to disconnect an event tied to an anonymous function
 				// the following prevents multiple click actions for BAZ-7213
 				document.getElementById('xg_setup_button_launch').onclick = '';
-                var launchUrl = '<%= W_Cache::getWidget('main')->buildUrl('admin', 'launch') %>';
+                var launchUrl = '<?= W_Cache::getWidget('main')->buildUrl('admin', 'launch') ?>';
                 /* Compute timezone settings - BAZ-1628 */
                 var now = new Date();
                 var winter = new Date(now.getFullYear(), 0, 1, 12, 0, 0);

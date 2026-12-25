@@ -43,8 +43,6 @@ class BlockedContactList extends W_Model {
     public $blockEverything;
 
 /** xn-ignore-start 2365cb7691764f05894c2de6698b7da0 **/
-    protected static $cipher = MCRYPT_BLOWFISH;
-
     /**
      *  Checks wether address is an alias.
      *
@@ -250,15 +248,8 @@ class BlockedContactList extends W_Model {
      *  @return     string
      */
     public static function createOptoutCode($recipient, $sender) {
-        $decrypted = pack('N', time()) . "$recipient\0$sender\0yo";
-
-        // 0-iv is ok
-        $key = reset(self::_getCipherKeys());
-        $iv = str_repeat( "\0", mcrypt_get_iv_size(self::$cipher, MCRYPT_MODE_ECB) );
-        $code = mcrypt_encrypt(self::$cipher, $key, $decrypted, MCRYPT_MODE_ECB, $iv);
-
-        // Remove optional '=' from the eol and translate '+' into a more url-friendly '-'.
-        return strtr(trim(base64_encode($code),'='), '+','-');
+        $keys = self::_getCipherKeys();
+        return Collective_Crypto::seal(pack('N', time()) . "$recipient\0$sender\0yo", reset($keys));
     }
 
     /**
@@ -269,19 +260,14 @@ class BlockedContactList extends W_Model {
      *  @return     struct{recipient, sender}
      */
     public static function parseOptoutCode($code, $expire = 604800 /* 7*86400 */) {
-        $code = base64_decode(strtr($code,'-','+'));
-
-        // 0-iv is ok
-        $iv = str_repeat( "\0", mcrypt_get_iv_size(self::$cipher, MCRYPT_MODE_ECB) );
         // Try all existing keys
         foreach (self::_getCipherKeys() as $key) {
-            $decrypted = mcrypt_decrypt(self::$cipher, $key, $code, MCRYPT_MODE_ECB, $iv);
-            list($time) = array_values(unpack('Ntm', substr($decrypted, 0, 4)));
-            $data = array_filter(explode("\0", substr($decrypted, 4)));
-            list($recipient, $sender, $kw) = $data;
-
-            if( count($data) == 3 && $recipient && $sender && $kw == 'yo' && $time > (time() - $expire) ) {
-                return array('recipient' => $recipient, 'sender' => $sender);
+            $decrypted = Collective_Crypto::open($code, $key);
+            if ($decrypted === false || strlen($decrypted) < 5) { continue; }
+            list(, $time) = unpack('N', substr($decrypted, 0, 4));
+            $data = array_values(array_filter(explode("\0", substr($decrypted, 4))));
+            if (count($data) == 3 && $data[2] == 'yo' && $time > (time() - $expire)) {
+                return array('recipient' => $data[0], 'sender' => $data[1]);
             }
         }
         return false;

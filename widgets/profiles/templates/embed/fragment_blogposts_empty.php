@@ -34,12 +34,12 @@
 ?>
 <?php if (! is_null($line1) && ! is_null($line2)) { ?>
     <div class="xg_module_body">
-      <h3><%= $line1 %></h3>
-      <p><%= $line2 %></p>
+      <h3><?= $line1 ?></h3>
+      <p><?= $line2 ?></p>
     </div>
 <?php } ?>
 <?php if (! is_null($anchor)) { ?>
 <div class="xg_module_foot">
-  <ul><li class="left"><a href="<%= xnhtmlentities($this->_buildUrl('blog','new')) %>" class="desc <%= $linkClass %>"><%= $anchor %></a></li></ul>
+  <ul><li class="left"><a href="<?= xnhtmlentities($this->_buildUrl('blog','new')) ?>" class="desc <?= $linkClass ?>"><?= $anchor ?></a></li></ul>
 </div>
 <?php } ?>

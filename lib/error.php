@@ -24,7 +24,7 @@ header($header);
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Our Apologies - <%= xnhtmlentities(XN_Application::load()->name) %></title>
+    <title>Our Apologies - <?= xnhtmlentities(XN_Application::load()->name) ?></title>
     <style type="text/css" media="screen">
         body {
             margin:0;
@@ -61,7 +61,7 @@ header($header);
 
         <h1>Our apologies</h1>
         <p>We're sorry, this site has an issue.</p>
-        <p>Please try refreshing the page in 30 seconds, or <a href="mailto:support@ning.com?subject=<%= xnhtmlentities(urlencode($_GET['code'] . ': ' . $_GET['uri'])) %>">let us know</a> if you get this message again.</p>
+        <p>Please try refreshing the page in 30 seconds, or <a href="mailto:support@ning.com?subject=<?= xnhtmlentities(urlencode($_GET['code'] . ': ' . $_GET['uri'])) ?>">let us know</a> if you get this message again.</p>
     </div>
 </body>
 </html>

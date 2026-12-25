@@ -43,9 +43,9 @@ class Photo_UserController extends W_Controller {
         try {
             if ($this->_user->isLoggedIn()) {
                 $photoId = $_GET['photoId'];
-                return Photo_JsonHelper::outputAndExit(array(success=>1,msg=>(Photo_UserHelper::hasFavorite(Photo_UserHelper::load($this->_user), $photoId))));
+                return Photo_JsonHelper::outputAndExit(array('success'=>1,'msg'=>(Photo_UserHelper::hasFavorite(Photo_UserHelper::load($this->_user), $photoId))));
             } else {
-                return Photo_JsonHelper::outputAndExit(array(error=>1,msg=>"please login"));
+                return Photo_JsonHelper::outputAndExit(array('error'=>1,'msg'=>"please login"));
             }
         } catch (Exception $e) {
             Photo_JsonHelper::handleExceptionInAjaxCall($e);
@@ -93,7 +93,7 @@ class Photo_UserController extends W_Controller {
                 unset($_SESSION[$_GET['after']]);
                 $this->redirectTo('show', 'photo', '?id=' . $_GET['photoId']);
             }else{
-                Photo_JsonHelper::outputAndExit(array(html => xg_html('PHOTO_IS_FAVORITE_OF', $photo->my->favoritedCount)));
+                Photo_JsonHelper::outputAndExit(array('html' => xg_html('PHOTO_IS_FAVORITE_OF', $photo->my->favoritedCount)));
             }
         } catch (Exception $e) {
             Photo_JsonHelper::handleExceptionInAjaxCall($e);
@@ -124,7 +124,7 @@ class Photo_UserController extends W_Controller {
             $user->save();
             $photo->save();
             XN_Cache::invalidate(XG_CacheExpiryHelper::favoritePhotosChangedCondition($this->_user->screenName));
-            Photo_JsonHelper::outputAndExit(array(html => $photo->my->favoritedCount ? xg_html('PHOTO_IS_FAVORITE_OF', $photo->my->favoritedCount) : ''));
+            Photo_JsonHelper::outputAndExit(array('html' => $photo->my->favoritedCount ? xg_html('PHOTO_IS_FAVORITE_OF', $photo->my->favoritedCount) : ''));
         } catch (Exception $e) {
             header("HTTP/1.0 403 Forbidden");
         }

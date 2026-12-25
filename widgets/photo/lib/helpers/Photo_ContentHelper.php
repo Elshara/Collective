@@ -231,7 +231,7 @@ class Photo_ContentHelper {
      *
      *  @return Photo_ContentHelper   the ContentHelper, or a mock object for testing
      */
-    private function instance() {
+    private static function instance() {
         if (! self::$instance) { self::$instance = new Photo_ContentHelper(); }
         return self::$instance;
     }

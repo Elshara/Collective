@@ -8,21 +8,21 @@ XG_App::ningLoaderRequire('xg.photo.embed.PhotoModule');
 ?>
 <div class="xg_module module_photo"
     dojotype="PhotoModule"
-    _setValuesUrl="<%= xnhtmlentities($this->setValuesUrl)%>"
-    _updateEmbedUrl="<%= xnhtmlentities($this->updateEmbedUrl) %>"
-    _random="<%= $this->embed->get('random') ? 'true' : 'false' %>"
-    _type="<%= xnhtmlentities($this->embed->get('photoType'))%>"
-    _photoSet="<%= xnhtmlentities($this->embed->get('photoSet'))%>"
-    _albumSet="<%= xnhtmlentities($this->embed->get('albumSet'))%>"
-    _num="<%= xnhtmlentities($this->embed->get('photoNum'))%>"
-    _typeOptions="<%= xnhtmlentities($json->encode($this->typeOptions))%>"
-    _photoSetOptions="<%= xnhtmlentities($json->encode($this->photoSetOptions))%>"
-    _albumSetOptions="<%= xnhtmlentities($json->encode($this->albumSetOptions))%>"
-    _numOptions="<%= xnhtmlentities($json->encode($this->numOptions))%>">
+    _setValuesUrl="<?= xnhtmlentities($this->setValuesUrl)?>"
+    _updateEmbedUrl="<?= xnhtmlentities($this->updateEmbedUrl) ?>"
+    _random="<?= $this->embed->get('random') ? 'true' : 'false' ?>"
+    _type="<?= xnhtmlentities($this->embed->get('photoType'))?>"
+    _photoSet="<?= xnhtmlentities($this->embed->get('photoSet'))?>"
+    _albumSet="<?= xnhtmlentities($this->embed->get('albumSet'))?>"
+    _num="<?= xnhtmlentities($this->embed->get('photoNum'))?>"
+    _typeOptions="<?= xnhtmlentities($json->encode($this->typeOptions))?>"
+    _photoSetOptions="<?= xnhtmlentities($json->encode($this->photoSetOptions))?>"
+    _albumSetOptions="<?= xnhtmlentities($json->encode($this->albumSetOptions))?>"
+    _numOptions="<?= xnhtmlentities($json->encode($this->numOptions))?>">
 <?php
 } ?>
     <div class="xg_module_head">
-        <h2><%= xnhtmlentities($this->title) %></h2>
+        <h2><?= xnhtmlentities($this->title) ?></h2>
     </div>
-    <%= $this->moduleBodyAndFooterHtml %>
+    <?= $this->moduleBodyAndFooterHtml ?>
 </div>

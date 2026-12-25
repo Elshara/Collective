@@ -147,11 +147,11 @@ class Profiles_MessageHelper {
                                                 self::inboxUnreadMessageCountCacheId(XN_Profile::current()->screenName),
                                                 null,
                                                 XG_App::constant('Profiles_MessageHelper::INBOX_UNREAD_MESSAGE_COUNT_CACHE_MAX_AGE'),
-                                                create_function('', '
+                                                function() {
                                                     $count = XN_MessageFolder::get(Profiles_MessageHelper::FOLDER_NAME_INBOX_IN_CORE)->unreadCount;
                                                     if (is_array($count)) { throw new Exception(reset($count)); }
                                                     return $count;
-                                                '));
+                                                });
         }
         return self::$_inboxUnreadMessageCount;
     }
@@ -185,11 +185,11 @@ class Profiles_MessageHelper {
             self::alertsUnreadMessageCountCacheId(XN_Profile::current()->screenName),
             'alerts-unread-message-count',
             XG_App::constant('Profiles_MessageHelper::ALERTS_UNREAD_MESSAGE_COUNT_CACHE_MAX_AGE'),
-            create_function('', '
+            function() {
                 $count = XN_MessageFolder::get(Profiles_MessageHelper::FOLDER_NAME_ALERTS_IN_CORE)->unreadCount;
                 if (is_array($count)) { throw new Exception(reset($count)); }
                 return $count;
-            '));
+            });
     }
 
     /**

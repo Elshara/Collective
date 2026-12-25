@@ -34,7 +34,7 @@ if ($selectedSortingValue) {
     <div class="xg_module_body">
 <?php
 if ($editable) { ?>
-        <p class="left"><button <%= XG_JoinPromptHelper::promptToJoinButton($this->_buildUrl('video', XG_MediaUploaderHelper::action())) %>><strong><%= xg_html('ADD_A_VIDEO') %></strong></button></p>
+        <p class="left"><button <?= XG_JoinPromptHelper::promptToJoinButton($this->_buildUrl('video', XG_MediaUploaderHelper::action())) ?>><strong><?= xg_html('ADD_A_VIDEO') ?></strong></button></p>
 <?php
 } ?>
         <p class="right"><?php $this->renderPartial('fragment_sort', 'video', array('changeUrl' => $changeUrl, 'sortParamName' => $sortParamName, 'selectedSorting' => $selectedSorting)); ?></p>
@@ -53,10 +53,10 @@ if ($editable) { ?>
 if ($feedUrl && (Video_PrivacyHelper::getPrivacyType() == 'public')) {
     Video_HtmlHelper::outputFeedAutoDiscoveryLink($feedUrl, $feedTitle); ?>
     <div class="xg_module_foot">
-        <p class="left"><a class="desc rss" href="<%= xnhtmlentities($feedUrl) %>"><%= xg_html('RSS') %></a></p>
+        <p class="left"><a class="desc rss" href="<?= xnhtmlentities($feedUrl) ?>"><?= xg_html('RSS') ?></a></p>
         <?php
         if ($showAddVideoFooterLink) { ?>
-            <p class="right"><a class="desc add" <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('video', XG_MediaUploaderHelper::action())) %>><%= xg_html('ADD_A_VIDEO') %></a></p>
+            <p class="right"><a class="desc add" <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('video', XG_MediaUploaderHelper::action())) ?>><?= xg_html('ADD_A_VIDEO') ?></a></p>
         <?php
         } ?>
     </div>

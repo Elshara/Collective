@@ -360,7 +360,7 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         $this->maxEmbedWidth = $maxEmbedWidth;
     }
 
-    private function getPostInfo($layoutType, $embedSelected, $profile = null, $embed, $end=5) {
+    private function getPostInfo($layoutType, $embedSelected, $profile, $embed, $end=5) {
         $r = array();
         $r['embedTitle'] = xg_text('BLOG_POSTS');
         if ($end == 0) return $r;
@@ -460,7 +460,7 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         <?php
         if ($chatterInfo['numComments'] > $embed->get('itemCount')) { ?>
             <div class="xg_module_foot xj_ajax">
-                <p class="right"><a href="<%= xnhtmlentities($this->_buildUrl('comment','list',array('attachedToType' => 'User', 'attachedTo' => $user->title))) %>"><%= xg_html('VIEW_ALL_COMMENTS') %></a></p>
+                <p class="right"><a href="<?= xnhtmlentities($this->_buildUrl('comment','list',array('attachedToType' => 'User', 'attachedTo' => $user->title))) ?>"><?= xg_html('VIEW_ALL_COMMENTS') ?></a></p>
             </div>
         <?php
         }

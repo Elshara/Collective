@@ -119,7 +119,7 @@ class Topic extends W_Model {
      * @see Topic.php for the max title and description lengths
      * @see HTML_Scrubber::scrub()
      */
-    public function create($title = null, $description = null) {
+    public static function create($title = null, $description = null) {
         $topic = W_Content::create('Topic');
         $topic->title = $title;
         $topic->description = $description;
@@ -225,7 +225,7 @@ class Topic extends W_Model {
      *          query caching is not used if we filter by category
      * @return array  the Topic data, keyed by items and totalCount
      */
-    public function getFeaturedTopics($categoryId = null, $start = 0, $count = 3) {
+    public static function getFeaturedTopics($categoryId = null, $start = 0, $count = 3) {
         XG_App::includeFileOnce('/lib/XG_PromotionHelper.php');
         XG_App::includeFileOnce('/widgets/forum/lib/helpers/Forum_Filter.php');
         if (! XG_PromotionHelper::areQueriesEnabled()) { return array('items' => array(), 'totalCount' => 0); }

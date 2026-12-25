@@ -1,8 +1,8 @@
 <?php xg_header(W_Cache::current('W_Widget')->dir, $this->titleText ? $this->titleText : xg_text('DISCUSSION_FORUM')); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
-        <%= $this->renderPartial('fragment_navigation', '_shared') %>
-		<%= xg_headline($this->titleHtml, array('count' => $this->totalCount))%>
+        <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+		<?= xg_headline($this->titleHtml, array('count' => $this->totalCount))?>
 		<?php XG_PageHelper::searchBar(array(
 			'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
 			'buttonText' => xg_html('SEARCH_FORUM'),

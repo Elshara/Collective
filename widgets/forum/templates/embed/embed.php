@@ -19,22 +19,22 @@ if ($moduleBodyAndFooter) {
     $json = new NF_JSON();
     XG_App::ningLoaderRequire('xg.forum.embed.ForumModule'); ?>
     <div class="xg_module module_forum" dojoType="ForumModule"
-            _categoriesEnabled="<%= xnhtmlentities($this->categoriesEnabled) %>"
-            _viewOptionsJson="<%= xnhtmlentities($json->encode($this->view_options)) %>"
-            _viewSet="<%= xnhtmlentities($this->embed->get('viewSet'))%>"
-            _numOptionsJson="<%= xnhtmlentities($json->encode($this->numOptions))%>"
-            _itemCount="<%= $this->embed->get('itemCount') %>"
-            _setValuesUrl="<%= xnhtmlentities($this->setValuesUrl)%>"
-            _displayOptionsJson="<%= xnhtmlentities($json->encode($this->display_options)) %>"
-            _displaySet="<%= xnhtmlentities($this->embed->get('displaySet'))%>"
-            _optionsJson="<%= xnhtmlentities($json->encode($this->options))%>"
-            _topicSet="<%= xnhtmlentities($this->embed->get('topicSet'))%>">
+            _categoriesEnabled="<?= xnhtmlentities($this->categoriesEnabled) ?>"
+            _viewOptionsJson="<?= xnhtmlentities($json->encode($this->view_options)) ?>"
+            _viewSet="<?= xnhtmlentities($this->embed->get('viewSet'))?>"
+            _numOptionsJson="<?= xnhtmlentities($json->encode($this->numOptions))?>"
+            _itemCount="<?= $this->embed->get('itemCount') ?>"
+            _setValuesUrl="<?= xnhtmlentities($this->setValuesUrl)?>"
+            _displayOptionsJson="<?= xnhtmlentities($json->encode($this->display_options)) ?>"
+            _displaySet="<?= xnhtmlentities($this->embed->get('displaySet'))?>"
+            _optionsJson="<?= xnhtmlentities($json->encode($this->options))?>"
+            _topicSet="<?= xnhtmlentities($this->embed->get('topicSet'))?>">
     <?php
     } ?>
         <div class="xg_module_head">
-            <h2><%= xnhtmlentities($this->title) %></h2>
+            <h2><?= xnhtmlentities($this->title) ?></h2>
         </div>
-        <%= $moduleBodyAndFooter %>
+        <?= $moduleBodyAndFooter ?>
     </div>
 <?php
 } ?>

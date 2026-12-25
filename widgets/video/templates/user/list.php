@@ -3,14 +3,14 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
-			<%= xg_headline($title, array('count' => $this->numUsers))%>
+			<?= xg_headline($title, array('count' => $this->numUsers))?>
             <?php
             if (count($this->users) == 0 && !isset($this->searchFor)) { ?>
                 <div class="xg_module">
                     <div class="xg_module_body">
-                        <p><%= xg_html('NOBODY_HAS_ADDED_VIDEOS') %></p>
+                        <p><?= xg_html('NOBODY_HAS_ADDED_VIDEOS') ?></p>
                         <p class="buttongroup">
-                            <a <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('video', XG_MediaUploaderHelper::action())) %> class="button"><%= xg_html('ADD_VIDEOS') %></a>
+                            <a <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('video', XG_MediaUploaderHelper::action())) ?> class="button"><?= xg_html('ADD_VIDEOS') ?></a>
                         </p>
                     </div>
                 </div>

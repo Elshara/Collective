@@ -143,22 +143,24 @@ class XG_LangHelper {
     // Create a sort function based on the supplied sort string (see aasort, above)
     // and sniffing the data in the supplied $data for suitable comparators.
     private static function create_sort_function($sort, $data) {
-        $f = '';
+        $keys = array();
         foreach (explode(",", $sort) as $raw) {
             $ending = mb_substr($raw, -mb_strlen("_d"), mb_strlen("_d"));
             if ($ending !== '_a' && $ending !== '_d') {
                 $ending = '';
             }
-            $key  = mb_substr($raw, 0, mb_strlen($raw) - mb_strlen($ending));
-            $desc = ($ending === "_d");
-            $cmp  = self::get_comparison_function($key, $data);
-            $f .= '$res = ' . $cmp . '($a["' . $key . '"], $b["' . $key . '"]); '
-                . 'if ($res != 0) { '
-                    . 'return ' . ($desc ? '-$res' : '$res') . '; '
-                . '} ';
+            $key = mb_substr($raw, 0, mb_strlen($raw) - mb_strlen($ending));
+            $keys[] = array($key, $ending === "_d" ? -1 : 1, self::get_comparison_function($key, $data));
         }
-        $f .= 'return $a;';
-        return create_function('$a, $b', $f);
+        return function($a, $b) use ($keys) {
+            foreach ($keys as list($key, $direction, $compare)) {
+                $result = $compare === 'strcasecmp'
+                        ? strcasecmp((string) $a[$key], (string) $b[$key])
+                        : XG_LangHelper::numcmp($a[$key], $b[$key]);
+                if ($result != 0) { return $direction * $result; }
+            }
+            return 0;
+        };
     }
 
     //Look at the data and guess what the best comparator is for the specified key.
@@ -323,7 +325,7 @@ class XG_LangHelper {
         // Is $str a UTF8 string?
         $utf8 = (preg_match("/^([\x09\x0A\x0D\x20-\x7E]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})*$/", $str)) ? "u" : "";
 
-        while (list(, $value) = each($content)) {
+        foreach ($content as $value) {
             switch ($value) {
 
                 // If a < is encountered, set the "in-tag" flag
@@ -341,7 +343,7 @@ class XG_LangHelper {
                         $lvalue = strtolower($value);
 
                         // If the first character is not a / then this is an opening tag
-                        if ($lvalue{0} != "/") {
+                        if (substr($lvalue, 0, 1) != "/") {
 
                             // Collect the tag name
                             preg_match("/^(\w*?)(\s|$)/", $lvalue, $t);
@@ -354,8 +356,7 @@ class XG_LangHelper {
 
                             // If this is a closing tag for a protected element, unset the flag
                             if (in_array(substr($lvalue, 1), $nobreak)) {
-                                reset($innbk);
-                                while (list($key, $tag) = each($innbk)) {
+                                foreach ($innbk as $key => $tag) {
                                     if (substr($lvalue, 1) == $tag) {
                                         unset($innbk[$key]);
                                         break;
@@ -385,7 +386,7 @@ class XG_LangHelper {
 
                                     if (strlen($match[2])) {
                                         // Determine the last "safe line-break" character within this match
-                                        for ($x = 0, $ledge = 0; $x < strlen($lbrks); $x++) $ledge = max($ledge, strrpos($match[2], $lbrks{$x}));
+                                        for ($x = 0, $ledge = 0; $x < strlen($lbrks); $x++) $ledge = max($ledge, strrpos($match[2], $lbrks[$x]));
                                         if (!$ledge) $ledge = strlen($match[2]) - 1;
 
                                         // Insert the modified string

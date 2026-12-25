@@ -15,14 +15,14 @@
 <div id="xg_body">
     <div class="xg_column xg_span-16">
         <?php $this->renderPartial('fragment_navigation','_shared') ?>
-        <%= xg_headline( xg_text('SEARCH_RESULTS'), array( 'count' => $this->eventList->totalCount) ) %>
+        <?= xg_headline( xg_text('SEARCH_RESULTS'), array( 'count' => $this->eventList->totalCount) ) ?>
         <div class="xg_column xg_span-12">
             <?php $this->renderPartial('fragment_search','_shared', array('value' => $this->searchTerms)); ?>
             <?php if (count($this->eventList)) { $this->renderPartial('fragment_list','_shared',array('list'=>$this->eventList, 'wrapDate'=>$this->wrapDate, 'stdPagination' => 1));
             } else { ?>
                 <div class="xg_module">
                     <div class="xg_module_body body_events_main">
-                        <p><%=xg_html('NO_RESULTS_FOUND_FOR_SEARCH_TERM',xnhtmlentities($this->searchTerms))%></p>
+                        <p><?=xg_html('NO_RESULTS_FOUND_FOR_SEARCH_TERM',xnhtmlentities($this->searchTerms))?></p>
                     </div>
                 </div>
             <?php } ?>

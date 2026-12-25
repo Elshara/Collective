@@ -20,18 +20,18 @@ $anchor = isset($anchor) ? $anchor : xg_html('CLICK_HERE');
             <tr>
                 <td>
                     <?php if ($body) { ?>
-                        <p><big><%= nl2br(xnhtmlentities($body)) %></big></p>
+                        <p><big><?= nl2br(xnhtmlentities($body)) ?></big></p>
                     <?php } ?>
                     <?php if (isset($url)) { ?>
-                        <p><%= xnhtmlentities($anchor) %>:<br />
-                            <a href="<%= xnhtmlentities($url) %>"><%= xnhtmlentities($url) %></a></p>
+                        <p><?= xnhtmlentities($anchor) ?>:<br />
+                            <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></p>
                     <?php } ?>
                 </td>
             </tr>
         </table>
         <p class="smallprint"><small>
             <?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-            <%= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) %><br />
-            <a href="<%= $unsubUrl %>"><%= $unsubUrl %></a>
+            <?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
+            <a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
         </small></p>
     </div>

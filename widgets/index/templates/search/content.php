@@ -5,8 +5,8 @@
  * @param $content an array of content objects to display
  */ ?>
 <div class="xg_module_body">
-    <form id="xg_search_form" method="get" action="<%= xnhtmlentities($this->_buildUrl('search','search')) %>">
-        <input type="text" style="margin:0 3px 0 7px; padding:3px" class="textfield large left" name="q" value="<%= xnhtmlentities($this->term) %>" /> <big><input type="submit" class="button" value="<%= xg_html('SEARCH_AGAIN') %>" /></big>
+    <form id="xg_search_form" method="get" action="<?= xnhtmlentities($this->_buildUrl('search','search')) ?>">
+        <input type="text" style="margin:0 3px 0 7px; padding:3px" class="textfield large left" name="q" value="<?= xnhtmlentities($this->term) ?>" /> <big><input type="submit" class="button" value="<?= xg_html('SEARCH_AGAIN') ?>" /></big>
     </form>
 </div>
 <div class="xg_module_body pad">
@@ -18,7 +18,7 @@
 
         if ($c->type == 'User') { ?>
             <dl class="result vcard">
-                <dt><a href="<%= xnhtmlentities(User::quickProfileUrl($profile->screenName)) %>" class="fn url"><img class="photo" src="<%= xnhtmlentities(XG_UserHelper::getThumbnailUrl($profile,48,48)) %>" alt="" /><%= xnhtmlentities(xg_username($profile)) %></a></dt>
+                <dt><a href="<?= xnhtmlentities(User::quickProfileUrl($profile->screenName)) ?>" class="fn url"><img class="photo" src="<?= xnhtmlentities(XG_UserHelper::getThumbnailUrl($profile,48,48)) ?>" alt="" /><?= xnhtmlentities(xg_username($profile)) ?></a></dt>
                 <?php
                 $link = xg_add_as_friend_link($profile->screenName, $this->friendStatuses[$profile->screenName]);
                 if ($link) { echo '<dd class="relationship">' . $link . '</dd>'; } ?>
@@ -53,9 +53,9 @@
             }
             ?>
 <dl class="result">
-    <dt><%= $prefix %> <a href="/xn/detail/<%= xnhtmlentities($c->id) %>"><%= xnhtmlentities($linkText) %></a></dt>
-    <dd><em><%= $summary %></em></dd>
-    <dd><small><%= $addedByLine %></small></dd>
+    <dt><?= $prefix ?> <a href="/xn/detail/<?= xnhtmlentities($c->id) ?>"><?= xnhtmlentities($linkText) ?></a></dt>
+    <dd><em><?= $summary ?></em></dd>
+    <dd><small><?= $addedByLine ?></small></dd>
 </dl>
         <?php } elseif ($c->type == 'Photo') {
             $photoUrl = $c->fileUrl('data');
@@ -63,30 +63,30 @@
             $photoUrl .= 'width=95';
             ?>
 <dl class="result">
-    <dt><%= xnhtmlentities($typeName) %>: <a href="/xn/detail/<%= xnhtmlentities($c->id) %>"><%= xnhtmlentities($title) %></a></dt>
-    <dd><img src="<%= xnhtmlentities($photoUrl) %>" class="right" alt="<%= xnhtmlentities($title) %>" /><%= $summary %></dd>
-    <dd><small><%= $addedByLine %></small></dd>
+    <dt><?= xnhtmlentities($typeName) ?>: <a href="/xn/detail/<?= xnhtmlentities($c->id) ?>"><?= xnhtmlentities($title) ?></a></dt>
+    <dd><img src="<?= xnhtmlentities($photoUrl) ?>" class="right" alt="<?= xnhtmlentities($title) ?>" /><?= $summary ?></dd>
+    <dd><small><?= $addedByLine ?></small></dd>
 </dl>
         <?php } elseif ($c->type == 'Page') {
             $summary = mb_substr(strip_tags($c->description), 0, 200);
         ?>
 <dl class="result">
-    <dt><%= xnhtmlentities($typeName) %>: <a href="/xn/detail/<%= xnhtmlentities($c->id) %>"><%= xnhtmlentities($title) %></a></dt>
-    <dd><%= $summary %></dd>
-    <dd><small><%= $addedByLine %></small></dd>
+    <dt><?= xnhtmlentities($typeName) ?>: <a href="/xn/detail/<?= xnhtmlentities($c->id) ?>"><?= xnhtmlentities($title) ?></a></dt>
+    <dd><?= $summary ?></dd>
+    <dd><small><?= $addedByLine ?></small></dd>
 </dl>
         <?php } else { ?>
 <dl class="result">
-    <dt><%= xnhtmlentities($typeName) %>: <a href="/xn/detail/<%= xnhtmlentities($c->id) %>"><%= xnhtmlentities($title) %></a></dt>
-    <dd><%= $summary %></dd>
-    <dd><small><%= $addedByLine %></small></dd>
+    <dt><?= xnhtmlentities($typeName) ?>: <a href="/xn/detail/<?= xnhtmlentities($c->id) ?>"><?= xnhtmlentities($title) ?></a></dt>
+    <dd><?= $summary ?></dd>
+    <dd><small><?= $addedByLine ?></small></dd>
 </dl>
         <?php } /* different displays for each type */
         } /* user or not */
     } /* each content object */
     } /* content to display? */
     else { ?>
-        <h3><%= xg_html('WE_COULD_NOT_FIND_ANYTHING', xnhtmlentities($this->term)) %></h3>
+        <h3><?= xg_html('WE_COULD_NOT_FIND_ANYTHING', xnhtmlentities($this->term)) ?></h3>
 
     <?php } ?>
     </div>

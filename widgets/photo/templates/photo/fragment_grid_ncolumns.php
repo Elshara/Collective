@@ -46,7 +46,7 @@ if ($selectedSortingValue) {
     <?php
     if ($notification) { ?>
         <div class="xg_module_body notification">
-            <p><%= xnhtmlentities($notification) %></p>
+            <p><?= xnhtmlentities($notification) ?></p>
         </div>
     <?php
     } ?>
@@ -55,13 +55,13 @@ if ($selectedSortingValue) {
     <?php
     if ($sortTitle) { ?>
         <h3 class="left">
-            <%= xnhtmlentities($sortTitle) %>
-            <?php if ($moreLink) { ?><a href="<%= xnhtmlentities($moreLink) %>"><%= xg_html('MORE') %>&nbsp;&#187;</a> <?php } ?>
+            <?= xnhtmlentities($sortTitle) ?>
+            <?php if ($moreLink) { ?><a href="<?= xnhtmlentities($moreLink) ?>"><?= xg_html('MORE') ?>&nbsp;&#187;</a> <?php } ?>
         </h3>
     <?php
     }
     if ($slideshowLink) { ?>
-        <p class="right"><strong><a href="<%= $slideshowLink %>"><%= xg_html('VIEW_AS_SLIDESHOW') %></a></strong></p>
+        <p class="right"><strong><a href="<?= $slideshowLink ?>"><?= xg_html('VIEW_AS_SLIDESHOW') ?></a></strong></p>
     <?php
     }
     if ($sortParamName && count($this->photos) > 1) { ?>
@@ -80,10 +80,10 @@ if ($selectedSortingValue) {
             foreach ($photos as $photo) {
                 $href = 'href="' . xnhtmlentities($this->_buildUrl('photo', 'listForContributor') . '?screenName=' . $photo->contributorName) . '"';
                 $i++; ?>
-                <%= $i>0 && $i % $numColumns == 0 ? '</ul><ul class="clist">' : '' %>
+                <?= $i>0 && $i % $numColumns == 0 ? '</ul><ul class="clist">' : '' ?>
                 <li>
                     <span class="thumb"><?php $this->renderPartial('fragment_thumbnailProper', 'photo', array('photo' => $photo, 'thumbWidth' => $thumbSize, 'thumbHeight' => $thumbSize, 'context' => $context, 'albumId' => $albumId)); ?></span>
-                    <%= $photo->contributorName == $this->_user->screenName ? xg_html('BY_ME', $href) : xg_html('BY_X', '<a ' . $href . '>' . xnhtmlentities(Photo_FullNameHelper::fullName($photo->contributorName)) . '</a>') %>
+                    <?= $photo->contributorName == $this->_user->screenName ? xg_html('BY_ME', $href) : xg_html('BY_X', '<a ' . $href . '>' . xnhtmlentities(Photo_FullNameHelper::fullName($photo->contributorName)) . '</a>') ?>
                 </li>
             <?php
             } ?>
@@ -102,7 +102,7 @@ if ($selectedSortingValue) {
         <div class="xg_module_foot">
             <?php
             if ($addPhotos) { ?>
-                <p class="right"><a class="desc add" <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('photo', XG_MediaUploaderHelper::action())) %>><%= xg_text('ADD_PHOTOS') %></a></p>
+                <p class="right"><a class="desc add" <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('photo', XG_MediaUploaderHelper::action())) ?>><?= xg_text('ADD_PHOTOS') ?></a></p>
             <?php
             }
             ?>

@@ -12,15 +12,15 @@ for ($i = 0; $i < $n; $i++) {
         if ($this->showDescriptions) { ?>
             <div class="xg_module_body">
                 <h3>
-                    <a href="<%= xnhtmlentities($url); %>"><%= xnhtmlentities($title); %></a>
+                    <a href="<?= xnhtmlentities($url); ?>"><?= xnhtmlentities($title); ?></a>
                 </h3>
-                <%= xg_resize_embeds(xg_scrub($item->get_description()),$this->maxEmbedWidth); %>
+                <?= xg_resize_embeds(xg_scrub($item->get_description()),$this->maxEmbedWidth); ?>
             </div>
         <?php
         } else { 
         ?>
         <div class="xg_module_body">
-            <p class="last-child"><a href="<%= xnhtmlentities($url); %>"><%= xnhtmlentities($title); %></a></p>
+            <p class="last-child"><a href="<?= xnhtmlentities($url); ?>"><?= xnhtmlentities($title); ?></a></p>
         </div>
         <?php
         } ?>
@@ -29,7 +29,7 @@ for ($i = 0; $i < $n; $i++) {
 <div class="xg_module_foot">
     <ul>
         <?php if($this->feed->get_link()) { ?>
-        <li class="right"><a href="<%= xnhtmlentities($this->feed->get_link()) %>"><%= xg_html('MORE_ELLIPSIS') %></a></li>
+        <li class="right"><a href="<?= xnhtmlentities($this->feed->get_link()) ?>"><?= xg_html('MORE_ELLIPSIS') ?></a></li>
         <?php } ?>
     </ul>
 </div>

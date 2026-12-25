@@ -22,16 +22,16 @@ $showPromotionLinks = isset($showPromotionLinks) ? $showPromotionLinks : false; 
         $postUrl = xnhtmlentities($this->_buildUrl('blog','show',array('id' => $post->id))); ?>
             <div class="blogpost vcard">
                 <div class="ib">
-                    <%= xg_avatar($post->contributorName, 32) %>
+                    <?= xg_avatar($post->contributorName, 32) ?>
                 </div>
                 <div class="tb">
-                    <h3><a href="<%= $postUrl  %>"><%= xnhtmlentities(BlogPost::getTextTitle($post)) %></a></h3>
+                    <h3><a href="<?= $postUrl  ?>"><?= xnhtmlentities(BlogPost::getTextTitle($post)) ?></a></h3>
                     <?php
                     if (! $hidePostDescription) {
                         $summary = BlogPost::summarize($post); ?>
                         <p class="postbody">
-                            <%= xg_resize_embeds($summary, $maxEmbedWidth) %>
-                            <?php if (($summary != $post->description) || (mb_strlen($post->title) == 0) || mb_strlen($post->description) > 500) { ?> <a href="<%= $postUrl %>"><%= xg_html('CONTINUE') %></a><?php } ?>
+                            <?= xg_resize_embeds($summary, $maxEmbedWidth) ?>
+                            <?php if (($summary != $post->description) || (mb_strlen($post->title) == 0) || mb_strlen($post->description) > 500) { ?> <a href="<?= $postUrl ?>"><?= xg_html('CONTINUE') ?></a><?php } ?>
                         </p>
                     <?php
                     } ?>
@@ -44,21 +44,21 @@ $showPromotionLinks = isset($showPromotionLinks) ? $showPromotionLinks : false; 
                         $noDash = $commentCounts['approvedCommentCount'] == 0 ? '_NO_DASH' : '';
                         if ($this->embed->getType() == 'homepage') {
                             $href = 'href="' . xnhtmlentities(User::quickProfileUrl($post->contributorName)) . '"'; ?>
-                            <%= mb_strlen($this->_user->screenName) && $this->_user->screenName == $post->contributorName ? xg_html('POSTED_BY_ME_LINK_ON_X_AT_X' . $noDash, $href, $date, $time) : xg_html('POSTED_BY_X_ON_X_AT_X' . $noDash, '<a ' . $href . '>' . xnhtmlentities(xg_username($post->contributor)) . '</a>', $date, $time) %>
+                            <?= mb_strlen($this->_user->screenName) && $this->_user->screenName == $post->contributorName ? xg_html('POSTED_BY_ME_LINK_ON_X_AT_X' . $noDash, $href, $date, $time) : xg_html('POSTED_BY_X_ON_X_AT_X' . $noDash, '<a ' . $href . '>' . xnhtmlentities(xg_username($post->contributor)) . '</a>', $date, $time) ?>
                         <?php
                         } else { ?>
-                            <%= xg_html('POSTED_ON_X_AT_X', $date, $time) %>
+                            <?= xg_html('POSTED_ON_X_AT_X', $date, $time) ?>
                         <?php
                         } ?>
                             <?php
                             if ($commentCounts['approvedCommentCount'] && $commentCounts['approvedCommentCount'] > 0) { ?>
-                                <a href="<%= $postUrl %>#comments" class="xg_lightfont"><%= xg_html('N_COMMENTS', $commentCounts['approvedCommentCount']) %></a>
+                                <a href="<?= $postUrl ?>#comments" class="xg_lightfont"><?= xg_html('N_COMMENTS', $commentCounts['approvedCommentCount']) ?></a>
                             <?php
                             } ?>
                         <?php
                         if (($this->_user->screenName == $post->contributorName) &&
                             ($this->embed->getType() == 'profiles') && $this->embed->isOwnedByCurrentUser()) { ?>
-                            <a href="<%= xnhtmlentities($this->_buildUrl('blog','edit',array('id' => $post->id))) %>" class="desc edit"><%= xg_html('EDIT_POST') %></a> &#160;
+                            <a href="<?= xnhtmlentities($this->_buildUrl('blog','edit',array('id' => $post->id))) ?>" class="desc edit"><?= xg_html('EDIT_POST') ?></a> &#160;
                         <?php
                         }
                         if ($showPromotionLinks) {
@@ -77,8 +77,8 @@ if ($showFeedLink && $feedAutoDiscoveryTitle) { xg_autodiscovery_link($feedUrl, 
 if ($showFeedLink || $archiveUrl) { ?>
     <div class="xg_module_foot">
         <ul>
-            <?php if ($showCreateLink) { ?><li class="left"><a href="<%= xnhtmlentities($this->_buildUrl('blog','new')) %>" class="desc add"><%= xg_html('ADD_A_BLOG_POST2') %></a></li> <?php } ?>
-            <?php if ($archiveUrl) { ?><li class="right"><a href="<%= xnhtmlentities($archiveUrl) %>"><%= xg_html('VIEW_ALL') %></a></li><?php } ?>
+            <?php if ($showCreateLink) { ?><li class="left"><a href="<?= xnhtmlentities($this->_buildUrl('blog','new')) ?>" class="desc add"><?= xg_html('ADD_A_BLOG_POST2') ?></a></li> <?php } ?>
+            <?php if ($archiveUrl) { ?><li class="right"><a href="<?= xnhtmlentities($archiveUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></li><?php } ?>
         </ul>
     </div>
 <?php

@@ -25,6 +25,6 @@ XG_IPhoneHelper::outputListPage(array(
 		'showNextLink' => $this->showNextLink
 )); ?>
 <ul>
-	<li class="add"><a href="<%=qh(W_Cache::getWidget('main')->buildUrl('invitation', 'new', array('previousUrl' => XG_HttpHelper::currentUrl())))%>"><%= xg_html('INVITE_MORE_PEOPLE') %></a></li>
+	<li class="add"><a href="<?=qh(W_Cache::getWidget('main')->buildUrl('invitation', 'new', array('previousUrl' => XG_HttpHelper::currentUrl())))?>"><?= xg_html('INVITE_MORE_PEOPLE') ?></a></li>
 </ul>
 <?php xg_footer(); ?>

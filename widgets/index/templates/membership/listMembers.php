@@ -5,18 +5,18 @@
     <div id="xg_body">
         <div class="xg_colgroup">
             <div class="xg_3col first-child">
-				<%= xg_headline(xg_text('MEMBERS'))%>
+				<?= xg_headline(xg_text('MEMBERS'))?>
 				<?php $this->renderPartial('fragment_success', 'admin'); ?>
                 <div class="xg_module">
                         <div class="xg_module_body pad">
                             <?php
                             $this->_widget->dispatch('membership', 'tabs', array(xg_text('MEMBERS'), $this->tabs)); ?>
-                            <%= $this->renderPartial('fragment_search_members') %>
-                            <form method="post" id="xg_member_form" action="<%= $this->_widget->buildUrl('membership', 'saveMembers') %>">
-                                <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
-                                <input type="hidden" name="page" value="<%= $this->page %>">
+                            <?= $this->renderPartial('fragment_search_members') ?>
+                            <form method="post" id="xg_member_form" action="<?= $this->_widget->buildUrl('membership', 'saveMembers') ?>">
+                                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                                <input type="hidden" name="page" value="<?= $this->page ?>">
                                 <?php if (isset($this->q)) { ?>
-                                    <input type="hidden" name="q" value="<%= $this->q %>">
+                                    <input type="hidden" name="q" value="<?= $this->q ?>">
                                 <?php } ?>
                                 <input type="hidden" name="operation" value="default">
                             <p>
@@ -24,28 +24,28 @@
                                     <?php if (XG_SecurityHelper::userIsOwner()) { // Don't let admins create/remove admins ?>
                                         <a dojoType="CheckForMembers" href="#" class="button"
                                             _type="promote"
-                                            _errorMsg="<%= xg_html('PLEASE_SELECT_A_MEMBER') %>"
-                                        ><%= xg_html('PROMOTE_TO_ADMINISTRATOR') %></a>
+                                            _errorMsg="<?= xg_html('PLEASE_SELECT_A_MEMBER') ?>"
+                                        ><?= xg_html('PROMOTE_TO_ADMINISTRATOR') ?></a>
                                         <?php $this->renderPartial('fragment_demoteButton'); ?>
                                     <?php } ?>
                                     <a id="ban_button" dojoType="BulkActionLink"
-                                    title="<%= xg_html('BAN_FROM_NETWORK') %>"
-                                    _url="<%= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('xn_out' => 'json'))) %>"
-                                    _verb="<%= xg_html('BAN') %>"
-                                    _confirmMessage="<%= xg_html('ARE_YOU_SURE_BAN_MEMBERS_AND_CONTENT') %>"
-                                    _progressTitle="<%= xg_html('REMOVING_MEMBERS') %>"
-                                    _progressMessage="<%= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED') %>"
-                                    _successUrl="<%= $this->_widget->buildUrl('membership', 'listMembers', array_merge($_GET, array('saved' => 1))) %>" href="#"
+                                    title="<?= xg_html('BAN_FROM_NETWORK') ?>"
+                                    _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','removeByUser', array('xn_out' => 'json'))) ?>"
+                                    _verb="<?= xg_html('BAN') ?>"
+                                    _confirmMessage="<?= xg_html('ARE_YOU_SURE_BAN_MEMBERS_AND_CONTENT') ?>"
+                                    _progressTitle="<?= xg_html('REMOVING_MEMBERS') ?>"
+                                    _progressMessage="<?= xg_html('KEEP_WINDOW_OPEN_CONTENT_DELETED') ?>"
+                                    _successUrl="<?= $this->_widget->buildUrl('membership', 'listMembers', array_merge($_GET, array('saved' => 1))) ?>" href="#"
                                     _ensureCheckboxClicked = 'true'
                                     _formId = 'xg_member_form'
-                                    _checkboxSelectMessage = "<%= xg_html('PLEASE_SELECT_A_MEMBER') %>"
+                                    _checkboxSelectMessage = "<?= xg_html('PLEASE_SELECT_A_MEMBER') ?>"
                                     class="button">
-                                    <%= xg_html('BAN_FROM_NETWORK') %></a>
+                                    <?= xg_html('BAN_FROM_NETWORK') ?></a>
                                 </small>
                             </p>
                             <?php if (XG_SecurityHelper::userIsOwner()) { ?>
                                 <p style="margin:.5em 0 0">
-                                    <small><%= xg_html('ADMINISTRATORS_HAVE_A_SIMILAR_LEVEL') %></small>
+                                    <small><?= xg_html('ADMINISTRATORS_HAVE_A_SIMILAR_LEVEL') ?></small>
                                 </p>
                             <?php } ?>
                             <?php
@@ -82,13 +82,13 @@
                             XG_PaginationHelper::outputPagination($this->memberInfo['numUsers'], $this->pageSize); ?>
                             <p class="right clear"><a class="desc download" style="cursor:pointer;"
                                 dojoType="BulkActionLink"
-                                _verb="<%= xg_html('OK') %>"
-                                title="<%= xg_text('DOWNLOAD_ALL_MEMBER_DATA')%>"
-                                _url="<%= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','exportMemberData', array('xn_out' => 'json'))) %>"
-                                _successMessage="<%= xg_html('CLICK_TO_SEE_MEMBER_DATA', "href='{$this->_widget->buildUrl('membership','downloadMemberData')}' target='_new'") %>"
-                                _confirmMessage="<%= xg_html('CLICK_GO_TO_START_EXPORT') %>"
+                                _verb="<?= xg_html('OK') ?>"
+                                title="<?= xg_text('DOWNLOAD_ALL_MEMBER_DATA')?>"
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('bulk','exportMemberData', array('xn_out' => 'json'))) ?>"
+                                _successMessage="<?= xg_html('CLICK_TO_SEE_MEMBER_DATA', "href='{$this->_widget->buildUrl('membership','downloadMemberData')}' target='_new'") ?>"
+                                _confirmMessage="<?= xg_html('CLICK_GO_TO_START_EXPORT') ?>"
                                 _successUrl=""
-                            ><%= xg_text('DOWNLOAD_ALL_MEMBER_DATA')%></a></p>
+                            ><?= xg_text('DOWNLOAD_ALL_MEMBER_DATA')?></a></p>
                         </div>
                     </div>
                 </form>

@@ -94,7 +94,7 @@ class XG_PaginationHelper {
                 }
                 $pagesToShow = array_keys($pageNumbers);
             } ?>
-            <?php if (! $listOnly) { ?><ul class="pagination easyclear <%= $classes %>"><?php } ?>
+            <?php if (! $listOnly) { ?><ul class="pagination easyclear <?= $classes ?>"><?php } ?>
                 <?php
                 $previousPage = null;
                 foreach ($pagesToShow as $page) {
@@ -107,7 +107,7 @@ class XG_PaginationHelper {
                         <li class="this"><span><?php echo $page ?></span></li>
                      <?php
                     } else { ?>
-                        <li><a href="<%= $targetUrl == '#' ? '#' : xnhtmlentities(XG_HttpHelper::addParameter($targetUrl, $pageParamName, $page)) . $extraURLData %>"><?php echo $page ?></a></li>
+                        <li><a href="<?= $targetUrl == '#' ? '#' : xnhtmlentities(XG_HttpHelper::addParameter($targetUrl, $pageParamName, $page)) . $extraURLData ?>"><?php echo $page ?></a></li>
                     <?php
                     }
                 } ?>

@@ -11,12 +11,12 @@ if ($topic) { // Workaround for BAZ-2471 [Jon Aquino 2007-04-10]
     $starter = XG_Cache::profiles($topic->contributorName);
     $link = xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id)));
     ?>
-    <li _url="<%= $link %>" onclick="javascript:void(0)">
+    <li _url="<?= $link ?>" onclick="javascript:void(0)">
       <div class="ib">
-    	  <%= xg_avatar($starter, 48, null, '', true) %>
+    	  <?= xg_avatar($starter, 48, null, '', true) ?>
     	</div>
       <div class="tb">
-        <a href="<%= $link %>" class="title"><%= xg_excerpt($topic->title, 200) %></a> <?php
+        <a href="<?= $link ?>" class="title"><?= xg_excerpt($topic->title, 200) ?></a> <?php
         if (! $comment) {
             $this->renderPartial('fragment_replyCount_iphone', '_shared', array('topic' => $topic)); 
         } ?>

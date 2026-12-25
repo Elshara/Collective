@@ -14,12 +14,12 @@ if (mb_strlen($content->title) > 0) {
 $url = "http://" . $_SERVER['HTTP_HOST'] . "/xn/detail/" . $content->id;
 ?>
 	<div class="xg_body">
-		<h3><%= $msg %></h3>
+		<h3><?= $msg ?></h3>
 		<table width="100%">
 			<tr>
 				<td>
-					<p><%= xg_html('TO_VIEW_YOUR_X_VISIT', xnhtmlentities($type))%><br />
-					    <a href="<%= $url %>"><%= $url %></a>
+					<p><?= xg_html('TO_VIEW_YOUR_X_VISIT', xnhtmlentities($type))?><br />
+					    <a href="<?= $url ?>"><?= $url ?></a>
 				</td>
 			<td><?php if (isset($thumb)) {
 				echo '<td>';
@@ -32,7 +32,7 @@ $url = "http://" . $_SERVER['HTTP_HOST'] . "/xn/detail/" . $content->id;
 		</table>
 		<p class="smallprint"><small>
 			<?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-			<%= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) %><br />
-			<a href="<%= $unsubUrl %>"><%= $unsubUrl %></a>
+			<?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
+			<a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
 		</small></p>
 	</div>

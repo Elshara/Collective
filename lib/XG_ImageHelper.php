@@ -12,7 +12,7 @@ class XG_ImageHelper {
     /* Date:     The 15th of June 2005           */
     /* Version:  2.0B                            */
     /*********************************************/
-    function ImageCreateFromBMP($filename) {
+    static function ImageCreateFromBMP($filename) {
         //Ouverture du fichier en mode binaire
         if (! $f1 = fopen($filename,"rb")) {
             return FALSE;

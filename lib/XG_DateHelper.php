@@ -189,7 +189,7 @@ class XG_DateHelper {
      *  @param		$offset string		strtotime() offset
      *  @return     string
      */
-    public function format($fmt, $date, $offset = '') {
+    public static function format($fmt, $date, $offset = '') {
         if (preg_match('/^(\d{2,4}) - (\d\d?) - (\d\d?) (?: \s (\d\d?) : (\d\d?) (?: : (\d\d?))? )?$/xu',$date,$m)) {
             $date = mktime($m[4],$m[5],$m[6],$m[2],$m[3],$m[1]);
         } else {

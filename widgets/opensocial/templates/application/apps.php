@@ -2,19 +2,19 @@
 <div id="xg_body">
     <div class="xg_column xg_span-16">
         <ul class="navigation navigation-solo">
-            <li class="right"><a href="<%= qh($this->_buildUrl('application', 'list')) %>" class="desc add"><%= xg_html('ADD_APPLICATIONS') %></a></li>
+            <li class="right"><a href="<?= qh($this->_buildUrl('application', 'list')) ?>" class="desc add"><?= xg_html('ADD_APPLICATIONS') ?></a></li>
         </ul>
-        <%= xg_headline($this->pageTitle, array("avatarUser" => $this->user, "count" => $this->numApps)) %>
+        <?= xg_headline($this->pageTitle, array("avatarUser" => $this->user, "count" => $this->numApps)) ?>
         <?php if(!count($this->apps)) { ?>
             <div class="xg_module">
                 <div class="xg_module_body">
-                    <h3><%= xg_text('ADD_APPLICATIONS') %></h3>
-                    <p><%= xg_html('YOU_HAVE_NOT_ADDED_APPLICATIONS') %></p>
-                    <p><a href="<%= qh($this->_buildUrl('application', 'list')) %>" class="desc add"><%= xg_html('ADD_APPLICATIONS') %></a></p>
+                    <h3><?= xg_text('ADD_APPLICATIONS') ?></h3>
+                    <p><?= xg_html('YOU_HAVE_NOT_ADDED_APPLICATIONS') ?></p>
+                    <p><a href="<?= qh($this->_buildUrl('application', 'list')) ?>" class="desc add"><?= xg_html('ADD_APPLICATIONS') ?></a></p>
                 </div>
             </div>
         <?php } else { ?>
-            <%= XG_PageHelper::searchBar(array('url' => $this->searchUrl, 'buttonText' => xg_html('SEARCH_APPLICATIONS'))); %>
+            <?= XG_PageHelper::searchBar(array('url' => $this->searchUrl, 'buttonText' => xg_html('SEARCH_APPLICATIONS'))); ?>
             <div class="xg_module module_application">
                 <div class="xg_module_body body_list">
                     <ul class="clist">
@@ -31,7 +31,7 @@
                 </div><!--xg_module_body-->
                 <?php if ($this->apps && $this->thirdPartyApps) { ?>
                     <div class="xg_module_foot">
-                        <p><%= xg_html('DEVELOPED_BY_THIRD_PARTY') %></p>
+                        <p><?= xg_html('DEVELOPED_BY_THIRD_PARTY') ?></p>
                     </div>
                 <?php } ?>
             </div><!--/xg_module-->

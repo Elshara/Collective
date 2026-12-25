@@ -104,7 +104,7 @@ class XG_CommentHelper {
         if ($_GET['unfollow']) { ?>
             <div class="xg_module">
                 <div class="xg_module_body success">
-                    <p class="last-child"><%= xnhtmlentities($message) %></p>
+                    <p class="last-child"><?= xnhtmlentities($message) ?></p>
                 </div>
             </div>
         <?php
@@ -167,19 +167,19 @@ class XG_CommentHelper {
         if ($showFollowLink && ! self::$outputStoppedFollowingNotificationCalled) { throw new Exception('If you set $showFollowLink to true, you must call stopFollowingIfRequested() and outputStoppedFollowingNotification()'); } ?>
         <div class="xg_module">
 			<?php if ($addCommentsHeader) {?>
-				<div class="xg_module_head"><h2 id="comments" numComments="<%= $numComments %>"><%=$numComments ? xg_html('COMMENT_WALL_N_COMMENTS', $numComments) : xg_html('COMMENT_WALL')%></h2></div>
+				<div class="xg_module_head"><h2 id="comments" numComments="<?= $numComments ?>"><?=$numComments ? xg_html('COMMENT_WALL_N_COMMENTS', $numComments) : xg_html('COMMENT_WALL')?></h2></div>
 			<?php }?>
             <?php
             if ($commentsClosedText) { ?>
                 <div class="xg_module_body pad">
-                    <p class="last-child"><big><strong><%= xnhtmlentities($commentsClosedText) %></strong></big></p>
+                    <p class="last-child"><big><strong><?= xnhtmlentities($commentsClosedText) ?></strong></big></p>
                 </div>
             <?php
             }
             if ($commentsAboveForm) { self::outputCommentsProper($args, ! $currentUserCanSeeAddCommentSection); }
             if ($currentUserCanSeeAddCommentSection) { ?>
                 <div class="xg_module_body">
-                    <p id="add-comment"><%= xg_html('ADD_A_COMMENT') %></p>
+                    <p id="add-comment"><?= xg_html('ADD_A_COMMENT') ?></p>
                     <?php
                     if (! isset($currentUserCanAddComment)) { $currentUserCanAddComment = XG_GroupHelper::inGroupContext() ? Group::userIsMember(XG_GroupHelper::currentGroup(), XN_Profile::current()->screenName) : User::isMember(XN_Profile::current()); }
                     if ($currentUserCanAddComment) {
@@ -193,17 +193,17 @@ class XG_CommentHelper {
                         }
                         XG_App::ningLoaderRequire('xg.shared.CommentForm'); ?>
                         <dl id="comment_form_notify" style="display: none"></dl>
-                        <form _ajax="<%= $ajax ? 'true' : 'false' %>" _addAtTop="<%= $newestCommentsFirst ? 'true' : 'false' %>" id="comment_form" action="<%= xnhtmlentities(XG_HttpHelper::addParameter($createCommentEndpoint, 'target', $commentUrl)) %>" method="post">
-                            <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+                        <form _ajax="<?= $ajax ? 'true' : 'false' ?>" _addAtTop="<?= $newestCommentsFirst ? 'true' : 'false' ?>" id="comment_form" action="<?= xnhtmlentities(XG_HttpHelper::addParameter($createCommentEndpoint, 'target', $commentUrl)) ?>" method="post">
+                            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
                             <fieldset class="nolegend">
                                 <dl class="vcard comment xg_lightborder">
-                                    <dt><img class="photo" src="<%= XG_UserHelper::getThumbnailUrl(XN_Profile::current(), 48, 48) %>" height="48" width="48" alt=""/></dt>
+                                    <dt><img class="photo" src="<?= XG_UserHelper::getThumbnailUrl(XN_Profile::current(), 48, 48) ?>" height="48" width="48" alt=""/></dt>
                                     <dd class="easyclear">
                                         <div class="texteditor">
                                             <textarea name="comment" rows="4" cols="60" dojoType="SimpleToolbar"></textarea>
                                         </div>
                                         <p class="buttongroup">
-                                            <input type="submit" class="button" value="<%= xg_html('ADD_COMMENT') %>" />
+                                            <input type="submit" class="button" value="<?= xg_html('ADD_COMMENT') ?>" />
                                         </p>
                                     </dd>
                                 </dl>
@@ -212,31 +212,31 @@ class XG_CommentHelper {
                     <?php
                     } elseif (XN_Profile::current()->isLoggedIn() && User::isPending(XN_Profile::current())) { ?>
                         <div class="comment-join">
-                            <h3><%= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities(XN_Application::load()->name)) %></h3>
-                            <p><%= xg_html('YOUR_MEMBERSHIP_TO_X_IS_PENDING_APPROVAL', xnhtmlentities(XN_Application::load()->name)) %></p>
+                            <h3><?= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities(XN_Application::load()->name)) ?></h3>
+                            <p><?= xg_html('YOUR_MEMBERSHIP_TO_X_IS_PENDING_APPROVAL', xnhtmlentities(XN_Application::load()->name)) ?></p>
                         </div>
                     <?php
                     } elseif (XG_GroupHelper::inGroupContext()) {
                         $group = XG_GroupHelper::currentGroup();
                         ?>
                         <div class="comment-join">
-                            <h3><%= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities($group->title)) %></h3>
+                            <h3><?= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities($group->title)) ?></h3>
                             <?php if (Groups_SecurityHelper::currentUserCanSeeJoinLinks($group)) {
                                 XG_App::ningLoaderRequire('xg.shared.PostLink'); ?>
-                                <p><a dojoType="PostLink" href="#" _url="<%= xnhtmlentities(XG_GroupHelper::buildUrl('groups','group','join', array('id' => $group->id))) %>"><%= xg_html('JOIN_GROUP', xnhtmlentities($group->title)) %></a></p>
+                                <p><a dojoType="PostLink" href="#" _url="<?= xnhtmlentities(XG_GroupHelper::buildUrl('groups','group','join', array('id' => $group->id))) ?>"><?= xg_html('JOIN_GROUP', xnhtmlentities($group->title)) ?></a></p>
                             <?php
                             } ?>
                         </div>
                     <?php
                     } elseif (! $htmlIfCannotAddComment) { ?>
                         <div class="comment-join">
-                            <h3><%= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities(XN_Application::load()->name)) %></h3>
-                            <p><%= xg_html('SIGN_UP_OR_SIGN_IN', 'href="' . xnhtmlentities(XG_HttpHelper::signUpUrl()) . '"', 'href="' . xnhtmlentities(XG_HttpHelper::signInUrl()) . '"') %></p>
+                            <h3><?= xg_html('YOU_NEED_TO_BE_MEMBER', xnhtmlentities(XN_Application::load()->name)) ?></h3>
+                            <p><?= xg_html('SIGN_UP_OR_SIGN_IN', 'href="' . xnhtmlentities(XG_HttpHelper::signUpUrl()) . '"', 'href="' . xnhtmlentities(XG_HttpHelper::signInUrl()) . '"') ?></p>
                         </div>
                     <?php
                     } else { ?>
                         <div class="comment-join">
-                            <%= $htmlIfCannotAddComment %>
+                            <?= $htmlIfCannotAddComment ?>
                         </div>
                     <?php
                     }
@@ -247,12 +247,12 @@ class XG_CommentHelper {
             if ($commentsBelowForm) { self::outputCommentsProper($args, true); }
             if (XG_App::appIsPrivate() || XG_GroupHelper::groupIsPrivate()) { $feedUrl = null; }
             if ($showFollowLink || $feedUrl) { ?>
-                <div class="xg_module_foot" <%= $numComments ? '' : 'style="display:none"' %>>
+                <div class="xg_module_foot" <?= $numComments ? '' : 'style="display:none"' ?>>
                     <?php
                     if ($feedUrl) {
                         xg_autodiscovery_link($feedUrl, $feedTitle, $feedFormat); ?>
                         <p class="left">
-                            <a class="desc rss" href="<%= xnhtmlentities($feedUrl) %>"><%= xg_html('RSS') %></a>
+                            <a class="desc rss" href="<?= xnhtmlentities($feedUrl) ?>"><?= xg_html('RSS') ?></a>
                         </p>
                     <?php
                     }
@@ -307,8 +307,8 @@ class XG_CommentHelper {
      */
     private static function outputCommentsProper($args, $showPagination) {
         foreach ($args as $key => $value) { ${$key} = $value; } ?>
-        <div class="xg_module_body" id="comments" <%= $numComments == 0 ? 'style="display: none"' : '' %> _numComments="<%= $numComments %>">
-            <p><%=  xg_html('N_COMMENTS', xg_number($numComments)) %></p>
+        <div class="xg_module_body" id="comments" <?= $numComments == 0 ? 'style="display: none"' : '' ?> _numComments="<?= $numComments ?>">
+            <p><?=  xg_html('N_COMMENTS', xg_number($numComments)) ?></p>
             <?php
             $n = count($commentData);
             for ($i = 0; $i < $n; $i++) {
@@ -340,10 +340,10 @@ class XG_CommentHelper {
         $contributor = XG_Cache::profiles($comment->contributorName);
         $commentAnchorId = XG_CommentHelper::commentAnchorId($comment);
         $contributorLink = xg_userlink(XG_Cache::profiles($comment->contributorName), 'class="fn url"', true); ?>
-        <dl _id="<%= $comment->id %>" id="<%= $commentAnchorId %>" class="comment vcard xg_lightborder<%= $anchorName == 'last_comment' ? ' last-child' : '' %>">
+        <dl _id="<?= $comment->id ?>" id="<?= $commentAnchorId ?>" class="comment vcard xg_lightborder<?= $anchorName == 'last_comment' ? ' last-child' : '' ?>">
             <dt>
-                <%= $anchorName ? '<a name="' . $anchorName . '"></a>' : '' %>
-                <%= xg_avatar($contributor, 48, 'photo') %>
+                <?= $anchorName ? '<a name="' . $anchorName . '"></a>' : '' ?>
+                <?= xg_avatar($contributor, 48, 'photo') ?>
                 <?php
                 $time = xg_elapsed_time($comment->createdDate, $showingMonth);
                 if ($showingMonth) {
@@ -356,23 +356,23 @@ class XG_CommentHelper {
             <dd>
                 <?php
                 if ($canDelete && ! ($canApprove && $comment->my->approved == 'N')) { ?>
-                    <a <%= str_replace('delete_link', 'icon delete delete_link', $deleteAttributes) %> title="<%= xg_html('DELETE_COMMENT') %>"><%= xg_html('DELETE_COMMENT') %></a>
+                    <a <?= str_replace('delete_link', 'icon delete delete_link', $deleteAttributes) ?> title="<?= xg_html('DELETE_COMMENT') ?>"><?= xg_html('DELETE_COMMENT') ?></a>
                 <?php
                 } ?>
-                <%= xg_nl2br(xg_resize_embeds($comment->description, 646)) %>
+                <?= xg_nl2br(xg_resize_embeds($comment->description, 646)) ?>
             </dd>
             <?php
             if ($canDelete && $canApprove && $comment->my->approved == 'N') { ?>
                 <dd class="item_approval">
                     <div class="pad5 right notification">
-                        <small><%= xg_html('AWAITING_APPROVAL_APPROVE_DELETE', $approveAttributes, $deleteAttributes) %></small>
+                        <small><?= xg_html('AWAITING_APPROVAL_APPROVE_DELETE', $approveAttributes, $deleteAttributes) ?></small>
                     </div>
                 </dd>
             <?php
             } elseif ($canApprove && $comment->my->approved == 'N') { ?>
                 <dd class="item_approval">
                     <div class="pad5 right notification">
-                        <small><%= xg_html('AWAITING_APPROVAL_APPROVE', $approveAttributes) %></small>
+                        <small><?= xg_html('AWAITING_APPROVAL_APPROVE', $approveAttributes) ?></small>
                     </div>
                 </dd>
             <?php

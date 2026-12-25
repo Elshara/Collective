@@ -9,7 +9,7 @@
  */ ?>
 <div class="xg_module">
     <div class="xg_module_head">
-        <h2><%= xg_text($title) %></h2>
+        <h2><?= xg_text($title) ?></h2>
     </div>
     <div class="xg_module_body">
         <?php

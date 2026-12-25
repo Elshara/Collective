@@ -75,15 +75,15 @@ array_push($links, $isAdmin
 ?>
 <div class="xg_module create-success">
 	<div class="xg_module_head">
-        <small class="right"><a href="#" id="welcome_box" _url="<%= xnhtmlentities($this->_buildUrl('embed', 'welcomeSetValues', array('id' => $this->embedLocator, 'xn_out' => 'json'))) %>"><%= xg_html('CLOSE') %></a></small>
-		<h2><%= $isAdmin
+        <small class="right"><a href="#" id="welcome_box" _url="<?= xnhtmlentities($this->_buildUrl('embed', 'welcomeSetValues', array('id' => $this->embedLocator, 'xn_out' => 'json'))) ?>"><?= xg_html('CLOSE') ?></a></small>
+		<h2><?= $isAdmin
 			? xg_html('WELCOME_TO_YOUR_NETWORK_USERNAME', qh(xg_username($this->_user)))
-        	: xg_html('WELCOME_TO_NETWORK_USERNAME', qh(XN_Application::load()->name), qh(xg_username($this->_user))) %></h2>
+        	: xg_html('WELCOME_TO_NETWORK_USERNAME', qh(XN_Application::load()->name), qh(xg_username($this->_user))) ?></h2>
 	</div>
 	<div class="xg_module_body">
-		<p><%=xg_html('HERE_ARE_A_FEW')%></p>
+		<p><?=xg_html('HERE_ARE_A_FEW')?></p>
 		<ul class="easyclear" id="xj_welcomebox_link_container">
-			<%=join('', $links)%>
+			<?=join('', $links)?>
 		</ul>
 	</div>
 	<div class="xg_module_foot"></div>

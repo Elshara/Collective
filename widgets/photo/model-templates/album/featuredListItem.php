@@ -6,14 +6,14 @@ if ($featuredCoverPhotos[$i] && $featuredCoverPhotos[$i]->my->approved != 'N') {
 } ?>
 <div class="bd">
 	<div class="ib">
-		<a href="<%= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show') . '?id=' . $album->id) %>" class="xg_lightborder">
-			<img src="<%= qh($coverPhotoUrl) %>" height="<%= $coverPhotoHeight %>" width="<%= $coverPhotoWidth %>" alt="<%= xnhtmlentities($album->title) %>" />
+		<a href="<?= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show') . '?id=' . $album->id) ?>" class="xg_lightborder">
+			<img src="<?= qh($coverPhotoUrl) ?>" height="<?= $coverPhotoHeight ?>" width="<?= $coverPhotoWidth ?>" alt="<?= xnhtmlentities($album->title) ?>" />
 		</a>
 	</div>
 	<div class="tb">
-		<h3><a href="<%=  xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show', array('id' => $album->id))) %>"><%= xnhtmlentities($album->title) %></a></h3>
+		<h3><a href="<?=  xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'show', array('id' => $album->id))) ?>"><?= xnhtmlentities($album->title) ?></a></h3>
 		<p>
-			<span class="item_contributor"><%= xg_html('BY_X', xg_userlink(XG_Cache::profiles($album->contributorName))) %></span>
+			<span class="item_contributor"><?= xg_html('BY_X', xg_userlink(XG_Cache::profiles($album->contributorName))) ?></span>
 		</p>
 	</div>
 </div>

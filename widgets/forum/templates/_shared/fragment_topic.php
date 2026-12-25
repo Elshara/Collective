@@ -24,30 +24,30 @@ if ($topic) { // Workaround for BAZ-2471 [Jon Aquino 2007-04-10]
     <div class="discussion vcard">
         <?php
         if ($showAvatar) { ?>
-            <div class="author"><%= xg_avatar($contributor, $avatarSize) %></div>
+            <div class="author"><?= xg_avatar($contributor, $avatarSize) ?></div>
         <?php
         } ?>
-        <div class="topic <%= $showAvatar ? 'indent' : '' %>">
+        <div class="topic <?= $showAvatar ? 'indent' : '' ?>">
             <h3>
-                <a href="<%= xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) %>"><%= xg_excerpt($topic->title, 200) %></a>
+                <a href="<?= xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) ?>"><?= xg_excerpt($topic->title, 200) ?></a>
                 <?php
                 if (! $comment) {
                     $this->renderPartial('fragment_replyCount', '_shared', array('topic' => $topic, 'lineBreakBefore' => $lineBreakAfterTitle));
                 } ?>
             </h3>
             <?php if ($showExcerptAndTags) { ?>
-                <p class="small <%= $showAvatar ? 'indent' : '' %>"><%= xg_excerpt($focus->description, 200, null, $excerpted, true, 50, true) %> <?php if (mb_strlen($focus->description) > 200) { ?><?php } ?></p>
+                <p class="small <?= $showAvatar ? 'indent' : '' ?>"><?= xg_excerpt($focus->description, 200, null, $excerpted, true, 50, true) ?> <?php if (mb_strlen($focus->description) > 200) { ?><?php } ?></p>
                 <?php
                 if (count($tags)) { ?>
-                    <p><%= xg_html('TAGGED_X', Forum_HtmlHelper::tagLinks($tags)) %></p>
+                    <p><?= xg_html('TAGGED_X', Forum_HtmlHelper::tagLinks($tags)) ?></p>
                 <?php
                 } ?>
             <?php } ?>
-            <p class="small xg_lightfont <%= $showAvatar ? 'indent' : '' %> ">
+            <p class="small xg_lightfont <?= $showAvatar ? 'indent' : '' ?> ">
                     <?php
                     $this->renderPartial('fragment_metadata', '_shared', array('topicOrComment' => $comment ? $comment : $topic, 'showContributorName' => $showContributorName, 'hideUserLinks' => true, 'categoryLink' => $categoryLink));
                     if ($showListForContributorLink) { ?>
-                        &ndash; <a href="<%= xnhtmlentities($this->_buildUrl('topic', 'listForContributor', array('user' => $contributor->screenName))) %>"><%= xg_html('XS_DISCUSSIONS_LOWERCASE', xnhtmlentities(xg_username($contributor))) %> &#187;</a>
+                        &ndash; <a href="<?= xnhtmlentities($this->_buildUrl('topic', 'listForContributor', array('user' => $contributor->screenName))) ?>"><?= xg_html('XS_DISCUSSIONS_LOWERCASE', xnhtmlentities(xg_username($contributor))) ?> &#187;</a>
                     <?php
                     } ?>
             </p>

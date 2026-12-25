@@ -39,7 +39,7 @@ class Photo_HtmlHelper {
      *  @param      $args	hash	Options
      *  @return     string
      */
-    public function slideshowLink($args) {
+    public static function slideshowLink($args) {
 		if ($args['feed_url']) {
 			$url = W_Cache::getWidget('photo')->buildUrl('photo', 'slideshow', array('feed_url' => $args['feed_url']));
 		} else {
@@ -256,7 +256,7 @@ class Photo_HtmlHelper {
      * @param $height  the image height, in pixels
      * @param $cropExtent  the desired side length of the square crop
      */
-    protected function squareCropIfLarge(&$url, &$width, &$height, $cropExtent) {
+    protected static function squareCropIfLarge(&$url, &$width, &$height, $cropExtent) {
         if ($width < $cropExtent || $height < $cropExtent) { return; }
         $width = $height = $cropExtent;
         $url = XG_HttpHelper::addParameters($url, array('crop' => '1:1', 'width' => $width, 'height' => $height));

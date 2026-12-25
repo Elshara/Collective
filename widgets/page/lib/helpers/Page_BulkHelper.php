@@ -28,7 +28,7 @@ class Page_BulkHelper {
      * @param $limit integer  Maximum number of content objects to remove (approximate).
      * @return array  [0] The number of content objects deleted (approximate), and [1] 1 or 0 depending on whether or not there are content objects remaining to delete
      */
-    public function remove($page, $limit) {
+    public static function remove($page, $limit) {
         $changed = 0;
         $x = Comment::getCommentsFor($page->id, 0, $limit - $changed);
         foreach($x['comments'] as $comment) {
@@ -54,7 +54,7 @@ class Page_BulkHelper {
      * @return array  'changed' => the number of content objects deleted,
      *     'remaining' => 1 or 0 depending on whether or not there are content objects remaining to delete
      */
-    public function removeByUser($limit, $user, $testing = FALSE) {
+    public static function removeByUser($limit, $user, $testing = FALSE) {
         $changed = 0;
         // Even if Comments have already been deleted by the top-level bulk-deletion logic,
         // we must still delete the UploadedFiles that were attached to them [Jon Aquino 2007-01-29]

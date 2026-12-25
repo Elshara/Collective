@@ -21,7 +21,7 @@ $statuses = array(
 <div id="xg_body">
     <div class="xg_column xg_span-16">
         <?php $this->renderPartial('fragment_navigation','_shared') ?>
-		<%=xg_headline($this->title)%>
+		<?=xg_headline($this->title)?>
         <div class="xg_column xg_span-16 xg_last">
             <div class="xg_column xg_span-12 first-child">
 				<?php $this->renderPartial('fragment_eventInfo','_shared', array('event'=>$this->event, 'compact'=>true, 'showInviteLink'=>$this->showInviteLink, 'showBackLink' => true)) ?>

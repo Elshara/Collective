@@ -40,7 +40,7 @@ switch($settings['display']) {
         break;
 }
 if ($settings['count'] != 0) { ?>
-    <div class="xg_module_body <%=$css%>">
+    <div class="xg_module_body <?=$css?>">
         <?php if (0 == count($events)) {
             if ($settings['from'] == 'featured') {
                 echo '<h3>' . xg_html('THERE_ARE_NO_FEATURED_EVENTS') . '</h3>';
@@ -95,10 +95,10 @@ if ($settings['count'] == 0 || count($events)) { ?>
     <div class="xg_module_foot">
         <ul>
             <?php if (Events_SecurityHelper::currentUserCanCreateEvent() && XN_Profile::current()->isLoggedIn()) { /* @TODO: Define a new method to check for both.  [2008-09-29 Mohan] */ ?>
-                <li class="left"><a href="<%=$this->_buildUrl('event', 'new', array('cancelTarget' => XG_HttpHelper::currentUrl()))%>" class="desc add"><%= xg_html('ADD_AN_EVENT') %></a></li>
+                <li class="left"><a href="<?=$this->_buildUrl('event', 'new', array('cancelTarget' => XG_HttpHelper::currentUrl()))?>" class="desc add"><?= xg_html('ADD_AN_EVENT') ?></a></li>
             <?php } ?>
             <?php if ($settings['count'] != 0) { ?>
-                <li class="right"><a href="<%=$viewAllUrl%>"><%=xg_html('VIEW_ALL')%></a></li>
+                <li class="right"><a href="<?=$viewAllUrl?>"><?=xg_html('VIEW_ALL')?></a></li>
             <?php } ?>
         </ul>
     </div>

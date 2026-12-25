@@ -349,7 +349,7 @@ class Note extends W_Model {
         }
     }
 
-    private function _restoreVisibilityAfterActivityLog($note) {
+    private static function _restoreVisibilityAfterActivityLog($note) {
         if (!isset(self::$_originalVisibility[$note->id])) {
             return;
         }

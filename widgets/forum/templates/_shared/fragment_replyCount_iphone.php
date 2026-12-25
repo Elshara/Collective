@@ -6,6 +6,6 @@
  */
 $counts = Comment::getCounts($topic);
 if ($counts['commentCount']) { ?>
-    <span class="lighter"><%= str_replace(' ', '&nbsp;', xg_html('N_REPLIES', $counts['commentCount'])) %></span>
+    <span class="lighter"><?= str_replace(' ', '&nbsp;', xg_html('N_REPLIES', $counts['commentCount'])) ?></span>
 <?php
 } ?>

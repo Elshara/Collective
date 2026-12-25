@@ -88,7 +88,7 @@ switch($share_raw_type) {
 <table width="98%" border="0" cellspacing="0" cellpadding="0">
 	<tr>
 		<td bgcolor="#FFFFFF" width="100%">
-			<%$helper->header()%>
+			<?php $helper->header()?>
 			<table cellpadding="0" cellspacing="0" border="0" width="600">
 				<tr>
 					<td width="*" style="font-size:12px;padding-top:8px" valign="top">
@@ -96,25 +96,25 @@ switch($share_raw_type) {
 							<tr>
 								<?php if ($enableImages) {?>
 								<td width="96" valign="top" style="padding-right:16px;">
-									<%$helper->userUrl($fromProfile)%>
+									<?php $helper->userUrl($fromProfile)?>
 								</td>
 								<?php }?>
 								<td width="*" valign="top" style="font-size:12px; padding-bottom: 10px;">
 									<?php if (!empty($headerTitle)) { ?>
-										<div style="font-size:14px; font-weight:bold; padding-bottom:8px"><%=$headerTitle%></div>
+										<div style="font-size:14px; font-weight:bold; padding-bottom:8px"><?=$headerTitle?></div>
 									<?php } ?>
 									<?php if (!empty($body)) { ?>
-										<%=$body%><br />
+										<?=$body?><br />
 									<?php } ?>
 									<?php if ($showThumb) {?>
 										<br />
 										<table cellspacing="0" cellpadding="0" width="100%" style="padding-top:8px">
 											<tr>
 												<?php if ($enableImages) {?>
-												<td width="<%=$thumbWidth%>" valign="top" style="padding-right:16px; padding-bottom: 8px;">
-													<a href="<%=$url%>"><img width="<%=$thumbWidth%>" height="<%=$thumbHeight%>" border="0"
-													                       src="<%=$this->addImageByUrl(xg_url($thumb,'width='.$thumbWidth.'&height='.$thumbHeight.'&crop=1:1&xn_auth=no'))%>"
-                                                                           alt="<%=$title%>"></a>
+												<td width="<?=$thumbWidth?>" valign="top" style="padding-right:16px; padding-bottom: 8px;">
+													<a href="<?=$url?>"><img width="<?=$thumbWidth?>" height="<?=$thumbHeight?>" border="0"
+													                       src="<?=$this->addImageByUrl(xg_url($thumb,'width='.$thumbWidth.'&height='.$thumbHeight.'&crop=1:1&xn_auth=no'))?>"
+                                                                           alt="<?=$title?>"></a>
 												</td>
 												<?php }?>
 												<td valign="top" style="font-size:12px;" width="100%">
@@ -144,31 +144,31 @@ switch($share_raw_type) {
 											</tr>
 											<tr>
 												<td colspan="2" style="font-size:12px">
-													<div style="font-weight:bold;font-size:12px"><%=$linkTitle%></div>
-													<a href="<%=$url%>"><%=$urlTitle%></a><br /><br />
+													<div style="font-weight:bold;font-size:12px"><?=$linkTitle?></div>
+													<a href="<?=$url?>"><?=$urlTitle?></a><br /><br />
 												</td>
 											</tr>
 										</table>
 									<?php } else {?>
 										<?php if (!empty($descrTitle)) { ?>
 	        								<br />
-	        								<div style="font-weight:bold;"><%=$descrTitle%></div>
+	        								<div style="font-weight:bold;"><?=$descrTitle?></div>
 	        								<br />
 	        							<?php } ?>
 										<?php if (!empty($share_raw_description)) { ?>
-											<%=xg_excerpt($share_raw_description, 140)%><br /><br />
+											<?=xg_excerpt($share_raw_description, 140)?><br /><br />
 	        							<?php } ?>
 										<?php if (!empty($linkTitle)) { ?>
-            								<div style="font-weight:bold;"><%=$linkTitle%></div>
+            								<div style="font-weight:bold;"><?=$linkTitle?></div>
 	        							<?php } ?>
-            							<a href="<%=$url%>"><%=$urlTitle%></a><br /><br />
+            							<a href="<?=$url?>"><?=$urlTitle?></a><br /><br />
 									<?php }?>
-									<%$helper->aboutNetwork($sparse)%>
+									<?php $helper->aboutNetwork($sparse)?>
 								</td>
 							</tr>
 						</table>
-						<%$helper->delimiter()%>
-						<%$helper->unsubscribe()%>
+						<?php $helper->delimiter()?>
+						<?php $helper->unsubscribe()?>
 					</td>
 				</tr>
 			</table>

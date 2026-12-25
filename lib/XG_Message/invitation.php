@@ -14,20 +14,20 @@ $imgAlt = xg_username($fromProfile);
 $imgHeightWidth='width="96" height="96"';
 ?>
 <div class="xg_body">
-    <p><big><strong><%= xg_html('COME_JOIN_ME_ON_X', xnhtmlentities(XG_UserHelper::getFullName($fromProfile)), xnhtmlentities($message['appName'])) %></strong></big></p>
+    <p><big><strong><?= xg_html('COME_JOIN_ME_ON_X', xnhtmlentities(XG_UserHelper::getFullName($fromProfile)), xnhtmlentities($message['appName'])) ?></strong></big></p>
     <table width="100%">
         <tr>
             <td>
                 <?php
                 if ($body) { ?>
-                    <p><%= xnhtmlentities($body) %></p>
+                    <p><?= xnhtmlentities($body) ?></p>
                 <?php
                 } ?>
-                <p><%= xg_html('CLICK_HERE_TO_JOIN') %><br />
-                    <a href="<%= xnhtmlentities($url) %>"><%= xnhtmlentities($url) %></a></p>
-                <p><%= xnhtmlentities(xg_username($fromProfile->screenName)) %></p>
+                <p><?= xg_html('CLICK_HERE_TO_JOIN') ?><br />
+                    <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></p>
+                <p><?= xnhtmlentities(xg_username($fromProfile->screenName)) ?></p>
             </td>
-            <td class="picture"><img align="right" <%= $imgHeightWidth %> src="<%= xnhtmlentities($imgSrc) %>" alt="<%= xnhtmlentities($imgAlt) %>"></td>
+            <td class="picture"><img align="right" <?= $imgHeightWidth ?> src="<?= xnhtmlentities($imgSrc) ?>" alt="<?= xnhtmlentities($imgAlt) ?>"></td>
         </tr>
     </table>
 </div>

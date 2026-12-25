@@ -7,7 +7,7 @@
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<base href="http://<%= $_SERVER['HTTP_HOST'] %>/"/>
+	<base href="http://<?= $_SERVER['HTTP_HOST'] ?>/"/>
 </head>
 
 <body>
@@ -19,9 +19,9 @@
 		div.xg_head {
 			width:480px;
 			padding:10px;
-			background-color:/* %headBgColor% */ #<%= $message['cssDefaults']['headBgColor'] %>;
-			font:11px /* %textFont% */ <%= $message['cssDefaults']['textFont'] %>;
-			color:/* %pageHeaderTextColor% */ #<%= $message['cssDefaults']['pageHeaderTextColor'] %>
+			background-color:/* %headBgColor% */ #<?= $message['cssDefaults']['headBgColor'] ?>;
+			font:11px /* %textFont% */ <?= $message['cssDefaults']['textFont'] ?>;
+			color:/* %pageHeaderTextColor% */ #<?= $message['cssDefaults']['pageHeaderTextColor'] ?>
 			}
 			h1.logo {
 				margin:0;
@@ -39,9 +39,9 @@
 		div.xg_body {
 			width:470px;
 			padding:5px;
-			border:10px solid /* %pageBgColor% */ #<%= $message['cssDefaults']['pageBgColor'] %>;
+			border:10px solid /* %pageBgColor% */ #<?= $message['cssDefaults']['pageBgColor'] ?>;
 			background-color:#fff;
-			font:11px /* %textFont% */ <%= $message['cssDefaults']['textFont'] %>;
+			font:11px /* %textFont% */ <?= $message['cssDefaults']['textFont'] ?>;
 			color:#333;
 			}
 			div.xg_body td {
@@ -54,7 +54,7 @@
 			}
 			div.xg_body h3 {
 				margin:5px;
-				font:bold 14px /* %headingFont% */ <%= $message['cssDefaults']['headingFont'] %>;
+				font:bold 14px /* %headingFont% */ <?= $message['cssDefaults']['headingFont'] ?>;
 				color:#000;
 			}
 			div.xg_body p {
@@ -80,11 +80,11 @@
 
 	<div class="xg_head">
 	<?php if (isset($message['imagePaths']['logoImage'])) { ?>
-		<h1 class="logo"><a href="http://<%= $_SERVER['HTTP_HOST'] %>"><img src="<%= xnhtmlentities($message['imagePaths']['logoImage']) %>" alt="<%= xnhtmlentities($message['appName']) %>"></a></h1>
+		<h1 class="logo"><a href="http://<?= $_SERVER['HTTP_HOST'] ?>"><img src="<?= xnhtmlentities($message['imagePaths']['logoImage']) ?>" alt="<?= xnhtmlentities($message['appName']) ?>"></a></h1>
 	<?php } else { ?>
-		<h1 class="logo"><%= xnhtmlentities($message['appName']) %></h1>
+		<h1 class="logo"><?= xnhtmlentities($message['appName']) ?></h1>
 		<?php if (mb_strlen($message['appTagline'])) { ?>
-		<p class="slogan"><%= xnhtmlentities($message['appTagline']) %></p>
+		<p class="slogan"><?= xnhtmlentities($message['appTagline']) ?></p>
 		<?php } ?>
 	<?php } ?>
 	</div>

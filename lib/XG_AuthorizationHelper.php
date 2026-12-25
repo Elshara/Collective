@@ -88,7 +88,7 @@ class XG_AuthorizationHelper {
      * @param $target string the target parameter in the url
      * @return $target string  the target parameter, modified if necessary
      */
-     private function updateErrorTarget($target) {
+     private static function updateErrorTarget($target) {
          if (mb_strpos($target, 'main/error/404') !== false) {
              return xg_absolute_url('/');
          }

@@ -10,7 +10,7 @@ class XG_MapHelper {
      * and ensures GUnload() is called when the page is unloaded.
      */
     public static function outputScriptTag() { ?>
-        <script src="http://maps.google.com/maps?file=api&amp;v=2&amp;key=<%= self::googleMapsApiKey() %>"></script>
+        <script src="http://maps.google.com/maps?file=api&amp;v=2&amp;key=<?= self::googleMapsApiKey() ?>"></script>
 		<script>xg.addOnRequire(function(){dojo.addOnUnload(function() { if (GBrowserIsCompatible()) { GUnload(); } });})</script>
     <?php
     }

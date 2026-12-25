@@ -8,24 +8,24 @@
  * @param $id
  */
 if ($sizeLimitError) { ?>
-    <dl class="errordesc msg" id="<%= $id %>">
-        <dt><%= xg_html('A_PROBLEM_OCCURRED') %></dt>
+    <dl class="errordesc msg" id="<?= $id ?>">
+        <dt><?= xg_html('A_PROBLEM_OCCURRED') ?></dt>
         <?php
         if ($sizeLimitError) { ?>
-            <dd><ol><li><%= xg_html('PHOTOS_EXCEEDED_LIMIT') %></li></ol></dd>
+            <dd><ol><li><?= xg_html('PHOTOS_EXCEEDED_LIMIT') ?></li></ol></dd>
         <?php
         } ?>
     </dl>
 <?php
 } elseif ($failedFiles) { ?>
-    <dl class="errordesc msg" id="<%= $id %>">
-        <dt><%= xg_html('PROBLEM_UPLOADING_FILES', count($failedFiles)) %></dt>
+    <dl class="errordesc msg" id="<?= $id ?>">
+        <dt><?= xg_html('PROBLEM_UPLOADING_FILES', count($failedFiles)) ?></dt>
         <dd>
             <ol>
                 <?php
                 foreach (explode(',', $failedFiles) as $filename) { ?>
                     <?php if ($filename) { ?>
-                        <li><%= xnhtmlentities($filename) %></li>  
+                        <li><?= xnhtmlentities($filename) ?></li>  
                     <?php } ?>
                 <?php
                 } ?>
@@ -34,6 +34,6 @@ if ($sizeLimitError) { ?>
     </dl>
 <?php
 } else { ?>
-    <dl class="errordesc msg" id="<%= $id %>" style="display: none"></dl>
+    <dl class="errordesc msg" id="<?= $id ?>" style="display: none"></dl>
 <?php
 } ?>

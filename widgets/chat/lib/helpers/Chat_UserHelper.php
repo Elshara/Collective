@@ -52,7 +52,7 @@ class Chat_UserHelper {
      *
      * @return Array(k=>v)  key=value pairs of chat user information
      */
-    public static function getChatUserDetails($profile = null, $userOnlineStatus) {
+    public static function getChatUserDetails($profile, $userOnlineStatus) {
         XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
         XG_App::includeFileOnce('/lib/XG_TemplateHelpers.php');
         XG_App::includeFileOnce('/lib/XG_UserHelper.php');

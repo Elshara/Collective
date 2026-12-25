@@ -123,14 +123,14 @@ class Photo_SlideshowEmbedType extends Photo_AbstractPhotoEmbedType {
                 $playerHtml = trim(ob_get_contents());
                 ob_end_clean();
                 ?>
-                <p class="loading"><%= xg_html('LOADING') %></p>
+                <p class="loading"><?= xg_html('LOADING') ?></p>
                 <input type="hidden" id="playerHtml" value="<?php echo xnhtmlentities(preg_replace('/\s+/u', ' ', $playerHtml)) ?>" />
             </div>
             <?php
             $controller->renderPartial('fragment_footer', 'embed', array('embed' => $embed, 'viewAllUrl' => $this->viewAllUrl($embed),
                                                                          'addPhotosUrl' => $this->addPhotosUrl($embed, $data['itemsExist'])));
             ?>
-            <script src="<%= xg_cdn('/xn_resources/widgets/photo/js/photo/slideshow.js') %>" type="text/javascript"></script>
+            <script src="<?= xg_cdn('/xn_resources/widgets/photo/js/photo/slideshow.js') ?>" type="text/javascript"></script>
         <?php
         } else {
             echo $this->getNoItemsHtml($embed, $data);
@@ -312,15 +312,15 @@ class Photo_AlbumsEmbedType extends Photo_EmbedType {
                                                                          'addPhotosUrl' => $this->addPhotosUrl($embed, $data['itemsExist'])));
         } elseif (! $data['itemsExist'] && $embed->get('albumSet') == 'promoted' && $embed->isOwnedByCurrentUser()) { ?>
             <div class="xg_module_body">
-                <h3><%= xg_html('THERE_ARE_NO_FEATURED_ALBUMS') %></h3>
+                <h3><?= xg_html('THERE_ARE_NO_FEATURED_ALBUMS') ?></h3>
                 <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
-                    <p><%= xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') %></p>
+                    <p><?= xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') ?></p>
                 <?php } ?>
             </div>
         <?php
         } elseif (! $data['itemsExist'] && $embed->isOwnedByCurrentUser()) { ?>
             <div class="xg_module_body">
-                <p><a href="<%= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'new')) %>" class="desc add"><%= xg_html('ADD_AN_ALBUM') %></a></p>
+                <p><a href="<?= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('album', 'new')) ?>" class="desc add"><?= xg_html('ADD_AN_ALBUM') ?></a></p>
             </div>
         <?php
         } elseif ($data['itemsExist']) {
@@ -415,22 +415,22 @@ abstract class Photo_AbstractPhotoEmbedType extends Photo_EmbedType {
         ob_start();
         if (! $data['itemsExist'] && $embed->get('photoSet') == 'for_contributor' && $embed->isOwnedByCurrentUser()) { ?>
             <div class="xg_module_body">
-                <h3><%= xg_html('YOU_HAVE_NOT_ADDED_PHOTOS') %></h3>
-                <p><%= xg_html('ADD_PHOTOS_AND_SHARE') %></p>
-                <p><a <%= XG_JoinPromptHelper::promptToJoin(W_Cache::getWidget('photo')->buildUrl('photo', XG_MediaUploaderHelper::action())) %> class="desc add"><%= xg_html('ADD_PHOTOS') %></a></p>
+                <h3><?= xg_html('YOU_HAVE_NOT_ADDED_PHOTOS') ?></h3>
+                <p><?= xg_html('ADD_PHOTOS_AND_SHARE') ?></p>
+                <p><a <?= XG_JoinPromptHelper::promptToJoin(W_Cache::getWidget('photo')->buildUrl('photo', XG_MediaUploaderHelper::action())) ?> class="desc add"><?= xg_html('ADD_PHOTOS') ?></a></p>
             </div>
         <?php
         } elseif (! $data['itemsExist'] && $embed->get('photoSet') == 'promoted' && $embed->isOwnedByCurrentUser()) { ?>
             <div class="xg_module_body">
-                <h3><%= xg_html('THERE_ARE_NO_FEATURED_X', mb_strtolower('PHOTOS')) %></h3>
+                <h3><?= xg_html('THERE_ARE_NO_FEATURED_X', mb_strtolower('PHOTOS')) ?></h3>
                 <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
-                    <p><%= xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') %></p>
+                    <p><?= xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') ?></p>
                 <?php } ?>
             </div>
         <?php
         } elseif (! $data['itemsExist'] && $embed->isOwnedByCurrentUser()) { ?>
             <div class="xg_module_body">
-                <p><a <%= XG_JoinPromptHelper::promptToJoin(W_Cache::getWidget('photo')->buildUrl('photo', XG_MediaUploaderHelper::action())) %> class="desc add"><%= xg_html('ADD_PHOTOS') %></a></p>
+                <p><a <?= XG_JoinPromptHelper::promptToJoin(W_Cache::getWidget('photo')->buildUrl('photo', XG_MediaUploaderHelper::action())) ?> class="desc add"><?= xg_html('ADD_PHOTOS') ?></a></p>
             </div>
         <?php
         }

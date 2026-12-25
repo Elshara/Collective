@@ -52,7 +52,7 @@ class Index_ProfileInfoFormHelper {
      *
      * @return array the country codes and countries.
      */
-    public function popularCountries() {
+    public static function popularCountries() {
         $popularCountries = array();
 
         foreach (XG_LanguageHelper::popularCountryCodes() as $countryCode) {

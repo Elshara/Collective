@@ -14,7 +14,7 @@ if ($embed->get('itemCount') == 0 && $embed->isOwnedByCurrentUser()) { ?>
         <ul>
             <?php
             if ($showCreateLink) { ?>
-                <li class="left"><a class="desc add" <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) %>><%= xg_html('ADD_A_GROUP') %></a></li>
+                <li class="left"><a class="desc add" <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) ?>><?= xg_html('ADD_A_GROUP') ?></a></li>
             <?php
             } ?>
         </ul>
@@ -42,20 +42,20 @@ if ($embed->get('itemCount') == 0 && $embed->isOwnedByCurrentUser()) { ?>
     }
     if (! $groups && $embed->getType() == 'profiles' && $embed->isOwnedByCurrentUser() && Groups_SecurityHelper::currentUserCanSeeCreateGroupLinks()) { ?>
         <div class="xg_module_body">
-            <h3><%= xg_html('YOU_HAVE_NOT_CREATED_GROUPS_2') %></h3>
-            <p><%= xg_html('CREATE_GROUPS_AND_SHARE') %></p>
-            <p><a <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) %> class="desc add"><%= xg_html('ADD_A_GROUP') %></a></p>
+            <h3><?= xg_html('YOU_HAVE_NOT_CREATED_GROUPS_2') ?></h3>
+            <p><?= xg_html('CREATE_GROUPS_AND_SHARE') ?></p>
+            <p><a <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) ?> class="desc add"><?= xg_html('ADD_A_GROUP') ?></a></p>
         </div>
     <?php
     } elseif (! $groups && $embed->get('groupSet') != 'promoted' && Groups_SecurityHelper::currentUserCanSeeCreateGroupLinks()) { ?>
         <div class="xg_module_body">
-            <p><a <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) %> class="desc add"><%= xg_html('ADD_A_GROUP') %></a></p>
+            <p><a <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) ?> class="desc add"><?= xg_html('ADD_A_GROUP') ?></a></p>
         </div>
     <?php
     } elseif (! $groups && $embed->get('groupSet') == 'promoted' && $embed->isOwnedByCurrentUser()) { ?>
         <div class="xg_module_body">
-            <h3><%= xg_html('THERE_ARE_NO_FEATURED_GROUPS') %></h3>
-            <p><%= xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') %></p>
+            <h3><?= xg_html('THERE_ARE_NO_FEATURED_GROUPS') ?></h3>
+            <p><?= xg_html('START_FEATURING_X_CLICK_Y', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') ?></p>
         </div>
     <?php
     } elseif ($groups) {
@@ -65,12 +65,12 @@ if ($embed->get('itemCount') == 0 && $embed->isOwnedByCurrentUser()) { ?>
                 <ul>
                     <?php
                     if ($showCreateLink) { ?>
-                        <li class="left"><a class="desc add" <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) %>><%= xg_html('ADD_A_GROUP') %></a></li>
+                        <li class="left"><a class="desc add" <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('group', 'new')) ?>><?= xg_html('ADD_A_GROUP') ?></a></li>
                     <?php
                     } ?>
                     <?php
                     if ($showViewAllLink) { ?>
-                        <li class="right"><a href="<%= xnhtmlentities($moreUrl) %>"><%= xg_html('VIEW_ALL') %></a></li>
+                        <li class="right"><a href="<?= xnhtmlentities($moreUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></li>
                     <?php
                     } ?>
                 </ul>

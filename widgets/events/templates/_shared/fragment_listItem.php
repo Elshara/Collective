@@ -19,16 +19,16 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
 ?>
 <li>
   <div class="ib>">
-    <a href="<%=xnhtmlentities($url)%>">
+    <a href="<?=xnhtmlentities($url)?>">
         <?php if ($featuredMode) {
             echo $event->my->photoUrl ? '<img src="'.Events_TemplateHelper::photoUrl($event,180).'" alt="" />' : '';
         } else if (!isset($showImage) || $showImage) { ?>
-			<span class="image"<%=$event->my->photoUrl ? ' style="background-image:url(\''.Events_TemplateHelper::photoUrl($event,isset($imageSize) ? $imageSize : 100).'\');"': ''%>><!-- --></span>
+			<span class="image"<?=$event->my->photoUrl ? ' style="background-image:url(\''.Events_TemplateHelper::photoUrl($event,isset($imageSize) ? $imageSize : 100).'\');"': ''?>><!-- --></span>
         <?php } ?>
     </a>
   </div>
     <?php if (!isset($showWrap) || $showWrap) {?><div class="tb"><?php }?>
-        <h3><a href="<%=$url%>"><%=xnhtmlentities($event->title)%></a></h3>
+        <h3><a href="<?=$url?>"><?=xnhtmlentities($event->title)?></a></h3>
         <p>
         <span class="item_date"><?php
 			if ($canSee) {
@@ -39,9 +39,9 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
 			</span>
 			<?php
 			if (!isset($showExtra) || $showExtra) {?>
-                <?php if ($canSee) {?><span class="item_info"><%=xg_excerpt($event->description, 200, $url)%></span><?php }?>
-                <span class="item_contributor"><%= xg_html('ORGANIZED_BY_TYPE', Events_TemplateHelper::organizedBy($event), Events_TemplateHelper::type($event)) %></span>
+                <?php if ($canSee) {?><span class="item_info"><?=xg_excerpt($event->description, 200, $url)?></span><?php }?>
+                <span class="item_contributor"><?= xg_html('ORGANIZED_BY_TYPE', Events_TemplateHelper::organizedBy($event), Events_TemplateHelper::type($event)) ?></span>
             <?php }?>
-        <%= (!isset($showRsvp) || $showRsvp) && $this->_user->isLoggedIn() ? '<span class="item_status">' . Events_TemplateHelper::rsvp($event,$this->rsvp) . '</span>' : '' %></p>
+        <?= (!isset($showRsvp) || $showRsvp) && $this->_user->isLoggedIn() ? '<span class="item_status">' . Events_TemplateHelper::rsvp($event,$this->rsvp) . '</span>' : '' ?></p>
     <?php if (!isset($showWrap) || $showWrap) {?></div><?php }?>
 </li>

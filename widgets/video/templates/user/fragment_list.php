@@ -23,7 +23,7 @@
         <?php
         if (count($users) == 0) { ?>
             <div>
-                <p><%= xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') %></p>
+                <p><?= xg_html('WE_COULD_NOT_FIND_ANYONE_MATCHING') ?></p>
             </div>
         <?php
         } ?>
@@ -31,11 +31,11 @@
             <?php
             foreach ($users as $user) { ?>
                 <dl class="vcard left">
-                    <dt><%= Video_HtmlHelper::avatar($user->title, 54) %>  <%= Video_HtmlHelper::linkedScreenName($user->title); %></dt>
+                    <dt><?= Video_HtmlHelper::avatar($user->title, 54) ?>  <?= Video_HtmlHelper::linkedScreenName($user->title); ?></dt>
                     <dd>
                         <?php
                         if (Video_UserHelper::get($user, 'videoCount')) { ?>
-                            <a href="<%= $this->_buildUrl('user', 'show', '?screenName=' . $user->title) %>"><%= xg_html('VIEW_VIDEOS') %></a>
+                            <a href="<?= $this->_buildUrl('user', 'show', '?screenName=' . $user->title) ?>"><?= xg_html('VIEW_VIDEOS') ?></a>
                         <?php
                         } ?>
                     </dd>
@@ -45,7 +45,7 @@
         </div>
         <?php
         if ($showViewAllPeopleLink) { ?>
-            <p class="clear right"><a href="<%= $this->_buildUrl('user', 'list') %>"><%= xg_html('VIEW_POPULAR_CONTRIBUTORS') %>&nbsp;&#187;</a></p>
+            <p class="clear right"><a href="<?= $this->_buildUrl('user', 'list') ?>"><?= xg_html('VIEW_POPULAR_CONTRIBUTORS') ?>&nbsp;&#187;</a></p>
         <?php
         }
         $this->renderPartial('fragment_pagination', 'video', array('targetUrl' => $paginationUrl, 'pageParamName' => 'page', 'curPage' => $page, 'numPages' => $numPages)); ?>

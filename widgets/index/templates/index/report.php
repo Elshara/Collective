@@ -7,12 +7,12 @@ XG_App::ningLoaderRequire('xg.index.index.report');
                 <div class="xg_colgroup">
 
                     <div class="xg_3col first-child">
-			<%= xg_headline(xg_text('REPORT_AN_ISSUE'))%>
+			<?= xg_headline(xg_text('REPORT_AN_ISSUE'))?>
                         <div class="xg_module">
                             <div class="xg_module_body">
                                 <form name="xg_report_form" id="xg_report_form" action="#" method="post">
-                                    <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
-                                    <p><%= $this->formDescription %></p>
+                                    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                                    <p><?= $this->formDescription ?></p>
                                     <?php
                                         if ($this->showNotification) {
                                             echo "<dl class='" . $this->notificationClass . " msg' id='xg_report_form_notify'>\n";
@@ -28,7 +28,7 @@ XG_App::ningLoaderRequire('xg.index.index.report');
                                     ?>
                                     <fieldset>
                                         <dl>
-                                            <dt><span><%= xg_html('TYPE_OF_ISSUE') %></span></dt>
+                                            <dt><span><?= xg_html('TYPE_OF_ISSUE') ?></span></dt>
                                             <dd>
                                                 <ul class="options">
                                                 <?php
@@ -43,14 +43,14 @@ XG_App::ningLoaderRequire('xg.index.index.report');
                                         </dl>
                                         <dl>
 
-                                            <dt><label for="xg_report_issue"><%= xg_html('DESCRIBE_YOUR_ISSUE') %></label></dt>
+                                            <dt><label for="xg_report_issue"><?= xg_html('DESCRIBE_YOUR_ISSUE') ?></label></dt>
                                             <dd><textarea name="issue" id="xg_report_issue" rows="10" class="wide"></textarea></dd>
                                         </dl>
                                         <?php foreach ($this->formHiddenElemNames as $hidden) { ?>
-                                            <%= $this->form->hidden($hidden) %>
+                                            <?= $this->form->hidden($hidden) ?>
                                         <?php } ?>
                                         <p class="buttongroup">
-                                            <input type="submit" class="button" value="<%= xg_html('SEND_REPORT') %>" />
+                                            <input type="submit" class="button" value="<?= xg_html('SEND_REPORT') ?>" />
                                         </p>
                                     </fieldset>
                                 </form>

@@ -13,12 +13,12 @@
  */
 ?>
     <div class="xg_body">
-        <h3><%= xnhtmlentities($activity) %></h3>
+        <h3><?= xnhtmlentities($activity) ?></h3>
         <table width="100%">
             <tr>
                 <td>
-                    <p><big><%= xnhtmlentities($viewActivity) %><br />
-                        <a href="<%= xnhtmlentities($url) %>"><%= xnhtmlentities($url) %></a></big></p>
+                    <p><big><?= xnhtmlentities($viewActivity) ?><br />
+                        <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></big></p>
                 </td>
             <?php if (isset($thumb)) {
                 echo  '<td>';
@@ -30,7 +30,7 @@
             </tr>
         </table>
 		<p class="smallprint"><small>
-			<%= xg_html('TO_STOP_FOLLOWING_THIS_X_GO_TO', mb_strtolower($type)) %><br />
-			<a href="<%= $unfollowLink %>"><%= $unfollowLink %></a>
+			<?= xg_html('TO_STOP_FOLLOWING_THIS_X_GO_TO', mb_strtolower($type)) ?><br />
+			<a href="<?= $unfollowLink ?>"><?= $unfollowLink ?></a>
 		</small></p>
     </div>

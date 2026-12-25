@@ -115,7 +115,7 @@ class XG_PagingList implements IteratorAggregate, Countable, ArrayAccess {
             $this->page		= 0;
         } else {
             $this->pageParam= $this->pageParam === NULL ? 'page' : $this->pageParam;
-            $this->page		= "".$_REQUEST[$this->pageParam];
+            $this->page		= (string) ($_REQUEST[$this->pageParam] ?? '');
             // TODO: Set the _url's page parameter using XG_HttpHelper::addParameter [Jon Aquino 2008-04-08]
             $this->_url		= preg_replace("/([?&])$this->pageParam=[^&]*(&|$)/u",'$1',XG_HttpHelper::currentUrl());
             $this->_url		= preg_replace('/[?&]$/u','',$this->_url);
@@ -238,7 +238,7 @@ class XG_PagingList implements IteratorAggregate, Countable, ArrayAccess {
     }
 
 //** Implementation
-    protected function __get($name) { # scalar
+    public function __get($name) { # scalar
         if ($name[0] == '_'  || !isset($this->$name)) {
             throw new Exception("Reading of undefined property `$name'");
         }
@@ -246,22 +246,22 @@ class XG_PagingList implements IteratorAggregate, Countable, ArrayAccess {
     }
 
 //** Interfaces
-    public function count() { # int
+    public function count(): int {
         return count($this->_list);
     }
-    public function getIterator() { # Iterator
+    public function getIterator(): Iterator {
         return new ArrayIterator($this->_list);
     }
-    public function offsetExists($offset) { # bool
+    public function offsetExists($offset): bool {
         return array_key_exists($offset, $this->_list);
     }
-    public function offsetGet($offset) { # void
+    public function offsetGet($offset): mixed {
         return $this->_list[$offset];
     }
-    public function offsetSet($offset, $value) { # void
+    public function offsetSet($offset, $value): void {
         throw new Exception("not implemented");
     }
-    public function offsetUnset($offset) { # void
+    public function offsetUnset($offset): void {
         throw new Exception("not implemented");
     }
 }

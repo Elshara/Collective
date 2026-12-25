@@ -222,7 +222,7 @@ class Profiles_FriendHelper {
      *
      * @param $screenName string  screen name of the person to block
      */
-    public function blockMessagesAndDeleteFriendRequests($screenName) {
+    public static function blockMessagesAndDeleteFriendRequests($screenName) {
         self::blockMessages($screenName);
         FriendRequestMessage::deleteMessages(array($screenName), array(XN_Profile::current()->screenName));
     }
@@ -232,7 +232,7 @@ class Profiles_FriendHelper {
      *
      * @param $screenName string  screen name of the person to block
      */
-    public function blockMessages($screenName) {
+    public static function blockMessages($screenName) {
         $current = XN_Profile::current();
         $sender = XN_Profile::load($screenName);
         BlockedContactList::blockSender($current->screenName, array($sender->screenName, $sender->email));
@@ -243,7 +243,7 @@ class Profiles_FriendHelper {
      *
      * @param $screenName string  screen name of the person to block
      */
-    public function unblockMessages($screenName) {
+    public static function unblockMessages($screenName) {
         $current = XN_Profile::current();
         $sender = XN_Profile::load($screenName);
         BlockedContactList::unblockSender($current->screenName, array($sender->screenName, $sender->email));

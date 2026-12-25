@@ -45,7 +45,7 @@ class XG_MetatagHelper {
      *  @param      $name   type    desc
      *  @return     void
      */
-    public function forMetatags($text) {
+    public static function forMetatags($text) {
         $text = strip_tags($text);
 		$text = strtr($text, '<>"', '   ');
 		return xg_excerpt(htmlspecialchars($text, ENT_COMPAT, 'UTF-8'), 4000);

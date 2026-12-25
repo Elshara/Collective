@@ -3,7 +3,7 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Groups_HtmlHelper::subMenu($this->_widget)) ?>
-			<%= xg_headline($title, array('count' => $this->totalCount))%>
+			<?= xg_headline($title, array('count' => $this->totalCount))?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child" id="column">
                     <?php

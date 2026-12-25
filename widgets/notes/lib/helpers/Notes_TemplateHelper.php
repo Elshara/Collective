@@ -6,7 +6,7 @@
  **/
 class Notes_TemplateHelper {
     // Returns string describing note information (creation, updates)
-    public function noteInfo($note, $updateOnly = false) { # void
+    public static function noteInfo($note, $updateOnly = false) { # void
         $info = '';
         if (! $updateOnly) {
             $info .= xg_html('NOTE_CREATED',
@@ -26,7 +26,7 @@ class Notes_TemplateHelper {
      *  @param  $maxLength  integer     The maximum length of the description before truncation
      *  @return             string      The Note's description HTML, possibly excerpted
      */
-    public function excerpt($note, $maxLength) {
+    public static function excerpt($note, $maxLength) {
         if (mb_strlen($note->description) <= $maxLength) { return $note->description; }
         $description = xg_excerpt_html($note->description, $maxLength, $excerpted);
         if ($excerpted) { $description .= ' <p><a href="' . xnhtmlentities(Notes_UrlHelper::noteUrl($note)) . '">' . xg_html('CONTINUE') . '</a></p>'; }

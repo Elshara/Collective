@@ -19,7 +19,7 @@ $links = array(
 <ul class="left page_tickers">
     <?php
     foreach ($links as $name => $link) { ?>
-        <li<%= $name == $selected ? ' class="this"' : '' %>><a href="<%= xnhtmlentities($link['url']) %>"><%= xnhtmlentities($link['name']) %></a></li>
+        <li<?= $name == $selected ? ' class="this"' : '' ?>><a href="<?= xnhtmlentities($link['url']) ?>"><?= xnhtmlentities($link['name']) ?></a></li>
     <?php
     } ?>
 </ul>

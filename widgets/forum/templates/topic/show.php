@@ -12,17 +12,17 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
 ?>
 <div id="xg_body" class="xg_forum">
     <div class="xg_column xg_span-16">
-        <%= $this->renderPartial('fragment_navigation', '_shared', array('categoryId' => $this->category ? $this->category->id : null)) %>
-        <div id="discussion_closed_module" class="xg_module" <%= $this->showDiscussionClosedModule ? '' : 'style="display:none"'; %>>
+        <?= $this->renderPartial('fragment_navigation', '_shared', array('categoryId' => $this->category ? $this->category->id : null)) ?>
+        <div id="discussion_closed_module" class="xg_module" <?= $this->showDiscussionClosedModule ? '' : 'style="display:none"'; ?>>
             <div class="xg_module_body errordesc">
-                <p class="last-child"><%= xg_html('SORRY_DISCUSSION_CLOSED') %></p>
+                <p class="last-child"><?= xg_html('SORRY_DISCUSSION_CLOSED') ?></p>
             </div>
         </div>
         <?php
         if ($_GET['shareInvitesSent']) { ?>
             <div class="xg_module">
                 <div class="xg_module_body success">
-                    <p class="last-child"><%= xg_html($_GET['shareInvitesSent'] > 1 ? 'YOUR_MESSAGES_SENT' : 'YOUR_MESSAGE_SENT') %></p>
+                    <p class="last-child"><?= xg_html($_GET['shareInvitesSent'] > 1 ? 'YOUR_MESSAGES_SENT' : 'YOUR_MESSAGE_SENT') ?></p>
                 </div>
             </div>
         <?php
@@ -30,7 +30,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
         if ($this->unFollow) { ?>
             <div class="xg_module">
                 <div class="xg_module_body success">
-                    <p class="last-child"><%= xg_html('YOU_ARE_NO_LONGER_FOLLOWING_THIS_X', mb_strtolower(xg_text('DISCUSSION'))) %></p>
+                    <p class="last-child"><?= xg_html('YOU_ARE_NO_LONGER_FOLLOWING_THIS_X', mb_strtolower(xg_text('DISCUSSION'))) ?></p>
                 </div>
             </div>
         <?php
@@ -65,20 +65,20 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
             <div class="xg_module_body">
                 <div class="discussion">
                     <div class="description">
-                        <%= $this->renderPartial('fragment_adminBox', 'topic') %>
-                        <%= xg_nl2br(xg_resize_embeds(xg_shorten_linkText($this->topic->description), 712)) %>
+                        <?= $this->renderPartial('fragment_adminBox', 'topic') ?>
+                        <?= xg_nl2br(xg_resize_embeds(xg_shorten_linkText($this->topic->description), 712)) ?>
                     </div>
                 </div>
                 <?php
                 if ($this->tags) { ?>
                     <p class="small" id="tagsList">
-                        <%= Forum_HtmlHelper::tagHtmlForDetailPage($this->tags); %>
+                        <?= Forum_HtmlHelper::tagHtmlForDetailPage($this->tags); ?>
                     </p>
                 <?php
                 }
                 if (Forum_SecurityHelper::currentUserCanSeeShareLinks($this->topic)) {
                     $shareUrl = W_Cache::getWidget('main')->buildUrl('sharing', 'share', array('id' => urlencode($this->topic->id))); ?>
-                    <p><a class="desc share" href="<%= $shareUrl %>"><%= xg_html('SHARE') %></a></p>
+                    <p><a class="desc share" href="<?= $shareUrl ?>"><?= xg_html('SHARE') ?></a></p>
                 <?php
                 } ?>
                 <dl class="discussion noindent">
@@ -94,7 +94,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
             <?php
             if (! $this->comments && Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($this->topic)) { ?>
                 <div id="upper_follow_link_container" class="xg_module_foot">
-                    <%= xg_follow_unfollow_links($this->topic) %>
+                    <?= xg_follow_unfollow_links($this->topic) ?>
                 </div>
             <?php
             } ?>
@@ -104,12 +104,12 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                 <?php
                 if ($this->topic->my->commentsClosed == 'Y') { ?>
                     <div class="xg_module_body">
-                        <p><big><strong><%= xg_html('REPLIES_CLOSED_FOR_DISCUSSION') %></strong></big></p>
+                        <p><big><strong><?= xg_html('REPLIES_CLOSED_FOR_DISCUSSION') ?></strong></big></p>
                     </div>
                 <?php
                 } ?>
                 <div class="xg_module_body">
-                    <h3 id="comments"><%= xg_html('REPLIES_TO_THIS_DISCUSSION') %></h3>
+                    <h3 id="comments"><?= xg_html('REPLIES_TO_THIS_DISCUSSION') ?></h3>
                     <?php
                     if (count($this->comments)) { ?>
                         <?php
@@ -122,7 +122,7 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
 							echo '</dl>';
                         }
                     } ?>
-                    <%= XG_PaginationHelper::outputPagination($this->totalCount, $this->pageSize, '', null, null, false, '#comments'); %>
+                    <?= XG_PaginationHelper::outputPagination($this->totalCount, $this->pageSize, '', null, null, false, '#comments'); ?>
                 </div>
                 <div class="xg_module_foot">
                     <?php
@@ -131,11 +131,11 @@ XG_App::ningLoaderRequire('xg.forum.topic.show');
                         xg_autodiscovery_link($this->feedUrl, xnhtmlentities($this->topic->title), 'atom');
                         xg_autodiscovery_link($this->forumFeedUrl, $title, 'atom')?>
                         <p class="left">
-                            <a class="desc rss" href="<%= xnhtmlentities($this->feedUrl) %>"><%= xg_html('RSS') %></a>
+                            <a class="desc rss" href="<?= xnhtmlentities($this->feedUrl) ?>"><?= xg_html('RSS') ?></a>
                         </p>
                     <?php
                     } ?>
-                    <%= xg_follow_unfollow_links($this->topic) %>
+                    <?= xg_follow_unfollow_links($this->topic) ?>
                 </div>
             </div>
         </div>

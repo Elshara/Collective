@@ -22,22 +22,22 @@ if(($_GET['mini'])&&(!$_GET['photo_width'])){
 $thumbWidth = 80;
 $thumbHeight = 80;
 
-?><?xml version="1.0" encoding="UTF-8" ?>
+?><?='<?'?>xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0"
     xmlns:media="http://search.yahoo.com/mrss/"
     xmlns:georss="http://www.w3.org/2003/01/geo/wgs84_pos#"
     >
     <channel>
-        <title><%= $this->title %></title>
-        <description><%= xnhtmlentities($this->description) %></description>
-        <link><%=$this->link;%></link>
-        <pubDate><%=$pubDate;%></pubDate>
-        <lastBuildDate><%=$pubDate;%></lastBuildDate>
+        <title><?= $this->title ?></title>
+        <description><?= xnhtmlentities($this->description) ?></description>
+        <link><?=$this->link;?></link>
+        <pubDate><?=$pubDate;?></pubDate>
+        <lastBuildDate><?=$pubDate;?></lastBuildDate>
         <image>
-            <title><%=$this->title%></title>
-            <link><%=$this->link;%></link>
-            <url><%=xnhtmlentities($this->feedImageUrl);%></url>
-            <height><%=$this->feedImageHeight;%></height>
+            <title><?=$this->title?></title>
+            <link><?=$this->link;?></link>
+            <url><?=xnhtmlentities($this->feedImageUrl);?></url>
+            <height><?=$this->feedImageHeight;?></height>
         </image>
         <?php
     XG_App::includeFileOnce('/lib/XG_TagHelper.php');
@@ -66,8 +66,8 @@ $thumbHeight = 80;
             $popularTags = $this->useTags ? XG_TagHelper::getTagNamesForObject($photo->id, 6) : array();
             ob_start(); ?>
             <a href="<?php echo $this->_buildUrl('photo', 'show') . '?id=' . $photo->id ?>">
-                <img src="<?php echo xnhtmlentities($imgUrl) ?>" alt="<%=$photo->title %>" />
-            </a><br /><small><%= xg_html('BY_X', '<a href="' . $this->_buildUrl('photo', 'listForContributor', '?screenName='.$photo->contributorName) . '">' . xnhtmlentities(Photo_FullNameHelper::fullName($photo->contributorName)) . '</a>') %></small><br />
+                <img src="<?php echo xnhtmlentities($imgUrl) ?>" alt="<?=$photo->title ?>" />
+            </a><br /><small><?= xg_html('BY_X', '<a href="' . $this->_buildUrl('photo', 'listForContributor', '?screenName='.$photo->contributorName) . '">' . xnhtmlentities(Photo_FullNameHelper::fullName($photo->contributorName)) . '</a>') ?></small><br />
             <?php
             $thumbnail = trim(ob_get_contents()) . '<br />';
             ob_end_clean();
@@ -76,20 +76,20 @@ $thumbHeight = 80;
             $mimeType = xnhtmlentities($photo->my->mimeType);
             $imgUrl = xnhtmlentities($imgUrl);
       ?><item>
-            <guid>http://<%= $_SERVER['HTTP_HOST'] %>/xn/detail/<%=$photo->id;%></guid>
-            <title><%= xg_xmlentities($photo->title) %></title>
-            <link><%=$photolink;%></link>
-            <description><%=xg_xmlentities($photodescription);%></description>
-            <pubDate><%=date('r',strtotime($photo->createdDate));%></pubDate>
-            <enclosure url="<%=$imgUrl;%>" type="<%=$mimeType;%>" length="<%=($photo->my->length)?$photo->my->length:'1';%>" />
-            <media:content url="<%=$imgUrl;%>" type="<%=$mimeType;%>" height="" width=""/>
-            <media:description><%=xg_xmlentities($photo->description);%></media:description>
-            <media:thumbnail url="<%=xnhtmlentities($thumbUrl);%>" width="<%=$imgThumbWidth;%>" height="<%=$imgThumbHeight;%>" />
-            <media:keywords><%=xg_xmlentities(implode($popularTags, ', '));%></media:keywords>
-            <media:credit role="photographer"><%= xg_xmlentities(Photo_FullNameHelper::fullName($photo->contributorName)); %></media:credit>
+            <guid>http://<?= $_SERVER['HTTP_HOST'] ?>/xn/detail/<?=$photo->id;?></guid>
+            <title><?= xg_xmlentities($photo->title) ?></title>
+            <link><?=$photolink;?></link>
+            <description><?=xg_xmlentities($photodescription);?></description>
+            <pubDate><?=date('r',strtotime($photo->createdDate));?></pubDate>
+            <enclosure url="<?=$imgUrl;?>" type="<?=$mimeType;?>" length="<?=($photo->my->length)?$photo->my->length:'1';?>" />
+            <media:content url="<?=$imgUrl;?>" type="<?=$mimeType;?>" height="" width=""/>
+            <media:description><?=xg_xmlentities($photo->description);?></media:description>
+            <media:thumbnail url="<?=xnhtmlentities($thumbUrl);?>" width="<?=$imgThumbWidth;?>" height="<?=$imgThumbHeight;?>" />
+            <media:keywords><?=xg_xmlentities(implode(', ', $popularTags));?></media:keywords>
+            <media:credit role="photographer"><?= xg_xmlentities(Photo_FullNameHelper::fullName($photo->contributorName)); ?></media:credit>
             <?php
             if (($photo->my->lat)&&($photo->my->lng)){ ?>
-            <georss:point><%=$photo->my->lat;%> <%=$photo->my->lng;%></georss:point><?php
+            <georss:point><?=$photo->my->lat;?> <?=$photo->my->lng;?></georss:point><?php
             }?>
         </item>
         <?php

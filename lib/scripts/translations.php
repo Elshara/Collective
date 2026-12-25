@@ -1,6 +1,6 @@
 <?php
 if (! XN_Profile::current()->isOwner()) { ?>
-    <p>This page is available to the Network Creator only. If you are the Network Creator, <a href="<%= 'http://' . $_SERVER['HTTP_HOST'] %>/main/authorization/signIn?target=<%= xnhtmlentities(urlencode(currentUrl())) %>">sign in</a>.</p>
+    <p>This page is available to the Network Creator only. If you are the Network Creator, <a href="<?= 'http://' . $_SERVER['HTTP_HOST'] ?>/main/authorization/signIn?target=<?= xnhtmlentities(urlencode(currentUrl())) ?>">sign in</a>.</p>
     <?php
     exit;
 }
@@ -22,11 +22,11 @@ if ($_GET['locale']) {
         }
     } ?>
     <h1>Translations</h1>
-    <p><%= count($locales) %> translations found on this network.</p>
+    <p><?= count($locales) ?> translations found on this network.</p>
     <ul>
         <?php
         foreach ($locales as $locale) { ?>
-            <li><a href="?locale=<%= xnhtmlentities($locale) %>"><%= xnhtmlentities($locale) %></a></li>
+            <li><a href="?locale=<?= xnhtmlentities($locale) ?>"><?= xnhtmlentities($locale) ?></a></li>
         <?php
         } ?>
     </ul>

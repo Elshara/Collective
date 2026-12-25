@@ -3,7 +3,7 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Video_HtmlHelper::subMenu($this->_widget)) ?>
-			<%= xg_headline(xg_text('APPROVE_VIDEOS'), array('count' => $this->query->getTotalCount()))%>
+			<?= xg_headline(xg_text('APPROVE_VIDEOS'), array('count' => $this->query->getTotalCount()))?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child" id="column">
                     <?php
@@ -15,10 +15,10 @@
                                 <?php if (XG_SecurityHelper::userIsOwner()) { ?>
                                     <?php
                                     if (XG_App::contentIsModerated()) { ?>
-                                        <p><%= xg_html('YOUR_SITE_REQUIRES_YOU', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('privacy', 'edit')) . '"') %></p>
+                                        <p><?= xg_html('YOUR_SITE_REQUIRES_YOU', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('privacy', 'edit')) . '"') ?></p>
                                     <?php
                                     } else { ?>
-                                        <p><%= xg_html('YOUR_SITE_ALLOWS_USERS', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('privacy', 'edit')) . '"') %></p>
+                                        <p><?= xg_html('YOUR_SITE_ALLOWS_USERS', 'href="' . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('privacy', 'edit')) . '"') ?></p>
                                     <?php
                                     } ?>
                                 <?php } ?>
@@ -26,22 +26,22 @@
                                       <?php XG_App::ningLoaderRequire('xg.index.bulk'); ?>
                                       <?php $limit = 20 ?>
                                     <a href="#" class="button button-primary" dojoType="BulkActionLink"
-                                        title ="<%= xg_html('APPROVE_ALL_VIDEOS') %>"
-                                        _verb="<%= xg_html('APPROVE') %>"
-                                        _confirmMessage="<%= xg_html('ARE_YOU_SURE_APPROVE_ALL_VIDEOS') %>"
-                                        _url="<%= xnhtmlentities($this->_buildUrl('bulk', 'approveAll', array('limit' => $limit, 'xn_out' => 'json'))) %>"
-                                        _successUrl="<%= $this->_buildUrl('video', 'listForApproval') %>"
-                                        _progressTitle="<%= xg_html('APPROVING') %>"
-                                        ><%= xg_html('APPROVE_ALL') %>
+                                        title ="<?= xg_html('APPROVE_ALL_VIDEOS') ?>"
+                                        _verb="<?= xg_html('APPROVE') ?>"
+                                        _confirmMessage="<?= xg_html('ARE_YOU_SURE_APPROVE_ALL_VIDEOS') ?>"
+                                        _url="<?= xnhtmlentities($this->_buildUrl('bulk', 'approveAll', array('limit' => $limit, 'xn_out' => 'json'))) ?>"
+                                        _successUrl="<?= $this->_buildUrl('video', 'listForApproval') ?>"
+                                        _progressTitle="<?= xg_html('APPROVING') ?>"
+                                        ><?= xg_html('APPROVE_ALL') ?>
                                     </a>
                                     <a href="#" class="button" dojoType="BulkActionLink"
-                                        title ="<%= xg_html('DELETE_ALL_VIDEOS') %>"
-                                        _verb="<%= xg_html('DELETE') %>"
-                                        _confirmMessage="<%= xg_html('ARE_YOU_SURE_DELETE_ALL_VIDEOS') %>"
-                                        _url="<%= xnhtmlentities($this->_buildUrl('bulk', 'removeUnapprovedVideos', array('limit' => $limit, 'xn_out' => 'json'))) %>"
-                                        _successUrl="<%= $this->_buildUrl('video', 'listForApproval') %>"
-                                        _progressTitle="<%= xg_html('DELETING') %>"
-                                        ><%= xg_html('DELETE_ALL') %>
+                                        title ="<?= xg_html('DELETE_ALL_VIDEOS') ?>"
+                                        _verb="<?= xg_html('DELETE') ?>"
+                                        _confirmMessage="<?= xg_html('ARE_YOU_SURE_DELETE_ALL_VIDEOS') ?>"
+                                        _url="<?= xnhtmlentities($this->_buildUrl('bulk', 'removeUnapprovedVideos', array('limit' => $limit, 'xn_out' => 'json'))) ?>"
+                                        _successUrl="<?= $this->_buildUrl('video', 'listForApproval') ?>"
+                                        _progressTitle="<?= xg_html('DELETING') ?>"
+                                        ><?= xg_html('DELETE_ALL') ?>
                                     </a>
                                 </p>
                                 <?php

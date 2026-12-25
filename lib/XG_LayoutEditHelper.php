@@ -342,14 +342,14 @@ class XG_LayoutEditHelper {
      * @param   $path           XPath to module location in layout XML.
      * @return                  null, or will throw an exception if any details are missing.
      */
-    protected function checkEmbedDetails($status, $widgetName, $action, $path) {
+    protected static function checkEmbedDetails($status, $widgetName, $action, $path) {
         if (! $widgetName || ! $action || ! $path) {
             throw new Exception("Invalid $status embed (widgetName=$widgetName, action=$action, path=$path)");
         }
     }
 
     //TODO: This should be a template fragment instead of being hardcoded in a string here. [Thomas David Baker 2008-05-23]
-    public function hiddenLayoutDetails($xgLayout) {
+    public static function hiddenLayoutDetails($xgLayout) {
         //TODO: getIteration doesn't make much sense as a static function should probably be a member function. [Thomas David Baker 2008-05-21]
         return '<div id="xg_layout" style="display: none" iteration="' . XG_Layout::getIteration($xgLayout->getLayout())
             . '" userName="' . XN_Profile::current()->screenName  . '"></div>';
@@ -689,9 +689,9 @@ class XG_LayoutEditHelper {
         //TODO: It would be better to use a packed verison of this file [Thomas David Baker 2008-05-25]
         $jqueryUiSortableUrl = xg_cdn(W_Cache::getWidget('profiles')->buildResourceUrl('js/profile/ui.sortable-uncompressed.js'));
         ?>
-        <script src="<%= xnhtmlentities($jqueryUrl) %>" charset="utf-8"></script>
-        <script src="<%= xnhtmlentities($jqueryUiUrl) %>" charset="utf-8"></script>
-        <script src="<%= xnhtmlentities($jqueryUiSortableUrl) %>" charset="utf-8"></script>
+        <script src="<?= xnhtmlentities($jqueryUrl) ?>" charset="utf-8"></script>
+        <script src="<?= xnhtmlentities($jqueryUiUrl) ?>" charset="utf-8"></script>
+        <script src="<?= xnhtmlentities($jqueryUiSortableUrl) ?>" charset="utf-8"></script>
         <?php
         echo XG_LayoutEditHelper::hiddenLayoutDetails($xgLayout);
         XG_App::ningLoaderRequire("xg.profiles.profile.editLayout");

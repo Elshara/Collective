@@ -19,15 +19,15 @@ if ($size == 96) {
 }
 if (!isset($showScreenName)) $showScreenName = true; ?>
 <li>
-        <%= $avatar ? $avatar : xg_avatar($profile, $size) %><%= $showScreenName ? $screenNameLink : '' %>
+        <?= $avatar ? $avatar : xg_avatar($profile, $size) ?><?= $showScreenName ? $screenNameLink : '' ?>
         <?php
         XG_App::includeFileOnce('/lib/XG_PresenceHelper.php');
         if ($showScreenName && XG_PresenceHelper::canShowPresenceIndicator($profile)) {
             if ($presenceIconOnly) { ?>
-                <img title="<%= xg_html('MEMBER_IS_ONLINE') %>" alt="<%= xg_html('ONLINE') %>" src="<%= xnhtmlentities(xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/online-user.gif'))) %>"/>
+                <img title="<?= xg_html('MEMBER_IS_ONLINE') ?>" alt="<?= xg_html('ONLINE') ?>" src="<?= xnhtmlentities(xg_cdn(W_Cache::getWidget('main')->buildResourceUrl('gfx/icon/online-user.gif'))) ?>"/>
             <?php }
             else { ?>
-                <p class="online"><%= xg_html('ONLINE') %></p>
+                <p class="online"><?= xg_html('ONLINE') ?></p>
         <?php }
         } ?>
 </li>

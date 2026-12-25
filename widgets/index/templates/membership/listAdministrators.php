@@ -3,16 +3,16 @@
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-			<%= xg_headline(xg_text('MEMBERS'))%>
+			<?= xg_headline(xg_text('MEMBERS'))?>
 			<?php $this->renderPartial('fragment_success', 'admin'); ?>
                 <div class="xg_module">
                     <div class="xg_module_body pad">
                         <?php
                         $this->_widget->dispatch('membership', 'tabs', array(xg_text('ADMINISTRATORS'), $this->tabs)); ?>
-                        <%= $this->renderPartial('fragment_search_members') %>
-                        <form method="post" id="xg_member_form" action="<%= $this->_widget->buildUrl('membership', 'saveAdministrators') %>">
-                            <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
-                            <input type="hidden" name="page" value="<%= $this->page %>">
+                        <?= $this->renderPartial('fragment_search_members') ?>
+                        <form method="post" id="xg_member_form" action="<?= $this->_widget->buildUrl('membership', 'saveAdministrators') ?>">
+                            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                            <input type="hidden" name="page" value="<?= $this->page ?>">
                             <input type="hidden" name="operation" value="default">
                         <p>
                             <small>

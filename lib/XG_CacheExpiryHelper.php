@@ -181,7 +181,7 @@ class XG_CacheExpiryHelper {
         }
     }
     //
-    protected function _addChangedType($object) { # void
+    protected static function _addChangedType($object) { # void
         self::$typesOfChangedPromotedObjects[$object->type] = $object->type;
 		if (!self::$installed) {
 			register_shutdown_function(array('XG_CacheExpiryHelper', 'onExit'));

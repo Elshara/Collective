@@ -1,8 +1,8 @@
 <?php xg_header(W_Cache::current('W_Widget')->dir, $title = xg_text('DISCUSSION_FORUM')); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
-        <%= $this->renderPartial('fragment_navigation', '_shared') %>
-		<%= xg_headline($title, array('count' => count($this->categorySet)))%>
+        <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+		<?= xg_headline($title, array('count' => count($this->categorySet)))?>
 		<?php XG_PageHelper::searchBar(array(
 			'url' => XG_GroupHelper::addGroupId($this->_buildUrl('topic', 'search')),
 			'buttonText' => xg_html('SEARCH_FORUM'),
@@ -18,9 +18,9 @@
                   <colgroup><col width="60%"></col><col width="15%"/></col><col width="25%"/></col></colgroup>
                     <thead>
                         <tr>
-                            <th scope="col" class="xg_lightborder"><%= xg_html('CATEGORIES') %></th>
-                            <th class="bignum xg_lightborder" scope="col"><%= xg_html('DISCUSSIONS') %></th>
-                            <th width="30%" scope="col" class="xg_lightborder"><%= xg_html('LATEST_ACTIVITY') %></th>
+                            <th scope="col" class="xg_lightborder"><?= xg_html('CATEGORIES') ?></th>
+                            <th class="bignum xg_lightborder" scope="col"><?= xg_html('DISCUSSIONS') ?></th>
+                            <th width="30%" scope="col" class="xg_lightborder"><?= xg_html('LATEST_ACTIVITY') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -37,22 +37,22 @@
                             }
                             $lastChild = $count == $categoryCount ? 'class="last-child"' : "";
                             ?>
-                            <tr <%= $lastChild %>>
-                                <td class="xg_lightborder"><h3><a href="<%= xnhtmlentities($link) %>"><%= xnhtmlentities($category->title) %></a></h3>
-                                    <p class="cat_desc small"><%= $category->description %></p>
+                            <tr <?= $lastChild ?>>
+                                <td class="xg_lightborder"><h3><a href="<?= xnhtmlentities($link) ?>"><?= xnhtmlentities($category->title) ?></a></h3>
+                                    <p class="cat_desc small"><?= $category->description ?></p>
                                 </td>
-                                <td class="bignum xg_lightborder"><%= $category->my->discussionCount %></td>
+                                <td class="bignum xg_lightborder"><?= $category->my->discussionCount ?></td>
                                 <td class="xg_lightborder">
                                     <?php if ($topic && $category->my->discussionCount) { ?>
-                                        <%= xg_elapsed_time($topic->my->lastEntryDate) %>
+                                        <?= xg_elapsed_time($topic->my->lastEntryDate) ?>
                                         <?php if ($lastReplyName) { ?>
-                                            <br/><a href="<%= $lastReplyHref %>"><%= xg_html('REPLY_BY_X', $lastReplyName)%></a>
+                                            <br/><a href="<?= $lastReplyHref ?>"><?= xg_html('REPLY_BY_X', $lastReplyName)?></a>
                                         <?php } elseif ($topicCreator) { ?>
-                                            <br/><a href="<%= $lastReplyHref %>"><%= xnhtmlentities($topic->title) %></a>
-                                            <br/><%= xg_html('BY_X', $topicCreator)%>
+                                            <br/><a href="<?= $lastReplyHref ?>"><?= xnhtmlentities($topic->title) ?></a>
+                                            <br/><?= xg_html('BY_X', $topicCreator)?>
                                         <?php } ?>
                                     <?php } else { ?>
-                                        <%= xg_html('NO_RECENT_ACTIVITY') %>
+                                        <?= xg_html('NO_RECENT_ACTIVITY') ?>
                                     <?php } ?>
                                 </td>
                             </tr>
@@ -68,7 +68,7 @@
                 if ($this->showFeedLink) {
                     xg_autodiscovery_link($this->feedUrl, $this->titleText, 'atom');
                     ?>
-                    <p class="left"><a class="desc rss" href="<%= xnhtmlentities($this->feedUrl) %>"><%= xg_html('RSS') %></a></p>
+                    <p class="left"><a class="desc rss" href="<?= xnhtmlentities($this->feedUrl) ?>"><?= xg_html('RSS') ?></a></p>
                 <?php
                 }
                 if ($this->showFollowLink) {

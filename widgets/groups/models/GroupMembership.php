@@ -324,7 +324,7 @@ class GroupMembership extends W_Model {
      * @param $groupMemberships array  The GroupMembership XN_Content or W_Content objects
      * @return array  an array of username => XN_Profile
      */
-    public function profiles($groupMemberships) {
+    public static function profiles($groupMemberships) {
         $usernames = self::usernames($groupMemberships);
         XG_Cache::profiles($usernames); // Prime the cache [Jon Aquino 2007-04-20]
         $profiles = array();
@@ -341,7 +341,7 @@ class GroupMembership extends W_Model {
      * @param $groupMemberships array  The GroupMembership XN_Content or W_Content objects
      * @return array  an array of usernames
      */
-    public function usernames($groupMemberships) {
+    public static function usernames($groupMemberships) {
         $usernames = array();
         foreach ($groupMemberships as $groupMembership) {
             $usernames[] = $groupMembership->my->username;

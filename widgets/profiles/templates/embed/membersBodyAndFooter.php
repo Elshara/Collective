@@ -1,5 +1,5 @@
 <?php if(count($this->activeProfiles) > 0) { ?>
-<div class="xg_module_body<%= (($this->smallthumbs) ? ' body_small' : ' body_large') %>">
+<div class="xg_module_body<?= (($this->smallthumbs) ? ' body_small' : ' body_large') ?>">
     <ul class="clist">
         <?php
         $n = 0;
@@ -23,9 +23,9 @@
     $this->inviteUrl = false;
     $this->viewAllUrl = false;
     ?>
-    <div class="xg_module_body<%= (($this->smallthumbs) ? ' body_small' : ' body_large') %>">
-        <h3><%= xg_html('THERE_ARE_NO_FEATURED_MEMBERS') %></h3>
-        <p><%= xg_html('START_FEATURING_X_CLICK_Y','href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') %></p>
+    <div class="xg_module_body<?= (($this->smallthumbs) ? ' body_small' : ' body_large') ?>">
+        <h3><?= xg_html('THERE_ARE_NO_FEATURED_MEMBERS') ?></h3>
+        <p><?= xg_html('START_FEATURING_X_CLICK_Y','href="' . xnhtmlentities(W_Cache::getWidget('main')->buildRelativeUrl('admin','featuring')) .'"') ?></p>
 </div>
     <?php } ?>
 <?php if($this->inviteUrl || $this->viewAllUrl) { ?>
@@ -33,11 +33,11 @@
     <ul>
         <?php
         if ($this->inviteUrl) { ?>
-            <li class="left"><a href="<%= xnhtmlentities($this->inviteUrl) %>" class="desc add"><%= xg_html('INVITE_MORE') %></a></li>
+            <li class="left"><a href="<?= xnhtmlentities($this->inviteUrl) ?>" class="desc add"><?= xg_html('INVITE_MORE') ?></a></li>
         <?php
         }
         if ($this->viewAllUrl && count($this->activeProfiles) > 0) { ?>
-            <li class="right"><a href="<%= xnhtmlentities($this->viewAllUrl) %>"><%= xg_html('VIEW_ALL') %></a></li>
+            <li class="right"><a href="<?= xnhtmlentities($this->viewAllUrl) ?>"><?= xg_html('VIEW_ALL') ?></a></li>
         <?php
         } ?>
     </ul>

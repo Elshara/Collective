@@ -13,7 +13,7 @@ if (! XG_GroupHelper::inGroupContext()) {
 }
 if (Forum_SecurityHelper::currentUserCanEditTopic($this->topic)) {
     ob_start(); ?>
-    <li><a <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('topic', 'edit', array('id' => $this->topic->id))) %> class="desc edit"><%= xg_html('EDIT_DISCUSSION') %></a></li>
+    <li><a <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('topic', 'edit', array('id' => $this->topic->id))) ?> class="desc edit"><?= xg_html('EDIT_DISCUSSION') ?></a></li>
     <?php
     $adminOptionListItems[] = ob_get_contents();
     ob_end_clean();
@@ -23,10 +23,10 @@ if (Forum_SecurityHelper::currentUserCanCloseComments($this->topic)) {
     ob_start(); ?>
     <li>
         <a href="#" dojoType="PostLink"
-            _url="<%= xnhtmlentities($this->_buildUrl('topic', 'closeComments', array('id' => $this->topic->id, 'target' => XG_HttpHelper::currentUrl()))) %>"
+            _url="<?= xnhtmlentities($this->_buildUrl('topic', 'closeComments', array('id' => $this->topic->id, 'target' => XG_HttpHelper::currentUrl()))) ?>"
             class="desc close-discussion"
-            title="<%= xg_html('CLOSING_DISCUSSION_PREVENTS') %>">
-                <%= xg_html('CLOSE_DISCUSSION') %>
+            title="<?= xg_html('CLOSING_DISCUSSION_PREVENTS') ?>">
+                <?= xg_html('CLOSE_DISCUSSION') ?>
         </a>
     </li>
     <?php
@@ -38,9 +38,9 @@ if (Forum_SecurityHelper::currentUserCanOpenComments($this->topic)) {
     ob_start(); ?>
     <li>
         <a href="#" dojoType="PostLink"
-            _url="<%= xnhtmlentities($this->_buildUrl('topic', 'openComments', array('id' => $this->topic->id, 'target' => XG_HttpHelper::currentUrl()))) %>"
+            _url="<?= xnhtmlentities($this->_buildUrl('topic', 'openComments', array('id' => $this->topic->id, 'target' => XG_HttpHelper::currentUrl()))) ?>"
             class="desc open-discussion">
-                <%= xg_html('REOPEN_DISCUSSION') %>
+                <?= xg_html('REOPEN_DISCUSSION') ?>
         </a>
     </li>
     <?php
@@ -51,9 +51,9 @@ if (Forum_SecurityHelper::currentUserCanTag($this->topic)) {
     $addOrEdit = mb_strlen($this->currentUserTagString) ? 'edit' : 'add';
     ob_start(); ?>
     <li dojoType="TagLink"
-        _actionUrl="<%= xnhtmlentities($this->_buildUrl('topic', 'tag', array('id' => $this->topic->id, 'xn_out' => json))); %>"
-        _tags="<%= xnhtmlentities($this->currentUserTagString); %>"">
-        <a class="desc <%= $addOrEdit %>" href="#"><%= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') %></a>
+        _actionUrl="<?= xnhtmlentities($this->_buildUrl('topic', 'tag', array('id' => $this->topic->id, 'xn_out' => 'json'))); ?>"
+        _tags="<?= xnhtmlentities($this->currentUserTagString); ?>"">
+        <a class="desc <?= $addOrEdit ?>" href="#"><?= $addOrEdit == 'edit' ? xg_text('EDIT_YOUR_TAGS') : xg_text('ADD_TAGS') ?></a>
     </li>
     <?php
     $adminOptionListItems[] = ob_get_contents();
@@ -65,14 +65,14 @@ if (Forum_SecurityHelper::currentUserCanDeleteTopic($this->topic)) {
     ob_start(); ?>
     <li><a class="desc delete" href="#"
             dojoType="BulkActionLink"
-            title="<%= xg_html('DELETE_THIS_DISCUSSION_Q') %>"
-            _confirmMessage="<%= xg_html('ARE_YOU_SURE_DELETE_THIS_DISCUSSION') %>"
-            _url="<%= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->topic->id, 'xn_out' => 'json'))) %>"
-            _successUrl="<%= $this->_buildUrl('index', 'index') %>"
-            _verb="<%= xg_html('DELETE') %>"
-            _progressTitle="<%= xg_html('DELETING') %>"
-            _joinPromptText="<%= xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnDelete()) %>"
-            ><%= xg_html('DELETE_DISCUSSION') %></a></li>
+            title="<?= xg_html('DELETE_THIS_DISCUSSION_Q') ?>"
+            _confirmMessage="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_DISCUSSION') ?>"
+            _url="<?= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->topic->id, 'xn_out' => 'json'))) ?>"
+            _successUrl="<?= $this->_buildUrl('index', 'index') ?>"
+            _verb="<?= xg_html('DELETE') ?>"
+            _progressTitle="<?= xg_html('DELETING') ?>"
+            _joinPromptText="<?= xnhtmlentities(XG_JoinPromptHelper::promptToJoinOnDelete()) ?>"
+            ><?= xg_html('DELETE_DISCUSSION') ?></a></li>
     <?php
     $adminOptionListItems[] = ob_get_contents();
     ob_end_clean();
@@ -80,7 +80,7 @@ if (Forum_SecurityHelper::currentUserCanDeleteTopic($this->topic)) {
 if ($adminOptionListItems) { ?>
     <div class="adminbox xg_module xg_span-4 adminbox-right">
         <div class="xg_module_head">
-            <h2><%= xg_html('ADMIN_OPTIONS') %></h2>
+            <h2><?= xg_html('ADMIN_OPTIONS') ?></h2>
         </div>
         <div class="xg_module_body">
             <ul class="nobullets last-child">

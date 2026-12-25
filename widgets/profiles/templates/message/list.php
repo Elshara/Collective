@@ -1,12 +1,12 @@
 <?php xg_header('inbox', $this->title); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
-        <div class="xg_module" id="xj_error_container"<%= $this->status ? '' : ' style="display: none;"'%>>
+        <div class="xg_module" id="xj_error_container"<?= $this->status ? '' : ' style="display: none;"'?>>
                 <div class="xg_module_body success" id="xj_error_inner_container">
-                    <p class="last-child" id="xj_error_span"><%= $this->status ? xg_html('STATUS_MESSAGE_' . strtoupper($this->status)) /** @non-mb */ : '' %></p>
+                    <p class="last-child" id="xj_error_span"><?= $this->status ? xg_html('STATUS_MESSAGE_' . strtoupper($this->status)) /** @non-mb */ : '' ?></p>
                 </div>
             </div>
-        <%= xg_headline(xg_text('MESSAGES')) %>
+        <?= xg_headline(xg_text('MESSAGES')) ?>
         <div class="xg_module">
             <div class="xg_module_body pad">
                 <?php $this->renderPartial('fragment_tabNavigation'); ?>

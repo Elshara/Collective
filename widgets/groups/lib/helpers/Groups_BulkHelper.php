@@ -42,7 +42,7 @@ class Groups_BulkHelper {
      * @return array  'changed' => the number of content objects deleted,
      *     'remaining' => 1 or 0 depending on whether or not there are content objects remaining to delete
      */
-    public function removeGroupMemberships($limit, $user) {
+    public static function removeGroupMemberships($limit, $user) {
         $changed = 0;
         $query = XN_Query::create('Content');
         $query->filter('owner');

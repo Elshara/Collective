@@ -54,7 +54,7 @@
         xg_autodiscovery_link($this->feedUrl, xg_text('LATEST_EVENTS'), 'rss'); ?>
         <div class="xg_module_foot">
             <p class="left">
-                <a class="desc rss" href="<%= xnhtmlentities($feedUrl) %>"><%= xg_html('RSS') %></a>
+                <a class="desc rss" href="<?= xnhtmlentities($feedUrl) ?>"><?= xg_html('RSS') ?></a>
             </p>
         </div>
     <?php } ?>

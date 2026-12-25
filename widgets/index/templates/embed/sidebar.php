@@ -1,5 +1,5 @@
-<%= $this->sidebarNonCacheableHtml %>
-<%= $this->sidebarSitewideHtml %>
+<?= $this->sidebarNonCacheableHtml ?>
+<?= $this->sidebarSitewideHtml ?>
 <?php if (! $this->onlySitewide) { ?>
-    <%= $this->sidebarNonSitewideHtml %>
+    <?= $this->sidebarNonSitewideHtml ?>
 <?php } ?>

@@ -25,7 +25,7 @@ if (!$disableOthers) {
         if ($_GET['shareInvitesSent']) { ?>
             <div class="xg_module">
                 <div class="xg_module_body success">
-                    <p class="last-child"><%= xg_html($_GET['shareInvitesSent'] > 1 ? 'YOUR_MESSAGES_SENT' : 'YOUR_MESSAGE_SENT') %></p>
+                    <p class="last-child"><?= xg_html($_GET['shareInvitesSent'] > 1 ? 'YOUR_MESSAGES_SENT' : 'YOUR_MESSAGE_SENT') ?></p>
                 </div>
             </div>
         <?php
@@ -44,12 +44,12 @@ if (!$disableOthers) {
             <div class="xg_module_body nopad body_albumdetail_main">
                 <div class="xg_column xg_span-4">
                     <div class="albuminfo pad5">
-                        <div style="background-image: url(<%= $coverPhotoUrl %>);" class="albumcover">
-                            <%= xnhtmlentities($this->album->title) %>
+                        <div style="background-image: url(<?= $coverPhotoUrl ?>);" class="albumcover">
+                            <?= xnhtmlentities($this->album->title) ?>
                         </div>
                         <?php
                         if (mb_strlen($this->album->description)) { ?>
-                            <p><%= xg_nl2br(xg_resize_embeds($this->album->description), 171) %></p>
+                            <p><?= xg_nl2br(xg_resize_embeds($this->album->description), 171) ?></p>
                         <?php
                         }
                         $links = array();
@@ -119,7 +119,7 @@ if (!$disableOthers) {
                         <?php
                         foreach ($this->photos as $photo) {
                             Photo_HtmlHelper::fitImageIntoThumb($photo, 124, 124, $imgUrl, $imgWidth, $imgHeight); ?>
-                            <li><a href="<%= xnhtmlentities($this->_buildUrl('photo', 'show', array('id' => $photo->id, 'context' => 'album', 'albumId' => $this->album->id)  )) %>"><img width="<%= $imgWidth %>" height="<%= $imgHeight %>" src="<%= xnhtmlentities($imgUrl) %>" alt="" /></a></li>
+                            <li><a href="<?= xnhtmlentities($this->_buildUrl('photo', 'show', array('id' => $photo->id, 'context' => 'album', 'albumId' => $this->album->id)  )) ?>"><img width="<?= $imgWidth ?>" height="<?= $imgHeight ?>" src="<?= xnhtmlentities($imgUrl) ?>" alt="" /></a></li>
                         <?php
                         } ?>
                     </ul>

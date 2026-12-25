@@ -28,7 +28,7 @@ $playlists = $query->execute();
 $totalCount = $query->getTotalCount();
 ?>
                 
-<h2>There <%= $totalCount == 1 ? 'is' : 'are' %> <%= $totalCount %> playlist<%= $totalCount == 1 ? '' : 's' %> on the network with more than 100 tracks</h2>        
+<h2>There <?= $totalCount == 1 ? 'is' : 'are' ?> <?= $totalCount ?> playlist<?= $totalCount == 1 ? '' : 's' ?> on the network with more than 100 tracks</h2>        
      
 <?php
                 
@@ -36,8 +36,8 @@ foreach ($playlists as $playlist) { ?>
     
     <div>
         <form method="post">
-            <span><%= $playlist->id %> has <%= $playlist->my->trackCount %> tracks.</span>
-            <input type="hidden" name="id" value="<%= $playlist->id %>">
+            <span><?= $playlist->id ?> has <?= $playlist->my->trackCount ?> tracks.</span>
+            <input type="hidden" name="id" value="<?= $playlist->id ?>">
             <input type="submit" value="Fix" />
         </form>
     </div>

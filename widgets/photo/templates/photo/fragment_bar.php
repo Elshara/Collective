@@ -20,7 +20,7 @@ if (count($photos) > 0)  {
     foreach ($photos as $photo) {
         $photoTitle = xnhtmlentities($photo->title);
 ?>
-    <dl id="user-list" class="photo clear<%= $firstPhoto ? ' first' : '' %>">
+    <dl id="user-list" class="photo clear<?= $firstPhoto ? ' first' : '' ?>">
         <dt>
         <?php
         $this->renderPartial('fragment_thumbnailProper',
@@ -33,7 +33,7 @@ if (count($photos) > 0)  {
         <dd>
             <a class="user" href="<?php echo $photoUrl . $photo->id ?>" title="<?php echo $photoTitle ?>"><?php echo Photo_HtmlHelper::excerpt($photoTitle, 20); ?></a>
         </dd>
-        <dd><strong><?php echo $photo->my->viewCount ?></strong> <%= xg_html('N_VIEWS', $photo->my->viewCount) %></dd>
+        <dd><strong><?php echo $photo->my->viewCount ?></strong> <?= xg_html('N_VIEWS', $photo->my->viewCount) ?></dd>
     </dl>
     <?php
         $firstPhoto = false;

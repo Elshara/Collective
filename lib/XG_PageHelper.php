@@ -18,7 +18,7 @@ class XG_PageHelper {
 ?>
 <div class="xg_module module_searchbar">
 	<div class="xg_module_body">
-		<form action="<%=qh($args['url'])%>">
+		<form action="<?=qh($args['url'])?>">
 			<p class="left">
                 <?php
                 	// $searchUrl's query string variables will be ignored, so add them as hidden inputs [Jon Aquino 2008-02-06]
@@ -31,22 +31,22 @@ class XG_PageHelper {
 						}
 					}
                  ?>
-                <input name="q" type="text" class="textfield" value="<%= qh($_GET['q']) %>" />
-                <input type="submit" class="button" value="<%= qh($args['buttonText'] ? $args['buttonText'] : xg_text('SEARCH')) %>" />
+                <input name="q" type="text" class="textfield" value="<?= qh($_GET['q']) ?>" />
+                <input type="submit" class="button" value="<?= qh($args['buttonText'] ? $args['buttonText'] : xg_text('SEARCH')) ?>" />
 			</p>
 		</form>
 		<?php if (is_array($args['sortOptions']) || is_array($args['viewOptions'])) { ?>
 		<p class="right">
 			<?php if (count($args['sortOptions']) > 1) {?>
-				<%=xg_html('SORT_BY')%>
-				<select onchange="window.location = this.value"<%= count($args['viewOptions']) > 1 ? ' style="margin-right: 1em;"' : ''%>>
+				<?=xg_html('SORT_BY')?>
+				<select onchange="window.location = this.value"<?= count($args['viewOptions']) > 1 ? ' style="margin-right: 1em;"' : ''?>>
 					<?php foreach ($args['sortOptions'] as $n => $o) {
 						echo '<option value="'.qh($o['url']).'" '.(($o['selected'] || $_GET['sort'] === $n) ?' selected="selected"':'').'>'.qh($o['displayText']).'</option>';
 					} ?>
 				</select>
 			<?php } ?>
 			<?php if (count($args['viewOptions']) > 1) {?>
-				<%=xg_html('VIEW')%>
+				<?=xg_html('VIEW')?>
 				<select onchange="window.location = this.value">
 					<?php foreach ($args['viewOptions'] as $n => $o) {
 						echo '<option value="'.qh($o['url']).'" '.(($o['selected']) ?' selected="selected"':'').'>'.qh($o['displayText']).'</option>';
@@ -145,12 +145,12 @@ class XG_PageHelper {
 ?>
 <div class="xg_headline">
 	<div class="tb">
-		<h1><%=$args['titleHtml']%></h1>
+		<h1><?=$args['titleHtml']?></h1>
 	</div>
 </div>
 <div class="xg_module">
 	<div class="xg_module_body">
-		<div class="xg_list xg_list_<%= $args['cssInfix'] %> xg_list_<%= $args['cssInfix'] %>_feature">
+		<div class="xg_list xg_list_<?= $args['cssInfix'] ?> xg_list_<?= $args['cssInfix'] ?>_feature">
 			<ul>
 			<?php foreach($args['objects'] as $o) {
 				$cbArgs['object'] = $o;
@@ -165,7 +165,7 @@ class XG_PageHelper {
 	</div>
 	<?php if ($args['viewAllUrl']) { ?>
 		<div class="xg_module_foot">
-			<p class="right"><a href="<%=qh($args['viewAllUrl'])%>"><%=xg_html('VIEW_ALL')%></a></p>
+			<p class="right"><a href="<?=qh($args['viewAllUrl'])?>"><?=xg_html('VIEW_ALL')?></a></p>
 		</div>
 	<?php }?>
 </div>

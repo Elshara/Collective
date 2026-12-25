@@ -12,7 +12,7 @@
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
         <?php $this->renderPartial('fragment_navigation','_shared') ?>
-        <%=xg_headline($this->title, array('avatarUser' => $this->screenName))%>
+        <?=xg_headline($this->title, array('avatarUser' => $this->screenName))?>
         <div class="xg_module">
             <div class="xg_module_body">
                 <?php
@@ -22,7 +22,7 @@
                     echo "<p>" . xnhtmlentities($this->message) . "</p>";
                 ?>
                 <?php if (!$this->noAddLink) { ?>
-                    <p><a class="desc add" href="<%=$this->_buildUrl('event','new')%>"><%=xg_html('ADD_AN_EVENT')%></a></p>
+                    <p><a class="desc add" href="<?=$this->_buildUrl('event','new')?>"><?=xg_html('ADD_AN_EVENT')?></a></p>
                 <?php } ?>
             </div>
         </div>

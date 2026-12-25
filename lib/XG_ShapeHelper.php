@@ -296,7 +296,7 @@ class XG_ShapeHelper {
    *
    * @return array
    */
-  protected function getModelsByWidget() {
+  protected static function getModelsByWidget() {
       $models = W_Cache::allModels();
       $modelsByWidget = array();
       foreach ($models as $model => $widget) {

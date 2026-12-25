@@ -36,36 +36,36 @@ $multiple   = isset($multiple) ? (boolean) $multiple : false;
 $position   = isset($position) ? (integer) $position : 0;
 
 ?>
-<fieldset class="fieldset move" id="question_<%= $counter %>">
+<fieldset class="fieldset move" id="question_<?= $counter ?>">
     <dl>
-        <dt><label for="question_title_<%= $counter %>"><%= xg_html('QUESTION_TITLE') %></label></dt>
-        <dd><input name="question_title_<%= $counter %>" id="question_title_<%= $counter %>" type="text" class="textfield" value="<%= xnhtmlentities($title) %>" /></dd>
-        <dt><label for="answer_type_<%= $counter %>"><%= xg_html('ANSWER_TYPE') %></label></dt>
+        <dt><label for="question_title_<?= $counter ?>"><?= xg_html('QUESTION_TITLE') ?></label></dt>
+        <dd><input name="question_title_<?= $counter ?>" id="question_title_<?= $counter ?>" type="text" class="textfield" value="<?= xnhtmlentities($title) ?>" /></dd>
+        <dt><label for="answer_type_<?= $counter ?>"><?= xg_html('ANSWER_TYPE') ?></label></dt>
         <dd>
-            <input type="hidden" name="position_<%= $counter %>" id="position_<%= $counter %>" value="<%= $position %>">
-            <input type="hidden" name="questionCounter_<%= $counter %>" id="questionCounter_<%= $counter %>" value="<%= $questionCounter %>">
-            <select name="answer_type_<%= $counter %>" id="answer_type_<%= $counter %>">
+            <input type="hidden" name="position_<?= $counter ?>" id="position_<?= $counter ?>" value="<?= $position ?>">
+            <input type="hidden" name="questionCounter_<?= $counter ?>" id="questionCounter_<?= $counter ?>" value="<?= $questionCounter ?>">
+            <select name="answer_type_<?= $counter ?>" id="answer_type_<?= $counter ?>">
             <?php foreach (Index_MembershipController::$profileQuestionTypes as $questionType => $questionTypeLabel) { ?>
-                <option value="<%= xnhtmlentities($questionType)%>" <%= ($type == $questionType) ? 'selected="selected"' : '' %>><%= xnhtmlentities($questionTypeLabel) %></option>
+                <option value="<?= xnhtmlentities($questionType)?>" <?= ($type == $questionType) ? 'selected="selected"' : '' ?>><?= xnhtmlentities($questionTypeLabel) ?></option>
             <?php } ?>
             </select>
-            <label for="required_<%= $counter %>"><input name="required_<%= $counter %>" id="required_<%= $counter %>" type="checkbox" class="checkbox" <%= $required ? 'checked="checked"' : '' %>/><%= xg_html('REQUIRED') %></label>
-            <label class="private" for="private_<%= $counter %>">
-                <input name="private_<%= $counter %>" id="private_<%= $counter %>" type="checkbox" class="checkbox" <%= $private ? 'checked="checked"' : '' %> _originallyChecked="<%= $private ? 'Y' : 'N' %>" />
-                <%= xg_html('PRIVATE') %>
+            <label for="required_<?= $counter ?>"><input name="required_<?= $counter ?>" id="required_<?= $counter ?>" type="checkbox" class="checkbox" <?= $required ? 'checked="checked"' : '' ?>/><?= xg_html('REQUIRED') ?></label>
+            <label class="private" for="private_<?= $counter ?>">
+                <input name="private_<?= $counter ?>" id="private_<?= $counter ?>" type="checkbox" class="checkbox" <?= $private ? 'checked="checked"' : '' ?> _originallyChecked="<?= $private ? 'Y' : 'N' ?>" />
+                <?= xg_html('PRIVATE') ?>
             </label>
         </dd>
     </dl>
-    <dl id="choices_container_<%= $counter %>" <%= ($type != 'select') ? 'style="display:none"' : '' %>>
-        <dt><%= xg_html('CHOICES') %></dt>
+    <dl id="choices_container_<?= $counter ?>" <?= ($type != 'select') ? 'style="display:none"' : '' ?>>
+        <dt><?= xg_html('CHOICES') ?></dt>
         <dd>
-            <input name="answer_choices_<%= $counter %>" id="answer_choices_<%= $counter %>" type="text" class="textfield choices" value="<%= xnhtmlentities($choices) %>" />
-            <label for="answer_multiple_<%= $counter %>"><input name="answer_multiple_<%= $counter %>" id="answer_multiple_<%= $counter %>" type="checkbox" class="checkbox" <%= $multiple ? 'checked="checked"' : '' %> /><%= xg_html('CAN_PICK_MORE') %></label><br />
-            <small><%= xg_html('SEPARATE_EACH_CHOICE') %></small>
+            <input name="answer_choices_<?= $counter ?>" id="answer_choices_<?= $counter ?>" type="text" class="textfield choices" value="<?= xnhtmlentities($choices) ?>" />
+            <label for="answer_multiple_<?= $counter ?>"><input name="answer_multiple_<?= $counter ?>" id="answer_multiple_<?= $counter ?>" type="checkbox" class="checkbox" <?= $multiple ? 'checked="checked"' : '' ?> /><?= xg_html('CAN_PICK_MORE') ?></label><br />
+            <small><?= xg_html('SEPARATE_EACH_CHOICE') ?></small>
         </dd>
     </dl>
     <ul class="actions">
-        <li><a href="#" id="remove_<%= $counter %>" class="delete desc"><%= xg_html('REMOVE') %></a></li>
-        <li><a href="#" id="add_<%= $counter %>" class="add desc"><%= xg_html('ADD_ANOTHER_QUESTION') %></a></li>
+        <li><a href="#" id="remove_<?= $counter ?>" class="delete desc"><?= xg_html('REMOVE') ?></a></li>
+        <li><a href="#" id="add_<?= $counter ?>" class="add desc"><?= xg_html('ADD_ANOTHER_QUESTION') ?></a></li>
     </ul>
 </fieldset>

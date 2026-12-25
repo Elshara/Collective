@@ -4,30 +4,30 @@
         <div class="xg_colgroup">
             <div class="xg_3col first-child">
 				<?php XG_PageHelper::subMenu(Profiles_HtmlHelper::blogSubMenu($this->_widget)) ?>
-				<%= xg_headline(xg_text('MANAGE_BLOG'))%>
+				<?= xg_headline(xg_text('MANAGE_BLOG'))?>
                 <div class="xg_module">
                     <div class="xg_module_body pad">
                         <ul class="page_tabs">
-                            <li><a href="<%= $this->_buildUrl('blog','managePosts') %>"><%= xg_html('MY_POSTS') %></a></li>
-                            <li class="this"><span class="xg_tabs"><%= xg_html('COMMENTS') %></span></li>
+                            <li><a href="<?= $this->_buildUrl('blog','managePosts') ?>"><?= xg_html('MY_POSTS') ?></a></li>
+                            <li class="this"><span class="xg_tabs"><?= xg_html('COMMENTS') ?></span></li>
                         </ul>
                         <?php
                         if (! count($this->comments)) { ?>
                             <div class="xg_module_body">
-                                <p><%= xg_html('YOU_DO_NOT_HAVE_COMMENTS') %></p>
+                                <p><?= xg_html('YOU_DO_NOT_HAVE_COMMENTS') ?></p>
                             </div>
                         <?php
                         } else { ?>
-                            <form method="post" action="<%= $this->_buildUrl('blog','manageCommentsSubmit',array('page' => $this->page)) %>">
-                                <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
-                                <table summary="<%= xg_html('COMMENTS_POSTED_ON_BLOG') %>" width="100%" class="clear">
+                            <form method="post" action="<?= $this->_buildUrl('blog','manageCommentsSubmit',array('page' => $this->page)) ?>">
+                                <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                                <table summary="<?= xg_html('COMMENTS_POSTED_ON_BLOG') ?>" width="100%" class="clear">
                                     <thead>
                                         <tr>
                                             <th scope="col"><input type="checkbox" class="checkbox" id="checkbox-top" /></th>
-                                            <th scope="col" width="45%"><%= xg_html('COMMENT') %></th>
-                                            <th scope="col" width="15%"><%= xg_html('COMMENTER') %></th>
-                                            <th scope="col" width="20%"><%= xg_html('POST') %></th>
-                                            <th scope="col" width="15%"><%= xg_html('DATE') %></th>
+                                            <th scope="col" width="45%"><?= xg_html('COMMENT') ?></th>
+                                            <th scope="col" width="15%"><?= xg_html('COMMENTER') ?></th>
+                                            <th scope="col" width="20%"><?= xg_html('POST') ?></th>
+                                            <th scope="col" width="15%"><?= xg_html('DATE') ?></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -58,10 +58,10 @@
                                                  }
                                                 $date = xg_date(xg_text('M_J_Y_G_IA'), $comment->createdDate);
                                                 ?>
-                                            <tr<%= $classString %>>
-                                                <td><input type="checkbox" class="checkbox" name="id[]" value="<%= $comment->id %>" /></td>
-                                                <td><%= $commentText %></td>
-                                                <td class="vcard"><img class="photo" src="<%= XG_UserHelper::getThumbnailUrl($profile,14,14) %>" alt="<%= xg_html('XS_PHOTO', xnhtmlentities(xg_username($profile))) %>" width="14" height="14" /><%= xg_userlink($profile) %></td>
+                                            <tr<?= $classString ?>>
+                                                <td><input type="checkbox" class="checkbox" name="id[]" value="<?= $comment->id ?>" /></td>
+                                                <td><?= $commentText ?></td>
+                                                <td class="vcard"><img class="photo" src="<?= XG_UserHelper::getThumbnailUrl($profile,14,14) ?>" alt="<?= xg_html('XS_PHOTO', xnhtmlentities(xg_username($profile))) ?>" width="14" height="14" /><?= xg_userlink($profile) ?></td>
                                                 <td>
                                                     <?php
                                                     if ($post instanceof XN_Content) {
@@ -70,21 +70,21 @@
                                                         echo xg_html('POST_HAS_BEEN_DELETED');
                                                     } ?>
                                                 </td>
-                                                <td><%= xnhtmlentities($date) %></td>
+                                                <td><?= xnhtmlentities($date) ?></td>
                                             </tr>
                                             <?php
                                             } ?>
                                         <?php
                                         } else { ?>
-                                            <tr><td colspan="5"><%= xg_html('NO_COMMENTS') %></td></tr>
+                                            <tr><td colspan="5"><?= xg_html('NO_COMMENTS') ?></td></tr>
                                         <?php
                                         } /* comments? */ ?>
                                     </tbody>
                                 </table>
                                 <input type="hidden" name="comment_action" id="comment_action" value="" />
                                 <p>
-									<input type="submit" id="comment_action_approve" class="button" value="<%= xg_html('APPROVE') %>" />
-                                    <input type="submit" id="comment_action_delete" class="button" value="<%= xg_html('DELETE') %>" />
+									<input type="submit" id="comment_action_approve" class="button" value="<?= xg_html('APPROVE') ?>" />
+                                    <input type="submit" id="comment_action_delete" class="button" value="<?= xg_html('DELETE') ?>" />
                                 </p>
                             </form>
                             <?php

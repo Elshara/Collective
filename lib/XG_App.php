@@ -628,7 +628,8 @@ class XG_App extends XG_ConfigCachingApp {
      *  Get URL of final step in GYO sequence
      */
     public static function getFinalStepUrl() {
-        $final = array_pop(array_values(self::getPrelaunchSteps()));
+        $steps = array_values(self::getPrelaunchSteps());
+        $final = end($steps);
         return W_Cache::getWidget(self::$prelaunchWidget)->buildUrl(
                 $final[0], $final[1]);
     }
@@ -1689,7 +1690,7 @@ class XG_App extends XG_ConfigCachingApp {
      *
      *  @return     void
      */
-    public function startSectionMarkerProcessing() {
+    public static function startSectionMarkerProcessing() {
         self::$sectionStarted = 1;
         ob_start(array('XG_App','populateSections'));
     }
@@ -1699,7 +1700,7 @@ class XG_App extends XG_ConfigCachingApp {
      *
      *  @return     void
      */
-    public function finishSectionMarkerProcessing() {
+    public static function finishSectionMarkerProcessing() {
         if (self::$sectionStarted) {
             self::$sectionStarted = 0;
             ob_end_flush();
@@ -1738,18 +1739,11 @@ class XG_App extends XG_ConfigCachingApp {
     }
 
     /**
-     * Deal with an unhandled exception - log the problem and
-     * redirect to generic error page (BAZ-6285)
+     * Deals with an unhandled exception or error: logs the problem and
+     * shows the generic error page with a 500 status (BAZ-6285).
      */
-    public static function fatalExceptionHandler(Exception $e) {
-    $msg = "Unhandled exception in {$e->getFile()}@{$e->getLine()}:  {$e->getMessage()}\n";
-    $msg .= $e->getTraceAsString();
-    $url = 'http://' . $_SERVER['HTTP_HOST'] . '/error.php?' .
-        http_build_query(array('code' => 500,
-                   'uri' => $_SERVER['HTTP_X_NING_REQUEST_URI']));
-    error_log($msg);
-    header("Location: $url");
-    exit();
+    public static function fatalExceptionHandler(Throwable $e) {
+        Collective_Errors::fail($e);
     }
 
     /**

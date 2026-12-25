@@ -12,5 +12,5 @@ if ($category['total']) {
     $current = $current || ($_GET['sort'] == 'popular' && $category['category'] == xg_text('MOST_POPULAR'));
     $current = $current || ($_GET['sort'] == 'rating' && $category['category'] == xg_text('HIGHEST_RATED'));
     ?>
-    <%= $current ? '<li><strong>' . $categoryLabel . '</strong></li>' : '<li><a href="' . xnhtmlentities($category['categoryUrl']) . '">' . $categoryLabel . '</a></li>'; %>
+    <?= $current ? '<li><strong>' . $categoryLabel . '</strong></li>' : '<li><a href="' . xnhtmlentities($category['categoryUrl']) . '">' . $categoryLabel . '</a></li>'; ?>
 <?php }

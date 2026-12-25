@@ -13,19 +13,19 @@ if (! $this->embed->isOwnedByCurrentUser()) {
 $json = new NF_JSON();
 XG_App::ningLoaderRequire('xg.profiles.embed.embed'); ?>
 <div class="xg_module module_members" dojoType="MembersModule"
-       _setValuesUrl="<%= xnhtmlentities($this->setValuesUrl)%>"
-       _displayOptionsJson="<%= xnhtmlentities($json->encode($this->display_options))%>"
-       _sortOptionsJson="<%= xnhtmlentities($json->encode($this->sort_options))%>"
-       _rowsOptionsJson="<%= xnhtmlentities($json->encode($this->rows_options))%>"
-       _displaySet="<%= xnhtmlentities($this->embed->get('displaySet'))%>"
-       _sortSet="<%= xnhtmlentities($this->embed->get('sortSet'))%>"
-       _rowsSet="<%= xnhtmlentities($this->embed->get('rowsSet'))%>">
+       _setValuesUrl="<?= xnhtmlentities($this->setValuesUrl)?>"
+       _displayOptionsJson="<?= xnhtmlentities($json->encode($this->display_options))?>"
+       _sortOptionsJson="<?= xnhtmlentities($json->encode($this->sort_options))?>"
+       _rowsOptionsJson="<?= xnhtmlentities($json->encode($this->rows_options))?>"
+       _displaySet="<?= xnhtmlentities($this->embed->get('displaySet'))?>"
+       _sortSet="<?= xnhtmlentities($this->embed->get('sortSet'))?>"
+       _rowsSet="<?= xnhtmlentities($this->embed->get('rowsSet'))?>">
 <?php
 }
 
 if (($this->embed->isOwnedByCurrentUser()) || (count($this->activeProfiles) > 0)) { ?>
     <div class="xg_module_head">
-        <h2><%= $membersTitle %></h2>
+        <h2><?= $membersTitle ?></h2>
     </div>
     <?php $this->_widget->dispatch('embed', 'membersBodyAndFooter', array(array('profiles' => $this->activeProfiles, 'smallthumbs' => $this->smallthumbs, 'usersPerRow' => $this->usersPerRow, 'inviteUrl' => $this->inviteUrl, 'viewAllUrl' => $this->viewAllUrl, 'sortSet' => $this->embed->get('sortSet')))); ?>
 </div><?php

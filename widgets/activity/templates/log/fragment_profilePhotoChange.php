@@ -11,4 +11,4 @@ if (XG_App::onMyProfilePage()) {
 echo '</span>';
 echo $timeStamp;
 ?>
-<div class="thumbs"><%= xg_avatar(XG_Cache::profiles($content->contributorName), 64); %></div>
+<div class="thumbs"><?= xg_avatar(XG_Cache::profiles($content->contributorName), 64); ?></div>

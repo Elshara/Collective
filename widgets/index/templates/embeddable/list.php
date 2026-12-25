@@ -25,32 +25,32 @@ if (!$disableOthers) {
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-			<%= xg_headline($title)%>
+			<?= xg_headline($title)?>
             <div class="xg_module">
                 <div class="xg_module_body pad">
                     <?php
                     if (XG_SecurityHelper::userIsAdmin()) { ?>
                         <ul class="page_tabs">
-                            <li class="this"><a href="<%= xnhtmlentities($this->_widget->buildUrl('embeddable', 'list')) %>"><%= xg_html('GALLERY') %></a></li>
-                            <li><a href="<%= xnhtmlentities($this->_widget->buildUrl('embeddable', 'edit')) %>"><%= xg_html('CUSTOMIZATION') %></a></li>
+                            <li class="this"><a href="<?= xnhtmlentities($this->_widget->buildUrl('embeddable', 'list')) ?>"><?= xg_html('GALLERY') ?></a></li>
+                            <li><a href="<?= xnhtmlentities($this->_widget->buildUrl('embeddable', 'edit')) ?>"><?= xg_html('CUSTOMIZATION') ?></a></li>
                         </ul>
                     <?php
                     } ?>
-                    <h3><%= xg_html('BADGES') %></h3>
+                    <h3><?= xg_html('BADGES') ?></h3>
                     <?php
                     if (User::isMember(XN_Profile::current())) { ?>
                         <fieldset class="embed easyclear" id="xg_individual_badge_fieldset">
-                            <div class="legend"><%= xg_html('MEMBER_BADGE') %></div>
+                            <div class="legend"><?= xg_html('MEMBER_BADGE') ?></div>
                             <div class="block left">
-                                <p><%= xg_html('WEAR_IT_WITH_PRIDE', xnhtmlentities(XN_Application::load()->name)) %></p>
+                                <p><?= xg_html('WEAR_IT_WITH_PRIDE', xnhtmlentities(XN_Application::load()->name)) ?></p>
                                 <?php
                                 ob_start();
                                 W_Cache::getWidget('profiles')->dispatch('profile', 'embeddable', array(array('username' => XN_Profile::current()->screenName, 'includeFooterLink' => true)));
                                 $embedCode = preg_replace('@[\n ]+@u', ' ', trim(ob_get_contents()));
                                 ob_end_clean(); ?>
                                 <p>
-                                    <label for="xg_badge_user_custom_text"><%= xg_html('CUSTOM_TEXT') %>:</label><br />
-                                    <input id="xg_badge_user_custom_text" class="textfield" value="<%= xg_html('IM_A_MEMBER_OF') %>"/>
+                                    <label for="xg_badge_user_custom_text"><?= xg_html('CUSTOM_TEXT') ?>:</label><br />
+                                    <input id="xg_badge_user_custom_text" class="textfield" value="<?= xg_html('IM_A_MEMBER_OF') ?>"/>
                                 </p>
                                 <?php
                                 if (!$disableOthers) {
@@ -68,9 +68,9 @@ if (!$disableOthers) {
                                 ));
                                 ?>
                                 <p>
-                                    <label for="xg_badge_user_embed_code"><%= xg_html('HTML_EMBED_CODE') %></label><br />
-                                    <input id="xg_badge_user_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<%= xnhtmlentities($embedCode) %>"
-                                        _beforeCopy="xg.index.embeddable.list.updateIndividualBadge('<%= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('profile', 'embeddableWithPreview', array('xn_out' => 'json'))) %>')" />
+                                    <label for="xg_badge_user_embed_code"><?= xg_html('HTML_EMBED_CODE') ?></label><br />
+                                    <input id="xg_badge_user_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<?= xnhtmlentities($embedCode) ?>"
+                                        _beforeCopy="xg.index.embeddable.list.updateIndividualBadge('<?= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('profile', 'embeddableWithPreview', array('xn_out' => 'json'))) ?>')" />
                                 </p>
                             </div>
                             <div class="block right align-center">
@@ -78,7 +78,7 @@ if (!$disableOthers) {
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">
-                                    <p><a href="<%= $this->_widget->buildUrl('embeddable', 'edit') %>"><%= xg_html('CUSTOMIZE') %></a></p>
+                                    <p><a href="<?= $this->_widget->buildUrl('embeddable', 'edit') ?>"><?= xg_html('CUSTOMIZE') ?></a></p>
                                 </div>
                             <?php } ?>
                         </fieldset>
@@ -87,9 +87,9 @@ if (!$disableOthers) {
                     if (! XG_App::appIsPrivate()) { ?>
                         <hr/>
                         <fieldset class="embed easyclear">
-                            <div class="legend"><%= xg_html('NETWORK_BADGE_LARGE') %></div>
+                            <div class="legend"><?= xg_html('NETWORK_BADGE_LARGE') ?></div>
                             <div class="block left">
-                                <p><%= xg_html('SPREAD_THE_WORD_NETWORK_BADGE_LARGE', xnhtmlentities(XN_Application::load()->name)) %></p>
+                                <p><?= xg_html('SPREAD_THE_WORD_NETWORK_BADGE_LARGE', xnhtmlentities(XN_Application::load()->name)) ?></p>
                                 <?php
                                 ob_start();
                                 W_Cache::getWidget('main')->dispatch('embeddable', 'embeddable', array(array('large' => true, 'includeFooterLink' => true)));
@@ -111,8 +111,8 @@ if (!$disableOthers) {
                                     ));
                                 ?>
                                 <p>
-                                    <label for="xg_badge_network_large_embed_code"><%= xg_html('HTML_EMBED_CODE') %></label><br />
-                                    <input id="xg_badge_network_large_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<%= xnhtmlentities($embedCode) %>"/>
+                                    <label for="xg_badge_network_large_embed_code"><?= xg_html('HTML_EMBED_CODE') ?></label><br />
+                                    <input id="xg_badge_network_large_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<?= xnhtmlentities($embedCode) ?>"/>
                                 </p>
                             </div>
                             <div class="block right align-center" id="gallery_badge">
@@ -120,7 +120,7 @@ if (!$disableOthers) {
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">
-                                    <p><a href="<%= $this->_widget->buildUrl('embeddable', 'edit') %>"><%= xg_html('CUSTOMIZE') %></a></p>
+                                    <p><a href="<?= $this->_widget->buildUrl('embeddable', 'edit') ?>"><?= xg_html('CUSTOMIZE') ?></a></p>
                                 </div>
                             <?php } ?>
                         </fieldset>
@@ -128,9 +128,9 @@ if (!$disableOthers) {
                     } ?>
                     <hr/>
                     <fieldset class="embed easyclear">
-                        <div class="legend"><%= xg_html('NETWORK_BADGE_SMALL') %></div>
+                        <div class="legend"><?= xg_html('NETWORK_BADGE_SMALL') ?></div>
                         <div class="block left">
-                            <p><%= xg_html('SPREAD_THE_WORD_NETWORK_BADGE_SMALL', xnhtmlentities(XN_Application::load()->name)) %></p>
+                            <p><?= xg_html('SPREAD_THE_WORD_NETWORK_BADGE_SMALL', xnhtmlentities(XN_Application::load()->name)) ?></p>
                             <?php
                             ob_start();
                             W_Cache::getWidget('main')->dispatch('embeddable', 'embeddable', array(array('large' => false, 'includeFooterLink' => true)));
@@ -153,8 +153,8 @@ if (!$disableOthers) {
 
                             ?>
                             <p>
-                                <label for="xg_badge_network_small_embed_code"><%= xg_html('HTML_EMBED_CODE') %></label><br />
-                                <input id="xg_badge_network_small_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<%= xnhtmlentities($embedCode) %>"/>
+                                <label for="xg_badge_network_small_embed_code"><?= xg_html('HTML_EMBED_CODE') ?></label><br />
+                                <input id="xg_badge_network_small_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<?= xnhtmlentities($embedCode) ?>"/>
                             </p>        <br />
                         </div>
                         <div class="block right align-center" id="gallery_badge_small">
@@ -162,7 +162,7 @@ if (!$disableOthers) {
                         </div>
                         <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                             <div class="block right align-center">
-                                <p><a href="<%= $this->_widget->buildUrl('embeddable', 'edit') %>"><%= xg_html('CUSTOMIZE') %></a></p>
+                                <p><a href="<?= $this->_widget->buildUrl('embeddable', 'edit') ?>"><?= xg_html('CUSTOMIZE') ?></a></p>
                             </div>
                         <?php } ?>
                     </fieldset>
@@ -173,7 +173,7 @@ if (!$disableOthers) {
             if (($enabledModules['photo'])||($enabledModules['music'])||($enabledModules['video'])) {
                 ?>
                 <div class="xg_module_body pad">
-                    <h3><%= xg_html('WIDGETS') %></h3>
+                    <h3><?= xg_html('WIDGETS') ?></h3>
                     <?php
                     if ($enabledModules['photo']) {
                         XG_App::ningLoaderRequire('xg.index.embeddable.PhotoSlideshowFieldset');
@@ -185,13 +185,13 @@ if (!$disableOthers) {
                                 'noPhotosMessage' => $this->defaultPhotoSlideshowSourceOption['noPhotosMessage'],
                                 'contributorName' => XN_Profile::current()->screenName); ?>
                         <fieldset class="embed easyclear" dojoType="PhotoSlideshowFieldset"
-                                _url="<%= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) %>"
-                                _sourceOptions="<%= xnhtmlentities($this->json->encode($this->photoSlideshowSourceOptions)) %>"
-                                _facebookSource="<%= $this->facebookPhotoSourceReference[XG_FacebookHelper::getFacebookDisplayType('photo')] %>"
-                                _sizeOptions="<%= xnhtmlentities($this->json->encode($this->photoSlideshowSizeOptions)) %>">
-                            <div class="legend"><%= xg_html('PHOTO_SLIDESHOW_PROPER') %></div>
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) ?>"
+                                _sourceOptions="<?= xnhtmlentities($this->json->encode($this->photoSlideshowSourceOptions)) ?>"
+                                _facebookSource="<?= $this->facebookPhotoSourceReference[XG_FacebookHelper::getFacebookDisplayType('photo')] ?>"
+                                _sizeOptions="<?= xnhtmlentities($this->json->encode($this->photoSlideshowSizeOptions)) ?>">
+                            <div class="legend"><?= xg_html('PHOTO_SLIDESHOW_PROPER') ?></div>
                             <div class="block left">
-                                <p><%= xg_html('DISPLAY_SELECTION_OF_PHOTOS') %></p>
+                                <p><?= xg_html('DISPLAY_SELECTION_OF_PHOTOS') ?></p>
                                 <?php
                                 ob_start();
                                 W_Cache::getWidget('photo')->dispatch('photo', 'embeddable', array(array_merge($args, array('includeFooterLink' => true))));
@@ -214,8 +214,8 @@ if (!$disableOthers) {
                                     ));
                                 ?>
                                 <p>
-                                    <label for="xg_photo_player_embed_code"><%= xg_html('HTML_EMBED_CODE') %></label><br />
-                                    <input id="xg_photo_player_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<%= xnhtmlentities($embedCode) %>"/>
+                                    <label for="xg_photo_player_embed_code"><?= xg_html('HTML_EMBED_CODE') ?></label><br />
+                                    <input id="xg_photo_player_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<?= xnhtmlentities($embedCode) ?>"/>
                                 </p>
                             </div>
                             <div class="block right align-center" id="gallery_photo_slideshow">
@@ -223,7 +223,7 @@ if (!$disableOthers) {
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">
-                                    <p><a href="<%= $this->_widget->buildUrl('embeddable', 'edit') %>"><%= xg_html('CUSTOMIZE') %></a></p>
+                                    <p><a href="<?= $this->_widget->buildUrl('embeddable', 'edit') ?>"><?= xg_html('CUSTOMIZE') ?></a></p>
                                 </div>
                             <?php } ?>
                         </fieldset>
@@ -238,14 +238,14 @@ if (!$disableOthers) {
                                 'showPlaylist' => true); ?>
                         <?php if ($enabledModules['photo']) { echo '<hr/>'; } ?>
                         <fieldset class="embed easyclear" dojoType="MusicPlayerFieldset"
-                                _url="<%= xnhtmlentities(W_Cache::getWidget('music')->buildUrl('playlist', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) %>"
-                                _sourceOptions="<%= xnhtmlentities($this->json->encode($this->musicPlayerSourceOptions)) %>"
-                                _sizeOptions="<%= xnhtmlentities($this->json->encode($this->musicPlayerSizeOptions)) %>"
-                                _facebookSource="<%= $this->facebookMusicSourceReference[XG_FacebookHelper::getFacebookDisplayType('music')] %>"
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('music')->buildUrl('playlist', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) ?>"
+                                _sourceOptions="<?= xnhtmlentities($this->json->encode($this->musicPlayerSourceOptions)) ?>"
+                                _sizeOptions="<?= xnhtmlentities($this->json->encode($this->musicPlayerSizeOptions)) ?>"
+                                _facebookSource="<?= $this->facebookMusicSourceReference[XG_FacebookHelper::getFacebookDisplayType('music')] ?>"
                                 _showPlaylist="1">
-                            <div class="legend"><%= xg_html('MUSIC_PLAYER') %></div>
+                            <div class="legend"><?= xg_html('MUSIC_PLAYER') ?></div>
                             <div class="block left">
-                                <p><%= xg_html('PLAY_MUSIC_ON_WEBSITE') %></p>
+                                <p><?= xg_html('PLAY_MUSIC_ON_WEBSITE') ?></p>
                                 <?php
                                 ob_start();
                                 W_Cache::getWidget('music')->dispatch('playlist', 'embeddable', array(array_merge($args, array('includeFooterLink' => true))));
@@ -268,8 +268,8 @@ if (!$disableOthers) {
                                     ));
                                 ?>
                                 <p>
-                                    <label for="xg_music_player_embed_code"><%= xg_html('HTML_EMBED_CODE') %></label><br />
-                                    <input id="xg_music_player_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<%= xnhtmlentities($embedCode) %>"/>
+                                    <label for="xg_music_player_embed_code"><?= xg_html('HTML_EMBED_CODE') ?></label><br />
+                                    <input id="xg_music_player_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<?= xnhtmlentities($embedCode) ?>"/>
                                 </p>
                             </div>
                             <div class="block right align-center" id="gallery_music_player">
@@ -277,7 +277,7 @@ if (!$disableOthers) {
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">
-                                    <p><a href="<%= $this->_widget->buildUrl('embeddable', 'edit') %>"><%= xg_html('CUSTOMIZE') %></a></p>
+                                    <p><a href="<?= $this->_widget->buildUrl('embeddable', 'edit') ?>"><?= xg_html('CUSTOMIZE') ?></a></p>
                                 </div>
                             <?php } ?>
                         </fieldset>
@@ -292,12 +292,12 @@ if (!$disableOthers) {
                                 'contributorName' => XN_Profile::current()->screenName); ?>
                         <?php if ($enabledModules['music'] || $enabledModules['photo']) { echo '<hr/>'; } ?>
                         <fieldset class="embed easyclear" dojoType="VideoPlayerFieldset"
-                                _url="<%= xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) %>"
-                                _facebookSource="<%= $this->facebookVideoSourceReference[XG_FacebookHelper::getFacebookDisplayType('video')] %>"
-                                _sourceOptions="<%= xnhtmlentities($this->json->encode($this->videoPlayerSourceOptions)) %>">
-                            <div class="legend"><%= xg_html('VIDEO_PLAYER') %></div>
+                                _url="<?= xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'embeddableWithPreview', array_merge($args, array('xn_out' => 'json')))) ?>"
+                                _facebookSource="<?= $this->facebookVideoSourceReference[XG_FacebookHelper::getFacebookDisplayType('video')] ?>"
+                                _sourceOptions="<?= xnhtmlentities($this->json->encode($this->videoPlayerSourceOptions)) ?>">
+                            <div class="legend"><?= xg_html('VIDEO_PLAYER') ?></div>
                             <div class="block left">
-                                <p><%= xg_html('ADD_A_VIDEO_MORE_OPTIONS', W_Cache::getWidget('video')->buildUrl('index', 'index'), xnhtmlentities(XN_Application::load()->name)) %></p>
+                                <p><?= xg_html('ADD_A_VIDEO_MORE_OPTIONS', W_Cache::getWidget('video')->buildUrl('index', 'index'), xnhtmlentities(XN_Application::load()->name)) ?></p>
                                 <?php
                                 ob_start();
                                 // Keep array_merge args in sync with action_embeddableWithPreview [Jon Aquino 2008-01-15]
@@ -321,8 +321,8 @@ if (!$disableOthers) {
                                     ));
                                 ?>
                                 <p>
-                                    <label for="xg_video_player_embed_code"><%= xg_html('HTML_EMBED_CODE') %></label><br />
-                                    <input id="xg_video_player_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<%= xnhtmlentities($embedCode) %>"/>
+                                    <label for="xg_video_player_embed_code"><?= xg_html('HTML_EMBED_CODE') ?></label><br />
+                                    <input id="xg_video_player_embed_code" dojoType="EmbedField" class="textfield" type="text" value="<?= xnhtmlentities($embedCode) ?>"/>
                                 </p>
                             </div>
                             <div class="block right align-center" id="gallery_video_player">
@@ -332,7 +332,7 @@ if (!$disableOthers) {
                             </div>
                             <?php if (XG_SecurityHelper::userIsAdmin()) { ?>
                                 <div class="block right align-center">
-                                    <p><a href="<%= $this->_widget->buildUrl('embeddable', 'edit') %>"><%= xg_html('CUSTOMIZE') %></a></p>
+                                    <p><a href="<?= $this->_widget->buildUrl('embeddable', 'edit') ?>"><?= xg_html('CUSTOMIZE') ?></a></p>
                                 </div>
                             <?php } ?>
                         </fieldset>

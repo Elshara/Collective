@@ -17,10 +17,10 @@
  *		$this->viewAllUrl	string
  */
 if ($this->isOwner) { ?>
-<div class="xg_module module_notes" dojoType="NoteEmbedModule" _url="<%=xnhtmlentities($this->setValuesUrl)%>" _isHomepage="<%=$this->isHomepage?1:0%>">
+<div class="xg_module module_notes" dojoType="NoteEmbedModule" _url="<?=xnhtmlentities($this->setValuesUrl)?>" _isHomepage="<?=$this->isHomepage?1:0?>">
     <div class="xg_module_head">
-        <h2><%=xg_html('NOTES')%></h2>
-        <p class="edit" style="display:none"><a class="button" href="#"><%=xg_html('EDIT')%></a></p>
+        <h2><?=xg_html('NOTES')?></h2>
+        <p class="edit" style="display:none"><a class="button" href="#"><?=xg_html('EDIT')?></a></p>
     </div>
 <?php
 	XG_App::ningLoaderRequire('xg.notes.NoteEmbedModule');
@@ -30,7 +30,7 @@ if ($this->isOwner) { ?>
 } else {?>
 <div class="xg_module module_notes">
     <div class="xg_module_head">
-        <h2><%=xg_html('NOTES')%></h2>
+        <h2><?=xg_html('NOTES')?></h2>
     </div>
 <?php } ?>
     <?php $this->renderPartial('fragment_block','embed', array(

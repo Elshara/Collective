@@ -386,7 +386,7 @@ class Index_InvitationHelper {
      *
      *  @return Events_InvitationHelper   the InvitationHelper, or a mock object for testing
      */
-    private function _instance() {
+    private static function _instance() {
         if (! self::$instance) { self::$instance = new Index_InvitationHelper(); }
         return self::$instance;
     }

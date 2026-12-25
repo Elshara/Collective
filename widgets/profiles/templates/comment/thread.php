@@ -6,10 +6,10 @@
 
             <div class="xg_colgroup">
                 <div class="xg_3col first-child">
-                    <%=xg_headline(xg_text('COMMENT_THREAD'))%>
+                    <?=xg_headline(xg_text('COMMENT_THREAD'))?>
                     <div class="easyclear">
                         <ul class="backlink navigation">
-                            <li><a href="<%= User::quickProfileUrl($this->_user->screenName) %>"><%= xg_html('BACK_TO_MY_PAGE') %></a></li>
+                            <li><a href="<?= User::quickProfileUrl($this->_user->screenName) ?>"><?= xg_html('BACK_TO_MY_PAGE') ?></a></li>
                         </ul>
                     </div>
                     <div class="xg_module">

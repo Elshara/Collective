@@ -9,7 +9,7 @@
     <div id="xg_body">
         <div class="xg_colgroup">
             <div class="xg_4col first-child">
-                <h1><%= xg_html('SUMMARY') %></h1>
+                <h1><?= xg_html('SUMMARY') ?></h1>
 
             </div>
 
@@ -19,7 +19,7 @@
                         <div class="xg_module_body pad">
                             <big>
                                 <p>
-                                    <%= xg_html('YOUR_SITE_IS_READY') %>
+                                    <?= xg_html('YOUR_SITE_IS_READY') ?>
                                 </p>
 
                                 <ul class="checklist">

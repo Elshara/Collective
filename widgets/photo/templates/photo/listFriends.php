@@ -3,7 +3,7 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget)) ?>
-			<%= xg_headline($title, array('count' => $this->numPhotos))%>
+			<?= xg_headline($title, array('count' => $this->numPhotos))?>
             <div class="xg_colgroup">
                 <?php
                 if ($showSidebar = count($this->photos) || count($this->friends)) { ?>
@@ -13,8 +13,8 @@
                             list($slideshowUrl, $feed_url) = Photo_SlideshowHelper::urls(array('friends' => true, 'sort' => $_GET['sort'])); ?>
                             <div class="xg_module">
                                 <div class="xg_module_body">
-                                    <p><%= xg_html('VIEW_PHOTOS_IN_SLIDESHOW') %></p>
-                                    <p class="slideshow"><a class="play desc" href="<%= $slideshowUrl %>"><%= xg_html('START_SLIDESHOW') %></a></p>
+                                    <p><?= xg_html('VIEW_PHOTOS_IN_SLIDESHOW') ?></p>
+                                    <p class="slideshow"><a class="play desc" href="<?= $slideshowUrl ?>"><?= xg_html('START_SLIDESHOW') ?></a></p>
                                 </div>
                             </div>
                         <?php
@@ -25,12 +25,12 @@
                     </div>
                 <?php
                 } ?>
-                <div class="xg_2col<%= $showSidebar ? '' : ' first-child' %>">
+                <div class="xg_2col<?= $showSidebar ? '' : ' first-child' ?>">
                     <?php
                     if (count($this->photos) == 0 || $_GET['test_sparse']) { ?>
                             <div class="xg_module">
                                 <div class="xg_module_body">
-                                    <p><%= xg_html('YOUR_FRIENDS_DO_NOT_HAVE_PHOTOS') %></p>
+                                    <p><?= xg_html('YOUR_FRIENDS_DO_NOT_HAVE_PHOTOS') ?></p>
                                 </div>
                             </div>
                     <?php

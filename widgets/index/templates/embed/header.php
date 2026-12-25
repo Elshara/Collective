@@ -1,5 +1,5 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml"<%= XG_LanguageHelper::isCustomLocale(XG_LOCALE) ? '' : ' xml:lang="' . mb_substr(XG_LOCALE, 0, 2) . '"' %>>
+<html xmlns="http://www.w3.org/1999/xhtml"<?= XG_LanguageHelper::isCustomLocale(XG_LOCALE) ? '' : ' xml:lang="' . mb_substr(XG_LOCALE, 0, 2) . '"' ?>>
 <?php /* NF_Controller::showBoundaryComments(); */ ?>
 <head>
 <?php
@@ -15,23 +15,23 @@ if ($this->isMainPage && $this->tagline) {
 }
 ?>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title><%= $title %></title>
+    <title><?= $title ?></title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="SHORTCUT ICON" href="/favicon.ico" type="image/x-icon" />
 <?php
 if ($this->metaDescription !== false) { ?>
-    <meta name="description" content="<%= $this->metaDescription /*already quoted*/ %>" />
+    <meta name="description" content="<?= $this->metaDescription /*already quoted*/ ?>" />
 <?php
 }
 if ($this->metaKeywords !== false) { ?>
-    <meta name="keywords" content="<%= $this->metaKeywords /*already quoted*/ %>" />
+    <meta name="keywords" content="<?= $this->metaKeywords /*already quoted*/ ?>" />
 <?php
 }
 if ($this->showFacebookMeta) { ?>
-    <meta name="title" content="<%= $title %>" />
+    <meta name="title" content="<?= $title ?>" />
     <?php
     if (! is_null($this->facebookPreviewImage)) { ?>
-        <link rel="image_src" href="<%= xnhtmlentities($this->facebookPreviewImage) %>" />
+        <link rel="image_src" href="<?= xnhtmlentities($this->facebookPreviewImage) ?>" />
     <?php }
 }
 /* Anything added to the default replacement section should go before
@@ -64,7 +64,7 @@ if (!$this->noHead) {
 }
 
 ?>
-    <link rel="stylesheet" type="text/css" media="screen,projection" href="<%= XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/common.css')) %>" />
+    <link rel="stylesheet" type="text/css" media="screen,projection" href="<?= XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/common.css')) ?>" />
 <?php
 $cssMedia = 'screen,projection';
 if (is_array($this->moduleCssFiles)) {
@@ -74,33 +74,33 @@ if (is_array($this->moduleCssFiles)) {
 }
 // This is the default CSS replacement section after <ning:head/> (BAZ-8228) [ywh 2008-06-25]
 echo XG_App::cssSectionMarker(); ?>
-<link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= xnhtmlentities(XG_Version::addXnVersionParameter($this->typographyCssUrl)) %>">
+<link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= xnhtmlentities(XG_Version::addXnVersionParameter($this->typographyCssUrl)) ?>">
 <?php
 if (! $this->profileThemeCssUrl) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<?php echo XG_Version::addXnVersionParameter($this->userCssFilename) ?>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?php echo XG_Version::addXnVersionParameter($this->userCssFilename) ?>" />
 <?php
 }
 if (! $this->profileThemeCssUrl && $this->includeCustomCss) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= XG_Version::addXnVersionParameter($this->customCssUrl) %>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= XG_Version::addXnVersionParameter($this->customCssUrl) ?>" />
 <?php
 }
 $darkNingbarTextUserAttribute = XG_App::widgetAttributeName(W_Cache::getWidget('profiles'), 'darkNingbarText');
 if (!$this->userObject && $this->_widget->config['darkNingbarText']) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= XG_Version::addXnVersionParameter('/xn_resources/widgets/index/css/ningbar-invert.css') %>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= XG_Version::addXnVersionParameter('/xn_resources/widgets/index/css/ningbar-invert.css') ?>" />
 <?php
 } elseif ($this->userObject && ! mb_strlen($this->userObject->my->$darkNingbarTextUserAttribute) && $this->_widget->config['darkNingbarText']) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= XG_Version::addXnVersionParameter('/xn_resources/widgets/index/css/ningbar-invert.css') %>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= XG_Version::addXnVersionParameter('/xn_resources/widgets/index/css/ningbar-invert.css') ?>" />
 <?php
 } elseif ($this->userObject && $this->userObject->my->$darkNingbarTextUserAttribute) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= XG_Version::addXnVersionParameter('/xn_resources/widgets/index/css/ningbar-invert.css') %>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= XG_Version::addXnVersionParameter('/xn_resources/widgets/index/css/ningbar-invert.css') ?>" />
 <?php
 }
 if ($this->profileThemeCssUrl) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= xnhtmlentities($this->profileThemeCssUrl) %>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= xnhtmlentities($this->profileThemeCssUrl) ?>" />
 <?php
 }
 if ($this->profileCustomCssUrl) { ?>
-    <link rel="stylesheet" type="text/css" media="<%=$cssMedia%>" href="<%= xnhtmlentities($this->profileCustomCssUrl) %>" />
+    <link rel="stylesheet" type="text/css" media="<?=$cssMedia?>" href="<?= xnhtmlentities($this->profileCustomCssUrl) ?>" />
 <?php
 }
 if (! $this->hideAdColors && ! XG_App::runOwnAds()) { Index_AppearanceHelper::outputAdInitScript($this->userObject); } ?>
@@ -126,7 +126,7 @@ if (!$this->hideNingbar) {
 <?php }
 $reqRoute = XG_App::getRequestedRoute();
 ?>
-<div id="xg" class="<%= $this->xgDivClass %> xg_widget_<%=$reqRoute['widgetName']%> xg_widget_<%=$reqRoute['widgetName']%>_<%=$reqRoute['controllerName']%> xg_widget_<%=$reqRoute['widgetName']%>_<%=$reqRoute['controllerName']%>_<%=$reqRoute['actionName']%>">
+<div id="xg" class="<?= $this->xgDivClass ?> xg_widget_<?=$reqRoute['widgetName']?> xg_widget_<?=$reqRoute['widgetName']?>_<?=$reqRoute['controllerName']?> xg_widget_<?=$reqRoute['widgetName']?>_<?=$reqRoute['controllerName']?>_<?=$reqRoute['actionName']?>">
     <div id="xg_head">
         <?php
         if ($this->displayLaunchBar) {
@@ -137,7 +137,7 @@ $reqRoute = XG_App::getRequestedRoute();
         if ($this->displayHeader) { ?>
             <div id="xg_masthead">
                 <p id="xg_sitename"><a id="application_name_header_link" href="/"><?php if ($this->logoImage) { echo '<img src="' . $this->logoImage . '" alt="' . $this->app->name . '">'; } else { echo $this->app->name; } ?></a></p>
-                <?php if ($this->tagline) { ?><p id="xg_sitedesc"><%= $this->tagline %></p><?php } ?>
+                <?php if ($this->tagline) { ?><p id="xg_sitedesc"><?= $this->tagline ?></p><?php } ?>
             </div>
             <div id="xg_navigation" <?php if ($this->hideNavigation) echo 'class="hidden"' ?>>
                 <ul>

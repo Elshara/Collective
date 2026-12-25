@@ -48,18 +48,18 @@ if ($share) {
                 <td>
                     <?php
                     if ($body) { ?>
-                        <p><%= nl2br(xnhtmlentities($body)) %></p>
+                        <p><?= nl2br(xnhtmlentities($body)) ?></p>
                     <?php
                     } ?>
-                    <p><%= $clickMessage %>
-                        <a href="<%= xnhtmlentities($url) %>"><%= xnhtmlentities($url) %></a></p>
+                    <p><?= $clickMessage ?>
+                        <a href="<?= xnhtmlentities($url) ?>"><?= xnhtmlentities($url) ?></a></p>
                 </td>
-                <td class="picture"><img align="right" <%= $imgHeightWidth %> src="<%= xnhtmlentities($imgSrc) %>" alt="<%= $imgAlt %>"></td>
+                <td class="picture"><img align="right" <?= $imgHeightWidth ?> src="<?= xnhtmlentities($imgSrc) ?>" alt="<?= $imgAlt ?>"></td>
             </tr>
         </table>
         <p class="smallprint"><small>
             <?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-            <%= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) %><br />
-            <a href="<%= $unsubUrl %>"><%= $unsubUrl %></a>
+            <?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
+            <a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
         </small></p>
     </div>

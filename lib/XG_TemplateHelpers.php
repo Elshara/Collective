@@ -285,7 +285,7 @@ function xg_username($p) {
 
 // See Web Design Group, "HTML 4 Block-Level Elements", http://htmlhelp.com/reference/html40/block.html  [Jon Aquino 2007-03-31]
 // Keep this list in sync with xg.shared.util.nl2br [Jon Aquino 2007-04-02]
-define(XG_BLOCK_LEVEL_ELEMENT_PATTERN, '(?:OBJECT|EMBED|PARAM|APPLET|IFRAME|SCRIPT|BR|ADDRESS|BLOCKQUOTE|CENTER|DIR|DIV|DL|FIELDSET|FORM|H1|H2|H3|H4|H5|H6|HR|ISINDEX|MENU|NOFRAMES|NOSCRIPT|OL|P|PRE|TABLE|UL|DD|DT|FRAMESET|LI|TBODY|TD|TFOOT|TH|THEAD|TR)');
+define('XG_BLOCK_LEVEL_ELEMENT_PATTERN', '(?:OBJECT|EMBED|PARAM|APPLET|IFRAME|SCRIPT|BR|ADDRESS|BLOCKQUOTE|CENTER|DIR|DIV|DL|FIELDSET|FORM|H1|H2|H3|H4|H5|H6|HR|ISINDEX|MENU|NOFRAMES|NOSCRIPT|OL|P|PRE|TABLE|UL|DD|DT|FRAMESET|LI|TBODY|TD|TFOOT|TH|THEAD|TR)');
 
 /**
  * Replaces newlines with <br />s, except on lines with certain HTML elements like <p>
@@ -338,7 +338,7 @@ function xg_avatar($p, $size, $imageClass = 'photo', $imageAttributes = '', $ima
             $screenName = $p->contributorName;
         }
     ?>
-        <span class="xg_avatar"><a class="fn url" href="<%= xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenName)) %>"  title="<%= xnhtmlentities(xg_username($p)) %>"><%= $image %></a></span>
+        <span class="xg_avatar"><a class="fn url" href="<?= xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenName)) ?>"  title="<?= xnhtmlentities(xg_username($p)) ?>"><?= $image ?></a></span>
     <?php
     } elseif ($imageOnly) {
         echo $image;
@@ -1208,20 +1208,20 @@ function xg_tag_links($tags, $url, $max = null, $showMoreLinkIfNeeded = false) {
  */
 function xg_map_it_link($args) {
     XG_App::ningLoaderRequire('xg.shared.MapItLink'); ?>
-    <div class="locationMap" dojoType="MapItLink" _locationInputId="<%= $args['locationInputId'] %>" _open="<%= mb_strlen($args['latitude']['value']) ? 'true' : 'false' %>">
-        <a href="#"><%= xg_html('MAP_IT') %></a>
+    <div class="locationMap" dojoType="MapItLink" _locationInputId="<?= $args['locationInputId'] ?>" _open="<?= mb_strlen($args['latitude']['value']) ? 'true' : 'false' ?>">
+        <a href="#"><?= xg_html('MAP_IT') ?></a>
         <div class="mapbox xg_lightborder" style="display:none;">
             <div class="errordesc" style="display:none"></div>
             <div style="width:205px; height:205px;"></div>
             <p>
                 <input type="text" class="textfield" />&nbsp;
-                <input type="button" class="button" value="<%= xg_html('FIND') %>" />
+                <input type="button" class="button" value="<?= xg_html('FIND') ?>" />
             </p>
         </div>
-        <input type="hidden" name="<%= xnhtmlentities($args['latitude']['name']) %>" id="<%= xnhtmlentities($args['latitude']['id']) %>" value="<%= xnhtmlentities($args['latitude']['value'] ? $args['latitude']['value'] : 25) %>"/>
-        <input type="hidden" name="<%= xnhtmlentities($args['longitude']['name']) %>" id="<%= xnhtmlentities($args['longitude']['id']) %>" value="<%= xnhtmlentities($args['longitude']['value'] ? $args['longitude']['value'] : -40) %>"/>
-        <input type="hidden" name="<%= xnhtmlentities($args['zoomLevel']['name']) %>" id="<%= xnhtmlentities($args['zoomLevel']['id']) %>" value="<%= xnhtmlentities($args['zoomLevel']['value'] ? $args['zoomLevel']['value'] : 1) %>"/>
-        <input type="hidden" name="<%= xnhtmlentities($args['locationType']['name']) %>" value="<%= mb_strlen($args['latitude']['value']) ? 'latlng' : 'skip' %>"/>
+        <input type="hidden" name="<?= xnhtmlentities($args['latitude']['name']) ?>" id="<?= xnhtmlentities($args['latitude']['id']) ?>" value="<?= xnhtmlentities($args['latitude']['value'] ? $args['latitude']['value'] : 25) ?>"/>
+        <input type="hidden" name="<?= xnhtmlentities($args['longitude']['name']) ?>" id="<?= xnhtmlentities($args['longitude']['id']) ?>" value="<?= xnhtmlentities($args['longitude']['value'] ? $args['longitude']['value'] : -40) ?>"/>
+        <input type="hidden" name="<?= xnhtmlentities($args['zoomLevel']['name']) ?>" id="<?= xnhtmlentities($args['zoomLevel']['id']) ?>" value="<?= xnhtmlentities($args['zoomLevel']['value'] ? $args['zoomLevel']['value'] : 1) ?>"/>
+        <input type="hidden" name="<?= xnhtmlentities($args['locationType']['name']) ?>" value="<?= mb_strlen($args['latitude']['value']) ? 'latlng' : 'skip' ?>"/>
     </div>
 <?php
 }
@@ -1279,13 +1279,13 @@ function xg_rating_image($rating) {
 function xg_rating_widget($rating, $setRatingUrl, $resultId = '', $setRatingId=null) {
     XG_App::ningLoaderRequire('xg.shared.StarRater');
     if (! $rating) { $rating = 0; } ?>
-    <ul class="rating-small easyclear" dojoType="StarRater" _rating="<%= $rating %>" _resultId="<%=xnhtmlentities($resultId)%>" _setRatingUrl="<%= xnhtmlentities($setRatingUrl) %>" _setRatingId="<%= xnhtmlentities($setRatingId) %>" _isPending="<%= User::isPending(XN_Profile::current()) ? 'true' : 'false' %>">
-        <li class="current" style="width: <%= $rating * 13 %>px;"><%= xg_html('CURRENTLY_N_STARS', $rating) %></li>
-        <li><a class="stars1" title="<%= xg_html('N_STARS_OUT_OF_5', 1) %>" href="#">1</a></li>
-        <li><a class="stars2" title="<%= xg_html('N_STARS_OUT_OF_5', 2) %>" href="#">2</a></li>
-        <li><a class="stars3" title="<%= xg_html('N_STARS_OUT_OF_5', 3) %>" href="#">3</a></li>
-        <li><a class="stars4" title="<%= xg_html('N_STARS_OUT_OF_5', 4) %>" href="#">4</a></li>
-        <li><a class="stars5" title="<%= xg_html('N_STARS_OUT_OF_5', 5) %>" href="#">5</a></li>
+    <ul class="rating-small easyclear" dojoType="StarRater" _rating="<?= $rating ?>" _resultId="<?=xnhtmlentities($resultId)?>" _setRatingUrl="<?= xnhtmlentities($setRatingUrl) ?>" _setRatingId="<?= xnhtmlentities($setRatingId) ?>" _isPending="<?= User::isPending(XN_Profile::current()) ? 'true' : 'false' ?>">
+        <li class="current" style="width: <?= $rating * 13 ?>px;"><?= xg_html('CURRENTLY_N_STARS', $rating) ?></li>
+        <li><a class="stars1" title="<?= xg_html('N_STARS_OUT_OF_5', 1) ?>" href="#">1</a></li>
+        <li><a class="stars2" title="<?= xg_html('N_STARS_OUT_OF_5', 2) ?>" href="#">2</a></li>
+        <li><a class="stars3" title="<?= xg_html('N_STARS_OUT_OF_5', 3) ?>" href="#">3</a></li>
+        <li><a class="stars4" title="<?= xg_html('N_STARS_OUT_OF_5', 4) ?>" href="#">4</a></li>
+        <li><a class="stars5" title="<?= xg_html('N_STARS_OUT_OF_5', 5) ?>" href="#">5</a></li>
     </ul>
 <?php
 }

@@ -287,7 +287,7 @@ class Index_ColorHelper {
 	        $this->b=Index_ColorHelper::bound_value($b,0,255);
 	    }
 	    function set_from_rgbhex($hex) {
-	        $delta=((mb_strlen($hex)==7)&&($hex{0}=="#"))?1:0;
+	        $delta=((mb_strlen($hex)==7)&&($hex[0]=="#"))?1:0;
 	        $this->set_from_rgb(hexdec(mb_substr($hex,$delta,2)),
 	                            hexdec(mb_substr($hex,$delta+2,2)),
 	                            hexdec(mb_substr($hex,$delta+4,2)));

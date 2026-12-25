@@ -173,7 +173,7 @@ class Photo_SecurityHelper {
      *
      *  @return Events_BulkHelper   the BulkHelper, or a mock object for testing
      */
-    private function instance() {
+    private static function instance() {
         if (! self::$instance) { self::$instance = new Photo_SecurityHelper(); }
         return self::$instance;
     }

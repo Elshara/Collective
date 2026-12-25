@@ -7,8 +7,8 @@
                 } else { ?>
                     <div class="xg_module_body pad">
                         <div class="easyclear">
-                            <h3 class="left"><%= xnhtmlentities($title) %></h3>
-                            <p class="right"><strong><%= $this->noBack ? '<a href="#" onclick="if(window.opener)window.opener.focus(); window.close();return false;">' . xg_html('CLOSE') . '</a>' : xg_html('LARR_BACK', 'href="' . xnhtmlentities($this->previousUrl) . '"') %></strong></p>
+                            <h3 class="left"><?= xnhtmlentities($title) ?></h3>
+                            <p class="right"><strong><?= $this->noBack ? '<a href="#" onclick="if(window.opener)window.opener.focus(); window.close();return false;">' . xg_html('CLOSE') . '</a>' : xg_html('LARR_BACK', 'href="' . xnhtmlentities($this->previousUrl) . '"') ?></strong></p>
                         </div>
                         <?php echo Index_AuthorizationHelper::privacyPolicyHtml($this->previousUrl); ?>
                     </div>

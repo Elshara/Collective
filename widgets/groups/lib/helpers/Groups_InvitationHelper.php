@@ -11,7 +11,7 @@ class Groups_InvitationHelper {
      *  @param      $group	object	Group
      *  @return     hash
      */
-    public function getMessageParts($group) {
+    public static function getMessageParts($group) {
         $messageParts = XG_MessageHelper::getDefaultMessageParts();
         if (XN_Profile::current()->screenName == $group->contributorName) {
             $messageParts[xg_html('GROUP_DESCRIPTION')] = $group->description;

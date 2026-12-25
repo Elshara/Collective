@@ -3,13 +3,13 @@
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
 			<?php XG_PageHelper::subMenu(Photo_HtmlHelper::subMenu($this->_widget)) ?>
-			<%= xg_headline($title, array('count' => $this->totalUsers))%>
+			<?= xg_headline($title, array('count' => $this->totalUsers))?>
             <?php
             if (count($this->users) == 0 && !isset($this->searchFor)) { ?>
                 <div class="xg_module">
                     <div class="xg_module_body">
-                        <p><%= xg_html('NOBODY_HAS_ADDED_PHOTOS') %></p>
-                        <p class="buttongroup"><a <%= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('photo', XG_MediaUploaderHelper::action())) %> class="button"><%= xg_html('ADD_PHOTOS') %></a></p>
+                        <p><?= xg_html('NOBODY_HAS_ADDED_PHOTOS') ?></p>
+                        <p class="buttongroup"><a <?= XG_JoinPromptHelper::promptToJoin($this->_buildUrl('photo', XG_MediaUploaderHelper::action())) ?> class="button"><?= xg_html('ADD_PHOTOS') ?></a></p>
                     </div>
                 </div>
             <?php

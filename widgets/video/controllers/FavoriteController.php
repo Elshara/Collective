@@ -58,7 +58,7 @@ class Video_FavoriteController extends W_Controller {
                 unset($_SESSION[$_GET['after']]);
                 $this->redirectTo('show', 'video', '?id=' . $_GET['videoId']);
             }else{
-                Video_JsonHelper::outputAndExit(array(html => xg_html('FAVORITE_OF_N_PEOPLE', $video->my->favoritedCount)));
+                Video_JsonHelper::outputAndExit(array('html' => xg_html('FAVORITE_OF_N_PEOPLE', $video->my->favoritedCount)));
             }
         } catch (Exception $e) {
             Video_JsonHelper::handleExceptionInAjaxCall($e);
@@ -83,7 +83,7 @@ class Video_FavoriteController extends W_Controller {
             $video->my->favoritedCount = ($video->my->favoritedCount > 0 ? $video->my->favoritedCount - 1 : 0);
             $video->removeFavoriter($this->_user->screenName);
             $video->save();
-            Video_JsonHelper::outputAndExit(array(html => $video->my->favoritedCount ? xg_html('FAVORITE_OF_N_PEOPLE', $video->my->favoritedCount) : ''));
+            Video_JsonHelper::outputAndExit(array('html' => $video->my->favoritedCount ? xg_html('FAVORITE_OF_N_PEOPLE', $video->my->favoritedCount) : ''));
         } catch (Exception $e) {
             Video_JsonHelper::handleExceptionInAjaxCall($e);
         }

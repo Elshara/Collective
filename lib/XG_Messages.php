@@ -917,7 +917,7 @@ class XG_Message_AdminWithCopy extends XG_Message {
      *
      * @return string  metadata suitable for inclusion as part of the message body.
      */
-    protected function additionalInformation() {
+    protected static function additionalInformation() {
         $name = XG_UserHelper::getFullName(XN_Profile::current());
         $name .= $name ? ' (' . XN_Profile::current()->screenName . ')' : XN_Profile::current()->screenName;
         return "\n"

@@ -57,7 +57,7 @@ class  XG_ActivityHelper {
      * Returns the most recent updates for a given user screenname
      *
      * */
-    public function getUserActivityLog($screenname = null, $begin = 0, $end = 100, $ids = null, $contentId = null, $order = 'desc', $onlypublic = false, $isOwnedByCurrentUser=false) {
+    public static function getUserActivityLog($screenname = null, $begin = 0, $end = 100, $ids = null, $contentId = null, $order = 'desc', $onlypublic = false, $isOwnedByCurrentUser=false) {
         $query = XG_Query::create('Content')
                          ->filter('owner')
                          ->filter('type', '=', 'ActivityLogItem')
@@ -118,7 +118,7 @@ class  XG_ActivityHelper {
     /**
     * check to see if the network should log a particular activity or not and creates one if yes
     **/
-    public function logActivityIfEnabled($category, $subcategory=null, $members=null, $contents=null, $message=null, $widgetName=null, $title=null, $link=null, $save = true){
+    public static function logActivityIfEnabled($category, $subcategory=null, $members=null, $contents=null, $message=null, $widgetName=null, $title=null, $link=null, $save = true){
         // TODO: Perhaps in the future, instead of calling this function from various places,
         // call it from one place: ActivityLogItem::beforeSave().  [Jon Aquino 2007-08-29]
 
@@ -260,7 +260,7 @@ class  XG_ActivityHelper {
     * example matrix of the document "Activity log (Dashboard) Implementation" (clearspace)
     * Returns the combined item if the merge was possible or FALSE if the two items cannott be grouped
     **/
-    public function combineItems($item1, $item2) {
+    public static function combineItems($item1, $item2) {
         if ((time() - strtotime($item2->createdDate)) > 86400) {
             return false;
         }
@@ -336,7 +336,7 @@ class  XG_ActivityHelper {
     /**
     * run through the items and combine consecutive similar entries (2 or more photos from the same user in a row for instance)
     **/
-    public function mergeSimilar($logItems) {
+    public static function mergeSimilar($logItems) {
         if (count($logItems) > 1){
             $combinedItems = array(current($logItems));
             while( $nextItem = next($logItems) ) {
@@ -359,7 +359,7 @@ class  XG_ActivityHelper {
     *  this is a temporary list of the combined items ids to be used in case the owner wants
     *  to delete the combined activity item (delete all the individual items contained in the combined item)
     **/
-    public function createTempIdList(&$item1, &$item2) {
+    public static function createTempIdList(&$item1, &$item2) {
         try{
             $item1->my->tempIdList  = ($item1->my->tempIdList) ? $item1->my->tempIdList : $item1->id;
             $item2->my->tempIdList  = ($item2->my->tempIdList) ? $item2->my->tempIdList : $item2->id;

@@ -11,7 +11,7 @@ class Video_ImportHelper {
      *  @param      $url   string    Page URL
      *  @return     hash | NULL
      */
-    public function parseVideoUrl($url) {
+    public static function parseVideoUrl($url) {
         $contents = file_get_contents($url);
         $info = array();
 

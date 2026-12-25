@@ -11,7 +11,7 @@ class Events_InvitationHelper {
      *  @param      $event	object	Event
      *  @return     hash
      */
-    public function getMessageParts($event) {
+    public static function getMessageParts($event) {
         $messageParts = XG_MessageHelper::getDefaultMessageParts();
         if (XN_Profile::current()->screenName == $event->contributorName) {
             $messageParts[xg_html('EVENT_TITLE')] = $event->title;

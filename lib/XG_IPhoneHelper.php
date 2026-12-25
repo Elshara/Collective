@@ -81,7 +81,7 @@ class XG_IPhoneHelper {
         if ($page > 1) {
         	$url = xg_url(XG_HttpHelper::currentUrl(), array('page' => $page-1));
         	$linkText = $linkText ? $linkText : xg_html('PREVIOUS_X_ITEMS', $pageSize);	?>
-            <li class="previous" onclick="return window.location = '<%= $url %>';"><%= $linkText %></li>
+            <li class="previous" onclick="return window.location = '<?= $url ?>';"><?= $linkText ?></li>
         <?php
         }
     }
@@ -98,7 +98,7 @@ class XG_IPhoneHelper {
         if ($showNextLink) {
         	$url = xg_url(XG_HttpHelper::currentUrl(), array('page' => $page+1));
         	$linkText = $linkText ? $linkText : xg_html('NEXT_X_ITEMS', $pageSize); ?>
-        	<li class="more" onclick="return window.location = '<%= $url %>';"><%= $linkText %></li>
+        	<li class="more" onclick="return window.location = '<?= $url ?>';"><?= $linkText ?></li>
         <?php
         }
     }
@@ -171,14 +171,14 @@ class XG_IPhoneHelper {
         foreach ($args as $key => $value) { ${$key} = $value; }
         if ($_GET['test_empty']) { $objects = $featuredObjects = array(); $numObjects = 0; }
         if (self::getPageNumber() > 1) { ?>
-        	<ul class="list <%= $cssInfix %>">
+        	<ul class="list <?= $cssInfix ?>">
         	<?php XG_IPhoneHelper::previousPage($pageSize); ?>
         	</ul>
         <?php
         }
         if (count($featuredObjects) && ! mb_strlen($_GET['q'])) { ?>
-            <ul class="list <%= $cssInfix %>">
-              <li class="title"><%= xnhtmlentities($featuredTitleText) %></li>
+            <ul class="list <?= $cssInfix ?>">
+              <li class="title"><?= xnhtmlentities($featuredTitleText) ?></li>
             <?php
             foreach($featuredObjects as $object) {
                 W_Content::create($object)->render('featuredListItem_iphone', array(XG_LangHelper::lcfirst($object->type) => $object));
@@ -190,13 +190,13 @@ class XG_IPhoneHelper {
             if ($numObjects > 0 && mb_strlen($_GET['q'])) { $titleHtml = xg_html('SEARCH_RESULTS_N', $numObjects); }
             if ($numObjects == 0 && mb_strlen($_GET['q'])) { $titleHtml = xg_html('NO_RESULTS_FOR_SEARCH_TERM', xnhtmlentities($_GET['q'])); } ?>
             <ul>
-              <li class="title"><%= $titleHtml %></li>
+              <li class="title"><?= $titleHtml ?></li>
             </ul>
         <?php
         }
         ?>
 
-        <ul class="list <%= $cssInfix %>">
+        <ul class="list <?= $cssInfix ?>">
             <?php
             foreach ($objects as $object) {
                 W_Content::create($object)->render('listItem_iphone', array(XG_LangHelper::lcfirst($object->type) => $object));
@@ -222,8 +222,8 @@ class XG_IPhoneHelper {
 			return;
 		}
 ?>
-		<div id="compose_error" class="msg error"<%=$errors ? '' : ' style="display:none"'%>>
-			<h2><%= xg_html('OOPS') %></h2>
+		<div id="compose_error" class="msg error"<?=$errors ? '' : ' style="display:none"'?>>
+			<h2><?= xg_html('OOPS') ?></h2>
 			<?php foreach ($errors as $error) echo "<p>$error</p>"; ?>
 		</div>
 <?php

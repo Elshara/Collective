@@ -7,7 +7,7 @@
 $my = $this->_user->screenName == $screenName; ?>
 <div class="xg_module">
     <div class="xg_module_body">
-        <h3><%= $my ? xg_html('MY_FRIENDS') : xg_html('XS_FRIENDS', xnhtmlentities(Video_FullNameHelper::fullName($screenName))) %></h3>
+        <h3><?= $my ? xg_html('MY_FRIENDS') : xg_html('XS_FRIENDS', xnhtmlentities(Video_FullNameHelper::fullName($screenName))) ?></h3>
         <?php
         foreach ($friends as $friend) { ?>
             <dl class="vcard">
@@ -15,7 +15,7 @@ $my = $this->_user->screenName == $screenName; ?>
                 <dd>
                     <?php
                     if (Video_UserHelper::get($friend, 'videoCount')) { ?>
-                        <a href="<%= xnhtmlentities($this->_buildUrl('user', 'show', array('screenName' => $friend->title))) %>"><%= xg_html('VIEW_VIDEOS') %></a>
+                        <a href="<?= xnhtmlentities($this->_buildUrl('user', 'show', array('screenName' => $friend->title))) ?>"><?= xg_html('VIEW_VIDEOS') ?></a>
                     <?php
                     } ?>
                 </dd>
@@ -26,7 +26,7 @@ $my = $this->_user->screenName == $screenName; ?>
     <?php
     if ($showViewFriendsLink) { ?>
         <div class="xg_module_foot">
-            <p class="right"><a href="<%= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('friend','list',array('user' => $screenName))) %>"><%= $my ? xg_html('VIEW_ALL_MY_FRIENDS') : xg_html('VIEW_ALL_XS_FRIENDS', xnhtmlentities(Video_FullNameHelper::fullName($screenName))) %></a></p>
+            <p class="right"><a href="<?= xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('friend','list',array('user' => $screenName))) ?>"><?= $my ? xg_html('VIEW_ALL_MY_FRIENDS') : xg_html('VIEW_ALL_XS_FRIENDS', xnhtmlentities(Video_FullNameHelper::fullName($screenName))) ?></a></p>
         </div>
     <?php
     } ?>

@@ -1,16 +1,16 @@
 <div class="xg_module module_about">
     <div class="xg_module_head">
-        <h2><%= xg_html('ABOUT_X', $this->app->name, 'left photo') %></h2>
+        <h2><?= xg_html('ABOUT_X', $this->app->name, 'left photo') ?></h2>
     </div>
     <div class="xg_module_body xg_module_ning">
         <p class="vcard small">
-            <%= xg_avatar($this->owner, 48) %>
-            <span class="fn"><%= xg_userlink($this->owner) %></span>
-            <%= xg_html('CREATED_THIS_SOCIAL_NETWORK') %>
+            <?= xg_avatar($this->owner, 48) ?>
+            <span class="fn"><?= xg_userlink($this->owner) ?></span>
+            <?= xg_html('CREATED_THIS_SOCIAL_NETWORK') ?>
         </p>
         <?php
         if (! XG_App::protectYourNetwork()) { ?>
-            <p class="clear small"><a href="<%= $this->cloneLink %>"><%= xg_html('CREATE_YOUR_OWN') %></a></p>
+            <p class="clear small"><a href="<?= $this->cloneLink ?>"><?= xg_html('CREATE_YOUR_OWN') ?></a></p>
         <?php
         } ?>
     </div>
@@ -33,8 +33,8 @@
           }
     ?>
     <div class="xg_module_body">
-      Last updated <%= xg_elapsed_time(date('c', filemtime($_SERVER['DOCUMENT_ROOT'] . '/lib/XG_Version.php'))) %>
-      from revision <%= $revision %> in <%= $branch %>
+      Last updated <?= xg_elapsed_time(date('c', filemtime($_SERVER['DOCUMENT_ROOT'] . '/lib/XG_Version.php'))) ?>
+      from revision <?= $revision ?> in <?= $branch ?>
     </div>
     <?php } ?>
 </div>

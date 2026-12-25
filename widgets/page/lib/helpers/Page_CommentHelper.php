@@ -18,7 +18,7 @@ class Page_CommentHelper {
      * @param $sort string  "threaded" (ordered for display in a tree structure) or "mostRecent"
      * @return XN_Query  The new query object
      */
-    public function createQuery($pageId, $begin, $end, $sort = 'threaded') {
+    public static function createQuery($pageId, $begin, $end, $sort = 'threaded') {
         // TODO: Use XG_CommentHelper::createQuery, if it is equivalent [Jon Aquino 2008-02-23]
         if (! ($sort == 'threaded' || $sort == 'mostRecent')) { throw new Exception('Assertion failed'); }
         $query = XN_Query::create('Content');

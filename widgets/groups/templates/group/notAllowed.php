@@ -16,7 +16,7 @@ xg_header(W_Cache::current('W_Widget')->dir, xg_text('GROUPS'), null, array('met
     ob_end_clean();
     if ($aboutBoxHtml) { ?>
         <div class="xg_column xg_span-16 first-child">
-            <%= $aboutBoxHtml %>
+            <?= $aboutBoxHtml ?>
         </div>
     <?php
     } ?>

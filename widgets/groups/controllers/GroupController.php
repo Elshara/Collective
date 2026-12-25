@@ -707,7 +707,7 @@ class Groups_GroupController extends XG_GroupEnabledController {
      * @param W_Content the group
      * @return $activeModules array of named options which are on.
      */
-     public function getGroupDisplayOptions($group) {
+     public static function getGroupDisplayOptions($group) {
         $activeModules = array('html'=>'','forum'=>'','feed'=>'','groups'=>'');
         $xglayout = XG_Layout::load($group->id, 'groups');
         $layout = $xglayout->getLayout();
@@ -725,14 +725,14 @@ class Groups_GroupController extends XG_GroupEnabledController {
       * @param W_Content the group
       * @return void
       */
-    private function setGroupDisplayOptions($group, $_POST) {
+    private function setGroupDisplayOptions($group, $postVariables) {
         $activeModules = array('html'=>'','forum'=>'','feed'=>'','groups'=>'');
         $xglayout = XG_Layout::load($group->id, 'groups');
         $layout = $xglayout->getLayout();
         $xpath = new DOMXPath($layout);
         $xPathActive = $xpath->query('//module[@isActive]');
         foreach ($xPathActive as $module) {
-            $isActive = $_POST[$module->getAttribute('widgetName') . 'Active'] == 'yes' ? true : false;
+            $isActive = $postVariables[$module->getAttribute('widgetName') . 'Active'] == 'yes' ? true : false;
             if ($isActive) {
                 $module->setAttribute('isActive','1');
             } else {

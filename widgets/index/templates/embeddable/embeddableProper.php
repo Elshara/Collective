@@ -8,12 +8,12 @@ $flashBody = '<embed src="' . xnhtmlentities($this->swfUrl) . '"
 if ($this->internal) {
 	$id = 'embedRenderDiv' . rand();
 ?>
-<div id="<%=$id%>" style="width:<%= $this->width %>; height:<%= $this->height %>px;"></div>
+<div id="<?=$id?>" style="width:<?= $this->width ?>; height:<?= $this->height ?>px;"></div>
 <script type="text/javascript">
 xg.addOnRequire(function() {
 	setTimeout(function() {
-		embedDiv = dojo.byId('<%=$id%>');
-		embedDiv.innerHTML = <%=json_encode($flashBody)%>;
+		embedDiv = dojo.byId('<?=$id?>');
+		embedDiv.innerHTML = <?=json_encode($flashBody)?>;
 	},250);
 });
 </script>
@@ -22,7 +22,7 @@ xg.addOnRequire(function() {
 	echo $flashBody;
 }
 if ($this->footerLinkUrl) { ?>
-    <br /><small><a href="<%= xnhtmlentities($this->footerLinkUrl) %>"><%= $this->footerLinkHtml %></a></small><br />
+    <br /><small><a href="<?= xnhtmlentities($this->footerLinkUrl) ?>"><?= $this->footerLinkHtml ?></a></small><br />
 <?php
 }
 ?>

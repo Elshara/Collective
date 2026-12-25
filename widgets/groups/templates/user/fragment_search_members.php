@@ -8,11 +8,11 @@
 <p class="right">
     <small>
         <form method="get" style="display: inline">
-        <input type="text" class="textfield" name="q" value="<%= xnhtmlentities($_GET['q']) %>" />
-        <input type="submit" class="button" value="<%= xg_html('SEARCH') %>" />
+        <input type="text" class="textfield" name="q" value="<?= xnhtmlentities($_GET['q']) ?>" />
+        <input type="submit" class="button" value="<?= xg_html('SEARCH') ?>" />
         </form>
         <form method="get" style="display: inline">
-        <input type="submit" class="button" value="<%= xg_html('SHOW_ALL') %>" />
+        <input type="submit" class="button" value="<?= xg_html('SHOW_ALL') ?>" />
         </form>
     </small>
 </p>

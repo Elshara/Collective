@@ -47,8 +47,8 @@ if(!$_GET['feed_url']) {
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-            <h1 style="margin-bottom:0.2em"><%= xnhtmlentities($title) %></h1>
-            <p style="margin-bottom:2em"><strong>&#171; <a href="<%= xnhtmlentities(($internal_referrer)?$referrer:$this->parentPage) %>"><%= xnhtmlentities($this->parentLinkText) %></a></strong></p>
+            <h1 style="margin-bottom:0.2em"><?= xnhtmlentities($title) ?></h1>
+            <p style="margin-bottom:2em"><strong>&#171; <a href="<?= xnhtmlentities(($internal_referrer)?$referrer:$this->parentPage) ?>"><?= xnhtmlentities($this->parentLinkText) ?></a></strong></p>
         </div>
         <div class="xg_4col first-child" style="text-align:center">
             <?php
@@ -62,7 +62,7 @@ if(!$_GET['feed_url']) {
             $playerHtml = trim(ob_get_contents());
             ob_end_clean();
             ?>
-            <p class="loading"><%= xg_html('LOADING') %></p>
+            <p class="loading"><?= xg_html('LOADING') ?></p>
             <input type="hidden" id="playerHtml" value="<?php echo xnhtmlentities(preg_replace('/\s+/u', ' ', $playerHtml)) ?>" />
         </div>
     </div>

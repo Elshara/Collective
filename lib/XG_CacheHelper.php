@@ -42,7 +42,7 @@ class XG_CacheHelper {
      * Retrieves the cache entry with the given ID. If it doesn't exist,
      * or is older than the maxAge, returns null.
      */
-    public function getProper($id) {
+    public static function getProper($id) {
         $data = XN_Cache::get($id);
         if ($data) { $data = unserialize($data); }
         if ($data && $data['expires'] < time()) { $data = null; }
@@ -58,7 +58,7 @@ class XG_CacheHelper {
      * @param $payload mixed  the contents of the cache entry
      * @see get
      */
-    public function put($id, $labels, $maxAge, $payload) {
+    public static function put($id, $labels, $maxAge, $payload) {
         $data = array('expires' => time() + $maxAge, 'payload' => $payload);
         XN_Cache::put($id, serialize($data), $labels);
     }

@@ -2,23 +2,23 @@
     <div id="xg_body">
         <div class="xg_colgroup">
             <div class="xg_3col first-child">
-				<%= xg_headline(xg_text('MEMBERS'))%>
+				<?= xg_headline(xg_text('MEMBERS'))?>
 				<?php $this->renderPartial('fragment_success', 'admin'); ?>
-                <form method="post" id="xg_member_form" action="<%= $this->_widget->buildUrl('membership', 'saveRequested') %>">
-                    <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
-                    <input type="hidden" name="page" value="<%= $this->page %>" />
+                <form method="post" id="xg_member_form" action="<?= $this->_widget->buildUrl('membership', 'saveRequested') ?>">
+                    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+                    <input type="hidden" name="page" value="<?= $this->page ?>" />
                     <input type="hidden" name="operation" value="default" />
                     <div class="xg_module">
                         <div class="xg_module_body pad">
                             <?php
                             $this->_widget->dispatch('membership', 'tabs', array(xg_text('REQUESTED_INVITE'), $this->tabs)); ?>
                             <p>
-                                <a href="/invite" class="right desc add"><strong><%= xg_html('INVITE_MORE_PEOPLE') %></strong></a>
+                                <a href="/invite" class="right desc add"><strong><?= xg_html('INVITE_MORE_PEOPLE') ?></strong></a>
                                 <small>
                                     <a class="button" href="javascript:xg.index.membership.list.submitWithOp('invite')">
-                                    <%= xg_html('INVITE') %></a>
+                                    <?= xg_html('INVITE') ?></a>
                                     <a class="button" href="javascript:xg.index.membership.list.submitWithOp('delete')">
-                                    <%= xg_html('IGNORE') %></a>
+                                    <?= xg_html('IGNORE') ?></a>
                                 </small>
                             </p>
                             <?php

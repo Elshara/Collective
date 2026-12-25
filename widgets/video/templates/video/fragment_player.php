@@ -7,10 +7,10 @@
 XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
 if ($_GET['test_info']) { var_dump(array('isPrivate' => $video->isPrivate)); }
 if ($video->my->conversionStatus == 'in progress') { ?>
-    <img class="in-progress" src="<%= xg_cdn($this->_widget->buildResourceUrl('gfx/placeholders/conversion_420.gif')) %>" alt="<%= xg_html('CONVERSION_IN_PROGRESS') %>" width="420" />
+    <img class="in-progress" src="<?= xg_cdn($this->_widget->buildResourceUrl('gfx/placeholders/conversion_420.gif')) ?>" alt="<?= xg_html('CONVERSION_IN_PROGRESS') ?>" width="420" />
 <?php
 }
-elseif ($video->my->conversionStatus == 'failed') { ?> <img src="/images/placeholders/conversion-failed-450.png" alt="<%= xg_html('CONVERSION_FAILED') %>" width="450" /> <?php }
+elseif ($video->my->conversionStatus == 'failed') { ?> <img src="/images/placeholders/conversion-failed-450.png" alt="<?= xg_html('CONVERSION_FAILED') ?>" width="450" /> <?php }
 elseif ($video->my->conversionStatus == 'complete') {
     $videoMaxWidth  = W_Cache::getWidget('video')->privateConfig['videoMaxWidth']  ? W_Cache::getWidget('video')->privateConfig['videoMaxWidth']  : XG_EmbeddableHelper::VIDEO_WIDTH;
     $videoMaxHeight = W_Cache::getWidget('video')->privateConfig['videoMaxHeight'] ? W_Cache::getWidget('video')->privateConfig['videoMaxHeight'] : XG_EmbeddableHelper::VIDEO_HEIGHT;

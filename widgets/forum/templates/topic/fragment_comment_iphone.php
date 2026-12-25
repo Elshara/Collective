@@ -27,10 +27,10 @@ if ($threaded) {
 	$threadedClass = 'class="i'. $commentCount .'"';
 }
 ?>
-<li <%= $threadedClass %>>
-    <a name="<%= xnhtmlentities(str_replace(':', '', $comment->id)) %>"></a>
+<li <?= $threadedClass ?>>
+    <a name="<?= xnhtmlentities(str_replace(':', '', $comment->id)) ?>"></a>
     <div class="ib">
-    	<a href="<%= $href %>"><img width="<%= $avatarSize %>" height="<%= $avatarSize %>" alt="" src="<%= xnhtmlentities(XG_UserHelper::getThumbnailUrl($contributor,$avatarSize,$avatarSize)) %>"/></a>
+    	<a href="<?= $href ?>"><img width="<?= $avatarSize ?>" height="<?= $avatarSize ?>" alt="" src="<?= xnhtmlentities(XG_UserHelper::getThumbnailUrl($contributor,$avatarSize,$avatarSize)) ?>"/></a>
     	<?php
     	if ($threaded) { ?>
     		<div class="dots"></div>
@@ -41,10 +41,10 @@ if ($threaded) {
       <span class="metadata">
         <?php echo xg_html('NO_PERMALINK_REPLY_BY_USER_WHEN', $contributorLink, '', xnhtmlentities($time));?>
       </span>
-    <div class="post"><%= xg_nl2br(xg_resize_embeds(xg_shorten_linkText($comment->description), 171)) %></div>
+    <div class="post"><?= xg_nl2br(xg_resize_embeds(xg_shorten_linkText($comment->description), 171)) ?></div>
 <?php
 if (Forum_SecurityHelper::currentUserCanSeeAddCommentLinks($topic) && (!$threaded || ($threaded && $commentCount + 1 < Forum_CommentHelper::MAX_COMMENT_LEVEL))) { ?>
-    <p class="buttongroup"><a href="<%= xnhtmlentities($this->_buildUrl('comment', 'new', array('topicId' => $topic->id,'parentCommentId'=> $comment->id))) %>"><%= xg_html('REPLY_TO_THIS') %></a></p>
+    <p class="buttongroup"><a href="<?= xnhtmlentities($this->_buildUrl('comment', 'new', array('topicId' => $topic->id,'parentCommentId'=> $comment->id))) ?>"><?= xg_html('REPLY_TO_THIS') ?></a></p>
 <?php
 } ?>
 </div>

@@ -8,12 +8,12 @@
  * @param $lastChild boolean whether to add the last-child class to the list item
  * @
  */ ?>
-    <li class="xg_lightborder <%= $lastChild ? 'last-child' : '' %>">
+    <li class="xg_lightborder <?= $lastChild ? 'last-child' : '' ?>">
         <div class="ib">
-            <a href="<%= xnhtmlentities($this->_buildUrl('group', 'show', array('id' => $group->id))) %>"><img src="<%= xnhtmlentities(Group::iconUrl($group, $avatarWidth)) %>" width="<%= $avatarWidth %>" height="<%= $avatarWidth %>" alt="" /></a>
+            <a href="<?= xnhtmlentities($this->_buildUrl('group', 'show', array('id' => $group->id))) ?>"><img src="<?= xnhtmlentities(Group::iconUrl($group, $avatarWidth)) ?>" width="<?= $avatarWidth ?>" height="<?= $avatarWidth ?>" alt="" /></a>
         </div>
         <div class="tb">
-            <h3><a href="<%= xnhtmlentities($this->_buildUrl('group', 'show', array('id' => $group->id))) %>"><%= xnhtmlentities($group->title) %></a></h3>
-            <p class="xg_lightfont"><%= xg_html('N_MEMBERS', $group->my->memberCount) %></p>
+            <h3><a href="<?= xnhtmlentities($this->_buildUrl('group', 'show', array('id' => $group->id))) ?>"><?= xnhtmlentities($group->title) ?></a></h3>
+            <p class="xg_lightfont"><?= xg_html('N_MEMBERS', $group->my->memberCount) ?></p>
         </div>
     </li>

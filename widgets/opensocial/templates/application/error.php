@@ -5,7 +5,7 @@
 xg_header($this->gadget->ownerName == $this->gadget->viewerName ? 'profile' : 'members', $this->title); ?>
 <div id="xg_body">
     <div class="xg_column xg_span-16">
-        <%= xg_headline(xg_text('ERROR')) %>
+        <?= xg_headline(xg_text('ERROR')) ?>
         <div class="xg_module">
             <?php $this->renderPartial('fragment_errorMsg', 'application'); ?>
         </div>

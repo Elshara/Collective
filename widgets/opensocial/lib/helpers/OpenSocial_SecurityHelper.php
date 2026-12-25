@@ -41,46 +41,18 @@ class OpenSocial_SecurityHelper {
      * @param   $data   String to encrypt.
      */
     public static function encrypt($data) {
-
-        $cipher = mcrypt_module_open(MCRYPT_RIJNDAEL_128,'',MCRYPT_MODE_CBC,'');
-
-        $ivSize = mcrypt_enc_get_iv_size($cipher);
-        $iv = mcrypt_create_iv($ivSize, MCRYPT_DEV_URANDOM);
-
-        mcrypt_generic_init($cipher, OpenSocial_SecurityHelper::appKey(), $iv);
-
-        $encrypt = mcrypt_generic($cipher, gzdeflate($data, 9));
-
-        mcrypt_generic_deinit($cipher);
-        mcrypt_module_close($cipher);
-
-        return bin2hex($iv.$encrypt);
+        return Collective_Crypto::seal(gzdeflate($data, 9), self::appKey());
     }
 
     /**
      * Decrypt the supplied data and unserialize using the supplied key.
      *
      * @param   $data   String to decrypt.
-     * @return          Decrypted String.
+     * @return          Decrypted String, or false if the data was not encrypted with this network's key.
      */
     public static function decrypt($data) {
-
-        $cipher = mcrypt_module_open(MCRYPT_RIJNDAEL_128,'',MCRYPT_MODE_CBC,'');
-        $ivSize = mcrypt_enc_get_iv_size($cipher);
-
-        $encrypt = pack('H*', $data);
-        $iv = substr($encrypt, 0, $ivSize);
-
-        $encrypt = substr($encrypt, $ivSize);
-
-        mcrypt_generic_init($cipher, OpenSocial_SecurityHelper::appKey(), $iv);
-
-        $decrypt = trim(gzinflate(mdecrypt_generic($cipher, $encrypt)), "\0");
-
-        mcrypt_generic_deinit($cipher);
-        mcrypt_module_close($cipher);
-
-        return $decrypt;
+        $decrypted = Collective_Crypto::open($data, self::appKey());
+        return $decrypted === false ? false : gzinflate($decrypted);
     }
 
     /**
@@ -102,7 +74,7 @@ class OpenSocial_SecurityHelper {
         $opensocialWidget = W_Cache::getWidget('opensocial');
 
         // our key is just a random 32 bytes string;
-        $key = mcrypt_create_iv(32, MCRYPT_DEV_URANDOM);
+        $key = random_bytes(32);
 
         $opensocialWidget->privateConfig['secure_token'] = bin2hex($key);
         $opensocialWidget->saveConfig();

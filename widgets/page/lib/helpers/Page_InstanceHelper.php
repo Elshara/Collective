@@ -72,7 +72,7 @@ class Page_InstanceHelper {
      * @return array  existing Page directories not present in the submitted data
      */
     protected static function directoriesToDelete($data, $existingPageDirectories) {
-        return array_values(array_diff($existingPageDirectories, array_map(create_function('$widgetData', 'return $widgetData["directory"];'), $data)));
+        return array_values(array_diff($existingPageDirectories, array_map(function($widgetData) { return $widgetData['directory']; }, $data)));
     }
 
     /**
@@ -85,7 +85,7 @@ class Page_InstanceHelper {
      * @return                              array       array with added directories as keys for easy use of array_key_exists
      */
     protected static function directoriesToAdd($data, $existingPageDirectories) {
-        return array_flip(array_values(array_diff(array_map(create_function('$widgetData', 'return $widgetData["directory"];'), $data), $existingPageDirectories)));
+        return array_flip(array_values(array_diff(array_map(function($widgetData) { return $widgetData['directory']; }, $data), $existingPageDirectories)));
     }
 
     /**
@@ -135,7 +135,7 @@ class Page_InstanceHelper {
      */
     protected static function validateProper($data, $nonPageWidgets) {
         $errors = array();
-        $lowercaseNonPageDirectories = array_map(create_function('$nonPageWidget', 'return mb_strtolower($nonPageWidget->dir);'), $nonPageWidgets);
+        $lowercaseNonPageDirectories = array_map(function($nonPageWidget) { return mb_strtolower($nonPageWidget->dir); }, $nonPageWidgets);
         $lowercaseDirectories = array();
         $i = 0;
         foreach ($data as $instance) {

@@ -1,1 +1,1 @@
-&ratingAverage=<%=$this->ratingAverage;%>&
+&ratingAverage=<?=$this->ratingAverage;?>&

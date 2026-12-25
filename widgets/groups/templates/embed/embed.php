@@ -7,15 +7,15 @@ if (! $this->embed->isOwnedByCurrentUser()) { ?>
 $json = new NF_JSON();
 XG_App::ningLoaderRequire('xg.groups.embed.GroupModule'); ?>
 <div class="xg_module module_groups" dojoType="GroupModule"
-        _itemCount="<%= $this->embed->get('itemCount') %>"
-        _setValuesUrl="<%= xnhtmlentities($this->setValuesUrl)%>"
-        _updateEmbedUrl="<%= xnhtmlentities($this->updateEmbedUrl) %>"
-        _optionsJson="<%= xnhtmlentities($json->encode($this->options))%>"
-        _groupSet="<%= xnhtmlentities($this->embed->get('groupSet'))%>">
+        _itemCount="<?= $this->embed->get('itemCount') ?>"
+        _setValuesUrl="<?= xnhtmlentities($this->setValuesUrl)?>"
+        _updateEmbedUrl="<?= xnhtmlentities($this->updateEmbedUrl) ?>"
+        _optionsJson="<?= xnhtmlentities($json->encode($this->options))?>"
+        _groupSet="<?= xnhtmlentities($this->embed->get('groupSet'))?>">
 <?php
 } ?>
     <div class="xg_module_head">
-        <h2><%= xnhtmlentities($this->title) %></h2>
+        <h2><?= xnhtmlentities($this->title) ?></h2>
     </div>
     <?php $this->renderPartial('fragment_moduleBodyAndFooter', array('groups' => $this->groups, 'embed' => $this->embed, 'showViewAllLink' => $this->showViewAllLink, 'columnCount' => $this->columnCount, 'totalCount' => $this->totalCount)) ?>
 </div>

@@ -16,36 +16,36 @@ $lastReplyHref = $this->_buildUrl('topic', 'showLastReply', array('id' => $topic
 $lastReplyName = xnhtmlentities(xg_username($topic->my->lastCommentContributorName));
 $featuredLatestReply = $featured ? '<a class="right" href="' . $lastReplyHref . '">' . xg_html('LATEST_REPLY') . '</a>' : '';
 ?>
-<tr <%= $lastChild ? 'class="last-child"' : '' %>>
+<tr <?= $lastChild ? 'class="last-child"' : '' ?>>
     <td class="xg_lightborder">
         <?php if ($highlightReply) { 
             $topicUrl = 'href="' . xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) . '"';
             $replyHref = 'href="http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $reply->id . '"';
             $replyText = '<a ' . $replyHref . '>' . xg_excerpt($reply->description, 85) . '</a>';
             ?>
-            <h3><%= xg_avatar($topic->contributorName, 48) %><%= xg_html('QUOTED_TEXT', $replyText) %></h3>
-            <p class="small"><%= $reply->contributorName == XN_Profile::current()->screenName ? xg_html('YOU_REPLIED_TIME_TO_Y', xg_elapsed_time($reply->createdDate), $topicUrl, xg_excerpt($topic->title, 200)) : xg_html('X_REPLIED_TIME_TO_Y', xnhtmlentities(xg_username($reply->contributorName)), xg_elapsed_time($reply->createdDate), $topicUrl, xg_excerpt($topic->title, 200));%></p>
+            <h3><?= xg_avatar($topic->contributorName, 48) ?><?= xg_html('QUOTED_TEXT', $replyText) ?></h3>
+            <p class="small"><?= $reply->contributorName == XN_Profile::current()->screenName ? xg_html('YOU_REPLIED_TIME_TO_Y', xg_elapsed_time($reply->createdDate), $topicUrl, xg_excerpt($topic->title, 200)) : xg_html('X_REPLIED_TIME_TO_Y', xnhtmlentities(xg_username($reply->contributorName)), xg_elapsed_time($reply->createdDate), $topicUrl, xg_excerpt($topic->title, 200));?></p>
         <?php } else { ?>
-            <h3><%= xg_avatar($topic->contributorName, 48) %><a href="<%= xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) %>"><%= xg_excerpt($topic->title, 200) %></a></h3>
+            <h3><?= xg_avatar($topic->contributorName, 48) ?><a href="<?= xnhtmlentities($this->_buildUrl('topic', 'show', array('id' => $topic->id))) ?>"><?= xg_excerpt($topic->title, 200) ?></a></h3>
             <?php if ($showDescription) { ?>
-                <p class="small"><%= xg_excerpt($topic->description, 140) %></p>
+                <p class="small"><?= xg_excerpt($topic->description, 140) ?></p>
             <?php } ?>
             <?php if (is_array($categoryLink)) { ?>
-                <p class="small"><%= $myTopic ? xg_html('STARTED_BY_YOU_IN_X', $categoryLink[0], $categoryLink[1]) : xg_html('STARTED_BY_X_IN_Y', xnhtmlentities(xg_username($topic->contributorName)), $categoryLink[0], $categoryLink[1]) %><%= $featuredLatestReply %></p>
+                <p class="small"><?= $myTopic ? xg_html('STARTED_BY_YOU_IN_X', $categoryLink[0], $categoryLink[1]) : xg_html('STARTED_BY_X_IN_Y', xnhtmlentities(xg_username($topic->contributorName)), $categoryLink[0], $categoryLink[1]) ?><?= $featuredLatestReply ?></p>
             <?php } else { ?>
-                <p class="small"><%= $myTopic ? xg_html('STARTED_BY_YOU') : xg_html('STARTED_BY_X', xnhtmlentities(xg_username($topic->contributorName))) %><%= $featuredLatestReply %></p>
+                <p class="small"><?= $myTopic ? xg_html('STARTED_BY_YOU') : xg_html('STARTED_BY_X', xnhtmlentities(xg_username($topic->contributorName))) ?><?= $featuredLatestReply ?></p>
             <?php } ?>
         <?php } ?>
 
     </td>
     <?php if (!$featured) { ?>
-        <td class="bignum xg_lightborder"><%= $counts['commentCount'] %></td>
+        <td class="bignum xg_lightborder"><?= $counts['commentCount'] ?></td>
         <td class="xg_lightborder">
             <?php if ($lastReplyName) { ?>
-                <%= xg_elapsed_time($topic->my->lastEntryDate) %>
-                <br/><a href="<%= $lastReplyHref %>"><%= xg_html('REPLY_BY_X', $lastReplyName)%></a>
+                <?= xg_elapsed_time($topic->my->lastEntryDate) ?>
+                <br/><a href="<?= $lastReplyHref ?>"><?= xg_html('REPLY_BY_X', $lastReplyName)?></a>
             <?php } else { ?>
-                <%= xg_elapsed_time($topic->my->lastEntryDate) %>
+                <?= xg_elapsed_time($topic->my->lastEntryDate) ?>
             <?php } ?>
         </td>
     <?php } ?>

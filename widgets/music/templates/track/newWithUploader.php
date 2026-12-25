@@ -2,12 +2,12 @@
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-			<%= xg_headline($title)%>
+			<?= xg_headline($title)?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child">
                     <div class="xg_module">
                         <div class="xg_module_body pad">
-                            <h3><%= xg_html('UPLOAD_MUSIC_FROM_YOUR_COMPUTER') %></h3>
+                            <h3><?= xg_html('UPLOAD_MUSIC_FROM_YOUR_COMPUTER') ?></h3>
                             <?php
                             W_Cache::getWidget('main')->dispatch('mediauploader', 'container', array(array(
                                     'acceptedFormatsMessageHtml' => xg_html('YOU_CAN_ADD_100_SONGS'),
@@ -20,10 +20,10 @@
                     <div class="xg_module">
                         <div class="xg_module_body pad">
                             <div class="block left">
-                                <h4><%= xg_html('ADD_MUSIC_FROM_WEBSITE') %></h4>
-                                <img class="left" alt="" src="<%= xg_cdn($this->_widget->buildResourceUrl('gfx/add.gif')) %>" width="32" height="32" />
-                                <p style="margin-left:40px"><%= xg_html('ADD_MUSIC_FROM_ANY_WEBSITE', xnhtmlentities(XN_Application::load()->name)) %></p>
-                                <p class="left"><strong><a href="<%= xnhtmlentities($this->_buildUrl('track', 'newLink', array('isMainPlaylist'=>$this->addToMainPlaylist, 'playlistId' => $this->playlistId))) %>"><%= xg_html('MORE_INFORMATION') %></a></strong></p>
+                                <h4><?= xg_html('ADD_MUSIC_FROM_WEBSITE') ?></h4>
+                                <img class="left" alt="" src="<?= xg_cdn($this->_widget->buildResourceUrl('gfx/add.gif')) ?>" width="32" height="32" />
+                                <p style="margin-left:40px"><?= xg_html('ADD_MUSIC_FROM_ANY_WEBSITE', xnhtmlentities(XN_Application::load()->name)) ?></p>
+                                <p class="left"><strong><a href="<?= xnhtmlentities($this->_buildUrl('track', 'newLink', array('isMainPlaylist'=>$this->addToMainPlaylist, 'playlistId' => $this->playlistId))) ?>"><?= xg_html('MORE_INFORMATION') ?></a></strong></p>
                             </div>
                         </div>
                     </div>

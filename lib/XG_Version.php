@@ -858,7 +858,7 @@ NEW_INSTANCE_XML;
      * @param   $name   string  Name of the mozzle to remove.
      * @return          void
      */
-    public function removeMozzle($name) {
+    public static function removeMozzle($name) {
 
         // Some vars we're going to need
         $configDir = NF_APP_BASE . "/instances/$name";

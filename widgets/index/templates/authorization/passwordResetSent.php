@@ -3,11 +3,11 @@
             <div class="xg_module xg_lightborder">
                 <div class="xg_module_body pad">
                     <div class="easyclear">
-                        <h3 class="left"><%= xnhtmlentities($title) %></h3>
-                        <p class="right"><strong><%= xg_html('LARR_BACK', 'href="' . xnhtmlentities($this->previousUrl) . '"') %></strong></p>
+                        <h3 class="left"><?= xnhtmlentities($title) ?></h3>
+                        <p class="right"><strong><?= xg_html('LARR_BACK', 'href="' . xnhtmlentities($this->previousUrl) . '"') ?></strong></p>
                     </div>
                     <div class="success">
-                        <p class="last-child"><%= xg_html('WE_SENT_YOU_EMAIL') %></p>
+                        <p class="last-child"><?= xg_html('WE_SENT_YOU_EMAIL') ?></p>
                     </div>
                 </div>
             </div>

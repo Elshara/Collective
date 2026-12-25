@@ -38,8 +38,8 @@
 ?>
         </dl>
         <p class="buttongroup">
-            <input type="submit" name="save" value="<%=xg_html('SAVE')%>" class="button button-primary"/>
-            <input type="button" name="cancel" value="<%=xg_html('CANCEL')%>" class="button"/>
+            <input type="submit" name="save" value="<?=xg_html('SAVE')?>" class="button button-primary"/>
+            <input type="button" name="cancel" value="<?=xg_html('CANCEL')?>" class="button"/>
         </p>
     </fieldset>
 </form>

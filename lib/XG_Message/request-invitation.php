@@ -8,22 +8,22 @@
  */
 ?>
 	<div class="xg_body">
-		<h3><%= xg_html('X_HAS_REQUESTED_AN_INVITATION', xnhtmlentities($fromName), xnhtmlentities($message['appName'])) %></h3>
+		<h3><?= xg_html('X_HAS_REQUESTED_AN_INVITATION', xnhtmlentities($fromName), xnhtmlentities($message['appName'])) ?></h3>
 		<table width="100%">
 			<tr>
 				<td>
-					<p><big><%= nl2br(xnhtmlentities($body)) %></big></p>
-					<p><big><a href="<%= xnhtmlentities($inviteUrl) %>"><%= xg_html('SEND_AN_INVITATION_TO_X',xnhtmlentities($fromName)) %></a></big></p>
+					<p><big><?= nl2br(xnhtmlentities($body)) ?></big></p>
+					<p><big><a href="<?= xnhtmlentities($inviteUrl) ?>"><?= xg_html('SEND_AN_INVITATION_TO_X',xnhtmlentities($fromName)) ?></a></big></p>
 				</td>
 			<?php if (isset($thumbUrl)) { ?>
-				<td><img align="right" width="96" height="96" src="<%= xnhtmlentities($thumbUrl) %>" alt="<%= xnhtmlentities($fromName) %>"></td>
+				<td><img align="right" width="96" height="96" src="<?= xnhtmlentities($thumbUrl) ?>" alt="<?= xnhtmlentities($fromName) ?>"></td>
 			<?php } ?>
 			</tr>
 		</table>
 
 		<p class="smallprint"><small>
 			<?php $unsubUrl = xnhtmlentities($message['unsubscribeUrl']); ?>
-			<%= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) %><br />
-			<a href="<%= $unsubUrl %>"><%= $unsubUrl %></a>
+			<?= xg_html('TO_CONTROL_WHICH_EMAILS_YOUR_RECEIVE_ON_X_GO_TO', xnhtmlentities($message['appName'])) ?><br />
+			<a href="<?= $unsubUrl ?>"><?= $unsubUrl ?></a>
 		</small></p>
 	</div>

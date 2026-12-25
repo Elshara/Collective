@@ -12,7 +12,7 @@ class XG_PageViewHelper {
      * @param $save boolean  whether to save the object
      * @param $time used for unit testing
      */
-    public function incrementViewCount($object, $save = true, $time = null) {
+    public static function incrementViewCount($object, $save = true, $time = null) {
         // Convert XN_Content to W_Content so that attributes types are set correctly [Jon Aquino 2008-02-04]
         $object = $object instanceof XN_Content ? W_Content::create($object) : $object;
         $attributes = $object instanceof W_Model ? $object : $object->my;
@@ -49,7 +49,7 @@ class XG_PageViewHelper {
      * @param $object XN_Content|W_Content|W_Model  the content object to update
      * @param $dailyViewCountsForLastMonth array  an array of date string => view count
      */
-    public function setDailyViewCountsForLastMonth($object, $dailyViewCountsForLastMonth) {
+    public static function setDailyViewCountsForLastMonth($object, $dailyViewCountsForLastMonth) {
         $attributes = $object instanceof W_Model ? $object : $object->my;
         $x = array();
         foreach ($dailyViewCountsForLastMonth as $dateString => $viewCount) {
@@ -63,7 +63,7 @@ class XG_PageViewHelper {
      *
      * @return array  an array of date string => view count
      */
-    public function getDailyViewCountsForLastMonth($object) {
+    public static function getDailyViewCountsForLastMonth($object) {
         $attributes = $object instanceof W_Model ? $object : $object->my;
         if (! $attributes->dailyViewCountsForLastMonth) { return array(); }
         $x = array();

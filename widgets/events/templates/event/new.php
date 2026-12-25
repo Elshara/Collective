@@ -12,9 +12,9 @@
 <div id="xg_body">
     <div class="xg_column xg_span-16 first-child">
         <?php $this->renderPartial('fragment_navigation','_shared', array('noAddLink' => true)) ?>
-		<%= xg_headline($this->title) %>
-        <form id="event_form" action="<%=$this->_buildUrl('event','create')%>" method="post" enctype="multipart/form-data">
-            <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
+		<?= xg_headline($this->title) ?>
+        <form id="event_form" action="<?=$this->_buildUrl('event','create')?>" method="post" enctype="multipart/form-data">
+            <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
             <?php echo $this->renderPartial('fragment_eventForm', '_shared', array('form'=>$this->form,'edit'=>0))?>
         </form>
     </div>

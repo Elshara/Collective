@@ -74,7 +74,7 @@ class XG_HtmlLayoutHelper {
 <div id="xn_bar">
     <div id="xn_bar_menu">
         <div id="xn_bar_menu_branding">
-            <p id="xn_brand"><a href="http://<%=XN_AtomHelper::HOST_APP('www')%>">Ning<%/*no i18n*/%></a></p>
+            <p id="xn_brand"><a href="http://<?=XN_AtomHelper::HOST_APP('www')?>">Ning<?php /*no i18n*/?></a></p>
         </div>
 
         <ul id='xn_bar_menu_tabs'>
@@ -83,9 +83,9 @@ class XG_HtmlLayoutHelper {
                 $user = User::loadOrRetrieveIfLoaded($p->screenName); ?>
                 <li>
                     <span class="before"></span>
-                    <a href="<%= xnhtmlentities(User::quickProfileUrl($p->screenName)) %>">
-                        <img src='<%=XG_UserHelper::getThumbnailUrl($p, 12, 12)%>' id="xn_bar_miniavatar" class="mini-avatar" width="12" height="12" alt=""/>
-                        <%=qh(XG_UserHelper::getFullName($user))%>
+                    <a href="<?= xnhtmlentities(User::quickProfileUrl($p->screenName)) ?>">
+                        <img src='<?=XG_UserHelper::getThumbnailUrl($p, 12, 12)?>' id="xn_bar_miniavatar" class="mini-avatar" width="12" height="12" alt=""/>
+                        <?=qh(XG_UserHelper::getFullName($user))?>
                     </a>
                     <span class="after"></span>
                 </li>
@@ -94,17 +94,17 @@ class XG_HtmlLayoutHelper {
 			if (!XG_App::protectYourNetwork() && !$p->isOwner()) { ?>
                 <li>
                     <span class="before"></span>
-                    <a href="<%= xnhtmlentities(XG_HttpHelper::addParameter('http://' . XN_AtomHelper::HOST_APP('www') . '/', 'appUrl', XN_Application::load()->relativeUrl)) %>"><%= xg_html('GET_YOUR_OWN_BAZEL') %></a>
+                    <a href="<?= xnhtmlentities(XG_HttpHelper::addParameter('http://' . XN_AtomHelper::HOST_APP('www') . '/', 'appUrl', XN_Application::load()->relativeUrl)) ?>"><?= xg_html('GET_YOUR_OWN_BAZEL') ?></a>
                     <span class="after"></span>
                 </li>
             <?php
             } ?>
         </ul>
         <div id="xn_bar_menu_more">
-            <form id="xn_bar_menu_search" method="GET" action="<%=qh(W_Cache::getWidget('main')->buildUrl('search','search'))%>">
+            <form id="xn_bar_menu_search" method="GET" action="<?=qh(W_Cache::getWidget('main')->buildUrl('search','search'))?>">
                 <fieldset>
                     <input type="text" name="q" id="xn_bar_menu_search_query" value="" accesskey="4" class="text" />
-                    <a id="xn_bar_menu_search_submit" href="#" onclick="document.getElementById('xn_bar_menu_search').submit();return false"><%=xg_html('SEARCH')%></a><span class="after"></span>
+                    <a id="xn_bar_menu_search_submit" href="#" onclick="document.getElementById('xn_bar_menu_search').submit();return false"><?=xg_html('SEARCH')?></a><span class="after"></span>
                 </fieldset>
             </form>
         </div>
@@ -187,9 +187,9 @@ class XG_HtmlLayoutHelper {
 <?php 	if ($https) {?>
         djConfig = { preventBackButtonFix: false, isDebug: false }
 <?php 	} else {?>
-        djConfig = { baseScriptUri: 'http://<%=$_SERVER['SERVER_NAME']%>/xn/static-<%=self::$staticVersion%>/js/dojo-0.3.1-ning/', isDebug: false }
+        djConfig = { baseScriptUri: 'http://<?=$_SERVER['SERVER_NAME']?>/xn/static-<?=self::$staticVersion?>/js/dojo-0.3.1-ning/', isDebug: false }
 <?php 	}?>
-        ning = <%=json_encode($ningJSON)%>;
+        ning = <?=json_encode($ningJSON)?>;
     </script>
 <?php
     }
@@ -216,11 +216,11 @@ class XG_HtmlLayoutHelper {
     <script type="text/javascript">
         if (!ning._) {ning._ = {}}
         ning._.compat = { encryptedToken: "<empty>" }
-        ning._.CurrentServerTime = "<%=date('c')%>";
+        ning._.CurrentServerTime = "<?=date('c')?>";
         ning._.probableScreenName = "";
         ning._.domains = {
-            base: '<%=mb_substr(XN_AtomHelper::$DOMAIN_SUFFIX, 1) /* strip leading "." */ %>',
-            ports: { http: '<%=XN_AtomHelper::$EXTERNAL_PORT%>', ssl: '<%=XN_AtomHelper::$EXTERNAL_SSL_PORT%>' }
+            base: '<?=mb_substr(XN_AtomHelper::$DOMAIN_SUFFIX, 1) /* strip leading "." */ ?>',
+            ports: { http: '<?=XN_AtomHelper::$EXTERNAL_PORT?>', ssl: '<?=XN_AtomHelper::$EXTERNAL_SSL_PORT?>' }
         };
     </script>
 <?php

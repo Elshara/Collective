@@ -15,13 +15,18 @@ class XG_FeedHelper {
      * @param $objects array  The content objects to convert into feed items
      * @param $title string  Title of the feed; the app name is automatically added.
      * @param $feedAuthor XN_Profile  The sole contributor to this feed, or NULL if more than one person contributes.
-     * @param $descriptionBuilder string  Code to create the XML-encoded description; defaults to (note the trailing semicolon): return xg_xmlentities($object->description);
-     * @param $titleBuilder string  Code to create the XML-encoded title
+     * @param $descriptionBuilder callable  Given the object, returns its XML-encoded description; defaults to the object's description
+     * @param $titleBuilder callable  Given the object, returns its XML-encoded title
      * @param $publicationDateAttribute string  System or developer attribute for the date on which the object was published; defaults to 'createdDate'.
      */
     public static function outputFeed($objects, $title, $feedAuthor = NULL, $descriptionBuilder = NULL, $titleBuilder = NULL, $publicationDateAttribute = NULL) {
-        $descriptionBuilderFunction = create_function('$object', $descriptionBuilder ? $descriptionBuilder : 'return xg_xmlentities(xg_nl2br($object->description));');
-        $titleBuilderFunction = create_function('$object', $titleBuilder ? $titleBuilder : 'return xg_xmlentities($object->type == \'User\' ? xg_username(XG_Cache::profiles($object->title)) : ($object->title ? $object->title : xg_excerpt($object->description, 30)));');
+        $descriptionBuilderFunction = $descriptionBuilder ? $descriptionBuilder : function($object) {
+            return xg_xmlentities(xg_nl2br($object->description));
+        };
+        $titleBuilderFunction = $titleBuilder ? $titleBuilder : function($object) {
+            if ($object->type == 'User') { return xg_xmlentities(xg_username(XG_Cache::profiles($object->title))); }
+            return xg_xmlentities($object->title ? $object->title : xg_excerpt($object->description, 30));
+        };
         $feedUrl = XG_HttpHelper::removeParameters(XG_HttpHelper::currentUrl(), array('page'));
         /* BAZ-4877: If there's no feed author, pre-load all the profiles for all the authors of
          * the individual feed entries */
@@ -36,35 +41,35 @@ class XG_FeedHelper {
          if (mb_strlen(self::$key)) {
              ob_start();
          }
-        ?><?xml version="1.0" encoding="utf-8"?>
+        ?><?='<?'?>xml version="1.0" encoding="utf-8"?>
         <feed xmlns="http://www.w3.org/2005/Atom">
-            <title><%= xg_xmlentities($title ? $title . ' - ' : '') %><%= XN_Application::load()->name %></title>
-            <link rel="self" href="<%= xg_xmlentities($feedUrl) %>"/>
-            <updated><%= xg_xmlentities(gmdate('Y-m-d\TH:i:s\Z')) %></updated>
+            <title><?= xg_xmlentities($title ? $title . ' - ' : '') ?><?= XN_Application::load()->name ?></title>
+            <link rel="self" href="<?= xg_xmlentities($feedUrl) ?>"/>
+            <updated><?= xg_xmlentities(gmdate('Y-m-d\TH:i:s\Z')) ?></updated>
             <?php
             if ($feedAuthor) { ?>
-                <author><name><%= xg_xmlentities(xg_username($feedAuthor)) %></name></author>
+                <author><name><?= xg_xmlentities(xg_username($feedAuthor)) ?></name></author>
             <?php
             } ?>
-            <id><%= xg_xmlentities($feedUrl) %></id>
+            <id><?= xg_xmlentities($feedUrl) ?></id>
             <?php
             foreach ($objects as $object) { ?>
                 <entry>
-                    <title><%= $titleBuilderFunction($object) %></title>
-                    <link rel="alternate" href="<%= xg_xmlentities('http://' . $_SERVER['HTTP_HOST'] . ($object->type == 'User' ? '/profile/' . User::profileAddress($object->contributorName) : '/xn/detail/' . $object->id )) %>"/>
+                    <title><?= $titleBuilderFunction($object) ?></title>
+                    <link rel="alternate" href="<?= xg_xmlentities('http://' . $_SERVER['HTTP_HOST'] . ($object->type == 'User' ? '/profile/' . User::profileAddress($object->contributorName) : '/xn/detail/' . $object->id )) ?>"/>
                     <?php
                     /* From http://diveintomark.org/archives/2004/05/28/howto-atom-id#tag */
                     $atomId = 'tag:' . $_SERVER['HTTP_HOST'] . ',' . mb_substr($publicationDateAttribute ? $object->my->$publicationDateAttribute : $object->createdDate,0,10) . ':' . $object->id; ?>
-                    <id><%= $atomId %></id>
+                    <id><?= $atomId ?></id>
                     <?php /* Use createdDate rather than updatedDate, which changes constantly, pushing old items to the top of the feed [Jon Aquino 2007-04-05] */ ?>
-                    <updated><%= xg_xmlentities($object->createdDate) %></updated>
+                    <updated><?= xg_xmlentities($object->createdDate) ?></updated>
                     <?php
                     if (! $feedAuthor) { ?>
-                        <author><name><%= xg_xmlentities(xg_username($profiles[$object->contributorName])) %></name></author>
+                        <author><name><?= xg_xmlentities(xg_username($profiles[$object->contributorName])) ?></name></author>
                     <?php
                     } ?>
                     <summary type="html">
-                        <%= $descriptionBuilderFunction($object) %>
+                        <?= $descriptionBuilderFunction($object) ?>
                     </summary>
                 </entry>
             <?php

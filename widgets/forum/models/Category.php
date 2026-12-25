@@ -108,7 +108,7 @@ class Category extends W_Model {
      * @param $description string  The body of the category (HTML scrubbed of invalid tags)
      * @return W_Content  An unsaved Category
      */
-    public function create($title = null, $description = null) {
+    public static function create($title = null, $description = null) {
         $category = W_Content::create('Category', $title, $description);
         $category->my->mozzle = W_Cache::current('W_Widget')->dir;
         $category->isPrivate = XG_App::appIsPrivate() || XG_GroupHelper::groupIsPrivate();
@@ -171,7 +171,7 @@ class Category extends W_Model {
      * null may be returned in cases where a topic was created prior to the establishment of categories and $category is null
      * or if a given category can't be found
      */
-    public function updateDiscussionCountAndActivity($category, $count = null, $save = false) {
+    public static function updateDiscussionCountAndActivity($category, $count = null, $save = false) {
         if (is_string($category)) {
             $category = self::findById($category);
         }
@@ -217,7 +217,7 @@ class Category extends W_Model {
      * null may be returned in cases where a topic was created prior to the establishment of categories and $category is null
      * or if a given category can't be found
      */
-    public function updateLatestDiscussionActivity($category, $topic, $save = false) {
+    public static function updateLatestDiscussionActivity($category, $topic, $save = false) {
         if ($topic->type != 'Topic') {
             throw new Exception("Assertion failed (994675765): Type is: " . $topic->type);
         }

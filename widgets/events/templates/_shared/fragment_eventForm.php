@@ -7,28 +7,28 @@
  *  @param	$form		XG_Form		Form
  */
 ?>
-    <input type="hidden" name="cancelTarget" value="<%=xnhtmlentities($this->cancelTarget)%>">
+    <input type="hidden" name="cancelTarget" value="<?=xnhtmlentities($this->cancelTarget)?>">
     <div class="xg_module">
         <div class="xg_module_body nopad">
             <div class="pad5">
 <?php if (!$edit) { ?>
                 <ol class="steps easyclear">
-                    <li class="current"><%=xg_html('EVENT_CREATE_STEP1')%></li>
-                    <li><%=xg_html('EVENT_CREATE_STEP2')%></li>
+                    <li class="current"><?=xg_html('EVENT_CREATE_STEP1')?></li>
+                    <li><?=xg_html('EVENT_CREATE_STEP2')?></li>
                 </ol>
 <?php } ?>
             </div>
             <div class="xg_column xg_span-10">
                 <div class="pad5" style="padding-right: 8px;">
-                    <dl class="errordesc msg" id="event_form_notify" <%= $this->errors ? '' : 'style="display: none"' %>>
+                    <dl class="errordesc msg" id="event_form_notify" <?= $this->errors ? '' : 'style="display: none"' ?>>
                         <?php
                         if ($this->errors) { ?>
-                            <dt><%= xg_html('THERE_HAS_BEEN_AN_ERROR') %></dt>
+                            <dt><?= xg_html('THERE_HAS_BEEN_AN_ERROR') ?></dt>
                             <dd>
                                 <ol>
                                     <?php
                                     foreach ($this->errors as $error) { ?>
-                                        <li><%= xnhtmlentities($error) %></li>
+                                        <li><?= xnhtmlentities($error) ?></li>
                                     <?php
                                     } ?>
                                 </ol>
@@ -37,8 +37,8 @@
                         } ?>
                     </dl>
                     <fieldset class="nolegend">
-                        <%=$form->hidden('hideEnd')%>
-                        <div class="legend"><%=xg_html('EVENT_INFORMATION')%></div>
+                        <?=$form->hidden('hideEnd')?>
+                        <div class="legend"><?=xg_html('EVENT_INFORMATION')?></div>
                         <dl>
 <?php
 echo $form->field('EVENT_NAME',			array('text', 'title', 1, 'style="width:95%" size="40" maxlength="'.Event::MAX_TITLE_LENGTH.'"'));
@@ -74,18 +74,18 @@ echo $form->field('ORGANIZED_BY',	array('text', 'organizedBy', 0, 'size="50" sty
             <div class="xg_column xg_span-6 xg_last">
                 <div class="pad5">
                     <fieldset>
-                        <div class="legend"><%=xg_html('PRIVACY')%></div>
+                        <div class="legend"><?=xg_html('PRIVACY')?></div>
                         <ul class="options">
-                            <li><label><%=$form->radio('privacy','anyone')%><%=xg_html('ANYONE_CAN_SEE')%></label></li>
-                            <li><label><%=$form->radio('privacy','invited')%><%=xg_html('ONLY_INVITED_EVENT')%></label></li>
+                            <li><label><?=$form->radio('privacy','anyone')?><?=xg_html('ANYONE_CAN_SEE')?></label></li>
+                            <li><label><?=$form->radio('privacy','invited')?><?=xg_html('ONLY_INVITED_EVENT')?></label></li>
                         </ul>
                     </fieldset>
                     <fieldset>
                         <ul class="options">
-                            <li><label for="disablersvp"><%=$form->checkbox('disableRsvp')%><%=xg_html('DISABLE_RSVP')%></label></li>
-                            <li><label for="eventcomments"><%=$form->checkbox('hideGuests', $form->get('disableRsvp') ? 'disabled="disabled"' : '')%><%=xg_html('HIDE_GUEST_LIST')%></label></li>
+                            <li><label for="disablersvp"><?=$form->checkbox('disableRsvp')?><?=xg_html('DISABLE_RSVP')?></label></li>
+                            <li><label for="eventcomments"><?=$form->checkbox('hideGuests', $form->get('disableRsvp') ? 'disabled="disabled"' : '')?><?=xg_html('HIDE_GUEST_LIST')?></label></li>
                             <?php if ($edit) { ?>
-                            <li><label><%=$form->checkbox('isClosed', $form->get('disableRsvp') ? 'disabled="disabled"' : '')%><%=xg_html('CLOSE_EVENT')%></label></li>
+                            <li><label><?=$form->checkbox('isClosed', $form->get('disableRsvp') ? 'disabled="disabled"' : '')?><?=xg_html('CLOSE_EVENT')?></label></li>
                             <?php } ?>
                         </ul>
                     </fieldset>
@@ -93,8 +93,8 @@ echo $form->field('ORGANIZED_BY',	array('text', 'organizedBy', 0, 'size="50" sty
             </div>
             <div class="pad5 clear">
               <p class="buttongroup last-child">
-                <input class="button button-primary" type="submit" value="<%=xg_html($edit ? 'SAVE' : 'ADD_EVENT')%>"/>
-                <a href="<%=$this->cancelTarget%>" class="button"><%= xg_html('CANCEL') %></a>
+                <input class="button button-primary" type="submit" value="<?=xg_html($edit ? 'SAVE' : 'ADD_EVENT')?>"/>
+                <a href="<?=$this->cancelTarget?>" class="button"><?= xg_html('CANCEL') ?></a>
               </p>
             </div>
         </div>

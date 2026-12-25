@@ -87,7 +87,7 @@ xg.addOnRequire(function() {
                 ?>
                 latLng = new GLatLng(<?php echo $video->my->lat ?>, <?php echo $video->my->lng ?>);
                 bounds.extend(latLng);
-                addMarker(map, latLng, "<%= str_replace('"', '\\"', $markerContent) %>", "<%= $video->id %>");
+                addMarker(map, latLng, "<?= str_replace('"', '\\"', $markerContent) ?>", "<?= $video->id ?>");
                 <?php
             }
             if (count($videos) > 1) { ?>

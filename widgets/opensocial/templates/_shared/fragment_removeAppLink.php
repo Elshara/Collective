@@ -7,8 +7,8 @@
  */
 XG_App::ningLoaderRequire('xg.opensocial.application.remove');
 ?>
-<a id="xg_opensocial_remove_application" class="delete desc" href="#" appUrl="<%= xnhtmlentities($appUrl) %>"><%= xg_html('REMOVE_APPLICATION') %></a>
-<form id="xg_opensocial_remove_form" style="display:none" method="post" action="<%= xnhtmlentities($this->_buildUrl('application', 'remove')) %>">
-    <%= XG_SecurityHelper::csrfTokenHiddenInput() %>
-    <input type="hidden" name="appUrl" value="<%= xnhtmlentities($appUrl) %>" />
+<a id="xg_opensocial_remove_application" class="delete desc" href="#" appUrl="<?= xnhtmlentities($appUrl) ?>"><?= xg_html('REMOVE_APPLICATION') ?></a>
+<form id="xg_opensocial_remove_form" style="display:none" method="post" action="<?= xnhtmlentities($this->_buildUrl('application', 'remove')) ?>">
+    <?= XG_SecurityHelper::csrfTokenHiddenInput() ?>
+    <input type="hidden" name="appUrl" value="<?= xnhtmlentities($appUrl) ?>" />
 </form>

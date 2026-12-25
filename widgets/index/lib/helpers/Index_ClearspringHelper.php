@@ -16,7 +16,7 @@ class Index_ClearspringHelper {
         return $_SERVER['DOCUMENT_ROOT'] .'/xn_resources/instances/main/css/clearspring.css';
     }
 
-    public function setClearspringCss($css) {
+    public static function setClearspringCss($css) {
         //  store on filesystem
         $filename = self::getClearspringCssFilename();
         @mkdir(dirname($filename));
@@ -44,13 +44,13 @@ class Index_ClearspringHelper {
     /**
     * Return the config string containing the flashvars parapmters of a widget given it's embed HTML
     **/
-    public function extractConfigJson($embedCode, $extra = '') {
+    public static function extractConfigJson($embedCode, $extra = '') {
         preg_match('@FlashVars="([^"]*)@ui', $embedCode, $matches);
         $flashVars = $matches[1];
         return Index_ClearspringHelper::queryStringToJson($flashVars . $extra);
     }
     
-    public function getClearspringCssTemplate() {
+    public static function getClearspringCssTemplate() {
         return '
             /* BACKGROUND AND BORDER */ 
             #launchpad { 

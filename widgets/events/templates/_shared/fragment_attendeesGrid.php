@@ -17,7 +17,7 @@ if (!count($list)) {
 }
 ?>
 <div class="xg_module">
-    <div class="xg_module_head"><h2><%=xnhtmlentities($title)%> (<%=$list->totalCount%>)</h2></div>
+    <div class="xg_module_head"><h2><?=xnhtmlentities($title)?> (<?=$list->totalCount?>)</h2></div>
 <?php if ($view == 'list') { ?>
     <div class="xg_module_body">
         <ul class="nobullets" id="peopleInvitedList">
@@ -35,7 +35,7 @@ if (!count($list)) {
 <?php }?>
     <div class="xg_module_foot">
         <ul>
-            <li class="right"><a href="<%=$this->_buildUrl('event','showAttendees',array('id'=>$this->event->id,'status'=>Events_EventHelper::rsvpToStr($status))) %>"><%=xg_html('VIEW_ALL')%></a></li>
+            <li class="right"><a href="<?=$this->_buildUrl('event','showAttendees',array('id'=>$this->event->id,'status'=>Events_EventHelper::rsvpToStr($status))) ?>"><?=xg_html('VIEW_ALL')?></a></li>
         </ul>
     </div>
 </div>

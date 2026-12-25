@@ -48,15 +48,15 @@ try {
         $timeStamp = '<span class="time xg_lightfont">' . xg_elapsed_time($item->createdDate) . '</span>';
     }
     ?>
-    <div class="xg_module_body activityitem <%= $item->my->subcategory %>_activity_item <%= $lastChild ? 'last-child' : '' %>" <%= '_owners="'.xnhtmlentities($item->my->members).'" _idList="'.xnhtmlentities($idList).'"' %>><?php
+    <div class="xg_module_body activityitem <?= $item->my->subcategory ?>_activity_item <?= $lastChild ? 'last-child' : '' ?>" <?= '_owners="'.xnhtmlentities($item->my->members).'" _idList="'.xnhtmlentities($idList).'"' ?>><?php
     if($isFact || $isStatement || $isFeature){ ?>
-            <div class="<%= $isFact?'question':($isStatement ? 'statement' : 'featured') %>"></div>
+            <div class="<?= $isFact?'question':($isStatement ? 'statement' : 'featured') ?>"></div>
         <?php
     }
     //log item starts with the avatar link in the following cases
     if (Activity_LogHelper::hasAvatar($item)){
         if(! $isProfile && !$isFeature) { ?>
-                <%= xg_avatar(XG_Cache::profiles($username), $avatarSize, 'thumb') %> <?php
+                <?= xg_avatar(XG_Cache::profiles($username), $avatarSize, 'thumb') ?> <?php
         }
     }
     if((!$isProfile)||($username != $profileOwner)){
@@ -100,19 +100,19 @@ try {
             /* In case of opensocial - 'title' is the description of the activity */
             ?>
             <span class="message">
-                <%= xnhtmlentities($item->title) %> <%= ($appTitle ? xg_html('VIA_APPNAME2', $aboutPageHref, $appTitle) : "") %>
+                <?= xnhtmlentities($item->title) ?> <?= ($appTitle ? xg_html('VIA_APPNAME2', $aboutPageHref, $appTitle) : "") ?>
             </span>
             <?php
         }
         ?>
-        <%= $timeStamp %>
+        <?= $timeStamp ?>
         <?php
     }
 
     // friend request accepted
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FRIEND)&&($item->my->category == XG_ActivityHelper::CATEGORY_CONNECTION)){ ?>
         <div class="friends"></div>
-        <span class="message"><%= Activity_LogHelper::instance()->friendshipMessageHtml($members, $item->my->xg_profiles_friendCount, XG_App::onMyProfilePage(), XN_Profile::current()->screenName); %></span><%= $timeStamp %>
+        <span class="message"><?= Activity_LogHelper::instance()->friendshipMessageHtml($members, $item->my->xg_profiles_friendCount, XG_App::onMyProfilePage(), XN_Profile::current()->screenName); ?></span><?= $timeStamp ?>
         <div class="thumbs">
             <?php
             foreach (XG_Cache::profiles($members) as $profile) {
@@ -132,11 +132,11 @@ try {
             $item->title    = xg_text('X_CREATED_A_GROUP_Y', $fullname, xg_excerpt($group->title,$titleMaxLength));
             $item->my->link = XG_GroupHelper::buildUrl('groups', 'group', 'show', array('id' => $contentIds[0]));
             $groupLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($group->title,$titleMaxLength)).'</a>'; ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_CREATED_A_GROUP_Y', $groupLink):xg_html('X_CREATED_A_GROUP_Y',$who, $groupLink) %></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_CREATED_A_GROUP_Y', $groupLink):xg_html('X_CREATED_A_GROUP_Y',$who, $groupLink) ?></span><?php
         } else {
             $item->title    = xg_text('X_CREATED_Y_NEW_GROUPS', $fullname, xg_excerpt($group->title,$titleMaxLength));
             $item->my->link = W_Cache::getWidget('groups')->buildUrl('group', 'list'); ?>
-            <%= xg_html('X_CREATED_Y_NEW_GROUPS', $who, count($contentIds)) %>. <a href="<%= $item->my->link %>"><%= xg_html('VIEW_GROUPS')%></a></span><?php
+            <?= xg_html('X_CREATED_Y_NEW_GROUPS', $who, count($contentIds)) ?>. <a href="<?= $item->my->link ?>"><?= xg_html('VIEW_GROUPS')?></a></span><?php
         }
         echo $timeStamp;
     }
@@ -149,7 +149,7 @@ try {
             $item->title    = xg_text('X_ADDED_THE_BLOG_POST_Y', $fullname, BlogPost::getTextTitle($blogPost, $titleMaxLength));
             $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[0];
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(BlogPost::getTextTitle($blogPost, $titleMaxLength)).'</a>'; ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_THE_BLOG_POST_Y', $postLink):xg_html('X_ADDED_THE_BLOG_POST_Y', $who, $postLink) %></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_THE_BLOG_POST_Y', $postLink):xg_html('X_ADDED_THE_BLOG_POST_Y', $who, $postLink) ?></span><?php
         } else {
             $item->title    = xg_text('X_ADDED_Y_BLOG_POSTS', $fullname,  count($contentIds));
             $item->my->link = W_Cache::getWidget('profiles')->buildUrl('blog', 'list', array(
@@ -158,8 +158,8 @@ try {
                 // It also fixes the case when the publishing was triggered by the anonymous user.
                 'user' => count($members) == 1 ? $members[0] : $item->contributorName)
             ); ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_Y_BLOG_POSTS', count($contentIds)):xg_html('X_ADDED_Y_BLOG_POSTS', $who, count($contentIds)) %>. <a href="<%= xnhtmlentities($item->my->link) %>"><%=
-            ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('VIEW_YOUR_BLOG_POSTS'):xg_html('VIEW_XS_BLOG_POSTS', xnhtmlentities($fullname)) %></a></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_Y_BLOG_POSTS', count($contentIds)):xg_html('X_ADDED_Y_BLOG_POSTS', $who, count($contentIds)) ?>. <a href="<?= xnhtmlentities($item->my->link) ?>"><?=
+            ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('VIEW_YOUR_BLOG_POSTS'):xg_html('VIEW_XS_BLOG_POSTS', xnhtmlentities($fullname)) ?></a></span><?php
         }
         echo $timeStamp;
     }
@@ -172,12 +172,12 @@ try {
             $item->title    = xg_text('X_STARTED_A_DISCUSSION_Y', $fullname, xg_excerpt($topic->title,$titleMaxLength));
             $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] .'/xn/detail/' . $contentIds[0];
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($topic->title,$titleMaxLength)).'</a>'; ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y', $postLink):xg_html('X_STARTED_A_DISCUSSION_Y', $who, $postLink) %></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y', $postLink):xg_html('X_STARTED_A_DISCUSSION_Y', $who, $postLink) ?></span><?php
         } else {
             $item->title    = xg_text('X_STARTED_Y_FORUM_POSTS', $fullname,  count($contentIds));
             $item->my->link = W_Cache::getWidget('forum')->buildUrl('topic', 'listForContributor', array('user' => $item->contributorName)); ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS', count($contentIds)):xg_html('X_STARTED_Y_FORUM_POSTS', $who, count($contentIds)) %>. <a href="<%= xnhtmlentities($item->my->link) %>"><%=
-            ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('VIEW_YOUR_DISCUSSIONS'):xg_html('VIEW_XS_DISCUSSIONS', xnhtmlentities($fullname)) %></a></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS', count($contentIds)):xg_html('X_STARTED_Y_FORUM_POSTS', $who, count($contentIds)) ?>. <a href="<?= xnhtmlentities($item->my->link) ?>"><?=
+            ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('VIEW_YOUR_DISCUSSIONS'):xg_html('VIEW_XS_DISCUSSIONS', xnhtmlentities($fullname)) ?></a></span><?php
         }
         echo $timeStamp;
     }
@@ -194,11 +194,11 @@ try {
         if(count($contentIds) == 2){
             $item->title    = xg_text('X_STARTED_A_DISCUSSION_Y_IN_GROUP', $fullname, xg_excerpt($topic->title,$titleMaxLength), urldecode($titles[0]));
             $postLink = '<a href="'.xnhtmlentities($item->my->link).'">'.xnhtmlentities(xg_excerpt($topic->title,$titleMaxLength)).'</a>'; ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y_IN_GROUP', $postLink, $groupTitleLink ):xg_html('X_STARTED_A_DISCUSSION_Y_IN_GROUP', $who, $postLink, $groupTitleLink) %></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_A_DISCUSSION_Y_IN_GROUP', $postLink, $groupTitleLink ):xg_html('X_STARTED_A_DISCUSSION_Y_IN_GROUP', $who, $postLink, $groupTitleLink) ?></span><?php
         } else {
             $contentIds = array_unique($contentIds);
             $item->title    = xg_text('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $fullname,  count($contentIds)-1, $groupTitleLink);?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS_IN_GROUP', count($contentIds)-1,$groupTitleLink ):xg_html('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $who, count($contentIds)-1, $groupTitleLink) %></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_STARTED_Y_FORUM_POSTS_IN_GROUP', count($contentIds)-1,$groupTitleLink ):xg_html('X_STARTED_Y_FORUM_POSTS_IN_GROUP', $who, count($contentIds)-1, $groupTitleLink) ?></span><?php
         }
         echo $timeStamp;
     }
@@ -214,9 +214,9 @@ try {
         $replyTitle = xnhtmlentities(xg_excerpt(urldecode($titles[0]),$titleMaxLength));
          ?>
          <span class="message">
-        <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_LINK_COMMENTED_ON_POST_LINK_TITLE', $commentHref, $replyHref , $replyTitle):xg_html('X_LINK_COMMENTED_ON_POST_LINK_TITLE', $who, $commentHref, $replyHref , $replyTitle) %>
+        <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_LINK_COMMENTED_ON_POST_LINK_TITLE', $commentHref, $replyHref , $replyTitle):xg_html('X_LINK_COMMENTED_ON_POST_LINK_TITLE', $who, $commentHref, $replyHref , $replyTitle) ?>
         </span>
-        <%= $timeStamp %>
+        <?= $timeStamp ?>
     <?php
     }
 
@@ -232,9 +232,9 @@ try {
         $postTitle = xnhtmlentities(BlogPost::getTextTitle($blogPost,$titleMaxLength));
          ?>
         <span class="message">
-        <%= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_LINK_COMMENTED_ON_BLOG_POST_LINK_TITLE', $commentHref, $postHref , $postTitle):xg_html('X_LINK_COMMENTED_ON_BLOG_POST_LINK_TITLE', $who, $commentHref, $postHref , $postTitle) %>
+        <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_LINK_COMMENTED_ON_BLOG_POST_LINK_TITLE', $commentHref, $postHref , $postTitle):xg_html('X_LINK_COMMENTED_ON_BLOG_POST_LINK_TITLE', $who, $commentHref, $postHref , $postTitle) ?>
         </span>
-        <%= $timeStamp %>
+        <?= $timeStamp ?>
     <?php
     }
 
@@ -248,9 +248,9 @@ try {
         $postTitle = xnhtmlentities(xg_excerpt($group->title,$titleMaxLength));
          ?>
         <span>
-        <%= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_GROUP_LINK_TITLE', $postHref , $postTitle):xg_html('X_COMMENTED_ON_GROUP_LINK_TITLE', $who, $postHref , $postTitle) %>
+        <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_GROUP_LINK_TITLE', $postHref , $postTitle):xg_html('X_COMMENTED_ON_GROUP_LINK_TITLE', $who, $postHref , $postTitle) ?>
         </span>
-        <%= $timeStamp %>
+        <?= $timeStamp ?>
     <?php
     }
 
@@ -284,9 +284,9 @@ try {
 
          ?>
         <span class="message">
-        <%= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_PHOTO_TITLE',$href, xnhtmlentities($photo->title)):xg_html('X_LINK_COMMENTED_ON_PHOTO_TITLE', $userSet, $href, xnhtmlentities($photo->title)) %>
+        <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_PHOTO_TITLE',$href, xnhtmlentities($photo->title)):xg_html('X_LINK_COMMENTED_ON_PHOTO_TITLE', $userSet, $href, xnhtmlentities($photo->title)) ?>
         </span>
-        <%= $timeStamp %>
+        <?= $timeStamp ?>
     <?php
     }
 
@@ -317,9 +317,9 @@ try {
             $userSet .= ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[1])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[1])).'</a>' . ', ' . '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($screenNames[2])).'">'.xnhtmlentities(XG_FullNameHelper::fullName($screenNames[2])).'</a> ' . xg_text('AND_X_OTHER_PEOPLE',count($screenNames)-3) . ' ';
         } ?>
         <span class="message">
-        <%= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_ALBUM_TITLE',$href, xnhtmlentities($album->title)):xg_html('X_LINK_COMMENTED_ON_ALBUM_TITLE', $userSet, $href, xnhtmlentities($album->title)) %>
+        <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_ALBUM_TITLE',$href, xnhtmlentities($album->title)):xg_html('X_LINK_COMMENTED_ON_ALBUM_TITLE', $userSet, $href, xnhtmlentities($album->title)) ?>
         </span>
-        <%= $timeStamp %>
+        <?= $timeStamp ?>
     <?php
     }
 
@@ -412,9 +412,9 @@ try {
 
          ?>
         <span class="message">
-        <%= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_VIDEO_TITLE',$href, xnhtmlentities($video->title)):xg_html('X_LINK_COMMENTED_ON_VIDEO_TITLE', $userSet, $href, xnhtmlentities($video->title)) %>
+        <?= ((XG_App::onMyProfilePage())&&($isProfile)&&($this->_user->screenName == $username))?xg_html('YOU_COMMENTED_ON_VIDEO_TITLE',$href, xnhtmlentities($video->title)):xg_html('X_LINK_COMMENTED_ON_VIDEO_TITLE', $userSet, $href, xnhtmlentities($video->title)) ?>
        </span>
-       <%= $timeStamp %>
+       <?= $timeStamp ?>
     <?php
     }
 
@@ -430,11 +430,11 @@ try {
         if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_HOME_TRACK){
             $item->title    = xg_text('X_NEW_SONGS_ADDED_TO_APPNAME', count($contentIds), $appName);
             $item->my->link = 'http://' . $_SERVER['HTTP_HOST'];
-            ?><span class="message"> <%= xnhtmlentities($item->title) %></span><?php
+            ?><span class="message"> <?= xnhtmlentities($item->title) ?></span><?php
         } else {
             $item->title    = xg_text('Y_ADDED_X_SONGS', count($contentIds), $fullname);
             $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username);
-            ?><span class="message"> <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_SONGS', count($contentIds)):xg_html('Y_ADDED_X_SONGS', count($contentIds), $who) %></span><?php
+            ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_SONGS', count($contentIds)):xg_html('Y_ADDED_X_SONGS', count($contentIds), $who) ?></span><?php
         }
         echo $timeStamp;
         //@TODO generate enclosure if rss
@@ -461,9 +461,9 @@ try {
          W_Cache::getWidget('video')->buildUrl('video', 'listForContributor', array('screenName' => $username)) :
          W_Cache::getWidget('video')->buildUrl('video', 'show', array('id' => $firstVideos[0]->id)) ;
         //@TODO generate enclosure if rss
-         ?><span class="message"> <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_VIDEOS', count($contentIds)):xg_html('Y_ADDED_X_VIDEOS', count($contentIds), $who) %> <a href="<%= $item->my->link
-          %>"><%=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_VIDEOS'):xg_excerpt($firstVideos[0]->title,$titleMaxLength)) %></a></span>
-          <%= $timeStamp %>
+         ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_VIDEOS', count($contentIds)):xg_html('Y_ADDED_X_VIDEOS', count($contentIds), $who) ?> <a href="<?= $item->my->link
+          ?>"><?=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_VIDEOS'):xg_excerpt($firstVideos[0]->title,$titleMaxLength)) ?></a></span>
+          <?= $timeStamp ?>
           <?php
         $this->renderPartial('fragment_thumb_videos', 'log', array('videos' => $firstVideos));
     }
@@ -485,9 +485,9 @@ try {
         $item->my->link = (count($contentIds)>1) ?
             W_Cache::getWidget('photo')->buildUrl('photo', 'listForContributor', array('screenName' => $username)) :
              W_Cache::getWidget('photo')->buildUrl('photo', 'show', array('id' => $firstPhotos[0]->id));
-        ?><span class="message"> <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_PHOTOS', count($contentIds)):xg_html('Y_ADDED_X_PHOTOS', count($contentIds), $who) %> <a href="<%= $item->my->link
-         %>"><%=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_PHOTOS'):xg_excerpt($firstPhotos[0]->title,$titleMaxLength)) %></a></span>
-         <%= $timeStamp %>
+        ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_PHOTOS', count($contentIds)):xg_html('Y_ADDED_X_PHOTOS', count($contentIds), $who) ?> <a href="<?= $item->my->link
+         ?>"><?=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_PHOTOS'):xg_excerpt($firstPhotos[0]->title,$titleMaxLength)) ?></a></span>
+         <?= $timeStamp ?>
          <?php
          $this->renderPartial('fragment_thumb_photos', 'log', array('photos' => $firstPhotos));
     }
@@ -508,9 +508,9 @@ try {
         $item->my->link = (count($contentIds)>1) ?
             W_Cache::getWidget('photo')->buildUrl('album', 'listForOwner', array('screenName' => $username)) :
              W_Cache::getWidget('photo')->buildUrl('album', 'show', array('id' => $firstAlbums[0]->id));
-        ?><span class="message"> <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_ALBUMS', count($contentIds)):xg_html('Y_ADDED_X_ALBUMS', count($contentIds), $who) %> <a href="<%= $item->my->link
-         %>"><%=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_ALBUMS'):xg_excerpt($firstAlbums[0]->title,$titleMaxLength)) %></a></span>
-         <%= $timeStamp %>
+        ?><span class="message"> <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_ADDED_X_ALBUMS', count($contentIds)):xg_html('Y_ADDED_X_ALBUMS', count($contentIds), $who) ?> <a href="<?= $item->my->link
+         ?>"><?=  xnhtmlentities((count($contentIds)>1)?xg_text('VIEW_ALBUMS'):xg_excerpt($firstAlbums[0]->title,$titleMaxLength)) ?></a></span>
+         <?= $timeStamp ?>
          <?php
          $this->renderPartial('fragment_thumb_albums', 'log', array('albums' => $firstAlbums));
     }
@@ -526,11 +526,11 @@ try {
             $item->title    = xg_text('X_JOINED_THE_GROUP_Y', $fullname, xg_excerpt($group->title,$titleMaxLength));
             $item->my->link = XG_GroupHelper::buildUrl('groups', 'group', 'show', array('id' => $contentIds[0]));
             $groupLink = '<a href="'.xnhtmlentities($item->my->link) .'">'.xnhtmlentities(xg_excerpt($group->title,$titleMaxLength)).'</a>'; ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_THE_GROUP_X', $groupLink):xg_html('X_JOINED_THE_GROUP_Y', $who, $groupLink) %></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_THE_GROUP_X', $groupLink):xg_html('X_JOINED_THE_GROUP_Y', $who, $groupLink) ?></span><?php
         } else {
             $item->title    = xg_text('X_JOINED_Y_GROUPS', $fullname, count($contentIds));
             $item->my->link = W_Cache::getWidget('groups')->buildUrl('group', 'list'); ?>
-            <%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_X_GROUPS', count($contentIds)):xg_html('X_JOINED_Y_GROUPS', $who, count($contentIds)) %>. <a href="<%= $item->my->link %>"><%= xg_html('VIEW_GROUPS')%></a></span><?php
+            <?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOU_JOINED_X_GROUPS', count($contentIds)):xg_html('X_JOINED_Y_GROUPS', $who, count($contentIds)) ?>. <a href="<?= $item->my->link ?>"><?= xg_html('VIEW_GROUPS')?></a></span><?php
         }
         echo $timeStamp;
     }
@@ -541,17 +541,17 @@ try {
         $item->title    = strip_tags(xg_text('X_JOINED_APPNAME', $fullname, $appName));
         $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username);
         if (XG_App::onMyProfilePage() && $memberNumber && $this->_user->screenName == $username && XG_App::canSeeInviteLinks(XN_Profile::current())) { ?>
-            <span class="message"> <%= xg_html('WELCOME_MEMBER_N_OF_APPNAME_INVITE', $who, $memberNumber, xnhtmlentities($appName), 'href="' . xnhtmlentities('/invite') . '"') %></span>
+            <span class="message"> <?= xg_html('WELCOME_MEMBER_N_OF_APPNAME_INVITE', $who, $memberNumber, xnhtmlentities($appName), 'href="' . xnhtmlentities('/invite') . '"') ?></span>
         <?php
         } elseif (XG_App::onMyProfilePage() && $memberNumber) { ?>
-            <span class="message"> <%= xg_html('WELCOME_MEMBER_N_OF_APPNAME', $who, $memberNumber, xnhtmlentities($appName)) %></span>
+            <span class="message"> <?= xg_html('WELCOME_MEMBER_N_OF_APPNAME', $who, $memberNumber, xnhtmlentities($appName)) ?></span>
         <?php
         } elseif (XG_App::onProfilePage() && $memberNumber) { ?>
-            <span class="message"> <%= xg_html('X_IS_MEMBER_N_OF_APPNAME', $who, $memberNumber, xnhtmlentities($appName)) %></span>
+            <span class="message"> <?= xg_html('X_IS_MEMBER_N_OF_APPNAME', $who, $memberNumber, xnhtmlentities($appName)) ?></span>
         <?php
         } else {
             $commentWallUrl = xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('comment','list',array('attachedToType' => 'User','attachedTo'=> $username))); ?>
-            <span class="message"> <%= xg_html('X_JOINED_APPNAME', $who, $appName, 'href="' . $commentWallUrl .'"', xnhtmlentities($fullname)) %></span>
+            <span class="message"> <?= xg_html('X_JOINED_APPNAME', $who, $appName, 'href="' . $commentWallUrl .'"', xnhtmlentities($fullname)) ?></span>
          <?php
         }
         echo $timeStamp;
@@ -561,8 +561,8 @@ try {
     if(($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_PROFILE)&&($item->my->category == XG_ActivityHelper::CATEGORY_UPDATE)){
         $item->title    = xg_text('XS_PROFILE_CHANGED', $fullname);
         $item->my->link = 'http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username); ?>
-         <span class="message"><%= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOUR_PROFILE_CHANGED'):xg_html('XS_PROFILE_CHANGED', $who) %></span>
-         <%= $timeStamp %><?php
+         <span class="message"><?= ((XG_App::onMyProfilePage())&&($isProfile))?xg_html('YOUR_PROFILE_CHANGED'):xg_html('XS_PROFILE_CHANGED', $who) ?></span>
+         <?= $timeStamp ?><?php
     }
 
     //new chatter on the chatterwall
@@ -584,7 +584,7 @@ try {
          }else {
              echo xg_html('X_LEFT_A_COMMENT_FOR_Y', $who, $commentedProfileLink);
          }  ?></span>
-         <%= $timeStamp %><?php
+         <?= $timeStamp ?><?php
     }
 
     // handle featured items
@@ -699,11 +699,11 @@ try {
         $item->my->link = 'http://' . $_SERVER['HTTP_HOST'];
         $item->title    = xg_text('ANNOUNCEMENT');
         if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_MESSAGE) { ?>
-            <h5 class="xg_lightfont"><%= xg_html('ANNOUNCEMENT') %></h5>
-            <span class="message"><%= xnhtmlentities(xg_excerpt($item->description,140)) %></span><?php
+            <h5 class="xg_lightfont"><?= xg_html('ANNOUNCEMENT') ?></h5>
+            <span class="message"><?= xnhtmlentities(xg_excerpt($item->description,140)) ?></span><?php
         }else if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_MESSAGE_QUESTIONS_UPDATE) { ?>
-            <h5 class="xg_lightfont"><%= xg_html('ANNOUNCEMENT') %></h5>
-            <span class="message"><%= xg_html('APPNAME_HAS_NEW_PROFILE_QUESTIONS', $appName, 'href="' . xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('settings', 'editProfileInfo')) . '"') %></span><?php
+            <h5 class="xg_lightfont"><?= xg_html('ANNOUNCEMENT') ?></h5>
+            <span class="message"><?= xg_html('APPNAME_HAS_NEW_PROFILE_QUESTIONS', $appName, 'href="' . xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('settings', 'editProfileInfo')) . '"') ?></span><?php
         }else if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_MESSAGE_NEW_FEATURE) {
             if($itemWidget = W_Cache::getWidget($item->my->widgetName)) {
                 if ($item->my->widgetName === 'profiles') {
@@ -713,37 +713,37 @@ try {
                 }
             }
             ?>
-                <h5 class="xg_lightfont"><%= xg_html('ANNOUNCEMENT') %></h5>
-            <span class="message"><%= xg_html('APPNAME_NOW_HAS_'.mb_strtoupper($item->my->widgetName), $appName, 'href="' . xnhtmlentities($itemWidgetIndex) . '"' ) %></span><?php
+                <h5 class="xg_lightfont"><?= xg_html('ANNOUNCEMENT') ?></h5>
+            <span class="message"><?= xg_html('APPNAME_NOW_HAS_'.mb_strtoupper($item->my->widgetName), $appName, 'href="' . xnhtmlentities($itemWidgetIndex) . '"' ) ?></span><?php
             }else if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_NETWORK_CREATED && $this->_user->isOwner()) { ?>
-                <h5 class="xg_lightfont"><%= xg_html('CONGRATULATIONS') %></h5>
-                <span class="message"><%= xg_html('YOU_CREATED_APPNAME', xnhtmlentities($appName)) %></span><?php
+                <h5 class="xg_lightfont"><?= xg_html('CONGRATULATIONS') ?></h5>
+                <span class="message"><?= xg_html('YOU_CREATED_APPNAME', xnhtmlentities($appName)) ?></span><?php
             }else if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_NETWORK_CREATED && ! $this->_user->isOwner()) { ?>
-                <h5 class="xg_lightfont"><%= xg_html('ANNOUNCEMENT') %></h5>
-                <span class="message"><%= xg_html('USER_CREATED_APPNAME', xnhtmlentities(xg_username(XG_Cache::profiles(XN_Application::load()->ownerName))), xnhtmlentities($appName)) %></span><?php
+                <h5 class="xg_lightfont"><?= xg_html('ANNOUNCEMENT') ?></h5>
+                <span class="message"><?= xg_html('USER_CREATED_APPNAME', xnhtmlentities(xg_username(XG_Cache::profiles(XN_Application::load()->ownerName))), xnhtmlentities($appName)) ?></span><?php
         }else {
             $item->title    = xg_text('DID_YOU_KNOW');  ?>
-            <h5 class="xg_lightfont"><%= xg_html('DID_YOU_KNOW') %></h5> <?php
+            <h5 class="xg_lightfont"><?= xg_html('DID_YOU_KNOW') ?></h5> <?php
             if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_MESSAGE) { ?>
-                <span class="message"><%= html_entity_decode($item->description) %></span><?php
+                <span class="message"><?= html_entity_decode($item->description) ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_PHOTO_CHAMPION) { ?>
-                <span class="message"><%= xg_html('X_HAS_POSTED_THE_MOST_PHOTOS', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'index')).'">', '</a>') %></span><?php
+                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_PHOTOS', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('photo')->buildUrl('photo', 'index')).'">', '</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_VIDEO_CHAMPION) { ?>
-                <span class="message"><%= xg_html('X_HAS_POSTED_THE_MOST_VIDEOS', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'index')).'">', '</a>') %></span><?php
+                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_VIDEOS', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>','<a href="'.xnhtmlentities(W_Cache::getWidget('video')->buildUrl('video', 'index')).'">', '</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_MUSIC_CHAMPION) { ?>
-                <span class="message"><%= xg_html('X_HAS_POSTED_THE_MOST_MUSIC', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>') %></span><?php
+                <span class="message"><?= xg_html('X_HAS_POSTED_THE_MOST_MUSIC', '<a href="'.xnhtmlentities('http://' . $_SERVER['HTTP_HOST'] . User::quickProfileUrl($username)).'">'.xnhtmlentities($fullname).'</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_PHOTO) {
                 $photo = XG_Cache::content($contentIds[0]); ?>
-                <span class="message"><%= xg_html('X_IS_THE_MOST_POPULAR_PHOTO',  '<a href="'. W_Cache::getWidget('photo')->buildUrl('photo', 'show', array('id' => $photo->id)).'">'.xnhtmlentities($photo->title?xg_excerpt($photo->title,$titleMaxLength):xg_text('UNTITLED')).'</a>') %></span><?php
+                <span class="message"><?= xg_html('X_IS_THE_MOST_POPULAR_PHOTO',  '<a href="'. W_Cache::getWidget('photo')->buildUrl('photo', 'show', array('id' => $photo->id)).'">'.xnhtmlentities($photo->title?xg_excerpt($photo->title,$titleMaxLength):xg_text('UNTITLED')).'</a>') ?></span><?php
                 $this->renderPartial('fragment_thumb_photos', 'log', array('photos' => array($photo)));
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_VIDEO) {
                 W_Cache::getWidget('video')->includeFileOnce('/lib/helpers/Video_VideoHelper.php');
                 $video = XG_Cache::content($contentIds[0]); ?>
-                <span class="message"><%= xg_html('X_IS_THE_MOST_POPULAR_VIDEO',  '<a href="'. W_Cache::getWidget('video')->buildUrl('video', 'show', array('id' => $video->id)).'">'.xnhtmlentities($video->title?xg_excerpt($video->title,$titleMaxLength):xg_text('UNTITLED')).'</a>') %></span><?php
+                <span class="message"><?= xg_html('X_IS_THE_MOST_POPULAR_VIDEO',  '<a href="'. W_Cache::getWidget('video')->buildUrl('video', 'show', array('id' => $video->id)).'">'.xnhtmlentities($video->title?xg_excerpt($video->title,$titleMaxLength):xg_text('UNTITLED')).'</a>') ?></span><?php
                 $this->renderPartial('fragment_thumb_videos', 'log', array('videos' => array($video)));
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_MUSIC) {
                 $track = XG_Cache::content($contentIds[0]); ?>
-                <span class="message"><%= xg_html('X_IS_THE_MOST_POPULAR_MUSIC', xnhtmlentities($track->my->artist.' '.(($track->my->artist && $track->my->trackTitle) ? ' &mdash;':'').' '.$track->my->trackTitle)) %></span><?php
+                <span class="message"><?= xg_html('X_IS_THE_MOST_POPULAR_MUSIC', xnhtmlentities($track->my->artist.' '.(($track->my->artist && $track->my->trackTitle) ? ' &mdash;':'').' '.$track->my->trackTitle)) ?></span><?php
                 $this->renderPartial('fragment_thumb_tracks', 'log', array('tracks' => array($track)));
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_TOPIC) {
                 $topic = XG_Cache::content($contentIds[0]);
@@ -753,10 +753,10 @@ try {
                     $link = xnhtmlentities((W_Cache::getWidget('forum')->buildUrl('topic', 'show', array('id' => $topic->id))));
                 }
                 ?>
-                <span class="message"><%= xg_html('X_IS_THE_MOST_POPULAR_TOPIC', '<a href="'.$link.'">'.xg_excerpt($topic->title,$titleMaxLength).'</a>') %></span><?php
+                <span class="message"><?= xg_html('X_IS_THE_MOST_POPULAR_TOPIC', '<a href="'.$link.'">'.xg_excerpt($topic->title,$titleMaxLength).'</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOP_BLOGPOST) {
                 $blogPost = XG_Cache::content($contentIds[0]); ?>
-                <span class="message"><%= xg_html('X_IS_THE_MOST_POPULAR_BLOG_POST', '<a href="'.xnhtmlentities((W_Cache::getWidget('profiles')->buildUrl('blog', 'show', array('id' => $blogPost->id)))).'">'.xg_excerpt($blogPost->title?$blogPost->title:BlogPost::getTextTitle($blogPost),$titleMaxLength).'</a>') %></span><?php
+                <span class="message"><?= xg_html('X_IS_THE_MOST_POPULAR_BLOG_POST', '<a href="'.xnhtmlentities((W_Cache::getWidget('profiles')->buildUrl('blog', 'show', array('id' => $blogPost->id)))).'">'.xg_excerpt($blogPost->title?$blogPost->title:BlogPost::getTextTitle($blogPost),$titleMaxLength).'</a>') ?></span><?php
             } else if ($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TODAY_EVENT
                     || $item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_FACT_TOMORROW_EVENT) {
                 $event = XG_Cache::content($contentIds[0]);
@@ -773,8 +773,8 @@ try {
         $item->title    = $item->title;
         //@TODO find a proper javascript: links remover and use it instead of str_replace
         if($item->my->subcategory == XG_ActivityHelper::SUBCATEGORY_MESSAGE) { ?>
-            <h5 class="xg_lightfont"><%= xnhtmlentities(xg_excerpt($item->title,140)) %></h5>
-            <span class="message"><a href="<%=xnhtmlentities(xg_scrub(str_replace('javascript','',$item->my->link))) %>"><%= xnhtmlentities(xg_excerpt($item->description,140)) %></a></span><?php
+            <h5 class="xg_lightfont"><?= xnhtmlentities(xg_excerpt($item->title,140)) ?></h5>
+            <span class="message"><a href="<?=xnhtmlentities(xg_scrub(str_replace('javascript','',$item->my->link))) ?>"><?= xnhtmlentities(xg_excerpt($item->description,140)) ?></a></span><?php
         }
         echo $timeStamp;
     }

@@ -763,7 +763,7 @@ class EventAttendee extends W_Model {
      *
      *  @return Events_EventHelper   the EventHelper, or a mock object for testing
      */
-    private function _eventHelper() {
+    private static function _eventHelper() {
         if (! self::$eventHelper) { self::$eventHelper = new Events_EventHelper(); }
         return self::$eventHelper;
     }

@@ -6,6 +6,6 @@ if ($this->commentsToApprove) {
     echo '<li><a href="'.xnhtmlentities(W_Cache::getWidget('profiles')->buildUrl('blog','manageComments')).'">' . xg_html('N_BLOG_COMMENTS', $this->commentsToApprove) . '</a></li>';
 }
 if ($this->usersToApprove) { ?>
-<li><a href="<%= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('membership','listPending')) %>"><%= xg_html('N_NEW_MEMBERS', $this->usersToApprove) %></a></li>
+<li><a href="<?= xnhtmlentities(W_Cache::getWidget('main')->buildUrl('membership','listPending')) ?>"><?= xg_html('N_NEW_MEMBERS', $this->usersToApprove) ?></a></li>
 <?php } ?>
 

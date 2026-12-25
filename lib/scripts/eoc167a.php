@@ -98,7 +98,7 @@ if ( 1 || $_REQUEST['go'] ) {
         array_diff( array_keys($members), array_keys($users) )
     ) );
 ?>
-<h1>Found <%=count($brokenUsers)%> broken user(s)</h1>
+<h1>Found <?=count($brokenUsers)?> broken user(s)</h1>
 <style>
 td.b{background-color:red}
 </style>
@@ -338,7 +338,7 @@ class QueryAsync extends XN_Query {
         $q->subject = $subject;
         return $q;
     }
-    public function wait() { # void
+    public static function wait() { # void
         while(AsyncURL::execute()) 1;
     }
 

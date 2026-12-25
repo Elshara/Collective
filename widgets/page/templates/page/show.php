@@ -4,18 +4,18 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->page->title, null, array('me
 <div id="xg_body">
     <div class="xg_colgroup">
         <div class="xg_3col first-child">
-            <%= $this->renderPartial('fragment_navigation', '_shared') %>
-			<%= xg_headline($this->page->title)%>
+            <?= $this->renderPartial('fragment_navigation', '_shared') ?>
+			<?= xg_headline($this->page->title)?>
             <div class="xg_colgroup">
                 <div class="xg_3col first-child">
                     <div class="xg_module">
                         <div class="xg_module_head notitle"></div>
                         <div class="xg_module_body pad">
                             <div class="wpage">
-                                <div class="description"><%= xg_resize_embeds($this->page->description, 712) %></div>
+                                <div class="description"><?= xg_resize_embeds($this->page->description, 712) ?></div>
                                 <?php
                                 if (count($this->tags)) { ?>
-                                    <p><small><%= xg_html('TAGGED_X', Page_HtmlHelper::tagLinks($this->tags)) %></small></p>
+                                    <p><small><?= xg_html('TAGGED_X', Page_HtmlHelper::tagLinks($this->tags)) ?></small></p>
                                 <?php
                                 }
                                 $this->renderPartial('fragment_attachments', 'page', array('attachedTo' => $this->page));
@@ -23,20 +23,20 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->page->title, null, array('me
                                     <p class="actionpadding">
                                     <?php
                                     if (Page_SecurityHelper::currentUserCanEditPage($this->page)) { ?>
-                                        <a href="<%= xnhtmlentities($this->_buildUrl('page', 'edit', array('id' => $this->page->id))) %>" class="desc edit"><%= xg_html('EDIT') %></a> &nbsp;
+                                        <a href="<?= xnhtmlentities($this->_buildUrl('page', 'edit', array('id' => $this->page->id))) ?>" class="desc edit"><?= xg_html('EDIT') ?></a> &nbsp;
                                     <?php
                                     }
                                     if (Page_SecurityHelper::currentUserCanDeletePage($this->page)) {
                                         XG_App::ningLoaderRequire('xg.index.bulk'); ?>
                                         <a style="display: none" class="desc delete" href="#"
                                             dojoType="BulkActionLink"
-                                            title="<%= xg_html('DELETE_THIS_PAGE_Q') %>"
-                                            _confirmMessage="<%= xg_html('ARE_YOU_SURE_DELETE_THIS_PAGE') %>"
-                                            _url="<%= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->page->id, 'xn_out' => 'json'))) %>"
-                                            _successUrl="<%= $this->_buildUrl('index', 'index') %>"
-                                            _verb="<%= xg_html('DELETE') %>"
-                                            _progressTitle="<%= xg_html('DELETING') %>"
-                                            ><%= xg_html('DELETE_PAGE') %></a>
+                                            title="<?= xg_html('DELETE_THIS_PAGE_Q') ?>"
+                                            _confirmMessage="<?= xg_html('ARE_YOU_SURE_DELETE_THIS_PAGE') ?>"
+                                            _url="<?= xnhtmlentities($this->_buildUrl('bulk', 'remove', array('limit' => 20, 'id' => $this->page->id, 'xn_out' => 'json'))) ?>"
+                                            _successUrl="<?= $this->_buildUrl('index', 'index') ?>"
+                                            _verb="<?= xg_html('DELETE') ?>"
+                                            _progressTitle="<?= xg_html('DELETING') ?>"
+                                            ><?= xg_html('DELETE_PAGE') ?></a>
                                         </a>
                                     <?php
                                     } ?>
@@ -44,7 +44,7 @@ xg_header(W_Cache::current('W_Widget')->dir, $this->page->title, null, array('me
                                 <?php
                                 } ?>
                             </div>
-                            <%= XG_PaginationHelper::outputPagination($this->totalCount, $this->pageSize, false, $this->pageUrl); %>
+                            <?= XG_PaginationHelper::outputPagination($this->totalCount, $this->pageSize, false, $this->pageUrl); ?>
                         </div>
                     </div>
                 <?php if (Page_SecurityHelper::usersCanComment()) { ?>

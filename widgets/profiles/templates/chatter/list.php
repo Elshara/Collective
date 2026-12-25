@@ -7,12 +7,12 @@
     <div class="xg_colgroup">
         <div class="xg_colgroup">
             <div class="xg_3col first-child">
-                <h1 id="chatterwall"><%= xnhtmlentities($this->pageTitle) %></h1>
+                <h1 id="chatterwall"><?= xnhtmlentities($this->pageTitle) ?></h1>
                 <div class="easyclear">
                     <ul class="backlink navigation">
                         <?php $msg = ($isMyPage ? 'BACK_TO_MY_PAGE' : 'BACK_TO_USERNAMES_PAGE');
                             $msg = xg_html($msg, xnhtmlentities(xg_username($this->profile))); ?>
-                        <li><a href="<%= User::quickProfileUrl($this->profile->screenName) %>"><%= $msg %></a></li>
+                        <li><a href="<?= User::quickProfileUrl($this->profile->screenName) ?>"><?= $msg ?></a></li>
                     </ul>
                 </div>
 

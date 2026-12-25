@@ -57,11 +57,11 @@ class Index_AppearanceHelper {
         }
     }
 
-    public function getFontAlternatives() {
+    public static function getFontAlternatives() {
         return self::$_fontAlternatives;
     }
 
-    public function getThemeNames() {
+    public static function getThemeNames() {
         return self::$_themeNames;
     }
 
@@ -224,7 +224,7 @@ class Index_AppearanceHelper {
                      'regex' => '@/custom[0-9]+\.css$@');
     }
 
-    public function getThemeCss($user = NULL) {
+    public static function getThemeCss($user = NULL) {
         if (!isset($user)) {
             //  retrieve from filesystem
             $oldFilename = self::getThemeCssFilename($user);
@@ -251,7 +251,7 @@ class Index_AppearanceHelper {
         }
     }
 
-    public function setThemeCss($user, $css) {
+    public static function setThemeCss($user, $css) {
         if (!isset($user)) {
             //  store on filesystem
             $oldFilename = self::getThemeCssFilename($user);
@@ -291,7 +291,7 @@ class Index_AppearanceHelper {
         }
     }
 
-    protected function getCustomCss($user) {
+    protected static function getCustomCss($user) {
         if (!isset($user)) {
             //  retrieve from filesystem
             $oldFilename = self::getCustomCssFilename($user);
@@ -314,7 +314,7 @@ class Index_AppearanceHelper {
         return NULL;
     }
 
-    protected function setCustomCss($user, $css) {
+    protected static function setCustomCss($user, $css) {
         if (!isset($user)) {
             //  store on filesystem
             $oldFilename = self::getCustomCssFilename($user);
@@ -509,7 +509,7 @@ class Index_AppearanceHelper {
         }
 
         $defaults['customCss'] = self::getCustomCss($user);
-        $defaults['customCss'] = preg_replace_callback('/\burl\s*\((.*?)\)/iu', array('self','cssDecodePathParts'), $defaults['customCss']);
+        $defaults['customCss'] = preg_replace_callback('/\burl\s*\((.*?)\)/iu', array(__CLASS__,'cssDecodePathParts'), $defaults['customCss']);
 
         $substitutions = array();
         foreach ($defaults as $key => $value) {
@@ -545,7 +545,7 @@ class Index_AppearanceHelper {
      * @param   $profile    XN_Profile  Profile of user to set settings for, or null to set sitewide settings.
      * @param   $post       Array       Contents of $_POST TODO add more detail.
      */
-    public function setAppearanceSettings($profile, $post) {
+    public static function setAppearanceSettings($profile, $post) {
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_ClearspringHelper.php');
         $user = (isset($profile) ? User::load($profile) : NULL);
 
@@ -738,7 +738,7 @@ class Index_AppearanceHelper {
         self::cleanUpOldCustomCss($newCssId);
     }
 
-    public function clearAppearanceSettings($profile = NULL) {
+    public static function clearAppearanceSettings($profile = NULL) {
         $user = (isset($profile) ? User::load($profile) : NULL);
         if (isset($user)) {
             self::setThemeCss($user, NULL);
@@ -756,7 +756,7 @@ class Index_AppearanceHelper {
     /**
      *  Parse the provided theme CSS for variables
      */
-    public function parseCss($css, $user = NULL) {
+    public static function parseCss($css, $user = NULL) {
         $values = array();
         $imagePaths = array();
         if (preg_match_all('@/\* %([\w_]+)% \*/(.+);@u', $css, $matches)) {
@@ -866,8 +866,7 @@ class Index_AppearanceHelper {
      * @return  string  CSS with urls replaced.
      */
     public static function applyCdnUrls($css) {
-        // TODO replace create_function() code with a real function - create_function() is horribly slow [Travis S. 2008-09-04]
-        $f = create_function('$a', 'return "url(" . xg_cdn($a[1]) . ")";');
+        $f = function($a) { return 'url(' . xg_cdn($a[1]) . ')'; };
         $css = preg_replace_callback('|\burl\s*\((/.*)\)|', $f, $css);
         $css = preg_replace_callback('|\burl\s*\((http://' . preg_quote($_SERVER['HTTP_HOST'], '|') . '/.*)\)|', $f, $css);
         $css = preg_replace_callback('|\burl\s*\((http://' . preg_quote(XN_Application::load()->relativeUrl . XN_AtomHelper::$DOMAIN_SUFFIX, '|') . '/.*)\)|', $f, $css);
@@ -942,7 +941,7 @@ class Index_AppearanceHelper {
      * @return string  CSS text after URL path parts have been properly escaped
      */
     public static function escapeCssUrls($css) {
-        $css = preg_replace_callback('/\burl\s*\((.*?)\)/iu', array('self','escapeCssUrlsHelper'), $css);
+        $css = preg_replace_callback('/\burl\s*\((.*?)\)/iu', array(__CLASS__,'escapeCssUrlsHelper'), $css);
         return $css;
     }
 
@@ -1113,7 +1112,7 @@ ul.page_tabs li.this {
     color:/* %moduleHeadingColor% */ #EEE7AA;
 }';
 
-    public function sanitizeCss ($css) { # string
+    public static function sanitizeCss ($css) { # string
         $css = strip_tags($css); // be paranoid
         $css = str_replace('\\','', $css); // Discard all backslashes. Sorry dudes, look for other ways...
         $css = preg_replace_callback('#(?<=\w)(\s*)(/\*)#',__CLASS__.'::_addSpaceBeforeComments',$css); // Protect against ur/**/l()
@@ -1164,11 +1163,11 @@ ul.page_tabs li.this {
             google_ad_format = "160x600_as";
             google_ad_type = "text";
             google_ad_channel = "";
-            google_color_border = "<%= $colors['bg'] %>";
-            google_color_bg = "<%= $colors['bg'] %>";
-            google_color_link = "<%= $colors['link'] %>";
-            google_color_text = "<%= $colors['text'] %>";
-            google_color_url = "<%= $colors['url'] %>";
+            google_color_border = "<?= $colors['bg'] ?>";
+            google_color_bg = "<?= $colors['bg'] ?>";
+            google_color_link = "<?= $colors['link'] ?>";
+            google_color_text = "<?= $colors['text'] ?>";
+            google_color_url = "<?= $colors['url'] ?>";
         </script>
     <?php
     }

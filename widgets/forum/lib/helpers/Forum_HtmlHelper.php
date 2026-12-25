@@ -26,7 +26,7 @@ class Forum_HtmlHelper {
      * @param $html string  The HTML to clean
      * @return string  Valid HTML with scripts removed
      */
-    function scrub($html) {
+    static function scrub($html) {
         return xg_scrub($html);
     }
 
@@ -37,7 +37,7 @@ class Forum_HtmlHelper {
      * @param $sizeInBytes string  The size of the file, in bytes
      * @return string  The file size converted to friendlier display text
      */
-    function fileSizeDisplayText($sizeInBytes) {
+    static function fileSizeDisplayText($sizeInBytes) {
         if ($sizeInBytes < 1024) { return xg_text('N_KB', 1); }
         if ($sizeInBytes < 1024 * 1024) { return xg_text('N_KB', round($sizeInBytes/1024)); }
         return xg_text('N_MB', round($sizeInBytes/1024/1024, 1));
@@ -49,7 +49,7 @@ class Forum_HtmlHelper {
      * @param $filename string  The filename (no path necessary)
      * @return string  The URL of an image to use as an icon
      */
-    function attachmentIconUrl($filename) {
+    static function attachmentIconUrl($filename) {
         $widget = W_Cache::current('W_Widget');
         if (preg_match('/.(ai|aiff|bz2|c|chm|conf|cpp|css|csv|deb|divx|doc|file|gif|gz|hlp|htm|html|iso|jpeg|jpg|js|mov|mp3|mpg|odc|odf|odg|odi|odp|ods|odt|ogg|pdf|pgp|php|pl|png|ppt|ps|py|ram|rar|rb|rm|rpm|rtf|swf|sxc|sxd|sxi|sxw|tar|tex|tgz|txt|vcf|wav|wma|wmv|xls|xml|xpi|xvid|zip)$/ui', $filename, $matches)) { return xg_cdn($widget->buildResourceUrl('gfx/fileicons/' . mb_strtolower($matches[1]) . '.gif')); }
         return xg_cdn($widget->buildResourceUrl('gfx/fileicons/file.gif'));
