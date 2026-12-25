@@ -42,6 +42,10 @@ class XG_Embed {
     public function getOwnerName() {
         return $this->layout->getOwnerName();
     }
+    /** Saves the settings at once, and not at the end of the request. */
+    public function save() {
+        $this->layout->save();
+    }
     public function get($name) {
         return $this->layout->getEmbedInstanceProperty($name, $this->embedInstanceId);
     }

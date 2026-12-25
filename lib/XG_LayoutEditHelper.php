@@ -169,7 +169,6 @@ class XG_LayoutEditHelper {
     private static function addNewEmbed($xgLayout, $path, $widgetName, $action, $sitewide) {
         self::checkEmbedDetails('new', $widgetName, $action, $path);
         $xgLayout->addModule($widgetName, $action, $path, array('sitewide' => $sitewide), TRUE /* append at bottom */);
-        self::publicizeIfNecessary($xgLayout, $widgetName);
     }
 
     /**
@@ -468,8 +467,8 @@ class XG_LayoutEditHelper {
                  && $name !== 'profiles')) {
                 continue;
             }
-            // There is currently no homepage embed for the opensocial mozzle.
-            if ($name === 'opensocial') {
+            // There is no module for OpenSocial, and the chat needs a server of its own
+            if ($name === 'opensocial' || $name === 'chat') {
                 continue;
             }
 
@@ -562,13 +561,9 @@ class XG_LayoutEditHelper {
         $embeds['_you'] = array('title' => xg_text('USERNAME'), 'widthOption' => 'w1',
                     'widgetName' => 'main', 'col1Action' => 'embed1you', 'iconName' => 'layout_account.gif',
                     'embedLimit' => 1, 'fixed' => true, 'about' => xg_text('INFORMATION_ABOUT_THE_USER'));
-        $embeds['_ads'] = array('title' => xg_text('ADS'), 'widthOption' => 'w1',
-                    'widgetName' => 'main', 'col1Action' => 'embed1ads', 'col2Action' => 'embed2ads',
-                    'iconName' => 'ads.gif','embedLimit' => 1, 'fixed' => (! XG_App::runOwnAds()),
-                    'about' => xg_text('MONETIZE_WITH_ADS'));
         $embeds['_createdBy'] = array('title' => xg_text('CREATED_BY'), 'widthOption' => 'w1',
                     'widgetName' => 'main', 'col1Action' => 'embed1createdBy', 'iconName' => 'createdby.gif',
-                    'embedLimit' => 1, 'fixed' => (! XG_App::protectYourNetwork()),
+                    'embedLimit' => 1, 'fixed' => false,
                     'about' => xg_text('LET_MEMBERS_KNOW_WHO_CREATED_NETWORK'));
         $embeds['_badges'] = array('title' => xg_text('GET_BADGES'), 'widthOption' => 'w1',
                     'widgetName' => 'profiles', 'col1Action' => 'embed1badge',
@@ -695,18 +690,5 @@ class XG_LayoutEditHelper {
         <?php
         echo XG_LayoutEditHelper::hiddenLayoutDetails($xgLayout);
         XG_App::ningLoaderRequire("xg.profiles.profile.editLayout");
-    }
-
-    //TODO: Both of these "activity"-related functions do not belong in here [Thomas David Baker 2008-04-25]
-    private static function publicizeIfNecessary($xgLayout, $widgetName) {
-        if ($xgLayout->getType() == 'homepage') {
-            XG_App::includeFileOnce('/lib/XG_ActivityHelper.php');
-            if (self::publicizeWidgetAddition($widgetName)) XG_ActivityHelper::logActivityIfEnabled(XG_ActivityHelper::CATEGORY_NETWORK, XG_ActivityHelper::SUBCATEGORY_MESSAGE_NEW_FEATURE, null, null, null, $widgetName);
-        }
-    }
-
-    private static function publicizeWidgetAddition($widgetName){
-        // TODO: In the name, change "publicize" to "isPublicizing" which is more accurate [Jon Aquino 2008-08-28]
-        return in_array($widgetName, array('photo', 'video', 'music', 'groups', 'forum', 'events', 'notes', 'chat'));
     }
 }

@@ -1,4 +1,4 @@
-<?php XG_App::addToCssSection('<link rel="stylesheet" type="text/css" media="screen" href="'.xnhtmlentities(XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/module.css'))).'" />');
+<?php
 XG_App::ningLoaderRequire('xg.opensocial.embed.OpenSocialModule');
 if ($this->embed->isOwnedByCurrentUser()) { ?>
     <div class="xg_module module_opensocial no_cross_container"

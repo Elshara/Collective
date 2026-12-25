@@ -107,7 +107,7 @@ class XG_App extends XG_ConfigCachingApp {
      *   prelaunch steps
      */
     protected static $prelaunchOwnerRoutes = array(
-        array('widgetName' => 'main', 'controllerName' => 'admin', 'actionName' => 'launch'),
+        array('widgetName' => 'main', 'controllerName' => 'appearance', 'actionName' => 'preview'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'report'),
         array('widgetName' => 'main', 'controllerName' => 'index', 'actionName' => 'feedback'),
         array('widgetName' => 'admin', 'controllerName' => 'index', 'actionName' => 'manage'),
@@ -625,24 +625,6 @@ class XG_App extends XG_ConfigCachingApp {
     }
 
     /**
-     * Determines if a network is currently set to run its own ads.
-     *
-     * @return 	boolean	true if network is currently set to run its own ads.
-     */
-    public static function runOwnAds() {
-        return XN_Application::load()->premiumServices['run-own-ads'];
-    }
-
-    /**
-     * Determines if a network is currently "protected" (need not show Ning branding).
-     *
-     * @return boolean	true if network is currently protected.
-     */
-    public static function protectYourNetwork() {
-        return XN_Application::load()->premiumServices['private-source'];
-    }
-
-    /**
      *  Determine whether new content should be forced to be private (and not
      *    public or private according to its own rules of visibility)
      *
@@ -749,15 +731,6 @@ class XG_App extends XG_ConfigCachingApp {
             }
         }
 
-        //  If we don't have a layout yet, setup the default layout
-        $layout = XG_Layout::load('index');
-        if ($layout->willReInitializeOnLaunch()) {
-            $layout->reInitializeAndSave();
-            //  Update the enabled mozzles based on the new layout
-            W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_FeatureHelper.php');
-            Index_FeatureHelper::updateMozzleStatusFromLayout($layout->getLayout());
-        }
-
         //  Initialize badge and widget configuration (BAZ-3726)
         XG_Version::createBadgeAndPlayerConfig(true);
 
@@ -862,7 +835,7 @@ class XG_App extends XG_ConfigCachingApp {
             $widget->saveConfig();
             try {
                 W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-                Index_AppearanceHelper::clearAppearanceSettings();
+                Index_AppearanceHelper::reset();
             } catch (Exception $e) {
                 error_log($e->getMessage() . "\n" . $e->getTraceAsString());
             }

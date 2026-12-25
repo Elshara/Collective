@@ -36,49 +36,6 @@ class Events_EmbedController extends W_Controller {
     public function action_embed2($args) { $this->renderEmbed($args['embed'], 2); }
 
     /**
-     * Updates the embed module footer and body - only called for Frink drop updates
-     * The new HTML will be in the moduleBodyAndFooter property of the JSON output.
-     * xn_out must be set to 'json'
-     *
-     * Expected GET parameters:
-     *     id - The embed instance ID, used to retrieve the module data
-     *
-     * Expected POST parameters:
-     *     columnCount - The number of columns that the module spans
-     *
-     * @return string       JSON string containing new module footer and body
-     */
-    public function action_updateEmbed() {
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser() && !XG_SecurityHelper::userIsAdmin()) { throw new Exception('Not embed owner.'); }
-        $columnCount    = $_POST['columnCount'];
-        $this->isOwner  = $embed->isOwnedByCurrentUser();
-        $this->profileName = ($embed->getType() == 'homepage') ? NULL : $embed->getOwnerName();
-        $this->settings = $this->profileName ? array('display' => 'list', 'from' => 'attending', 'count' => 4,) : array('display' => 'list', 'from' => 'upcoming', 'count' => 6,);
-
-        foreach(array('display','from','count') as $k) {
-            if (NULL !== ($v = $embed->get($k))) {
-                $this->settings[$k] = $v;
-            }
-        }
-        $this->_fetchEvents();
-
-        ob_start();
-        $this->renderPartial('fragment_block','embed', array(
-            'events'    => $this->events,
-            'settings'  => $this->settings,
-            'calendar'  => $this->calendar,
-            'columns'   => $columnCount,
-            'profileName'=> $this->profileName,
-            'viewAllUrl' => $this->viewAllUrl,
-            'embed'      => $embed,
-        ));
-        $this->moduleBodyAndFooter = trim(ob_get_clean());
-    }
-
-    /**
      * Configures the embed module
      * The new HTML will be in the moduleBodyAndFooter property of the JSON output.
      * xn_out must be set to 'json'
@@ -95,44 +52,8 @@ class Events_EmbedController extends W_Controller {
      * @return string       JSON string containing new module footer and body
      */
     public function action_setValues() {
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser() && !XG_SecurityHelper::userIsAdmin()) { throw new Exception('Not embed owner.'); }
-        $columnCount = XG_Embed::getValueFromPostGet('columnCount');
-        $this->isOwner  = $embed->isOwnedByCurrentUser();
-        $this->profileName = ($embed->getType() == 'homepage') ? NULL : $embed->getOwnerName();
-
-        $this->settings = array(
-            'display'   => $_POST["{$this->prefix}_display"],
-            'from'      => $_POST["{$this->prefix}_from"],
-            'count'     => $_POST["{$this->prefix}_count"],
-        );
-        $this->_fetchEvents();
-
-        foreach ($this->settings as $k=>$v) {
-            $embed->set($k,$v);
-        }
-
-        ob_start();
-        $this->renderPartial('fragment_block','embed', array(
-            'events'    => $this->events,
-            'settings'  => $this->settings,
-            'calendar'  => $this->calendar,
-            'columns'   => $columnCount,
-            'profileName'=> $this->profileName,
-            'viewAllUrl' => $this->viewAllUrl,
-            'embed'      => $embed,
-        ));
-        $this->moduleBodyAndFooter = trim(ob_get_clean());
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
-    }
-//** Implementation
+        XG_BoxHelper::save(array('display' => array('list', 'calendar', 'detail'), 'from' => array('attending', 'all', 'upcoming', 'featured'), 'count' => 'count'));
+    }//** Implementation
     /**
      * Displays a module that spans the given number of columns.
      *

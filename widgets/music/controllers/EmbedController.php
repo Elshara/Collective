@@ -40,29 +40,10 @@ class Music_EmbedController extends W_Controller {
     }
 
     public function action_setValues() {
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner.'); }
-        $embed->set('autoplay', $_POST['autoplay'] == 'true' ? 'true' : 'false');
-        $embed->set('shuffle', $_POST['shuffle'] == 'true' ? 'true' : 'false');
-        $embed->set('showPlaylist', $_POST['showPlaylist'] == 'false' ? 'false' : 'true');
-        $embed->set('playlistSet', in_array($_POST['playlistSet'], array('homeplaylist', 'userplaylist', 'recent', 'featured', 'highestrated', 'podcast')) ? $_POST['playlistSet'] : 'homeplaylist');
-        if ($embed->get('playlistSet') == 'podcast') {
-            $url = trim((string) $_POST['playlistUrl']);
-            $embed->set('playlistUrl', preg_match('@^https?://\S+$@i', $url) ? $url : '');
-        }
-        $this->prepareBody($embed);
-        ob_start();
-        $this->renderPartial('fragment_moduleBodyAndFooter', array('columnCount' => (int) $_POST['columnCount']));
-        $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-        ob_end_clean();
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        $flag = array('true', 'false');
+        XG_BoxHelper::save(array('playlistSet' => array('homeplaylist', 'userplaylist', 'recent', 'featured', 'highestrated', 'podcast'), 'playlistUrl' => 'url',
+                'autoplay' => $flag, 'showPlaylist' => $flag, 'shuffle' => $flag));
     }
-
     /**
      * Returns whether the current user can see the Add Music link.
      *

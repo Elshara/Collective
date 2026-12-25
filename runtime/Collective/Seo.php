@@ -303,7 +303,7 @@ final class Collective_Seo {
         if (Collective_Settings::get('seo.ai_training', 'Y') === 'N') { echo 'User-agent: ', implode("\nUser-agent: ", self::TRAINING_ROBOTS), "\nDisallow: /\n\n"; }
         // Forms and lists of search results only cost time; styles, scripts and pictures have to be readable
         echo "User-agent: *\n";
-        foreach (array('/search', '/main/search/', '/main/embeddable/', '/main/quickadd/', '/main/sharing/', '/main/invitation/', '/invite', '/sign-in', '/sign-up', '/main/authorization/signIn', '/main/authorization/signUp', '/*?*xn_out=', '/*?*target=') as $path) { echo "Disallow: $path\n"; }
+        foreach (array('/search', '/main/search/', '/main/embeddable/', '/main/sharing/', '/main/invitation/', '/invite', '/sign-in', '/sign-up', '/main/authorization/signIn', '/main/authorization/signUp', '/*?*xn_out=', '/*?*target=') as $path) { echo "Disallow: $path\n"; }
         echo "\nSitemap: ", Collective_Request::origin(), "/sitemap.xml\n";
         $extra = trim((string) Collective_Settings::get('seo.robots', ''));
         if ($extra !== '') { echo "\n$extra\n"; }

@@ -16,31 +16,14 @@
  *		$this->viewAllUrl
  *      $this->embed       XG_Embed   stores the module data
  */
-if ($this->isOwner) {
-	if ($this->profileName && ($this->profileName != XN_Profile::current()->screenName || !$this->hasEvents)) {
-		return; // for the profile page display nothing if there are no events
-    }
-?>
-<div class="xg_module module_events" dojoType="EventEmbedModule" _url="<?=xnhtmlentities($this->setValuesUrl)?>" _updateEmbedUrl="<?= xnhtmlentities($this->updateEmbedUrl) ?>">
-    <div class="xg_module_head">
-        <h2><?=$this->profileName
-            ? ($this->profileName == XN_Profile::current()->screenName
-                ? xg_html('MY_EVENTS')
-                : xg_html('USER_EVENTS',xnhtmlentities(xg_username($this->profileName))))
-            : xg_html('EVENTS')?></h2>
-        <p class="edit" style="display:none"><a class="button" href="#"><?=xg_html('EDIT')?></a></p>
-    </div>
-<?php
-    XG_App::ningLoaderRequire('xg.events.EventEmbedModule');
-    $this->renderPartial('fragment_form','embed', array('form' => $this->form, 'profileName' => $this->profileName));
-} elseif (!$this->hasEvents) {
-    return; // nothing to do
-} else {?>
-<div class="xg_module module_events">
-    <div class="xg_module_head">
-        <h2><?=$this->profileName ? xg_html('USER_EVENTS',xnhtmlentities(xg_username($this->profileName))) : xg_html('EVENTS')?></h2>
-    </div>
-<?php } ?>
+if (! $this->hasEvents && (! $this->isOwner || $this->profileName)) { return; } // the page of a member shows nothing if there are no events
+$isMine = $this->profileName && $this->profileName === XN_Profile::current()->screenName;
+echo XG_BoxHelper::start($this->embed, 'module_events', $isMine ? xg_html('MY_EVENTS') : ($this->profileName ? xg_html('USER_EVENTS', xnhtmlentities(xg_username($this->profileName))) : xg_html('EVENTS')),
+        $this->_buildUrl('embed', 'setValues', array('id' => $this->embed->getLocator())), array(
+        'display' => array('label' => xg_text('OPTION_DISPLAY'), 'options' => array('list' => xg_text('LIST_VIEW'), 'calendar' => xg_text('CALENDAR'), 'detail' => xg_text('DETAIL_VIEW')), 'value' => $this->settings['display']),
+        'from' => array('label' => xg_text('OPTION_FROM'), 'value' => $this->settings['from'],
+                'options' => $this->profileName ? array('attending' => xg_text('I_AM_ATTENDING'), 'all' => xg_text('ALL_MY_EVENTS')) : array('upcoming' => xg_text('UPCOMING_EVENTS'), 'featured' => xg_text('FEATURED_EVENTS'))),
+        'count' => array('label' => xg_text('OPTION_SHOW'), 'options' => XG_BoxHelper::counts(0, 2, 4, 6, 8, 10), 'value' => $this->settings['count']))) ?>
     <?php $this->renderPartial('fragment_block','embed', array(
         'events'	=> $this->events,
         'settings'	=> $this->settings,
@@ -51,4 +34,3 @@ if ($this->isOwner) {
         'embed'      => $this->embed,
     ));?>
 </div>
-<?php XG_App::addToCssSection('<link rel="stylesheet" type="text/css" media="screen,projection" href="'.xnhtmlentities(XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/module.css'))).'" />');?>

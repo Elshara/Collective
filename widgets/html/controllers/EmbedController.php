@@ -27,90 +27,19 @@ class Html_EmbedController extends XG_GroupEnabledController {
         $this->render('embed');
     }
 
-    /**
-     * Returns the updated module body using JSON - only called for Frink drop updates
-     * Set xn_out to 'json'
-     *
-     * Expected GET parameters:
-     *     id - The embed instance id
-     *
-     * Expected POST parameters:
-     *     maxEmbedWidth - The maximum width in pixels of the embed's container
-     *
-     * @return string   JSON data
-     */
-    public function action_updateEmbed() {
-        $embed = XG_Embed::load($_GET['id']);
-        W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
-        if (! ($embed->isOwnedByCurrentUser() || Groups_SecurityHelper::currentUserCanEditGroupEmbed($embed))) { throw new Exception('Not embed owner.'); }
-        XG_HttpHelper::trimGetAndPostValues();
-        list($this->title, $this->displayHtml, $this->sourceHtml, $this->hasDefaultContent) = $this->getValues($embed, $_POST['maxEmbedWidth']);
-    }
-
     public function action_setValues() {
-        $embed = XG_Embed::load($_GET['id']);
-        W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
-        $this->userCanEdit = $embed->isOwnedByCurrentUser() || Groups_SecurityHelper::currentUserCanEditGroupEmbed($embed);
-        if (! $this->userCanEdit) { throw new Exception('Not embed owner.'); }
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed->set('title', $_POST['title']);
-        $xhtml = $_POST['html'];
-        $this->sourceHtml = $xhtml;
-        // Use strlen rather than mb_strlen (BAZ-5729) [Jon Aquino 2008-02-04]
-        if (self::getMaxLength($this->_widget) > 0 && strlen($xhtml) > self::getMaxLength($this->_widget)) {
-            $this->errorCode = 'TOO_LONG';
+        $html = (string) $_POST['html'];
+        $maxLength = self::getMaxLength($this->_widget);
+        if ($maxLength > 0 && strlen($html) > $maxLength) {
+            $this->errorMessage = xg_text('TEXT_TOO_LONG');
             return;
         }
-        if(XG_SecurityHelper::userIsAdmin()){
-            //@TODO create a centralized xg_light_scrub function
-            // Commented for BAZ-4980. Will be removed soon.
-            // $xhtml = str_replace("\n", '(newline)',$xhtml);
-            $xhtml = tidy_repair_string($xhtml, array('output-xhtml' => true,
-                                                     'numeric-entities' => true,
-                                                     'wrap' => 0,
-                                                     'drop-empty-paras' => false
-                                                     ), 'utf8');
-            $xhtml = preg_replace('/<(\!DOCTYPE[^>]*|html[^>]*|\/html|head|\/head|body|\/body|title|\/title)>\r?\n*/u','',$xhtml);
-
-            /** Commented for BAZ-4980. Will be removed soon.
-            $xhtml = str_replace("(newline)", "\n", $xhtml);
-            /$xhtml = preg_replace("@</p>[ \t]*\n@u", "</p>", $xhtml);
-            // Hack: The list-style:none elements appear when the scrubber encounters "(newline)" between <li> elements [Jon Aquino 2007-03-02]
-            $xhtml = preg_replace('@<li style="list-style: none">\s*</li>@u', '', $xhtml);
-            */
-            // Change <div /> to <div></div> (VID-478)  [Jon Aquino 2006-09-06]
-            $xhtml = preg_replace('@></(br|hr|img)>@u', ' />', preg_replace('@<([a-z]+) ([^>]+)/>@u', '<${1} ${2}></${1}>', $xhtml));
-        } else {
-            $xhtml = preg_replace('/\r?\n/u', '', xg_scrub($xhtml));
-        }
-        $xhtml = self::limitConsecutiveLineBreaks($xhtml, 10); // BAZ-2604 [Jon Aquino 2008-03-03]
-        $embed->set('html', $xhtml);
-        if ($embed->getType() == 'profiles') {
-            W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_ActivityLogHelper.php');
-            Profiles_ActivityLogHelper::createProfileUpdateItem(XN_Profile::current()->screenName); 
-        }
-        $this->embed = $embed;
-        $this->nameOfGroupOrNetwork = $this->nameOfGroupOrNetwork();
-        $maxEmbedWidth = XG_Embed::getValueFromPostGet('maxEmbedWidth');
-        list($this->title, $this->displayHtml, $this->sourceHtml, $this->hasDefaultContent) = $this->getValues($embed, $maxEmbedWidth);
-        ob_start();
-        $this->renderPartial('fragment_moduleHead');
-        $this->moduleHead = trim(ob_get_contents());
-        ob_end_clean();
-        if ($this->hasDefaultContent) {
-            $this->displayFoot = '<ul><li class="left"><a href="#" class="desc add">' . xg_html('ADD_TEXT') . '</a> ';
-            if ($maxEmbedWidth > 480) {
-                $this->displayFoot .= xg_html('CLICK_EDIT_TO_ADD_TEXT', 'href="' . xnhtmlentities($this->_buildUrl('embed', 'widgets')) . '"') . '</li></ul>';
-            } 
-        }
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        $embed = XG_BoxHelper::save(array('title' => 'text'));
+        // Only administrators can add scripts, e.g., of other websites
+        $html = Collective_Html::clean($html, XG_SecurityHelper::userIsAdmin());
+        $embed->set('html', self::limitConsecutiveLineBreaks($html, 10)); // BAZ-2604 [Jon Aquino 2008-03-03]
+        XG_BoxHelper::finish($embed);
     }
-
     /**
      * Ensures that the maximum number of consecutive <br> tags is $n.
      *
@@ -165,13 +94,6 @@ class Html_EmbedController extends XG_GroupEnabledController {
     public function action_error() {
         $this->render('blank');
     }
-
-    /**
-     * Displays an information page describing how to get started with widget providers.
-     */
-    public function action_widgets() {
-    }
-
 
     /**
     * Strips <br /> tags inserted inside script tags, since this breaks things. BAZ-2989

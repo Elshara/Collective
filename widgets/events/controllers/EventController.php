@@ -564,20 +564,6 @@ class Events_EventController extends W_Controller {
 
 
     // handler for the "quick post" feature
-    public function action_createQuick () { # void
-        $this->action_create();
-        $this->render('blank');
-        if ($this->_event) { // _event is set if event was successfully created
-            $this->status = 'ok';
-            $this->viewUrl = $this->_buildUrl('event', 'show', array('id' => $this->_event->id));
-            $this->viewText = xg_html('VIEW_THIS_EVENT');
-            $this->message = xg_html('YOUR_EVENT_WAS_ADDED');
-            unset($this->_event);
-        } else {
-            $this->status = 'fail';
-            $this->message = xg_html('CANNOT_ADD_YOUR_EVENT');
-        }
-    }
 
     /**
      *  Processes the form for a new event
@@ -595,7 +581,6 @@ class Events_EventController extends W_Controller {
      *  @param  $featureOnMain	bool		feature event
      */
     public function action_create() {
-        // Used from action_createQuick()
         XG_SecurityHelper::redirectIfNotMember();
         if (!Events_SecurityHelper::currentUserCanCreateEvent()) {
             return $this->redirectTo('listUpcoming','event');
@@ -604,7 +589,7 @@ class Events_EventController extends W_Controller {
         if ($errors) {
             return $this->forwardTo('new','event',array($errors));
         }
-        $this->_event = $event = Event::create(array(
+        $event = Event::create(array(
             'title'         => $_POST['title'],
             'description'   => xg_scrub($_POST['description']),
             'eventType'     => $_POST['type'],

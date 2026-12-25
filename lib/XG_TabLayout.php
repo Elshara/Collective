@@ -97,7 +97,7 @@ class XG_TabLayout {
     /** Flattened tab layout structure */
     private $tabs; // tabKey => XG_Tab
 
-    /** Hex representations of the sub-tab colors (e.g. #ff0000). Keys are textColor, textColorHover, backgroundColor, and backgroundColorHover. */
+    /** Not used any more: the menus have the colors of the theme. Kept because older layouts contain them. */
     private $subTabColors;
 
     /** default tab visibility settings */
@@ -156,8 +156,7 @@ class XG_TabLayout {
      * @return XG_TabLayout  default site tab layout
      */
     public static function createDefaultLayoutObject() {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_TablayoutColorHelper.php');
-        return new XG_TabLayout(self::createDefaultLayout(), Index_TablayoutColorHelper::getDefaultColors());
+        return new XG_TabLayout(self::createDefaultLayout(), array());
     }
 
     /**

@@ -168,11 +168,15 @@ class Scenario {
         $this->olivia->open('/sign-in')->submit('doSignIn', array('emailAddress' => $this->email, 'password' => $this->password));
         if (strpos($this->olivia->url, 'appProfile') === false) { $this->olivia->open('/')->doesNotSee('Sign In'); return; }
         $this->guest->open('/');
-        $this->olivia->submit('appProfile', array('name' => 'Garden Friends', 'tagline' => 'Grow together', 'description' => 'A friendly place for people who love plants', 'tags' => 'garden, plants, flowers', 'successTarget' => $this->url . '/main/feature/add'));
-        $this->olivia->open('/main/feature/add');
-        $this->olivia->open('/main/appearance/edit');
-        $this->olivia->open('/main/admin/launch');
-        $this->olivia->open('/');
+        $this->olivia->submit('profile_form', array('name' => 'Garden Friends', 'tagline' => 'Grow together', 'description' => 'A friendly place for people who love plants',
+                'tags' => 'garden, plants, flowers', 'icon' => $this->picture('Garden Friends', 'png', 600, 600)), 200, 'next=step');
+        $this->ok(strpos($this->olivia->url, 'feature/add'), 'The second step is not the features');
+        $this->olivia->submit('xg_features_form', array('features[notes]' => 'Y'), 200, 'next=step');
+        $this->ok(strpos($this->olivia->url, 'appearance/edit'), 'The third step is not the appearance');
+        $this->olivia->submit('xg_appearance', array('siteLinkColor' => '#0b6b52'), 200, 'next=launch');
+        $this->same('/', parse_url($this->olivia->url, PHP_URL_PATH), 'Address after the launch');
+        $this->olivia->sees('Garden Friends')->sees('Grow together');
+        $this->guest->open('/')->sees('Garden Friends')->doesNotSee('Launch');
     }
 
     /** People sign up and fill in their profiles. */

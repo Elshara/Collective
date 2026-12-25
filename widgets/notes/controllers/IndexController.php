@@ -161,19 +161,6 @@ class Notes_IndexController extends W_Controller {
 
 //** CRUD actions
 	// handler for the "quick post" feature
-    public function action_createQuick() { # void
-		$_GET['noteKey'] = $_REQUEST['noteKey'];
-		$this->action_update();
-		unset($this->content, $this->version);
-		if ($this->status == 'ok') {
-			$this->message = xg_html('YOUR_NOTE_WAS_ADDED');
-			$this->viewUrl = Notes_UrlHelper::noteUrl($_GET['noteKey']);
-			$this->viewText = xg_html('VIEW_THIS_NOTE');
-		} elseif ($this->status == 'updated') {
-			// Overwrite this specific message to match the mocks
-			$this->message = xg_html('NOTE_EXISTS2', qh($_GET['noteKey']));
-		}
-    }
 
     /**
      *  Shows content editor for a note.

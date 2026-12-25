@@ -20,13 +20,6 @@ class Photo_EmbedController extends W_Controller {
      * @param $maxEmbedWidth  the maximum width for <embed>s, in pixels
      */
     private function renderEmbed($embed, $columnCount, $maxEmbedWidth) {
-        $this->typeOptions = array(array('label' => xg_text('PHOTO_SLIDESHOW'), 'value' => 'slideshow'), array('label' => xg_text('THUMBNAILS'), 'value' => 'thumbnails'), array('label' => xg_text('ALBUMS_NO_COLON'), 'value' => 'albums'));
-        $this->numOptions = array();
-        foreach (array(0,2,4,6,8,10) as $j) {
-            $this->numOptions[] = array('label' => (string) $j, 'value' => (string) $j);
-        }
-        $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'maxEmbedWidth' => $maxEmbedWidth, 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
-        $this->updateEmbedUrl = $this->_buildUrl('embed', 'updateEmbed', array('id' => $embed->getLocator(), 'xn_out' => 'json'));
         if ($embed->isOwnedByCurrentUser()) {
             if ($embed->getType() == 'profiles') {
                 $this->photoSetOptions = array(array('label' => xg_text('I_HAVE_RECENTLY_ADDED'), 'value' => 'for_contributor'), array('label' => xg_text('FROM_THE_BAZEL'), 'value' => 'all'));
@@ -55,31 +48,6 @@ class Photo_EmbedController extends W_Controller {
     }
 
     /**
-     * Update the module body and footer HTML - only called for Frink drop updates
-     *
-     * Expected GET variables:
-     *     - id - the embed instance ID, used to retrieve the module data
-     *     - xn_out - must be set to 'json'
-     *
-     * Expected POST variables:
-     *     - maxEmbedWidth - the maximum width for embeds in the current container
-     *     - columnCount - the number of columns this module spans (1, 2, or 3)
-     *
-     * @return string   JSON string containing the new module body and footer
-     *                  or an error message if the module body and footer could
-     *                  not be updated
-     */
-    public function action_updateEmbed() {
-        try {
-            $embed = XG_Embed::load($_GET['id']);
-            if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owned.'); }
-            $this->moduleBodyAndFooterHtml = self::moduleBodyAndFooterHtml($embed, $_POST['columnCount'], $_POST['maxEmbedWidth']);
-        } catch (Exception $e) {
-            $this->error = $e->getMessage();
-        }
-    }
-
-    /**
      * Expected GET variables:
      *     - id - the embed instance ID, used to retrieve the module data
      *
@@ -93,25 +61,9 @@ class Photo_EmbedController extends W_Controller {
      *     - photoType - displaying slideshow, thumbnails, or albums
      */
     public function action_setValues() {
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner.'); }
-        $embed->set('photoSet', $_POST['photoSet']);
-        $embed->set('albumSet', $_POST['albumSet']);
-        $embed->set('photoNum', $_POST['num']);
-        $embed->set('random', $_POST['random']);
-        $embed->set('photoType', $_POST['type']);
-        $columnCount = XG_Embed::getValueFromPostGet('columnCount');
-        $maxEmbedWidth = XG_Embed::getValueFromPostGet('maxEmbedWidth');
-
-        $this->moduleBodyAndFooterHtml = self::moduleBodyAndFooterHtml($embed, $columnCount, $maxEmbedWidth);
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('photoType' => array('slideshow', 'thumbnails', 'albums'), 'photoSet' => '/^(for_contributor|all|popular|promoted|album_[\w:]+)$/',
+                'albumSet' => array('all', 'popular', 'promoted'), 'photoNum' => 'count', 'random' => array('0', '1')));
     }
-
     /**
      * Returns HTML for the body and footer of the Photos module.
      *

@@ -79,29 +79,8 @@ class Page_EmbedController extends W_Controller {
      *     columnCount - The number of columns that the module spans
      */
     public function action_setValues() {
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Page_HtmlHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Page_CommentHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Page_Filter.php');
-        if (! ($_POST['pageSet'] == 'popular' || $_POST['pageSet'] == 'recent')) { throw new Exception('Assertion failed'); }
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner.'); }
-        $embed->set('pageSet', $_POST['pageSet']);
-        $pagesAndComments = $this->pagesAndComments($embed);
-        $pages = Page::pages($pagesAndComments);
-        XG_Cache::profiles($pagesAndComments, $pages);
-        ob_start();
-        $this->renderPartial('fragment_moduleBodyAndFooter', array('pagesAndComments' => $pagesAndComments, 'pages' => $pages, 'columnCount' => $_GET['columnCount'], 'embed' => $embed, 'showContributorName' => $embed->getType() != 'profiles'));
-        $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-        ob_end_clean();
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('pageSet' => array('popular', 'recent')));
     }
-
     public function action_error() {
         $this->render('blank');
     }

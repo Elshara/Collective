@@ -1,28 +1,11 @@
-<?php XG_App::addToCssSection('<link rel="stylesheet" type="text/css" media="screen,projection" href="'.xnhtmlentities(XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/module.css'))).'" />');
-$json = new NF_JSON();
-if (! $this->embed->isOwnedByCurrentUser()) { ?>
-<div class="xg_module module_photo">
 <?php
-} else {
-XG_App::ningLoaderRequire('xg.photo.embed.PhotoModule');
-?>
-<div class="xg_module module_photo"
-    dojotype="PhotoModule"
-    _setValuesUrl="<?= xnhtmlentities($this->setValuesUrl)?>"
-    _updateEmbedUrl="<?= xnhtmlentities($this->updateEmbedUrl) ?>"
-    _random="<?= $this->embed->get('random') ? 'true' : 'false' ?>"
-    _type="<?= xnhtmlentities($this->embed->get('photoType'))?>"
-    _photoSet="<?= xnhtmlentities($this->embed->get('photoSet'))?>"
-    _albumSet="<?= xnhtmlentities($this->embed->get('albumSet'))?>"
-    _num="<?= xnhtmlentities($this->embed->get('photoNum'))?>"
-    _typeOptions="<?= xnhtmlentities($json->encode($this->typeOptions))?>"
-    _photoSetOptions="<?= xnhtmlentities($json->encode($this->photoSetOptions))?>"
-    _albumSetOptions="<?= xnhtmlentities($json->encode($this->albumSetOptions))?>"
-    _numOptions="<?= xnhtmlentities($json->encode($this->numOptions))?>">
-<?php
-} ?>
-    <div class="xg_module_head">
-        <h2><?= xnhtmlentities($this->title) ?></h2>
-    </div>
-    <?= $this->moduleBodyAndFooterHtml ?>
+$embed = $this->embed;
+echo XG_BoxHelper::start($embed, 'module_photo', xnhtmlentities($this->title), $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator())), array(
+        'photoType' => array('label' => xg_text('OPTION_DISPLAY'), 'value' => $embed->get('photoType'),
+                'options' => array('slideshow' => xg_text('PHOTO_SLIDESHOW'), 'thumbnails' => xg_text('THUMBNAILS'), 'albums' => xg_text('ALBUMS_NO_COLON'))),
+        'photoSet' => array('label' => xg_text('PHOTOS'), 'options' => (array) $this->photoSetOptions, 'value' => $embed->get('photoSet')),
+        'albumSet' => array('label' => xg_text('ALBUMS_NO_COLON'), 'options' => (array) $this->albumSetOptions, 'value' => $embed->get('albumSet')),
+        'photoNum' => array('label' => xg_text('OPTION_SHOW'), 'options' => XG_BoxHelper::counts(0, 2, 4, 6, 8, 10), 'value' => $embed->get('photoNum')),
+        'random' => array('label' => xg_text('RANDOM_ORDER'), 'isOn' => (bool) $embed->get('random'), 'value' => '1', 'off' => '0')));
+echo $this->moduleBodyAndFooterHtml; ?>
 </div>

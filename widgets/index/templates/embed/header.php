@@ -11,9 +11,8 @@
 <?= XG_App::sectionMarker() ?>
 <?= $this->headScript ?>
 <link rel="stylesheet" href="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/shared/css/players.css')) ?>">
-<?php foreach ($this->programCssUrls as $url) { ?>
-<link rel="stylesheet" href="<?= xnhtmlentities($url) ?>">
-<?php }
+<link rel="stylesheet" href="<?= xnhtmlentities(xg_cdn('/xn_resources/widgets/index/css/network.css')) ?>">
+<?php
 // Style sheets that parts of the page ask for (BAZ-8228)
 echo XG_App::cssSectionMarker(); ?>
 <?php foreach ($this->themeCssUrls as $url) { ?>
@@ -31,7 +30,7 @@ echo XG_App::cssSectionMarker(); ?>
         if ($this->displayLaunchBar) { $this->renderPartial('_launchbar', 'embed'); }
         if ($this->displayHeader) { ?>
             <div id="xg_masthead">
-                <p id="xg_sitename"><a id="application_name_header_link" href="/"><?= $this->logoImage ? '<img src="' . $this->logoImage . '" alt="' . xnhtmlentities($this->app->name) . '">' : xnhtmlentities($this->app->name) ?></a></p>
+                <p id="xg_sitename"><a id="application_name_header_link" href="/"><?= $this->logoImage ? '<img src="' . xnhtmlentities($this->logoImage) . '" alt="' . xnhtmlentities($this->app->name) . '">' : xnhtmlentities($this->app->name) ?></a></p>
                 <?php if ($this->tagline !== '') { ?><p id="xg_sitedesc"><?= xnhtmlentities($this->tagline) ?></p><?php } ?>
             </div>
             <?php if (! $this->hideNavigation) { ?>
@@ -39,7 +38,7 @@ echo XG_App::cssSectionMarker(); ?>
                     <ul>
                         <?php
                         if ($this->navEntries['method'] == XG_ModuleHelper::TABS_TAB_MANAGER) {
-                            $this->renderPartial('fragment_tabsTabManager', 'embed', array('tabs' => $this->navEntries['tabs'], 'subTabColors' => $this->navEntries['subTabColors']));
+                            $this->renderPartial('fragment_tabsTabManager', 'embed', array('tabs' => $this->navEntries['tabs']));
                         } else {
                             $this->renderPartial('fragment_tabsWidgets', 'embed', array('tabs' => $this->navEntries['tabs']));
                         } ?>

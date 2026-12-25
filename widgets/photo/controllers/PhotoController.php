@@ -833,44 +833,8 @@ class Photo_PhotoController extends XG_BrowserAwareController {
     }
 
     // handler for the "quick post" feature
-    public function action_createMultipleQuick() { # void
-        if (!isset($_POST['uploadMarker'])) {
-            $this->render('blank');
-            error_log('Partial upload');
-            return; // partial upload
-        }
-        $photoIds = $this->action_createMultiple(true);
-        $this->render('blank');
-        if (xg_count($photoIds)) {
-            $approved = !Photo_SecurityHelper::failed(Photo_SecurityHelper::checkCurrentUserIsAdmin($this->_user)) ||
-                        !Photo_SecurityHelper::isApprovalRequired();
-            if ($approved) {
-                $this->status = 'ok';
-                if (xg_count($photoIds) == 1) {
-                    $this->viewUrl = $this->_buildUrl('photo', 'show', array('id' => reset($photoIds)));
-                    $this->viewText = xg_html('VIEW_THIS_PHOTO');
-                    $this->message = xg_html('YOUR_PHOTO_WAS_UPLOADED');
-                } else {
-                    $this->viewUrl = $this->_buildUrl('photo', 'listForContributor', array('screenName' => $this->_user->screenName));
-                    $this->viewText = xg_html('VIEW_THESE_PHOTOS');
-                    $this->message = xg_html('YOUR_PHOTOS_WERE_UPLOADED');
-                }
-            } else {
-                $this->status = 'not_approved';
-                if (xg_count($photoIds) == 1) {
-                    $this->message = xg_html('YOUR_PHOTO_WAS_SUCCESSFULLY');
-                } else {
-                    $this->message = xg_html('YOUR_PHOTOS_WERE_SUCCESSFULLY');
-                }
-            }
-        } else {
-            $this->status = 'fail';
-            $this->message = xg_html('ERROR_UPLOADING_PHOTOS');
-        }
-    }
 
     public function action_createMultiple($dispatched = false) {
-        // Used from action_createMultipleQuick()
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         if ($this->error = Photo_SecurityHelper::checkCurrentUserCanAddPhotos($this->_user)) {
@@ -916,7 +880,7 @@ class Photo_PhotoController extends XG_BrowserAwareController {
                     if (($mimeType && !preg_match('@^image/.*@u', $mimeType))||($mimeType=='image/tiff')) {
                         $erroneous[] = $filenames[$idx];
                     } else {
-                        $stripped_filename = preg_replace('/\.(jpe?g|gif|bmp|png)$/ui','',$filenames[$idx]);
+                        $stripped_filename = preg_replace('/\.(jpe?g|gif|bmp|png|webp|avif|hei[cf])$/ui','',$filenames[$idx]);
                         // Also remove initial directory paths that IE may insert
                         if (mb_strpos($stripped_filename,'\\') !== false) {
                             $stripped_filename = preg_replace('@^.*\\\\([^\\\\]+)$@u','$1',$stripped_filename);

@@ -24,11 +24,6 @@ if (! $this->_user->isLoggedIn()) { ?>
                     <span style="font-size:1.1em"><?= xg_html('HELLO') ?> <?= xnhtmlentities(xg_username($this->_user)) ?></span>
                     <small class="nobr">(<?= XG_ActionHelper::button(XG_AuthorizationHelper::signOutUrl(), xg_html('SIGN_OUT')) ?>)</small>
                 </p>
-                <?php
-                if ($this->invitation) {
-                    // Won't get here anymore when BAZ-4530 is fixed [Jon Aquino 2007-09-24]
-                    $this->renderPartial('_sidebarInvite');
-                } ?>
                 <p class="clear" style="font-size:1.7em; font-weight:bold; margin: 0.2em 0;"><a id="xg_module_account_join3" href="<?= xnhtmlentities(XG_AuthorizationHelper::signUpUrl()) ?>" style=""><?= xg_html('JOIN_X_NOW', ucfirst(XN_Application::load()->name)) ?></a></p>
             <?php
             } /* pending or not? */ ?>
@@ -36,49 +31,28 @@ if (! $this->_user->isLoggedIn()) { ?>
     </div>
 <?php
 } else {
-?>
+    $profiles = W_Cache::getWidget('profiles');
+    $links = array(
+        array('mail', xg_text('INBOX'), $profiles->buildUrl('message', 'listInbox'), $this->numUnreadMsgs),
+        array('people', xg_text('MY_FRIENDS'), $this->numFriendRequests > 0 ? $profiles->buildUrl('friendrequest', 'listReceived') : User::quickFriendsUrl($this->_user->screenName), $this->numFriendRequests),
+        array('settings', xg_text('MY_SETTINGS'), $profiles->buildUrl('settings', 'editProfileInfo'), 0)); ?>
     <div class="xg_module" id="xg_module_account">
         <div class="xg_module_body account-links">
-            <p>
-              <strong><?= xnhtmlentities(xg_username($this->_user)) ?></strong>
-              <br/>
-              <small><?= XG_ActionHelper::button(XG_AuthorizationHelper::signOutUrl(), xg_html('SIGN_OUT_TITLE')) ?></small>
-            </p>
+            <p class="xg_member"><?= xg_avatar($this->_user, 48) ?><a href="<?= xnhtmlentities(User::quickProfileUrl($this->_user->screenName)) ?>"><strong><?= xnhtmlentities(xg_username($this->_user)) ?></strong></a></p>
             <ul>
-                <li>
-                    <a href="<?= W_Cache::getWidget('profiles')->buildUrl('message', 'listInbox') ?>" class="desc inbox"><?= xg_html('INBOX') ?></a>
-		    <span class="xj_count_unreadmessages xj_count_unreadmessages_0"<?= intval($this->numUnreadMsgs) > 0 ? ' style="display:none;"' : '' ?>></span>
-		    <span class="xj_count_unreadmessages xj_count_unreadmessages_n"<?= intval($this->numUnreadMsgs) > 0 ? '' : ' style="display:none;"' ?>><small><a href="<?= W_Cache::getWidget('profiles')->buildUrl('message', 'listInbox') ?>">(<?= xg_html('N_NEW_MESSAGES', 'class="xj_count"', $this->numUnreadMsgs) ?>)</a></small></span>
-                </li>
-                <?php if (XG_App::openSocialEnabled()) { ?>
-                    <li>
-                        <a href="<?= W_Cache::getWidget('profiles')->buildUrl('message', 'listAlerts') ?>" class="desc alerts"><?= xg_html('ALERTS') ?></a>
-                        <span class="xj_count_unreadalerts xj_count_unreadalerts_0"<?= intval($this->numUnreadAlertsMsgs) > 0 ? ' style="display:none;"' : '' ?>></span>
-                        <span class="xj_count_unreadalerts xj_count_unreadalerts_n"<?= intval($this->numUnreadAlertsMsgs) > 0 ? '' : ' style="display:none;"' ?>><small><a href="<?= W_Cache::getWidget('profiles')->buildUrl('message', 'listAlerts') ?>">(<?= xg_html('N_NEW_MESSAGES', 'class="xj_count"', $this->numUnreadAlertsMsgs) ?>)</a></small></span>
-                    </li>
+                <?php foreach ($links as list($icon, $text, $url, $count)) { ?>
+                    <li><a href="<?= xnhtmlentities($url) ?>"><?= xg_icon($icon) ?> <?= xnhtmlentities($text) ?><?= $count > 0 ? ' <span class="xg_count">' . (int) $count . '</span>' : '' ?></a></li>
                 <?php } ?>
-                <li>
-                    <a href="<?= xnhtmlentities(User::quickFriendsUrl($this->_user->screenName)) ?>" class="desc friends"><?= xg_html('MY_FRIENDS') ?></a>
-                    <span class="xj_count_friendrequestsreceived xj_count_friendrequestsreceived_0"<?= intval($this->numFriendRequests) > 0 ? ' style="display:none;"' : '' ?>>
-                        <?php if (XG_App::canSeeInviteLinks(XN_Profile::current())) { ?>
-                            <small>&#8211; <a href="/invite"><?= xg_html('INVITE') ?></a></small>
-                        <?php } ?>
-                    </span>
-                    <span class="xj_count_friendrequestsreceived xj_count_friendrequestsreceived_1"<?= intval($this->numFriendRequests) == 1 ? '' : ' style="display:none;"' ?>><small><a href="<?= W_Cache::getWidget('profiles')->buildUrl('friendrequest', 'listReceived') ?>">(<?= xg_html('N_FRIEND_REQUESTS', 1) ?>)</a></small></span>
-                    <span class="xj_count_friendrequestsreceived xj_count_friendrequestsreceived_n"<?= intval($this->numFriendRequests) > 1 ? '' : ' style="display:none;"' ?>><small><a href="<?= W_Cache::getWidget('profiles')->buildUrl('friendrequest', 'listReceived') ?>">(<?= xg_html('N_FRIEND_REQUESTS', $this->numFriendRequests, 'class="xj_count"') ?>)</a></small></span>
-                </li>
-                <li><a href="<?= W_Cache::getWidget('profiles')->buildUrl('settings', 'editProfileInfo') ?>" class="desc settings"><?= xg_html('MY_SETTINGS') ?></a></li>
             </ul>
-	</div>
-        <?php W_Cache::getWidget('main')->dispatch('quickadd','bar') ?>
-	<?php if (xg_count($this->approvalLinks)) { ?>
-		<div class="xg_module_body notification">
-			<h3><?= xg_html('CONTENT_AWAITING_APPROVAL') ?></h3>
-            <ul>
-				<?php foreach ($this->approvalLinks as $approvalLink) { echo $approvalLink; } ?>
-			</ul>
-		</div>
-	<?php } ?>
+        </div>
+        <?php if ($this->approvalLinks) { ?>
+            <div class="xg_module_body notification">
+                <h3><?= xg_html('CONTENT_AWAITING_APPROVAL') ?></h3>
+                <ul>
+                    <?php foreach ($this->approvalLinks as $approvalLink) { echo '<li>' . $approvalLink . '</li>'; } ?>
+                </ul>
+            </div>
+        <?php } ?>
     </div>
 <?php
 }

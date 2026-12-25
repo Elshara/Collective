@@ -94,7 +94,13 @@ class  XG_ActivityHelper {
         if ($contentId)  $query->filter('my->contents', 'likeic', $contentId);
         if ($ids)        $query->filter('id', 'in', $ids);
         $query->alwaysReturnTotalCount(true);
-        $items    = $query->execute();
+        $items = array();
+        foreach ($query->execute() as $item) {
+            // The query also finds parts of names and of IDs, e.g., c25 when c2 is wanted
+            if ($contentId && ! in_array($contentId, explode(',', (string) $item->my->contents))) { continue; }
+            if ($screenname && $item->my->category != self::CATEGORY_NETWORK && ! in_array($screenname, explode(',', (string) $item->my->members))) { continue; }
+            $items[] = $item;
+        }
         return array('items'=>$items, 'numItems'=> $query->getTotalCount());
     }
 
@@ -379,26 +385,18 @@ class  XG_ActivityHelper {
      *       via removeFromAllActivityItems()
      */
     public static function removeFromActivityLogItem($content) {
-        $resultSet = XN_Query::create('Content')
-            ->filter('owner')
-            ->filter('type', '=', 'ActivityLogItem')
-            ->filter('my.contents', 'like', $content->id)
-            ->begin(0)
-            ->end(1)
-            ->execute();
-        $activityLog = $resultSet[0];
-        $featuredIds = explode(',', $activityLog->my->contents);
-        if (count($featuredIds) > 1) {
-            $key = array_search($content->id, $featuredIds);
-            unset($featuredIds[$key]);
-            $activityLog->my->contents = implode(',', $featuredIds);
-            $activityLog->save();
-        } else {
-            XN_Content::delete($activityLog);
+        $logData = self::getUserActivityLog(null, 0, 1, null, $content->id);
+        foreach ($logData['items'] as $activityLog) {
+            $featuredIds = array_diff(explode(',', $activityLog->my->contents), array($content->id));
+            if ($featuredIds) {
+                $activityLog->my->contents = implode(',', $featuredIds);
+                $activityLog->save();
+            } else {
+                XN_Content::delete($activityLog);
+            }
         }
         self::invalidateCache();
     }
-
     /**
      * Invalidate the recent activity cache
      */

@@ -104,31 +104,6 @@ class Groups_EmbedController extends XG_GroupEnabledController {
     }
 
     /**
-     * Update the module body and footer HTML - only called for Frink drop updates
-     *
-     * Expected GET variables:
-     *     id - The embed instance ID, used to retrieve the module data
-     *
-     * Expected POST variables:
-     *     columnCount - the number of columns this module spans (1, 2 or 3)
-     *
-     * @return string   JSON string containing the new module body and footer
-     */
-    public function action_updateEmbed() {
-        $this->_widget->includeFileOnce('/lib/helpers/Groups_Filter.php');
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner (606058973)'); }
-        $groups = $this->groups($embed, $totalCount);
-        XG_Cache::profiles($groups);
-        ob_start();
-        $this->renderPartial('fragment_moduleBodyAndFooter', array('groups' => $groups, 'embed' => $embed, 'showViewAllLink' => TRUE, 'columnCount' => $_POST['columnCount']));
-        $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-        ob_end_clean();
-    }
-
-    /**
      * Configures the module to display the groups specified in $_POST['groupSet'] (popular, recent, or promoted).
      * The new HTML will be in the moduleBodyAndFooterHtml property of the JSON output.
      *
@@ -140,28 +115,8 @@ class Groups_EmbedController extends XG_GroupEnabledController {
      *     columnCount - the number of columns that the module spans
      */
     public function action_setValues() {
-        $this->_widget->includeFileOnce('/lib/helpers/Groups_Filter.php');
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner (606058973)'); }
-        $embed->set('groupSet', $_POST['groupSet']);
-        $embed->set('itemCount', $_POST['itemCount']);
-        $groups = $this->groups($embed, $totalCount);
-        XG_Cache::profiles($groups);
-        ob_start();
-        $columnCount = XG_Embed::getValueFromPostGet('columnCount');
-        $this->renderPartial('fragment_moduleBodyAndFooter', array('groups' => $groups, 'embed' => $embed, 'showViewAllLink' => TRUE, 'columnCount' => $columnCount));
-        $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-        ob_end_clean();
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('groupSet' => '/^\w+$/', 'itemCount' => 'count'));
     }
-
     /**
      * Displays a module for the top of the group page
      */

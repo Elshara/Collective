@@ -8,13 +8,26 @@ class Index_TablayoutHelper {
     /** tab implementation constants */
     const MAX_TABS = 14;
     const MAX_SUBTABS_PER_TAB = 10;
-    const MAX_TABNAME_LENGTH = 12;
+    const MAX_TABNAME_LENGTH = 30;
 
     public static $fixedTabsTop = array('main', 'invite', 'profile');
     public static $fixedTabsBottom = array('manage');
 
     /** Widget instance name for new pages. */
     const NEW_PAGE_INSTANCE = 'page';
+
+    /** Returns whether a tab always stays at its place, because every network needs it. */
+    public static function isFixed($tabKey) {
+        return in_array($tabKey, array_merge(self::$fixedTabsTop, self::$fixedTabsBottom), true);
+    }
+
+    /** Returns the address for a tab: a page of the network (/groups), or a page of another website. Nothing else, e.g., no scripts. */
+    public static function cleanUrl($url) {
+        $url = trim((string) $url);
+        if ($url === '' || $url[0] === '/' || $url[0] === '#') { return $url; }
+        if (preg_match('@^(https?://|mailto:)@i', $url)) { return strpos($url, xg_origin() . '/') === 0 ? substr($url, strlen(xg_origin())) : $url; }
+        return preg_match('@^[\w-]+(\.[\w-]+)+([/?#]|$)@u', $url) ? "https://$url" : (strpos($url, ':') === false ? "/$url" : '');
+    }
 
     /** Singleton instance of this helper. */
     protected static $instance = NULL;
@@ -85,26 +98,6 @@ class Index_TablayoutHelper {
                 $layout->save();
             }
         }
-    }
-
-    /**
-     * Creates a <style>...</style> block for the sub-tab colors.
-     *
-     * @param $subTabColors Array  Hex representations of the sub-tab colors (e.g. #ff0000). Keys are textColor, textColorHover, backgroundColor, and backgroundColorHover.
-     * @return string  the HTML for the <style> block
-     */
-    public static function createInternalStyleSheet($subTabColors) {
-        return '
-<style type="text/css" media="screen,projection">
-#xg_navigation ul div.xg_subtab ul li a {
-    color:' . $subTabColors['textColor'] . ';
-    background:' . $subTabColors['backgroundColor'] . ';
-}
-#xg_navigation ul div.xg_subtab ul li a:hover {
-    color:' . $subTabColors['textColorHover'] . ';
-    background:' . $subTabColors['backgroundColorHover'] . ';
-}
-</style>';
     }
 
 }

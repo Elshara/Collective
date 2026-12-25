@@ -32,6 +32,30 @@ class Activity_LogHelper {
         return $item->my->category == XG_ActivityHelper::CATEGORY_FEATURE;
     }
 
+    /**
+     * Returns entries of the latest activity, similar ones combined, and loads the members and the content they show.
+     *
+     * @param $screenName string  the member whose activity is wanted, or null for everybody's
+     * @param $isOwn boolean  whether the member looks at the own profile page, which also shows messages of the network
+     * @return array  items, and the number of all entries (before similar ones are combined) in numItems
+     */
+    public static function items($screenName, $begin, $end, $isOwn = false) {
+        $log = XG_ActivityHelper::getUserActivityLog($screenName, $begin, $end, null, null, 'desc', false, $isOwn);
+        $contentIds = $screenNames = array();
+        foreach ($log['items'] as $item) {
+            $contentIds = array_merge($contentIds, array_slice(array_filter(explode(',', (string) $item->my->contents)), 0, 4));
+            $screenNames = array_merge($screenNames, array_filter(explode(',', (string) $item->my->members)));
+        }
+        XG_Cache::profiles(array_unique($screenNames));
+        XG_Cache::content(array_unique($contentIds));
+        return array('items' => XG_ActivityHelper::mergeSimilar($log['items']), 'numItems' => $log['numItems']);
+    }
+
+    /** Returns whether the current person may delete an entry: members can delete what is said about them. */
+    public static function canDelete($item) {
+        return XG_SecurityHelper::userIsAdmin() || (XN_Profile::current()->isLoggedIn() && in_array(XN_Profile::current()->screenName, explode(',', (string) $item->my->members)));
+    }
+
     public static function hasAvatar($item){
         return (
             ($item->my->category == XG_ActivityHelper::CATEGORY_GADGET)                 ||

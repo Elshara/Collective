@@ -66,7 +66,6 @@ class Forum_EmbedController extends XG_GroupEnabledController {
             array('label' => xg_text('TITLES_ONLY'), 'value' => 'titles')
         );
         $this->columnCount = $columnCount;
-        $this->setValuesUrl = $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator(), 'xn_out' => 'json', 'columnCount' => $columnCount, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
         if ($embed->getType() == 'profiles') {
             $this->options = array(
                     array('label' => xg_text('MOST_RECENT'), 'value' => 'recent'),
@@ -172,48 +171,8 @@ class Forum_EmbedController extends XG_GroupEnabledController {
      *     topicSet - Which topics/comments to display (popular, recent, or promoted)
      */
     public function action_setValues() {
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_HtmlHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_CommentHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Forum_Filter.php');
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser() && !XG_SecurityHelper::userIsAdmin()) { throw new Exception('Not embed owner.'); }
-        $embed->set('viewSet', $_POST['viewSet']);
-        $embed->set('displaySet', $_POST['displaySet']);
-        $embed->set('topicSet', $_POST['topicSet']);
-        $embed->set('itemCount', $_POST['itemCount']);
-        
-        if ($_POST['viewSet'] == 'discussions') {
-            $topicsAndComments = $this->topicsAndComments($embed);
-            $topics = Topic::topics($topicsAndComments);
-            XG_Cache::profiles($topicsAndComments, $topics, Topic::lastCommentContributorNames($topics));
-            $this->categoriesEnabled = $embed->getType() == 'homepage' && Category::usingCategories();
-            if ($this->categoriesEnabled) {
-                $this->categories = Category::titlesAndIds(true);
-            }
-            ob_start();
-            $this->_widget->dispatch('embed', 'moduleBodyAndFooter', array(array('topicsAndComments' => $topicsAndComments, 'topics' => $topics, 'columnCount' => $_GET['columnCount'], 'embed' => $embed, 'showContributorName' => $embed->getType() != 'profiles', 'categoryIds' => $this->categories)));
-            $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-            ob_end_clean();
-        } else {
-            $end = $embed->get('itemCount') == 0 ? 1 : $embed->get('itemCount');
-            $categories = Category::find(0,$end, array('my->order','asc',XN_Attribute::NUMBER));
-            $this->categories = $categories['objects'];
-            $this->categoryCount = $categories['totalCount'];
-            ob_start();
-            $this->_widget->dispatch('embed', 'categories', array(array('categories' => $this->categories, 'showViewAll' => $this->categoryCount > $embed->get('itemCount'), 'embed' => $embed)));
-            $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-            ob_end_clean();  
-        }
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('viewSet' => array('categories', 'discussions'), 'displaySet' => array('detail', 'titles'), 'topicSet' => '/^[\w:]+$/', 'itemCount' => 'count'));
     }
-
     public function action_error() {
         $this->render('blank');
     }

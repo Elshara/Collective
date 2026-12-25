@@ -3,7 +3,7 @@
 * @param $item W_Content | XN_Content the activity log item
 * @param $isProfile boolean whether the embed is being displayed on a profile page
 * @param $profileOwner string the screenName of the owner of the embed object
-* @param $lastChild boolean whether or not to append the last-child class to the div
+* @param $part string  the name of the part of the page that is loaded anew when the entry has been deleted
 *
 **/
 
@@ -48,7 +48,7 @@ try {
         $timeStamp = '<span class="time xg_lightfont">' . xg_elapsed_time($item->createdDate) . '</span>';
     }
     ?>
-    <div class="xg_module_body activityitem <?= $item->my->subcategory ?>_activity_item <?= $lastChild ? 'last-child' : '' ?>" <?= '_owners="'.xnhtmlentities($item->my->members).'" _idList="'.xnhtmlentities($idList).'"' ?>><?php
+    <div class="xg_module_body activityitem <?= $item->my->subcategory ?>_activity_item"><?php
     if($isFact || $isStatement || $isFeature){ ?>
             <div class="<?= $isFact?'question':($isStatement ? 'statement' : 'featured') ?>"></div>
         <?php
@@ -779,6 +779,11 @@ try {
         echo $timeStamp;
     }
 ?>
+<?php
+            if ($fmt == 'html' && $part && Activity_LogHelper::canDelete($item)) {
+                echo XG_ActionHelper::button(W_Cache::getWidget('activity')->buildUrl('log', 'remove', array('idList' => $idList)), xg_icon('close'), array(
+                        'class' => 'xg_action close', 'label' => xg_text('DELETE'), 'confirm' => xg_text('DELETE_THIS_ACTIVITY_MESSAGE_Q'), 'back' => true, 'part' => $part));
+            } ?>
             </div>
     <?php
     $output = ob_get_contents();

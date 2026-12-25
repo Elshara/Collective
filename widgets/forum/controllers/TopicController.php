@@ -45,26 +45,11 @@ class Forum_TopicController extends XG_GroupEnabledController {
     }
 
     // handler for the "quick post" feature
-    public function action_createQuick () { # void
-        $this->action_create();
-        $this->render('blank');
-        if ($this->_topic) { // _topic is set if topic was successfully created
-            $this->status = 'ok';
-            $this->viewUrl = $this->_buildUrl('topic', 'show', array('id' => $this->_topic->id));
-            $this->viewText = xg_html('VIEW_THIS_DISCUSSION');
-            $this->message = xg_html('YOUR_DISCUSSION_WAS_ADDED');
-            unset($this->_topic);
-        } else {
-            $this->status = 'fail';
-            $this->message = xg_html('CANNOT_ADD_YOUR_DISCUSSION');
-        }
-    }
 
     /**
      * Processes the form for a new discussion topic.
      */
     public function action_create() {
-        // Used from action_createQuick()
         XG_SecurityHelper::redirectIfNotMember();
         XG_JoinPromptHelper::joinGroupOnSave();
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { $this->redirectTo('new', 'topic'); return; }
@@ -454,7 +439,6 @@ class Forum_TopicController extends XG_GroupEnabledController {
             Group::updateActivityScore($group,GROUP::ACTIVITY_SCORE_FORUM_TOPIC);
             $group->save();
         }
-        $this->_topic = $topic;  // save topic for reuse
         $this->redirectTo('show', 'topic', array('id' => $topic->id));
     }
 

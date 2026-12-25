@@ -300,9 +300,5 @@ body{--xg-badge-name:#<?= self::color($options['fgColor'] ?? null, self::getNetw
             }
         }
         $widget->saveConfig();
-
-        // invalidate admin sidebar cache
-        XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-        XG_LayoutHelper::invalidateAdminSidebarCache();
     }
 }

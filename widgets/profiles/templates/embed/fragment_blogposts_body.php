@@ -15,7 +15,6 @@
  */
 $showCreateLink = isset($showCreateLink) ? $showCreateLink : false;
 $showPromotionLinks = isset($showPromotionLinks) ? $showPromotionLinks : false; ?>
-<?php XG_App::addToCssSection('<link rel="stylesheet" type="text/css" media="screen,projection" href="'.xnhtmlentities(XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/module.css'))).'" />');?>
 <div class="xg_module_body body_detail">
 <?php
     foreach ($posts as $post) {

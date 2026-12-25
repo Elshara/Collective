@@ -96,62 +96,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
     }
 
     /**
-     *  Handler for the "quick post" feature.
-     *
-     *  @param		$emailAddresses string	Email addresses
-     *  @param		$message		string	Optional message
-     *  @param		..friend-data..			Selected friends
-     *  @return     void
-     */
-    public function action_createQuick() {
-        $this->status = 'fail';
-        $this->render('blank');
-        if (! $this->_user->isLoggedIn()) {
-            $this->message = xg_html('YOU_MUST_BE_SIGNED');
-            return;
-        }
-
-        $emailResult = NULL;
-        $count = 0;
-        if ($_POST['emailAddresses']) {
-            $emailResult = Index_InvitationFormHelper::processEnterEmailAddressesForm();
-            if ($emailResult['errorHtml']) {
-                $this->message = $emailResult['errorHtml'];
-                return;
-            }
-        }
-
-        $friendResult = Index_InvitationFormHelper::processInviteFriendsForm();
-        if ($friendResult['errorHtml']) {
-            // If there is a selected friends error (no selected friends) and there is no email recipients,
-            // raise an error, otherwise just send emails to the explicit recipients
-            if (!$emailResult) {
-                $this->message = $friendResult['errorHtml'];
-                return;
-            }
-        } else {
-            $count += Index_InvitationFormHelper::send(array(
-                'inviteOrShare' => 'invite',
-                'friendSet' => $friendResult['friendSet'],
-                'contactList' => $friendResult['contactList'],
-                'screenNamesExcluded' => $friendResult['screenNamesExcluded'],
-                'message' => $_POST['message'],
-            ));
-        }
-
-        if ($emailResult) {
-            $count += Index_InvitationFormHelper::send(array(
-                'inviteOrShare' => 'invite',
-                'contactList' => $emailResult['contactList'],
-                'message' => $_POST['message'],
-            ));
-        }
-
-        $this->status = 'ok';
-        $this->message = xg_html('YOU_SENT_N_INVITES', $count);
-    }
-
-    /**
      * Processes the form for sending invitations. (iPhone-specific)
      *
      * Expected GET variables:

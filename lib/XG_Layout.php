@@ -158,14 +158,19 @@ abstract class XG_Layout {
     }
 
     /**
-     * Destructor
+     * Saves the layout if it has been changed. Without this call, it is saved at the end of the request.
      */
-    public function __destruct() {
+    public function save() {
         $currentLayout = $this->_layout->saveXML();
         if ($currentLayout != $this->_initialLayout && self::layoutXmlValid($currentLayout) && ! defined('UNIT_TESTING')) {
             $saveCallback = $this->buildCallback($this->_type, 'save');
             call_user_func($saveCallback, $currentLayout);
+            $this->_initialLayout = $currentLayout;
         }
+    }
+
+    public function __destruct() {
+        $this->save();
     }
 
     /**
@@ -659,22 +664,32 @@ class XG_Layout_homepage extends XG_Layout {
      * @param $name string  the name that identifies the layout instance, e.g., 'index'
      */
     protected function callback_setup($name) {
-        $this->clear();
-
-        // Left column
-        $this->addModule('profiles', 'embed1activeMembers', '/layout/colgroup/column/colgroup/column');
-        $this->addModule('main', 'embed1siteDescription', '/layout/colgroup/column/colgroup/column');
-
-        // Center column
-        XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-        $this->setEmbedInstanceProperty('visible', 1, XG_LayoutHelper::addWelcomeBoxIfNecessary($this));
-        $this->addModule('activity', 'embed2', '/layout/colgroup/column/colgroup/column[2]');
-
-        // Site-wide sidebar
-        $this->addModule('main', 'embed1createdBy', '/layout/colgroup/column[2]', array('sitewide' => true, 'fixed' => true));
-        $this->addModule('main', 'embed1ads', '/layout/colgroup/column[2]', array('sitewide' => true, 'fixed' => true));
-        $this->addModule('main', 'embed1you', '/layout/colgroup/column[2]', array('sitewide' => true, 'fixed' => true));
-
+        $embedInstanceId = 0;
+        $this->_layout->loadXML(self::removeWhitespaceBetweenTags('<layout iteration="1" nextEmbedInstanceId="100">
+    <colgroup locked="1">
+        <column width="3">
+            <colgroup>
+                <column width="1">
+                    <module widgetName="main" action="embed1siteDescription" embedInstanceId="' . ++$embedInstanceId . '"/>
+                    <module widgetName="profiles" action="embed1activeMembers" embedInstanceId="' . ++$embedInstanceId . '"/>
+                    <module widgetName="events" action="embed1" embedInstanceId="' . ++$embedInstanceId . '"/>
+                    <module widgetName="groups" action="embed1" embedInstanceId="' . ++$embedInstanceId . '"/>
+                </column>
+                <column width="2">
+                    <module widgetName="main" action="embed2welcome" embedInstanceId="' . ++$embedInstanceId . '"><visible>1</visible></module>
+                    <module widgetName="activity" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
+                    <module widgetName="photo" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
+                    <module widgetName="forum" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
+                    <module widgetName="profiles" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
+                </column>
+            </colgroup>
+        </column>
+        <column width="1" locked="1">
+            <module widgetName="main" action="embed1you" fixed="1" sitewide="1" embedInstanceId="' . ++$embedInstanceId . '"/>
+            <module widgetName="video" action="embed1" embedInstanceId="' . ++$embedInstanceId . '"/>
+        </column>
+    </colgroup>
+</layout>'));
     }
 
     /**
@@ -717,81 +732,6 @@ class XG_Layout_homepage extends XG_Layout {
     }
 
     /** Additional type-specific functionality */
-
-    /**
-     * Recreate the homepage layout.  This routine (amongst other things) sets the iteration
-     * attribute of the <layout/> element to be "1".  So it should never be called when there
-     * is any layout history to preserve.  This is called if the user launches without a layout
-     * whereas callback_setup provides the default layout (seen during setup) and they are different [PM]
-     *
-     */
-    public function reInitialize($mainFeature = 'photo') {
-        $app = XN_Application::load();
-        $appName = $app->name;
-        $introTitle = xg_text('WELCOME');
-        if ($appName) {
-            $introTitle = xg_text('WELCOME_TO_X', $appName);
-        }
-        $ownerName = htmlspecialchars($app->ownerName);
-        $embedInstanceId = 0;
-        $newLayout = '
-<layout iteration="1" nextEmbedInstanceId="100">
-    <colgroup locked="1">
-        <column width="3">
-            <colgroup>
-                <column width="1">
-                    <module widgetName="main" action="embed1siteDescription" embedInstanceId="' . ++$embedInstanceId . '"/>
-                    <module widgetName="profiles" action="embed1activeMembers" embedInstanceId="' . ++$embedInstanceId . '"/>
-                    <module widgetName="video" action="embed1" embedInstanceId="' . ++$embedInstanceId . '"/>
-                </column>
-                <column width="2">
-                    <module widgetName="main" action="embed2welcome" embedInstanceId="' . ++$embedInstanceId . '"><visible>1</visible></module>
-                    <module widgetName="activity" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
-                    <module widgetName="photo" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
-                    <module widgetName="forum" action="embed2" embedInstanceId="' . ++$embedInstanceId . '"/>
-                </column>
-            </colgroup>
-        </column>
-        <column width="1" locked="1">
-            <module widgetName="main" action="embed1you" fixed="1" sitewide="1" embedInstanceId="' . ++$embedInstanceId . '"/>
-            <module widgetName="main" action="embed1ads" fixed="1" sitewide="1" embedInstanceId="' . ++$embedInstanceId . '"/>
-            <module widgetName="main" action="embed1createdBy" fixed="1" sitewide="1" embedInstanceId="' . ++$embedInstanceId . '"/>
-        </column>
-    </colgroup>
-</layout>';
-        $newLayout = self::removeWhitespaceBetweenTags($newLayout);
-        $this->_layout->loadXML(trim($newLayout));
-    }
-
-    /**
-     * Marks the homepage layout for initialization when the app is launched.
-     *
-     * @param $reInitializeOnLaunch boolean  whether reInitialize should be called on launch
-     */
-    public function setReInitializeOnLaunch($reInitializeOnLaunch) {
-        $this->_layoutObject->my->reInitializeOnLaunch = $reInitializeOnLaunch ? '1' : NULL;
-        $this->_layoutObject->save();
-        XG_Query::invalidateCache(self::MAIN_PAGE_LAYOUT_CHANGED);
-    }
-
-    /**
-     * Returns whether to reinitialize the homepage layout when the app is launched.
-     *
-     * @return boolean  whether reInitialize should be called on launch
-     */
-    public function willReInitializeOnLaunch() {
-        return !$this->_layoutObject || $this->_layoutObject->my->reInitializeOnLaunch;
-    }
-
-    /**
-     * Set the default homepage layout and save it.  Called in XG_App if the app is launched with no custom layout
-     *
-     */
-    public function reInitializeAndSave() {
-        self::reInitialize();
-        $saveCallback = $this->buildCallback('homepage','save');
-        call_user_func($saveCallback, 'index');
-    }
 
     /**
      * The basic XML for this type of layout with all the optional/movable modules removed.

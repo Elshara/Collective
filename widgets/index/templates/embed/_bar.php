@@ -19,6 +19,12 @@ $user = $this->_user;
                 <a href="<?= xnhtmlentities(XG_AuthorizationHelper::signInUrl()) ?>" rel="nofollow"><?= xg_html('SIGN_IN') ?></a>
                 <?php if ($this->canSignUp) { ?><a class="xg_bar_button" href="<?= xnhtmlentities(XG_AuthorizationHelper::signUpUrl()) ?>" rel="nofollow"><?= xg_html('SIGN_UP') ?></a><?php } ?>
             <?php } else {
+                if ($this->createLinks) { ?>
+                    <details class="xg_menu xg_create">
+                        <summary class="xg_bar_icon" aria-label="<?= xg_html('CREATE') ?>" title="<?= xg_html('CREATE') ?>"><?= xg_icon('plus') ?></summary>
+                        <?= XG_CreateHelper::html($this->createLinks) ?>
+                    </details>
+                <?php }
                 if ($this->isMember) { ?>
                     <a class="xg_bar_icon" href="<?= xnhtmlentities($this->inboxUrl) ?>" aria-label="<?= xg_html('INBOX') ?>" title="<?= xg_html('INBOX') ?>"><?= xg_icon('mail') ?><span class="xg_bar_count xj_count_unreadmessages xj_count_unreadmessages_n"<?= $this->numUnreadMsgs > 0 ? '' : ' style="display:none"' ?>><span class="xj_count"><?= (int) $this->numUnreadMsgs ?></span></span></a>
                     <a class="xg_bar_icon" href="<?= xnhtmlentities($this->friendsUrl) ?>" aria-label="<?= xg_html('FRIEND_REQUESTS') ?>" title="<?= xg_html('FRIEND_REQUESTS') ?>"><?= xg_icon('people') ?><?php if ($this->numFriendRequests > 0) { ?><span class="xg_bar_count"><?= (int) $this->numFriendRequests ?></span><?php } ?></a>

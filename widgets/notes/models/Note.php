@@ -256,7 +256,7 @@ class Note extends W_Model {
             $note = W_Content::create('Note');
             $note->title = self::title($key);
             $note->isPrivate = XG_App::appIsPrivate();
-            $note->my->mozzle = W_Cache::current('W_Widget')->dir;
+            $note->my->mozzle = W_Cache::getWidget('notes')->dir;
             $note->my->noteKey = $key;
             $change = 1;
         }

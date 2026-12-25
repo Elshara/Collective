@@ -290,8 +290,6 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         $this->posts = $this->postInfo['posts'];
         if ((! $this->posts && $this->embed->getType() == 'profiles') || (! $this->posts && ! $this->embed->isOwnedByCurrentUser()) || (!$this->embed->isOwnedByCurrentUser() && $this->embed->get('postsSet') == 0)) { return $this->renderNothing(); }
 
-        $this->embedUrl = $this->_buildUrl('embed','blogpostsSetValues', array('id' => $this->embed->getLocator(), 'xn_out' => 'json', 'maxEmbedWidth' => $this->maxEmbedWidth, 'sidebar' => XG_App::isSidebarRendering() ? '1' : '0'));
-        $this->embedUpdateUrl = $this->_buildUrl('embed','blogpostsUpdateEmbed', array('id' => $this->embed->getLocator(), 'xn_out' => 'json'));
         XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
         $this->showCreateLink = XG_SecurityHelper::currentUserCanSeeAddContentLink($this->embed, $this->posts);
 
@@ -299,65 +297,13 @@ class Profiles_EmbedController extends XG_LockingCacheController {
         XG_Cache::profiles($this->posts);
     }
 
-    /** Update blog posts module body without changing embed settings - only called for Frink drop updates */
-    public function action_blogpostsUpdateEmbed() {
-        // do not set embed values
-        $this->blogpostsSetValuesAndUpdateEmbed(false);
-    }
-
     /** Configuring blog posts */
     public function action_blogpostsSetValues() {
-        // set embed values
-        $this->blogpostsSetValuesAndUpdateEmbed(true);
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
+        $embed = XG_BoxHelper::save(array('displaySet' => array('detail', 'titles'), 'selected' => '/^\w+$/', 'postsSet' => 'count'));
+        if (! $embed->get('screenName')) {
+            $embed->set('screenName', $this->_user->screenName);
+            $embed->save();
         }
-    }
-
-    /**
-     * Optionally set embed values, and return the updated embed
-     * xn_out must be set to 'json'
-     *
-     * @param $updateSettings   boolean     If true, updates the embed settings from $_POST values
-     */
-    private function blogpostsSetValuesAndUpdateEmbed($updateSettings = false) {
-        try {
-            $this->_widget->includeFileOnce('/lib/helpers/Profiles_FeedHelper.php');
-            if (! isset($_GET['id'])) {
-                throw new Exception("No embed locator provided");
-            }
-            $embed = XG_Embed::load($_GET['id']);
-            if (! $embed->isOwnedByCurrentUser()) {
-                throw new Exception("You are not the embed owner!");
-            }
-            if ($updateSettings) {
-                $embed->set('selected', $_POST['sortSet']);
-                $embed->set('postsSet', (float)$_POST['postsSet']);
-                $embed->set('displaySet', $_POST['displaySet']);
-                $embed->set('screenName', $embed->get('screenName')?$embed->get('screenName'):$this->_user->screenName);
-            }
-            $screenName = $embed->get('screenName');
-            $profile = mb_strlen($screenName) ? XG_Cache::profiles($screenName) : null;
-            $info = $this->getPostInfo($embed->getType(), $embed->get('selected'), $profile, $embed, $embed->get('postsSet') );
-            $this->embedTitle = $info['embedTitle'];
-            $maxEmbedWidth = XG_Embed::getValueFromPostGet('maxEmbedWidth');
-            list($junk, $this->moduleBodyHtml) = W_Cache::current('W_Widget')->capture('embed','blogpostsBody', array($info['postInfo']['posts'], $embed->isOwnedByCurrentUser(), $info['archiveUrl'], $info['feedUrl'], $embed, $info['showPromotionLinks'], $maxEmbedWidth));
-        } catch (Exception $e) {
-            $this->message = $e->getMessage();
-        }
-    }
-
-    public function action_blogpostsBody($posts, $showCreateLink, $archiveUrl, $feedUrl, $embed, $showPromotionLinks, $maxEmbedWidth) {
-        $this->posts = $posts;
-        $this->showCreateLink = $showCreateLink;
-        $this->archiveUrl = $archiveUrl;
-        $this->feedUrl = $feedUrl;
-        $this->embed = $embed;
-        $this->showPromotionLinks = $showPromotionLinks;
-        $this->maxEmbedWidth = $maxEmbedWidth;
     }
 
     private function getPostInfo($layoutType, $embedSelected, $profile, $embed, $end=5) {
@@ -430,7 +376,6 @@ class Profiles_EmbedController extends XG_LockingCacheController {
             // up so they can edit settings (change chatter moderation) (BAZ-960)
             $moderationAttributeName = XG_App::widgetAttributeName($this->_widget, 'moderateChatters');
             $this->userModeratesChatters = ($user->my->{$moderationAttributeName} == 'Y') ? 'Y' : 'N';
-            $this->embedUrl = $this->_buildUrl('embed', 'setValuesForChatters', array('id' => $this->embed->getLocator(), 'xn_out' => 'json'));
         }
         list($this->moduleBodyAndFooterHtml, $this->chatterInfo) = $this->chatterwallModuleBodyAndFooterHtml($user, $this->embed);
     }
@@ -480,59 +425,18 @@ class Profiles_EmbedController extends XG_LockingCacheController {
      *     itemCount - Number of comments to display
      */
     public function action_setValuesForChatters() {
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        XG_HttpHelper::trimGetAndPostValues();
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner (667715777)'); }
-        $embed->set('itemCount', intval($_POST['itemCount']));
-        if ($_POST['moderate'] != 'Y' && $_POST['moderate'] != 'N') { throw new Exception('Assertion failed (1012545440)'); }
+        XG_BoxHelper::save(array('itemCount' => 'count'));
         $user = User::load($this->_user);
-        $user->my->set(XG_App::widgetAttributeName($this->_widget, 'moderateChatters'), $_POST['moderate']);
+        $user->my->set(XG_App::widgetAttributeName($this->_widget, 'moderateChatters'), $_POST['moderate'] === 'Y' ? 'Y' : 'N');
         $user->save();
-        list($this->moduleBodyAndFooterHtml) = $this->chatterwallModuleBodyAndFooterHtml($user, $embed);
     }
-
     /** @deprecated 3.2  BAZ-7105 */
     public function action_embed3welcome($args) {
     }
 
     public function action_membersSetValues() {
-        $this->_widget->includeFileOnce('/lib/helpers/Profiles_UserHelper.php');
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner.'); }
-        $embed->set('displaySet', $_POST['displaySet']  );
-        $embed->set('sortSet'   , $_POST['sortSet']     );
-        $embed->set('rowsSet'   , $_POST['rowsSet']     );
-        $this->smallthumbs = ($embed->get('displaySet') =='small');
-        $this->usersPerRow = $this->usersPerRow($embed, $_GET['maxEmbedWidth']);
-        $membersCount = $embed->get('rowsSet') * $this->usersPerRow;
-        if($membersCount>0) {
-            if($embed->get('sortSet') == 'recent') {
-                $this->activeProfiles = XG_Cache::profiles(Profiles_UserHelper::getActiveUsers($membersCount,'createdDate'));
-            } elseif($embed->get('sortSet') == 'featured') {
-                $this->activeProfiles = XG_Cache::profiles(Profiles_UserHelper::getPromotedUsers($membersCount));
-            } else {
-                $this->activeProfiles = XG_Cache::profiles(Profiles_UserHelper::getActiveUsers($membersCount,'updatedDate'));
-            }
-        } else {
-            $this->activeProfiles = array();
-        }
-        ob_start();
-        $this->_widget->dispatch('embed', 'membersBodyAndFooter', array(array(
-                'profiles' => $this->activeProfiles, 'smallthumbs' => $this->smallthumbs, 'usersPerRow' => $this->usersPerRow,
-                'inviteUrl' => XG_App::canSeeInviteLinks($this->_user) ? '/invite' : null,
-                'sortSet' => $embed->get('sortSet'),
-                'viewAllUrl' => $this->_buildUrl('members',''))));
-        $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-        ob_end_clean();
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('displaySet' => '/^\w+$/', 'sortSet' => array('recent', 'active', 'featured'), 'rowsSet' => 'count'));
     }
-
     /**
      * Returns the number of avatars to display per row
      *

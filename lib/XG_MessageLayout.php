@@ -256,40 +256,35 @@ class XG_MessageLayout {
 
     // Colors ---------------------------------------------------------------------------------------
 
-    /** Colors of the network's theme and its logo */
+    /** Settings of the network's theme; see Index_AppearanceHelper::settings() */
     private static $theme;
 
     private static function theme() {
         if (self::$theme === null) {
             W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-            $colors = $pictures = array();
-            Index_AppearanceHelper::getAppearanceSettings(null, $colors, $pictures);
-            self::$theme = array('colors' => $colors, 'logo' => $pictures['logoImage'] ?? null);
+            self::$theme = Index_AppearanceHelper::settings();
         }
         return self::$theme;
     }
 
-    /** Returns a color of the theme as #rrggbb, or null if it is transparent or not set. */
     private static function color($name) {
-        $color = ltrim((string) (self::theme()['colors'][$name] ?? ''), '#');
-        if (preg_match('/^[0-9a-f]{3}$/i', $color)) { $color = preg_replace('/(.)/', '$1$1', $color); }
-        return preg_match('/^[0-9a-f]{6}$/i', $color) ? '#' . strtolower($color) : null;
+        return '#' . self::theme()[$name];
     }
 
     /** The color of links and buttons: that of the network, if white can be read on it. */
     private static function accent() {
         foreach (array('siteLinkColor', 'ningbarColor') as $name) {
             $color = self::color($name);
-            if ($color && Index_AppearanceHelper::contrast($color, '#ffffff') >= 4.5) { return $color; }
+            if (Index_AppearanceHelper::contrast($color, '#ffffff') >= 4.5) { return $color; }
         }
         return '#1d6b52';
     }
 
     /** Returns the color of the strip at the top, the color of text on it, and the logo as HTML. */
     private static function header() {
-        $logo = self::theme()['logo'];
+        $logo = self::theme()['logoImage'];
         if (! $logo) { list($color) = Index_AppearanceHelper::barColors(); }
-        else { $color = self::color('headBgColor') ?? self::color('pageBgColor') ?? '#ffffff'; } // the logo has been made for this one
+        else { $color = self::color('headBgColor'); } // the logo has been made for this one
         $picture = $logo && ! preg_match('/\.svg(?:\?|$)/i', $logo) ? '<img src="' . self::escape(self::address(XG_HttpHelper::addParameters($logo, array('width' => 960, 'height' => 120)))) . '" height="48" alt="' . self::escape(XN_Application::load()->name) . '" style="display:block;height:48px;width:auto;max-width:100%;border:0">' : '';
         return array($color, Index_AppearanceHelper::textColorOn($color), $picture);
     }

@@ -31,48 +31,8 @@ class Notes_EmbedController extends W_Controller {
      *     columnCount - The number of columns that the module spans
      */
     public function action_setValues() {
-        XG_App::includeFileOnce('/lib/XG_Embed.php');
-        $embed = XG_Embed::load($_REQUEST['id']);
-        if (!$embed->isOwnedByCurrentUser() && !XG_SecurityHelper::userIsAdmin()) { throw new Exception('Not embed owner.'); }
-
-        $columnCount = $_REQUEST['columnCount'];
-        if ($this->isHomepage = ($embed->getType() == 'homepage')) {
-            $this->settings = array(
-                'display' => $_REQUEST["{$this->prefix}_display_$columnCount"],
-                'title' => $_REQUEST["{$this->prefix}_title_$columnCount"],
-                'from' => $_REQUEST["{$this->prefix}_from_$columnCount"],
-                'count' => $_REQUEST["{$this->prefix}_count_$columnCount"],
-            );
-        } else {
-            $this->settings = array(
-                'display' => $_REQUEST["{$this->prefix}_display_$columnCount"],
-                'count' => $_REQUEST["{$this->prefix}_count_$columnCount"],
-            );
-        }
-
-        foreach ($this->settings as $k=>$v) {
-            $embed->set($k,$v);
-        }
-
-        $this->_fetchData($embed);
-
-        ob_start();
-        $this->renderPartial('fragment_block','embed', array(
-            'content' => $this->content,
-            'settings'=> $this->settings,
-            'viewAllUrl'=>$this->viewAllUrl,
-            'columns' => $columnCount,
-        ));
-        $this->moduleBodyAndFooter = ob_get_clean();
-        unset($this->content, $this->hasContent, $this->settings);
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('display' => array('details', 'titles', 'note'), 'from' => array('updated', 'created', 'featured'), 'title' => 'text', 'count' => 'count'));
     }
-
 //** Implementation
     /**
      * Displays a module that spans the given number of columns. Settings:

@@ -30,23 +30,22 @@ if ($this->activity_off_network){ ?>
     }
 } else {?>
     <div class="xg_module_body">
-        <?php 
-        $activityCount = xg_count($this->logItems);
-        $counter = 1;
-        foreach($this->logItems as $item){
-            $this->renderPartial('fragment_logItem', 'log', array('item' => $item, 
-                                                                'isProfile' => $isProfile, 
-                                                                'profileOwner' => $this->embed->getOwnerName(),
-                                                                'lastChild' => $activityCount == $counter));
-            $counter ++;
+        <?php
+        foreach ($this->logItems as $item) {
+            $this->renderPartial('fragment_logItem', 'log', array('item' => $item, 'isProfile' => $isProfile, 'profileOwner' => $this->embed->getOwnerName(),
+                    'part' => XG_BoxHelper::part($this->embed)));
         } ?>
     </div>
 <?php } ?>
     <?php
-if((! XG_App::appIsPrivate())||($isProfile)){ ?>
+if ($this->logItems || $isEmbedOwner) { ?>
     <div class="xg_module_foot">
         <ul><?php
-    if(! XG_App::appIsPrivate()){
+    if ($this->logItems) { ?>
+            <li class="left"><a href="<?= xnhtmlentities($this->_buildUrl('log', 'list', $isProfile ? array('screenName' => $this->embed->getOwnerName()) : array())) ?>"><?= xg_html('VIEW_ALL') ?></a></li>
+<?php
+    }
+    if ($this->logItems && ! XG_App::appIsPrivate()) {
         $rssUrl = $this->_buildUrl('log', 'list', array('fmt'=>'rss', 'screenName' => (($isProfile)?$this->embed->getOwnerName():null) ));
         xg_autodiscovery_link($rssUrl, $this->rssTitle);  ?>
             <li class="left"><a class="desc rss" href="<?= xnhtmlentities($rssUrl) ?>"><?= xg_html('RSS')?></a></li>

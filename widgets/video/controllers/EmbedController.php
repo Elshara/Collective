@@ -105,30 +105,8 @@ class Video_EmbedController extends W_Controller {
         return $videoData;
     }
     public function action_setValues() {
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not embed owner.'); }
-        $embed->set('displayType', $_POST['displayType']);
-        $embed->set('videoSet', $_POST['videoSet']);
-        $embed->set('videoNum', $_POST['videoNum']);
-        $videos = $this->videos($embed);
-        Video_FullNameHelper::initialize($videos);
-        XG_App::includeFileOnce('/lib/XG_SecurityHelper.php');
-        $addVideoUrl = (XG_SecurityHelper::currentUserCanSeeAddContentLink($embed, $videos['numVideos'])
-                        ? $this->_buildUrl('video', XG_MediaUploaderHelper::action()) : null);
-        ob_start();
-        $this->renderPartial('fragment_moduleBodyAndFooter', array('videos' => $videos['videos'],
-                    'columnCount' => $_GET['columnCount'], 'embed' => $embed, 'numVideos' => $videos['numVideos'],
-                    'addVideoUrl' => $addVideoUrl));
-        $this->moduleBodyAndFooterHtml = trim(ob_get_contents());
-        ob_end_clean();
-
-        // invalidate admin sidebar if necessary
-        if ($_GET['sidebar']) {
-            XG_App::includeFileOnce('/lib/XG_LayoutHelper.php');
-            XG_LayoutHelper::invalidateAdminSidebarCache();
-        }
+        XG_BoxHelper::save(array('videoSet' => array('for_contributor', 'all', 'promoted', 'rated'), 'videoNum' => 'count'));
     }
-
     public function action_error() {
         $this->render('blank');
     }

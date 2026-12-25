@@ -117,6 +117,20 @@
         if (event.target.hasAttribute('data-shows')) { showFields(event.target); }
     });
 
+    // A button in the first of several groups of fields: copies what was entered to all others
+    document.addEventListener('click', function(event) {
+        var button = event.target.closest ? event.target.closest('button[data-copy-item]') : null;
+        if (! button) { return; }
+        var fields = function(item) { return item.querySelectorAll('input:not([type=hidden]):not([type=file]), textarea, select'); };
+        var item = button.closest('.xg_item'), first = fields(item);
+        item.parentNode.querySelectorAll('.xg_item').forEach(function(other) {
+            fields(other).forEach(function(field, i) {
+                if (other === item || ! first[i]) { return; }
+                if (field.type === 'checkbox' || field.type === 'radio') { field.checked = first[i].checked; } else { field.value = first[i].value; }
+            });
+        });
+    });
+
     // A field that shows only those entries of a list that contain what was typed
     document.addEventListener('input', function(event) {
         var list = event.target.hasAttribute && event.target.hasAttribute('data-filter') && document.getElementById(event.target.getAttribute('data-filter'));
@@ -129,7 +143,8 @@
     });
 
     // Lists that can be put in another order: by dragging, or with buttons, which also work on phones and with the keyboard.
-    // The order is that of the hidden fields in the entries; it is saved with the form.
+    // The order is that of the fields in the entries; it is saved with the form.
+    // Entries can also be moved between lists with the same data-sortable, if the entry has a <select> with the data-place of the other list.
     document.addEventListener('click', function(event) {
         var button = event.target.closest ? event.target.closest('[data-sortable] button[data-move]') : null;
         if (! button) { return; }
@@ -140,31 +155,84 @@
         renumber(entry.parentNode);
         button.focus();
     });
+    document.addEventListener('change', function(event) {
+        var select = event.target, entry = select.tagName === 'SELECT' && select.closest('[data-place] > li');
+        if (! entry) { return; }
+        var list = document.querySelector('[data-sortable="' + entry.parentNode.getAttribute('data-sortable') + '"][data-place="' + select.value + '"]');
+        if (! list || list === entry.parentNode) { return; }
+        moveTo(entry, list, null);
+        entry.querySelector('details') && entry.querySelector('details').removeAttribute('open');
+        entry.classList.add('is-new');
+        setTimeout(function() { entry.classList.remove('is-new'); }, 1500);
+        entry.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    });
     document.addEventListener('dragstart', function(event) {
         var entry = event.target.closest ? event.target.closest('[data-sortable] > li[draggable]') : null;
-        if (! entry) { return; }
+        if (! entry || event.target !== entry) { return; }
         entry.classList.add('is-moving');
+        document.body.classList.add('is-dragging');
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', '');
     });
     document.addEventListener('dragover', function(event) {
-        var entry = document.querySelector('[data-sortable] > li.is-moving'), list = entry && entry.parentNode;
-        if (! entry || ! list.contains(event.target)) { return; }
+        var entry = document.querySelector('[data-sortable] > li.is-moving'), list = entry && event.target.closest ? event.target.closest('[data-sortable]') : null;
+        if (! list || ! fits(entry, list)) { return; }
         event.preventDefault();
         var other = event.target.closest('li');
-        if (! other || other === entry) { return; }
-        var box = other.getBoundingClientRect();
-        list.insertBefore(entry, event.clientY < box.top + box.height / 2 ? other : other.nextElementSibling);
+        if (other === entry) { return; }
+        if (! other) {
+            if (list !== entry.parentNode) { moveTo(entry, list, null); }
+            return;
+        }
+        var box = other.getBoundingClientRect(), next = event.clientY < box.top + box.height / 2 ? other : other.nextElementSibling;
+        if (next !== entry) { moveTo(entry, list, next); }
+    });
+    document.addEventListener('drop', function(event) {
+        if (document.querySelector('[data-sortable] > li.is-moving')) { event.preventDefault(); }
     });
     document.addEventListener('dragend', function() {
         var entry = document.querySelector('[data-sortable] > li.is-moving');
+        document.body.classList.remove('is-dragging');
         if (entry) { entry.classList.remove('is-moving'); renumber(entry.parentNode); }
     });
+    /** Returns whether an entry may be put into a list. */
+    function fits(entry, list) {
+        if (list === entry.parentNode) { return true; }
+        return list.getAttribute('data-sortable') === entry.parentNode.getAttribute('data-sortable') && !! placeOption(entry, list.getAttribute('data-place'));
+    }
+    function placeOption(entry, place) {
+        return place ? entry.querySelector('select > option[value="' + place + '"]') : null;
+    }
+    /** Puts an entry before another one, or at the end of the list. */
+    function moveTo(entry, list, next) {
+        var origin = entry.parentNode;
+        // Some entries can be used several times: another one is ready where this one was
+        if (entry.hasAttribute('data-repeatable') && list !== origin && origin.getAttribute('data-place') === 'none') {
+            var copy = entry.cloneNode(true), copiedOption = placeOption(copy, 'none');
+            copy.classList.remove('is-moving');
+            if (copiedOption) { copiedOption.parentNode.value = 'none'; }
+            origin.insertBefore(copy, entry);
+        } else if (entry.hasAttribute('data-repeatable') && list !== origin && list.getAttribute('data-place') === 'none') {
+            // … and this one is not needed there a second time
+            var double = Array.prototype.find.call(list.children, function(other) { return other !== entry && other.getAttribute('data-feature') === entry.getAttribute('data-feature'); });
+            if (double) { double.remove(); next = next === double ? null : next; }
+        }
+        list.insertBefore(entry, next);
+        var option = placeOption(entry, list.getAttribute('data-place'));
+        if (option) { option.parentNode.value = option.value; }
+    }
     function renumber(list) {
         var numbers = Array.prototype.map.call(list.children, function(entry) { return entry.value; }).sort(function(a, b) { return a - b; });
         if (list.tagName === 'OL' && numbers[0]) { Array.prototype.forEach.call(list.children, function(entry, i) { entry.value = numbers[i]; }); }
         list.dispatchEvent(new Event('change', {bubbles: true}));
     }
+    // Switches show at once what depends on them: elements with the same name in data-feature
+    function showSwitch(box) {
+        document.querySelectorAll('[data-feature="' + box.getAttribute('data-switches') + '"]').forEach(function(element) { element.classList.toggle('is-off', ! box.checked); });
+    }
+    document.addEventListener('change', function(event) {
+        if (event.target.hasAttribute && event.target.hasAttribute('data-switches')) { showSwitch(event.target); }
+    });
 
     // Work that takes longer than one request may last
     var next = document.querySelector('form[data-continue]');
@@ -186,6 +254,9 @@
         // Fields that are needed only for one choice of a list
         root.querySelectorAll('select[data-shows]').forEach(showFields);
         root.querySelectorAll('[data-sortable] > li').forEach(function(entry) { entry.draggable = true; });
+        root.querySelectorAll('[data-switches]').forEach(showSwitch);
+        // Buttons that need this script
+        root.querySelectorAll('button[data-copy-item]').forEach(function(button) { button.hidden = false; });
         if (root !== document) { root.dispatchEvent(new CustomEvent('xg-part', {bubbles: true})); }
     }
     prepare(document);

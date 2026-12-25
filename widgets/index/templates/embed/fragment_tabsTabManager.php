@@ -1,13 +1,11 @@
 <?php
 /**
- * The tabs that the owner has arranged. Sub-tabs open when the mouse or the keyboard gets to a tab; see modern.css.
+ * The tabs that the owner has arranged. Sub-tabs open when the mouse or the keyboard gets to a tab.
  *
  * @param $tabs array
- * @param $subTabColors array
  */
 XG_App::includeFileOnce('/lib/XG_TabLayout.php');
 $this->_widget->includeFileOnce('/lib/helpers/Index_TablayoutHelper.php');
-XG_App::addToCssSection(Index_TablayoutHelper::createInternalStyleSheet($subTabColors));
 foreach ($tabs as $tab) {
     $isCurrent = $tab['tabKey'] == $this->navHighlight; ?>
     <li id="xg_tab_<?= $tab['tabKey'] ?>" class="xg_subtab<?= $isCurrent ? ' this' : '' ?>"><?= Index_TablayoutHelper::formatTabAnchor($tab, $isCurrent) ?>

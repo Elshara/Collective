@@ -14,15 +14,8 @@ class XG_LayoutHelper {
     // the index position of the sidebar in a layout when querying for //column
     const LAYOUT_SIDEBAR_INDEX_POSITION = 3;
 
-    // the cache key for sidebar caching for admins/NC
-    const ADMIN_SIDEBAR_CACHE_KEY = 'sidebar-__admin__';
-
     // list of embed actions that are non-cacheable
     protected static $nonCacheableEmbedActions = array('embed1you');
-
-    public static function invalidateAdminSidebarCache() {
-        XN_Cache::remove(self::ADMIN_SIDEBAR_CACHE_KEY);
-    }
 
     /**
      * Outputs the HTML for the specified layout.
@@ -103,7 +96,7 @@ class XG_LayoutHelper {
      *
      * <module widgetName="main" action="sidebar" embedInstanceId="1"/>
      *
-     * If so, replace it with module elements for You, Ads, Created By and Badges.
+     * If so, replace it with a module element for You.
      *
      * This function exists to ensure the backwards compatibility of old format PageLayout XML
      * now that we store sidebar modules (both permanent and moveable) in the XML as well as
@@ -140,7 +133,7 @@ class XG_LayoutHelper {
 
         $sidebarModulePath = '/layout/colgroup/column[2]/module';
         $added = 0;
-        foreach (array('embed1createdBy','embed1ads','embed1you') as $embedAction) {
+        foreach (array('embed1you') as $embedAction) {
             if (! self::hasEmbed($layoutXml, 'main', $embedAction)) {
                 if ($xgLayout->insertModule('main', $embedAction, $sidebarModulePath, array('sitewide' => true))) {
                     $added++;
@@ -164,86 +157,6 @@ class XG_LayoutHelper {
         $xgLayout->removeElement($sidebarModulePath . "[@action='sidebar']");
         $xgLayout = null; // Force save by calling XG_Layout's destructor. TODO Should actually add a save method to xg_layout to make this explicit.
 
-        return XG_Layout::load('index');
-    }
-
-    /**
-     * Scan the sidebar of the specified layout.  If it does not contain ads/created by and the current network is
-     * not paying for "run your own ads" or "protect your network" then insert ads/created by in the sidebar.
-     *
-     * Devised to prevent users remaining ad-free after they stop paying their "run your own ads" payment or
-     * similar with "protect your network".
-     *
-     * @param	$xgLayout	XG_Layout	XG_Layout that contains the site-wide sidebar.
-     * @return  XG_Layout				The supplied layout if no changes are required.  The newly modified layout if changes have been made.
-     */
-    public static function putPayServicesInSidebarIfNecessary($originalXgLayout) {
-        $xgLayout = $originalXgLayout;
-        if ($xgLayout->getName() !== 'index') {
-            return $xgLayout;
-        }
-        $runOwnAds = XG_App::runOwnAds();
-        $protectYourNetwork = XG_App::protectYourNetwork();
-        if (! $protectYourNetwork) {
-            $xgLayout = XG_LayoutHelper::putCreatedByInSidebarIfNecessary($xgLayout);
-        }
-        if (! $runOwnAds) {
-            $xgLayout = XG_LayoutHelper::putAdsInSidebarIfNecessary($xgLayout);
-        }
-        return $xgLayout;
-    }
-
-    /**
-     * Scan the sidebar for an ads module.  If not found, add it to layout and reload.
-     *
-     * @param	XG_Layout	Layout to scan sidebar of.
-     */
-    private static function putAdsInSidebarIfNecessary($xgLayout) {
-        if ($xgLayout->getName() !== 'index') {
-            return $xgLayout;
-        }
-        return XG_LayoutHelper::putModuleInSidebarIfNecessary($xgLayout, 'embed1ads');
-    }
-
-    /**
-     * Scan the sidebar for a "created by" module.  If not found, add it to layout and reload.
-     *
-     * @param	XG_Layout	Layout to scan sidebar of.
-     */
-    private static function putCreatedByInSidebarIfNecessary($xgLayout) {
-        if ($xgLayout->getName() !== 'index') {
-            return $xgLayout;
-        }
-        return 	XG_LayoutHelper::putModuleInSidebarIfNecessary($xgLayout, 'embed1createdBy');
-    }
-
-    /**
-     * Scan the sidebar for a module with the specified action.  If not found, add it to layout and reload.
-     *
-     * @param	XG_Layout	Layout to scan sidebar of.
-     * @param	string		Action to scan for.
-     */
-    private static function putModuleInSidebarIfNecessary($xgLayout, $action) {
-        $xpath = new DOMXPath($xgLayout->getLayout());
-        $sidebarPath = '/layout/colgroup/column[2]';
-        $nodeList = $xpath->query($sidebarPath);
-        foreach ($nodeList->item(0)->childNodes as $element) {
-            if ($element->getAttribute('action') === $action && $element->getAttribute('sitewide') === true) {
-                return $xgLayout;
-            }
-        }
-        // Remove any instances of the module that are elsewhere in the layout.
-        $modules = $xpath->query("//module[@action='{$action}']");
-        for ($i = 0; $i < $modules->length; $i++) {
-            $modules->item($i)->parentNode->removeChild($modules->item($i));
-        }
-        // Put module in below YOU on sidebar
-        //TODO this can result in Created By apppearing /above/ ads in rare circumstances.
-        if (! $xgLayout->insertModule('main', $action, $sidebarPath . '/module', array('sitewide' => true), TRUE /* insert 2nd */)) {
-            error_log("Failed to return $action to it's rightful place in the sidebar.");
-        }
-        //TODO what it if is on the main page but NOT in the sidebar - it will now appear twice.
-        // Would be nice to remove it from the main page.
         return XG_Layout::load('index');
     }
 
@@ -296,13 +209,16 @@ class XG_LayoutHelper {
         $embedInstanceId = $element->getAttribute('embedInstanceId');
         $isActive = $element->getAttribute('isActive');
         /* Do not show "normal" embeds in the sidebar when not signed in to a private network BAZ-4433 [2007-09-14 bakert] */
-        $alwaysShow = array('embed1you', 'embed1ads');
+        $alwaysShow = array('embed1you');
         $hidingPage = (XG_LangHelper::endsWith($_SERVER['SCRIPT_URI'], '/notAllowed') || XG_LangHelper::endsWith($_SERVER['SCRIPT_URI'], '/banned'));
         if ($hidingPage && ! in_array($action, $alwaysShow)) { return; }
         $actionArgs = array('maxEmbedWidth' => $xgLayout->getMaxEmbedWidth($element->parentNode), 'embed' => new XG_Embed($embedInstanceId, $layoutType, $layoutName));
         // Three cases: enabled module, disabled module, permanent module [Jon Aquino 2006-11-18]
         // some group modules now have an isActive attribute, so ensure that it's not set to 0
         if (array_key_exists($widgetName, (array) $controller->disabledModules) && ! $element->getAttribute('forceDisplay')) {
+            return;
+        }
+        if ($widgetName === 'profiles' && $xgLayout->getType() === 'homepage' && strpos($action, 'blogposts') !== false && ! W_Cache::getWidget('profiles')->config['showBlogsTab']) {
             return;
         }
         try {

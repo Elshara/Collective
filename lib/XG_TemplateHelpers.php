@@ -139,35 +139,17 @@ function xg_headline($title, $options = array()) {
  *  @param title      Title of the page
  *  @param user       XN_Profile or User object of user owning current page (or NULL)
  *  @param options
- * 		otherMozzles: an array of mozzle names for which to include component CSS
  *     xgDivClass: optional additional CSS class for the xg div
  * 		additional options are implemented by the header action
  */
 function xg_header($highlight = NULL, $title = NULL, $user = NULL, $options = NULL) {
     if (XG_GroupHelper::inGroupContext()) { $highlight = 'groups'; }
     $mainWidget = W_Cache::getWidget('main');
-    $widget = W_Cache::current('W_Widget');
-    if (!$widget) {
-        $widget = $mainWidget;
-    }
     if (!is_array($options)) {
         $options = array();
     }
 
-    $componentCss = array( $widget->buildResourceUrl('css/component.css') );
-    if (isset($options['otherMozzles'])) {
-        $names = (is_array($options['otherMozzles']) ? $options['otherMozzles']
-                : array($options['otherMozzles']));
-        foreach ($names as $name) {
-            $otherWidget = W_Cache::getWidget($name);
-            if ($otherWidget) {
-                $componentCss[] = $otherWidget->buildResourceUrl('css/component.css');
-            }
-        }
-    }
-
-    $mainWidget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');;
-    $typographyCssUrl = $mainWidget->buildResourceUrl(Index_AppearanceHelper::getTypographyCssFile($mainWidget->config['typography']));
+    $mainWidget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
 
     //  Add user's css if a user has been specified
     $profileThemeCssUrl = $profileCustomCssUrl = null;
@@ -182,8 +164,8 @@ function xg_header($highlight = NULL, $title = NULL, $user = NULL, $options = NU
     // Tell search engines and social networks what the page shows
     if (isset($options['about'])) { XG_SeoHelper::describe($options['about'], array('title' => $title, 'comments' => $options['comments'] ?? null)); }
     XG_App::startSectionMarkerProcessing();
-    $mainWidget->dispatch('embed', 'header', array($highlight, $title, $componentCss,
-                           $typographyCssUrl, $profileThemeCssUrl, $profileCustomCssUrl, $options));
+    $mainWidget->dispatch('embed', 'header', array($highlight, $title,
+                           $profileThemeCssUrl, $profileCustomCssUrl, $options));
 }
 
 /**
@@ -195,6 +177,33 @@ function xg_header($highlight = NULL, $title = NULL, $user = NULL, $options = NU
 function xg_icon($name) {
     static $paths = array(
         'menu' => 'M4 6h16M4 12h16M4 18h16',
+        'info' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 7.5v.01',
+        'question' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5v.01',
+        'palette' => 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01',
+        'layout' => 'M4 5h16v14H4zM4 9h16M10 9v10',
+        'tabs' => 'M3 9h18v11H3zM3 9V5h7v4M10 5h6v4',
+        'forum' => 'M3 5h13v9H9l-4 3v-3H3zM18.5 9H21v9h-2v3l-4-3h-4',
+        'activity' => 'M3 12h4l3-8 4 16 3-8h4',
+        'language' => 'M4 6h9M8.5 4v2M11 6c-.5 3.5-3 6.5-6.5 8M6 9c1 2.2 3 4 5.5 5M12.5 20l4-9 4 9M14 17h5',
+        'lock' => 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3',
+        'megaphone' => 'M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 0 1 0 5M7 14l1 5h2.5l-1-4',
+        'badge' => 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14 7 21l5-2.5 5 2.5-1.5-7',
+        'server' => 'M4 4h16v7H4zM4 13h16v7H4zM7.5 7.5h.01M7.5 16.5h.01',
+        'document' => 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+        'code' => 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14',
+        'video' => 'M3 6h12v12H3zM15 11l6-4v10l-6-4',
+        'calendar' => 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+        'pencil' => 'M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3',
+        'rss' => 'M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14M5.5 18.5h.01',
+        'text' => 'M5 6h14M12 6v13M9 19h6',
+        'grip' => 'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',
+        'more' => 'M12 5.5v.01M12 12v.01M12 18.5v.01',
+        'up' => 'M12 19V5M6 11l6-6 6 6',
+        'down' => 'M12 5v14M6 13l6 6 6-6',
+        'check' => 'M4 12.5l5 5L20 6.5',
+        'warning' => 'M12 4 2.5 20h19zM12 10v4.5M12 17.5v.01',
+        'power' => 'M12 3v9M7 6.5a7.5 7.5 0 1 0 10 0',
+        'settings' => 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
         'search' => 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20.5 20.5 16 16',
         'mail' => 'M3 6h18v12H3zM3 7l9 7 9-7',
         'people' => 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.9 3.5 5.6',

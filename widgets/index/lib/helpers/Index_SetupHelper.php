@@ -1,63 +1,48 @@
 <?php
 
 /**
- * Useful functions for working with the Get Your Own (network setup) flow.
+ * The steps that lead from the installation to the opening of the network: its description, its features and its
+ * appearance. They are the same pages that change these things later; only their buttons differ.
  */
-class  Index_SetupHelper {
+class Index_SetupHelper {
 
-    /**
-     * The Next button, for the network setup flow.
-     *
-     * @param $nextLink  URL that the Next button should post to, or null if Next should launch the app
-     * @param $launchLink boolean; whether to include the link to launch the network.  optional
-     * @param $nextText string; the text for the Next link; defaults to xg_html('NEXT')
-     */
-    public static function nextButton($nextLink, $launchLink = false, $nextText = null) {
-        if (!$nextText) {$nextText = xg_html('NEXT');}
-        if ($launchLink) { ?>
-            <?= xg_html('LAUNCH_OR', 'id="xg_setup_button_launch" href="javascript:void(0)"') ?>
-        <?php
-        }
-        $rnd = rand();
-        if (isset($nextLink)) { ?>
-            <a href="javascript:void(0)" id="xg_setup_next_header_a<?= $rnd ?>" class="next"><?= $nextText ?></a>
-			<script type="text/javascript">
-				document.getElementById('xg_setup_next_header_a<?= $rnd ?>').onclick = function(evt) {
-                    xg_handleLaunchBarSubmit('<?= $nextLink ?>', evt||window.event);
-                };
-            </script>
-        <?php
-        } else { ?>
-            <a href="javascript:void(0)" id="xg_setup_next_header_a<?= $rnd ?>" class="next"><?= $nextText ?></a>
-            <script type="text/javascript">
-                document.getElementById('xg_setup_next_header_a<?= $rnd ?>').onclick = function(evt) {
-                    xg_handleLaunchBarSubmit('<?= W_Cache::getWidget('main')->buildUrl('admin', 'launch') ?>', evt||window.event);
-				};
-            </script>
-        <?php
-        }
-        if ($launchLink) { ?>
-        <script type="text/javascript">
-            document.getElementById('xg_setup_button_launch').onclick = function(evt) {
-				// in dojo it's not possible to disconnect an event tied to an anonymous function
-				// the following prevents multiple click actions for BAZ-7213
-				document.getElementById('xg_setup_button_launch').onclick = '';
-                var launchUrl = '<?= W_Cache::getWidget('main')->buildUrl('admin', 'launch') ?>';
-                /* Compute timezone settings - BAZ-1628 */
-                var now = new Date();
-                var winter = new Date(now.getFullYear(), 0, 1, 12, 0, 0);
-                var summer = new Date(now.getFullYear(), 6, 1, 12, 0, 0);
-                var tzOffset = winter.getTimezoneOffset();
-                var tzUseDST = (winter.getTimezoneOffset() == summer.getTimezoneOffset()) ? 0 : 1;
-                // southern hemisphere
-                if (winter.getTimezoneOffset() - summer.getTimezoneOffset() < 0) {
-                    tzUseDST = -1;
-                }
-                launchUrl += '?tzOffset=' + tzOffset + '&tzUseDST=' + tzUseDST;
-                xg_handleLaunchBarSubmit(launchUrl, evt||window.event);
-            };
-        </script>
-        <?php }
+    /** Returns whether the network has not been opened yet. */
+    public static function isActive() {
+        return ! XG_App::appIsLaunched();
     }
 
+    /**
+     * Returns the buttons at the end of the form: Save and Cancel; before the launch Next, Launch and Back.
+     *
+     * @return string  HTML
+     */
+    public static function buttons() {
+        if (! self::isActive()) {
+            return '<p class="buttongroup"><input type="submit" class="button button-primary" value="' . xg_html('SAVE') . '"> <a class="button" href="'
+                    . xnhtmlentities(W_Cache::getWidget('main')->buildUrl('admin', 'manage')) . '">' . xg_html('CANCEL') . '</a></p>';
+        }
+        $back = XG_App::getPreviousStepUrl();
+        return '<p class="buttongroup">'
+                . (XG_App::getNextStepUrl() ? '<button type="submit" class="button button-primary" name="next" value="step">' . xg_html('NEXT') . '</button>'
+                        . '<button type="submit" class="button" name="next" value="launch">' . xg_html('LAUNCH_NOW') . '</button>'
+                        : '<button type="submit" class="button button-primary" name="next" value="launch">' . xg_html('LAUNCH_NOW') . '</button>')
+                . ($back ? '<a class="button right" href="' . xnhtmlentities($back) . '">' . xg_html('BACK') . '</a>' : '') . '</p>';
+    }
+
+    /**
+     * Call this after the form has been saved.
+     *
+     * @param $step string  name of the step; see XG_App::getPrelaunchSteps()
+     * @param $url string  address of the page
+     * @return string  the page to go to
+     */
+    public static function finish($step, $url) {
+        if (! self::isActive()) { return XG_HttpHelper::addParameter($url, 'saved', 1); }
+        XG_App::markStepCompleted($step);
+        $next = XG_App::getNextStepUrl();
+        if ($next && ($_POST['next'] ?? '') !== 'launch') { return $next; }
+        XG_SecurityHelper::redirectIfNotOwner();
+        XG_App::launchApp();
+        return '/';
+    }
 }

@@ -17,8 +17,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
      *
      * @param   $highlight              string  key of the tab to highlight
      * @param   $title                  string  name of the page, or null for that of the network
-     * @param   $moduleCssFiles         array   URLs of the style sheets of the feature that the page belongs to
-     * @param   $typographyCssUrl       string  URL of the style sheet with the font sizes
      * @param   $profileThemeCssUrl     string  URL of the theme chosen by the member whose page this is
      * @param   $profileCustomCssUrl    string  URL of the CSS written by the member whose page this is
      * @param   $options                array   isMainPage: whether this is the main page of the network
@@ -29,12 +27,12 @@ class Index_EmbedController extends XG_BrowserAwareController {
      *                                          hideNavigation: hides the menu
      *                                          hideNingbar: hides the bar at the top
      *                                          hideLaunchBar: hides the steps that lead to the launch of the network
+     *                                          isPreview: whether the page is an example that also has to show the menu before the launch
      *                                          noHead: whether the page works without the scripts of the program
      *                                          forceDojo: whether the page needs Dojo itself
      *                                          loadJQueryUi: whether the page needs jQuery UI
      */
-    public function action_header($highlight = NULL, $title = NULL, $moduleCssFiles = NULL,
-                  $typographyCssUrl = NULL, $profileThemeCssUrl = NULL, $profileCustomCssUrl = NULL, $options = NULL) {
+    public function action_header($highlight = NULL, $title = NULL, $profileThemeCssUrl = NULL, $profileCustomCssUrl = NULL, $options = NULL) {
         XG_App::includeFileOnce('/lib/XG_HtmlLayoutHelper.php');
         $this->_widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
         $options = (array) $options;
@@ -44,7 +42,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $isMainPage = (bool) $options['isMainPage'];
         $this->isMember = $this->_user->isLoggedIn() && User::isMember($this->_user);
         $this->displayBar = ! $options['hideNingbar'];
-        $this->displayHeader = $isLaunched && ($options['displayHeader'] ?? true);
+        $this->displayHeader = ($isLaunched || ! empty($options['isPreview'])) && ($options['displayHeader'] ?? true);
         $this->hideNavigation = isset($options['hideNavigation']);
         $this->displaySearch = $isLaunched && (XG_App::everythingIsVisible() || $this->isMember);
         $this->canSignUp = $isLaunched && (! XG_App::appIsPrivate() || XG_App::allowJoinByAll());
@@ -76,7 +74,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
         // Style sheets: the program's, then the theme, so that owners and members can override everything.
         // A member's theme replaces that of the network.
         $this->headScript = XG_HtmlLayoutHelper::headScript($options);
-        $this->programCssUrls = array_map('xg_cdn', array_merge(array($this->_widget->buildResourceUrl('css/common.css')), (array) $moduleCssFiles, array($this->_widget->buildResourceUrl('css/modern.css'), $typographyCssUrl)));
         $this->themeCssUrls = array($profileThemeCssUrl ?: Index_AppearanceHelper::getThemeCssUrl());
         if ($profileThemeCssUrl || $profileCustomCssUrl) {
             if ($profileCustomCssUrl) { $this->themeCssUrls[] = $profileCustomCssUrl; }
@@ -104,6 +101,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
             }
         }
         if ($this->displayBar) {
+            $this->createLinks = $this->displayHeader && ! $this->hideNavigation ? XG_CreateHelper::links() : array();
             $this->searchQuery = $route['controllerName'] === 'search' && is_string($_GET['q'] ?? null) ? $_GET['q'] : '';
             if ($this->isMember) { $this->countNews(); }
             $profilesWidget = W_Cache::getWidget('profiles');
@@ -199,19 +197,11 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->sidebarNonCacheableHtml = ob_get_clean();
 
     if (! $onlyUserBox) {
-        $cacheKey = XG_SecurityHelper::userIsAdmin() ?
-                XG_LayoutHelper::ADMIN_SIDEBAR_CACHE_KEY :
-                ('sidebar-' . XN_Profile::current()->screenName);
-        $sidebarCachingTtl = array_key_exists('sidebarCachingTtl', (array) $this->_widget->privateConfig) ?
-                    $this->_widget->privateConfig['sidebarCachingTtl'] :
-                    self::DEFAULT_SIDEBAR_CACHING_TTL;
-        $sidebarAdminNoCache = array_key_exists('sidebarAdminNoCache', (array) $this->_widget->privateConfig) ?
-                    ($this->_widget->privateConfig['sidebarAdminNoCache'] == '1') :
-                    false;
-
-        // do not allow NC of centralized apps to set a really low TTL
-        $enableCaching = (($sidebarCachingTtl >= self::MIN_SIDEBAR_CACHING_INTERVAL) &&
-                  (! XG_SecurityHelper::userIsAdmin() || (XG_SecurityHelper::userIsAdmin() && ! $sidebarAdminNoCache)));
+        // Administrators can change the boxes, with forms that lead back to the present page. For all others the sidebar is kept for a while.
+        $cacheKey = 'sidebar-' . XN_Profile::current()->screenName;
+        $sidebarCachingTtl = $this->_widget->privateConfig['sidebarCachingTtl'] ?? self::DEFAULT_SIDEBAR_CACHING_TTL;
+        $enableCaching = $sidebarCachingTtl >= self::MIN_SIDEBAR_CACHING_INTERVAL && ! XG_SecurityHelper::userIsAdmin();
+        $sidebarCache = null;
 
         // try the cache first
         if ($enableCaching) { $sidebarCache = XN_Cache::get($cacheKey, $sidebarCachingTtl); }
@@ -298,25 +288,8 @@ class Index_EmbedController extends XG_BrowserAwareController {
      * Designed to be called from the sidebar action
      */
     public function action_sidebarUserBox() {
-        //  Display announcement if there's one to display (BAZ-2654)
-        XG_App::includeFileOnce('/lib/XG_Announcement.php');
-        $announcementInfo = XG_Announcement::getAnnouncement();
-        if ($announcementInfo) {
-            $this->announcementId = $announcementInfo[0];
-            $this->announcement = $announcementInfo[1];
-        }
-        $this->approvalLinks = array();
-        foreach(XG_ModuleHelper::getEnabledModules() as $module) {
-            if ($module->controllerHasAction('index', 'approvalLink')) {
-                $result = $module->capture('index', 'approvalLink');
-                if ($result) {
-                    list($retval, $output) = $result;
-                    $output = trim($output);
-                    // Don't add output if it just contains the template start / end comments [Jon Aquino 2006-11-30]
-                    if (preg_match('/<a/u', $output)) { $this->approvalLinks[] = $output; }
-                }
-            }
-        }
+        $this->_widget->includeFileOnce('/lib/helpers/Index_ManageHelper.php');
+        $this->approvalLinks = Index_ManageHelper::approvalLinks();
         if (User::isMember($this->_user)) { $this->countNews(); }
     }
 
@@ -326,24 +299,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
     public function action_joinBackNext($backLabel = NULL, $nextLabel = NULL) {
         $this->backLabel = $backLabel;
         $this->nextLabel = $nextLabel;
-    }
-
-    /** A message that appears until hidden */
-    public function action_tempMessage($args) {
-        $embed = $args['embed'];
-        $visible = $embed->get('visible');
-        if (! ($visible && $embed->isOwnedByCurrentUser())) {
-            $this->render('blank');
-            return;
-        }
-        $this->embedLocator = $embed->getLocator();
-        $this->message = $embed->get('message');
-    }
-
-    public function action_hideTempMessage() {
-        $embed = XG_Embed::load($_GET['id']);
-        if (! $embed->isOwnedByCurrentUser()) { throw new Exception('Not layout owner.'); }
-        $embed->set('visible', 0);
     }
 
     /** A message for just-logged-out folks */
@@ -368,23 +323,10 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $this->forwardTo('sidebarUserBox');
     }
 
-    public function action_embed1ads() {
-        $this->render('_ad');
-    }
-
-    public function action_embed2ads() {
-        $this->forwardTo('embed1ads');
-    }
-
+    /** Displays who runs the network. */
     public function action_embed1createdBy() {
         $this->app = XN_Application::load();
-        if (XG_SecurityHelper::userIsOwner()) {
-            $this->owner = $this->_user;
-        }
-        else {
-            $this->owner = XG_Cache::Profiles($this->app->ownerName);
-        }
-        $this->route = XG_App::getRequestedRoute();
+        $this->owner = XG_Cache::profiles($this->app->ownerName);
         $this->render('_networkCreator');
     }
 
@@ -402,11 +344,8 @@ class Index_EmbedController extends XG_BrowserAwareController {
             return $this->render('blank');
         }
 
-        $this->embed = $args['embed'];
-        $this->embedLocator = $this->embed->getLocator();
-        if (! $this->embed->get('visible') && ! $_GET['test_welcome']) {
-            return $this->render('blank');
-        }
+        if (! $args['embed']->get('visible')) { return $this->render('blank'); }
+        $this->locator = $args['embed']->getLocator();
     }
 
     /**
@@ -419,25 +358,16 @@ class Index_EmbedController extends XG_BrowserAwareController {
     }
 
     public function action_welcomeSetValues() {
-        if ($this->_user->isOwner()) { return XG_Embed::load($_GET['id'])->set('visible', 0); }
-        if ($user = User::load($this->_user)) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { return; }
+        if ($this->_user->isOwner()) {
+            $embed = XG_Embed::load($_GET['id']);
+            $embed->set('visible', '0');
+            $embed->save();
+        } elseif (User::isMember($this->_user)) {
+            $user = User::load($this->_user);
             $user->my->showWelcomeBox = null;
             $user->save();
         }
-    }
-
-    /**
-     * Called asynchronously via dojo with xn_out=json to acknowledge an
-     *   announcement when a link in it is clicked
-     */
-    public function action_acknowledgeAnnouncement() {
-        if (!isset($_POST['id'])) {
-            $this->error = 'No ID specified';
-            return;
-        }
-        $id = $_POST['id'];
-        XG_App::includeFileOnce('/lib/XG_Announcement.php');
-        XG_Announcement::acknowledge($_POST['id']);
     }
 
     /**

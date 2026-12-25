@@ -113,25 +113,6 @@ class Music_TrackController extends W_Controller {
     }
 
 	// handler for the "quick post" feature
-	public function action_createMultipleQuick() { # void
-		$trackIds = $this->action_createMultiple(true);
-		$this->render('blank');
-		if (xg_count($trackIds)) {
-			$this->status = 'ok';
-			if (xg_count($trackIds) == 1) {
-				$this->viewText = xg_html('VIEW_THIS_MUSIC');
-				$this->message = xg_html('YOUR_MUSIC_WAS_UPLOADED');
-			} else {
-				$this->viewText = xg_html('VIEW_THESE_MUSIC_TRACKS');
-				$this->message = xg_html('YOUR_MUSIC_TRACKS_WERE');
-			}
-			$this->viewUrl = $this->_buildUrl('playlist', 'edit', array('id' => $this->_playlist->id));
-		} else {
-			$this->status = 'fail';
-			$this->message = xg_html('ERROR_ADDING_MUSIC_TRACKS');
-		}
-		unset($this->_playlist);
-    }
 
     /**
      * Processes the form for adding music tracks.
@@ -140,7 +121,6 @@ class Music_TrackController extends W_Controller {
      * @return array  the track IDs if $dispatched is true; otherwise, null
      */
     public function action_createMultiple($dispatched = false) {
-		// Used from action_createQuick()
         return $this->createMultiple($dispatched, $this->getUploadHelpers());
     }
 

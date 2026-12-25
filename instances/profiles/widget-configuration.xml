@@ -9,6 +9,7 @@
     <isFirstOrderFeature type="number">1</isFirstOrderFeature>
     <isPermanent type="number">1</isPermanent>
     <isEnabledDefault type="number">1</isEnabledDefault>
+    <showBlogsTab type="number">1</showBlogsTab>
     <profileQuestions type="string">a%3A0%3A%7B%7D</profileQuestions>
     <questionCounter type="string">0</questionCounter>
 </config>

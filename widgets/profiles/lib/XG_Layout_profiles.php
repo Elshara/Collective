@@ -328,8 +328,6 @@ class XG_Layout_profiles extends XG_Layout {
         </column>
         <column width="1" locked="1">
           <module widgetName="main" action="embed1you" embedInstanceId="21" sitewide="1"/>
-          <module widgetName="main" action="embed1ads" embedInstanceId="26" sitewide="1"/>
-          <module widgetName="main" action="embed1createdBy" embedInstanceId="25" sitewide="1"/>
           <module widgetName="profiles" action="embed1badge" embedInstanceId="18" sitewide="1"/>
         </column>
     </colgroup>

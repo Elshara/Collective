@@ -775,25 +775,6 @@ class Video_VideoController extends W_Controller {
     }
 
     // handler for the "quick post" feature
-    public function action_createQuick () { # void
-        $this->render('blank');
-        XG_SecurityHelper::redirectIfNotMember();
-        XG_JoinPromptHelper::joinGroupOnSave();
-        $error = Video_SecurityHelper::checkCurrentUserCanAddVideos($this->_user);
-        $video = $error ? null : $this->createVideo('file', $_POST);
-        if (! $video) {
-            $this->status = 'fail';
-            $this->message = xnhtmlentities($error ? $error['description'] : $this->problem);
-        } elseif ($video->my->approved != 'Y') {
-            $this->status = 'not_approved';
-            $this->message = xg_html('YOUR_VIDEO_WAS_SUCCESSFULLY');
-        } else {
-            $this->status = 'ok';
-            $this->viewUrl = $this->_buildUrl('video', 'show', array('id' => $video->id));
-            $this->viewText = xg_html('VIEW_THIS_VIDEO');
-            $this->message = xg_html('YOUR_VIDEO_WAS_UPLOADED');
-        }
-    }
 
     public function action_create() {
         XG_SecurityHelper::redirectIfNotMember();

@@ -76,8 +76,7 @@ class XG_Version {
             }
         }
         $widget->includeFileOnce('/lib/helpers/Index_AppearanceHelper.php');
-        Index_AppearanceHelper::getAppearanceSettings(NULL, $themeColors, $themeImagePaths);
-        $color = preg_match('/^[0-9a-f]{6}$/i', (string) $themeColors['ningbarColor']) ? $themeColors['ningbarColor'] : '3F484B';
+        $color = Index_AppearanceHelper::settings()['ningbarColor'];
         list($red, $green, $blue) = array_map('hexdec', str_split($color, 2));
         XG_App::includeFileOnce('/lib/XG_EmbeddableHelper.php');
         XG_EmbeddableHelper::setEmbedCustomization(array(

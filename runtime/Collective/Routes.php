@@ -55,6 +55,7 @@ final class Collective_Routes {
             return count($parts) === 1 && isset(self::PAGES[$first]) ? self::route(self::PAGES[$first]) : null;
         }
         $root = W_Cache::getWidget($first)->root;
+        if (count($parts) === 1 && isset(self::PAGES[$first]) && strtok(self::PAGES[$first], '/') === $root) { return self::route(self::PAGES[$first]); }
         foreach (self::DETAILS as $page => list($prefix)) {
             if (strtok($page, '/') !== $root) { continue; }
             $rest = implode('/', array_slice($parts, 1));

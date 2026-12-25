@@ -258,23 +258,8 @@ class Profiles_BlogController extends W_Controller {
     }
 
     // handler for the "quick post" feature
-    public function action_createQuick() { # void
-        $this->action_create();
-        $this->render('blank');
-        if ($this->_post) {
-            $this->status = 'ok';
-            $this->message = xg_html('YOUR_ENTRY_WAS_ADDED');
-            $this->viewUrl = $this->_buildUrl('blog','show', array('id' => $this->_post->id));
-            $this->viewText = xg_html('VIEW_THIS_BLOG_ENTRY');
-            unset($this->_post);
-        } else {
-            $this->status = 'fail';
-            $this->message = xg_html('CANNOT_ADD_YOUR_ENTRY');
-        }
-    }
 
     public function action_create() {
-        // Used from action_createQuick()
         /* If you get here without being a member, go back to the post form */
         XG_App::enforceMembership('blog','new');
         if ($_SERVER['REQUEST_METHOD'] != 'POST') {
@@ -331,7 +316,6 @@ class Profiles_BlogController extends W_Controller {
                     }
                 }
                 //BAZ-4324: send you to the blog detail page after post
-                $this->_post = $post;
                 $this->redirectTo('show','blog',array('id' => $post->id));
                 return;
             } catch (Exception $e) {
@@ -986,20 +970,9 @@ class Profiles_BlogController extends W_Controller {
      */
     private function selectAppropriateTab($userIsOwner) {
         XG_App::includeFileOnce('/lib/XG_TabLayout.php');
-        if (XG_TabLayout::isEnabled()) { // returns true unless explicitly disabled
-            $tabLayout = XG_TabLayout::loadOrCreate(false);
-            if ($tabLayout) {
-                $tabEnabled = $tabLayout->hasTab('blogs') &&
-                                $tabLayout->getTab('blogs')->isVisibleToUser(XN_Profile::current());
-            }
-        } else {
-            $tabEnabled = W_Cache::getWidget('profiles')->config['showBlogsTab'];
-        }
-        if ($tabEnabled) {
-            $this->tab = 'blogs';
-        } else {
-            $this->tab = $userIsOwner ? 'profile' : 'members';
-        }
+        $tabLayout = XG_TabLayout::loadOrCreate(false); // null as long as the owner has not changed the tabs
+        $hasTab = $tabLayout ? $tabLayout->hasTab('blogs') && $tabLayout->getTab('blogs')->isVisibleToUser(XN_Profile::current())
+                : (bool) W_Cache::getWidget('profiles')->config['showBlogsTab'];
+        $this->tab = $hasTab ? 'blogs' : ($userIsOwner ? 'profile' : 'members');
     }
-
 }

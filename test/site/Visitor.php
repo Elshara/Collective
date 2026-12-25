@@ -153,7 +153,7 @@ class Visitor {
      *
      * @param string $which  part of the form's address, id or class, or the name of one of its fields
      * @param array $values  field name => value; CURLFile for a file, null leaves a box unchecked. Every field must exist
-     * @param string|null $button  name of the button to press, if it matters
+     * @param string|null $button  name of the button to press, if it matters; or name=value, if there are several with this name
      */
     public function submit($which, array $values = array(), $expectedStatus = 200, $button = null) {
         $form = $this->form($which);
@@ -253,7 +253,7 @@ class Visitor {
             } elseif ($type === 'checkbox' || $type === 'radio') {
                 if ($field->hasAttribute('checked')) { $add($name, $field->hasAttribute('value') ? $field->getAttribute('value') : 'on'); }
             } elseif ($type === 'submit' || $type === 'image' || $type === 'button' || $type === 'reset' || $field->nodeName === 'button') {
-                if ($button === $name) { $add($name, $field->getAttribute('value')); }
+                if ($button === $name . '=' . $field->getAttribute('value') || ($button === $name && ! isset($data[$name]))) { $add($name, $field->getAttribute('value')); }
             } elseif ($type !== 'file') { $add($name, $field->getAttribute('value')); }
         }
         return $data;

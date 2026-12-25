@@ -10,31 +10,12 @@ if (!is_null($this->topicsAndComments)) {
     $moduleBodyAndFooter = trim(ob_get_contents());
     ob_end_clean();
 }
-if ($moduleBodyAndFooter) {
-    XG_App::addToCssSection('<link rel="stylesheet" type="text/css" media="screen,projection" href="'.xnhtmlentities(XG_Version::addXnVersionParameter($this->_widget->buildResourceUrl('css/module.css'))).'" />');
-    if (! $this->userCanEdit) { ?>
-    <div class="xg_module module_forum">
-    <?php
-    } else {
-    $json = new NF_JSON();
-    XG_App::ningLoaderRequire('xg.forum.embed.ForumModule'); ?>
-    <div class="xg_module module_forum" dojoType="ForumModule"
-            _categoriesEnabled="<?= xnhtmlentities($this->categoriesEnabled) ?>"
-            _viewOptionsJson="<?= xnhtmlentities($json->encode($this->view_options)) ?>"
-            _viewSet="<?= xnhtmlentities($this->embed->get('viewSet'))?>"
-            _numOptionsJson="<?= xnhtmlentities($json->encode($this->numOptions))?>"
-            _itemCount="<?= $this->embed->get('itemCount') ?>"
-            _setValuesUrl="<?= xnhtmlentities($this->setValuesUrl)?>"
-            _displayOptionsJson="<?= xnhtmlentities($json->encode($this->display_options)) ?>"
-            _displaySet="<?= xnhtmlentities($this->embed->get('displaySet'))?>"
-            _optionsJson="<?= xnhtmlentities($json->encode($this->options))?>"
-            _topicSet="<?= xnhtmlentities($this->embed->get('topicSet'))?>">
-    <?php
-    } ?>
-        <div class="xg_module_head">
-            <h2><?= xnhtmlentities($this->title) ?></h2>
-        </div>
-        <?= $moduleBodyAndFooter ?>
-    </div>
-<?php
-} ?>
+if (! $moduleBodyAndFooter) { return; }
+$embed = $this->embed;
+echo XG_BoxHelper::start($embed, 'module_forum', xnhtmlentities($this->title), $this->_buildUrl('embed', 'setValues', array('id' => $embed->getLocator())),
+        ($this->categoriesEnabled ? array('viewSet' => array('label' => xg_text('VIEW'), 'options' => $this->view_options, 'value' => $embed->get('viewSet'))) : array()) + array(
+        'displaySet' => array('label' => xg_text('OPTION_DISPLAY'), 'options' => $this->display_options, 'value' => $embed->get('displaySet')),
+        'topicSet' => array('label' => xg_text('OPTION_FROM'), 'options' => $this->options, 'value' => $embed->get('topicSet')),
+        'itemCount' => array('label' => xg_text('OPTION_SHOW'), 'options' => $this->numOptions, 'value' => $embed->get('itemCount'))));
+echo $moduleBodyAndFooter; ?>
+</div>

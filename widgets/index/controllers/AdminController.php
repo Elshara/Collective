@@ -1,191 +1,119 @@
 <?php
 XG_App::includeFileOnce('/lib/XG_Layout.php');
+XG_App::includeFileOnce('/lib/XG_FileHelper.php');
+W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_ManageHelper.php');
 
+/** The management area: its overview and the description of the network. */
 class Index_AdminController extends W_Controller {
 
-    protected static $nonregVisibilityChoices;
-
-    public function __construct(W_BaseWidget $widget) {
-        parent::__construct($widget);
-        self::$nonregVisibilityChoices = array(
-                'everything' => xg_text('EVERYTHING'),
-                'homepage' => xg_text('JUST_THE_HOMEPAGE'),
-                'message' => xg_text('JUST_THE_SIGN_UP_PAGE'));
-    }
-
-    public function action_launch() {
-        XG_SecurityHelper::redirectIfNotOwner();
-        if (! XG_App::appIsLaunched()) {
-            XG_App::launchApp();
-        }
-        $this->redirectTo('index', 'index');
-    }
-
+    /** Shows what needs attention, a few figures, and the way to everything that can be changed. */
     public function action_manage() {
         XG_SecurityHelper::redirectIfNotAdmin();
-        XG_App::includeFileOnce('/lib/XG_TabLayout.php');
-        $this->tabManagerEnabled = XG_TabLayout::isEnabled();
-        $app = XN_Application::load();
-        $this->requestCodeUrl = 'http://' . XN_AtomHelper::HOST_APP('help') . '/?page_id=139&appUrl=' . $app->relativeUrl . ".ning.com";
-        $this->premiumFeaturesUrl = 'http://' . XN_AtomHelper::HOST_APP('www') . '/home/apps/premium?appUrl=' . $app->relativeUrl;
-        $forumWidget = W_Cache::getWidget('forum');
-        if ($forumWidget->privateConfig['isEnabled']) {
-            $this->forumManageUrl = $forumWidget->buildUrl('manage','index');
-        }
-        // For a better user experience we now send them to the homepage rather than somewhere that forces login, see BAZ-4930.
-        $this->gyoUrl = 'http://' . XN_AtomHelper::HOST_APP('www');
-        if (XG_SecurityHelper::userIsOwner()) {
-            $this->haveCode = !XG_App::appIsCentralized();
-        }
-    }
-
-    public function action_tracking() {
-        XG_SecurityHelper::redirectIfNotAdmin();
-        $mainWidget = W_Cache::getWidget('main');
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            if ( mb_strpos($_POST['pageEnd'], '<%') === false  &&
-                 mb_strpos($_POST['pageEnd'], '<?' . 'php') === false ) {
-                $mainWidget->setPlugin('pageEnd', trim($_POST['pageEnd']));
-                $savedVars = array('saved'=>1);
-                $this->redirectTo('tracking','admin',$savedVars);
-            } else {
-                $this->error = 1;
-                $this->pageEndCode = $_POST['pageEnd'];
-            }
-        } else {
-            $this->pageEndCode = $mainWidget->getPlugin('pageEnd');
-        }
-
+        $this->isOwner = XG_SecurityHelper::userIsOwner();
+        $this->isOnline = XN_Application::load()->publishedState === 'Y';
+        $this->attention = Index_ManageHelper::attention();
+        $this->figures = Index_ManageHelper::figures();
+        $this->areas = Index_ManageHelper::areas();
     }
 
     /**
-     * Editing of the apps' directory data (category, appatar, etc.)
+     * Opens or closes the network. While it is closed, only the owner and the administrators can use it.
+     *
+     * Expected POST variables:
+     *     online - Y or N
      */
-    public function action_appProfile() {
+    public function action_setOnline() {
         XG_SecurityHelper::redirectIfNotOwner();
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $this->forwardTo('saveAppProfile');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            XG_App::setOnlineStatus($_POST['online'] === 'Y');
+            NF_Controller::invalidateCache(NF::INVALIDATE_ALL);
+        }
+        $this->redirectTo('manage', 'admin');
+    }
+
+    /** Edits the HTML that is added to the end of every page, e.g., for statistics. */
+    public function action_tracking() {
+        XG_SecurityHelper::redirectIfNotOwner();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->_widget->setPlugin('pageEnd', trim((string) $_POST['pageEnd']));
+            NF_Controller::invalidateCache(NF::INVALIDATE_ALL);
+            $this->redirectTo('tracking', 'admin', array('saved' => 1));
             return;
         }
-
-        $app = XN_Application::load();
-        $this->appName = $app->name;
-        $this->appIconUrl = $app->iconUrl(64, 64);
-        $this->appUrl = $_SERVER['HTTP_HOST'];
-
-        /* Default profile icon */
-        $defaultAvatarUrl = W_Cache::getWidget('main')->config['defaultAvatarUrl'];
-        if (!$defaultAvatarUrl) {
-            $defaultAvatarUrl = xg_cdn('/xn_resources/instances/main/gfx/avatar.svg');
-        }
-        $this->defaultAvatar = XG_HttpHelper::addParameters($defaultAvatarUrl, array('width' => 64, 'height' => 64, 'crop' => '1:1'));
-
-        /* Retrieve defaults for the app */
-        $appInfo = XG_App::getDirectoryProfile();
-        $defaults = array('name' => $appInfo['name']);
-        $defaults['tags'] = implode(', ', (array) $appInfo['tags']);
-        foreach (array('nonregVisibility', 'moderate', 'allowInvites',
-                'allowRequests', 'description', 'tagline', 'appPrivacy') as $c) {
-             $defaults[$c] = $this->_widget->config[$c];
-        }
-        $defaults['allowJoin'] = 'invited'; // BAZ-7228 [Andrey 2008-04-14]
-        $this->form = new XNC_Form($defaults);
-         XG_App::includeFileOnce('/lib/XG_LanguageHelper.php');
-        $this->languages = XG_LanguageHelper::localesAndNames();
-        $this->locale = XG_LOCALE;
-
-        //  If we're in the prelaunch ('gyo') sequence, the buttons at the bottom
-        //    change
-        $this->displayPrelaunchButtons = !XG_App::appIsLaunched();
-        if ($this->displayPrelaunchButtons) {
-            $this->backLink = XG_App::getPreviousStepUrl();
-            $this->nextLink = XG_App::getNextStepUrl();
-        }
+        $this->pageEnd = (string) $this->_widget->getPlugin('pageEnd');
     }
 
-    public function action_saveAppProfile() {
+    /** Edits the name and the description of the network. This is also the first step after the installation. */
+    public function action_appProfile() {
         XG_SecurityHelper::redirectIfNotOwner();
-        //  Mark the step completed if we haven't yet
-        if (!XG_App::allStepsCompleted()) {
-            //  Mark the prelaunch step as completed if necessary
-            XG_App::markStepCompleted('About Your Site');
-        }
-
-        // Flush the apps' cache of its metadata
-        XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
-        XG_MetatagHelper::flushCache();
-
-        foreach (array('description', 'tagline') as $c) {
-            $this->_widget->config[$c] = html_entity_decode(xg_scrub($_POST[$c]), ENT_QUOTES, 'UTF-8'); // Save as text not HTML, see BAZ-10490
-        }
-        XG_LanguageHelper::setCurrentLocale($_POST['locale']);
-
-        if (!XG_App::appIsLaunched()) {
-            // TODO: Delete this code, as we can never get here? [Jon Aquino 2007-09-28]
-            $privacy = ((isset($_POST['appPrivacy']) && ($_POST['appPrivacy'] == 'private')) ? 'private' : 'public');
-            $this->_widget->config['moderate'] = xg_scrub($_POST['moderate']);
-            $this->_widget->config['appPrivacy'] = $privacy;
-            if ($privacy == 'private') {
-                // Private
-                // can members invite others?
-                $this->_widget->config['allowInvites'] = (isset($_POST['allowInvites']) && ($_POST['allowInvites'] == 'yes')) ? 'yes' : 'no';
-                // can visitors request invites?
-                $this->_widget->config['allowRequests'] = (isset($_POST['allowRequests']) && ($_POST['allowRequests'] == 'yes')) ? 'yes' : 'no';
-                // who can join? BAZ-7228 [Andrey 2008-04-14]
-                $this->_widget->config['allowJoin'] = (isset($_POST['allowJoin']) && ($_POST['allowJoin'] == 'all')) ? 'all' : 'invited';
-            } else {
-                // Public
-                // what can nonregistered users see?
-                $this->_widget->config['nonregVisibility'] =
-                        (isset($_POST['nonregVisibility']) && isset(self::$nonregVisibilityChoices[$_POST['nonregVisibility']])) ?
-                        $_POST['nonregVisibility'] : array_key_first(self::$nonregVisibilityChoices);
-            }
-            $this->_widget->config['moderate'] = (isset($_POST['moderate']) && ($_POST['moderate'] == 'yes')) ? 'yes' : 'no';
-        }
-
-        if ($_POST['profile_icon']) {
-            XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-            if (XG_FileHelper::isValidImageType('profile_icon')) {
-                list($avatar, $filename) = XG_FileHelper::createUploadedFileObject('profile_icon');
-                $this->_widget->config['defaultAvatarUrl'] = $avatar->fileUrl('data');
-                $this->_widget->config['defaultAvatarId'] = $avatar->id;
-            }
-        }
-
-        $this->_widget->saveConfig();
-
         $app = XN_Application::load();
-        if (mb_strlen(trim($_POST['name']))) { $app->name = trim(html_entity_decode(strip_tags($_POST['name']), ENT_QUOTES, 'UTF-8')); }
-        $app->description = strip_tags(html_entity_decode($_POST['description'], ENT_QUOTES, 'UTF-8'));
-        $app->tags = $_POST['tags'];
-        $app->save();
-        if ($_POST['icon']) {
-            $icon = XN_Request::uploadedFileContents($_POST['icon']);
-            if (mb_strlen($icon, '8bit')) { $app->setIcon($icon); }
-        }
-
-        //  Check for an explicit success target (e.g. launch)
-        if (isset($_POST['successTarget']) && mb_strlen($_POST['successTarget']) > 0) {
-            $successTarget = $_POST['successTarget'];
-        }
-        else {
-            if (XG_App::appIsLaunched()) {
-                //  We're editing post-sequence - redisplay the form
-                $successTarget = W_Cache::getWidget('main')->buildUrl('admin', 'appProfile', array('saved'=>1));
-            } else {
-                //  Redirect to the new current step
-                $nextStep = XG_App::currentLaunchStepRoute();
-                $successTarget = W_Cache::getWidget('main')->buildUrl($nextStep['controllerName'], $nextStep['actionName']);
+        $config = $this->_widget->config;
+        $this->isSetup = Index_SetupHelper::isActive();
+        $this->values = array('name' => $app->name, 'tagline' => $config['tagline'], 'description' => $config['description'], 'tags' => $app->tags,
+                'locale' => XG_LOCALE, 'timezone' => xg_timezone()->getName(), 'appPrivacy' => $config['appPrivacy'] === 'private' ? 'private' : 'public');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            foreach ($this->values as $name => $value) {
+                if (is_string($_POST[$name] ?? null)) { $this->values[$name] = trim(strip_tags($_POST[$name])); }
+            }
+            $this->error = $this->saveAppProfile();
+            if (! $this->error) {
+                $this->redirectTo(Index_SetupHelper::finish('About Your Site', $this->_buildUrl('admin', 'appProfile')));
+                return;
             }
         }
-        $this->redirectTo($successTarget);
+        $this->iconUrl = $app->iconUrl(128, 128);
+        $this->avatarUrl = XG_HttpHelper::addParameters($config['defaultAvatarUrl'] ?: '/xn_resources/instances/main/gfx/avatar.svg', array('width' => 128, 'height' => 128, 'crop' => '1:1'));
+        $this->languages = XG_LanguageHelper::localesAndNames();
+        $this->timezones = array();
+        foreach (DateTimeZone::listIdentifiers() as $name) { $this->timezones[$name] = str_replace('_', ' ', $name); }
     }
 
     /**
-     * Static page with information on using featuring.
+     * Saves the form of action_appProfile.
+     *
+     * @return string  an error message, or null
      */
-    public function action_featuring() {
+    private function saveAppProfile() {
+        $values = $this->values;
+        if ($values['name'] === '') { return xg_text('PLEASE_ENTER_NAME_OF_NETWORK'); }
+        foreach (array('icon', 'profile_icon') as $field) {
+            $status = (int) ($_POST["$field:status"] ?? 4);
+            if ($status !== 0 && $status !== 4) { return XG_FileHelper::uploadErrorMessage($status); }
+            if ($status === 0 && ! XG_FileHelper::isValidImageType($field)) { return xg_text('PICTURE_TYPE_NOT_SUPPORTED'); }
+        }
+        $app = XN_Application::load();
+        $app->name = mb_substr($values['name'], 0, 64);
+        $app->description = $values['description'];
+        $app->tags = $values['tags'];
+        $app->save();
+        if (($_POST['icon:status'] ?? 4) == 0) { $app->setIcon(XN_Request::uploadedFileContents($_POST['icon'])); }
 
+        $config =& $this->_widget->config;
+        $config['tagline'] = $values['tagline'];
+        $config['description'] = $values['description'];
+        if (in_array($values['timezone'], DateTimeZone::listIdentifiers(), true)) { $config['timezone'] = $values['timezone']; }
+        if ($this->isSetup) {
+            // The page about privacy has more choices. These are the ones that most networks want
+            $config['appPrivacy'] = $values['appPrivacy'] === 'private' ? 'private' : 'public';
+            $config['nonregVisibility'] = 'everything';
+            $config['allowInvites'] = 'yes';
+            $config['allowJoin'] = $config['appPrivacy'] === 'private' ? 'invited' : 'all';
+        }
+        if (($_POST['profile_icon:status'] ?? 4) == 0) {
+            list($avatar) = XG_FileHelper::createUploadedFileObject('profile_icon');
+            $config['defaultAvatarUrl'] = $avatar->fileUrl('data');
+            $config['defaultAvatarId'] = $avatar->id;
+        } elseif (($_POST['profile_icon_action'] ?? '') === 'remove') {
+            $config['defaultAvatarUrl'] = $config['defaultAvatarId'] = '';
+        }
+        $this->_widget->saveConfig();
+        if (isset(XG_LanguageHelper::localesAndNames()[$values['locale']])) { XG_LanguageHelper::setCurrentLocale($values['locale']); }
+        XG_App::includeFileOnce('/lib/XG_MetatagHelper.php');
+        XG_MetatagHelper::flushCache();
+        return null;
     }
 
+    /** Explains how to feature photos, videos and so on. */
+    public function action_featuring() {
+    }
 }
