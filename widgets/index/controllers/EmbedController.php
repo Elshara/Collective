@@ -117,7 +117,6 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $profilesWidget->includeFileOnce('/lib/helpers/Profiles_MessageHelper.php');
         $this->numFriendRequests = Profiles_CachedCountHelper::instance()->getApproximateReceivedFriendRequestCount();
         $this->numUnreadMsgs = Profiles_MessageHelper::getInboxUnreadMessageCount();
-        $this->numUnreadAlertsMsgs = Profiles_MessageHelper::getAlertsUnreadMessageCount();
     }
 
     /**

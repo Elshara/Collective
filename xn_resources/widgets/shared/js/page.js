@@ -99,10 +99,19 @@
         form.submit();
     }
 
-    // A box that checks all others of its table
+    // A box that checks all others of its table, or of the list with the given ID. Entries that are hidden by a search stay as they are
     document.addEventListener('change', function(event) {
-        if (! event.target.matches || ! event.target.matches('input[data-check-all]')) { return; }
-        event.target.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function(box) { box.checked = event.target.checked; });
+        var box = event.target;
+        if (! box.matches || box.type !== 'checkbox') { return; }
+        if (box.hasAttribute('data-check-all')) {
+            var list = document.getElementById(box.getAttribute('data-check-all'));
+            (list || box.closest('table')).querySelectorAll((list ? '' : 'tbody ') + 'input[type=checkbox]:not(:disabled)').forEach(function(other) {
+                if (! other.closest('li[hidden]')) { other.checked = box.checked; }
+            });
+        } else if (! box.checked && box.closest('ul[id]')) {
+            var all = document.querySelector('input[data-check-all="' + box.closest('ul[id]').id + '"]');
+            if (all) { all.checked = false; }
+        }
     });
 
     // Fields that belong together: a date chooses the option that it is for, and some options need more fields
@@ -255,8 +264,8 @@
         root.querySelectorAll('select[data-shows]').forEach(showFields);
         root.querySelectorAll('[data-sortable] > li').forEach(function(entry) { entry.draggable = true; });
         root.querySelectorAll('[data-switches]').forEach(showSwitch);
-        // Buttons that need this script
-        root.querySelectorAll('button[data-copy-item]').forEach(function(button) { button.hidden = false; });
+        // Fields and buttons that need this script
+        root.querySelectorAll('[data-copy-item], [data-needs-script]').forEach(function(element) { element.hidden = false; });
         if (root !== document) { root.dispatchEvent(new CustomEvent('xg-part', {bubbles: true})); }
     }
     prepare(document);

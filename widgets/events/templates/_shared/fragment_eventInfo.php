@@ -37,18 +37,20 @@
                     <?=xg_html('LATEST_ACTIVITY_COLON_TIME', '<strong>' . xg_elapsed_time($event->updatedDate) . '</strong>')?>
                 </p>
                 <?php $showExportLink = !$compact && $canAccessEventDetails; ?>
+                <?php $showShareMenu = $showExportLink && $event->my->privacy == Event::ANYONE; ?>
                 <?php if ($showInviteLink || $showExportLink || $showBackLink) { ?>
-                    <p>
+                    <div class="xg_actions">
                         <?php if ($showInviteLink) {?>
-                            <a href="<?=qh($this->_buildUrl('invitation','new',array('eventId'=>$event->id)))?>" class="desc add"><?=xg_html('INVITE_MORE_PEOPLE')?></a> &nbsp;
+                            <a href="<?=qh($this->_buildUrl('invitation','new',array('eventId'=>$event->id)))?>" class="desc add"><?=xg_html('INVITE_MORE_PEOPLE')?></a>
                         <?php } ?>
                         <?php if ($showBackLink) {?>
-							<a href="<?=qh($this->_buildUrl('event','show',array('id'=>$event->id)))?>" class="desc back"><?=xg_html('BACK_TO_EVENT')?></a> &nbsp;
+							<a href="<?=qh($this->_buildUrl('event','show',array('id'=>$event->id)))?>" class="desc back"><?=xg_html('BACK_TO_EVENT')?></a>
 						<?php }?>
                         <?php if ($showExportLink) {?>
                             <a href="<?=qh($this->_buildUrl('event','export',array('id'=>$event->id)))?>" class="desc download"><?=xg_html('EXPORT_TO_OUTLOOK')?></a>
                         <?php } ?>
-                    </p>
+                        <?php if ($showShareMenu) { echo XG_ShareHelper::menu($this->_buildUrl('event', 'show', array('id' => $event->id)), $event->title, array('id' => $event->id, 'image' => Events_TemplateHelper::photoUrl($event, 1200))); } ?>
+                    </div>
                 <?php } ?>
             </div>
         </div>

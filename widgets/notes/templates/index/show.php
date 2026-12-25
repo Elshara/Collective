@@ -55,7 +55,10 @@
                     </div>
                 </div>
                 <?php if ($this->canRead) {?>
-                    <div class="xg_module_foot"><p><?=Notes_TemplateHelper::noteInfo($this->note, true)?></p></div>
+                    <div class="xg_module_foot">
+                        <p><?=Notes_TemplateHelper::noteInfo($this->note, true)?></p>
+                        <div class="xg_actions"><?= XG_ShareHelper::menu(Notes_UrlHelper::noteUrl($this->note), $this->note->title, array('id' => $this->note->id)) ?></div>
+                    </div>
                 <?php }?>
             <?php } else {?>
                 <div class="xg_module_body">

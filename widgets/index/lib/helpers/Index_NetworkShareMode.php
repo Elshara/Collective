@@ -33,7 +33,7 @@ class Index_NetworkShareMode extends Index_InvitationMode {
                 'users' => $this->keyByEmailAddress($users),
                 'currentUserCanSendInvites' => XG_App::canSendInvites(XN_Profile::current()),
                 'everythingIsVisible' => XG_App::everythingIsVisible()));
-        $itemInfo = Index_SharingHelper::getItemInfoFromIdOrRaw($contentId, $this->rawArgs);
+        $itemInfo = $contentId ? Index_SharingHelper::getItemInfo($contentId) : Index_SharingHelper::getPageInfo($this->rawArgs['docUrl'], $this->rawArgs['docTitle'], $this->rawArgs['shareType']);
         $shareUrl = XG_HttpHelper::addParameters($itemInfo['share_url'], array(Index_InvitationHelper::SHARING => 1));
         foreach ($invitationRecipients as $emailAddress => $name) {
             $invitation = Index_InvitationHelper::createInvitation($emailAddress, $name, Index_InvitationHelper::NETWORK_INVITATION);

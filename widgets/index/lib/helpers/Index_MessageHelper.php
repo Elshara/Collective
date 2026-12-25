@@ -6,17 +6,8 @@
  */
 class Index_MessageHelper {
 
-    /**
-     * Kill switch for the "Friends on this Network" checkbox on the QuickAdd Share dialog (BAZ-9788).
-     * FALSE prevents the call to the expensive numberOfFriendsOnNetwork() function.
-     */
-    const QUICKADD_SHARE_FRIENDS_ON_NETWORK_CHECKBOX_DISPLAYED = TRUE;
-
     /** Name of the set of all friends in the FriendList. */
     const ALL_FRIENDS = 'ALL_FRIENDS';
-
-    /** Name of the set of friends who are members of the current network. */
-    const FRIENDS_ON_NETWORK = 'FRIENDS_ON_NETWORK';
 
     /** Whether to enable the query that counts the number of friends on the current network (BAZ-9000). */
     const NUMBER_OF_FRIENDS_ON_NETWORK_QUERY_ENABLED = TRUE;
@@ -35,9 +26,9 @@ class Index_MessageHelper {
      * @param $screenNamesAndEmailAddresses array  usernames and email addresses of the recipients
      * @param $destinationFolder string  recipient's folder to deliver the mail at - default is INBOX
      */
-    public static function send($subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_INBOX) {
+    public static function send($subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_INBOX, $inReplyTo = null) {
         XG_Cache::profiles($screenNamesAndEmailAddresses); // Preload with a single query [Jon Aquino 2008-09-04]
-        self::postToMessagingEndpoint($subject, $message, $screenNamesAndEmailAddresses, $destinationFolder);
+        self::postToMessagingEndpoint($subject, $message, $screenNamesAndEmailAddresses, $destinationFolder, $inReplyTo);
         $notificationFailureCount = 0;
         foreach ($screenNamesAndEmailAddresses as $screenNameOrEmailAddress) {
             try {
@@ -58,7 +49,7 @@ class Index_MessageHelper {
      * @param $screenNamesAndEmailAddresses array  usernames and email addresses of the recipients
      * @param $destinationFolder string  recipient's folder to deliver the mail at - default is INBOX
      */
-    private static function postToMessagingEndpoint($subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_INBOX) {
+    private static function postToMessagingEndpoint($subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_INBOX, $inReplyTo = null) {
     	if (is_null($destinationFolder)) $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_INBOX;
         $recipients = array();
         $displayNames = array();
@@ -72,7 +63,7 @@ class Index_MessageHelper {
             $displayNames[$screenNameOrEmailAddress] = $profile ? XG_UserHelper::getFullName($profile) : $screenNameOrEmailAddress;
         }
         if (count($recipients) > 0) {  // if no recipients, then no need to post
-            $message = XN_Message::create(array('recipients' => $recipients, 'displayNames' => $displayNames, 'subject' => $subject, 'body' => $message, 'destinationFolder' => $destinationFolder));
+            $message = XN_Message::create(array('recipients' => $recipients, 'displayNames' => $displayNames, 'subject' => $subject, 'body' => $message, 'destinationFolder' => $destinationFolder, 'inReplyTo' => $inReplyTo));
             $result = $message->save();
             if (is_array($result)) { throw new Exception(reset($result)); }
         }
@@ -132,85 +123,6 @@ class Index_MessageHelper {
             Profiles_CachedCountHelper::instance()->put(Profiles_CachedCountHelper::NUMBER_OF_FRIENDS_ACROSS_NING, $screenName, $friendData['numFriends']);
         }
         return $friendData['numFriends'];
-    }
-
-    /**
-     * Returns how many friends the user has in the given group
-     *
-     * @param $screenName string  the user's screen-name
-     * @param $groupId string  content ID of the Group
-     * @return integer  the friend count
-     */
-    public static function numberOfFriendsInGroup($screenName, $groupId) {
-        W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_GroupMembershipFilter.php');
-        $query = XN_Query::create('Content')->filter('contributorName', 'in', XN_Query::FRIENDS($screenName))->begin(0)->end(1);
-        // TODO: Change XG_GroupHelper::currentGroupId() to $groupId [Jon Aquino 2008-03-25]
-        Groups_GroupMembershipFilter::get('mostRecent')->execute($query, XG_GroupHelper::currentGroupId());
-        return $query->getTotalCount();
-    }
-
-    /**
-     * Returns data to use as JSON output for the friendData actions,
-     * for friends on this network, i.e., not across Ning.
-     * Banned and pending members are excluded.
-     *
-     * @param $start integer  inclusive start index
-     * @param $end integer  exclusive end index
-     * @return array  "screenNames", and "friends" (each with screenName, fullName and thumbnailUrl)
-     */
-    public static function dataForFriendsOnNetwork($start, $end) {
-        // BAZ-5655 "Compose Message: Friend list should only contain friends on the current network" [Jon Aquino 2007-12-31]
-        return self::friendData($start, $end, array(self::instance(), 'friendsOnNetwork'));
-    }
-
-    /**
-     * Returns data to use as JSON output for the friendData actions,
-     * for friends from all Ning networks.
-     *
-     * @param $start integer  inclusive start index
-     * @param $end integer  exclusive end index
-     * @return array  "screenNames", and "friends" (each with screenName, fullName and thumbnailUrl)
-     */
-    public static function dataForFriendsAcrossNing($start, $end) {
-        return self::friendData($start, $end, array(self::instance(), 'friendsAcrossNing'));
-    }
-
-    /**
-     * Returns data to use as JSON output for the friendData actions.
-     *
-     * @param $start integer  inclusive start index
-     * @param $end integer  exclusive end index
-     * @param $friendDataFunction callback  the function that retrieves the friend data
-     * @return array  "screenNames", and "friends" (each with screenName, fullName, thumbnailUrl, and isMember)
-     */
-    private static function friendData($start, $end, $friendDataFunction) {
-        XG_App::includeFileOnce('/lib/XG_PaginationHelper.php');
-        XG_App::includeFileOnce('/lib/XG_LangHelper.php');
-        XG_SecurityHelper::redirectIfNotMember();
-        // TODO: Rename $friendData, as another $friendData is created below [Jon Aquino 2008-01-03]
-        $friendData = call_user_func($friendDataFunction, XN_Profile::current()->screenName, 0, 1);
-        $indexes = XG_LangHelper::indexes($start, min($friendData['numFriends'], $end), 100);
-        $friends = array();
-        $screenNames = array();
-        if ($friendData['numFriends'] > 0) {
-            for ($i = 0; $i < xg_count($indexes) - 1; $i++) {
-                $friendData = call_user_func($friendDataFunction, XN_Profile::current()->screenName, $indexes[$i], $indexes[$i+1]);
-                foreach ($friendData['profiles'] as $profile) {
-                    // $fullName may be null for old Ning profiles [Jon Aquino 2007-12-28]
-                    $fullName = XG_UserHelper::getFullName($profile);
-                    $fullName = $fullName ? $fullName : $profile->screenName;
-                    $friends[] = array(
-                            'screenName' => $profile->screenName,
-                            'fullName' => $fullName,
-                            'thumbnailUrl' => XG_UserHelper::getThumbnailUrl($profile, 32, 32),
-                            'isMember' => User::isMember($profile));
-                    $screenNames[] = $profile->screenName;
-                }
-            }
-        }
-        // Some fullNames may be out of order, so re-sort [Jon Aquino 2007-12-28]
-        usort($friends, function($a, $b) { return strcmp(mb_strtolower($a["fullName"]), mb_strtolower($b["fullName"])); });
-        return array('friends' => $friends, 'screenNames' => $screenNames);
     }
 
     /**
@@ -377,24 +289,10 @@ class Index_MessageHelper {
      * Creates a contact list from the given POST variables.
      *
      * @param $contactList string  JSON array of contacts, each an array with keys "name" and "emailAddress"
-     * @param $friendStart integer  (if contactList is not specified) inclusive start index for a friend query
-     * @param $friendEnd integer  (if contactList is not specified) exclusive end index for a friend query
-     * @param $friendSet string  (if contactList is not specified) Index_MessageHelper::ALL_FRIENDS (default) or Index_MessageHelper::FRIENDS_ON_NETWORK
-     * @param $screenNamesExcluded  (if contactList is not specified) list of screenNames to exclude from mailing
      * @return array  an array of contacts, each being an array with keys "name" and "emailAddress"
      */
     public function createContactList($post) {
-        if (! array_key_exists('friendEnd', (array) $post)) {
-            $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-            return $json->decode($post['contactList']);
-        }
-        // this should provide backwards compatability for existing async jobs that do not use the exclude list
-        $screenNamesExcluded = $post['screenNamesExcluded'] ? explode(',', $post['screenNamesExcluded']) : array();
-        $friendDataFunction = $post['friendSet'] == self::FRIENDS_ON_NETWORK ? 'friendsOnNetwork' : 'friendsAcrossNing';
-        $friendData = $this->$friendDataFunction(XN_Profile::current()->screenName, $post['friendStart'], $post['friendEnd']);
-        $screenNames = array_diff_key((array) User::screenNames($friendData['profiles']), array_flip((array) $screenNamesExcluded));
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_InvitationFormHelper.php');
-        return Index_InvitationFormHelper::screenNamesToContactList($this->removeAllFriendsOptOuts($screenNames));
+        return (array) json_decode((string) $post['contactList'], true);
     }
 
 }

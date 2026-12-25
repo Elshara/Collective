@@ -6,8 +6,8 @@
 class Scenario {
 
     private $url, $email, $password;
-    /** The owner, two members, and somebody who has not signed in */
-    public $olivia, $ada, $ben, $guest;
+    /** The owner, three members, and somebody who has not signed in */
+    public $olivia, $ada, $ben, $cora, $guest;
     /** Addresses of things that were made: name => address */
     public $made = array();
     private $run;
@@ -28,7 +28,7 @@ class Scenario {
         $this->email = $email;
         $this->password = $password;
         $this->run = substr(md5(uniqid('', true)), 0, 5);
-        foreach (array('olivia' => 'Olivia', 'ada' => 'Ada', 'ben' => 'Ben', 'guest' => 'Guest') as $property => $name) { $this->$property = new Visitor($name, $url); }
+        foreach (array('olivia' => 'Olivia', 'ada' => 'Ada', 'ben' => 'Ben', 'cora' => 'Cora', 'guest' => 'Guest') as $property => $name) { $this->$property = new Visitor($name, $url); }
     }
 
     /** Runs the parts and returns the number of failures. */
@@ -67,7 +67,7 @@ class Scenario {
         if (! $this->log || ! is_file($this->log)) { return ''; }
         $text = (string) file_get_contents($this->log, false, null, $this->logPosition);
         $this->logPosition += strlen($text);
-        return trim(self::shorten($text));
+        return trim(self::shorten(preg_replace('/^\[[^\]]+\] Page not shown: .*\n/m', '', $text))); // such answers are checked by their status
     }
 
     private static function shorten($text) {
@@ -152,6 +152,14 @@ class Scenario {
         return new CURLFile(__DIR__ . "/files/$name", $type, $name);
     }
 
+    /** Returns a file with the given text that can be uploaded as an address book. */
+    private function textFile($text) {
+        $path = tempnam(sys_get_temp_dir(), 'collective');
+        file_put_contents($path, $text);
+        register_shutdown_function(function () use ($path) { @unlink($path); });
+        return new CURLFile($path, 'text/csv', 'addresses.csv');
+    }
+
     /** Works out the value that a script on the sign-up page puts into the form. */
     private static function captcha($token) {
         $hash = 2166136261;
@@ -181,10 +189,11 @@ class Scenario {
 
     /** People sign up and fill in their profiles. */
     public function members() {
-        $this->join(array('Ada Moss' => $this->ada, 'Ben Fern' => $this->ben));
+        $this->join(array('Ada Moss' => $this->ada, 'Ben Fern' => $this->ben, 'Cora Reed' => $this->cora));
         $this->guest->open('/members')->sees('Ada Moss')->sees('Ben Fern');
         $this->made['Ada'] = $this->guest->link('Ada Moss');
         $this->made['Ben'] = $this->guest->link('Ben Fern');
+        $this->made['Olivia'] = $this->guest->link('Olivia Owner');
         $this->guest->open($this->made['Ada'])->sees('Ada Moss');
     }
 
@@ -281,15 +290,183 @@ class Scenario {
     }
 
     public function notes() {
-        $this->olivia->open('/notes');
+        // A new note; without a title there is no address for it
+        $this->olivia->open('/notes/Watering%20plan?edit=true')->submit('index/save', array('content' => "<h3>Summer</h3>\n<p>Every evening, <b>never</b> at noon.</p><script>alert(1)</script>"))->sees('Every evening');
+        $this->made['note'] = $this->olivia->url;
+        $this->same(0, count($this->olivia->find('//div[contains(@class, "notes_body")]//script')), 'Scripts in a note');
+        $this->guest->open($this->made['note'])->sees('Watering plan')->sees('never');
+        $this->guest->open('/notes')->follow('All Notes')->sees('Watering plan');
+        // Somebody else changes it while it is being edited: nothing is lost
+        $second = clone $this->olivia;
+        $this->olivia->open('/notes/Watering_plan?edit=true');
+        $second->open('/notes/Watering_plan?edit=true')->submit('index/save', array('content' => '<p>Twice a week.</p>'))->sees('Twice a week.');
+        $this->olivia->submit('index/save', array('content' => '<p>Three times a week.</p>'));
+        $this->same('<p>Three times a week.</p>', $this->olivia->data('index/save')['content'], 'The text after somebody else has changed the note');
+        $this->olivia->submit('index/save')->sees('Three times a week.');
+        // Only administrators can write notes
+        $this->ada->open('/notes/Pest_control?edit=true', 403);
+        $this->ada->post('/notes/index/save?noteKey=Pest_control', array('content' => 'Mine', 'version' => 0), 403);
+        $this->guest->open('/notes/Pest_control')->doesNotSee('Mine');
+        // Another one is featured and deleted
+        $this->olivia->open('/notes/Pest_control?edit=true')->submit('index/save', array('content' => '<p>Ladybirds!</p>'))->press('Feature')->sees('Ladybirds!');
+        $this->olivia->press('Delete');
+        $this->guest->open('/notes/Pest_control')->doesNotSee('Ladybirds!');
     }
 
+    /** Ada and Ben become friends; a second request is ignored. */
     public function friends() {
-        $this->ben->open($this->made['Ada']);
+        $this->ada->open($this->made['Ben'])->submit('friendrequest/create', array('message' => 'We met at the plant swap.'));
+        $this->ada->open($this->made['Ben'])->sees('Request Sent');
+        $this->ada->open('/profiles/friendrequest/listSent')->sees('Ben Fern');
+        $this->ben->open('/profiles/friendrequest/listReceived')->sees('We met at the plant swap.');
+        $this->ben->submit('friendrequest/process', array(), 200, 'accept');
+        $this->ada->open($this->made['Ben'])->sees('Is Your Friend');
+        $this->guest->open('/friends/' . basename(parse_url($this->made['Ada'], PHP_URL_PATH)))->sees('Ben Fern');
+        $this->olivia->open($this->made['Ada'])->submit('friendrequest/create');
+        $this->ada->open('/profiles/friendrequest/listReceived')->submit('friendrequest/process', array(), 200, 'ignore');
+        $this->ok(! $this->ada->open('/profiles/friendrequest/listReceived')->find('//form[contains(@action, "friendrequest/process")]'), 'A request that was ignored is still listed');
+        $this->ok(strpos($this->mail('ben', 'Ada Moss')['text'], 'We met at the plant swap.') !== false, 'The mail about the friend request does not contain the message');
     }
 
+    /** Members write to each other. */
     public function messages() {
-        $this->ada->open('/profiles/message/listInbox');
+        // A new message to a friend. The entries stay when something is missing
+        $this->ada->open('/profiles/message/new')->sees('Ben Fern');
+        $this->ada->submit('xg_mail_compose', array('subject' => 'Seeds', 'message' => 'Shall we swap seeds?'))->sees('Please enter at least one recipient');
+        $this->same('Shall we swap seeds?', $this->ada->data('xg_mail_compose')['message'], 'The text after an error');
+        $this->ada->submit('xg_mail_compose', array('recipients' => 'nobody'))->sees('invalid email addresses')->sees('nobody');
+        $ben = $this->ada->find('//input[@name="friends[]"]')[0]->getAttribute('value');
+        $this->ada->submit('xg_mail_compose', array('recipients' => 'grandma@example.org', 'friends[]' => array($ben), 'message' => "Shall we swap <seeds>?\nSee https://example.org/swap"))->sees('Your message has been sent.');
+        $this->ada->open('/profiles/message/listSent')->sees('Seeds')->sees('Ben Fern');
+        $this->ok(strpos($this->mail('grandma@', 'Seeds')['text'], 'https://example.org/swap') !== false, 'The mail does not contain the message');
+        // Ben reads and answers it
+        $this->same('Inbox (1)', $this->inbox($this->ben), 'Unread messages');
+        $this->ben->open('/profiles/message/listInbox')->sees('Ada Moss')->follow('Seeds')->sees('Shall we swap <seeds>?');
+        $this->ok((bool) $this->ben->find('//a[@href="https://example.org/swap"]'), 'An address in a message is not a link');
+        $this->ben->submit('xg_mail_reply', array('message' => 'Gladly! I have poppies.'))->sees('Your message has been sent.');
+        $this->same('Inbox', $this->inbox($this->ben), 'Unread messages after reading');
+        $this->ada->open('/profiles/message/listInbox')->follow('Seeds')->sees('Gladly! I have poppies.');
+        $this->ok(count($this->ada->find('//details[contains(@class, "xg_earlier")]//blockquote')) === 1, 'The earlier message is not quoted');
+        // To all recipients, or to somebody else
+        $this->ben->open('/profiles/message/listInbox')->follow('Seeds')->follow('Reply All');
+        $this->same(2, count($this->ben->find('//input[@name="presetRecipients[]"]')), 'Recipients of a reply to all');
+        $this->ben->submit('xg_mail_compose', array('message' => 'Grandma, you too?'))->sees('has been sent');
+        $this->ben->open('/profiles/message/listInbox')->follow('Seeds')->follow('Forward')->submit('xg_mail_compose', array('recipients' => 'aunt@example.org'))->sees('has been sent');
+        $this->ok(strpos($this->mail('aunt@', 'Seeds')['text'], 'Shall we swap <seeds>?') !== false, 'The mail does not contain the forwarded message');
+        // Folders
+        $this->ben->open('/profiles/message/listInbox')->follow('Seeds')->press('archive')->sees('Your message has been archived.');
+        $this->ben->open('/profiles/message/listInbox')->sees('You have no messages in your inbox.');
+        $this->ben->open('/profiles/message/listArchive')->submit('xg_mailbox', array('ids[]' => $this->messageIds($this->ben)), 200, 'operation=inbox');
+        $this->ben->open('/profiles/message/listInbox')->submit('xg_mailbox', array('ids[]' => $this->messageIds($this->ben)), 200, 'operation=markUnread');
+        $this->same('Inbox (1)', $this->inbox($this->ben), 'Unread messages after marking one as unread');
+        $this->ada->open('/profiles/message/listSent')->submit('xg_mailbox', array('ids[]' => $this->messageIds($this->ada)), 200, 'operation=delete');
+        $this->ada->open('/profiles/message/listSent')->sees('You have no sent messages.');
+        // From the page of a member; to all friends; and nobody can read the messages of others
+        $this->ben->open($this->made['Olivia'])->follow('Send a Message')->submit('xg_mail_compose', array('subject' => 'Hello', 'message' => 'Nice network.'))->sees('Your message has been sent.');
+        $this->olivia->open('/profiles/message/listInbox')->follow('Hello')->sees('Nice network.');
+        $id = $this->olivia->find('//form[@id="xg_mail_reply"]')[0]->getAttribute('action');
+        parse_str((string) parse_url($id, PHP_URL_QUERY), $place);
+        $this->ada->open('/profiles/message/show?id=' . $place['id'], 404);
+        $this->ada->open('/profiles/message/new?allFriends=1')->submit('xg_mail_compose', array('subject' => 'Everyone', 'message' => 'Open garden on Sunday.'))->sees('has been sent');
+        $this->ben->open('/profiles/message/listInbox')->sees('Everyone');
+        // Members can write to their friends and to administrators, but not to everybody
+        $this->ada->post('/profiles/message/send', array('fixedRecipient' => 'nobody-at-all', 'message' => 'Hi'), 404);
+        $this->ok(! $this->cora->open($this->made['Ada'])->find('//a[contains(@href, "message/newFromProfile")]'), 'Strangers are offered to write to a member');
+        $this->cora->post('/profiles/message/send', array('fixedRecipient' => $this->screenName('Ada'), 'message' => 'Buy this!'), 403);
+        $this->cora->post('/profiles/message/send', array('recipients' => implode(', ', array_map(static fn ($i) => "customer$i@example.org", range(1, 21))), 'message' => 'Buy this!'))->sees('one day');
+        // Blocking
+        $this->olivia->open('/profiles/message/show?id=' . $place['id'])->press('Block sender')->sees('has been blocked');
+        $this->ben->open($this->made['Olivia'])->follow('Send a Message')->submit('xg_mail_compose', array('subject' => 'Hello again', 'message' => 'Did you get it?'));
+        $this->olivia->open('/profiles/message/listInbox')->doesNotSee('Hello again');
+        $this->guest->open('/profiles/message/listInbox')->sees('Sign In');
+    }
+
+    /** Members invite friends and other people to a group, an event and the network. */
+    public function invitations() {
+        // Friends into a group. The entries stay when something is missing
+        $this->ada->open($this->made['group'])->follow('Invite More People')->sees('Ben Fern');
+        $this->ada->submit('invite_friends_form', array('inviteFriendsMessage' => 'We need your advice.'))->sees('Please choose at least one person.');
+        $this->same('We need your advice.', $this->ada->data('invite_friends_form')['inviteFriendsMessage'], 'The message after an error');
+        $this->ada->submit('invite_friends_form', array('friends[]' => array($this->friend($this->ada))))->sees('Your invitations have been sent.');
+        $mail = $this->mail('ben', 'Balcony Gardeners');
+        $this->ok(strpos($mail['text'], 'We need your advice.') !== false, 'The invitation does not contain the message');
+        $this->ben->open($this->addressIn($mail, 'group'))->sees('Ada Moss has invited you');
+        $this->ben->press('Join Now')->sees('Balcony Gardeners');
+        $this->ada->open('/groups')->follow('Balcony Gardeners')->follow('Invite More People')->sees('Already a member of this group');
+        $this->same(0, count($this->ada->find('//input[@name="friends[]"][not(@disabled)]')), 'Friends who can still be invited');
+        $this->cora->open($this->made['group'])->doesNotSee('Invite More People');
+        // People into an event, by their addresses
+        $this->ben->open($this->made['event'])->follow('Invite More People')->sees('Already RSVPed');
+        $this->ben->submit('invite_by_emails', array('emailAddresses' => 'cora at example'))->sees('do not seem to be valid');
+        $this->ben->submit('invite_by_emails', array('emailAddresses' => "cora-$this->run@example.com, Dora Dell <dora-$this->run@example.com>", 'message' => 'There will be cake.'))->sees('Your invitations have been sent.');
+        $this->cora->open($this->addressIn($this->mail('cora', 'Seed Swap'), 'events'))->sees('Ben Fern has invited you')->submit('rsvp', array('rsvp' => 'might_attend'));
+        $this->guest->open($this->made['event'])->sees('Might attend (1)')->sees('Invited guest')->doesNotSee('dora');
+        $this->ben->open($this->made['event']);
+        $lists = array_map(static fn ($link) => $link->getAttribute('href'), $this->ben->find('//a[contains(@href, "showAttendees")]'));
+        $this->ben->open(end($lists))->sees('dora-');
+        $this->ada->open(end($lists))->sees('Invited guest')->doesNotSee('dora-');
+        // Strangers into the network, from a file with addresses
+        $file = $this->textFile("Name,E-mail Address\nEmil Elm,emil-$this->run@example.com\nFinn Fir,finn-$this->run@example.com\nAda Moss,ada-$this->run@example.com\n");
+        $this->ada->open('/invite')->sees('Anyone can join with this link')->submit('invite_from_file', array('file' => $file))->sees('Emil Elm')->sees('Finn Fir')->doesNotSee("ada-$this->run@");
+        $this->ada->submit('contact_list_form', array('contacts[]' => array()))->sees('Please choose at least one person.');
+        $this->ada->submit('contact_list_form', array('contacts[]' => array("emil-$this->run@example.com"), 'message' => 'Come and see my balcony.'))->sees('Your invitations have been sent.');
+        $mail = $this->mail('emil', 'Come join me');
+        $this->ok(strpos($mail['text'], 'Come and see my balcony.') !== false, 'The invitation to the network does not contain the message');
+        $this->ok(! $this->hasMail('finn-'), 'Somebody who was not chosen has got an invitation');
+        $this->ada->open('/invite')->submit('invite_from_file', array('file' => $this->textFile("Name\nNobody\n")))->sees('No Addresses Found');
+        $emil = new Visitor('emil', $this->url);
+        $emil->open($this->addressIn($mail, ''))->sees('Garden Friends');
+    }
+
+    /** Members send pages to friends. */
+    public function sharing() {
+        foreach (array('photo' => 'Red Tulips', 'topic' => 'slugs', 'post' => 'compost', 'event' => 'Seed Swap', 'group' => 'Balcony Gardeners', 'note' => 'Watering') as $made => $title) {
+            if (empty($this->made[$made])) { throw new RuntimeException("The test has made no $made"); }
+            $this->ada->open($this->made[$made])->follow('Send to friends')->sees('Share with Friends');
+            $this->ok(mb_stripos($this->ada->text(), $title) !== false, "The page for sharing the $made does not name it");
+        }
+        $this->ada->open($this->made['photo'])->follow('Send to friends')->submit('invite_friends_form', array('friendSet' => 'ALL', 'inviteFriendsMessage' => 'Look at this one.'))->sees('Your message has been sent.');
+        $mail = $this->mail('ben', 'Check out');
+        $this->ok(strpos($mail['text'], 'Look at this one.') !== false, 'The mail does not contain the message');
+        $this->guest->open($this->addressIn($mail, 'photo'))->sees('Red Tulips');
+        $this->guest->open($this->made['photo'])->follow('Send to friends')->sees('Share this link');
+        // Only pages of the network can be shared
+        $this->ada->open('/main/sharing/share?type=url&title=Bargains&url=' . rawurlencode('https://example.org/shop'), 404);
+        $this->ada->open('/main/sharing/share?type=url&title=Members&url=' . rawurlencode($this->url . '/members'))->sees('Members');
+    }
+
+    /** Returns the value that stands for the first friend in the list of friends. */
+    private function friend(Visitor $person) {
+        return $person->find('//input[@name="friends[]"]')[0]->getAttribute('value');
+    }
+
+    /** Returns the first address in a mail that leads to a page whose path contains the given word. */
+    private function addressIn(array $mail, $word) {
+        preg_match_all('~' . preg_quote($this->url, '~') . '[^\s<>"]*~', $mail['text'], $matches);
+        foreach ($matches[0] as $address) { if ($word === '' || strpos((string) parse_url($address, PHP_URL_PATH), $word) !== false) { return $address; } }
+        throw new RuntimeException("The mail “{$mail['subject']}” contains no address with “{$word}”:\n$mail[text]");
+    }
+
+    /** Returns whether anything has been sent to an address. */
+    private function hasMail($to) {
+        foreach ($this->mails && is_file($this->mails) ? file($this->mails) : array() as $line) { if (strpos(json_decode($line, true)['to'], $to) !== false) { return true; } }
+        return false;
+    }
+
+    /** Returns the name by which the network knows a member, as another member sees it. */
+    private function screenName($name) {
+        preg_match('/[?&]screenName=(\w+)/', $this->cora->open($this->made[$name])->form('friendrequest/create')->getAttribute('action'), $match);
+        return $match[1];
+    }
+
+    /** Returns the title of a person's inbox with the number of new messages. */
+    private function inbox($person) {
+        return trim($person->open('/profiles/message/listInbox')->find('//ul[contains(@class, "page_tabs")]/li')[0]->textContent);
+    }
+
+    /** Returns the IDs of all messages on the page. */
+    private function messageIds($person) {
+        return array_map(static fn ($box) => $box->getAttribute('value'), $person->find('//input[@name="ids[]"]'));
     }
 
     public function search() {

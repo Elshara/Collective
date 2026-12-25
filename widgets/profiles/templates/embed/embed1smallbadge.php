@@ -37,9 +37,7 @@ W_Cache::getWidget('opensocial')->includeFileOnce('/lib/helpers/OpenSocial_Gadge
                 if ($link) {
                     echo '<dd id="relationship">' . $link . '</dd>';
                 }
-                if (($this->friendStatus === XN_Profile::FRIEND) || XG_SecurityHelper::userIsAdmin()) {
-                    echo '<dd>' . xg_send_message_link($this->profile->screenName, $this->friendStatus) . '</dd>';
-                }
+                if ($link = xg_send_message_link($this->profile->screenName, $this->friendStatus)) { echo '<dd>' . $link . '</dd>'; }
             }
             if (Profiles_PrivacyHelper::canCurrentUserSeeShareLinks()) {
                 XG_App::includeFileOnce('/lib/XG_ShareHelper.php');

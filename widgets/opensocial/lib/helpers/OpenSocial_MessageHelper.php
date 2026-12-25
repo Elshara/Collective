@@ -16,7 +16,7 @@ class OpenSocial_MessageHelper {
      * @param $screenNamesAndEmailAddresses array  usernames and email addresses of the recipients
      * @param $destinationFolder string  recipient's folder to deliver the mail at - default is ALERTS
      */
-    public static function send($appUrl, $subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_ALERTS_IN_CORE) {
+    public static function send($appUrl, $subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_ALERTS) {
         XG_Cache::profiles($screenNamesAndEmailAddresses);
         $gadgetprefs = OpenSocial_GadgetHelper::readGadgetUrl($appUrl);
         $appTitle = $gadgetprefs["title"];
@@ -67,8 +67,8 @@ class OpenSocial_MessageHelper {
      * @param $screenNamesAndEmailAddresses array  usernames and email addresses of the recipients
      * @param $destinationFolder string  recipient's folder to deliver the mail at - default is INBOX
      */
-    private static function postToMessagingEndpoint($appTitle, $viewAppUrl, $subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_ALERTS_IN_CORE) {
-        if (is_null($destinationFolder)) $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_ALERTS_IN_CORE;
+    private static function postToMessagingEndpoint($appTitle, $viewAppUrl, $subject, $message, $screenNamesAndEmailAddresses, $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_ALERTS) {
+        if (is_null($destinationFolder)) $destinationFolder = Profiles_MessageHelper::FOLDER_NAME_ALERTS;
         $sender = XN_Profile::current()->screenName;
         if (!$subject)
             $subject = xg_text("MESSAGE_VIA_APPNAME", $appTitle);

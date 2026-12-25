@@ -80,7 +80,8 @@ class Events_TemplateHelper {
         if ($item instanceof XN_Content || $item instanceof W_Content) {
             return '<li><a href="'.xnhtmlentities(User::quickProfileUrl($item->title)).'">'.xnhtmlentities(xg_username($item->title)).'</a> ' . $uninviteLink . '</li>';
         } else {
-            return '<li>' . xnhtmlentities($item['displayName']) . ' ' . $uninviteLink . '</li>';
+            // Somebody who is not a member. The name may come from the e-mail address, which only the host needs to know
+            return '<li>' . ($showUninviteLink ? xnhtmlentities($item['displayName']) : xg_html('INVITED_GUEST')) . ' ' . $uninviteLink . '</li>';
         }
     }
 

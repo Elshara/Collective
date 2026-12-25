@@ -6,18 +6,19 @@
 class Groups_InvitationHelper {
 
     /**
-     *  See XG_MessageHelper::getDefaultMessageParts() for details.
+     * Returns those friends of the current user who belong to the group already.
      *
-     *  @param      $group	object	Group
-     *  @return     hash
+     * @param $group XN_Content|W_Content  the Group
+     * @return array  screen name => explanation
      */
-    public static function getMessageParts($group) {
-        $messageParts = XG_MessageHelper::getDefaultMessageParts();
-        if (XN_Profile::current()->screenName == $group->contributorName) {
-            $messageParts[xg_html('GROUP_DESCRIPTION')] = $group->description;
-            $messageParts[xg_html('GROUP_TITLE')] = $group->title;
+    public static function friendsInGroup($group) {
+        W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_GroupMembershipFilter.php');
+        $screenNames = array();
+        foreach (array_chunk(array_keys(XG_FriendPickerHelper::friends()), 100) as $chunk) {
+            $query = XN_Query::create('Content')->filter('contributorName', 'in', $chunk);
+            $screenNames += User::screenNames(Groups_GroupMembershipFilter::get('mostRecent')->execute($query, $group->id));
         }
-        return $messageParts;
+        return array_fill_keys(array_keys($screenNames), xg_text('ALREADY_MEMBER_OF_GROUP'));
     }
 
     /**

@@ -6,19 +6,15 @@
 class Events_InvitationHelper {
 
     /**
-     *  See XG_MessageHelper::getDefaultMessageParts() for details.
+     * Returns those friends of the current user who have said already whether they will attend.
      *
-     *  @param      $event	object	Event
-     *  @return     hash
+     * @param $event XN_Content|W_Content  the Event
+     * @return array  screen name => explanation
      */
-    public static function getMessageParts($event) {
-        $messageParts = XG_MessageHelper::getDefaultMessageParts();
-        if (XN_Profile::current()->screenName == $event->contributorName) {
-            $messageParts[xg_html('EVENT_TITLE')] = $event->title;
-            $messageParts[xg_html('EVENT_DESCRIPTION')] = $event->description;
-            $messageParts[xg_html('EVENT_LOCATION')] = $event->my->location;
-        }
-        return $messageParts;
+    public static function friendsWhoResponded($event) {
+        $screenNames = array();
+        foreach (array_chunk(array_keys(XG_FriendPickerHelper::friends()), 100) as $chunk) { $screenNames += EventAttendee::getRsvpedScreenNames($chunk, $event->id); }
+        return array_fill_keys(array_keys($screenNames), xg_text('ALREADY_RSVPED'));
     }
 
     /**

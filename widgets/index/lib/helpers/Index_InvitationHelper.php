@@ -25,7 +25,7 @@ class Index_InvitationHelper {
     const KEY  = 'xgi';
 
     /** Maximum number of characters that the message may contain. */
-    const MAX_MESSAGE_LENGTH = 10000;
+    const MAX_MESSAGE_LENGTH = 500;
 
     /**
      * Query-string parameter indicating that, for the current invitation, we have asked the

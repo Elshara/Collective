@@ -357,6 +357,26 @@ class XG_SecurityHelper {
         return $administratorsBesidesOwner;
     }
 
+    /** To how many people outside the network members can send e-mails in one day, and new members in their first three days. */
+    const MAILS_PER_DAY = 200;
+    const MAILS_PER_DAY_FOR_NEW_MEMBERS = 20;
+
+    /**
+     * Returns whether the current user may send e-mails to that many more people outside the network today, and counts
+     * them. Web hosts stop the e-mails of networks that are misused for advertisements.
+     *
+     * @param $count integer  the number of addresses
+     * @return boolean  whether the e-mails may be sent
+     */
+    public static function countMailsToOutsiders($count) {
+        if ($count < 1 || self::userIsAdmin()) { return true; }
+        $screenName = XN_Profile::current()->screenName;
+        $limit = strtotime(User::load($screenName)->createdDate) > time() - 3 * 86400 ? self::MAILS_PER_DAY_FOR_NEW_MEMBERS : self::MAILS_PER_DAY;
+        if (Collective_Session::tooMany('outside-mail', $screenName, $limit - $count + 1, 86400)) { return false; }
+        Collective_Session::recordAttempt('outside-mail', $screenName, $count);
+        return true;
+    }
+
      /**
       * Returns whether the current user is allowed to send a message to the given user.
       * This function errs on the side of "not allowed"; it is more likely to return true

@@ -17,6 +17,8 @@ class Index_InvitationFormHelperTest extends UnitTestCase {
         $this->assertEqual('1@a.com', implode(',', TestInvitationFormHelper::extractEmailAddresses("1@a.com,")));
         $this->assertEqual('1@a.com', implode(',', TestInvitationFormHelper::extractEmailAddresses("   1@a.com   ")));
         $this->assertEqual(0, count(TestInvitationFormHelper::extractEmailAddresses("      ")));
+        $this->assertEqual('1@a.com,2@a.com,3@a.com,4@a.com', implode(',', TestInvitationFormHelper::extractEmailAddresses(
+                "1@a.com Dora Dell <2@a.com>, \"Elm, Emil\" <3@a.com>\n<4@a.com>")));
     }
 
     public function testGetEmailDomainsProper() {

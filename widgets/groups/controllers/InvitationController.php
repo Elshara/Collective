@@ -25,33 +25,21 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
-    public function action_new($formToOpen = 'enterEmailAddresses', $errors = array()) {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        XG_App::includeFileOnce('/lib/XG_ContactHelper.php');
+    public function action_new($formToOpen = null, $errors = array()) {
         XG_SecurityHelper::redirectIfNotMember();
         $this->group = XG_GroupHelper::currentGroup();
         if (! Groups_SecurityHelper::currentUserCanSendInvites($this->group)) { return $this->redirectTo(xg_absolute_url('/')); }
         $this->showInvitationsSentMessage = $_GET['sent'];
         $this->showNoAddressesFoundMessage = $_GET['noAddressesFound'];
         $this->creatingGroup = $_GET['creatingGroup'];
-        $numFriendsAcrossNing = Index_MessageHelper::numberOfFriendsAcrossNing($this->_user->screenName);
-        $numFriendsOnNetwork = Index_MessageHelper::numberOfFriendsOnNetwork($this->_user->screenName);
-        $numFriendsInGroup = Index_MessageHelper::numberOfFriendsInGroup($this->_user->screenName, XG_GroupHelper::currentGroupId());
         $this->invitationArgs = array(
                 'formToOpen' => $formToOpen,
                 'errors' => $errors,
-                'createUrl' => $this->_buildUrl('invitation', 'create', array('groupId' => XG_GroupHelper::currentGroupId(), 'creatingGroup' => $this->creatingGroup)),
-                'enterEmailAddressesButtonText' => xg_text('SEND_INVITATIONS'),
-                'inviteFriendsTitle' => xg_text('INVITE_FRIENDS'),
-                'inviteFriendsDescription' => xg_text('INVITE_YOUR_FRIENDS_TO_GROUPNAME', XG_GroupHelper::currentGroup()->title),
-                'friendDataUrl' => $this->_buildUrl('invitation', 'friendData', array('xn_out' => 'json', 'groupId' => XG_GroupHelper::currentGroupId())),
-                'initialFriendSet' => Index_MessageHelper::ALL_FRIENDS,
-                'numFriends' => $numFriendsAcrossNing,
-                'numSelectableFriends' => $numFriendsAcrossNing - $numFriendsInGroup,
-                'numSelectableFriendsOnNetwork' => $numFriendsOnNetwork - $numFriendsInGroup,
-                'showSelectAllFriendsLink' => TRUE,
-                'showSelectFriendsOnNetworkLink' => TRUE,
-                'messageParts' => Groups_InvitationHelper::getMessageParts($this->group));
+                'createUrl' => $this->_buildUrl('invitation', 'create', array('groupId' => $this->group->id, 'creatingGroup' => $this->creatingGroup)),
+                'submitText' => xg_text('SEND_INVITATIONS'),
+                'friendsTitle' => xg_text('INVITE_FRIENDS'),
+                'friendsText' => xg_text('INVITE_YOUR_FRIENDS_TO_GROUPNAME', $this->group->title),
+                'unavailableFriends' => Groups_InvitationHelper::friendsInGroup($this->group));
     }
 
     /**
@@ -69,9 +57,7 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      * or
      *
      *     form - "inviteFriends"
-     *     friendSet - base set of friends: null, Index_MessageHelper::ALL_FRIENDS, or Index_MessageHelper::FRIENDS_ON_NETWORK
-     *     screenNamesExcluded - JSON array of screen names of friends to exclude from the base set
-     *     screenNamesIncluded - JSON array of screen names of friends to include with the base set
+     *     friends[], friendSet - see XG_FriendPickerHelper::chosen()
      *     inviteFriendsMessage - optional message for the invitation
      *
      * or
@@ -81,50 +67,21 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      */
     public function action_create() {
         XG_SecurityHelper::redirectIfNotMember();
-        if (! Groups_SecurityHelper::currentUserCanSendInvites(XG_GroupHelper::currentGroup())) { return $this->redirectTo(xg_absolute_url('/')); }
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation', array('groupId' => XG_GroupHelper::currentGroupId())); }
-        switch ($_POST['form']) {
+        $group = XG_GroupHelper::currentGroup();
+        if (! Groups_SecurityHelper::currentUserCanSendInvites($group)) { return $this->redirectTo(xg_absolute_url('/')); }
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation', array('groupId' => $group->id)); }
+        $result = Index_InvitationFormHelper::process(array('inviteOrShare' => 'invite', 'groupId' => $group->id), Groups_InvitationHelper::friendsInGroup($group));
+        if (isset($result['errorHtml'])) { return $this->forwardTo('new', 'invitation', array($_POST['form'], array($result['errorHtml']))); }
+        if (isset($result['target'])) { return $this->redirectTo($_GET['creatingGroup'] ? XG_HttpHelper::addParameter($result['target'], 'creatingGroup', 1) : $result['target']); }
+        $this->redirectToNext($group);
+    }
 
-            case 'enterEmailAddresses':
-                $result = Index_InvitationFormHelper::processEnterEmailAddressesForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('enterEmailAddresses', array($result['errorHtml']))); }
-                Index_InvitationFormHelper::send(array(
-                        'inviteOrShare' => 'invite',
-                        'groupId' => XG_GroupHelper::currentGroupId(),
-                        'contactList' => $result['contactList'],
-                        'message' => $_POST['message']));
-                if ($_GET['creatingGroup']) {
-                    $this->redirectTo('show', 'group', array('id' =>XG_GroupHelper::currentGroupId()));
-                } else {
-                    $this->redirectTo('new', 'invitation', array('sent' => 1, 'groupId' => XG_GroupHelper::currentGroupId()));
-                }
-                break;
-
-            case 'inviteFriends':
-                $result = Index_InvitationFormHelper::processInviteFriendsForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('inviteFriends', array($result['errorHtml']))); }
-                Index_InvitationFormHelper::send(array(
-                        'inviteOrShare' => 'invite',
-                        'groupId' => XG_GroupHelper::currentGroupId(),
-                        'friendSet' => $result['friendSet'],
-                        'contactList' => $result['contactList'],
-                        'screenNamesExcluded' => $result['screenNamesExcluded'],
-                        'message' => $_POST['inviteFriendsMessage']));
-                if ($_GET['creatingGroup']) {
-                    $this->redirectTo('show', 'group', array('id' =>XG_GroupHelper::currentGroupId()));
-                } else {
-                    $this->redirectTo('new', 'invitation', array('sent' => 1, 'groupId' => XG_GroupHelper::currentGroupId()));
-                }
-                break;
-
-            case 'emailApplication':
-                $result = Index_InvitationFormHelper::processEmailApplicationForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('emailApplication', array($result['errorHtml']))); }
-                if ($_GET['creatingGroup']) {
-                    $result['target'] = XG_HttpHelper::addParameter($result['target'],'creatingGroup',1);
-                }
-                $this->redirectTo($result['target']);
-                break;
+    /** Goes to the group if it has just been made, and otherwise back to the form. */
+    private function redirectToNext($group) {
+        if ($_GET['creatingGroup']) {
+            $this->redirectTo('show', 'group', array('id' => $group->id));
+        } else {
+            $this->redirectTo('new', 'invitation', array('sent' => 1, 'groupId' => $group->id));
         }
     }
 
@@ -135,18 +92,16 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      *     contactListId - content ID of a ContactList object
      *     creatingGroup - whether the group has just been created
      */
-    public function action_editContactList() {
+    public function action_editContactList($errorHtml = null) {
         XG_SecurityHelper::redirectIfNotMember();
-        if (! Groups_SecurityHelper::currentUserCanSendInvites(XG_GroupHelper::currentGroup())) { return $this->redirectTo(xg_absolute_url('/')); }
-        if (! unserialize(ContactList::load($_GET['contactListId'])->my->contacts)) { return $this->redirectTo('new', 'invitation', array('noAddressesFound' => 1, 'groupId' => XG_GroupHelper::currentGroupId())); }
+        $group = XG_GroupHelper::currentGroup();
+        if (! Groups_SecurityHelper::currentUserCanSendInvites($group)) { return $this->redirectTo(xg_absolute_url('/')); }
+        if (! Index_InvitationFormHelper::contacts()) { return $this->redirectTo('new', 'invitation', array('noAddressesFound' => 1, 'groupId' => $group->id, 'creatingGroup' => $_GET['creatingGroup'])); }
         $this->invitationArgs = array(
-                'contactListId' => $_GET['contactListId'],
-                'createWithContactListUrl' => $this->_buildUrl('invitation', 'createWithContactList', array('contactListId' => $_GET['contactListId'], 'groupId' => XG_GroupHelper::currentGroupId(), 'creatingGroup' => $_GET['creatingGroup'])),
-                'cancelUrl' => $this->_buildUrl('invitation', 'new', array('groupId' => XG_GroupHelper::currentGroupId())),
-                'inviteOrShare' => 'invite',
-                'searchLabelText' => xg_text('SEARCH_FRIENDS_TO_INVITE'),
-                'messageParts' => Groups_InvitationHelper::getMessageParts(XG_GroupHelper::currentGroup()),
-                'submitButtonText' => xg_text('INVITE'));
+                'errorHtml' => $errorHtml,
+                'createUrl' => $this->_buildUrl('invitation', 'createWithContactList', array('contactListId' => $_GET['contactListId'], 'groupId' => $group->id, 'creatingGroup' => $_GET['creatingGroup'])),
+                'cancelUrl' => $this->_buildUrl('invitation', 'new', array('groupId' => $group->id)),
+                'submitText' => xg_text('INVITE'));
     }
 
     /**
@@ -157,19 +112,17 @@ class Groups_InvitationController extends XG_GroupEnabledController {
      *     creatingGroup - whether the group has just been created
      *
      * Expected POST variables:
-     *     contactListJson - a JSON array of contacts, each being an array with keys "name" and "emailAddress"
+     *     contacts[] - see XG_FriendPickerHelper::chosenContacts()
      *     message - optional message for the invitation
      */
     public function action_createWithContactList() {
         XG_SecurityHelper::redirectIfNotMember();
-        if (! Groups_SecurityHelper::currentUserCanSendInvites(XG_GroupHelper::currentGroup())) { return $this->redirectTo(xg_absolute_url('/')); }
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation', array('groupId' => XG_GroupHelper::currentGroupId())); }
-        Index_InvitationFormHelper::processContactListForm('invite', XG_GroupHelper::currentGroupId());
-        if ($_GET['creatingGroup']) {
-            $this->redirectTo('show', 'group', array('id' =>XG_GroupHelper::currentGroupId()));
-        } else {
-            $this->redirectTo('new', 'invitation', array('sent' => 1, 'groupId' => XG_GroupHelper::currentGroupId()));
-        }
+        $group = XG_GroupHelper::currentGroup();
+        if (! Groups_SecurityHelper::currentUserCanSendInvites($group)) { return $this->redirectTo(xg_absolute_url('/')); }
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation', array('groupId' => $group->id)); }
+        $result = Index_InvitationFormHelper::processContactListForm(array('inviteOrShare' => 'invite', 'groupId' => $group->id));
+        if (isset($result['errorHtml'])) { return $this->forwardTo('editContactList', 'invitation', array($result['errorHtml'])); }
+        $this->redirectToNext($group);
     }
 
 
@@ -196,35 +149,6 @@ class Groups_InvitationController extends XG_GroupEnabledController {
         if ($_GET['xn_out'] != 'json') {
             $this->redirectTo('show', 'group', array('id' => $group->id));
             return;
-        }
-    }
-
-    /**
-     * Outputs JSON for "friends" (each with screenName, fullName, thumbnailUrl, isMember,
-     * and optional reasonToDisable).
-     *
-     * Expected GET variables
-     *     xn_out - "json";
-     *     start - inclusive start index
-     *     end - exclusive end index
-     */
-    public function action_friendData() {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        $this->_widget->includeFileOnce('/lib/helpers/Groups_GroupMembershipFilter.php');
-        $friendData = Index_MessageHelper::dataForFriendsAcrossNing($_GET['start'], $_GET['end']);
-        $this->friends = $friendData['friends'];
-        $groupMemberScreenNames = array();
-        foreach (array_chunk((array) $friendData['screenNames'], 100) as $friendScreenNames) {
-            $groupMemberScreenNames += User::screenNames(Groups_GroupMembershipFilter::get('mostRecent')->execute(XN_Query::create('Content')->filter('contributorName', 'in', $friendScreenNames), XG_GroupHelper::currentGroupId()));
-        }
-        $n = xg_count($this->friends);
-        for ($i = 0; $i < $n; $i++) {
-            if ($groupMemberScreenNames[$this->friends[$i]['screenName']]) {
-                $this->friends[$i]['reasonToDisable'] = xg_text('ALREADY_MEMBER_OF_GROUP');
-            }
-            if (User::isBanned($this->friends[$i]['screenName'])) {
-                $this->friends[$i]['reasonToDisable'] = xg_text('BANNED_FROM_NETWORK');
-            }
         }
     }
 

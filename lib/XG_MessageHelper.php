@@ -39,21 +39,6 @@ class XG_MessageHelper {
     }
 
     /**
-     *  Returns message parts that are common for all emails.
-     *  Used for checking messages for spam.
-     *  In the hash that is returned keys are names used to display to user.
-     *
-     *  @return     hash
-     */
-    public static function getDefaultMessageParts() {
-        return !XG_SecurityHelper::userIsAdmin() ? array() : array(
-            xg_html('NETWORK_NAME') => XN_Application::load()->name,
-            xg_html('NETWORK_TAGLINE') => XG_MetatagHelper::appTagline(),
-            xg_html('NETWORK_DESCRIPTION') => XG_MetatagHelper::appDescription(),
-        );
-    }
-
-    /**
      * Describes what there is on the network.
      *
      * @return array  sparse: whether there are too few members to mention numbers; contents: phrases such as

@@ -3,7 +3,7 @@
 /**
  * Dispatches requests pertaining to invitations.
  */
-class Index_InvitationController extends XG_BrowserAwareController {
+class Index_InvitationController extends W_Controller {
 
     /** Whether the script is deliberately exiting with a 500 HTTP status code */
     private $exitingWith500 = false;
@@ -29,95 +29,18 @@ class Index_InvitationController extends XG_BrowserAwareController {
      * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
-    public function action_new($formToOpen = 'enterEmailAddresses', $errors = array()) {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
+    public function action_new($formToOpen = null, $errors = array()) {
         XG_SecurityHelper::redirectIfNotMember();
         if (! XG_App::canSendInvites($this->_user)) { return $this->redirectTo(xg_absolute_url('/')); }
         $this->showInvitationsSentMessage = $_GET['sent'];
         $this->showNoAddressesFoundMessage = $_GET['noAddressesFound'];
-        $numFriendsAcrossNing = Index_MessageHelper::numberOfFriendsAcrossNing($this->_user->screenName);
-        $numFriendsOnNetwork = Index_MessageHelper::numberOfFriendsOnNetwork($this->_user->screenName);
+        // Friends are members already
         $this->invitationArgs = array(
                 'formToOpen' => $formToOpen,
                 'errors' => $errors,
                 'createUrl' => $this->_buildUrl('invitation', 'create'),
-                'enterEmailAddressesButtonText' => xg_text('SEND_INVITATIONS'),
-                'inviteFriendsTitle' => xg_text('INVITE_FRIENDS'),
-                'inviteFriendsDescription' => xg_text('INVITE_YOUR_FRIENDS_TO_APPNAME', XN_Application::load()->name),
-                'friendDataUrl' => $this->_buildUrl('invitation', 'friendData', array('xn_out' => 'json')),
-                'initialFriendSet' => Index_MessageHelper::ALL_FRIENDS,
-                'numFriends' => $numFriendsAcrossNing,
-                'numSelectableFriends' => $numFriendsAcrossNing - $numFriendsOnNetwork,
-                'numSelectableFriendsOnNetwork' => 0,
-                'showSelectAllFriendsLink' => TRUE,
-                'showSelectFriendsOnNetworkLink' => FALSE,
-                'messageParts' => XG_MessageHelper::getDefaultMessageParts());
-    }
-
-    /**
-     * Displays a form for sending invitations. (iPhone-specific)
-     *
-     * Expected GET variables
-     *  - previousUrl: the url to return to after invites are sent
-     *
-     * @param $errors array  (optional) HTML error messages, optionally with keys field name
-     */
-    public function action_new_iphone($errors = array()) {
-        XG_SecurityHelper::redirectIfNotMember();
-        if (! XG_App::canSendInvites($this->_user)) { return $this->redirectTo(xg_absolute_url('/')); }
-        $this->previousUrl = $_GET['previousUrl'] ? $_GET['previousUrl'] : xg_absolute_url('/');
-        if (count($errors) > 0) $this->errors = $errors;
-    }
-
-    /**
-     * Outputs JSON for "friends" (each with screenName, fullName, thumbnailUrl, isMember,
-     * and optional reasonToDisable).
-     *
-     * Expected GET variables
-     *     xn_out - "json";
-     *     start - inclusive start index
-     *     end - exclusive end index
-     */
-    public function action_friendData() {
-        W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        $friendData = Index_MessageHelper::dataForFriendsAcrossNing($_GET['start'], $_GET['end']);
-        $this->friends = $friendData['friends'];
-        $users = User::loadMultiple($friendData['screenNames']);
-        $n = xg_count($this->friends);
-        for ($i = 0; $i < $n; $i++) {
-            $user = $users[$this->friends[$i]['screenName']];
-            if ($user && User::isMember($user)) {
-                $this->friends[$i]['reasonToDisable'] = xg_text('ALREADY_MEMBER_OF_NETWORK');
-            }
-            if ($user && User::isBanned($user)) {
-                $this->friends[$i]['reasonToDisable'] = xg_text('BANNED_FROM_NETWORK');
-            }
-        }
-    }
-
-    /**
-     * Processes the form for sending invitations. (iPhone-specific)
-     *
-     * Expected GET variables:
-     *     previousUrl - the url to return to after invites are sent
-     *
-     * Expected POST variables:
-     *     emailAddresses - email addresses separated by commas, semicolons, and whitespace
-     *     message - optional message for the invitation
-     */
-    public function action_create_iphone() {
-        XG_SecurityHelper::redirectIfNotMember();
-        if (! XG_App::canSendInvites($this->_user)) { return $this->redirectTo(xg_absolute_url('/')); }
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation'); }
-        $result = Index_InvitationFormHelper::processEnterEmailAddressesForm();
-        if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array(array($result['errorHtml']))); }
-        Index_InvitationFormHelper::send(array(
-                'inviteOrShare' => 'invite',
-                'contactList' => $result['contactList'],
-                'message' => $_POST['message']));
-        $notificationParameter = array('notification' => xg_html('YOUR_INVITATIONS_HAVE_BEEN_SENT'));
-        $previousUrl = $_GET['previousUrl'] ? xg_url($_GET['previousUrl'], $notificationParameter) : xg_url(xg_absolute_url('/'), $notificationParameter);
-        $this->redirectTo($previousUrl, null);
+                'submitText' => xg_text('SEND_INVITATIONS'));
+        $this->canShareAddress = XG_App::allowJoinByAll();
     }
 
     /**
@@ -132,9 +55,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
      * or
      *
      *     form - "inviteFriends"
-     *     friendSet - base set of friends: null, Index_MessageHelper::ALL_FRIENDS, or Index_MessageHelper::FRIENDS_ON_NETWORK
-     *     screenNamesExcluded - JSON array of screen names of friends to exclude from the base set
-     *     screenNamesIncluded - JSON array of screen names of friends to include with the base set
+     *     friends[], friendSet - see XG_FriendPickerHelper::chosen()
      *     inviteFriendsMessage - optional message for the invitation
      *
      * or
@@ -146,36 +67,9 @@ class Index_InvitationController extends XG_BrowserAwareController {
         XG_SecurityHelper::redirectIfNotMember();
         if (! XG_App::canSendInvites($this->_user)) { return $this->redirectTo(xg_absolute_url('/')); }
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation'); }
-        switch ($_POST['form']) {
-
-            case 'enterEmailAddresses':
-                $result = Index_InvitationFormHelper::processEnterEmailAddressesForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('enterEmailAddresses', array($result['errorHtml']))); }
-                Index_InvitationFormHelper::send(array(
-                        'inviteOrShare' => 'invite',
-                        'contactList' => $result['contactList'],
-                        'message' => $_POST['message']));
-                $this->redirectTo('new', 'invitation', array('sent' => 1));
-                break;
-
-            case 'inviteFriends':
-                $result = Index_InvitationFormHelper::processInviteFriendsForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('inviteFriends', array($result['errorHtml']))); }
-                Index_InvitationFormHelper::send(array(
-                        'inviteOrShare' => 'invite',
-                        'friendSet' => $result['friendSet'],
-                        'contactList' => $result['contactList'],
-                        'screenNamesExcluded' => $result['screenNamesExcluded'],
-                        'message' => $_POST['inviteFriendsMessage']));
-                $this->redirectTo('new', 'invitation', array('sent' => 1));
-                break;
-
-            case 'emailApplication':
-                $result = Index_InvitationFormHelper::processEmailApplicationForm();
-                if ($result['errorHtml']) { return $this->forwardTo('new', 'invitation', array('emailApplication', array($result['errorHtml']))); }
-                $this->redirectTo($result['target']);
-                break;
-        }
+        $result = Index_InvitationFormHelper::process(array('inviteOrShare' => 'invite'));
+        if (isset($result['errorHtml'])) { return $this->forwardTo('new', 'invitation', array($_POST['form'], array($result['errorHtml']))); }
+        isset($result['target']) ? $this->redirectTo($result['target']) : $this->redirectTo('new', 'invitation', array('sent' => 1));
     }
 
     /**
@@ -184,18 +78,15 @@ class Index_InvitationController extends XG_BrowserAwareController {
      * Expected GET variables:
      *     contactListId - content ID of a ContactList object
      */
-    public function action_editContactList() {
+    public function action_editContactList($errorHtml = null) {
         XG_SecurityHelper::redirectIfNotMember();
         if (! XG_App::canSendInvites($this->_user)) { return $this->redirectTo(xg_absolute_url('/')); }
-        if (! unserialize(ContactList::load($_GET['contactListId'])->my->contacts)) { return $this->redirectTo('new', 'invitation', array('noAddressesFound' => 1)); }
+        if (! Index_InvitationFormHelper::contacts()) { return $this->redirectTo('new', 'invitation', array('noAddressesFound' => 1)); }
         $this->invitationArgs = array(
-                'contactListId' => $_GET['contactListId'],
-                'createWithContactListUrl' => $this->_buildUrl('invitation', 'createWithContactList', array('contactListId' => $_GET['contactListId'])),
+                'errorHtml' => $errorHtml,
+                'createUrl' => $this->_buildUrl('invitation', 'createWithContactList', array('contactListId' => $_GET['contactListId'])),
                 'cancelUrl' => $this->_buildUrl('invitation', 'new'),
-                'inviteOrShare' => 'invite',
-                'searchLabelText' => xg_text('SEARCH_FRIENDS_TO_INVITE'),
-                'messageParts' => XG_MessageHelper::getDefaultMessageParts(),
-                'submitButtonText' => xg_text('INVITE'));
+                'submitText' => xg_text('INVITE'));
     }
 
     /**
@@ -205,19 +96,17 @@ class Index_InvitationController extends XG_BrowserAwareController {
      *     contactListId - content ID of a ContactList object
      *
      * Expected POST variables:
-     *     contactListJson - a JSON array of contacts, each being an array with keys "name" and "emailAddress"
+     *     contacts[] - see XG_FriendPickerHelper::chosenContacts()
      *     message - optional message for the invitation
      */
     public function action_createWithContactList() {
         XG_SecurityHelper::redirectIfNotMember();
         if (! XG_App::canSendInvites($this->_user)) { return $this->redirectTo(xg_absolute_url('/')); }
         if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('new', 'invitation'); }
-        Index_InvitationFormHelper::processContactListForm('invite');
+        $result = Index_InvitationFormHelper::processContactListForm(array('inviteOrShare' => 'invite'));
+        if (isset($result['errorHtml'])) { return $this->forwardTo('editContactList', 'invitation', array($result['errorHtml'])); }
         $this->redirectTo('new', 'invitation', array('sent' => 1));
     }
-
-
-
 
 
     //#############################################################################
@@ -226,110 +115,40 @@ class Index_InvitationController extends XG_BrowserAwareController {
     //#############################################################################
 
     /**
-     * Displays forms for the ways of inviting: entering e-mail addresses, choosing friends,
-     * and uploading an address book.
+     * Displays the different ways to invite or share.
      *
-     * @param $formToOpen string  which form to open: enterEmailAddresses, inviteFriends, or emailApplication
-     * @param $errors array  HTML error messages, optionally with keys field name
-     * @param $createUrl string  the URL for processing the form for sending invitations
-     * @param $enterEmailAddressesButtonText string  text for the submit button for the Enter Email Address form.
-     * @param $inviteFriendsTitle string  title for the Invite Friends section
-     * @param $inviteFriendsDescription string  description for the Invite Friends section
-     * @param $friendDataUrl string  endpoint for retrieving friend info
-     * @param $numFriendsAcrossNing integer  total number of friends
-     * @param $numSelectableFriends integer  number of friends that can be selected
-     * @param $numSelectableFriendsOnNetwork integer  number of friends (on the current network) that can be selected
-     * @param $messageParts hash part_name => part_text. Used for warning user that his message contains potential spam.
+     * @param $args array:
+     *     formToOpen - the form to open: enterEmailAddresses, inviteFriends, or emailApplication
+     *     errors - HTML error messages of that form, optionally keyed by field name
+     *     createUrl - the endpoint that calls Index_InvitationFormHelper::process()
+     *     submitText - text for the submit buttons
+     *     unavailableFriends - friends who cannot be chosen: screen name => reason; without it there is no list of friends
+     *     friendsTitle, friendsText - texts for the list of friends
      */
     public function action_chooseInvitationMethod($args) {
-        XG_App::includeFileOnce('/lib/XG_ContactHelper.php');
         foreach ($args as $key => $value) { $this->{$key} = $value; }
-        $this->enterEmailAddressesErrors = $this->formToOpen == 'enterEmailAddresses' ? $this->errors : array();
-        $this->showInviteFriendsForm = $this->numSelectableFriends > 0;
-        $this->inviteFriendsErrors = $this->formToOpen == 'inviteFriends' ? $this->errors : array();
-        $this->emailApplicationErrors = $this->formToOpen == 'emailApplication' ? $this->errors : array();
+        $this->friendsHtml = isset($args['unavailableFriends']) ? XG_FriendPickerHelper::html($args['unavailableFriends']) : '';
+        if (! $this->formToOpen) { $this->formToOpen = $this->friendsHtml === '' || $_GET['emailAddresses'] ? 'enterEmailAddresses' : 'inviteFriends'; }
+        $this->errorHtml = $args['errors'] ? '<div class="errordesc" role="alert">' . reset($args['errors']) . '</div>' : '';
         $this->form = new XNC_Form(array('emailAddresses' => $_REQUEST['emailAddresses'], 'message' => $_POST['message'], 'inviteFriendsMessage' => $_POST['inviteFriendsMessage']));
     }
 
     /**
-     * Displays a list of contacts that can be searched and sorted.
+     * Displays the addresses of an uploaded address book. People choose to whom to send something.
      *
-     * @param $contactListId string  content ID of a ContactList object
-     * @param $createWithContactListUrl string  the URL for processing the Contact List form
-     * @param $cancelUrl string  the URL to go to when Cancel is pressed
-     * @param $inviteOrShare string  the current context: "invite" or "share"
-     * @param $searchLabelText string  text for the label beside the search field
-     * @param $submitButtonText string  text for the button that submits the selected contacts
-     * @param $messageParts hash part_name => part_text. Used for warning user that his message contains potential spam.
+     * Expected GET variables: contactListId - ID of the ContactList
+     *
+     * @param $args array:
+     *     createUrl - the endpoint that calls Index_InvitationFormHelper::processContactListForm()
+     *     cancelUrl - the page to go to if the Cancel button is pressed
+     *     submitText - text for the submit button
+     *     errorHtml - what is wrong with the entries, or null
      */
     public function action_contactList($args) {
         foreach ($args as $key => $value) { $this->{$key} = $value; }
-        if (! $this->contactListId) { throw new Exception('No contact list specified (1657397187)'); }
         ContactList::cleanUp();
-        $contactListObject = ContactList::load($this->contactListId);
-        $this->contactList = unserialize($contactListObject->my->contacts);
-        $count = xg_count($this->contactList);
-        for ($i = 0; $i < $count; $i++) {
-            if (! $this->contactList[$i]['name']) {
-                $this->contactList[$i]['name'] = Index_InvitationFormHelper::generateName($this->contactList[$i]['emailAddress']);
-            }
-        }
-        usort($this->contactList, array($this, 'compareContactsByName'));
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $this->contactListJson = $json->encode($this->contactList);
-        $this->cancelUrl = XG_HttpHelper::addParameters($this->_buildUrl('invitation', 'deleteContactList'), array('contactListId' => $this->contactListId, 'target' => $this->cancelUrl));
+        $this->contacts = Index_InvitationFormHelper::contacts();
     }
-
-    /**
-     * Deletes a ContactList object.  ContactLists are temporary objects, used
-     * when choosing recipients for an invitation..
-     *
-     * Expected GET variables:
-     *     contactListId - content ID of a ContactList object
-     *     target - the URL to redirect to afterwards
-     */
-    public function action_deleteContactList() {
-        if (! $_GET['contactListId']) { throw new Exception('No contact list specified (1657397187)'); }
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { throw new Exception('Not a POST (748876971)'); }
-        try {
-            XN_Content::delete(ContactList::load($_GET['contactListId']));
-        } catch (Exception $e) {
-            // Ignore [Jon Aquino 2007-10-25]
-        }
-        $this->redirectTo($_GET['target']);
-    }
-
-    /**
-     * Returns -1, 0, or 1 depending on whether $a's name comes before, with, or after $b's name.
-     *
-     * @param $a  the first contact, with keys "name" and "emailAddress"
-     * @param $b  the second contact, with keys "name" and "emailAddress"
-     */
-    private function compareContactsByName($a, $b) {
-        return strcasecmp($a['name'], $b['name']);
-    }
-
-    /**
-     *  Checks message for strings that can be potentially marked as spam
-     *
-     *  @param      $messageParts	hash	part-name:part-text. Text parts to check for spam.
-     *  @return     hash
-     *		status:			ok|warning|error		Not a spam/Potentially a spam/Probably a spam.
-     *		messageParts	hash<name:[text]>		List of exceprts
-     */
-    public function action_checkMessageForSpam() {
-        XG_App::includeFileOnce('/lib/XG_SpamHelper.php');
-        $parts = $_REQUEST['messageParts'] ? json_decode($_REQUEST['messageParts']) : array();
-        $this->messageParts = array();
-        $count = 0;
-        foreach ($parts as $name=>$value) {
-            $bad = XG_SpamHelper::checkString($value);
-            $this->messageParts[$name] = $bad;
-            $count += xg_count($bad);
-        }
-        $this->status = (0 == $count ? 'ok' : ($count <= 5 ? 'warning' : 'error'));
-    }
-
 
     /**
      * Sends messages to the specified people.
@@ -341,10 +160,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
      *     docUrl - arbitrary network URL to share
      *     docTitle - URL title
      *     contactList - JSON array of contacts, each an array with keys "name" and "emailAddress"
-     *     friendStart - (if contactList is not specified) inclusive start index for a friend query
-     *     friendEnd - (if contactList is not specified) exclusive end index for a friend query
-     *     friendSet - (if contactList is not specified) Index_MessageHelper::ALL_FRIENDS (default) or Index_MessageHelper::FRIENDS_ON_NETWORK
-     *     screenNamesExcluded - (if contactList is not specified) list of screenNames to exclude from mailing
      *     message - optional custom message
      *     contentId - the associated content ID for share messages; null for invitations
      *     retry - whether to retry if errors occur
@@ -359,59 +174,6 @@ class Index_InvitationController extends XG_BrowserAwareController {
 			XG_Browser::execInEmailContext(array($this,'_sendInvitation'), $contactList);
         }
         if (! $this->exitingWith500) { header('HTTP/1.0 200 OK'); }
-
-        // Design Notes for the FriendList (BAZ-8932)
-        //
-        // The FriendList is used in the following places:
-        //   - /profiles/messaging/new (calls /main/invitation/friendData)
-        //   - /quickadd/invite (calls /main/invitation/friendData)
-        //   - /quickadd/share (calls /main/sharing/friendData)
-        //   - /main/sharing/new (calls /main/sharing/friendData)
-        //   - /main/invitation/new (calls /main/invitation/friendData)
-        //   - /groups/invitation/new (calls /groups/invitation/friendData)
-        //   - /events/invitation/new (calls /events/invitation/friendData)
-        //
-        // When the user clicks Select None then selects some friends, the following will be set:
-        //   - contactList
-        //
-        // When the user clicks Select All then deselects some friends, the following will be set:
-        //   - friendStart
-        //   - friendEnd
-        //   - friendSet = Index_MessageHelper::ALL_FRIENDS
-        //   - screenNamesExcluded
-        //
-        // When the user clicks Select Friends On This Network then selects some friends and deselects others,
-        // the following will be set for friends on the network:
-        //   - friendStart
-        //   - friendEnd
-        //   - friendSet = Index_MessageHelper::FRIENDS_ON_NETWORK
-        //   - screenNamesExcluded
-        // And the following will be set for friends off the network, in separate requests:
-        //   - contactList
-        //
-        // [Jon Aquino 2008-08-14]
-    }
-
-    /**
-     * Sends messages to the specified people.
-     *
-     * Expected POST variables:
-     *     inviteOrShare - the current context: "invite" or "share"
-     *     groupId - the content ID of the associated Group, or null if none.
-     *     eventId - the content ID of the associated Event, or null if none.
-     *     docUrl - arbitrary network URL to share
-     *     docTitle - URL title
-     *     contactList - JSON array of contacts, each an array with keys "name" and "emailAddress"
-     *     friendStart - (if contactList is not specified) inclusive start index for a friend query
-     *     friendEnd - (if contactList is not specified) exclusive end index for a friend query
-     *     friendSet - (if contactList is not specified) Index_MessageHelper::ALL_FRIENDS (default) or Index_MessageHelper::FRIENDS_ON_NETWORK
-     *     screenNamesExcluded - (if contactList is not specified) list of screenNames to exclude from mailing
-     *     message - optional custom message
-     *     contentId - the associated content ID for share messages; null for invitations
-     *     retry - whether to retry if errors occur
-     */
-    public function action_send_iphone() {
-        $this->action_send();
     }
 
 	// callback for sending invitations
@@ -469,9 +231,7 @@ class Index_InvitationController extends XG_BrowserAwareController {
      * Terminates the current action, with a 500 HTTP status code.
      */
     public function exitWith500() {
-        // Log, for manual recovery [Jon Aquino 2007-11-15]
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-        error_log('exitWith500 ' . XN_Profile::current()->screenName . ' ' . $json->encode($_POST));
+        error_log('Some messages of the kind "' . $_POST['inviteOrShare'] . '" could not be sent (member ' . XN_Profile::current()->screenName . ')');
         $this->exitingWith500 = true;
         header('HTTP/1.0 500 Internal Error');
         exit;

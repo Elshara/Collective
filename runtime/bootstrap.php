@@ -30,6 +30,10 @@ spl_autoload_register(static function ($class) {
     } elseif (strncmp($class, 'XG_', 3) === 0) {
         // The application includes these itself, but now and then forgets it
         $file = NF_APP_BASE . '/lib/' . $class . '.php';
+    } elseif (preg_match('/^([A-Z][a-z]+)_[A-Z]\w*$/', $class, $match)) {
+        // The same goes for the helpers of the widgets: Events_EventHelper is widgets/events/lib/helpers/Events_EventHelper.php
+        $folder = NF_APP_BASE . '/widgets/' . strtolower($match[1]) . '/lib/';
+        $file = is_file($folder . 'helpers/' . $class . '.php') ? $folder . 'helpers/' . $class . '.php' : $folder . $class . '.php';
     } else {
         return;
     }

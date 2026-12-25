@@ -279,4 +279,6 @@ class Events_EventHelper {
         }
     }
 }
-?>
+
+// Classes are loaded when they are needed first, which may be outside of the widget, e.g., when somebody shares an event
+EventWidget::init();

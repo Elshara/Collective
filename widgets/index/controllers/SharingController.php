@@ -23,47 +23,20 @@ class Index_SharingController extends W_Controller {
      * @param $formToOpen string  (optional) which form to open: enterEmailAddresses, inviteFriends, or emailApplication
      * @param $errors array  (optional) HTML error messages, optionally with keys field name
      */
-    public function action_share($formToOpen = 'enterEmailAddresses', $errors = array()) {
-        $this->_widget->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        XG_App::includeFileOnce('/lib/XG_ContactHelper.php');
+    public function action_share($formToOpen = null, $errors = array()) {
         if (! $this->_user->isLoggedIn()) { return $this->forwardTo('shareSignedOut'); }
-        $this->itemInfo = self::getItemInfo($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        self::verifyUserCanShare($this->itemInfo['object'], $_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
+        $this->itemInfo = $this->itemToShare();
         $this->pageTitle = Index_SharingHelper::pageTitle($this->itemInfo);
         $this->showInvitationsSentMessage = $_GET['sent'];
         $this->showNoAddressesFoundMessage = $_GET['noAddressesFound'];
-        $numFriendsAcrossNing = Index_MessageHelper::numberOfFriendsAcrossNing($this->_user->screenName);
-        $numFriendsOnNetwork = Index_MessageHelper::numberOfFriendsOnNetwork($this->_user->screenName);
         $this->invitationArgs = array(
                 'formToOpen' => $formToOpen,
                 'errors' => $errors,
-                'createUrl' => $this->_buildUrl('sharing', 'create', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'])),
-                'enterEmailAddressesButtonText' => xg_text('SEND_MESSAGE'),
-                'inviteFriendsTitle' => xg_text('SHARE_WITH_FRIENDS'),
-                'inviteFriendsDescription' => xg_text('SHARE_THIS_WITH_FRIENDS'),
-                'friendDataUrl' => $this->_buildUrl('sharing', 'friendData', array('xn_out' => 'json')),
-                'initialFriendSet' => Index_MessageHelper::ALL_FRIENDS,
-                'numFriends' => $numFriendsAcrossNing,
-                'numSelectableFriends' => $numFriendsAcrossNing,
-                'numSelectableFriendsOnNetwork' => $numFriendsOnNetwork,
-                'showSelectAllFriendsLink' => TRUE,
-                'showSelectFriendsOnNetworkLink' => TRUE,
-                'messageParts' => $this->itemInfo['message_parts']);
-    }
-
-    /**
-     * Outputs JSON for "friends" (each with screenName, fullName, thumbnailUrl, isMember,
-     * and optional reasonToDisable).
-     *
-     * Expected GET variables
-     *     xn_out - "json";
-     *     start - inclusive start index
-     *     end - exclusive end index
-     */
-    public function action_friendData() {
-        $this->_widget->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        $friendData = Index_MessageHelper::dataForFriendsAcrossNing($_GET['start'], $_GET['end']);
-        $this->friends = $friendData['friends'];
+                'createUrl' => $this->_buildUrl('sharing', 'create', $this->itemParameters()),
+                'submitText' => xg_text('SEND_MESSAGE'),
+                'friendsTitle' => xg_text('SHARE_WITH_FRIENDS'),
+                'friendsText' => xg_text('SHARE_THIS_WITH_FRIENDS'),
+                'unavailableFriends' => array());
     }
 
     /**
@@ -81,9 +54,7 @@ class Index_SharingController extends W_Controller {
      * or
      *
      *     form - "inviteFriends"
-     *     friendSet - base set of friends: null, Index_MessageHelper::ALL_FRIENDS, or Index_MessageHelper::FRIENDS_ON_NETWORK
-     *     screenNamesExcluded - JSON array of screen names of friends to exclude from the base set
-     *     screenNamesIncluded - JSON array of screen names of friends to include with the base set
+     *     friends[], friendSet - see XG_FriendPickerHelper::chosen()
      *     inviteFriendsMessage - optional message for the invitation
      *
      * or
@@ -93,49 +64,12 @@ class Index_SharingController extends W_Controller {
      */
     public function action_create() {
         if (! $this->_user->isLoggedIn()) { return $this->forwardTo('shareSignedOut'); }
-        $this->itemInfo = self::getItemInfo($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        self::verifyUserCanShare($this->itemInfo['object'], $_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('share', 'sharing', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'])); }
-        switch ($_POST['form']) {
-
-            case 'enterEmailAddresses':
-                $result = Index_InvitationFormHelper::processEnterEmailAddressesForm();
-                if ($result['errorHtml']) { return $this->forwardTo('share', 'sharing', array('enterEmailAddresses', array($result['errorHtml']))); }
-                $count = Index_InvitationFormHelper::send(array(
-                        'inviteOrShare' => 'share',
-                        'groupId' => Index_SharingHelper::groupId($this->itemInfo),
-                        'contactList' => $result['contactList'],
-                        'message' => $_POST['message'],
-                        'contentId' => $_GET['id'],
-                		'docUrl' => $_GET['url'],
-                		'docTitle' => $_GET['title'],
-                		'shareType' => $_GET['type']));
-                $this->redirectTo('share', 'sharing', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'], array('sent' => 1)));
-                break;
-
-            case 'inviteFriends':
-                $result = Index_InvitationFormHelper::processInviteFriendsForm();
-                if ($result['errorHtml']) { return $this->forwardTo('share', 'sharing', array('inviteFriends', array($result['errorHtml']))); }
-                Index_InvitationFormHelper::send(array(
-                        'inviteOrShare' => 'share',
-                        'groupId' => Index_SharingHelper::groupId($this->itemInfo),
-                        'friendSet' => $result['friendSet'],
-                        'contactList' => $result['contactList'],
-                        'screenNamesExcluded' => $result['screenNamesExcluded'],
-                        'message' => $_POST['inviteFriendsMessage'],
-                        'contentId' => $_GET['id'],
-                		'docUrl' => $_GET['url'],
-                		'docTitle' => $_GET['title'],
-                		'shareType' => $_GET['type']));
-                $this->redirectTo('share', 'sharing', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'], array('sent' => 1)));
-                break;
-
-            case 'emailApplication':
-                $result = Index_InvitationFormHelper::processEmailApplicationForm();
-                if ($result['errorHtml']) { return $this->forwardTo('share', 'sharing', array('emailApplication', array($result['errorHtml']))); }
-                $this->redirectTo($result['target']);
-                break;
-        }
+        $this->itemInfo = $this->itemToShare();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('share', 'sharing', $this->itemParameters()); }
+        $result = Index_InvitationFormHelper::process($this->messageArguments());
+        if (isset($result['errorHtml'])) { return $this->forwardTo('share', 'sharing', array($_POST['form'], array($result['errorHtml']))); }
+        if (isset($result['target'])) { return $this->redirectTo(XG_HttpHelper::addParameters($result['target'], $this->itemParameters())); }
+        $this->redirectTo('share', 'sharing', $this->itemParameters(array('sent' => 1)));
     }
 
     /**
@@ -147,20 +81,16 @@ class Index_SharingController extends W_Controller {
      * Expected GET variables:
      *     contactListId - content ID of a ContactList object
      */
-    public function action_editContactList() {
+    public function action_editContactList($errorHtml = null) {
         if (! $this->_user->isLoggedIn()) { return $this->forwardTo('shareSignedOut'); }
-        if (! unserialize(ContactList::load($_GET['contactListId'])->my->contacts)) { return $this->redirectTo('share', 'sharing', array('noAddressesFound' => 1, 'id' => $_GET['id'])); }
-        $this->itemInfo = self::getItemInfo($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        self::verifyUserCanShare($this->itemInfo['object'], $_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
+        if (! Index_InvitationFormHelper::contacts()) { return $this->redirectTo('share', 'sharing', $this->itemParameters(array('noAddressesFound' => 1))); }
+        $this->itemInfo = $this->itemToShare();
         $this->pageTitle = Index_SharingHelper::pageTitle($this->itemInfo);
         $this->invitationArgs = array(
-                'contactListId' => $_GET['contactListId'],
-                'createWithContactListUrl' => $this->_buildUrl('sharing', 'createWithContactList', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'], array('contactListId' => $_GET['contactListId']))),
-                'cancelUrl' => Index_SharingHelper::url($this->itemInfo),
-                'inviteOrShare' => 'share',
-                'searchLabelText' => xg_text('SEARCH_FRIENDS'),
-                'messageParts' => $this->itemInfo['message_parts'],
-                'submitButtonText' => xg_text('SEND'));
+                'errorHtml' => $errorHtml,
+                'createUrl' => $this->_buildUrl('sharing', 'createWithContactList', $this->itemParameters(array('contactListId' => $_GET['contactListId']))),
+                'cancelUrl' => $this->_buildUrl('sharing', 'share', $this->itemParameters()),
+                'submitText' => xg_text('SEND'));
     }
 
     /**
@@ -171,76 +101,63 @@ class Index_SharingController extends W_Controller {
      *     id - content object ID
      *
      * Expected POST variables:
-     *     contactListJson - a JSON array of contacts, each being an array with keys "name" and "emailAddress"
+     *     contacts[] - see XG_FriendPickerHelper::chosenContacts()
      *     message - optional message for the invitation
      */
     public function action_createWithContactList() {
         if (! $this->_user->isLoggedIn()) { return $this->forwardTo('shareSignedOut'); }
-        $this->itemInfo = self::getItemInfo($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        self::verifyUserCanShare($this->itemInfo['object'], $_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('share', 'sharing', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'])); }
-        Index_InvitationFormHelper::processContactListForm('share', Index_SharingHelper::groupId($this->itemInfo));
-        $this->redirectTo('share', 'sharing', self::getItemArr($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type'], array('sent' => 1)));
+        $this->itemInfo = $this->itemToShare();
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') { return $this->redirectTo('share', 'sharing', $this->itemParameters()); }
+        $result = Index_InvitationFormHelper::processContactListForm($this->messageArguments());
+        if (isset($result['errorHtml'])) { return $this->forwardTo('editContactList', 'sharing', array($result['errorHtml'])); }
+        $this->redirectTo('share', 'sharing', $this->itemParameters(array('sent' => 1)));
     }
 
+    /**
+     * Displays the page for people who are not signed in: they can copy the address, or use their own e-mail program.
+     *
+     * Expected GET variables: see itemInfo()
+     */
     public function action_shareSignedOut() {
         XG_App::includeFileOnce('/lib/XG_Message.php');
-        if ($this->_user->isLoggedIn()) { return $this->forwardTo('share'); }
-        $this->itemInfo = self::getItemInfo($_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
-        self::verifyCanDisplayToLoggedOut($this->itemInfo['object'], $_GET['id'], $_GET['url'], $_GET['title'], $_GET['type']);
+        if ($this->_user->isLoggedIn()) { return $this->redirectTo('share', 'sharing', $this->itemParameters()); }
+        $this->itemInfo = $this->itemInfo();
+        if (isset($this->itemInfo['object']) && ! Index_SharingHelper::canDisplayToLoggedOut($this->itemInfo['object'])) { throw new Exception('Not allowed (1364920812)'); }
         $this->pageTitle = Index_SharingHelper::pageTitle($this->itemInfo);
         $message = Index_SharingHelper::createMessage($this->itemInfo, null);
-        $body = $message->build(null, null, false);
-        $this->mailToLink = xg_mailto_url('', Index_SharingHelper::subject($this->itemInfo), $body);
+        $this->mailToLink = xg_mailto_url('', Index_SharingHelper::subject($this->itemInfo), $message->build(null, null, false));
     }
 
-    private function verifyUserCanShare($obj, $objid, $url, $title) {
-    	if (empty($objid) && !empty($url) && !empty($title)) 
-    		return;
-        if (! Index_SharingHelper::userCanShare($obj)) {
-            header('Location: ' . xg_absolute_url('/'));
-            exit;
-        }
+    /** Returns what Index_InvitationFormHelper::send() needs to know about the page that is shared. */
+    private function messageArguments() {
+        return array('inviteOrShare' => 'share', 'groupId' => isset($this->itemInfo['object']) ? Index_SharingHelper::groupId($this->itemInfo) : null, 'contentId' => $_GET['id'] ?? null,
+                'docUrl' => $_GET['url'] ?? null, 'docTitle' => $_GET['title'] ?? null, 'shareType' => $_GET['type'] ?? null);
     }
 
-    /**
-     * can this item be displayed on the logged out share page?
-     */
-    private function verifyCanDisplayToLoggedOut($obj, $objid, $url, $title) {
-    	if (empty($objid) && !empty($url) && !empty($title)) 
-    		return;
-    	if (! Index_SharingHelper::canDisplayToLoggedOut($obj)) {
-            header('Location: ' . xg_absolute_url('/'));
-            exit;
-        }
-    }
-
-    /**
-     *  Get relevant sharing information for the object with the specified ID.
-     *
-     *  IMPORTANT:  This function will show the user a 404 page if the object is not found.
-     *
-     * @param $id string
-     */
-    private function getItemInfo($id, $url = NULL, $title = NULL, $type = NULL) {
-    	if (!is_null($url) && !is_null($title) && !is_null($type)) {
-    		$itemInfo = Index_SharingHelper::getPageInfo($url, $title, $type);
-    	} else {
-        	$itemInfo = Index_SharingHelper::getItemInfo($id);
-    	}
-        if (! $itemInfo) {
-            W_Cache::getWidget('main')->dispatch('error','404');
-            exit;
-        }
+    /** Returns information on what is shared, if the current user may share it. Shows an error page otherwise. */
+    private function itemToShare() {
+        $itemInfo = $this->itemInfo();
+        // Pages without an object can be shared by everyone who can see them
+        if (isset($itemInfo['object']) && ! Index_SharingHelper::userCanShare($itemInfo['object'])) { throw new Exception('Not allowed (1364920811)'); }
         return $itemInfo;
     }
 
-    private function getItemArr($id, $url, $title, $type, $inarr = array()) {
-    	if (!is_null($url) && !is_null($title) && !is_null($type)) {
-    		$arr = array('url' => $url, 'title' => $title, 'type' => $type);
-    	} else {
-        	$arr = array('id' => $id);
-    	}
-    	return array_merge($arr, $inarr);
+    /**
+     * Returns information on the object or the page that is shared.
+     *
+     * Expected GET variables: id of a content object; or url, title and type of a page
+     *
+     * @return array  see Index_SharingHelper::getItemInfo()
+     */
+    private function itemInfo() {
+        $isPage = is_string($_GET['url'] ?? null) && is_string($_GET['title'] ?? null) && is_string($_GET['type'] ?? null);
+        $itemInfo = $isPage ? Index_SharingHelper::getPageInfo($_GET['url'], $_GET['title'], $_GET['type']) : Index_SharingHelper::getItemInfo($_GET['id'] ?? null);
+        if (! $itemInfo) { throw new Exception('No such item to share'); }
+        return $itemInfo;
+    }
+
+    /** Returns the parameters of an address that name the object or the page, and those given. */
+    private function itemParameters($parameters = array()) {
+        return $parameters + array_filter(array_intersect_key($_GET, array('id' => 1, 'url' => 1, 'title' => 1, 'type' => 1)), 'is_string');
     }
 }

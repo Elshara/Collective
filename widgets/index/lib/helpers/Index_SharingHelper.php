@@ -64,15 +64,6 @@ class Index_SharingHelper {
         }
     }
 
-    public static function getItemInfoFromIdOrRaw($id, $rawArgs) {
-        if ($id) {
-        	return Index_SharingHelper::getItemInfo($id);
-		} else if ($rawArgs['docUrl']) {
-			return Index_SharingHelper::getPageInfo($rawArgs['docUrl'], $rawArgs['docTitle'], $rawArgs['shareType']);
-		} else {
-			return Index_SharingHelper::getItemInfoFromHash($rawArgs);
-		}
-    }
     
 	/**
      * Get relevant sharing information for the page specified using the url & type.
@@ -82,37 +73,8 @@ class Index_SharingHelper {
      */
     public static function getPageInfo($url, $title, $type) {
         // Only pages of this network, so that nobody can use its e-mails to spread other links
-        if ($type !== 'opensocialapp' && Collective_Request::ownAddress($url) !== $url) { return null; }
-		switch ($type) {
-			case 'url':
-				$itemInfo['share_title'] = $title;
-				$itemInfo['share_url'] = $url;
-				$itemInfo['share_type'] = xg_text('URL');
-				$itemInfo['share_raw_type'] = $type;
-				break;
-			case 'opensocialapp':
-			    $opensocialWidget = W_Cache::getWidget('opensocial');
-			    $opensocialWidget->includeFileOnce('/lib/helpers/OpenSocial_GadgetHelper.php');
-			    $aboutUrl = $opensocialWidget->buildUrl('application','about', array('appUrl' => $url));
-			    $gadgetDetails = OpenSocial_GadgetHelper::readGadgetUrl($url);
-                $itemInfo['description'] = '<p>'.xnhtmlentities($gadgetDetails["description"]).'</p>';
-			    $itemInfo['share_title'] = $title;
-				$itemInfo['share_url'] = $aboutUrl;
-                $itemInfo['share_thumb'] = $gadgetDetails["thumbnail"];
-				$itemInfo['share_type'] = xg_text('APPLICATION');
-				$itemInfo['share_raw_description'] = $gadgetDetails["description"];
-				$itemInfo['share_raw_type'] = $type;
-                $itemInfo['message_parts'] = XG_MessageHelper::getDefaultMessageParts();
-				break;
-			default:
-				return null;
-		}
-        if ($itemInfo['share_thumb']) {
-            XG_App::includeFileOnce('/lib/XG_FileHelper.php');
-            $width = ($type === 'opensocialapp') ? 120 : 110;
-            $height = ($type === 'opensocialapp') ? 60 : 110;
-            $itemInfo['display_thumb'] = XG_FileHelper::setImageUrlDimensions($itemInfo['share_thumb'], $width, $height);
-        }
+        if ($type !== 'url' || Collective_Request::ownAddress($url) !== $url) { return null; }
+        $itemInfo = array('share_title' => $title, 'share_url' => $url, 'share_type' => xg_text('URL'), 'share_raw_type' => $type);
 		return $itemInfo;
 	}
     
@@ -132,16 +94,6 @@ class Index_SharingHelper {
     }
 
     /**
-     *  Get relevant sharing information for the arbitrary hash
-     *
-	 * @param $hash hash
-     */
-    public static function getItemInfoFromHash($hash) {
-     	$object = (object)$hash;
-        return self::getItemInfoProper($object);
-    }
-
-    /**
      *  Get relevant sharing information for the object with the specified ID.
      *
      * @param $item  XN_Content  the content object
@@ -150,9 +102,6 @@ class Index_SharingHelper {
         // TODO: Someday/maybe rework this code to use the Strategy design pattern  [Jon Aquino 2007-10-25]
         // TODO: Remove keys that are no longer used  [Jon Aquino 2007-10-26]
         $itemInfo = array('id' => $item->id, 'object' => $item);
-		$itemInfo['message_parts'] = XG_MessageHelper::getDefaultMessageParts();
-		$descriptionTitle = '';
-		$nameTitle = '';
         switch ($item->type) {
             case 'Photo':
                 $photoWidget = W_Cache::getWidget('photo');
@@ -165,8 +114,6 @@ class Index_SharingHelper {
                 $itemInfo['share_thumb'] = $thumbUrl;
                 $itemInfo['share_raw_description'] = $item->description;
                 $itemInfo['share_raw_type'] = 'photo';
-                $descriptionTitle = xg_html('PHOTO_DESCRIPTION');
-                $nameTitle = xg_html('PHOTO_TITLE');
                 break;
             case 'Album':
                 $photoWidget = W_Cache::getWidget('photo');
@@ -183,8 +130,6 @@ class Index_SharingHelper {
                 $itemInfo['share_type'] = xg_text('PHOTO_ALBUM');
                 $itemInfo['share_raw_description'] = $item->description;
                 $itemInfo['share_raw_type'] = 'album';
-                $descriptionTitle = xg_html('ALBUM_DESCRIPTION');
-                $nameTitle = xg_html('ALBUM_TITLE');
                 break;
             case 'Video':
                 $videoWidget = W_Cache::getWidget('video');
@@ -197,8 +142,6 @@ class Index_SharingHelper {
                 $itemInfo['share_type'] = xg_text('VIDEO');
                 $itemInfo['share_raw_description'] = $item->description;
                 $itemInfo['share_raw_type'] = 'video';
-				$descriptionTitle = xg_html('VIDEO_DESCRIPTION');
-                $nameTitle = xg_html('VIDEO_TITLE');
                 break;
             case 'Topic':
                 $forumWidget = W_Cache::getWidget('forum');
@@ -217,8 +160,6 @@ class Index_SharingHelper {
                 $itemInfo['share_raw_description'] = $item->description;
                 $itemInfo['share_raw_type'] = 'topic';
 				$itemInfo['share_content_author'] = $item->contributorName;
-                $descriptionTitle = xg_html('DISCUSSION_TEXT');
-                $nameTitle = xg_html('DISCUSSION_TITLE2');
                 break;
             case 'BlogPost':
                 $profilesWidget = W_Cache::getWidget('profiles');
@@ -232,8 +173,6 @@ class Index_SharingHelper {
                 $itemInfo['share_raw_description'] = $item->description;
                 $itemInfo['share_raw_type'] = 'post';
 				$itemInfo['share_content_author'] = $item->contributorName;
-				$descriptionTitle = xg_html('BLOG_POST_TEXT');
-                $nameTitle = xg_html('BLOG_POST_TITLE');
                 break;
             case 'User':
                 $profilesWidget = W_Cache::getWidget('profiles');
@@ -245,12 +184,29 @@ class Index_SharingHelper {
                 $itemInfo['share_type'] = xg_text('PROFILE');
                 $itemInfo['share_raw_type'] = 'user';
                 break;
-            case 'Group': // not used anymore?
-                $groupWidget = W_Cache::getWidget('groups');
+            case 'Event':
+                W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_TemplateHelper.php');
+                $itemInfo['description'] = '<p>' . xnhtmlentities(Events_TemplateHelper::startDate($item, true)) . '<br />' . xnhtmlentities($item->my->location) . '</p><p>' . xg_excerpt($item->description, 400) . '</p>';
+                $itemInfo['share_title'] = $item->title;
+                $itemInfo['share_url'] = W_Cache::getWidget('events')->buildUrl('event', 'show', array('id' => $item->id));
+                $itemInfo['share_thumb'] = Events_TemplateHelper::photoUrl($item, 110);
+                $itemInfo['share_type'] = xg_text('EVENT');
+                $itemInfo['share_raw_description'] = $item->description;
+                $itemInfo['share_raw_type'] = 'event';
+                break;
+            case 'Note':
+                W_Cache::getWidget('notes')->includeFileOnce('/lib/Notes_UrlHelper.php');
+                $itemInfo['description'] = '<p>' . xg_excerpt($item->description, 400) . '</p>';
+                $itemInfo['share_title'] = $item->title;
+                $itemInfo['share_url'] = xg_absolute_url(Notes_UrlHelper::noteUrl($item));
+                $itemInfo['share_type'] = xg_text('NOTE');
+                $itemInfo['share_raw_type'] = 'note';
+                break;
+            case 'Group':
                 $itemInfo['description'] = '<p>' . xnhtmlentities(xg_excerpt($item->description, 400)) . '</p>';
                 $itemInfo['share_title'] = $item->title;
                 $itemInfo['share_url'] = xg_absolute_url('/group/' . $item->my->url);
-                $itemInfo['share_thumb'] = $item->my->iconUrl;
+                $itemInfo['share_thumb'] = Group::iconUrl($item, 110);
                 $itemInfo['share_type'] = xg_text('GROUP');
                 break;
             default:
@@ -271,15 +227,6 @@ class Index_SharingHelper {
 		                return null;
 				}
         }
-		// assume that only creator can change the object...
-		if ($descriptionTitle && (XN_Profile::current()->screenName == $item->contributorName)) {
-			// must be not shorter than the text in a email
-			$itemInfo['message_parts'][$descriptionTitle] = xg_excerpt($itemInfo['share_raw_description'],140);
-		}
-		if ($nameTitle && (XN_Profile::current()->screenName == $item->contributorName)) {
-			// must be not shorter than the text in a email
-			$itemInfo['message_parts'][$nameTitle] = $itemInfo['share_title'];
-		}
         if ($itemInfo['share_thumb']) {
             XG_App::includeFileOnce('/lib/XG_FileHelper.php');
             $itemInfo['display_thumb'] = XG_FileHelper::setImageUrlDimensions($itemInfo['share_thumb'], 110, 110);
@@ -315,6 +262,13 @@ class Index_SharingHelper {
                 W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_PrivacyHelper.php');
                 $canShare = Profiles_PrivacyHelper::canCurrentUserSeeShareLinks();
                 break;
+            case 'Event':
+                W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_SecurityHelper.php');
+                $canShare = Events_SecurityHelper::currentUserCanAccessEventDetails($obj, EventAttendee::getStatuses(XN_Profile::current()->screenName, $obj));
+                break;
+            case 'Note':
+                $canShare = ! XG_App::appIsPrivate();
+                break;
             case 'Group':
                 W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');
                 $canShare = Groups_SecurityHelper::currentUserCanSeeShareLinks($obj);
@@ -347,6 +301,13 @@ class Index_SharingHelper {
             case 'User':
                 W_Cache::getWidget('profiles')->includeFileOnce('/lib/helpers/Profiles_PrivacyHelper.php');
                 $canShare = Profiles_PrivacyHelper::canCurrentUserSeeShareLinks();
+                break;
+            case 'Event':
+                W_Cache::getWidget('events')->includeFileOnce('/lib/helpers/Events_SecurityHelper.php');
+                $canShare = Events_SecurityHelper::currentUserCanAccessEventDetails($obj, EventAttendee::getStatuses(XN_Profile::current()->screenName, $obj));
+                break;
+            case 'Note':
+                $canShare = true;
                 break;
             case 'Group':
                 W_Cache::getWidget('groups')->includeFileOnce('/lib/helpers/Groups_SecurityHelper.php');

@@ -7,111 +7,44 @@
  */
 class Profiles_MessageHelper {
 
-    /**
-     * Kill switch for the friend selector on the Compose, Reply, and Forward pages (BAZ-9788)
-     * FALSE prevents the call to the expensive numberOfFriendsOnNetwork() function.
-     */
-    const FRIEND_LIST_DISPLAYED_ON_COMPOSE_PAGE = TRUE;
-
     /** Maximum number of characters for the subject line */
     const MAX_SUBJECT_LENGTH = 100;
 
-    /** Maximum number of characters for the message body */
-    const MAX_MESSAGE_LENGTH = 2000;
+    /** Maximum number of characters that can be entered */
+    const MAX_MESSAGE_LENGTH = 10000;
+
+    /** Maximum number of characters including the messages that are quoted */
+    const MAX_LENGTH_WITH_QUOTES = 50000;
 
     /** Maximum number of recipients per message */
     const MAX_NUMBER_OF_RECIPIENTS = 100;
 
-    /** Folder name constants */
     const FOLDER_NAME_INBOX = 'Inbox';
-    const FOLDER_NAME_ALERTS = 'Alerts';
     const FOLDER_NAME_SENT = 'Sent';
     const FOLDER_NAME_ARCHIVE = 'Archive';
 
-    const FOLDER_NAME_INBOX_IN_CORE = 'Inbox';
-    const FOLDER_NAME_ALERTS_IN_CORE = 'Alerts';
-    const FOLDER_NAME_SENT_IN_CORE = 'Sent';
-    const FOLDER_NAME_ARCHIVE_IN_CORE = 'Saved';  // Note! Its called 'Saved' in the core
+    /** Messages from applications. No page shows them. */
+    const FOLDER_NAME_ALERTS = 'Alerts';
 
-    /** Compose name constants */
+    /** The folders that members can open */
+    const FOLDERS = array(self::FOLDER_NAME_INBOX, self::FOLDER_NAME_SENT, self::FOLDER_NAME_ARCHIVE);
+
+    /** Kinds of new messages */
     const COMPOSE_NEW = 'new';
     const COMPOSE_REPLY = 'reply';
     const COMPOSE_FORWARD = 'forward';
 
-    /** display-related constants */
-
-    /** Maximum number of characters to display of the subject line in list view */
-    const MAX_SUBJECT_DISPLAY_LENGTH = 60;
-
-    /** Maximum number of characters to display of the message body excerpt */
-    const MAX_BODY_EXCERPT_DISPLAY_LENGTH = 80;
-
-    /** Maximum quoting level to show by default */
-    const MAX_BODY_QUOTING_DEPTH = 25;
-
-    /** Number of messages shown on each page of the mailbox */
+    /** Number of messages shown on each page of a folder */
     const MESSAGE_LIST_PAGE_SIZE = 50;
 
-    /** Maximum number of recipients to display */
+    /** Maximum number of recipients to display before the others are folded */
     const MAX_RECIPIENTS_TO_DISPLAY = 5;
-    const MIN_N_MORE = 2;   // min number to show .. and n more.
 
     /** Number of seconds to cache the inbox unread count. */
     const INBOX_UNREAD_MESSAGE_COUNT_CACHE_MAX_AGE = 300;
 
-    /** Number of seconds to cache the alerts unread count. */
-    const ALERTS_UNREAD_MESSAGE_COUNT_CACHE_MAX_AGE = 300;
-
-    /**
-     * Queries the given range of Inbox messages, most recent first.
-     * The body of each XN_Message will be empty.
-     *
-     * @param $begin integer  the start index (inclusive)
-     * @param $end integer  the end index (exclusive)
-     * @return array  the XN_Messages and the total count
-     */
-    public static function getInboxMessages($begin, $end) {
-        return self::getMessages(self::FOLDER_NAME_INBOX_IN_CORE, $begin, $end);
-    }
-
     /** static var to store inbox unread message count */
     private static $_inboxUnreadMessageCount = null;
-
-    /**
-     * Queries the given range of Alerts messages, most recent first.
-     * The body of each XN_Message will be empty.
-     *
-     * @param $begin integer  the start index (inclusive)
-     * @param $end integer  the end index (exclusive)
-     * @return array  the XN_Messages and the total count
-     */
-    public static function getAlertsMessages($begin, $end) {
-        return self::getMessages(self::FOLDER_NAME_ALERTS_IN_CORE, $begin, $end);
-    }
-
-    /**
-     * Queries the given range of Sent messages, most recent first.
-     * The body of each XN_Message will be empty.
-     *
-     * @param $begin integer  the start index (inclusive)
-     * @param $end integer  the end index (exclusive)
-     * @return array  the XN_Messages and the total count
-     */
-    public static function getSentMessages($begin, $end) {
-        return self::getMessages(self::FOLDER_NAME_SENT_IN_CORE, $begin, $end);
-    }
-
-    /**
-     * Queries the given range of Archive messages, most recent first.
-     * The body of each XN_Message will be empty.
-     *
-     * @param $begin integer  the start index (inclusive)
-     * @param $end integer  the end index (exclusive)
-     * @return array  the XN_Messages and the total count
-     */
-    public static function getArchiveMessages($begin, $end) {
-        return self::getMessages(self::FOLDER_NAME_ARCHIVE_IN_CORE, $begin, $end);
-    }
 
     /**
      * Queries the given range of messages.
@@ -120,9 +53,9 @@ class Profiles_MessageHelper {
      * @param $folder string  the name of the folder, e.g., Inbox
      * @param $begin integer  the start index (inclusive)
      * @param $end integer  the end index (exclusive)
-     * @return array  the XN_Messages and the total count
+     * @return array  the XN_Messages, the total count, and what went wrong (or null)
      */
-    private static function getMessages($folder, $begin, $end) {
+    public static function getMessages($folder, $begin, $end) {
         $query = XN_Query::create('Message')->filter('folder', '=', $folder)->begin($begin)->end($end)->alwaysReturnTotalCount(TRUE);
         try {
             $messages = $query->execute();
@@ -148,7 +81,7 @@ class Profiles_MessageHelper {
                                                 null,
                                                 XG_App::constant('Profiles_MessageHelper::INBOX_UNREAD_MESSAGE_COUNT_CACHE_MAX_AGE'),
                                                 function() {
-                                                    $count = XN_MessageFolder::get(Profiles_MessageHelper::FOLDER_NAME_INBOX_IN_CORE)->unreadCount;
+                                                    $count = XN_MessageFolder::get(Profiles_MessageHelper::FOLDER_NAME_INBOX)->unreadCount;
                                                     if (is_array($count)) { throw new Exception(reset($count)); }
                                                     return $count;
                                                 });
@@ -175,66 +108,18 @@ class Profiles_MessageHelper {
     }
 
     /**
-     * Returns the number of unread messages in the user's Alerts folder
-     *
-     * @return integer  number of unread messages in the user's Alerts folder
-     */
-    public static function getAlertsUnreadMessageCount() {
-        XG_App::includeFileOnce('/lib/XG_CacheHelper.php');
-        return XG_CacheHelper::instance()->get(
-            self::alertsUnreadMessageCountCacheId(XN_Profile::current()->screenName),
-            'alerts-unread-message-count',
-            XG_App::constant('Profiles_MessageHelper::ALERTS_UNREAD_MESSAGE_COUNT_CACHE_MAX_AGE'),
-            function() {
-                $count = XN_MessageFolder::get(Profiles_MessageHelper::FOLDER_NAME_ALERTS_IN_CORE)->unreadCount;
-                if (is_array($count)) { throw new Exception(reset($count)); }
-                return $count;
-            });
-    }
-
-    /**
-     * Clears the cached alerts folder unread message count for the given user.
-     *
-     * @param $screenName string  the user's screen name
-     */
-    public static function invalidateAlertsUnreadMessageCountCache($screenName) {
-        XN_Cache::remove(self::alertsUnreadMessageCountCacheId($screenName));
-    }
-
-    /**
-     * Cache ID for the given user's alerts folder unread message count
-     *
-     * @param $screenName string  the user's screen name
-     */
-    protected static function alertsUnreadMessageCountCacheId($screenName) {
-        return 'alerts-unread-message-count-' . $screenName;
-    }
-
-
-    /**
-     * Clears the cached folder unread message count for all mailboxes for the given user.
-     *
-     * @param $screenName string  the user's screen name
-     */
-    public static function invalidateUnreadMessageCountCache($screenName) {
-        self::invalidateInboxUnreadMessageCountCache($screenName);
-        self::invalidateAlertsUnreadMessageCountCache($screenName);
-    }
-
-
-    /**
      * Creates a new message.
      *
      * @param $recipients array  screen names and email addresses
      * @param $subject string  the subject line
      * @param $body string  the plain-text message
-     * @param $destinationFolder string  recipient's folder to deliver the mail at - default is INBOX
+     * @param $inReplyTo string  ID of the message that this one answers, or null
      */
-    public static function sendMessage($recipients, $subject, $body, $destinationFolder = self::FOLDER_NAME_INBOX) {
+    public static function sendMessage($recipients, $subject, $body, $inReplyTo = null) {
         $subject = mb_substr($subject, 0, self::MAX_SUBJECT_LENGTH);
-        $body = mb_substr($body, 0, self::MAX_MESSAGE_LENGTH);
+        $body = mb_substr($body, 0, self::MAX_LENGTH_WITH_QUOTES);
         W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-        Index_MessageHelper::send($subject, $body, $recipients, $destinationFolder);
+        Index_MessageHelper::send($subject, $body, $recipients, self::FOLDER_NAME_INBOX, $inReplyTo);
     }
 
     /**
@@ -250,16 +135,17 @@ class Profiles_MessageHelper {
     }
 
     /**
-     * For each message, returns the sender, or if the sender matches the current user, the first recipient.
+     * Returns the people to show for each message in a list: its sender, or some of its recipients if the current
+     * user has sent it. The archive may contain both.
      *
-     * @param array  an array of XN_Message objects
-     * @return array  a mapping of message ID to screen name or email address
+     * @param $messages array  XN_Messages
+     * @return array  ID of the message => screen names and e-mail addresses
      */
     public static function otherParties($messages) {
-        // Note that the Archive box may contain messages both sent and received (BAZ-9861) [Jon Aquino 2008-09-18]
         $otherParties = array();
         foreach ($messages as $message) {
-            $otherParties[$message->id] = $message->sender === XN_Profile::current()->screenName || $message->sender === XN_Profile::current()->email ? $message->recipients[0] : $message->sender;
+            $isOwn = in_array($message->sender, array(XN_Profile::current()->screenName, XN_Profile::current()->email), true);
+            $otherParties[$message->id] = $isOwn ? array_slice((array) $message->recipients, 0, 3) : array($message->sender);
         }
         return $otherParties;
     }
@@ -276,21 +162,6 @@ class Profiles_MessageHelper {
         $screenNames[$message->sender] = 1;
         foreach ($message->recipients as $recipient) {
             $screenNames[$recipient] = 1;
-        }
-        return XG_Cache::profiles(array_keys($screenNames));
-    }
-
-    /**
-     * Cache the profiles of all first recipients in a batch of messages
-     *
-     * @param $messages  array(XN_Message)  the batch of messages
-     *
-     * @return array(XN_Profile)  the profiles of all first recipients in a batch of messages
-     */
-    public static function cacheFirstRecipientProfiles($messages) {
-        $screenNames = array();
-        foreach ($messages as $message) {
-            $screenNames[$message->recipients[0]] = 1;
         }
         return XG_Cache::profiles(array_keys($screenNames));
     }
@@ -315,7 +186,7 @@ class Profiles_MessageHelper {
      * @param $ids array(message ID)  the ids of the messages to move to the Saved folder
      */
     public static function archiveMessages($ids) {
-        return self::moveMessages($ids, self::FOLDER_NAME_ARCHIVE_IN_CORE);
+        return self::moveMessages($ids, self::FOLDER_NAME_ARCHIVE);
     }
 
     /**
@@ -368,133 +239,45 @@ class Profiles_MessageHelper {
     }
 
     /**
-     * formats an internal message containing quoting to use <blockquote></blockquote> construct.
-     * quoting will use ^\s*> to denote a level of quoting.. ^\s*>\s*> for two levels, etc.  the
-     * return will contain tags therefore we must escape html entities within this function.
+     * Returns the HTML of a message. Lines that begin with ">" are quotations of earlier messages.
      *
-     * @param $message string  the message to properly format for display
-     * @param $escapeHtml string  escapes the HTML characters
-     * @param $startLevel integer  the starting level of quoting
-     * @param $minLevel integer  return starting from this quoting level (0 to start at beginning)
-     * @param $maxLevel integer|null  return stopping at this quoting level (inclusive, null for all levels)
-     *
-     * $startLevel sets the initial depth of quoting
-     * extract only the portion of the message whose quoting depth is >= $minLevel and <= $maxLevel
-     *
-     * Examples:
-     * self::formatMessageForDisplay($message, TRUE, 0, 0, 0) - extract only the non-quoted portion of $message
-     * self::formatMessageForDisplay($message, TRUE, 1, 0, 0) - extract only the non-quoted portion of $message
-     *                                                          but add one level of quoting to it
-     * self::formatMessageForDisplay($message, TRUE, 0, 0, 1) - extract only the non-quoted and first quoted
-     *                                                          response portion of $message
-     * self::formatMessageForDisplay($message, TRUE, 1, 0, 1) - extract only the non-quoted and first quoted
-     *                                                          response portion of $message and add one level of
-     *                                                          quoting
-     *
-     * @return string  the formatted string containing nested <blockquote> tags as needed
+     * @param $message string  the text
+     * @param $isQuotation boolean  whether the whole text is shown as a quotation. The quotations in it are not folded then
+     * @return string  HTML
      */
-    public static function formatMessageForDisplay($message, $escapeHtml = TRUE, $startLevel = 0, $minLevel = 0, $maxLevel = self::MAX_BODY_QUOTING_DEPTH) {
-        // the formatted message to return
-        $formattedMessage = '';
-
-        // starting level
-        for ($i = 0; $i < $startLevel; $i++) {
-            $formattedMessage .= '<blockquote>';
-        }
-
-        $prevLineLevel = max(0, $minLevel - 1);
-
-        // state by level
-        $state = array();
-
-        // process line-by-line
-        foreach (explode("\n", $message) as $line) {
-            if (preg_match('/^((?:\s*>)+)\s*(.*)$/u', $line, $matches)) {
-                $thisLineLevel = mb_strlen(preg_replace('/[^>]+/u', '', $matches[1]));
-                $line = $matches[2];
-            } else {
-                $thisLineLevel = 0;
+    public static function formatMessageForDisplay($message, $isQuotation = false) {
+        $html = '';
+        $level = 0;
+        $isHead = false;
+        $head = array();
+        $isStart = true;
+        foreach (explode("\n", str_replace("\r", '', (string) $message)) as $line) {
+            $newLevel = preg_match('/^((?:\s*>)+) ?(.*)$/u', $line, $matches) ? substr_count($matches[1], '>') : 0;
+            if ($newLevel) { $line = $matches[2]; }
+            if ($newLevel !== $level) {
+                // Older messages are folded, so that the new text stands out
+                for (; $level < $newLevel; $level++) { $html = rtrim($html) . ($level === 0 && ! $isQuotation ? '<details class="xg_earlier"><summary>' . xg_html('EARLIER_MESSAGES') . '</summary>' : '') . '<blockquote>'; }
+                for (; $level > $newLevel; $level--) { $html .= '</blockquote>' . ($level === 1 && ! $isQuotation ? '</details>' : ''); }
+                $isHead = $level > 0;
+                $head = array();
+                $isStart = true;
             }
-            if (($thisLineLevel >= $minLevel) && (is_null($maxLevel) || ($thisLineLevel <= $maxLevel))) {
-                if (! array_key_exists($thisLineLevel, $state)) {
-                    $state[$thisLineLevel] = array();
-                    // only look for parseable headers in quoted region of message
-                    $state[$thisLineLevel]['inHeaders'] = $thisLineLevel > 0 ? 1 : 0;
-                    $state[$thisLineLevel]['dispHeaders'] = 1;
-                }
-                if ($thisLineLevel > $prevLineLevel) {
-                    for ($i = 0; $i < $thisLineLevel - $prevLineLevel; $i++) {
-                        $formattedMessage .= '<blockquote>';
-                    }
-                } else if ($thisLineLevel < $prevLineLevel) {
-                    for ($i = 0; $i < $prevLineLevel - $thisLineLevel; $i++) {
-                        $formattedMessage .= '</blockquote>';
-                        // pop state?
-                    }
-                }
-                $prevLineLevel = $thisLineLevel;
-                if ($state[$thisLineLevel]['inHeaders']) {
-                    // require at least one \s between header key and header value
-                    if (preg_match('/^\s*([^:]+):\s+(.+)$/u', $line, $matches)) {
-                        $hdrKey = trim($matches[1]);
-                        $hdrVal = trim($matches[2]);
-                        if (in_array($hdrKey, array('Date', 'From', 'To'))) {
-                            $state[$thisLineLevel][$hdrKey] = $hdrVal;
-                        }
-                        if ($state[$thisLineLevel]['dispHeaders'] && isset($state[$thisLineLevel]['Date']) && isset($state[$thisLineLevel]['From']) && isset($state[$thisLineLevel]['To'])) {
-                            // output message headers
-                            $recipientList = preg_split('/\s*,\s*/u', $state[$thisLineLevel]['To']);
-                            $numRecipients = count($recipientList);
-                            $formattedMessage .= xg_html('FROM_SENDER_TO_RECIPIENT_STYLED', count($recipientList), 'class="xg_lightfont"', $state[$thisLineLevel]['From'], 'class="xg_lightfont"', 'class="xg_lightfont"', implode(xg_html('RECIPIENT_SEPARATOR'), array_slice($recipientList, 0, $numRecipients - 1)), $recipientList[$numRecipients - 1]) . "<br />\n";
-                            $date = $state[$thisLineLevel]['Date'];
-                            $formattedDate = strtotime($date) !== false ?
-                                                xg_elapsed_time($date) :
-                                                xnhtmlentities($date);    // couldn't parse it
-                            $formattedMessage .= '<span class="xg_lightfont">' . xg_html('SENT_T', $formattedDate) . '</span>' . "<br />\n";
-                            $state[$thisLineLevel]['dispHeaders'] = 0;
-                        }
-                    } else {
-                        $state[$thisLineLevel]['inHeaders'] = 0;
-                        $formattedMessage .= $escapeHtml ? (xnhtmlentities($line) . "<br />\n") : $line;
-                    }
-                } else {
-                    $formattedMessage .= $escapeHtml ? (xnhtmlentities($line) . "<br />\n") : $line;
-                }
+            if ($isHead && preg_match('/^(Date|From|To):\s+(.+)$/u', $line, $matches)) {
+                $head[$matches[1]] = trim($matches[2]);
+                if (count($head) < 3) { continue; }
+                $recipients = preg_split('/\s*,\s*/u', $head['To']);
+                $last = array_pop($recipients);
+                $html .= '<p>' . xg_html('FROM_SENDER_TO_RECIPIENT_STYLED', count($recipients) + 1, 'class="xg_lightfont"', xnhtmlentities($head['From']), 'class="xg_lightfont"', 'class="xg_lightfont"', implode(xg_html('RECIPIENT_SEPARATOR'), array_map('xnhtmlentities', $recipients)), xnhtmlentities($last))
+                        . ' <small class="xg_lightfont">' . xg_html('SENT_T', strtotime($head['Date']) === false ? xnhtmlentities($head['Date']) : xg_elapsed_time($head['Date'])) . '</small></p>';
+                $isHead = false;
+                continue;
             }
+            if ($isStart && trim($line) === '') { continue; }
+            $isHead = $isStart = false;
+            $html .= xg_linkify(xnhtmlentities($line)) . "<br>\n";
         }
-
-        // terminate remaining <blockquote>'s
-        for ($i = 0; $i < $prevLineLevel + $startLevel; $i++) {
-            $formattedMessage .= '</blockquote>';
-        }
-
-        if (! is_null($maxLevel)) {
-            // insert attach point on inner-most <blockquote> tag if one exists
-            $lastBlockquotePos = mb_strrpos($formattedMessage, '<blockquote>');
-            if ($lastBlockquotePos !== false) {
-                $formattedMessage = mb_substr($formattedMessage, 0, $lastBlockquotePos) . '<blockquote id="xj_quote_attach">' . mb_substr($formattedMessage, $lastBlockquotePos + mb_strlen('<blockquote>'));
-            }
-        }
-
-        return $formattedMessage;
-    }
-
-    /**
-     * returns the max quoting depth of the specified message
-     *
-     * @param $message string  the message body for which to return the max quoting depth
-     *
-     * @return integer  the max quoting depth
-     */
-    public static function getMaxQuotingDepth($message) {
-        $maxDepth = 0;
-        foreach (explode("\n", $message) as $line) {
-            if (preg_match('/^((?:\s*>)+)\s*.*$/u', $line, $matches)) {
-                $thisLineLevel = mb_strlen(preg_replace('/[^>]+/u', '', $matches[1]));
-                if ($thisLineLevel > $maxDepth) { $maxDepth = $thisLineLevel; }
-            }
-        }
-        return $maxDepth;
+        for (; $level > 0; $level--) { $html .= '</blockquote>' . ($level === 1 && ! $isQuotation ? '</details>' : ''); }
+        return preg_replace('@(<br>\s*)+(?=</?(?:details|blockquote)|$)@', '', $html);
     }
 
     /**
@@ -579,33 +362,20 @@ class Profiles_MessageHelper {
     }
 
     /**
-     * reduce a list of message recipients, removing duplicates and optionally, self.  an email
-     * address mapping to a screenName that is also in the list is excluded as a duplicate.
+     * Removes recipients who are listed twice, and the current user.
      *
-     * @param recipients string|Array(string)  one or more message recipients (can be screenNames or email addresses)
-     * @param profiles Array(recipient => XN_Profile)  profiles of all recipients
-     * @param removeSelf boolean  remove recipients that correspond to the current user unless it's the first recipient (default: true)
-     *
-     * @return Array(string)
+     * @param $recipients array  screen names and e-mail addresses
+     * @param $profiles array  screen name or e-mail address => XN_Profile
+     * @return array  screen names and e-mail addresses
      */
-    public static function uniqueRecipients($recipients, $profiles, $removeSelf = true) {
-        if (! is_array($recipients)) {
-            $recipients = (array) $recipients;
-        }
-        $filter = $removeSelf ? array(XN_Profile::current()->screenName => 1) : array();
-
-        $first = true;
+    public static function uniqueRecipients($recipients, $profiles) {
         $uniqueRecipients = array();
         foreach ($recipients as $recipient) {
-            $id = is_object($profiles[$recipient]) ? $profiles[$recipient]->screenName : mb_strtolower($recipient);
-            // always accept the first recipient.  in reply mode it is the sender of the reply message (possibly self)
-            if ($first || ! array_key_exists($id, (array) $filter)) {
-                $uniqueRecipients[] = $recipient;
-                $filter[$id] = 1;
-                $first = false;
-            }
+            $key = mb_strtolower(is_object($profiles[$recipient] ?? null) ? $profiles[$recipient]->screenName : $recipient);
+            // The first one is the sender of the message that is answered. People may write to themselves
+            if (! $uniqueRecipients || strcasecmp($key, (string) XN_Profile::current()->screenName) !== 0) { $uniqueRecipients[$key] = $uniqueRecipients[$key] ?? $recipient; }
         }
-        return $uniqueRecipients;
+        return array_values($uniqueRecipients);
     }
 
     /**
@@ -614,6 +384,42 @@ class Profiles_MessageHelper {
      * @param $list string  a list of screen names or email addresses, delimited by commas, whitespace, and semicolons
      * @param array  the corresponding array
      */
+    /**
+     * Returns the recipients that were chosen in the form for writing.
+     *
+     * Expected POST variables, all of them optional:
+     *     fixedRecipient - screen name of the only recipient
+     *     presetRecipients[] - screen names and e-mail addresses that were suggested
+     *     recipients - text with e-mail addresses
+     *     friends[] and friendSet - see XG_FriendPickerHelper
+     *
+     * @param $known array  screen names of people who may be written to in any case, because they have taken part in the conversation
+     * @return array  screen names and e-mail addresses; entries that are neither
+     */
+    public static function recipientsFromForm($known = array()) {
+        XG_App::includeFileOnce('/lib/XG_ValidationHelper.php');
+        $isText = static fn ($value) => is_string($value) && trim($value) !== '';
+        $entries = array_merge(array_filter(array($_POST['fixedRecipient'] ?? null), $isText), array_filter((array) ($_POST['presetRecipients'] ?? array()), $isText),
+                self::parseRecipientList((string) ($_POST['recipients'] ?? '')));
+        $profiles = XG_Cache::profiles($entries);
+        $recipients = $rejected = $members = array();
+        foreach ($entries as $entry) {
+            if (XG_ValidationHelper::isValidEmailAddress($entry)) { $recipients[] = $entry; } elseif (is_object($profiles[$entry] ?? null)) { $members[] = $profiles[$entry]->screenName; } else { $rejected[] = $entry; }
+        }
+        $strangers = array_udiff($members, $known, 'strcasecmp');
+        if ($strangers) {
+            XG_App::includeFileOnce('/lib/XG_ContactHelper.php');
+            User::loadMultiple($strangers);
+            $relationships = XG_ContactHelper::getFriendStatusFor(XN_Profile::current()->screenName, $strangers);
+            foreach ($strangers as $screenName) {
+                if (! XG_SecurityHelper::currentUserCanSendMessageTo($screenName, $relationships[$screenName])) { throw new Exception('Not allowed: only friends and administrators can be written to'); }
+            }
+        }
+        $recipients = array_merge($members, $recipients, XG_FriendPickerHelper::chosen());
+        return array(self::uniqueRecipients($recipients, XG_Cache::profiles($recipients)), $rejected);
+    }
+
+    /** Splits a text with names or addresses. */
     protected static function parseRecipientList($list) {
         $results = array();
         foreach (preg_split('@[\s,;]+@u', $list) as $recipient) {
@@ -638,100 +444,4 @@ class Profiles_MessageHelper {
         }
     }
 
-    /**
-     * determine the total number of recipients from the friendlist
-     *
-     * POST variables:
-     * - friendSet/screenNamesIncluded/screenNamesExcluded
-     *
-     * @return integer  the number of recipients from the friendlist
-     */
-    public static function processFriendListRecipients($vars = array()) {
-        $json = new NF_JSON(SERVICES_JSON_LOOSE_TYPE);
-
-        $screenNamesExcluded = array();
-        $screenNamesIncluded = mb_strlen($vars['screenNamesIncluded']) ?
-                                    $json->decode($vars['screenNamesIncluded']) :
-                                    array();
-        $numSelectedFriends = xg_count($screenNamesIncluded);
-        if (strlen($vars['friendSet'])) {   /** @non-mb */
-            W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-            $screenNamesExcluded = mb_strlen($vars['screenNamesExcluded']) ?
-                                    $json->decode($vars['screenNamesExcluded']) :
-                                    array();
-
-            $numFriendsFromList = Index_MessageHelper::numberOfFriendsOnNetwork(XN_Profile::current()->screenName);
-            $numSelectedFriends += ($numFriendsFromList - xg_count($screenNamesExcluded));
-        }
-
-        return array('screenNamesIncluded' => $screenNamesIncluded,
-                     'screenNamesExcluded' => $screenNamesExcluded,
-                     'numSelectedFriends' => $numSelectedFriends,
-                     'numFriendsFromList' => $numFriendsFromList);
-    }
-
-    /**
-     * generate a complete recipient list from a variety of fields specifying recipients; if an email address maps
-     * to a friend that has already been selected, it will be removed from the list of recipients (BAZ-9823)
-     *
-     * @param vars Array  $_POST variables
-     * @param friendListData Array  pre-processed friendList data
-     *
-     * Possible POST variables:
-     * - fixedRecipients :: one or more recipients which the sender cannot remove (screenName or email)
-     * - presetRecipients :: one or more pre-determined recipients which the sender can remove (screenName or email)
-     * - recipients :: additional email addresses, which the sender can specify (email)
-     * - friendSet :: friend selector friends
-     *
-     * @return Array(Array(string), Array(string))  an array containing a unique list of recipients and a list of rejected email addresses
-     */
-    public static function buildMessageRecipientList($vars, $friendListData = array()) {
-        $expandedList = array();
-        $fixedRecipients = trim($vars['fixedRecipients']);
-        if (mb_strlen($fixedRecipients)) {
-            $expandedList = array_merge((array) $expandedList, preg_split('/\s*,\s*/u', $fixedRecipients));
-        }
-        $presetRecipients = trim($vars['presetRecipients']);
-        if (mb_strlen($presetRecipients)) {
-            $expandedList = array_merge((array) $expandedList, preg_split('/\s*,\s*/u', $presetRecipients));
-        }
-        // expand friend selector set
-        if (array_key_exists('friendSet', (array) $vars)) {
-            $expandedList = array_merge((array) $expandedList, (array) $friendListData['screenNamesIncluded']);
-
-            if (strlen($vars['friendSet'])) {   /** @non-mb */
-                W_Cache::getWidget('main')->includeFileOnce('/lib/helpers/Index_MessageHelper.php');
-
-                // messaging only supports friends on network - ignore actual friendSet value
-                $friendData = Index_MessageHelper::instance()->friendsOnNetwork(XN_Profile::current()->screenName, 0, $friendListData['numFriendsFromList']);
-                $screenNames = Index_MessageHelper::instance()->removeAllFriendsOptOuts(array_diff_key((array) User::screenNames($friendData['profiles']), array_flip((array) $friendListData['screenNamesExcluded'])));
-                $expandedList = array_merge((array) $expandedList, (array) $screenNames);
-            }
-        }
-
-        $additionalRecipients = trim($vars['recipients']);
-        $rejectedEmailRecipients = array();
-        if (mb_strlen($additionalRecipients)) {
-            $emailAddresses = self::parseRecipientList($additionalRecipients);
-            $emailProfiles = XG_Cache::profiles($emailAddresses);
-
-            // BAZ-9823 check will use this hash of existing recipient screenNames
-            $screenNameRecipients = array_flip($expandedList);
-
-            XG_App::includeFileOnce('/lib/XG_ValidationHelper.php');
-            foreach ($emailAddresses as $recipient) {
-                // must only be email addresses - exclude screenNames
-                if (XG_ValidationHelper::isValidEmailAddress($recipient)) {
-                    if (is_null($emailProfiles[$recipient]) ||
-                        (! is_null($emailProfiles[$recipient]) && ! array_key_exists($emailProfiles[$recipient]->screenName, $screenNameRecipients))) {
-                        $expandedList[] = $recipient;
-                    }
-                } else {
-                    $rejectedEmailRecipients[] = $recipient;
-                }
-            }
-        }
-
-        return array(array_unique($expandedList), array_unique($rejectedEmailRecipients));
-    }
 }

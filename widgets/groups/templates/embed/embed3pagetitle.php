@@ -13,6 +13,9 @@ $menu = Groups_HtmlHelper::subMenu($this->_widget,'none');
 	<a href="<?= xnhtmlentities($this->_buildUrl('invitation','new', array('groupId' => $this->group->id))) ?>" class="desc add"><?= xg_html('INVITE_MORE_PEOPLE') ?></a>
 <?php }?>
     </li>
+<?php if (! Group::isPrivate($this->group) && Groups_SecurityHelper::currentUserCanSeeShareLinks($this->group)) { ?>
+    <li class="right"><?= XG_ShareHelper::menu($this->_buildUrl('group', 'show', array('id' => $this->group->id)), $this->group->title, array('id' => $this->group->id, 'image' => Group::iconUrl($this->group, 1200))) ?></li>
+<?php } ?>
 </ul>
 <?php
     $contributor = XG_Cache::profiles($this->group->contributorName);

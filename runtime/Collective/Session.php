@@ -93,8 +93,8 @@ final class Collective_Session {
         return Collective_Db::value('SELECT COUNT(*) FROM {attempt} WHERE action = ? AND subject = ? AND happened > ?', array($action, self::subject($subject), time() - $seconds)) >= $limit;
     }
 
-    public static function recordAttempt(string $action, string $subject): void {
-        Collective_Db::insert('attempt', array('action' => $action, 'subject' => self::subject($subject), 'happened' => time()));
+    public static function recordAttempt(string $action, string $subject, int $times = 1): void {
+        for ($i = 0; $i < $times; $i++) { Collective_Db::insert('attempt', array('action' => $action, 'subject' => self::subject($subject), 'happened' => time())); }
         if (random_int(1, 100) === 1) { Collective_Db::exec('DELETE FROM {attempt} WHERE happened < ?', array(time() - 86400)); }
     }
 

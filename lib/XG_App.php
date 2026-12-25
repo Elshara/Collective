@@ -1417,7 +1417,7 @@ class XG_App extends XG_ConfigCachingApp {
         if (preg_match('/^(Not allowed|Permission denied|Forbidden|Not (signed|logged) in|Not a member|Not contact list owner|You must be a member|You( a|\')re not allowed|This person cannot)/', $message)) { return 403; }
         // Usually an address with the ID of something that has been deleted
         if ($e instanceof XN_Exception) { return 404; }
-        if (preg_match('/^(Not an? |No [\w ]+ (specified|supplied|found)|Nothing specified|Missing |Empty |Invalid |Expected |Unknown |Error loading |Couldn\'t find |Couldn\'t load |(Track|Playlist|Group) (not found|deleted))/i', $message)) { return 404; }
+        if (preg_match('/^(Not an? |No [\w ]+ (specified|supplied|found)|Nothing specified|Missing |No such |Empty |Invalid |Expected |Unknown |Error loading |Couldn\'t find |Couldn\'t load |(Track|Playlist|Group) (not found|deleted))/i', $message)) { return 404; }
         return null;
     }
 
