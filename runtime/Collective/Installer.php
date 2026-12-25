@@ -130,13 +130,14 @@ final class Collective_Installer {
         elseif (strlen((string) $input['password']) > XN_Profile::LONGEST_PASSWORD) { $problems['password'] = 'The password is too long.'; }
         list($database, $problem) = self::database($input['db'] ?? array());
         if ($problem !== null) { $problems['db'] = $problem; }
-        elseif (self::hasNetwork()) { $problems['db'] = 'This database already contains a network. Enter another table prefix to keep both, or an empty database.'; }
+        elseif (self::hasNetwork() && ! self::wasInterrupted($database)) { $problems['db'] = 'This database already contains a network. Enter another table prefix to keep both, or an empty database.'; }
         if ($problems) { return $problems; }
 
         $old = Collective_Config::get('secret');
-        Collective_Config::save(array('installed' => false, 'db' => $database, 'url' => strtolower($url),
+        Collective_Config::save(array('installed' => false, 'started' => true, 'db' => $database, 'url' => strtolower($url),
                 'secret' => is_string($old) && strlen($old) >= 32 ? $old : Collective_Crypto::token(32), 'cron_key' => Collective_Crypto::token(18)));
         Collective_Schema::install();
+        Collective_Db::exec('DELETE FROM {account}'); // of an attempt that was interrupted
         Collective_Settings::forget();
         foreach (array('app.id' => 'n' . bin2hex(random_bytes(6)), 'app.name' => trim($input['name']), 'app.created' => time(), 'app.online' => 'Y', 'code.version' => COLLECTIVE_VERSION) as $name => $value) {
             Collective_Settings::set($name, $value);
@@ -148,8 +149,13 @@ final class Collective_Installer {
         if ($result !== true) { return array('email' => implode(' ', (array) $result)); }
         Collective_Settings::set('app.owner', $owner->screenName);
         self::setDefaults($input);
-        Collective_Config::save(array('installed' => true));
+        Collective_Config::save(array('installed' => true, 'started' => false));
         return array();
+    }
+
+    /** Whether an earlier attempt with the same database did not get to its end, for example because the host stopped it. */
+    private static function wasInterrupted(array $database): bool {
+        return Collective_Config::get('started') === true && Collective_Config::get('db.dsn') === $database['dsn'] && Collective_Config::get('db.prefix') === $database['prefix'];
     }
 
     /** Stores the time zone and the language in the settings of the main widget. */

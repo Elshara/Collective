@@ -35,28 +35,28 @@ class XG_LanguageHelper {
      * @var array
      */
     protected static $nonCustomLocalesAndNames = array(
-            'en_US' => 'English (U.S.)',
-            'en_GB' => 'English (British)',
+            'en_US' => 'English (US)',
+            'en_GB' => 'English (UK)',
             'es_AR' => 'Español (Argentina)',
             'es_ES' => 'Español (España)',
-            'fr_CA' => 'Français',
+            'fr_CA' => 'Français (Canada)',
             'pt_BR' => 'Português (Brasil)',
-            'zh_CN' => '简体中文（China）',
-            'nl_NL' => 'Nederlands (Nederlands)',
+            'zh_CN' => '简体中文 (中国)',
+            'nl_NL' => 'Nederlands (Nederland)',
         	'it_IT' => 'Italiano (Italia)',
         	'de_DE' => 'Deutsch (Deutschland)',
-            'cs_CZ' => 'Czech (Czech Republic)',
-            'sv_SE' => 'Svensk (Sverige)',
+            'cs_CZ' => 'Čeština (Česko)',
+            'sv_SE' => 'Svenska (Sverige)',
             'fi_FI' => 'Suomi (Suomi)',
             'no_NO' => 'Norsk (Norge)',
-            'el_GR' => 'Ελληνικα (Ελλαδα) ',
-            'pl_PL' => 'Polski (Polska) ',
-            'ko_KR' => '한국 (한국)',
-            'zh_TW' => '正體字',
-			'bg_BG' => 'Български (Република България)',
-			'hu_HU' => 'Magyar (Magyar Köztársaság)',
+            'el_GR' => 'Ελληνικά (Ελλάδα)',
+            'pl_PL' => 'Polski (Polska)',
+            'ko_KR' => '한국어 (대한민국)',
+            'zh_TW' => '繁體中文 (台灣)',
+			'bg_BG' => 'Български (България)',
+			'hu_HU' => 'Magyar (Magyarország)',
 			'ja_JP' => '日本語 (日本)',
-			'ro_RO' => 'Română  (România)',
+			'ro_RO' => 'Română (România)',
 			'sk_SK' => 'Slovenčina (Slovensko)',
      );
 
@@ -67,8 +67,7 @@ class XG_LanguageHelper {
      */
     public static function nonCustomLocalesAndNames() {
         asort(self::$nonCustomLocalesAndNames);
-        self::$nonCustomLocalesAndNames;
-        return(self::$nonCustomLocalesAndNames);
+        return self::$nonCustomLocalesAndNames;
     }
 
     /**

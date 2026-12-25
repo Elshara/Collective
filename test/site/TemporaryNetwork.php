@@ -11,6 +11,30 @@ class TemporaryNetwork {
 
     /** @return array  url, and e-mail and password of the owner */
     public function start() {
+        $url = $this->prepare();
+        $this->install($url);
+        $this->serve();
+        return array('url' => $url, 'email' => self::EMAIL, 'password' => self::PASSWORD);
+    }
+
+    /** Serves the program before it has been installed. @return string  its address */
+    public function startWithoutInstalling() {
+        $url = $this->prepare();
+        $this->serve();
+        return $url;
+    }
+
+    /** Returns the settings that the installer has written. */
+    public function config() {
+        return is_file($this->directory . '/config.php') ? include $this->directory . '/config.php' : array();
+    }
+
+    /** Path of the folder with the settings */
+    public function directory() {
+        return $this->directory;
+    }
+
+    private function prepare() {
         $this->directory = sys_get_temp_dir() . '/collective-site-' . bin2hex(random_bytes(6));
         mkdir($this->directory . '/xn_volatile', 0700, true);
         mkdir($this->directory . '/files', 0700);
@@ -18,10 +42,7 @@ class TemporaryNetwork {
         $this->port = self::freePort();
         $this->environment = array('COLLECTIVE_CONFIG' => $this->directory . '/config.php', 'COLLECTIVE_FILES' => $this->directory . '/files', 'PHP_CLI_SERVER_WORKERS' => '4')
                 + array_filter(getenv(), 'is_string');
-        $url = "http://127.0.0.1:$this->port";
-        $this->install($url);
-        $this->serve();
-        return array('url' => $url, 'email' => self::EMAIL, 'password' => self::PASSWORD);
+        return "http://127.0.0.1:$this->port";
     }
 
     /** In a process of its own, so that the tests do not share any state with the network. */

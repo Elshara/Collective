@@ -7,6 +7,7 @@ RewriteEngine On
 # Only these three files may be executed, and nobody may read source code, settings or hidden files.
 # Everything that is not a public file is answered by index.php, which shows the "not found" page if need be.
 RewriteRule ^(?:index|install|cron)\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^\.well-known/ - [L]
 RewriteRule (?:^|/)\. index.php [L]
 RewriteRule \.(?:php\d?|phtml|phar|inc|cgi|pl|py|sh|sql|log|ini|lock|md)(?:$|/) index.php [L,NC]

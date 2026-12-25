@@ -6,6 +6,14 @@ final class Collective_Front {
 
     /** Answers a request for index.php, which is every request that is not for a file. */
     public static function run(): void {
+        if (strtok((string) ($_SERVER['REQUEST_URI'] ?? ''), '?') === '/collective-rewrite-test') {
+            // The installer asks for this address to see whether the rules in .htaccess work
+            header('Content-Type: text/plain');
+            header('Cache-Control: no-store');
+            header('X-Robots-Tag: noindex');
+            echo 'rewriting works';
+            return;
+        }
         if (! Collective_Config::installed()) { self::notInstalled(); return; }
         Collective_Request::prepare();
         $path = $_SERVER['PATH_INFO'];
@@ -22,8 +30,7 @@ final class Collective_Front {
 
     private static function notInstalled(): void {
         if (is_file(NF_APP_BASE . '/install.php')) {
-            $directory = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
-            header('Location: ' . $directory . '/install.php', true, 302);
+            header('Location: ' . Collective_Installer::directory() . '/install.php', true, 302);
             header('Cache-Control: no-store');
             return;
         }
