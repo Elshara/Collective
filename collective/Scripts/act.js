@@ -1,6 +1,7 @@
 // Sends a form without leaving the page, and shows what has changed: new numbers, new posts, what is gone.
 import load from './load.js';
 import mark from './mark.js';
+import pack from './pack.js';
 import put from './put.js';
 import refresh from './refresh.js';
 import t from './t.js';
@@ -20,7 +21,7 @@ export default function act(form) {
       if (form.uploads?.size) { tell(t('Sent as soon as the files have arrived.')); await Promise.allSettled([...form.uploads]); }
       const body = new FormData(form);
       if (event.submitter?.name) body.set(event.submitter.name, event.submitter.value);
-      answer = await load(form.getAttribute('action'), { body });
+      answer = await load(form.getAttribute('action'), { body: pack(body) });
     } catch { /* load() has said what is wrong */ }
     form.removeAttribute('aria-busy');
     button?.removeAttribute('aria-busy');

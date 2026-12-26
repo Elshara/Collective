@@ -16,5 +16,7 @@ return function (Idea $idea): array {
         $values[$name] = $value;
     }
     if ($idea->gate && isset($values['audience'])) { $values['audience'] = ''; } // nobody has chosen it for this one
+    $kind = $idea->word();
+    if ($kind?->can('values')) { $values = $kind->values($idea, $values); }
     return $values;
 };

@@ -27,7 +27,7 @@ abstract class Words {
         $facts = Reader::facts($folder, $name);
         if ($own = static::made()[$name] ?? null) {
             // Something that people have added, or their changes to something that exists
-            if (isset($own['fields'])) { $own['fields'] = Field::merge($facts['fields'] ?? [], $own['fields']); }
+            if (isset($own['fields'])) { $own['fields'] = Field::merge($facts['fields'] ?? [], $own['fields'], true); }
             $facts = array_filter($own, static fn ($value) => $value !== null && $value !== '') + ($facts ?? []);
         }
         return $facts === null ? null : self::$words[$folder][$name] = new Word($folder, $name, $facts);

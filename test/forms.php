@@ -23,6 +23,10 @@ final class Hand {
     public array $files = [];
     /** Answers for some entries, name => value. */
     public array $knows = [];
+    /** How many names have been made up: each can be used only once. */
+    private int $names = 0;
+    /** The address of an idea that can be chosen. */
+    public string $idea = '';
 
     /** Returns what is sent for the form, name => value. $choices says which answer to take where there are several. */
     public function fill(Visitor $visitor, DOMElement $form, array $choices = []): array {
@@ -82,15 +86,15 @@ final class Hand {
             $kind === 'colour' => '#2f6f4e',
             $kind === 'tags' => 'roses, how to',
             $kind === 'people', $kind === 'person' => '@ben',
-            $kind === 'name' => 'some-name',
+            $kind === 'idea', $kind === 'ideas' => $this->idea,
+            $kind === 'name' => 'some-name-' . ++$this->names,
             $kind === 'icon' => 'leaf',
             $kind === 'emoji' => '🌹',
             $kind === 'duration' => '1:30',
             $kind === 'formula' => '2 + 3',
             $kind === 'place' => '',
-            $kind === 'structure', $kind === 'fields' => '[{"name":"size","title":"Size","type":"number"}]',
-            $kind === 'conditions' => '[["title","has","roses"]]',
-            $kind === 'steps', $kind === 'trigger', $kind === 'blocks', $kind === 'weights', $kind === 'view' => '{"a":1}',
+            $kind === 'steps', $kind === 'trigger', $kind === 'blocks' => '{"a":1}',
+            $part === 'field' && str_contains($name, '[when]') => 'Roses & <thorns> "title"',
             $kind === 'language' => 'it',
             $part === 'address' => '/photos',
             $type === 'textarea' => "Red & <white>\nYellow \"ones\"",
@@ -139,6 +143,7 @@ $checks = 0;
 $problems = [];
 $hand = new Hand();
 $hand->files = files_in("$place->folder/private/samples");
+$hand->idea = $world['product']->url();
 
 /** Somebody whose browser is signed in. */
 $visitors = [];
@@ -158,6 +163,35 @@ $values = static fn (Collective\Idea $idea) => array_diff_key(array_intersect_ke
 // Some kinds are only made inside of others
 $places = ['course' => $world['course'], 'project' => Collective\make('project', ['title' => 'A pond', 'text' => ''])];
 
+// A kind that somebody has made, with one field of every type there is. It is filled in below like all the others.
+if (! $wanted || in_array('own', $wanted, true)) try {
+    $olivia = $as('olivia');
+    $olivia->open('/do/publish?kind=kind');
+    $hand->knows = ['title' => 'Own', 'plural' => 'Owns', 'name' => 'own'];
+    $sent = $hand->fill($olivia, $olivia->form('/do/publish'));
+    $rows = count(array_filter(array_keys($sent), static fn ($name) => preg_match('/^fields\[\d+\]\[name\]$/', $name))) - 1;
+    // The rows of the program stay as they are; the empty one at the end makes room for as many as there are types
+    $sent = array_filter($sent, static fn ($name) => ! str_starts_with($name, 'fields['), ARRAY_FILTER_USE_KEY);
+    $n = $rows;
+    foreach (array_merge(...array_values(Collective\Field::types())) as $type => $title) {
+        $row = ['title' => "$title!", 'type' => $type] + match (true) {
+            in_array($type, ['choice', 'choices', 'pick'], true) => ['options' => "s = Small\nl = Large\nSomething else"],
+            $type === 'formula' => ['formula' => '{number} * 2'],
+            in_array($type, ['rows', 'group'], true) => ['fields][0][title' => 'What', 'fields][1][title' => 'How many', 'fields][1][type' => 'number', 'fields][2][title' => 'Which', 'fields][2][type' => 'choice', 'fields][2][options' => "One\nOther"],
+            default => [],
+        };
+        foreach ($row as $fact => $value) { $sent["fields[$n][$fact]"] = $value; }
+        $n++;
+    }
+    $olivia->post('/do/publish', $sent, null); // with scripts, there can be as many rows as somebody wants
+    $checks++;
+    if ($olivia->status !== 200) { $wrong('own', "a kind with every type of field cannot be made: status $olivia->status: " . $told($olivia)); }
+    $fresh();
+    $made = Collective\Idea::called('kind', 'own');
+    $checks++;
+    if (count((array) $made?->fields) !== $n - $rows) { $wrong('own', count((array) $made?->fields) . ' of ' . ($n - $rows) . ' fields have arrived'); }
+} catch (Throwable $e) { $wrong('own', get_class($e) . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine()); }
+
 // Every kind that somebody can post ------------------------------------------------------------------------------------------------
 foreach (Collective\Kinds::all() as $name => $kind) {
     if ($name === 'any' || $kind->group === 'building' && ! ($kind->facts['on'] ?? true) || $wanted && ! in_array($name, $wanted, true) || in_array($kind->group, ['inner', 'people'], true) && $name !== 'space') { continue; }
@@ -168,9 +202,11 @@ foreach (Collective\Kinds::all() as $name => $kind) {
         $olivia->open($address, null);
         if ($olivia->status !== 200) { $wrong($name, "the form has the status $olivia->status: " . $told($olivia)); continue; }
         $form = $olivia->form('/do/publish');
+        $checks++;
+        if ($olivia->find('//*[@data-new]//*[@required]')) { $wrong($name, 'an empty row would keep a browser from sending the form'); }
         // Where one answer decides about others, every one is tried
         $steers = [];
-        foreach ($olivia->find('//*[@data-when]') as $one) { foreach (json_decode($one->getAttribute('data-when'), true) ?: [] as $condition) { $steers[$condition[0]] = true; } }
+        foreach ($olivia->find('//*[@data-when]') as $one) { foreach (json_decode($one->getAttribute('data-when'), true) ?: [] as $condition) { if (! str_contains($condition[0], '[')) { $steers[$condition[0]] = true; } } }
         $ways = [[]];
         foreach (array_keys($steers) as $steer) {
             $options = [];
@@ -201,7 +237,7 @@ foreach (Collective\Kinds::all() as $name => $kind) {
                 if (! $has) { $wrong($title, "there is no entry for “{$field->name}” ({$field->type()->name})"); continue; }
                 if (! $field->applies($values($idea) + $way) || in_array($field->name, ['place', 'audience'], true)) { continue; }
                 $value = $idea->{$field->name};
-                if ($value === null || $value === '' || $value === []) { $wrong($title, "“{$field->name}” ({$field->type()->name}) has not arrived, although it was sent: " . mb_strimwidth(json_encode(array_intersect_key($sent, array_flip($has)), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 200, '…')); }
+                if (($value === null || $value === '' || $value === []) && array_filter(array_intersect_key($sent, array_flip($has)), static fn ($one) => $one !== '')) { $wrong($title, "“{$field->name}” ({$field->type()->name}) has not arrived, although it was sent: " . mb_strimwidth(json_encode(array_intersect_key($sent, array_flip($has)), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 200, '…')); }
             }
             // Only looking and saving changes nothing
             $was = $values($idea);
@@ -262,7 +298,7 @@ $cases = [
     'solved' => static fn () => ['ben', $one('comment', ['parent' => $one('question', ['title' => 'How deep?'], 'ben'), 'text' => '<p>Two spades.</p>'], 'ada'), []],
     'split' => static function () use ($one, $people) { $topic = $one('topic', ['title' => 'Slugs and snails'], 'ben'); return ['cora', $one('comment', ['parent' => $topic, 'text' => '<p>Slugs!</p>'], 'ada') . ',' . $one('comment', ['parent' => $topic, 'text' => '<p>Snails!</p>'], 'ben'), []]; },
     'switch_kind' => static fn () => ['cora', 0, ['kind' => 'faq']],
-    'undo' => static function () use ($one, $people) { $id = $one('post', ['title' => 'Before'], 'ben'); Collective\Person::current($people['ben']); Collective\Action::run('tag', Collective\Idea::get($id), ['add' => ['after']]); return ['ben', 0, [], '/do/undo?step=' . (int) Collective\Db::value('SELECT MAX(id) FROM {history} WHERE idea = ?', [$id])]; },
+    'undo' => static function () use ($one, $people) { $id = $one('article', ['title' => 'Before'], 'ben'); Collective\Person::current($people['ben']); Collective\Action::run('tag', Collective\Idea::get($id), ['add' => ['after']]); return ['ben', 0, [], '/do/undo?step=' . (int) Collective\Db::value('SELECT MAX(id) FROM {history} WHERE idea = ?', [$id])]; },
     'give' => static fn () => ['ada', $one('note', ['title' => 'For Ben'], 'ada'), ['person' => '@ben']],
     'suspend' => static fn () => ['cora', Collective\person_called('gwen')->id, []],
     'delete_account' => static function () { Collective\Db::update('account', ['password' => password_hash('daisies and tulips', PASSWORD_DEFAULT)], ['screen_name' => 'fumi']); return ['fumi', 0, []]; },

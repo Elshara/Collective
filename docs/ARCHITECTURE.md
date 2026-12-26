@@ -81,6 +81,25 @@ finally from the word `any`.
 
 Owners and members add words on the screen, without code: a kind of content, a view, an automation, a role. Those are
 stored as ideas, in the same format as the files, so they can be copied, shared, exported and given to other networks.
+Whoever changes a kind that comes with the network keeps only the differences; everything else still gets better with a
+new version.
+
+A kind can have these functions, each in a file of its folder:
+
+| Function | What it says |
+|---|---|
+| `inside($idea, $isWhole)` | what stands inside the card, below the text |
+| `more($idea)` | what stands on the page of the idea, below the card |
+| `describes($idea, $full)` | what search engines are told |
+| `closed($idea, $person)` | whether nobody can take part any more |
+| `values($idea, $values)` | what the form begins with |
+| `derive($idea)` | what follows from the answers, before they are kept |
+| `goes($idea)` | where somebody is led who has just made one |
+
+**Fields** are the smallest parts. A type of field can read, show, ask, find and describe a value, and all other types
+are built from these: a list with several fields asks other fields once for each row, conditions and the fields of a kind
+are such lists. A few names are not free for fields of one's own, because the page or the program uses them; the form
+finds another one by itself (`Field/taken.php`).
 
 ## Reading and writing a function
 

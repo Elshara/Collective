@@ -2,14 +2,20 @@
 namespace Collective;
 
 /**
- * Shows the rows as a table.
+ * Shows a table with the columns that are filled in, or the values below each other if there is only one.
  *
- *     $field = new Field('stops', ['type' => 'rows', 'fields' => ['name' => ['title' => 'Name']]]);
- *     str_contains($field->show([['name' => 'Rome']]), '<td>Rome</td>')  →  true
+ *     $field = new Field('stops', ['type' => 'rows', 'fields' => ['town' => ['title' => 'Town'], 'days' => ['type' => 'number', 'title' => 'Days']]]);
+ *     (string) $field->show([['town' => 'Rome', 'days' => 2]])  →  '<div class="wide"><table><thead><tr><th scope="col">Town</th><th scope="col">Days</th></tr></thead><tbody><tr><td>Rome</td><td>2</td></tr></tbody></table></div>'
+ *     (string) $field->show([['town' => 'Rome'], ['town' => 'Oslo']])  →  '<ul><li>Rome</li><li>Oslo</li></ul>'
+ *     (string) $field->show(null)  →  ''
  */
 return function (Field $field, mixed $value, ?Idea $idea = null): Html {
-    $rows = array_values(array_filter((array) $value, 'is_array'));
+    $rows = $field->open($value);
     if (! $rows) { return Html::raw(''); }
-    $fields = array_filter($field->fields($rows[0]), static fn ($one) => array_filter(array_column($rows, $one->name), static fn ($of) => $of !== null && $of !== '') !== []);
-    return Html::div(['class' => 'sheet'], Html::table(Html::thead(Html::tr(array_map(static fn ($one) => Html::th(t((string) $one->title), ['scope' => 'col']), array_values($fields)))), Html::tbody(array_map(static fn ($row) => Html::tr(array_map(static fn ($one) => Html::td(isset($row[$one->name]) ? $one->show($row[$one->name], $idea) : null), array_values($fields))), $rows))));
+    $isFilled = static fn ($value) => $value !== null && $value !== '' && $value !== [];
+    $fields = array_values(array_filter($field->fields($rows[0]), static fn ($one) => ! $one->type()->is('hidden') && array_filter(array_column($rows, $one->name), $isFilled)));
+    $cell = static fn (Field $one, array $row) => $isFilled($row[$one->name] ?? null) ? $one->show($row[$one->name], $idea) : null;
+    if (count($fields) === 1) { return Html::ul(array_map(static fn ($row) => Html::li($cell($fields[0], $row)), array_values(array_filter($rows, static fn ($row) => $isFilled($row[$fields[0]->name] ?? null))))); }
+    return Html::div(['class' => 'wide'], Html::table(Html::thead(Html::tr(array_map(static fn ($one) => Html::th(t((string) ($one->title ?? $one->name)), ['scope' => 'col']), $fields))),
+        Html::tbody(array_map(static fn ($row) => Html::tr(array_map(static fn ($one) => Html::td($cell($one, $row)), $fields)), $rows))));
 };

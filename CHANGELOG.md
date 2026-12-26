@@ -4,6 +4,15 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Kinds of content of one's own, with a form instead of code.** A new kind, such as "Recipe", asks what it is called and
+  what is asked: each question is one line that opens when it is needed. It can be a text, a choice, a number, a date,
+  files, people, a formula, or a list with several fields, such as ingredients with their amounts, and it can depend on
+  another answer. The kind has its own list and address at once: `/recipes`. The kinds that come with the network can be
+  changed in the same way: questions renamed, left out, put in another order, added.
+* **One type of list instead of several.** Ingredients, the questions of a quiz, the fields of a kind, conditions and what
+  counts in a measure are all the same list now, with the same buttons and the same keys.
+* **Long forms arrive whole.** PHP says nothing when it drops what comes after the first thousand fields. Scripts put them
+  into one now; without scripts, the network says so instead of keeping half of it.
 * **Every form has been filled in and sent**, the way a browser without scripts does it: for all kinds of ideas, with every
   answer that decides about others, and for all actions, more than a thousand checks. It found forms that could not work
   in a browser: the page used some words for itself ("from", "view") and took them away from fields with the same name, so

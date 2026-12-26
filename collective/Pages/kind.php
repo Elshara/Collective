@@ -21,6 +21,7 @@ return ['title' => 'Ideas', 'inner' => true, 'keep' => 60, 'view' => static func
     $page->isIndexed = ! array_diff_key($page->query, ['page' => 0]);
     $page->address = $view->address(['page' => $view->page > 1 ? $view->page : null, 'words' => null, 'sort' => null, 'where' => null, 'display' => null, 'group' => null]);
     if ($person->may('publish', Idea::make($kind->name, [], $person))) { $page->buttons[] = Html::a(['href' => "/do/publish?kind=$kind->name", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), $kind->called('New')); }
+    if ($person->may('change_kind') && $kind->group !== 'inner') { $page->buttons[] = Html::a(['href' => "/do/change_kind?kind=$kind->name", 'class' => 'button plain round', 'aria-label' => t('Fields of {kind}', ['kind' => $kind->called('many')])], Icon::show('settings-2')); }
     if ($view->page === 1 && ! $view->chosen) { $page->beside = Suggest::around($kind); }
     return $view->show();
 }];

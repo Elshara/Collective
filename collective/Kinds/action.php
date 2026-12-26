@@ -1,5 +1,6 @@
 <?php
-return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'An action of your own that people can click, such as "I have tried it" or "Ask for a quote"', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'group' => 'building', 'inner' => true, 'replies' => false, 'reactions' => false,
+/** Not offered until a click leads to something: a connection of its own that can be read from both ends (see docs/ROADMAP.md, 46). */
+return ['title' => 'Button', 'on' => false, 'plural' => 'Buttons', 'about' => 'An action of your own that people can click, such as "I have tried it" or "Ask for a quote"', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'group' => 'building', 'inner' => true, 'replies' => false, 'reactions' => false,
     'fields' => [
         'title' => ['title' => 'Words on the button', 'required' => true],
         'after' => ['type' => 'line', 'title' => 'Words after somebody has clicked it', 'help' => 'For example "Tried"', 'order' => 2],

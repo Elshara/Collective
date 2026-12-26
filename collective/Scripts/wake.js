@@ -5,12 +5,16 @@ import when from './when.js';
 
 const awake = new WeakSet();
 
-export default function wake(part) {
+export default async function wake(part) {
   for (const element of part.querySelectorAll('[data-only="with-script"]')) element.hidden = false;
-  for (const element of [part, ...part.querySelectorAll('[data-does]')]) {
-    if (!element.dataset?.does || awake.has(element)) continue;
-    awake.add(element);
-    for (const name of element.dataset.does.split(' ')) import(`./${name}.js`).then(script => script.default(element)).catch(error => console.error(`${name}:`, error));
-  }
   for (const form of new Set([...part.querySelectorAll('[data-when]')].map(row => row.closest('form')))) if (form) when(form);
+  const asleep = [part, ...part.querySelectorAll('[data-does]')].filter(element => element.dataset?.does && !awake.has(element));
+  for (const element of asleep) awake.add(element);
+  const start = async (element, name) => {
+    try { (await import(`./${name}.js`)).default(element); } catch (error) { console.error(`${name}:`, error); }
+  };
+  const does = element => element.dataset.does.split(' ');
+  // Rows are copied to make more of them. So they come first, the outer ones before the inner ones, while nothing in them has changed yet.
+  for (const element of asleep.filter(one => does(one).includes('rows'))) await start(element, 'rows');
+  for (const element of asleep) for (const name of does(element)) if (name !== 'rows') start(element, name);
 }

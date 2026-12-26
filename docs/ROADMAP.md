@@ -476,7 +476,8 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | Actions for one idea, for many, or for everything that a filter finds; large jobs go on in the background |
 | ✅ | Permissions for each action, each role and each kind of content, for the network and for each space |
 | ✅ | People: roles, invitations, approval, suspension until a date, reports, history of everything |
-| ✅ | Own kinds of content, reactions, roles, actions and views without code |
+| ✅ | Own kinds of content, reactions, roles and views without code: each question is a line that opens when it is needed, with lists inside lists, and questions that depend on other answers |
+| ✅ | One type for all lists of entries, on which the questions of a kind, conditions and measures are built as well |
 | ✅ | Import and export of everything, as table, as data, as web page, as folders of texts and as e-book |
 | ✅ | A whole network can move: people, spaces, contents, memberships, likes, settings, own kinds; addresses stay the same |
 | 🧭 | **One way of holding things together** (45): album, folder, collection and project become templates of the same thing, which can hold copies as well as references, in any order, with or without steps |

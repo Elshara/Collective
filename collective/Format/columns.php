@@ -16,7 +16,7 @@ return function (array $kinds, bool $hasMails = false): array {
     $columns = ['id', 'kind', 'title', 'text', 'url', 'person', 'place', 'tags', 'state', 'audience', 'language', 'published', 'changed', 'replies', 'reactions', 'views'];
     // Photos in an album and lessons in a course keep their place and their order
     if (array_intersect($kinds, array_merge(...array_map(static fn ($word) => (array) $word->holds, array_values(Kinds::all()))))) { array_splice($columns, 7, 0, ['inside', 'position']); }
-    foreach ($kinds as $kind) { foreach (Kinds::exists($kind) ? Field::all($kind) : [] as $name => $field) { if (! $field->auto && ! $field->type()->is('list')) { $columns[] = $name; } } }
+    foreach ($kinds as $kind) { foreach (Kinds::exists($kind) ? Field::all($kind) : [] as $name => $field) { if (! $field->auto) { $columns[] = $name; } } }
     if ($hasMails && in_array('person', $kinds, true)) { $columns[] = 'email'; }
     if (in_array('comment', $kinds, true)) { $columns[] = 'about'; }
     return $known[$key] = array_values(array_unique($columns));

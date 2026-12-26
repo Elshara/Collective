@@ -3,6 +3,7 @@ namespace Collective;
 
 return ['title' => 'Do something', 'open' => true, 'show' => static function (Page $page): mixed {
     $page->isIndexed = false;
+    Input::whole();
     $sent = Input::all();
     $name = strtr((string) ($page->rest[0] ?? Input::text('action')), '-', '_');
     $ids = Action::ideas($sent);

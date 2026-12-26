@@ -27,6 +27,10 @@ return function (Idea $idea): void {
     if ($picture === '' && preg_match('/<img\b[^>]*?\ssrc="([^"]+)"/i', $idea->text, $match)) { $picture = html_entity_decode($match[1]); }
     if ($picture !== '' || $idea->kind !== 'person') { $idea->picture = $picture; }
     $idea->said = Sentence::said($idea->text);
-    $lasts = (int) $idea->word()?->lasts;
+    // What people add to the program has a name in it, which stays when the title changes
+    if ($idea->name === '' && ! $idea->id && in_array($idea->kind, Words::KINDS, true) && class_exists($words = __NAMESPACE__ . '\\' . ucfirst($idea->kind) . 's') && $words::MADE) { $idea->name = Name::free(ucfirst($idea->kind) . 's', $idea->title); }
+    $kind = $idea->word();
+    if ($kind?->can('derive')) { $kind->derive($idea); }
+    $lasts = (int) $kind?->lasts;
     if ($lasts && ! $idea->ends) { $idea->ends = ($idea->published ?: time()) + $lasts; }
 };

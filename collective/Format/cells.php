@@ -33,7 +33,7 @@ return static function (Idea $idea, array $columns): array {
             elseif ($field && $field->type()->is('files')) { $value = implode(' ', array_map(static fn ($file) => (str_starts_with($file['url'], '/') ? Request::origin() : '') . $file['url'], File::list($value))); }
             elseif ($field && $field->type()->is('number') && is_numeric($value)) { $value += 0; }
             elseif ($field && $field->type()->is('moment') && is_numeric($value)) { $value = new \DateTimeImmutable("@$value"); }
-            elseif ($field) { $value = $field->text($value); }
+            elseif ($field) { $value = $field->keeps === 'json' ? $value : $field->text($value); }
         }
         $cells[] = is_scalar($value) || $value instanceof \DateTimeImmutable ? $value : (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }

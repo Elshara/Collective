@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     $html = Install::form(['name' => 'Garden Friends'], ['email' => 'This is needed.']);
  *     [str_contains($html, 'value="Garden Friends"'), str_contains($html, 'id="f-email-problem"'), substr_count($html, '<h1'), str_contains($html, 'https://network.example')]  →  [true, true, 1, true]
- *     preg_match_all('/ required/', $html)  →  4
+ *     preg_match_all('/ required/', $html) - (Install::isFree() ? 0 : 1)  →  4
  */
 return function (array $values = [], array $problems = []): string {
     $found = Checkup::all('before');

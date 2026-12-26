@@ -16,6 +16,14 @@ class Idea extends Folder {
         'replies' => 0, 'reactions' => 0, 'shares' => 0, 'saves' => 0, 'views' => 0, 'followers' => 0, 'members' => 0,
         'rating' => null, 'score' => null, 'latitude' => null, 'longitude' => null, 'origin' => '', 'revision' => 0];
 
+    /**
+     * Names under which the program keeps something for itself in $data. They are no fields, and no field of somebody's own
+     * can have one of them (see Field/taken.php). Any further name of this sort begins with an underscore.
+     */
+    const INNER = ['accepted', 'again', 'allows', 'alone', 'away', 'before', 'begun', 'by', 'came', 'currency', 'deleted', 'digest', 'edited', 'featured', 'fills', 'first', 'groups', 'held', 'hello', 'hidden', 'locked', 'look', 'mail', 'moved',
+        'names', 'notices', 'open', 'passes', 'pinned', 'position', 'quiet', 'reading', 'reminded', 'role', 'rules', 'said', 'second', 'second_used', 'servers', 'shared', 'solution', 'sources', 'spare', 'time_zone', 'until', 'verified', 'was',
+        'ways', 'who', 'why'];
+
     /** "away": would be public, but what it is in cannot be seen at the moment. See inherit.php */
     const STATES = ['public', 'draft', 'waiting', 'scheduled', 'hidden', 'away', 'deleted'];
 

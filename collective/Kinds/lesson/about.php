@@ -6,7 +6,7 @@ return ['title' => 'Lesson', 'plural' => 'Lessons', 'also' => ['unit', 'chapter'
         'video' => ['type' => 'video', 'title' => 'Video', 'show' => 'head', 'order' => 4],
         'text' => ['title' => 'Content'],
         'files' => ['type' => 'files', 'title' => 'Material', 'show' => 'body', 'order' => 30],
-        'quiz' => ['type' => 'list', 'title' => 'Questions at the end', 'order' => 40, 'show' => 'none', 'who' => ['author', 'coauthor', 'guide', 'moderator'], 'fields' => [
+        'quiz' => ['type' => 'rows', 'row_title' => 'One more question', 'title' => 'Questions at the end', 'order' => 40, 'show' => 'none', 'who' => ['author', 'coauthor', 'guide', 'moderator'], 'fields' => [
             'question' => ['type' => 'line', 'title' => 'Question', 'required' => true],
             'answers' => ['type' => 'lines', 'title' => 'Answers', 'help' => 'One in each line; put * before the right ones', 'required' => true],
         ]],

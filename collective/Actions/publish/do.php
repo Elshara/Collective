@@ -23,6 +23,6 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $when = (int) ($values['published'] ?? 0);
     unset($values['state'], $values['published']);
     Idea::publish($idea->set($values), $person, $outcome, false, $state, $when);
-    $outcome->go = $idea->url();
+    $outcome->go = $idea->state === 'public' && $idea->word()->can('goes') ? $idea->word()->goes($idea) : $idea->url();
     return $idea;
 };

@@ -2,17 +2,37 @@
 namespace Collective;
 
 /**
- * Shows the rows, and an empty one at the end. With JavaScript, rows can be added, removed and moved.
+ * Shows the rows, and an empty one where a new one belongs. Rows with more than a few fields are closed and say what is
+ * in them. With JavaScript, rows can be added, removed and moved.
  *
  *     $field = new Field('stops', ['type' => 'rows', 'fields' => ['name' => ['title' => 'Name']]]);
  *     $html = (string) $field->input([['name' => 'Rome']], 'stops');
  *     [str_contains($html, 'name="stops[0][name]"'), str_contains($html, 'name="stops[1][name]"'), str_contains($html, 'value="Rome"')]  →  [true, true, true]
+ *     [str_contains($html, '<details'), str_contains($html, 'aria-label="Remove entry 1"'), substr_count($html, 'data-new')]  →  [false, true, 1]
+ *     $field = new Field('stops', ['type' => 'rows', 'fields' => ['name' => ['title' => 'Name'], 'at' => ['type' => 'time', 'title' => 'Time'], 'who' => ['title' => 'Guide'], 'note' => ['title' => 'Note']]]);
+ *     $html = (string) $field->input([['name' => 'Rome', 'at' => '9:00']], 'stops');
+ *     [substr_count($html, '<details'), substr_count($html, '<details open'), str_contains($html, '<summary id="f-stops-0-says"><span data-says="name">Rome</span>')]  →  [2, 1, true]
  */
 return function (Field $field, mixed $value, string $name, array $attributes = []): Html {
-    $rows = array_values(array_filter((array) $value, 'is_array'));
+    $rows = $field->open($value);
     $most = (int) $field->most;
-    if (count($rows) < $most) { $rows[] = []; }
-    $tools = static fn (int $n) => Html::div(['class' => 'row-tools'], Html::button(['type' => 'button', 'class' => 'round plain small-button', 'data-moves' => 'up', 'aria-label' => t('Move entry {n} up', ['n' => $n])], Icon::show('chevron-up')), Html::button(['type' => 'button', 'class' => 'round plain small-button', 'data-moves' => 'down', 'aria-label' => t('Move entry {n} down', ['n' => $n])], Icon::show('chevron-down')),
-        Html::button(['type' => 'button', 'class' => 'round plain small-button', 'data-drops' => 'row', 'aria-label' => t('Remove entry {n}', ['n' => $n])], Icon::show('close')));
-    return Html::div(['class' => 'rows', 'data-does' => 'rows', 'data-name' => $name, 'data-most' => $most, 'data-title' => t((string) ($field->row_title ?? 'One more'))], array_map(static fn ($row, $n) => Html::div(['class' => 'row-of', 'data-row' => true, 'role' => 'group', 'aria-label' => t('Entry {n}', ['n' => $n + 1])], Html::div(['class' => 'row-fields'], Form::fields($field->fields($row), $row, [], "{$name}[$n]")), $tools($n + 1)), $rows, array_keys($rows)));
+    $filled = count($rows);
+    $room = $field->room($rows);
+    $isWrong = ! empty($attributes['aria-invalid']);
+    // All rows of a list look alike, however much there is to say in one of them
+    $asked = array_filter($field->fields(), static fn ($one) => ! $one->type()->is('hidden'));
+    $isFolded = count($asked) > 3 || array_filter($asked, static fn ($one) => $one->isGroup || $one->group || $one->type()->is('rich'));
+    $tool = static fn (array $does, string $title, string $icon) => Html::button(['type' => 'button', 'class' => 'round plain small-button', 'aria-label' => $title] + $does, Icon::show($icon));
+    $show = static function (array $row, int $n, int $at) use ($field, $name, $isWrong, $tool, $filled, $room, $isFolded): Html {
+        $isNew = $n === $filled;
+        $id = Field::id("{$name}[$n]") . '-says';
+        $contents = Html::div(['class' => 'row-fields'], Form::fields($field->fields($row), $row, [], "{$name}[$n]", $isFolded ? $id : ''));
+        if ($isFolded) { $contents = Html::details(['open' => $isNew || $isWrong], Html::summary($field->heading($row), ['id' => $id]), $contents); }
+        return Html::div(['class' => 'row-of', 'data-row' => true, 'data-new' => $isNew, 'data-tail' => ! $isNew && $n >= $room, 'role' => 'group', 'aria-label' => t('Entry {n}', ['n' => $at])], $contents,
+            Html::div(['class' => 'row-tools'], $tool(['data-moves' => 'up'], t('Move entry {n} up', ['n' => $at]), 'chevron-up'), $tool(['data-moves' => 'down'], t('Move entry {n} down', ['n' => $at]), 'chevron-down'),
+                $field->isKept($row) ? null : $tool(['data-drops' => 'row'], t('Remove entry {n}', ['n' => $at]), 'close')));
+    };
+    $shown = array_map(static fn ($row, $n) => $show($row, $n, $n + ($n < $room || $filled >= $most ? 1 : 2)), $rows, array_keys($rows));
+    if ($filled < $most) { array_splice($shown, $room, 0, [$show([], $filled, $room + 1)]); }
+    return Html::div(['class' => 'rows', 'data-does' => 'rows', 'data-name' => $name, 'data-most' => $most, 'data-title' => t((string) ($field->row_title ?? 'One more'))], $shown);
 };

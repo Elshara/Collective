@@ -17,7 +17,7 @@ return function (Idea $idea, string $part): Html {
         if ($value === null || $value === '' || $value === [] || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }
         $html = $name === 'text' && is_string($value) ? Html::join([Html::div(['class' => 'prose'], Html::raw(Markup::shown(Sentence::shown($value, $idea), $idea))), Sentence::under($idea)]) : $field->show($value, $idea);
         if ($html->isEmpty()) { continue; }
-        $shown[] = $part === 'facts' ? Html::div(Html::dt(t((string) $field->title)), Html::dd($html)) : $html;
+        $shown[] = $part === 'facts' ? Html::div(['class' => $field->broad ? 'broad' : null], Html::dt(t((string) $field->title)), Html::dd($html)) : $html;
     }
     return $part === 'facts' && $shown ? Html::dl(['class' => 'facts'], $shown) : Html::join($shown);
 };

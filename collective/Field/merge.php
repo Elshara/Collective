@@ -3,19 +3,22 @@ namespace Collective;
 
 /**
  * Adds fields to others. A field with the same name changes what it says about itself; null removes it. Fields can also
- * come as a list, as the builder on the screen makes it.
+ * come as a list, as the form for them makes it; "off" leaves one out there. If more is still to be added below, what is
+ * removed has to be remembered.
  *
  *     Field::merge(['title' => ['most' => 9, 'title' => 'Title'], 'text' => []], ['title' => ['title' => 'Name'], 'text' => null])  →  ['title' => ['title' => 'Name', 'most' => 9]]
  *     Field::merge([], [['name' => 'size', 'type' => 'number']])  →  ['size' => ['name' => 'size', 'type' => 'number', 'order' => 100]]
+ *     Field::merge(['spot' => []], [['name' => 'spot', 'off' => true]])  →  []
+ *     Field::merge(['spot' => []], [['name' => 'spot', 'off' => true]], true)  →  ['spot' => null]
  */
-return function (array $fields, array $others): array {
+return function (array $fields, array $others, bool $remembers = false): array {
     $place = 100;
     foreach ($others as $name => $facts) {
         if (is_int($name)) {
             if (! is_array($facts) || ($name = (string) ($facts['name'] ?? '')) === '') { continue; }
-            $facts += ['order' => $place++];
+            $facts = empty($facts['off']) ? $facts + ['order' => $place++] : null;
         }
-        if ($facts === null) { unset($fields[$name]); }
+        if ($facts === null) { if ($remembers) { $fields[$name] = null; } else { unset($fields[$name]); } }
         else { $fields[$name] = $facts + ($fields[$name] ?? []); }
     }
     return $fields;

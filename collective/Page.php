@@ -7,6 +7,9 @@ namespace Collective;
  */
 final class Page extends Folder {
 
+    /** Names in forms that are for the page itself, not for a field: what it is about, a list that stands for many, where to go then */
+    const WORDS = ['_form', 'about', 'action', 'all', 'begun', 'go', 'kind', 'part'];
+
     public string $title = '';
     /** A sentence below the title */
     public string $about = '';
