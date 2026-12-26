@@ -53,6 +53,7 @@ return function (Idea $idea): Idea {
     Idea::known($idea->id, $idea);
     Idea::$tallies = [];
     if (in_array($idea->kind, Words::KINDS, true)) { Words::forget(); }
+    Idea::involve($idea);
     if ($idea->kind === 'person' || $idea->word()->attaches) { Person::forgetRoles(); } // it may be open to others now
     $is = $idea->row();
     if ($was) {

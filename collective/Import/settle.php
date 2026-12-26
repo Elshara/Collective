@@ -9,6 +9,10 @@ namespace Collective;
  *     $answer = make('comment', ['parent' => $question->id, 'was' => [$import->key('2')]]);
  *     $import->settle(['id' => '1', 'kind' => 'question', 'more' => ['solution' => 2]]);
  *     Idea::get($question->id)->solution === $answer->id  →  true
+ *     $photo = make('photo', ['title' => 'Red', 'position' => 2, 'was' => [$import->key('3')], 'came' => $import->id], ada());
+ *     $album = make('album', ['title' => 'Roses', 'was' => [$import->key('4')], 'came' => $import->id], ada());
+ *     $import->settle(['id' => '3', 'inside' => '4']);
+ *     [Idea::get($photo->id)->place === $album->id, Idea::get($photo->id)->position]  →  [true, 2]
  */
 return function (Import $import, array $record): void {
     $idea = $import->earlier((string) ($record['id'] ?? ''));
@@ -16,10 +20,20 @@ return function (Import $import, array $record): void {
     $find = static fn (mixed $id): ?int => is_scalar($id) && (string) $id !== '' ? $import->earlier((string) $id)?->id : null;
     foreach (['solution' => $record['more']['solution'] ?? null, 'shared' => $record['shared'] ?? null] as $name => $id) { if ($id && ! $idea->$name && ($found = $find($id))) { Idea::keep($idea, $name, $found); } }
     if (! $idea->fills && ($fills = array_values(array_filter(array_map($find, (array) ($record['more']['fills'] ?? [])))))) { Idea::keep($idea, 'fills', $fills); }
+    // An album further down in a table than its photos
+    if (! empty($record['inside']) && ! $idea->place && ! $idea->parent && ($holder = $import->earlier((string) $record['inside'])) && $holder->takes($idea->kind)) {
+        $position = $idea->position;
+        [$idea->place, $idea->audience] = [$holder->id, $idea->audience === $holder->audience ? '' : $idea->audience];
+        $idea->position = $position;
+        $idea->save();
+        $import->touched[$holder->id] = true;
+    }
     foreach (Field::asked($idea->kind) as $name => $field) {
         $value = $record['values'][$name] ?? null;
-        if ($value === null || ! $field->type()->is('idea') || ! in_array($idea->$name, [null, 0, '', []], true)) { continue; }
-        $found = array_values(array_filter(array_map($find, (array) $value)));
-        if ($found) { Idea::keep($idea, $name, is_array($value) ? $found : $found[0]); }
+        if ($value === null || ! $field->type()->is('idea')) { continue; }
+        $found = $import->meant($field, $value);
+        if (count($found) <= count(array_filter((array) $idea->$name))) { continue; }
+        Idea::keep($idea, $name, $field->many ? $found : $found[0]);
+        if ($field->helps) { $idea->involve(); }
     }
 };

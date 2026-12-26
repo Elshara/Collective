@@ -2,7 +2,7 @@
 /**
  * A small network with something of everything, for tests that need more than one idea: people who follow each other,
  * spaces, posts with pictures, comments, an event, a poll with votes, an album, a video, a course, a question with its solution,
- * a kind of its own, and ideas that only some may see.
+ * a kind of its own, a project with steps, and ideas that only some may see.
  */
 namespace Collective;
 
@@ -45,6 +45,9 @@ function world(): array {
     foreach ([$article, $photos[2], $event] as $n => $one) { Link::add($collection->id, 'holds', $one->id, '', $n + 1); }
     $course = make('course', ['title' => 'First steps', 'text' => '<p>Four lessons.</p>'], $ada);
     $lesson = make('lesson', ['title' => 'Pots', 'text' => '<p>Large ones.</p>', 'place' => $course->id, 'position' => 1], $ada);
+    $project = make('project', ['title' => 'A pond', 'text' => '<p>For the frogs.</p>', 'open' => 'members'], $ada);
+    $done = make('step', ['title' => 'Dig the hole', 'text' => '', 'place' => $project->id, 'position' => 1, 'done' => 1700200000, 'helpers' => [$ben->id]], $ada);
+    $step = make('step', ['title' => 'Fill it with water', 'text' => '', 'place' => $project->id, 'position' => 2, 'ends' => 1800020000, 'helpers' => [$ada->id, $ben->id]], $ada);
     $product = make('product', ['title' => 'Cuttings', 'text' => '<p>Fresh</p>', 'price' => ['amount' => '5.50', 'currency' => 'EUR'], 'deal' => 'sell'], $ben);
     $recipe = make('recipe', ['title' => 'Rose jam', 'text' => '<p>Stir.</p>', 'minutes' => 40, 'steps' => ['Pick', 'Cook']], $ada);
     $sentence = make('sentence', ['title' => '', 'text' => '<p>I grow {{what: roses | moss | …}} with {{who}} in ___.</p>'], $ada);
@@ -64,7 +67,7 @@ function world(): array {
     Idea::keep($question, 'solution', $solution->id);
     Idea::keep($solution, 'accepted', true);
     foreach ([$article, $post] as $idea) { $idea->text = Markup::clean($idea->text); $idea->save(); }
-    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
+    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'project', 'done', 'step', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
     foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $idea) { $idea->recount(); }
     return $all;
 }

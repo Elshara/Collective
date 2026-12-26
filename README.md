@@ -32,6 +32,8 @@ There are two editions in this repository:
   sorting without code
 * Albums, folders, projects and collections that hold everything, can be attached to everything, and stand on a shelf on
   every profile and in every space
+* Steps to tick off, alone or with others: who does it, until when, how far it has come, and one list of what is still
+  to do
 * One manager for contents and people: filter, sort, group, change many ideas at once, undo
 * Permissions for each action, role and kind of content, for the network and for each space
 * Sentences with blanks that others fill in, and that bring together those who say the same, or something different
@@ -43,7 +45,8 @@ There are two editions in this repository:
 
 ### Now
 
-* Steps of a project that can be ticked off, by everybody who helps
+* Deleting something with contents: they go along or stay, and one sees before what hangs on it
+* "Undo" for everything that has just been posted, and for many at once
 * Moving from the file with the data to a database of the host, with one form
 
 ### Next
@@ -53,10 +56,10 @@ There are two editions in this repository:
 * **Places to meet:** an open sentence wherever people come together, made from what they have in common
 * **One language for everything:** all names in every form, which owners can change in every language; the same questions
   for everything new; an idea becomes a person, a place, an event or a belonging by what is attached to it
-* **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted. One puts
-  in what one has, and the fitting fields form around it; a guide asks for the rest, one sentence at a time
-* **Nothing held back in silence:** everything says what one can do with it and what not, who has decided that, and who can
-  change it. Before a change, one sees what hangs on it and chooses what becomes of each part
+* **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted. One
+  puts in what one has, and the fitting fields form around it; a guide asks for the rest, one sentence at a time
+* **Nothing held back in silence:** everything says what one can do with it and what not, who has decided that, and who
+  can change it. Before a change, one sees what hangs on it and chooses what becomes of each part
 * **Many more ways to show a list:** magazine pages, maps, mind maps, project plans, shelves, charts and others, each of
   which can be heard as well as seen
 * **Numbers that explain themselves:** attached to anything, or the beginning of something new; each says what it counts,
@@ -64,9 +67,9 @@ There are two editions in this repository:
   have something in common
 * **Going live:** picture, sound, screens, files and words at the same time, as far as the host can do it. Everybody has a
   say in what others see, what is recorded and what is kept; how something came about can be played back, step by step
-* **An assistant at every step, if one is connected:** it drafts what fits into the blank in front of you, from a single word
-  to a whole space, for one idea or for thousands. It sees what is around it and what you are allowed to do, and nothing
-  counts before you have seen it
+* **An assistant at every step, if one is connected:** it drafts what fits into the blank in front of you, from a single
+  word to a whole space, for one idea or for thousands. It sees what is around it and what you are allowed to do, and
+  nothing counts before you have seen it
 * Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money,
   updates that a main network passes on, and every device that has a browser
 
@@ -89,8 +92,8 @@ In a terminal, the same questions are asked by
 To try it out on your own computer, without a web server, start `php -S localhost:8000 index.php` and open
 http://localhost:8000. With Docker, `docker compose up -d` does the same with everything the network can use.
 
-[docs/DEPLOY.md](docs/DEPLOY.md) is the guide for hosts: where to click in the panels of hosts, the rules for each web server,
-e-mail, https, new versions, safe copies, moving, and getting back in.
+[docs/DEPLOY.md](docs/DEPLOY.md) is the guide for hosts: where to click in the panels of hosts, the rules for each web
+server, e-mail, https, new versions, safe copies, moving, and getting back in.
 
 ## For people who build
 

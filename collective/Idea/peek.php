@@ -24,7 +24,7 @@ return function (Idea $idea): Html {
         return Html::join([Html::ul(['class' => 'lines attached', 'aria-label' => $idea->label(t('Attached'))], array_map(static fn ($one) => Idea::line($one), Idea::warm((new Find($idea->within(['kinds' => array_keys($tally)])))->ideas($most)))),
             $rest > 0 ? Html::p(Html::a(t('and {n} more', ['n' => $rest]), ['href' => $idea->url(), 'aria-label' => $idea->label(t('and {n} more', ['n' => $rest]))]), ['class' => 'small']) : null]);
     }
-    $many = Kind::amount($idea->tally());
+    $many = $idea->amount();
     if ($many === '') { return Html::raw(''); }
     $ideas = $idea->cover ? [] : array_values((new Find($idea->within(['where' => [['picture', 'filled'], ['warning', 'empty']]])))->ideas(5));
     if (! $ideas) { return Html::p(['class' => 'muted small'], Icon::show($kind->icon), ' ', $many); }

@@ -5,5 +5,5 @@ return ['title' => 'Post', 'plural' => 'Posts', 'also' => ['status', 'update', '
         'text' => ['title' => 'What is on your mind?', 'size' => 'small', 'needs' => ['files', 'link', 'title']],
         'files' => ['type' => 'files', 'title' => 'Pictures, videos and files', 'show' => 'body', 'order' => 30],
         'warning' => ['type' => 'line', 'title' => 'Warning', 'help' => 'Shown first. The post opens when somebody wants to read on.', 'show' => 'none', 'order' => 70, 'group' => 'More'],
-        'spot' => ['type' => 'spot', 'title' => 'Location', 'order' => 60, 'group' => 'More'],
+        'spot' => ['type' => 'spot', 'title' => 'Location', 'order' => 60, 'group' => 'More', 'brief' => true],
     ]];

@@ -35,6 +35,7 @@ return function (Field $field, ?array $row = null): array {
             $facts['filter'] = ['type' => 'yes', 'title' => 'Lists can be filtered by it', 'order' => 14] + $more;
             $facts['group'] = ['type' => 'choice', 'title' => 'Where is it asked?', 'options' => ['More' => 'Under “More options”'], 'none' => 'With the others', 'order' => 15] + $more;
             $facts['show'] = ['type' => 'choice', 'title' => 'Where is it shown?', 'options' => ['head' => 'At the top', 'body' => 'Like a text', 'none' => 'Not at all'], 'none' => 'In the list of facts', 'order' => 16] + $more;
+            $facts['brief'] = ['type' => 'yes', 'title' => 'Lists show it as well', 'order' => 16] + $more;
             $facts['who'] = ['type' => 'roles', 'title' => 'Who can see it?', 'help' => 'Without a choice, everybody who can see the idea', 'order' => 17] + $more;
             $facts['when'] = ['type' => 'conditions', 'title' => 'Only ask if', 'help' => 'For example only if “Offer” is “For sale”', 'most' => 5, 'order' => 18, 'among' => $field->among ?? []] + $more;
         }

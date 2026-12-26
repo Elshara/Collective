@@ -7,10 +7,13 @@ namespace Collective;
  *     $kinds = Import::kinds(ada());
  *     [isset($kinds['article']), isset($kinds['comment']), isset($kinds['space']), isset($kinds['job']), isset($kinds['person'])]  →  [true, true, true, false, false]
  *     isset(Import::kinds(cora())['person'])  →  true
+ *     [isset($kinds['step']), isset($kinds['lesson'])]  →  [true, false]
  */
 return static function (Person $person): array {
     $kinds = [];
     foreach (Kind::used() as $name => $kind) { if ($person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = $kind->called('Many'); } }
+    // What is made for something comes along where that can be there: a step with projects, a lesson with courses
+    foreach (Kinds::all() as $name => $kind) { if (array_intersect_key(array_flip((array) $kind->places), $kinds) && $person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = $kind->called('Many'); } }
     $kinds['comment'] = Kinds::get('comment')->called('Many');
     if ($person->may('publish', Idea::make('space', [], $person))) { $kinds['space'] = t('Spaces'); }
     $kinds['profile'] = t('Take it over, where mine is empty');

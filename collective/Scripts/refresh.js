@@ -11,7 +11,7 @@ export default async function refresh(address = location.href, part = '#main') {
   try { page = new DOMParser().parseFromString(await load(address, { as: 'text' }), 'text/html'); } catch { return; }
   const main = document.querySelector('#main');
   const parts = part === '#main' && main?.querySelector('form.is-touched') ? [...main.querySelectorAll('[data-list], [data-idea] > .doings')].map(one => (one.dataset.list ? `[data-list="${one.dataset.list}"]` : `[data-doings="${one.dataset.doings}"]`)) : [part];
-  for (const where of [...parts, '.top-ways', '.side']) {
+  for (const where of [...parts, '.top-ways', '.side', '.beside']) {
     const fresh = page.querySelector(where);
     const old = document.querySelector(where);
     if (!old || old.matches(':popover-open')) continue;

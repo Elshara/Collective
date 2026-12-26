@@ -3,7 +3,7 @@ return ['title' => 'Song', 'plural' => 'Songs', 'section' => 'Music', 'also' => 
     'fields' => [
         'title' => ['title' => 'Title', 'required' => true],
         'sound' => ['type' => 'sound', 'title' => 'Recording', 'required' => true, 'show' => 'head', 'order' => 2, 'main' => true],
-        'artist' => ['type' => 'line', 'title' => 'Artist', 'filter' => true, 'search' => true, 'order' => 3],
+        'artist' => ['type' => 'line', 'title' => 'Artist', 'filter' => true, 'search' => true, 'order' => 3, 'brief' => true],
         'cover' => ['type' => 'picture', 'title' => 'Cover', 'show' => 'none', 'order' => 5, 'main' => true],
         'text' => ['title' => 'Description', 'size' => 'small'],
         'genre' => ['type' => 'line', 'title' => 'Genre', 'filter' => true, 'order' => 40, 'group' => 'More'],

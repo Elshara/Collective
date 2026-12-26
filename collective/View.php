@@ -18,6 +18,8 @@ namespace Collective;
  *     all                                      the address of a page with the whole list; this one shows only its beginning
  *     heading                                  true: the title stands above the list
  *     menus                                    false: no button for what can be done with each idea
+ *     moves                                    number of the idea in which the order of the list can be changed by hand
+ *     grows                                    true: below the list there is a line for the next one, see Kind/quick.php
  *     leaf                                     name of the page number in the address, if there are several lists on a page
  */
 final class View extends Folder {

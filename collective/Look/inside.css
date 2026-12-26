@@ -26,6 +26,20 @@
 .solution { border-inline-start: 4px solid var(--good); background: var(--sunken); border-radius: var(--round-small); padding: .8rem 1rem; } .solution p { margin-block-end: .35rem; } .solution .icon { color: var(--good); vertical-align: -.25em; }
 
 /* How far something has come */
+.how-far { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin-block-end: .7rem; } .how-far p { margin: 0; color: var(--soft); font-size: .95rem; font-variant-numeric: tabular-nums; } .how-far progress { flex: 1 1 10rem; block-size: .6rem; accent-color: var(--main); }
+.all-done { padding: 1rem; border-radius: var(--round); background: color-mix(in oklab, var(--good) 12%, var(--card)); font-weight: 600; } .all-done .icon { color: var(--good); vertical-align: -.25em; }
+
+/* What can be ticked off: a box in front of each line */
+.box { position: relative; display: inline-grid; place-items: center; flex: none; inline-size: 1.75rem; min-block-size: 1.75rem; block-size: 1.75rem; padding: 0; margin: .125rem; border: 2px solid var(--edge); border-radius: 9px; background: var(--card); color: transparent; transition: background .15s, border-color .15s; } .box .icon { inline-size: 1.15rem; block-size: 1.15rem; stroke-width: 3; }
+button.box::after { content: ""; position: absolute; inset: -.6rem; } button.box:is(:hover, :focus-visible) { border-color: var(--main); color: color-mix(in oklab, var(--main) 55%, transparent); background: var(--card); } .box:is([aria-checked=true], .is-on) { background: var(--main); border-color: var(--main); color: var(--on-main); }
+.line form:has(> .box) { display: contents; } .is-done .title { color: var(--soft); font-weight: 500; text-decoration: line-through; } .is-done .title:hover { text-decoration: line-through underline; } .late { color: var(--bad); font-weight: 600; }
+@media (forced-colors: active) { .box:is([aria-checked=true], .is-on) { background: Highlight; color: HighlightText; forced-color-adjust: none; } }
+/* One more, right below the list */
+.neighbours { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-block: var(--gap); } .neighbours a { max-inline-size: 42%; } .neighbours a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick .needed { display: none; }
+.lines + details.more { border: 0; }
+.quick { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-block-start: .7rem; } .quick > .field { flex: 1 1 15rem; margin: 0; } .quick > .buttons { margin: 0; } .quick + * { margin-block-start: var(--gap); }
+
 .goal progress { display: block; inline-size: 100%; block-size: .8rem; margin-block: .3rem .75rem; accent-color: var(--main); } .goal p { margin-block-end: .4rem; }
 
 /* Lessons */

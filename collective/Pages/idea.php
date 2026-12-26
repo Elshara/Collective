@@ -16,5 +16,5 @@ return ['title' => 'Idea', 'inner' => true, 'keep' => 60, 'view' => static funct
     Page::about($page, $idea);
     $idea->seen();
     Notice::seen(Person::current(), $idea);
-    return Html::join([Idea::card($idea, true), $idea->shelf(), Sentence::answers($idea, $page), Sentence::company($idea), $idea->talk()]);
+    return Html::join([Idea::card($idea, true), $idea->neighbours(), $idea->shelf(), Sentence::answers($idea, $page), Sentence::company($idea), $idea->talk()]);
 }];

@@ -13,5 +13,6 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $idea->published = $idea->active = time();
     $idea->save();
     $idea->mentions();
+    if ($idea->state === 'waiting') { $outcome->message = t('Thank you. It appears as soon as somebody has looked at it.'); }
     $outcome->go = $idea->url();
 };

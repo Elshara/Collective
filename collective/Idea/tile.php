@@ -17,10 +17,10 @@ namespace Collective;
 return function (Idea $idea, ?Html $menu = null): Html {
     if ($idea->kind === 'person' || $idea->kind === 'space') { return $idea->portrait($menu); }
     $kind = $idea->word();
-    $facts = $idea->facts(['time', 'price', 'deal', 'spot', 'artist', 'company', 'city']);
+    $facts = $idea->facts();
     $hasPicture = $idea->picture !== '';
     $length = $idea->length();
-    $many = $kind->attaches ? Kind::amount($idea->tally()) : '';
+    $many = $kind->attaches ? $idea->amount() : '';
     $text = Text::excerpt($idea->summary !== '' ? htmlspecialchars($idea->summary, ENT_NOQUOTES) : $idea->text, $hasPicture ? 160 : 400);
     return Html::article(['class' => ['tile', $hasPicture ? null : 'is-text'], 'data-idea' => $idea->id], $hasPicture ? Html::div(['class' => 'tile-picture', 'aria-hidden' => 'true'], Html::img(['src' => File::resized($idea->picture, 480, '16:10'), 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async']), $many !== '' ? Html::span(Icon::show($kind->icon), $many, ['class' => 'tile-length is-many']) : ($length || $kind->is('video') ? Html::span(Icon::show('play'), $length ? Time::long($length) : null, ['class' => 'tile-length']) : null)) : null,
         Html::div(['class' => 'tile-body'], $hasPicture ? null : Icon::show($kind->icon), Html::h3(Html::a($idea->headline($hasPicture ? 90 : 220), ['href' => $idea->url(), 'rel' => 'bookmark'])), $facts->isEmpty() ? null : Html::p($facts), $text === '' || $idea->title === '' ? null : Html::p($text),

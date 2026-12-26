@@ -29,13 +29,19 @@ return function (Idea $idea, array $ids = []): array {
         // What is in something that is not public yet is "away" itself, for those who may see it
         $missing[($id === $idea->id ? $idea : Idea::known($id))?->state === 'public' ? 'open' : 'closed'][] = $id;
     }
+    // Of what can be ticked off, those that are done are counted as well: under *, for howFar.php
+    $ticks = array_filter(array_map(static fn ($kind) => ($field = Kind::tick($kind)) && $field->tick === true ? $field->name : null, Kinds::all()));
+    $isDone = $ticks ? 'EXISTS (SELECT 1 FROM {idea_value} v WHERE v.idea = t.id AND v.position = 0 AND (' . implode(' OR ', array_fill(0, count($ticks), 't.kind = ? AND v.field = ?')) . '))' : '1 = 0';
+    $names = array_merge(...array_map(null, array_keys($ticks), array_values($ticks)));
     foreach ($missing as $way => $all) {
         [$visible, $values] = (new Find(['states' => $way === 'open' ? ['public'] : ['public', 'away']], $person))->visible();
         foreach (array_chunk($all, 500) as $part) {
             $marks = Db::marks($part);
-            $rows = [...Db::all("SELECT t.place AS holder, t.kind, COUNT(*) AS number FROM {idea} t WHERE t.place IN ($marks) AND t.parent = 0 AND $visible GROUP BY t.place, t.kind", [...$part, ...$values]),
-                ...Db::all("SELECT l.source AS holder, t.kind, COUNT(*) AS number FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.source IN ($marks) AND l.relation = 'holds' AND (t.place <> l.source OR t.parent > 0) AND $visible GROUP BY l.source, t.kind", [...$part, ...$values])];
-            foreach ($rows as $row) { $known[(int) $row['holder']][$row['kind']] = ($known[(int) $row['holder']][$row['kind']] ?? 0) + (int) $row['number']; }
+            $rows = [...Db::all("SELECT t.place AS holder, t.kind, COUNT(*) AS number, SUM(CASE WHEN $isDone THEN 1 ELSE 0 END) AS done FROM {idea} t WHERE t.place IN ($marks) AND t.parent = 0 AND $visible GROUP BY t.place, t.kind", [...$names, ...$part, ...$values]),
+                ...Db::all("SELECT l.source AS holder, t.kind, COUNT(*) AS number, SUM(CASE WHEN $isDone THEN 1 ELSE 0 END) AS done FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.source IN ($marks) AND l.relation = 'holds' AND (t.place <> l.source OR t.parent > 0) AND $visible GROUP BY l.source, t.kind", [...$names, ...$part, ...$values])];
+            foreach ($rows as $row) {
+                foreach ([$row['kind'] => (int) $row['number'], '*' => (int) $row['done']] as $name => $number) { if ($number) { $known[(int) $row['holder']][$name] = ($known[(int) $row['holder']][$name] ?? 0) + $number; } }
+            }
         }
     }
     Idea::$tallies[$person->id] = $known;

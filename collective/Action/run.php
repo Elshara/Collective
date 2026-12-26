@@ -15,6 +15,13 @@ namespace Collective;
  *     [$outcome->made->person === ben()->id, $outcome->made->text]  →  [true, '<p>Hello</p>']
  *     Action::run('publish', null, ['kind' => 'event', 'title' => ''], ben())->problems['title']  →  'This is needed.'
  *     Action::run('nonsense', $a)  →  throws
+ *
+ * What can be switched on and off is on for all afterwards, and off only if it was on for all.
+ *
+ *     $c = make('post', ['title' => 'C'], ada()); Action::run('pin', [$a, $c], [], ada());
+ *     [$a->pinned, $c->pinned]  →  [true, true]
+ *     Action::run('pin', [$a, $c], [], ada());
+ *     [$a->pinned, $c->pinned]  →  [null, null]
  */
 return function (string $name, Idea|array|null $about = null, array $values = [], ?Person $person = null, string $via = 'page'): Outcome {
     $action = Actions::find($name) ?? throw new Problem(t('This action does not exist.'), '', 404);
@@ -50,6 +57,8 @@ return function (string $name, Idea|array|null $about = null, array $values = []
             if ($outcome->refused || ! $ideas) { return $outcome; }
             Action::apply($action, array_values($ideas), $values, $outcome, $via);
         } else {
+            // Something that can be switched on and off is on for all of them afterwards, or off if it was on for all
+            if (count($ideas) + count($rest) > 1 && ! $fields && ($action->relation || $action->switch) && empty($values['state'])) { $values['state'] = array_filter($ideas, static fn ($idea) => ! Action::isOn($action, $idea)) ? 'on' : 'off'; }
             foreach ($ideas as $id => $idea) {
                 if (! Action::fits($action, $idea, $person, $values)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person); continue; }
                 try { Action::apply($action, $idea, $values, $outcome, $via); }

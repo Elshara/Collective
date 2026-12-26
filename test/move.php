@@ -142,7 +142,7 @@ same('Everything is as before', array_keys(everything()), array_keys($after));
 // 3. A member takes along what is theirs, and brings it into another network. Some formats cannot hold everything: a comment
 // on what somebody else has written has nothing to stand under, WordPress has no spaces, a calendar knows events only, a
 // page or a text for reading comes back as one article, and a list of feeds as bookmarks.
-$holds = ['folders' => 18, 'markdown' => 18, 'csv' => 18, 'workbook' => 18, 'wordpress' => 17, 'atom' => 19, 'rss' => 19, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
+$holds = ['folders' => 21, 'markdown' => 21, 'csv' => 21, 'workbook' => 21, 'wordpress' => 20, 'atom' => 22, 'rss' => 22, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
 $files = [];
 empty_network();
 Db::exec('DELETE FROM {idea}'); Db::exec('DELETE FROM {account}');
@@ -159,6 +159,12 @@ foreach ($files as $format => $file) {
     $titles = static fn (array $records) => array_values(array_unique(array_filter(array_map(static fn ($one) => $one['title'] ?? '', $records))));
     [$is, $should] = [$titles($there), $titles($mine)];
     sort($is); sort($should);
+    if (! in_array($format, ['wordpress', 'atom', 'rss'], true) && ($holds[$format] ?? 20) > 16) {
+        // Ben does not move along, so of those who help only Ada is still there
+        [$done, $step] = array_map(static fn ($title) => Idea::written($title), ['Dig the hole', 'Fill it with water']);
+        same("$format: what is done is still done", [$done?->done, $step?->done, $step?->ends, $done?->belongsTo()?->howFar()], [1700200000, null, 1800020000, [1, 2]]);
+        same("$format: whoever helps still helps", [$done?->helpers, $step?->helpers, Link::sources((int) $step?->id, 'helps')], [null, [$ada->id], [$ada->id]]);
+    }
     if (in_array($format, ['archive', 'json'], true)) {
         same("$format: all titles", $is, $should);
         same("$format: the profile", [Person::of('ada')->text, Person::of('ada')->pronouns, Person::of('ada')->country], ['<p>I grow <b>roses</b>.</p>', 'she/her', 'IT']);

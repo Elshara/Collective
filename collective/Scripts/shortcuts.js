@@ -1,5 +1,5 @@
-// Keys for people who like them: / search, n new, j and k through a list, l like, ? the list of keys. They can be switched off
-// under "Reading", and they do nothing while somebody writes.
+// Keys for people who like them: / search, n new, j and k through a list, the arrows from one photo of an album to the next, l
+// like, ? the list of keys. They can be switched off under "Reading", and they do nothing while somebody writes.
 import make from './make.js';
 import open from './open.js';
 import t from './t.js';
@@ -16,6 +16,9 @@ export default function shortcuts() {
     link.focus({ preventScroll: true });
     all[at].scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
+  // Where people write from right to left, the next one is on the left
+  const [back, on] = document.documentElement.dir === 'rtl' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+  const go = rel => document.querySelector(`.neighbours a[rel=${rel}]`)?.click();
   const keys = {
     '/': [t('Search'), () => document.querySelector('.top-search input, .view-words input')?.focus()],
     n: [t('New'), () => document.querySelector('a[href^="/do/publish"]')?.click()],
@@ -23,11 +26,12 @@ export default function shortcuts() {
     k: [t('Previous in the list'), () => step(-1)],
     l: [t('Like'), () => (ideas()[at] ?? document).querySelector('form[action="/do/like"] button')?.click()],
     h: [t('Home'), () => { location.href = '/'; }],
-    '?': [t('Show these keys'), () => open(make('div', {}, make('h2', {}, t('Keys')), make('dl', { class: 'keys' }, Object.entries(keys).map(([key, [title]]) => [make('dt', {}, make('kbd', {}, key)), make('dd', {}, title)]))))],
+    ...(document.querySelector('.neighbours') && { [back]: [t('What stands before it'), () => go('prev'), '←'], [on]: [t('What comes next'), () => go('next'), '→'] }),
+    '?': [t('Show these keys'), () => open(make('div', {}, make('h2', {}, t('Keys')), make('dl', { class: 'keys' }, Object.entries(keys).map(([key, [title, , sign]]) => [make('dt', {}, make('kbd', {}, sign ?? key)), make('dd', {}, title)]))))],
   };
   document.addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.defaultPrevented) return;
-    if (event.target.closest?.('input, textarea, select, [contenteditable], dialog, [popover]')) return;
+    if (event.target.closest?.('input, textarea, select, audio, video, [contenteditable], dialog, [popover]')) return;
     const key = keys[event.key];
     if (!key) return;
     event.preventDefault();

@@ -23,8 +23,11 @@ return function (Import $import, float $end): bool {
     $waits = (int) ($import->counts['waits'] ?? 0);
     $hasAlbums = (bool) array_filter(array_keys((array) $import->found), static fn ($name) => (bool) Kinds::find((string) $name)?->holds);
     $isCopy = $import->format === 'json';
+    // Fields that point to other ideas, by kind
+    $pointers = [];
+    foreach (array_keys((array) $import->found) as $name) { if (Kinds::exists((string) $name)) { $pointers[$name] = array_filter(Field::asked((string) $name), static fn ($field) => $field->type()->is('idea')); } }
     $isLast = (bool) $import->isLast;
-    if (! $waits && ! $hasAlbums && ! $isCopy) { return true; }
+    if (! $waits && ! $hasAlbums && ! $isCopy && ! array_filter($pointers)) { return true; }
     while (true) {
         foreach ($import->records((int) $import->at) as $at => $record) {
             if (! empty($record['holds']) && ! $import->round) {
@@ -43,7 +46,7 @@ return function (Import $import, float $end): bool {
                 if ($holder) { $import->touched[$holder->id] = true; if ($order && array_values(array_intersect($holder->held(), $order)) !== $order) { $holder->order($order); } }
             }
             // What points to something that came later can find it now
-            if ($isCopy && ! $import->round && (isset($record['more']['solution']) || isset($record['more']['fills']) || isset($record['values']) || isset($record['shared']))) { $import->settle($record); }
+            if (! $import->round && ($isCopy && (isset($record['more']['solution']) || isset($record['more']['fills']) || isset($record['shared'])) || ! empty($record['inside']) || array_intersect_key((array) $record['values'], $pointers[$record['kind']] ?? []))) { $import->settle($record); }
             if ($record['kind'] === 'comment' && ($import->counts['waits'] ?? 0) > 0 && ! $import->earlier((string) $record['id'])) {
                 $what = $import->take($record + ['isLast' => $isLast]);
                 // Those that are left out have been counted before, or are counted at the end

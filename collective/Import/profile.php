@@ -22,7 +22,7 @@ return function (Import $import, array $record): string {
     if (! $isReplaced) { $values = array_filter($values, static fn ($name) => in_array($person->$name, [null, '', []], true), ARRAY_FILTER_USE_KEY); }
     $isChanged = $values && $import->change($person, $values);
     $import->more($person, (array) ($record['more'] ?? []), $isReplaced);
-    $person->was = array_values(array_unique([...(array) $person->was, $import->key((string) ($record['id'] ?? '')), $import->key('person ' . ($record['id'] ?? ''))]));
+    $person->was = array_values(array_unique([...(array) $person->was, $import->key((string) ($record['id'] ?? '')), $import->key('person ' . ($record['id'] ?? '')), ...array_filter([Import::was((string) ($record['url'] ?? ''))])]));
     $person->save();
     return $isChanged ? 'replaced' : 'same';
 };

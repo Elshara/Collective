@@ -14,6 +14,6 @@ return function (Idea $idea): string {
     if ($idea instanceof Person) { return "@$idea->name"; }
     $kind = $idea->word();
     $many = $idea instanceof Space ? Text::count($idea->members, 'One member', '{n} members')
-        : ($kind->attaches ? Kind::amount($idea->tally()) : ($idea->replies ? Actions::get('reply')->called('count', ['n' => $idea->replies], $idea) : ''));
+        : ($kind->attaches ? $idea->amount() : ($idea->replies ? Actions::get('reply')->called('count', ['n' => $idea->replies], $idea) : ''));
     return $kind->called('One') . ($many === '' ? '' : " · $many");
 };

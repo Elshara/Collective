@@ -2,6 +2,7 @@
 //
 //     tell('Deleted', { undo: 25 })    tell('Changed', { offer: ['Keep it', work] })
 //     tell('Published', { ways: [{ title: 'Have a look', address: '/posts/25', asks: false }] })
+//     tell('Done', { ways: [{ title: 'Mark as done: Pond', address: '/do/tick', sends: { about: 25 } }] })
 import icon from './icon.js';
 import load from './load.js';
 import make from './make.js';
@@ -25,7 +26,9 @@ export default function tell(message, { undo = null, ways = [], bad = false, off
       refresh();
     } }, t('Undo')),
     offer && make('button', { type: 'button', onclick: () => { end(); offer[1](); } }, offer[0]),
-    ...ways.map(way => make('a', { href: way.address, 'data-does': way.asks ? 'ask' : null }, way.title)),
+    ...ways.map(way => way.sends
+      ? make('form', { method: 'post', action: way.address, 'data-does': 'act' }, ...Object.entries(way.sends).map(([name, value]) => make('input', { type: 'hidden', name, value })), make('button', {}, way.title))
+      : make('a', { href: way.address, 'data-does': way.asks ? 'ask' : null }, way.title)),
     make('button', { type: 'button', class: 'plain', 'aria-label': t('Close'), onclick: end }, icon('close')));
   toasts.append(toast);
   wake(toast);

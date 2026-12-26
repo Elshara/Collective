@@ -52,7 +52,7 @@ return function (Archive $files, int $sheet = 0): \Generator {
             elseif (($type === '' || $type === 'n') && $value !== '' && ! empty($dates[(int) $cell['s']])) {
                 $days = (float) $value;
                 $time = (int) round(($days - 25569) * 86400);
-                $value = $days < 1 ? gmdate('H:i', $time) : gmdate(fmod($days, 1) > 0.00001 ? 'Y-m-d H:i' : 'Y-m-d', $time);
+                $value = $days < 1 ? gmdate('H:i', $time) : gmdate(fmod($days, 1) > 0.00001 ? ($time % 60 ? 'Y-m-d H:i:s' : 'Y-m-d H:i') : 'Y-m-d', $time);
             } elseif ($value !== '' && preg_match('/^-?\d+\.\d{12,}(E[+-]?\d+)?$|E[+-]?\d+$/i', $value)) { $value = (string) round((float) $value, 10); }
             $cells[$column] = $value;
         }

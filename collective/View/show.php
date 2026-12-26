@@ -11,16 +11,19 @@ namespace Collective;
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'title' => '2 photos', 'heading' => true], [], '/photos')), 'aria-labelledby="list-title"><h2 id="list-title"')  →  true
  *     substr_count(View::show(new View(['kinds' => ['photo'], 'adds' => Html::a('New photo')], [], '/photos')), 'New photo')  →  1
  *     substr_count(View::show(new View(['kinds' => ['video'], 'adds' => Html::a('New video')], [], '/videos')), 'New video')  →  1
+ *     str_contains(View::show(new View(['kinds' => ['video'], 'empty' => '', 'bar' => false], [], '/videos')), 'class="card empty"')  →  false
+ *     str_contains(View::show(new View(['kinds' => ['photo'], 'moves' => 25], [], '/photos')), 'data-does="arrange" data-in="25"')  →  true
  */
 return function (View $view): Html {
     $contents = $view->contents();
     $isChosen = array_diff_key(array_filter($view->chosen), ['page' => 0, 'display' => 0, 'sort' => 0, 'size' => 0]);
     $adds = isset($view->facts['adds']) && ! $view->facts['adds']->isEmpty() ? Html::p($view->facts['adds']) : null;
-    if ($contents->isEmpty()) {
+    if ($contents->isEmpty() && ($view->facts['empty'] ?? null) !== '') {
         $contents = Html::div(['class' => 'card empty'], Icon::show($view->facts['icon'] ?? 'inbox'), Html::p($isChosen ? t('Nothing fits what you are looking for.') : t((string) ($view->facts['empty'] ?? 'There is nothing here yet.'))),
             $isChosen ? Html::p(Html::a(t('Show everything'), ['href' => $view->path])) : ($view->facts['start'] ?? $adds));
         if (! $isChosen) { $adds = null; }
     }
+    if (! empty($view->facts['moves'])) { $contents = Html::div(['data-does' => 'arrange', 'data-in' => $view->facts['moves']], $contents); }
     $id = 'list' . ($view->facts['id'] ?? '');
     $title = $view->facts['title'] ?? t('Everything');
     $hasHeading = ! empty($view->facts['heading']);

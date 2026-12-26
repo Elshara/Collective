@@ -12,6 +12,8 @@ namespace Collective;
  *     [array_column($post['files'], 'name'), $post['text']]  →  [['red.png', 'blue.png'], '<p>Red &amp; blue</p>']
  *     $event = $import->fill('event', ['title' => 'Picnic', 'text' => '', 'values' => ['time' => ['from' => '2027-05-01 15:00'], 'spot' => 'Park 1', 'nonsense' => 5]]);
  *     [gmdate('j.n.Y', $event['time']['from']), $event['spot']['address'], isset($event['nonsense'])]  →  ['1.5.2027', 'Park 1', false]
+ *     $step = $import->fill('step', ['title' => 'Dig', 'ends' => 1800000000, 'values' => ['helpers' => 'Ben, Nobody, @cora']]);
+ *     [$step['ends'], $step['helpers'] === [ben()->id, cora()->id], count($import->remarks)]  →  [1800000000, true, 1]
  *     $import->fill('photo', ['title' => 'Nothing', 'text' => ''])  →  throws
  *     $import->fill('comment', ['title' => '', 'text' => '<p> </p>'])  →  throws
  */
@@ -32,14 +34,13 @@ return function (Import $import, string $kind, array $record): array {
         $record['values'] = ['web' => $from] + (array) $record['values'];
     }
     $isEmpty = static fn (mixed $value): bool => in_array($value, [null, '', []], true);
+    if (! empty($record['ends'])) { $record['values'] = (array) $record['values'] + ['ends' => $record['ends']]; }
     $files = ! empty($record['cover']) ? [['source' => (string) $record['cover'], 'field' => 'cover']] : [];
     foreach ((array) $record['values'] as $name => $value) {
         $field = $fields[$name] ?? null;
         if (! $field || $isEmpty($value)) { continue; }
-        // Numbers of other ideas mean the ideas that have come along
-        if ($field->type()->is('idea') && ($import->format === 'json' || preg_match('~^https?://~', (string) (is_array($value) ? reset($value) : $value)))) {
-            $known = array_values(array_filter(array_map(static fn ($id) => is_scalar($id) ? $import->earlier((string) $id)?->id : null, (array) $value)));
-            if ($known) { $values[$name] = is_array($value) ? $known : $known[0]; }
+        if ($field->type()->is('idea')) {
+            if ($known = $import->meant($field, $value, $title !== '' ? $title : (string) ($record['id'] ?? '') . ' ')) { $values[$name] = $field->many ? $known : $known[0]; }
             continue;
         }
         if ($field->type()->is('files')) {

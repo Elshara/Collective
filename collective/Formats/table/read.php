@@ -8,6 +8,8 @@ namespace Collective;
  *     $one = iterator_to_array(Formats::get('table')->read($file, ['kind' => 'event']), false)[0];
  *     [$one['kind'], $one['title'], $one['tags'], $one['person'], $one['values'], $one['format']]  →  ['event', 'Picnic', ['food', 'sun'], ['name' => 'ada'], ['time' => ['from' => '2027-01-15 08:00', 'to' => '2027-01-15 09:00'], 'spot' => ['address' => 'Park']], 'guess']
  *     iterator_to_array(Formats::get('table')->read($file, ['kind' => 'post', 'columns' => ['text', '', '', '', '', '']]), false)[0]['text']  →  'Picnic'
+ *     $file = file_called("Name,Who does it?\nDig,\"'@ada, @ben\"\n", 'steps.csv');
+ *     iterator_to_array(Formats::get('table')->read($file, ['kind' => 'step']), false)[0]['values']  →  ['helpers' => '@ada, @ben']
  */
 return function (Archive $files, array $about = []): \Generator {
     $kind = (string) ($about['kind'] ?? 'article');
@@ -19,6 +21,8 @@ return function (Archive $files, array $about = []): \Generator {
         foreach ($columns as $c => $name) {
             $value = trim((string) ($row[$c] ?? ''));
             if ($name === '' || $name === null || $value === '') { continue; }
+            // A sign that keeps spreadsheet programs from taking the cell for a formula
+            $value = preg_replace("/^'(?=[=+@-])/", '', $value);
             // What a cell cannot hold otherwise is written like in a program
             if (in_array($value[0], ['{', '['], true) && is_array($list = json_decode($value, true))) { if (! str_contains($name, '.')) { $one['values'][$name] = $list; } continue; }
             [$first, $part] = explode('.', $name, 2) + [1 => ''];

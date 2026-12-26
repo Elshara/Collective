@@ -21,8 +21,8 @@ seen at the moment (`collective/Idea/inherit.php` has all of these rules, and `t
 **3. Pages show, actions change.** A page never changes anything. Everything that changes something is an *action*:
 publish, edit, move, merge, split, follow, buy … An action says who may do it, what it needs to know, what it does and
 how to undo it. It can count as another one as well (`counts_as`): whoever fills in a sentence has posted something, and
-everything that follows a post follows here, too. Because every action is described the same way, it appears by itself in menus, in bulk operations, in
-the permission table, in automations, in the API and in the assistant.
+everything that follows a post follows here, too. Because every action is described the same way, it appears by itself
+in menus, in bulk operations, in the permission table, in automations, in the API and in the assistant.
 
 **4. The code reads like a language.** There are words (what exists) and sentences (what happens). The same grammar is
 used by the program, by the builders on the screen, by automations and by the API:
@@ -134,19 +134,21 @@ Rules:
 
 ## What a page says
 
-People who listen to a page move through it by lists: headings, regions, links, buttons, fields. Search engines read the same
-lists. So these rules hold for everything that is shown, and `php test/listen.php` checks them on every page.
+People who listen to a page move through it by lists: headings, regions, links, buttons, fields. Search engines read the
+same lists. So these rules hold for everything that is shown, and `php test/listen.php` checks them on every page.
 
-* **A name says what it is and what it is about.** Ten buttons called "Share" on a page help nobody. `$idea->label('Share')`
-  gives "Share: How to cut roses", and `Action::button()` does so by itself. What everybody can see stays at the beginning
-  of the name, so that people who speak to their device can use it. Numbers get words: "3 answers", not "3".
+* **A name says what it is and what it is about.** Ten buttons called "Share" on a page help nobody.
+  `$idea->label('Share')` gives "Share: How to cut roses", and `Action::button()` does so by itself. What everybody can
+  see stays at the beginning of the name, so that people who speak to their device can use it. Numbers get words: "3
+  answers", not "3".
 * **Nothing is there twice.** The title of an idea is the one link that leads to it (`rel="bookmark"`). Pictures and "Read
   on" lead there as well, for eyes and fingers only: `aria-hidden` and `tabindex="-1"`.
 * **Headings have the level that fits the place.** A part does not know where it will be used, so it writes the level that
   fits itself: the title of a card is an `h2`. `Page::outline()` puts the headings of the whole page into one order before
   it is sent. Styles therefore never depend on the level; use `:is(h1, h2, h3, h4, h5, h6)` or a class.
 * **An idea without a title** has its author as heading, followed by its first words for those who listen.
-* **Text that only listeners get** has the class `only-heard`. Use it to complete what is seen, never to say something else.
+* **Text that only listeners get** has the class `only-heard`. Use it to complete what is seen, never to say something
+  else.
 
     php test/listen.php --as=ada /photos     reads one page aloud, as lists
 
@@ -180,8 +182,13 @@ tab the others are (`all`): the shelf. What stands on it is left out of the news
 twice. `$idea->tabs()` returns the tabs for what somebody has there, `$idea->tab('photos')` the list behind one of them.
 
 `$idea->tally()` counts what somebody finds in it, `within()` lists it, `ranks()` knows its order, `order()` changes it,
-`shelf()` shows it on its page, `peek()` in a list, and `enclosed()` in feeds and letters. The picture of an album is the
-first one in it; it is renewed by itself whenever something in it changes (`repaint()`).
+`shelf()` shows it on its page, `peek()` in a list, `neighbours()` leads from one to the next, and `enclosed()` puts it
+into feeds and letters. The picture of an album is the first one in it; it is renewed by itself whenever something in it
+changes (`repaint()`).
+
+A part in `shows` can have two more facts. With `grows`, there is a line for the next one below the list, and it is there
+even if the list is still empty. And `moves` is set by the page itself: whoever may change the idea can put the list in
+order by hand, as long as all of it is in sight.
 
 People put things together from either side, with the same kind of question, a list with ticks:
 
@@ -197,19 +204,38 @@ is. `add()` points, `putInto()` moves, `takeOut()` does the opposite of both. So
 which it lives goes one level up; it is never deleted by that.
 
 An action with the fact `links` changes such connections. What was there before is written into the history, so that
-"Undo" can bring it back, and the lists on the page are renewed. The fact `next` names what is offered afterwards: whoever
-saves something may want to put it into a list. `says` is the text on the button when it depends on the idea.
+"Undo" can bring it back, and the lists on the page are renewed. The fact `next` names what is offered afterwards:
+whoever saves something may want to put it into a list. It can also be a function that answers with an action and the
+idea to which it belongs: after the last step, it is time to finish the project. An action that asks nothing (`quick`)
+is done right from the message. `says` is the text on the button when it depends on the idea, and `switch` names the
+value that an action turns on and off, or is a function that says whether it is on.
+
+### What can be ticked off
+
+Nothing in the code knows about "tasks". A kind can be ticked off if one of its fields says when it was done:
+
+| Fact of a field | What it says |
+|---|---|
+| `tick` | this field says whether the idea is done. The type `done` has it: a box in every list, and behind it the time at which somebody ticked it. A choice can name the answer that means done: `'tick' => 'done'` for the stage of a project |
+| `helps` | the people named in this field do it. They are connected with the idea (link `helps`), may tick it off (role `helper`), and hear about it a day before its time comes |
+| `brief` | lists show it below the title; a sentence such as `'by {value}'` gives it words of its own |
+
+Everything else follows from that, for every kind that people make as well: the buttons "Mark as done" and "I’ll do it",
+the box, "3 of 7 done" at everything that holds something of this sort (`howFar()`), the display `steps`, and the list
+of what somebody still has to do (`$person->todo()`), sorted by what ends first. So a kind "Chore" needs a title and a
+field of the type "Done", and nobody has to write a line for it.
 
 ## What a host can do
 
 A network has to run on hosts that nobody has seen before. So nothing takes a part of PHP, a database or a web server for
 granted that can be missing:
 
-* A word in `Checkups/` finds out one thing, and says what works, what does not, and what to do. `parts` names the parts of
-  PHP it is about; `php test/needs.php` finds parts that are used without being named anywhere.
-* `Host::needs('dom')` at the beginning of a function throws a `Problem` that says how to add the part, instead of an error.
-  `Host::lacks('openssl')` asks quietly, for pages that leave something out.
-* `Hosts/` knows the words of each control panel, `Servers/` the rules for each web server, `Databases/` where the data can be.
+* A word in `Checkups/` finds out one thing, and says what works, what does not, and what to do. `parts` names the parts
+  of PHP it is about; `php test/needs.php` finds parts that are used without being named anywhere.
+* `Host::needs('dom')` at the beginning of a function throws a `Problem` that says how to add the part, instead of an
+  error. `Host::lacks('openssl')` asks quietly, for pages that leave something out.
+* `Hosts/` knows the words of each control panel, `Servers/` the rules for each web server, `Databases/` where the data
+  can be.
 * `Host::$without = ['openssl']` pretends in a test that a part is missing.
 
 `Install::fields()` has the questions of the installation, once for the form in the browser and for the terminal;

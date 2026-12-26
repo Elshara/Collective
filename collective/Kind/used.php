@@ -12,11 +12,10 @@ namespace Collective;
  *     array_key_first(Kind::used(make('project')))  →  'step'
  */
 return function (?Idea $place = null): array {
-    $switches = (array) Setting::get('kinds', []);
     $around = Space::around($place);
     $offers = $place instanceof Space ? (array) $place->offers : [];
     $takes = $place && ! $place instanceof Space && ! $place instanceof Person ? Kind::holds($place->word()) : null;
-    $used = array_filter(Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true) && ($switches[$kind->name] ?? $kind->on) && (! $kind->places || $place && array_filter((array) $kind->places, static fn ($name) => $place->word()->is($name)))
+    $used = array_filter(Kinds::all(), static fn ($kind) => Kind::isOn($kind) && (! $kind->places || $place && array_filter((array) $kind->places, static fn ($name) => $place->word()->is($name)))
             && (! $offers || in_array($kind->name, $offers, true)) && ($takes === null || in_array($kind->name, $takes, true)) && (! $kind->place || $around && $kind->place === $around->id));
     $rank = static fn (Word $kind) => [$takes === null ? 0 : ($kind->places ? 0 : ($kind->attaches ? 2 : 1)), $kind->order, $kind->name];
     uasort($used, static fn ($a, $b) => $rank($a) <=> $rank($b));

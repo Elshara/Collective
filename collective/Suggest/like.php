@@ -16,7 +16,8 @@ return function (Idea $idea): array {
     $tags = $idea->tags();
     $lists = [];
     if ($tags) { $lists[t('More like this')] = Find::kind(array_unique([$idea->kind, 'article', 'post', 'topic']), ['where' => [['tags', 'in', $tags], ...$others], 'sort' => 'trending'])->ideas(6); }
-    if ($idea->person) { $lists[t('More by {name}', ['name' => $idea->author()->title])] = Find::kind($idea->kind, ['person' => $idea->person, 'where' => $others])->ideas(6); }
+    // What is made for something else, such as a step of a project, stands among its own already
+    if ($idea->person && ! $idea->word()->places) { $lists[t('More by {name}', ['name' => $idea->author()->title])] = Find::kind($idea->kind, ['person' => $idea->person, 'where' => $others])->ideas(6); }
     foreach ($lists as $title => $ideas) {
         $ideas = array_slice(array_diff_key($ideas, array_flip($seen)), 0, 4, true);
         if (! $ideas) { continue; }

@@ -1,4 +1,5 @@
-// Puts ideas into another order: by dragging them, or with the arrow keys on their handle.
+// Puts ideas into another order: by dragging them, or with the arrow keys on their handle. If there are several lists in the
+// box, such as what is open and what is done, each one has an order of its own.
 import icon from './icon.js';
 import load from './load.js';
 import make from './make.js';
@@ -6,9 +7,13 @@ import t from './t.js';
 import tell from './tell.js';
 
 export default function arrange(box) {
-  const items = () => [...box.querySelectorAll('[data-idea]')].filter(one => { const outer = one.parentElement.closest('[data-idea]'); return !outer || !box.contains(outer); });
-  const list = items()[0]?.parentElement;
-  if (!list || items().length < 2) return;
+  const all = [...box.querySelectorAll('[data-idea]')].filter(one => { const outer = one.parentElement.closest('[data-idea]'); return !outer || !box.contains(outer); });
+  for (const list of new Set(all.map(one => one.parentElement))) sort(list, box.dataset.in);
+}
+
+function sort(list, holder) {
+  const items = () => [...list.children].filter(one => one.dataset.idea);
+  if (items().length < 2) return;
   const isRow = getComputedStyle(list).display === 'grid' || getComputedStyle(list).display === 'flex';
   let dragged = null;
   let was = [];
@@ -19,7 +24,7 @@ export default function arrange(box) {
     const body = new FormData();
     // The last one here is not always the last of all: there may be more on the next page
     const near = next ? { before: next.dataset.idea } : { after: all[all.length - 2]?.dataset.idea ?? 0 };
-    for (const [key, value] of Object.entries({ about: one.dataset.idea, in: box.dataset.in, ...near })) body.append(key, value);
+    for (const [key, value] of Object.entries({ about: one.dataset.idea, in: holder, ...near })) body.append(key, value);
     try { await load('/do/arrange', { body }); tell(t('The order has changed')); } catch { list.append(...was); }
   };
   for (const one of items()) {

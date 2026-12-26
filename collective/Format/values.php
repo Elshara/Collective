@@ -16,7 +16,7 @@ return static function (Idea $idea): array {
         $type = $field->type();
         if (in_array($name, ['title', 'text', 'summary', 'tags', 'audience', 'place', 'language', 'name'], true) || $type->is('files') || $type->is('rich') || $type->is('secret') || $type->is('password')) { continue; }
         $value = $idea->$name;
-        if ($value === null || $value === '' || $value === [] || $value === false && ! $field->default || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }
+        if ($value === null || $value === '' || $value === [] || $value === false && ! $field->default || $value === 0 && $type->is('moment') || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }
         $values[$name] = match (true) {
             $type->is('span') => empty($value['whole']) ? implode(' – ', array_map(static fn ($part) => Time::iso((int) $value[$part]), array_keys(array_filter(['from' => $value['from'] ?? 0, 'to' => $value['to'] ?? 0])))) : $field->text($value),
             $type->is('moment') => is_numeric($value) ? Time::iso((int) $value) : $value,

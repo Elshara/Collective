@@ -6,7 +6,7 @@ namespace Collective;
  * form.
  *
  * $look can have: inside (what is on the button), label (for people who listen; usually the button and the idea), isAlone (what
- * it is about is clear, as in a menu), class, values.
+ * it is about is clear, as in a menu), class, values, isBox (it looks and sounds like a box to tick).
  *
  *     $post = make('post'); Person::current(ben());
  *     str_contains(Action::button('like', $post), '<form method="post" action="/do/like"')  →  true
@@ -21,6 +21,7 @@ namespace Collective;
 return function (Word|string $action, Idea $idea, array $look = []): Html {
     $action = is_string($action) ? Actions::get($action) : $action;
     $isOn = Action::isOn($action, $idea);
+    $isBox = ! empty($look['isBox']);
     $values = $look['values'] ?? [];
     $title = $action->can('says') ? $action->says($idea, $values) : $action->called($isOn && $action->back ? 'Undo' : 'Do', [], $idea);
     $inside = $look['inside'] ?? [Icon::show($action->icon), Html::span($title)];
@@ -29,5 +30,5 @@ return function (Word|string $action, Idea $idea, array $look = []): Html {
     if (! $action->quick && ! ($look['now'] ?? $action->fields === null && ! $action->confirm && ! $action->can('fields'))) { return Html::a($attributes, ['href' => "/do/$action->name?" . http_build_query(['about' => $idea->id] + $values), 'data-does' => 'ask', 'rel' => 'nofollow', 'class' => ['button', $look['class'] ?? '']], $inside); }
     return Html::form(['method' => 'post', 'action' => "/do/$action->name", 'data-does' => 'act'], Html::input(['type' => 'hidden', 'name' => 'about', 'value' => $idea->id]),
         array_map(static fn ($name, $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]), array_keys($values), $values),
-        Html::button($attributes, ['aria-pressed' => $action->relation || $action->switch ? ($isOn ? 'true' : 'false') : null], $inside));
+        Html::button($attributes, ['role' => $isBox ? 'checkbox' : null, $isBox ? 'aria-checked' : 'aria-pressed' => $action->relation || $action->switch ? ($isOn ? 'true' : 'false') : null], $inside));
 };

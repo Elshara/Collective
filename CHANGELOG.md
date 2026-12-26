@@ -4,13 +4,32 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Steps can be ticked off.** The steps of a project have a box in every list, by mouse, by finger and with the space
+  bar. "3 of 7 done" stands at the project wherever it is shown, what is done folds away, and below the list there is a
+  line for the next step, ready for one more after each. After the last one, the project itself can be finished with one
+  click.
+* **Whoever wants to help says so:** "I’ll do it" puts one's name to a step. Those who help may tick it off, others hear
+  when it is done, and a day before its time comes everybody is reminded who has said so.
+* **To do:** a list of everything that is still yours, across all projects, with the nearest dates first. It stands beside
+  the news with its first three, and what one adds there oneself is seen by nobody else.
+* **From one to the next.** Photos of an album, steps of a project, notes of a folder lead to the one before and the one
+  after, with the arrow keys as well.
+* **Everything of this can be had without code.** A field of the type "Done" is enough to make a kind of one's own that
+  can be ticked off, and any field can be shown in lists, right below the title.
+* **Lists say what matters.** An event has its time and place below its title, a product its price, a song its artist, a
+  job its company. And a list can only be sorted by what it has: photos no longer offer "Coming up".
+* **A message says what has really happened.** For a draft it said "Published". Now it is "Saved as a draft", "It
+  appears on Friday", "Only you can see it", or in what it has been put.
+* **Moving takes the steps along.** A longer test, with a project and people who help, showed what had been lost on the
+  way into another network: steps became articles, the day by which something should be done was gone, and so were the
+  helpers. All of it arrives now, in every format, also from tables that people have filled in by hand.
 * **Every person and every space has a shelf.** Albums, folders, projects and collections stand in a row above the news,
-  with their picture, their name and what is in them; where something has happened last comes first. The tab "Shelf" has all
-  of them, instead of one tab for each kind. What stands on the shelf is not repeated below it, and whoever looks after the
-  page puts something new on it with a name and one click.
+  with their picture, their name and what is in them; where something has happened last comes first. The tab "Shelf" has
+  all of them, instead of one tab for each kind. What stands on the shelf is not repeated below it, and whoever looks
+  after the page puts something new on it with a name and one click.
 * **Small tiles** are a new way of showing any list.
-* **The page of a space no longer shows every photo of an album one by one** in its news. They are in the album, as on every
-  other page.
+* **The page of a space no longer shows every photo of an album one by one** in its news. They are in the album, as on
+  every other page.
 * **A button for something new** stands above each list on one's own page, too: "New photo" above the photos.
 * **Pages of people and spaces fit on phones again.** Words that only screen readers hear had made them wider than the
   screen. More than seventy pages have been measured at four widths, from 320 to 1280 pixels.
@@ -19,8 +38,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   answer, profile and space shows what could belong to it. Both can make something new on the way: a name is enough. Who
   saves something is asked right there whether it shall go into a list. Nothing disappears from where it was, unless its
   tick is taken away.
-* **Taking out, and taking back.** Every idea in an album or a folder can be taken out there, by whoever posted it or looks
-  after the album. "Undo" brings back every connection as it was, with its place in the order.
+* **Taking out, and taking back.** Every idea in an album or a folder can be taken out there, by whoever posted it or
+  looks after the album. "Undo" brings back every connection as it was, with its place in the order.
 * **Every idea in a list has its button** for all that can be done with it, photos in a gallery included.
 * **What has been written comes along** when somebody finds out that it is an article rather than a post: another kind of
   content can be chosen at any time, and fields with the same name are filled in already.
@@ -28,12 +47,13 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   pushed sideways.
 * **The keyboard stays where it was** when a list renews itself; if the idea is gone, it goes on with its neighbour.
 * **Long lists to tick can be searched.** What is ticked stays in sight, and the number of hits is read out.
-* **An empty comment is not taken over any more** when posts move in from elsewhere. It came to light because the tests now
-  look more closely: where an example expects a refusal, only a real refusal counts, and not any mistake.
-* **Albums, folders, collections and projects are one thing now.** They have the same functions and differ only in what they
-  take and how they show it. So each of them can do what one of them could: take what lives there and what lives somewhere
-  else, be put in order by hand, open itself to friends, followers or everybody, say in every list how much is in it, and
-  show the first picture in it as its own. A project shows its steps first, then what is attached to it, then its diary.
+* **An empty comment is not taken over any more** when posts move in from elsewhere. It came to light because the tests
+  now look more closely: where an example expects a refusal, only a real refusal counts, and not any mistake.
+* **Albums, folders, collections and projects are one thing now.** They have the same functions and differ only in what
+  they take and how they show it. So each of them can do what one of them could: take what lives there and what lives
+  somewhere else, be put in order by hand, open itself to friends, followers or everybody, say in every list how much is
+  in it, and show the first picture in it as its own. A project shows its steps first, then what is attached to it, then
+  its diary.
 * **What is attached to something is shown there:** the album at a post, the folder in a folder, the pages below a page.
 * **The way back leads through everything around it:** Folders, Plans, Summer, and not only through the last one.
 * **Every form has fields of its own.** If a dialog and a form below it asked for the same, a click on the name of a field
@@ -41,32 +61,32 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 * **An album and the conversation about it turn their pages separately.**
 * **Work in the background notices changed settings.** Something that had begun before the owner entered an e-mail account
   went on with the settings of before, so that one letter could be tried in the wrong way first. It reads them anew now.
-* **Videos show what they are before they start.** While a video is sent, the browser looks into it: how long it is, how large,
-  and a picture that is not all black. Lists, players, feeds, previews on other websites and search engines use them, and
-  they come along when a network moves. Videos from other websites have their picture in lists as well; our server fetches
-  it, so that nobody is watched while looking at a list.
-* **Several ideas at once, on the phone.** The bar for them stays at the end of the list until something is marked, and fits on
-  every screen.
-* **The network knows its own files.** The package has a list of them with check sums. Whoever opens a page while the upload
-  is still going on reads which files are missing, instead of an error. A new version begins when all of it has arrived;
-  what the old one leaves behind is removed, except for files that the owner has changed. Every day, the network looks
-  whether a file is missing, was changed, or does not belong there.
+* **Videos show what they are before they start.** While a video is sent, the browser looks into it: how long it is, how
+  large, and a picture that is not all black. Lists, players, feeds, previews on other websites and search engines use
+  them, and they come along when a network moves. Videos from other websites have their picture in lists as well; our
+  server fetches it, so that nobody is watched while looking at a list.
+* **Several ideas at once, on the phone.** The bar for them stays at the end of the list until something is marked, and
+  fits on every screen.
+* **The network knows its own files.** The package has a list of them with check sums. Whoever opens a page while the
+  upload is still going on reads which files are missing, instead of an error. A new version begins when all of it has
+  arrived; what the old one leaves behind is removed, except for files that the owner has changed. Every day, the
+  network looks whether a file is missing, was changed, or does not belong there.
 * **A mistake in the settings file** is named with its line, instead of an empty page or an offer to set up a new network.
-* **The same network behind every web server.** Apache, nginx, Caddy, lighttpd, PHP's own server and a container get the same
-  67 questions: does every address work, can nobody read the settings, is nothing executed that somebody has uploaded? The
-  rules for nginx had two mistakes, and those for the others are new. If a host refuses a rule, the network takes its rules
-  back instead of answering everything with an error.
+* **The same network behind every web server.** Apache, nginx, Caddy, lighttpd, PHP's own server and a container get the
+  same 67 questions: does every address work, can nobody read the settings, is nothing executed that somebody has
+  uploaded? The rules for nginx had two mistakes, and those for the others are new. If a host refuses a rule, the
+  network takes its rules back instead of answering everything with an error.
 * **A container** with everything the network can use: `docker compose up -d`. With one more word, it gets a certificate.
 * **From http to https with one button.** It looks at the certificate first, so that nobody is locked out, and leads old
   addresses to the new ones only once https has been seen to work, also behind proxies that do not tell about it.
-* **Owners get back in by themselves.** When a network has moved to another address, when nobody can sign in any more, or when
-  the host has changed the database, the installation page puts it right. It asks for a code from a file that only the
-  owner of the website can open. In a terminal: `php install.php repair`.
-* **Links stay right after a move.** Whatever leads to the network itself is kept without the beginning of its address, and
-  the network knows its earlier addresses.
+* **Owners get back in by themselves.** When a network has moved to another address, when nobody can sign in any more,
+  or when the host has changed the database, the installation page puts it right. It asks for a code from a file that
+  only the owner of the website can open. In a terminal: `php install.php repair`.
+* **Links stay right after a move.** Whatever leads to the network itself is kept without the beginning of its address,
+  and the network knows its earlier addresses.
 * **When the data cannot be reached**, visitors are told to come back in a few minutes, instead of seeing an error.
-* **A guide for hosts**, [docs/DEPLOY.md](docs/DEPLOY.md). Its parts about panels, web servers and commands are written by the
-  program itself, and a check makes sure that both say the same.
+* **A guide for hosts**, [docs/DEPLOY.md](docs/DEPLOY.md). Its parts about panels, web servers and commands are written
+  by the program itself, and a check makes sure that both say the same.
 * **Kinds of content of one's own, with a form instead of code.** A new kind, such as "Recipe", asks what it is called and
   what is asked: each question is one line that opens when it is needed. It can be a text, a choice, a number, a date,
   files, people, a formula, or a list with several fields, such as ingredients with their amounts, and it can depend on
@@ -76,13 +96,14 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   counts in a measure are all the same list now, with the same buttons and the same keys.
 * **Long forms arrive whole.** PHP says nothing when it drops what comes after the first thousand fields. Scripts put them
   into one now; without scripts, the network says so instead of keeping half of it.
-* **Every form has been filled in and sent**, the way a browser without scripts does it: for all kinds of ideas, with every
-  answer that decides about others, and for all actions, more than a thousand checks. It found forms that could not work
-  in a browser: the page used some words for itself ("from", "view") and took them away from fields with the same name, so
-  the settings for e-mail, a video from another website and a kept list lost what had been entered. Those names are free now.
-* **The installation is tried in every way** before each change is published: in the browser, in a terminal, unattended, in
-  a folder, stopped by force at each step, an hour later, with a letter that really arrives, updated to a new version, and
-  with sixty people who post at the same moment.
+* **Every form has been filled in and sent**, the way a browser without scripts does it: for all kinds of ideas, with
+  every answer that decides about others, and for all actions, more than a thousand checks. It found forms that could
+  not work in a browser: the page used some words for itself ("from", "view") and took them away from fields with the
+  same name, so the settings for e-mail, a video from another website and a kept list lost what had been entered. Those
+  names are free now.
+* **The installation is tried in every way** before each change is published: in the browser, in a terminal, unattended,
+  in a folder, stopped by force at each step, an hour later, with a letter that really arrives, updated to a new
+  version, and with sixty people who post at the same moment.
 * **Work in the background no longer stands in the way.** Every page used to call the network a second time for it, so
   sixty posts at once blocked each other for four seconds. Now one process does all of it, and they take less than half a
   second, even with a file as the database.
@@ -100,8 +121,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   variables of the environment, for hosts and containers that set up networks by themselves.
 * **What this host can do, and what to do about the rest.** Fifteen checks say in plain words what works, what does not
   work yet, and where exactly to switch it on, for cPanel, Plesk, DirectAdmin, hPanel, Docker, Debian and Red Hat. They
-  look again every day and tell the owner when something gets worse or works again. A missing part of PHP switches off only
-  what needs it: all pages have been opened with nothing but the four parts that are needed.
+  look again every day and tell the owner when something gets worse or works again. A missing part of PHP switches off
+  only what needs it: all pages have been opened with nothing but the four parts that are needed.
 * **First steps** on the front page of the owner: post something, choose the look, see whether e-mails arrive, make the
   first space, invite somebody. Steps that have been done are recognised by themselves.
 * **E-mail from an address and its password**: the network finds the mail server, tries it, and sends a letter to see
@@ -110,11 +131,12 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   the host has written there stays as it is.
 * **A package** with only what a network needs: `php build/package.php` makes a ZIP file of 1.6 MB, always the same one
   from the same source code.
-* **Every page has been listened to.** A test goes through the whole network as a visitor, a member, an administrator and
-  the owner, about 1,800 pages, and reads each one the way a screen reader does: as lists of headings, regions, links,
-  buttons and fields. Every entry now says by itself what it is and what it is about ("Share: How to cut roses", "Photos in
-  Rose growers"), nothing is there twice, and the headings of a page are one table of contents without gaps, wherever its
-  parts are used. Search engines read the same lists. Three pages that did not open at all were found and repaired.
+* **Every page has been listened to.** A test goes through the whole network as a visitor, a member, an administrator
+  and the owner, about 1,800 pages, and reads each one the way a screen reader does: as lists of headings, regions,
+  links, buttons and fields. Every entry now says by itself what it is and what it is about ("Share: How to cut roses",
+  "Photos in Rose growers"), nothing is there twice, and the headings of a page are one table of contents without gaps,
+  wherever its parts are used. Search engines read the same lists. Three pages that did not open at all were found and
+  repaired.
 * **Notes are in notes** the way a photo is in an album. The field that did the same in another way is gone.
 * **Sentences with blanks**: "I grow ___ in {{how much: pots}} and give them ___." Everybody can write one, in any text.
   Whoever fills it in has made an idea of their own. The answers are counted and added up, every word leads to those who
@@ -131,11 +153,11 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   sharing, shared, those who have shared it, when somebody shares it. One name is enough, the others are made by the rules
   of the language. A space can have names of its own, and an action another one for some kinds: to reply is to answer, if
   it is a question. Pages look names up instead of having them written into them.
-* **Everything can be in anything**: a photo in an album, the album on a comment, a folder in a folder, a post on somebody's
-  page. What is inside follows the outside, however deep: who may see it, in which space it is, and whether it can be seen
-  at all. When a space becomes private, everything in it does; when a post is deleted, so are its answers and albums, until
-  it is restored. A test puts networks together by chance, changes them hundreds of times and compares every list with
-  every single permission.
+* **Everything can be in anything**: a photo in an album, the album on a comment, a folder in a folder, a post on
+  somebody's page. What is inside follows the outside, however deep: who may see it, in which space it is, and whether
+  it can be seen at all. When a space becomes private, everything in it does; when a post is deleted, so are its answers
+  and albums, until it is restored. A test puts networks together by chance, changes them hundreds of times and compares
+  every list with every single permission.
 * **A whole network can move**: people with their profiles, spaces with their members and rules, contents, answers, likes,
   votes, subscriptions, own kinds with their fields, settings. Numbers and addresses stay as they were where they are
   free; other old addresses lead to the new pages. A test moves a network with something of everything and compares each

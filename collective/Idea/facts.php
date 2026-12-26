@@ -2,17 +2,22 @@
 namespace Collective;
 
 /**
- * Shows some fields of an idea in one line, separated by dots.
+ * Shows some fields of an idea in one line, separated by dots. Without $names, those that belong into lists: they have the
+ * fact "brief", which can also say how, such as "by {value}".
  *
  *     Idea::facts(make('product', ['title' => 'Spade', 'price' => ['amount' => '5.00', 'currency' => 'EUR'], 'deal' => 'sell']), ['price', 'deal', 'stock'])  →  '€5 · For sale'
+ *     Idea::facts(make('song', ['title' => 'Rain', 'artist' => 'The Ponds']))  →  'The Ponds'
+ *     Idea::facts(make('step', ['title' => 'Dig']))  →  ''
  */
-return function (Idea $idea, array $names): Html {
+return function (Idea $idea, ?array $names = null): Html {
     $fields = Field::all($idea->kind);
     $shown = [];
-    foreach ($names as $name) {
+    foreach ($names ?? Field::brief($idea->kind) as $name) {
         $field = $fields[$name] ?? null;
         $value = $idea->$name;
-        if ($field && $value !== null && $value !== '' && $value !== [] && $field->applies($idea->data + $idea->row()) && Field::visible($field, $idea)) { $shown[] = $field->show($value, $idea); }
+        if (! $field || in_array($value, [null, '', []], true) || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }
+        $html = Html::join([$field->show($value, $idea)]);
+        if (! $html->isEmpty()) { $shown[] = $names === null && is_string($field->brief) ? Text::html($field->brief, ['value' => $html]) : $html; }
     }
     return Html::join($shown, ' · ');
 };

@@ -4,7 +4,7 @@ return ['title' => 'Course', 'plural' => 'Courses', 'also' => ['class', 'trainin
         'title' => ['title' => 'Name', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],
         'text' => ['title' => 'What will people learn?'],
-        'level' => ['type' => 'choice', 'title' => 'For whom?', 'options' => ['start' => 'Beginners', 'middle' => 'Advanced', 'expert' => 'Experts', 'all' => 'Everyone'], 'filter' => true, 'show' => 'facts', 'order' => 25],
+        'level' => ['type' => 'choice', 'title' => 'For whom?', 'options' => ['start' => 'Beginners', 'middle' => 'Advanced', 'expert' => 'Experts', 'all' => 'Everyone'], 'filter' => true, 'show' => 'facts', 'order' => 25, 'brief' => true],
         'order_of' => ['type' => 'yes', 'title' => 'A lesson opens when the one before is finished', 'show' => 'none', 'order' => 26],
-        'price' => ['type' => 'money', 'title' => 'Price', 'filter' => true, 'show' => 'facts', 'order' => 27],
+        'price' => ['type' => 'money', 'title' => 'Price', 'filter' => true, 'show' => 'facts', 'order' => 27, 'brief' => true],
     ]];

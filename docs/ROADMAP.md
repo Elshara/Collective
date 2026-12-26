@@ -640,7 +640,8 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | **One way of holding things together** (45): album, folder, collection and project are templates of the same thing. What is in it can live there or somewhere else, in any order, and whoever made it says who may add something |
 | ✅ | **Everything can hold something** (45): every piece of content, every answer, every space and every profile can have albums, folders, projects and collections of its own attached, and those can hold others again, without limit. "Add to …" works from anywhere, "Attach something" from the other side |
 | ✅ | **A shelf for everyone** (45): albums, folders, projects and collections stand in a row on every profile and in every space, those with something new first; what stands there is not repeated in the news |
-| 🧭 | More of the same (45): steps that can be ticked off, notices about what others put into one's album, a choice for each idea who may attach something to it |
+| ✅ | **Steps that can be ticked off** (45), by everybody who helps: a box in every list, "I’ll do it", "3 of 7 done", a reminder the day before, and one list of all that somebody still has to do. Every kind that people make can have this, with one field |
+| 🧭 | More of the same (45): notices about what others put into one's album, a choice for each idea who may attach something to it, an offer to help with a project that is not open to all |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |
 | 🧭 | **Queue** (36): send anything to the background, watch it, pause it, move it up, plan it, repeat it |
