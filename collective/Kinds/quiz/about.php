@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Quiz', 'plural' => 'Quizzes', 'icon' => 'check-square', 'address' => 'quizzes', 'order' => 19, 'on' => false, 'schema' => 'Quiz',
+return ['title' => 'Quiz', 'plural' => 'Quizzes', 'also' => ['test', 'exam'], 'icon' => 'check-square', 'address' => 'quizzes', 'order' => 19, 'on' => false, 'schema' => 'Quiz',
     'fields' => [
         'title' => ['required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],

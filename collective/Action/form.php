@@ -17,7 +17,7 @@ return function (Word $action, array $ideas = [], array $values = [], array $pro
     if ($action->can('before')) { $values += (array) $action->before($ideas, $values); }
     $hidden = static fn (string $name, mixed $value) => $value === null || $value === '' ? null : Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]);
     $ids = $look['about'] ?? implode(',', array_map(static fn ($idea) => $idea->id, $ideas));
-    $title = t((string) ($look['button'] ?? $action->button ?? $action->title));
+    $title = isset($look['button']) || $action->button ? t((string) ($look['button'] ?? $action->button)) : $action->called('Do');
     $isInline = isset($look['avatar']);
     return Html::form(['method' => 'post', 'action' => '/do/' . $action->name, 'enctype' => 'multipart/form-data', 'class' => $look['class'] ?? 'card', 'id' => $look['id'] ?? null, 'data-does' => 'act', 'data-puts' => $look['puts'] ?? null, 'data-sends' => $look['sends'] ?? null, 'novalidate' => $isInline ?: null],
         $hidden('_form', '1'), $hidden('about', $ids), $hidden('go', $values['go'] ?? $look['go'] ?? null), array_map(static fn ($name) => is_scalar($values[$name] ?? null) && ! isset($fields[$name]) ? $hidden($name, $values[$name]) : null, (array) $action->takes),

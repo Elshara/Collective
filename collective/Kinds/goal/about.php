@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Fundraiser', 'plural' => 'Fundraisers', 'about' => 'Collects money for a purpose', 'icon' => 'target', 'address' => 'fundraisers', 'order' => 21, 'on' => false, 'schema' => 'DonateAction', 'collects' => true,
+return ['title' => 'Fundraiser', 'plural' => 'Fundraisers', 'also' => ['campaign', 'donation'], 'about' => 'Collects money for a purpose', 'icon' => 'target', 'address' => 'fundraisers', 'order' => 21, 'on' => false, 'schema' => 'DonateAction', 'collects' => true,
     'fields' => [
         'title' => ['title' => 'Purpose', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],

@@ -10,7 +10,7 @@ return ['title' => 'History', 'about' => 'Everything that has been done, by whom
     $number = max(1, (int) ($page->query['page'] ?? 1));
     $rows = History::of($where, 51, ($number - 1) * 50);
     $actions = [];
-    foreach (Db::column('SELECT DISTINCT action FROM {history}') as $name) { $actions[$name] = t((string) (Actions::find($name)?->title ?? $name)); }
+    foreach (Db::column('SELECT DISTINCT action FROM {history}') as $name) { $actions[$name] = (Actions::find($name)?->called('Do') ?? $name); }
     asort($actions);
     return Html::join([
         Html::form(['class' => 'view-bar', 'action' => '/manage/history', 'data-does' => 'sift'], Html::label(['class' => 'view-words'], Html::span(t('Name of a person'), ['class' => 'only-heard']), Icon::show('user'), Html::input(['name' => 'name', 'value' => $given['name'] ?? '', 'placeholder' => t('Name of a person')])),

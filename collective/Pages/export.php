@@ -23,7 +23,7 @@ return ['title' => 'Take along', 'about' => 'Everything that you have made belon
     if (is_array($sent['about'] ?? null)) { $sent['about'] = implode(',', array_filter($sent['about'], 'is_scalar')); }
     $choice = Export::choice($sent);
     $isGiven = isset($choice['ids']) || isset($choice['view']);
-    if ($isGiven) { $kinds = Export::kinds($person, $choice); $page->title = t('Take along: {what}', ['what' => Export::title($person, $choice)]); $page->about = implode(' · ', array_map(static fn ($kind, $count) => t((string) (Kinds::find($kind)?->plural ?? $kind)) . ' (' . Text::number($count) . ')', array_keys($kinds), $kinds)); }
+    if ($isGiven) { $kinds = Export::kinds($person, $choice); $page->title = t('Take along: {what}', ['what' => Export::title($person, $choice)]); $page->about = implode(' · ', array_map(static fn ($kind, $count) => (Kinds::find($kind)?->called('Many') ?? $kind) . ' (' . Text::number($count) . ')', array_keys($kinds), $kinds)); }
     $form = Action::form(Actions::get('export'), [], $sent, [], ['puts' => array_intersect_key($sent, ['view' => 0, 'about' => 0, 'title' => 0])]);
     if (! empty($page->query['part'])) { $page->frame = 'bare'; return Html::join([Html::h2($page->title), $page->about ? Html::p($page->about, ['class' => 'muted']) : null, $form]); }
     $page->buttons[] = Html::a(['href' => '/import', 'class' => 'button plain'], Icon::show('upload'), t('Import'));

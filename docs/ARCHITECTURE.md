@@ -48,6 +48,7 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 | Words | What they are | Examples |
 |---|---|---|
 | `Kinds` | kinds of ideas | post, photo, event, folder, person, space |
+| `Names` | forms in which a name is needed | one, many, a, no, count, list; do, doing, done |
 | `Fields` | what a value can be | line, text, moment, choice, picture, money, place |
 | `Conditions` | comparisons | is, contains, before, coming, empty, have (done something with it) |
 | `Measures` | orders | newest, trending, discussed, upcoming, viewed |
@@ -65,7 +66,7 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 | `Outlets`, `Connections` | where things can be shared, and how others connect | mastodon, email; feeds, calendar |
 | `Checks`, `Checkups` | tests of uploaded files, and of the network itself | empty; mail, storage, secure |
 
-Planned are `Names` (forms of a name), `Relations` (what links mean, in both directions), `Traits` (what can be attached
+Planned are `Relations` (what links mean, in both directions), `Traits` (what can be attached
 to an idea), `Questions`, `Blocks` (parts of a page), `Triggers`, `Bridges` (other networks), `Types` (files), `Modes`
 (languages of code), `Helpers` (tools on the server) and `Guides`.
 

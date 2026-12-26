@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Job', 'plural' => 'Jobs', 'icon' => 'briefcase', 'address' => 'jobs', 'order' => 16, 'on' => false, 'display' => 'list', 'schema' => 'JobPosting',
+return ['title' => 'Job', 'plural' => 'Jobs', 'also' => ['position', 'vacancy'], 'icon' => 'briefcase', 'address' => 'jobs', 'order' => 16, 'on' => false, 'display' => 'list', 'schema' => 'JobPosting',
     'fields' => [
         'title' => ['title' => 'Position', 'required' => true],
         'company' => ['type' => 'line', 'title' => 'Employer', 'required' => true, 'search' => true, 'filter' => true, 'show' => 'facts', 'order' => 2],

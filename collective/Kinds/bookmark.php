@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Link', 'plural' => 'Links', 'about' => 'A website worth visiting. Together they are a directory.', 'icon' => 'link', 'address' => 'links', 'order' => 11, 'display' => 'list', 'sort' => 'best', 'schema' => 'WebPage', 'activity' => 'Link',
+return ['title' => 'Link', 'plural' => 'Links', 'also' => ['bookmark', 'website', 'web page', 'address'], 'about' => 'A website worth visiting. Together they are a directory.', 'icon' => 'link', 'address' => 'links', 'order' => 11, 'display' => 'list', 'sort' => 'best', 'schema' => 'WebPage', 'activity' => 'Link',
     'fields' => [
         'web' => ['type' => 'web', 'title' => 'Address', 'required' => true, 'show' => 'head', 'order' => 0, 'filter' => true, 'preview' => true],
         'title' => ['title' => 'Name', 'required' => true],

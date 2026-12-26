@@ -25,6 +25,14 @@ final class Word {
         return $function(...$arguments);
     }
 
+    /**
+     * Returns how it is called, in the form that a sentence needs: $kind->called('many') is "photos", $kind->called('New')
+     * is "New photo". With an idea, as it is called there: to reply is to answer, if it is a question.
+     */
+    public function called(string $form = 'one', array $values = [], ?Idea $about = null): string {
+        return Name::of($this, $form, $values, $about);
+    }
+
     /** Returns whether the word has a function. */
     public function can(string $part): bool {
         return $this->part($part) !== null;

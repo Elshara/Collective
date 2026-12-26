@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Article', 'plural' => 'Articles', 'about' => 'A longer text with a headline, as in a blog or a magazine', 'icon' => 'newspaper', 'address' => 'articles', 'order' => 2, 'schema' => 'Article', 'activity' => 'Article', 'feature' => true,
+return ['title' => 'Article', 'plural' => 'Articles', 'also' => ['blog entry', 'essay'], 'about' => 'A longer text with a headline, as in a blog or a magazine', 'icon' => 'newspaper', 'address' => 'articles', 'order' => 2, 'schema' => 'Article', 'activity' => 'Article', 'feature' => true,
     'fields' => [
         'title' => ['title' => 'Headline', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Title picture', 'show' => 'head', 'order' => 5, 'main' => true],

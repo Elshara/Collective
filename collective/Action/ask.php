@@ -15,7 +15,7 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
     $ideas = Idea::many(array_slice($ids, 0, 100));
     $isAlone = in_array($action->on, ['nothing', 'kind'], true);
     $kind = $action->on === 'kind' ? Kinds::find((string) ($values['kind'] ?? 'post')) : null;
-    $page->title = $kind ? t('New: {kind}', ['kind' => t((string) $kind->title)]) : t((string) $action->title);
+    $page->title = $kind ? $kind->called('New') : $action->called('Do', [], reset($ideas) ?: null);
     $page->about = $action->about && ! $kind ? t((string) $action->about) : '';
     if ($action->on === 'kind') {
         if (! $kind || ! $person->may($action->name, Idea::make($kind->name, ['place' => (int) ($values['place'] ?? 0)], $person))) { throw $person->id ? new Problem(t('You are not allowed to post this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }

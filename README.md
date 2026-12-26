@@ -3,6 +3,9 @@
 **Your own social network, on ordinary web space.** People post, talk, meet in spaces of their own, and take their ideas
 with them whenever they like. It needs PHP and MySQL, nothing else: no command line, no build step, no service in between.
 
+It is on its way to being a platform of questions, answers and purpose: a blank is a question, what somebody puts into it
+is the answer, and the sentence around it is the purpose. [The plan](docs/ROADMAP.md) says what that means.
+
 ![The front page of a network](docs/pictures/home.webp)
 
 | Writing | Managing | On the phone |
@@ -38,6 +41,8 @@ There are two editions in this repository:
 
 ### Next
 
+* **Living sentences:** "When ___ shares ___, show it to ___." Whoever fills in a blank has built something; the
+  sentence, its structure and its result are three views of the same
 * **One language for everything:** all names in every form, which owners can change in every language; the same questions
   for everything new; an idea becomes a person, a place, an event or a belonging by what is attached to it
 * **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted

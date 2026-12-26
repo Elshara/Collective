@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Review', 'plural' => 'Reviews', 'icon' => 'star', 'address' => 'reviews', 'order' => 20, 'on' => false, 'display' => 'list', 'schema' => 'Review',
+return ['title' => 'Review', 'plural' => 'Reviews', 'also' => ['rating', 'opinion'], 'icon' => 'star', 'address' => 'reviews', 'order' => 20, 'on' => false, 'display' => 'list', 'schema' => 'Review',
     'fields' => [
         'title' => ['title' => 'In a few words', 'required' => true],
         'about_idea' => ['type' => 'idea', 'title' => 'What is it about?', 'show' => 'head', 'order' => 0],

@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Question', 'plural' => 'Questions', 'about' => 'A question that others can answer. The best answer comes first.', 'icon' => 'help-circle', 'address' => 'questions', 'order' => 9, 'display' => 'list', 'sort' => 'active', 'schema' => 'QAPage', 'answers' => true,
+return ['title' => 'Question', 'plural' => 'Questions', 'about' => 'A question that others can answer. The best answer comes first.', 'icon' => 'help-circle', 'address' => 'questions', 'order' => 9, 'display' => 'list', 'sort' => 'active', 'schema' => 'QAPage', 'answers' => true, 'calls' => ['reply' => ['do' => 'Answer', 'one' => 'answer', 'many' => 'answers']],
     'fields' => [
         'title' => ['title' => 'Question', 'required' => true],
         'text' => ['title' => 'Details', 'size' => 'small'],

@@ -11,5 +11,5 @@ namespace Collective;
 return function (Idea $idea, int $length = 80): string {
     if ($idea->title !== '') { return Text::excerpt(htmlspecialchars($idea->title, ENT_NOQUOTES), $length); }
     $text = Text::excerpt($idea->summary !== '' ? htmlspecialchars($idea->summary, ENT_NOQUOTES) : $idea->text, $length);
-    return $text !== '' ? $text : t($idea->word()->title ?? 'Idea');
+    return $text !== '' ? $text : $idea->word()->called('One');
 };

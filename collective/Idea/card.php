@@ -25,7 +25,7 @@ return function (Idea $idea, bool $isWhole = false): Html {
     if ($closed) { $inside = Html::p(['class' => 'note'], Icon::show('lock'), $closed); }
     if ($idea->warning && ! $closed) { $inside = Html::details(['class' => 'warning-box'], Html::summary(Icon::show('eye-off'), $idea->warning), $inside); }
     $extra = $isWhole && ! $closed && $idea->word()->can('more') ? $idea->word()->more($idea) : null;
-    return Html::article(['class' => ['idea', "kind-$idea->kind"], 'id' => "idea-$idea->id", 'data-idea' => $idea->id, 'aria-label' => $title ? null : t('{kind} by {name}', ['kind' => t((string) $idea->word()->title), 'name' => $idea->author()->title])],
+    return Html::article(['class' => ['idea', "kind-$idea->kind"], 'id' => "idea-$idea->id", 'data-idea' => $idea->id, 'aria-label' => $title ? null : $idea->word()->called('By', ['name' => $idea->author()->title])],
         $idea->why && $idea->state === 'hidden' ? Html::p(['class' => 'note'], Icon::show('eye-off'), t('Hidden: {why}', ['why' => (string) $idea->why])) : null,
         $idea->by(), $title, $inside, $extra, $idea->doings());
 };

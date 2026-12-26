@@ -19,8 +19,8 @@ return function (Page $page, Idea $idea): void {
     // Ideas from other networks, short remarks and what not everyone can see stay out of search engines
     $page->isIndexed = Idea::isFindable($idea);
     $space = Space::around($idea);
-    if ($space && $space->id !== $idea->id) { $page->trail = [$space->url() => $space->title, $space->url() . "/$kind->address" => t((string) $kind->plural)]; }
-    else { $page->trail = ["/$kind->address" => t((string) $kind->plural)]; }
+    if ($space && $space->id !== $idea->id) { $page->trail = [$space->url() => $space->title, $space->url() . "/$kind->address" => $kind->called('Section')]; }
+    else { $page->trail = ["/$kind->address" => $kind->called('Section')]; }
     $place = $idea->place ? Idea::get($idea->place) : null;
     if ($place && $place->kind !== 'space') { $page->trail[$place->url()] = $place->headline(60); }
     $page->facts[] = Idea::described($idea);

@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Course', 'plural' => 'Courses', 'about' => 'Lessons that people take one after the other', 'icon' => 'graduation-cap', 'address' => 'courses', 'ratings' => true, 'order' => 17, 'on' => false, 'holds' => ['lesson'], 'schema' => 'Course', 'sells' => true,
+return ['title' => 'Course', 'plural' => 'Courses', 'also' => ['class', 'training'], 'about' => 'Lessons that people take one after the other', 'icon' => 'graduation-cap', 'address' => 'courses', 'ratings' => true, 'order' => 17, 'on' => false, 'holds' => ['lesson'], 'schema' => 'Course', 'sells' => true,
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],

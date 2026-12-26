@@ -9,5 +9,5 @@ namespace Collective;
 return function (Field $field): array {
     $roles = array_filter(Roles::all(), static fn ($role) => ! $role->inner);
     uasort($roles, static fn ($a, $b) => $a->order <=> $b->order);
-    return array_map(static fn ($role) => t($role->title), $roles);
+    return array_map(static fn ($role) => $role->called('Many'), $roles);
 };

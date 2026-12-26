@@ -16,9 +16,9 @@ return function (): array {
     };
     $kinds = array_keys(array_filter(Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true)));
     return [
-        'people' => [t('People'), ...$count("kind = 'person' AND origin = ''"), '/manage/people', 'users'],
+        'people' => [Kinds::get('person')->called('Many'), ...$count("kind = 'person' AND origin = ''"), '/manage/people', 'users'],
         'content' => [t('Posts'), ...$count('kind IN (' . Db::marks($kinds) . ')', $kinds), '/manage/content', 'files'],
-        'comments' => [t('Comments'), ...$count("kind = 'comment'"), '/manage/content?kinds=comment', 'message-circle'],
-        'spaces' => [t('Spaces'), ...$count("kind = 'space'"), '/manage/spaces', 'layout-grid'],
+        'comments' => [Kinds::get('comment')->called('Many'), ...$count("kind = 'comment'"), '/manage/content?kinds=comment', 'message-circle'],
+        'spaces' => [Kinds::get('space')->called('Many'), ...$count("kind = 'space'"), '/manage/spaces', 'layout-grid'],
     ];
 };

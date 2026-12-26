@@ -7,5 +7,5 @@ namespace Collective;
  *     (new Field('offers', ['type' => 'kinds']))->options()['photo']  →  'Photos'
  */
 return function (Field $field): array {
-    return array_map(static fn ($kind) => t($kind->plural), Kind::used());
+    return array_map(static fn ($kind) => $kind->called('Many'), Kind::used());
 };

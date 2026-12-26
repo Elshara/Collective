@@ -10,7 +10,7 @@ return function (Export $export, array $about): void {
     foreach ($names as $n => $name) {
         $n++;
         $kind = Kinds::get(substr($name, 7));
-        $title = trim(mb_substr(preg_replace('~[\[\]:*?/\\\\]~', ' ', t((string) $kind->plural)), 0, 28));
+        $title = trim(mb_substr(preg_replace('~[\[\]:*?/\\\\]~', ' ', $kind->called('Many')), 0, 28));
         $export->put("xl/worksheets/sheet$n.xml", $export->part($name) . '</sheetData></worksheet>');
         $types .= "<Override PartName=\"/xl/worksheets/sheet$n.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>";
         $sheets .= '<sheet name="' . $safe($title) . "\" sheetId=\"$n\" r:id=\"rId$n\"/>";

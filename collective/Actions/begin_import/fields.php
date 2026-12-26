@@ -38,7 +38,7 @@ return function (array $ideas, array $values): array {
         $brought = array_column($import->examples['kind'] ?? [], 'title');
         foreach ((array) $import->found as $found => $count) {
             if ($found === 'letter' || in_array($found, ['link', 'settings', ...Words::KINDS], true) && ! isset($kinds[$found])) { continue; } // private messages stay private
-            $title = t((string) ($special[$found] ?? Kinds::find($found)?->plural ?? $found));
+            $title = isset($special[$found]) ? t($special[$found]) : (Kinds::find($found)?->called('Many') ?? $found);
             $options = in_array($found, $alone, true) ? array_intersect_key($kinds, [$found => 0]) : array_diff_key($kinds, array_flip($alone));
             if (! isset($kinds[$found]) && isset($import->found['kind']) && $isForAll && ! in_array($found, ['repeat', 'answer'], true)) { $options = [$found => t('As what it is')] + $options; }
             // An empty network can become like the other one; a living one stays as it is, unless its owner wants something else

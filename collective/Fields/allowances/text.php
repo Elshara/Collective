@@ -8,5 +8,5 @@ namespace Collective;
  */
 return function (Field $field, mixed $value): string {
     $who = ['everyone' => t('Everyone'), 'followers' => t('Followers'), 'friends' => t('Friends'), 'place' => t('Members of the space'), 'nobody' => t('Nobody')];
-    return implode(', ', array_map(static fn ($name, $one) => t((string) (Actions::find($name)?->title ?? $name)) . ': ' . ($who[$one] ?? $one), array_keys((array) $value), (array) $value));
+    return implode(', ', array_map(static fn ($name, $one) => (Actions::find($name)?->called('Do') ?? $name) . ': ' . ($who[$one] ?? $one), array_keys((array) $value), (array) $value));
 };

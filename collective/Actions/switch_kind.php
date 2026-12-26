@@ -10,7 +10,7 @@ return ['title' => 'Switch on or off', 'said' => 'Kept', 'icon' => 'power', 'gro
         $isOn = $values['state'] !== 'off';
         if ($isOn === (bool) $kind->on) { unset($switches[$kind->name]); } else { $switches[$kind->name] = $isOn; }
         Setting::change(['kinds' => $switches], $outcome);
-        $outcome->message = $isOn ? t('Switched on: {title}', ['title' => t((string) $kind->plural)]) : t('Switched off: {title}', ['title' => t((string) $kind->plural)]);
+        $outcome->message = $isOn ? t('Switched on: {title}', ['title' => $kind->called('Many')]) : t('Switched off: {title}', ['title' => $kind->called('Many')]);
         $outcome->go = '/manage/kinds';
     },
     'undo' => static function (?Idea $idea, array $row, Person $person): void { Setting::restore($row); }];

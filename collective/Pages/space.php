@@ -8,7 +8,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     if (! $space->shows(Person::current())) { return null; }
     if ($tab === '') { return new View(['place' => $space->id, 'deep' => true, 'title' => $space->title, 'sort' => 'newest', 'display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => 'Nothing has been posted here yet.'], $page->query, $url); }
     if ($tab === 'members') { return new View(['kinds' => ['person'], 'ids' => [$space->person, ...Link::sources($space->id, 'member')], 'title' => "$space->title: " . t('Members'), 'display' => 'people', 'filters' => [], 'sorts' => ['popular', 'newest', 'title', 'active']], $page->query, "$url/members"); }
-    foreach (Kind::used($space) as $name => $kind) { if ($kind->address === $tab) { return new View(['kinds' => [$name], 'place' => $space->id, 'deep' => true, 'title' => "$space->title: " . t((string) $kind->plural), 'display' => $kind->display ?? 'cards', 'sort' => $kind->sort ?? 'newest', 'size' => 24], $page->query, "$url/$tab"); } }
+    foreach (Kind::used($space) as $name => $kind) { if ($kind->address === $tab) { return new View(['kinds' => [$name], 'place' => $space->id, 'deep' => true, 'title' => "$space->title: " . $kind->called('Section'), 'display' => $kind->display ?? 'cards', 'sort' => $kind->sort ?? 'newest', 'size' => 24], $page->query, "$url/$tab"); } }
     return null;
 }, 'show' => static function (Page $page): ?Html {
     $space = $page->idea;
@@ -24,7 +24,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     $isGuide = (bool) array_intersect(['guide', 'host', 'moderator'], $person->roles($space));
     $counts = $maySeeInside ? (new Find(['place' => $space->id, 'deep' => true]))->groups('kind', 50) : [];
     $page->tabs = [$url => [t('News'), 'rows-2']];
-    foreach (Kind::used($space) as $name => $kind) { if ($maySeeInside && $name !== 'post' && (! empty($counts[$name]) || in_array($name, (array) $space->offers, true))) { $page->tabs["$url/$kind->address"] = [t((string) $kind->plural), $kind->icon, $counts[$name] ?? null]; } }
+    foreach (Kind::used($space) as $name => $kind) { if ($maySeeInside && $name !== 'post' && (! empty($counts[$name]) || in_array($name, (array) $space->offers, true))) { $page->tabs["$url/$kind->address"] = [$kind->called('Section'), $kind->icon, $counts[$name] ?? null]; } }
     $page->tabs["$url/members"] = [t('Members'), 'users', $space->members];
     $page->tabs["$url/about"] = [t('About'), 'info'];
     if ($isGuide) { $page->tabs["$url/manage"] = [t('Manage'), 'sliders', count(Link::sources($space->id, 'asks')) ?: null]; }
@@ -46,9 +46,9 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     }
     foreach (Kind::used($space) as $name => $kind) {
         if ($kind->address !== $tab) { continue; }
-        $page->title = "$space->title: " . t((string) $kind->plural);
+        $page->title = "$space->title: " . $kind->called('Section');
         $page->address = "$url/$tab";
-        if ($person->may('fill', $space) && $person->may('publish', Idea::make($name, ['place' => $space->id], $person))) { $add = Html::p(Html::a(['href' => "/do/publish?kind=$name&place=$space->id", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New: {kind}', ['kind' => t((string) $kind->title)]))); }
+        if ($person->may('fill', $space) && $person->may('publish', Idea::make($name, ['place' => $space->id], $person))) { $add = Html::p(Html::a(['href' => "/do/publish?kind=$name&place=$space->id", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), $kind->called('New'))); }
         return Html::join([$head, $add ?? null, $page->view()->show()]);
     }
     throw new Problem(t('This page does not exist.'), '', 404);

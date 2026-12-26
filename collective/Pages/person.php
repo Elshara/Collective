@@ -13,7 +13,7 @@ return ['title' => 'Person', 'inner' => true, 'keep' => 60, 'view' => static fun
         $ids = $isTarget ? Link::sources($idea->id, $relation) : Link::targets($idea->id, $relation);
         return new View(['kinds' => $tab === 'spaces' ? ['space'] : ['person'], 'ids' => $ids ?: [0], 'title' => "$idea->title: " . t($title), 'display' => 'people', 'size' => 24, 'words' => '', 'filters' => [], 'sorts' => ['newest', 'title', 'popular']], $page->query, "$url/$tab");
     }
-    foreach (Kind::used() as $name => $kind) { if ($kind->address === $tab) { return new View(['kinds' => [$name], 'person' => $idea->id, 'display' => $kind->display ?? 'cards', 'size' => 24, 'title' => "$idea->title: " . t((string) $kind->plural)], $page->query, "$url/$tab"); } }
+    foreach (Kind::used() as $name => $kind) { if ($kind->address === $tab) { return new View(['kinds' => [$name], 'person' => $idea->id, 'display' => $kind->display ?? 'cards', 'size' => 24, 'title' => "$idea->title: " . $kind->called('Section')], $page->query, "$url/$tab"); } }
     return null;
 }, 'show' => static function (Page $page): ?Html {
     $idea = $page->idea;
@@ -27,7 +27,7 @@ return ['title' => 'Person', 'inner' => true, 'keep' => 60, 'view' => static fun
     $url = $idea->url();
     $counts = Find::kind(array_keys(Kind::used()), ['person' => $idea->id], $person)->groups('kind', 50);
     $page->tabs = [$url => [t('Posts'), 'rows-2']];
-    foreach (Kind::used() as $name => $kind) { if (! empty($counts[$name]) && $name !== 'post') { $page->tabs["$url/$kind->address"] = [t((string) $kind->plural), $kind->icon, $counts[$name]]; } }
+    foreach (Kind::used() as $name => $kind) { if (! empty($counts[$name]) && $name !== 'post') { $page->tabs["$url/$kind->address"] = [$kind->called('Section'), $kind->icon, $counts[$name]]; } }
     $page->tabs["$url/replies"] = [t('Answers'), 'message-circle'];
     $view = $page->view() ?? throw new Problem(t('This page does not exist.'), '', 404);
     if (in_array($tab, ['followers', 'following', 'spaces'], true)) { $page->tabs["$url/$tab"] = [t(['followers' => 'Followers', 'following' => 'Following', 'spaces' => 'Spaces'][$tab]), 'users']; $page->isIndexed = false; }

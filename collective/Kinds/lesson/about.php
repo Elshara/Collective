@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Lesson', 'plural' => 'Lessons', 'icon' => 'book', 'address' => 'lessons', 'order' => 18, 'places' => ['course'], 'display' => 'list', 'sort' => 'placed', 'schema' => 'LearningResource',
+return ['title' => 'Lesson', 'plural' => 'Lessons', 'also' => ['unit', 'chapter'], 'icon' => 'book', 'address' => 'lessons', 'order' => 18, 'places' => ['course'], 'display' => 'list', 'sort' => 'placed', 'schema' => 'LearningResource',
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true],
         'embed' => ['type' => 'embed', 'title' => 'Video from another website', 'show' => 'head', 'order' => 3, 'group' => 'More'],

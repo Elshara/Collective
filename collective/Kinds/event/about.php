@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Event', 'plural' => 'Events', 'icon' => 'calendar', 'address' => 'events', 'order' => 7, 'display' => 'agenda', 'sort' => 'upcoming', 'schema' => 'Event', 'activity' => 'Event', 'attend' => true,
+return ['title' => 'Event', 'plural' => 'Events', 'also' => ['activity', 'gathering', 'meeting', 'appointment'], 'icon' => 'calendar', 'address' => 'events', 'order' => 7, 'display' => 'agenda', 'sort' => 'upcoming', 'schema' => 'Event', 'activity' => 'Event', 'attend' => true,
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],

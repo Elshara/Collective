@@ -1,16 +1,30 @@
 # Plan
 
+**A platform of questions, answers and purpose.** A blank is a question. What somebody puts into it is the answer. The
+sentence around it is the purpose. Everything here is made of these three: a post, a profile, a space, a setting, a rule,
+a page, a whole network.
+
+A blank can stand anywhere, and a sentence can be made of anything. Every blank shows all the sentences that it is part
+of, so that one can step from one into the next and meet whoever is there.
+
+---
+
 What Collective is meant to become, what works already and what comes next. The list follows the wishes of the owner of
 the project; it is updated with every larger step.
 
 **Legend:** ✅ works and is tested · 🔨 begun, usable in part · 🧭 designed, not built yet
 
-Two rules hold for everything below:
+Four rules hold for everything below:
 
 * **Simple first, everything underneath.** Each page shows what most people need. "More" opens the rest in the same
   place, with the same lists, menus and forms everywhere.
 * **One way for all.** What a person can do with a button can also be done to many ideas at once, by an automation, by a
   program over the API and by the assistant. All of them ask the same permissions and leave the same traces in the history.
+* **Described once.** The least to look after, the most to make of it. Whatever exists is described in one place, and its
+  sentence, form, button, menu, permission, help, search, import, export and API come from this one description. If
+  something has to be changed in two places, the foundation is wrong, not the feature.
+* **It runs by itself.** Updates, cleaning up, checks and repairs happen on their own, with a copy of what was before and
+  a way back. The owner is asked only where there is a real decision to make.
 
 ## The heart: everything is a module, and one builder changes them all
 
@@ -81,6 +95,7 @@ a sentence needs them. All of it is 🧭 (46); the base word is already the one 
   …), something to filter by (what I have not shared yet), to sort and count by (shared most often), to group by, and a
   list seen from both ends. It leads from somebody (the subject) to something (the object), and says what changes at
   either end, so that one action can set off the next.
+* **Everything can be said in a sentence, and the sentence is the tool.** See the next part.
 * **The same questions for everything new**, whether it is a subject (who does something), an action (what is done), an
   object (what it is done with), or a list of any of them:
 
@@ -96,6 +111,46 @@ a sentence needs them. All of it is 🧭 (46); the base word is already the one 
   They come as a form, as a guide that asks one after the other, or as a prompt, where a single sentence may answer
   several at once: "Recipes with ingredients, a time and photos, that only members can add to." Nothing has to be
   answered but the first.
+
+## Living sentences
+
+A content management system asks people to think in types, fields, lists and templates. People think in sentences. So the
+builder is a sentence with blanks, and whoever fills in a blank has built something. The types, fields, lists and
+templates are still there, underneath, where the sentence stands on them. All of it is 🧭 (47), and it is the surface of
+everything in this plan: of the builder, the queries, the automations, the permissions, the settings, the guides and the
+assistant.
+
+| Somebody says | and it comes to life as |
+|---|---|
+| Show ___ that ___, sorted by ___, as ___ | a list, a page, a part of any page |
+| When ___ does ___ and ___, then ___ | an automation |
+| ___ may ___ ___ in ___ | a permission |
+| I want to ___ by ___, together with ___ | a project with steps, a diary and companions |
+| Let us ___ on ___ at ___ | an event, with answers and reminders |
+| I am looking for ___ near ___ · I can give ___ | two people who find each other |
+| A ___ is an idea with ___, ___ and ___ | a new kind of idea |
+| Take all ___ older than ___ and ___ them | managing a thousand contents at once |
+
+* **One blank leads to the next.** Every word knows what can follow it, because the directions are part of the
+  foundation: who can do it, what it can be done with, what it changes at either end. So the next blank offers what makes
+  sense there, and nothing else. A sentence can stop after its first word, or go on to a paragraph, or a story.
+* **It is alive while it is written.** The sentence, its structure and its result are three views of the same. Below the
+  sentence stands what it makes, with real contents, and changes with every word. Changing the result changes the words.
+* **Actions have settings, and settings are actions.** The settings of a network, a space or a profile read like a text:
+  "*Everyone* can join. New members first see *the welcome page*. What they write waits for approval during their first
+  *three days*." Whoever presses a word changes it. Every change is in the history and can be taken back.
+* **A blank is a crossing.** The same blank can be part of many sentences: "roses" in what Ada grows, in what Ben looks
+  for, in what a space is about, in what a page shows. Each of them can be seen from the blank, and entered.
+* **A blank is a meeting place.** Those who have filled in the same word have something in common, and find each other
+  there if they want to be found: "Twelve others are learning the cello. Three of them live near you."
+* **Everybody makes sentences.** A text with blanks is an idea like any other: others can fill it in, copy it, change it,
+  pass it on, join it with others. What somebody makes with it belongs to them, and they decide who sees it, who may fill
+  in what, and what happens then. Nobody stands in between.
+* **Progress that plays along.** What one does anyway lets something grow: a filled blank wakes a part, a finished
+  sentence a page, several of them a place. The next step lights up by itself. There are no points to collect and nothing
+  is lost by staying away.
+* **For every hand and eye.** Each blank is a real form field, so sentences work with a keyboard, with a screen reader,
+  without JavaScript and on old phones; and by voice or prompt, because a sentence is already what one would say.
 
 ## What should make it feel like home
 
@@ -306,15 +361,16 @@ Card payments always need a company that is licensed for them. Points and paymen
 ## Order of the next steps
 
 1. Every name in every form, connections with both directions; albums, folders and projects attached to everything
-2. Choosing the new edition in the installer
-3. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
+2. Sentences with blanks for making, asking, setting and managing
+3. Choosing the new edition in the installer
+4. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
    builder as its source of data
-4. Files of any kind, and modes for code
-5. Queue, automations, API and webhooks
-6. Fediverse and other networks
-7. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
-8. Money, updates, several networks, assistant, tools on demand
-9. Documentation for members, owners and builders; translations
-10. The last test: four living networks move in
+5. Files of any kind, and modes for code
+6. Queue, automations, API and webhooks
+7. Fediverse and other networks
+8. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
+9. Money, updates, several networks, assistant, tools on demand
+10. Documentation for members, owners and builders; translations
+11. The last test: four living networks move in
 
 The numbers in brackets are those of the list of tasks used while building.

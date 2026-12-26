@@ -17,10 +17,10 @@ return ['title' => 'Kinds of content', 'about' => 'What people can post, with wh
         return Html::section(['class' => 'card'], Html::h2($titles[$group]), Html::ul(['class' => 'lines'], array_map(static function ($name, $kind) use ($group, $counts, $switches, $changed) {
             $isOn = (bool) ($switches[$name] ?? $kind->on);
             $maySwitch = in_array($group, ['content', 'moment'], true);
-            return Html::li(['class' => ['line', $maySwitch && ! $isOn ? 'is-off' : '']], Icon::show($kind->icon), Html::div(['class' => 'grow'], Html::b(t((string) $kind->plural)), Html::div($kind->about ? t((string) $kind->about) : '', ['class' => 'muted small'])),
+            return Html::li(['class' => ['line', $maySwitch && ! $isOn ? 'is-off' : '']], Icon::show($kind->icon), Html::div(['class' => 'grow'], Html::b($kind->called('Many')), Html::div($kind->about ? t((string) $kind->about) : '', ['class' => 'muted small'])),
                 isset($counts[$name]) ? Html::a(Text::number((int) $counts[$name]), ['href' => "/manage/content?kinds=$name", 'class' => 'muted', 'aria-label' => t('{n} of them', ['n' => (int) $counts[$name]])]) : null,
                 Html::a(t('Fields'), ['href' => isset($changed[$name]) ? "/do/edit?about={$changed[$name]->id}" : "/do/change_kind?kind=$name", 'class' => 'button small-button']),
-                $maySwitch ? Html::form(['method' => 'post', 'action' => '/do/switch_kind', 'data-does' => 'act'], Html::input(['type' => 'hidden', 'name' => 'kind', 'value' => $name]), Html::input(['type' => 'hidden', 'name' => 'state', 'value' => $isOn ? 'off' : 'on']), Html::button(Html::span(['class' => 'knob', 'aria-hidden' => 'true']), Html::span($isOn ? t('On') : t('Off')), ['class' => 'switch', 'aria-pressed' => $isOn ? 'true' : 'false', 'aria-label' => t((string) $kind->plural)])) : null);
+                $maySwitch ? Html::form(['method' => 'post', 'action' => '/do/switch_kind', 'data-does' => 'act'], Html::input(['type' => 'hidden', 'name' => 'kind', 'value' => $name]), Html::input(['type' => 'hidden', 'name' => 'state', 'value' => $isOn ? 'off' : 'on']), Html::button(Html::span(['class' => 'knob', 'aria-hidden' => 'true']), Html::span($isOn ? t('On') : t('Off')), ['class' => 'switch', 'aria-pressed' => $isOn ? 'true' : 'false', 'aria-label' => $kind->called('Many')])) : null);
         }, array_keys($kinds), $kinds)));
     }, array_keys(array_filter($groups)), array_filter($groups)));
 }];

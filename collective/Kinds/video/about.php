@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Video', 'plural' => 'Videos', 'icon' => 'video', 'address' => 'videos', 'order' => 5, 'isPart' => true, 'schema' => 'VideoObject', 'activity' => 'Video',
+return ['title' => 'Video', 'plural' => 'Videos', 'also' => ['film', 'clip', 'movie'], 'icon' => 'video', 'address' => 'videos', 'order' => 5, 'isPart' => true, 'schema' => 'VideoObject', 'activity' => 'Video',
     'fields' => [
         'title' => ['title' => 'Title', 'required' => true],
         'from' => ['type' => 'choice', 'title' => 'Where is the video?', 'options' => ['file' => 'On my device', 'web' => 'On another website'], 'default' => 'file', 'show' => 'none', 'order' => 2],

@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Poll', 'plural' => 'Polls', 'about' => 'A question with answers to choose from', 'icon' => 'bar-chart', 'address' => 'polls', 'order' => 8, 'schema' => 'Question', 'activity' => 'Question',
+return ['title' => 'Poll', 'plural' => 'Polls', 'also' => ['survey', 'vote'], 'about' => 'A question with answers to choose from', 'icon' => 'bar-chart', 'address' => 'polls', 'order' => 8, 'schema' => 'Question', 'activity' => 'Question',
     'fields' => [
         'title' => ['title' => 'Question', 'required' => true],
         'options' => ['type' => 'lines', 'title' => 'Answers', 'help' => 'One in each line', 'required' => true, 'least' => 2, 'most' => 50, 'show' => 'none', 'order' => 5],

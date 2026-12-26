@@ -3,7 +3,7 @@ namespace Collective;
 
 return ['title' => 'Ideas', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
     $kind = Kinds::get($page->rest[0]);
-    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => t((string) $kind->plural), 'about' => t('{ideas} on {network}', ['ideas' => t((string) $kind->plural), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
+    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => $kind->called('Section'), 'about' => t('{ideas} on {network}', ['ideas' => $kind->called('Section'), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
 }, 'show' => static function (Page $page): ?Html {
     $kind = Kinds::get($page->rest[0]);
     $person = Person::current();
@@ -12,7 +12,7 @@ return ['title' => 'Ideas', 'inner' => true, 'keep' => 60, 'view' => static func
         return $page->go("/do/publish?kind=$kind->name");
     }
     if ($kind->group === 'inner' && $kind->name !== 'tag' || $kind->group === 'building' && ! $person->id || ! $person->may('see', $kind->name) || in_array($kind->group, ['content', 'moment'], true) && ! isset(Kind::used()[$kind->name])) { throw new Problem(t('This page does not exist.'), '', 404); }
-    $page->title = t((string) $kind->plural);
+    $page->title = $kind->called('Section');
     $page->about = $kind->about ? t((string) $kind->about) : '';
     $view = $page->view();
     $page->description = $view->facts['about'];

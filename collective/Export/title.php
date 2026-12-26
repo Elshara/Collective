@@ -11,7 +11,7 @@ namespace Collective;
 return static function (Person $person, array $choice): string {
     $what = (string) ($choice['what'] ?? 'mine');
     if (isset($choice['ids'])) { $ids = (array) $choice['ids']; return count($ids) === 1 ? (string) (Idea::get((int) reset($ids))?->headline(80) ?? '') : Text::count(count($ids), 'One idea', '{n} ideas'); }
-    if (isset($choice['view'])) { return (string) ($choice['title'] ?? '') ?: implode(', ', array_map(static fn ($kind) => t((string) (Kinds::find($kind)?->plural ?? $kind)), array_slice((array) ($choice['view']['kinds'] ?? []), 0, 3))) ?: t('A list'); }
+    if (isset($choice['view'])) { return (string) ($choice['title'] ?? '') ?: implode(', ', array_map(static fn ($kind) => Kinds::find($kind)?->called('Many') ?? $kind, array_slice((array) ($choice['view']['kinds'] ?? []), 0, 3))) ?: t('A list'); }
     return match (true) {
         $what === 'saved' => t('What {name} has saved', ['name' => $person->title]),
         $what === 'network' => (string) Setting::get('name'),

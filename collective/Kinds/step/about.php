@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Step', 'plural' => 'Steps', 'about' => 'Something to do in a project', 'icon' => 'circle-check', 'address' => 'steps', 'order' => 27, 'places' => ['project'], 'display' => 'list', 'sort' => 'placed', 'schema' => 'Action',
+return ['title' => 'Step', 'plural' => 'Steps', 'also' => ['task', 'to-do'], 'about' => 'Something to do in a project', 'icon' => 'circle-check', 'address' => 'steps', 'order' => 27, 'places' => ['project'], 'display' => 'list', 'sort' => 'placed', 'schema' => 'Action',
     'fields' => [
         'title' => ['title' => 'What is to be done?', 'required' => true],
         'text' => ['title' => 'More about it', 'size' => 'small'],

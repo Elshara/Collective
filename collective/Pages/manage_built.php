@@ -8,9 +8,9 @@ return ['title' => 'Buttons, automations, views', 'about' => 'What people here h
     uasort($kinds, static fn ($a, $b) => $a->order <=> $b->order);
     $name = strtr((string) ($page->rest[0] ?? 'page'), '-', '_');
     if (! isset($kinds[$name])) { throw new Problem(t('This page does not exist.'), '', 404); }
-    foreach ($kinds as $one => $kind) { $page->tabs['/manage/built' . ($one === 'page' ? '' : "/$one")] = [t((string) $kind->plural), $kind->icon]; }
+    foreach ($kinds as $one => $kind) { $page->tabs['/manage/built' . ($one === 'page' ? '' : "/$one")] = [$kind->called('Many'), $kind->icon]; }
     $kind = $kinds[$name];
     $page->about = t((string) $kind->about);
-    $page->buttons = [Html::a(['href' => "/do/publish?kind=$name", 'class' => 'button main-button'], Icon::show('plus'), t('New: {kind}', ['kind' => t((string) $kind->title)]))];
+    $page->buttons = [Html::a(['href' => "/do/publish?kind=$name", 'class' => 'button main-button'], Icon::show('plus'), $kind->called('New'))];
     return (new View(['kinds' => [$name], 'states' => ['public', 'draft', 'hidden', 'waiting'], 'sort' => 'title', 'display' => 'table', 'displays' => ['table', 'list'], 'bulk' => true, 'columns' => ['title', 'person', 'state', 'published', 'menu'], 'size' => 50, 'icon' => $kind->icon, 'empty' => 'There is nothing here yet.'], $page->query, '/manage/built' . ($name === 'page' ? '' : "/$name")))->show();
 }];

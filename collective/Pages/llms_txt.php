@@ -15,7 +15,7 @@ return ['title' => 'Overview for AI assistants', 'at' => 'llms.txt', 'isData' =>
             $ideas = Find::kind($kind, ['sort' => $kind === 'page' ? 'title' : 'best'])->ideas(20);
             $rows = '';
             foreach ($ideas as $idea) { if (Idea::isFindable($idea)) { $about = $line($idea->summary ?: Text::excerpt($idea->text, 160)); $rows .= '- [' . $line($idea->headline(120)) . '](' . $idea->url(true) . '.md)' . ($about === '' ? '' : ": $about") . "\n"; } }
-            if ($rows !== '') { $text .= "\n## " . t((string) Kinds::get($kind)->plural) . "\n\n$rows"; }
+            if ($rows !== '') { $text .= "\n## " . Kinds::get($kind)->called('Section') . "\n\n$rows"; }
         }
         return $text;
     });

@@ -21,14 +21,14 @@ return function (array $ideas, array $values): array {
         if ($isKeeper) { $what['network'] = t('The whole network'); }
         $fields['what'] = ['type' => 'pick', 'title' => 'What do you want to take along?', 'options' => $what, 'literal' => true, 'default' => 'mine'];
     }
-    $fields['format'] = ['type' => 'pick', 'title' => 'In which form?', 'required' => true, 'first' => 6, 'default' => array_key_first($formats), 'literal' => true, 'options' => array_map(static fn ($word) => t((string) $word->title), $formats), 'explains' => array_map(static fn ($word) => t((string) $word->about), $formats), 'icons' => array_map(static fn ($word) => (string) $word->icon, $formats)];
+    $fields['format'] = ['type' => 'pick', 'title' => 'In which form?', 'required' => true, 'first' => 6, 'default' => array_key_first($formats), 'literal' => true, 'options' => array_map(static fn ($word) => $word->called('One'), $formats), 'explains' => array_map(static fn ($word) => t((string) $word->about), $formats), 'icons' => array_map(static fn ($word) => (string) $word->icon, $formats)];
     $fields['files'] = ['type' => 'yes', 'title' => 'With pictures and other files', 'default' => true];
     $fields['answers'] = ['type' => 'yes', 'title' => 'With what others have commented', 'default' => false];
     if ($isKeeper) { $fields['mails'] = ['type' => 'yes', 'title' => 'With the e-mail addresses of the members', 'help' => 'Only for moving to another place, which recognises people by them. Treat the file with care', 'default' => false]; }
     $used = array_filter(array_diff_key(Kind::used() + ['comment' => 1], array_flip(Export::LEFT)), static fn ($kind) => Kinds::exists($kind), ARRAY_FILTER_USE_KEY);
     $more = [];
     if (! isset($choice['ids'])) {
-        if (! isset($choice['view'])) { $more['kinds'] = ['type' => 'choices', 'title' => 'Only these', 'help' => 'Mark nothing to take all of them along', 'literal' => true, 'options' => array_combine(array_keys($used), array_map(static fn ($kind) => t((string) Kinds::get($kind)->plural), array_keys($used)))]; }
+        if (! isset($choice['view'])) { $more['kinds'] = ['type' => 'choices', 'title' => 'Only these', 'help' => 'Mark nothing to take all of them along', 'literal' => true, 'options' => array_combine(array_keys($used), array_map(static fn ($kind) => Kinds::get($kind)->called('Many'), array_keys($used)))]; }
         $more['since'] = ['type' => 'date', 'title' => 'From']; $more['until'] = ['type' => 'date', 'title' => 'Until'];
         $more['every'] = ['type' => 'choice', 'title' => 'Make it anew', 'help' => 'The newest copy waits for you here', 'default' => 'never', 'options' => ['never' => 'Never', 'day' => 'Every day', 'week' => 'Every week', 'month' => 'Every month']];
     }

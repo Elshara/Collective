@@ -5,7 +5,11 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 ## 26 December 2026
 
 * **It starts with an idea**: the base word of the whole network, on the screen, in the code and in the documentation, is
-  now "idea". The plan has a new part about names, questions and directions.
+  now "idea". The plan has new parts about names, questions and directions, and about living sentences.
+* **Every name in every form**: one photo, many photos, a photo, no photos, a list of photos, the photo list; share,
+  sharing, shared, those who have shared it, when somebody shares it. One name is enough, the others are made by the rules
+  of the language. A space can have names of its own, and an action another one for some kinds: to reply is to answer, if
+  it is a question. Pages look names up instead of having them written into them.
 * **Everything can be in anything**: a photo in an album, the album on a comment, a folder in a folder, a post on somebody's
   page. What is inside follows the outside, however deep: who may see it, in which space it is, and whether it can be seen
   at all. When a space becomes private, everything in it does; when a post is deleted, so are its answers and albums, until

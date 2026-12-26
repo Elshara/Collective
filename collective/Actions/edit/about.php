@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Edit', 'said' => 'Changed', 'icon' => 'pencil', 'order' => 20, 'kinds' => ['*'], 'who' => ['author', 'coauthor', 'guide', 'moderator']];
+return ['title' => 'Edit', 'noun' => ['change', 'changes'], 'said' => 'Changed', 'icon' => 'pencil', 'order' => 20, 'kinds' => ['*'], 'who' => ['author', 'coauthor', 'guide', 'moderator']];

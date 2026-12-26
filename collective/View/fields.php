@@ -12,7 +12,7 @@ namespace Collective;
 return function (View $view): array {
     $kinds = (array) ($view->facts['kinds'] ?? []) ?: array_keys(Kind::used());
     $fields = $view->facts['fields'] ?? [];
-    if (count($kinds) > 1) { $fields['kind'] = ['type' => 'choice', 'title' => 'What it is', 'options' => array_combine($kinds, array_map(static fn ($kind) => Kinds::find($kind)?->title ?? $kind, $kinds))]; }
+    if (count($kinds) > 1) { $fields['kind'] = ['type' => 'choice', 'title' => 'What it is', 'options' => array_combine($kinds, array_map(static fn ($kind) => Kinds::find($kind)?->called('One') ?? $kind, $kinds))]; }
     if (empty($view->facts['person']) && $kinds !== ['person']) { $fields['person'] = ['type' => 'person', 'title' => 'Made by']; }
     if (empty($view->facts['place']) && ! array_diff($kinds, array_keys(Kind::used()))) { $fields['place'] = ['type' => 'place', 'title' => 'Space or album']; }
     $fields += ['published' => ['type' => 'moment', 'title' => $kinds === ['person'] ? 'Joined on' : 'Published on'], 'active' => ['type' => 'moment', 'title' => 'Last activity']];

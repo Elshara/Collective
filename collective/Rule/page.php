@@ -13,7 +13,7 @@ return function (Page $page, string $address, string $role = '', ?Space $space =
     $kind = is_string($page->query['kind'] ?? null) && Kinds::exists($page->query['kind']) ? $page->query['kind'] : '*';
     $rules = $space ? (array) $space->rules : Rule::all();
     $kinds = ['*' => t('Everything')];
-    foreach (Kind::used($space) + array_filter(Kinds::all(), static fn ($one) => ! $space && in_array($one->name, ['comment', 'person', 'space', 'message', 'page', 'automation', 'view', 'action', 'kind'], true)) as $name => $word) { $kinds[$name] = t((string) $word->plural); }
+    foreach (Kind::used($space) + array_filter(Kinds::all(), static fn ($one) => ! $space && in_array($one->name, ['comment', 'person', 'space', 'message', 'page', 'automation', 'view', 'action', 'kind'], true)) as $name => $word) { $kinds[$name] = $word->called('Many'); }
     $path = $address . ($role === '' ? '' : "/$role");
     $choose = Html::form(['action' => $path, 'class' => 'view-bar', 'data-does' => 'sift'], Html::label(['class' => 'choose-kind'], Html::span(t('What is it about?')), Html::select(['name' => 'kind'], array_map(static fn ($name, $title) => Html::option($title, ['value' => $name, 'selected' => $name === $kind]), array_keys($kinds), $kinds))), Html::button(t('Show'), ['class' => 'small-button', 'data-only' => 'without-script']));
     if ($role === '') { return Html::join([$choose, Html::p(t('Click on a role to change what it may do.'), ['class' => 'muted']), Rule::matrix($rules, $kind, $address, $space !== null)]); }

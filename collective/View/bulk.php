@@ -25,6 +25,6 @@ return function (View $view, Html $list): Html {
             $many ? Html::label(['class' => 'choice'], Html::input(['type' => 'checkbox', 'name' => 'all', 'value' => '1']), Text::count($view->count(), 'The one that was found', 'All {n} that were found')) : null,
             Html::input(['type' => 'hidden', 'name' => 'from', 'value' => $view->address(['page' => null])]), Html::input(['type' => 'hidden', 'name' => 'view', 'value' => $view->sealed()]),
             Html::label(['class' => 'grow'], Html::span(t('What to do with them'), ['class' => 'only-heard']), Html::select(['name' => 'action', 'required' => true], Html::option(t('What to do with them?'), ['value' => '']),
-                array_map(static function ($group, $actions) use ($titles) { uasort($actions, static fn ($a, $b) => $a->order <=> $b->order); return Html::optgroup(['label' => t($titles[$group] ?? 'Other')], array_map(static fn ($name, $action) => Html::option(t((string) $action->title), ['value' => $name]), array_keys($actions), $actions)); }, array_keys($groups), $groups))),
+                array_map(static function ($group, $actions) use ($titles) { uasort($actions, static fn ($a, $b) => $a->order <=> $b->order); return Html::optgroup(['label' => t($titles[$group] ?? 'Other')], array_map(static fn ($name, $action) => Html::option($action->called('Do'), ['value' => $name]), array_keys($actions), $actions)); }, array_keys($groups), $groups))),
             Html::button(t('Go on'), ['class' => 'main-button'])));
 };

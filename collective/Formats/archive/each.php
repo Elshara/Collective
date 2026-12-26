@@ -16,7 +16,7 @@ return function (Export $export, Idea $idea, array $about): bool {
     if (! isset($export->grows['collective.json'])) { $export->add('collective.json', $export->local($json->begin($about))); }
     $export->add('collective.json', $export->local($json->item($idea, $about)));
     if (! isset($export->grows["$page.html"])) {
-        $export->add("$page.html", $html->begin(['title' => t((string) $idea->word()->plural), 'about' => $about['title'], 'style' => 'style.css', 'back' => $about['title']] + $about));
+        $export->add("$page.html", $html->begin(['title' => $idea->word()->called('Many'), 'about' => $about['title'], 'style' => 'style.css', 'back' => $about['title']] + $about));
         $export->add("tables/$page.csv", $csv->begin(['kinds' => [$idea->kind]] + $about));
     }
     $text = $html->item($idea, $about);

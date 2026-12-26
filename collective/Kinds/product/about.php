@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Offer', 'plural' => 'Marketplace', 'about' => 'Something for sale, to rent or to give away', 'icon' => 'shopping-bag', 'address' => 'market', 'ratings' => true, 'order' => 15, 'on' => false, 'schema' => 'Product', 'sells' => true,
+return ['title' => 'Offer', 'plural' => 'Offers', 'section' => 'Marketplace', 'also' => ['product', 'item', 'listing', 'ad', 'goods'], 'about' => 'Something for sale, to rent or to give away', 'icon' => 'shopping-bag', 'address' => 'market', 'ratings' => true, 'order' => 15, 'on' => false, 'schema' => 'Product', 'sells' => true,
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true],
         'pictures' => ['type' => 'pictures', 'title' => 'Pictures', 'show' => 'head', 'order' => 2, 'main' => true],

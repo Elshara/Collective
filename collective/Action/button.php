@@ -15,7 +15,7 @@ namespace Collective;
 return function (Word|string $action, Idea $idea, array $look = []): Html {
     $action = is_string($action) ? Actions::get($action) : $action;
     $isOn = Action::isOn($action, $idea);
-    $title = t((string) ($isOn && $action->back ? $action->back : $action->title));
+    $title = $action->called($isOn && $action->back ? 'Undo' : 'Do', [], $idea);
     $inside = $look['inside'] ?? [Icon::show($action->icon), Html::span($title)];
     $attributes = ['class' => $look['class'] ?? null, 'aria-label' => $look['label'] ?? (isset($look['inside']) && ! is_string($look['inside']) ? $title : null), 'title' => $look['title'] ?? null];
     if (! $action->quick && ! ($look['now'] ?? $action->fields === null && ! $action->confirm && ! $action->can('fields'))) { return Html::a($attributes, ['href' => "/do/$action->name?about=$idea->id", 'data-does' => 'ask', 'rel' => 'nofollow', 'class' => ['button', $look['class'] ?? '']], $inside); }
