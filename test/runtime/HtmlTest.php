@@ -145,3 +145,25 @@ test('visitors behind a proxy of the same server are told apart, and nobody can 
     Collective_Config::override(array('client_address_header' => null));
     $_SERVER = $before;
 });
+
+test('the program knows its own files: what is missing, still old, changed, left over', function () {
+    $root = sys_get_temp_dir() . '/collective-files-' . getmypid();
+    $put = static function (string $name, string $text) use ($root): void { if (! is_dir(dirname("$root/$name"))) { mkdir(dirname("$root/$name"), 0755, true); } file_put_contents("$root/$name", $text); touch("$root/$name", 1000000000); };
+    $sums = static fn (array $texts): array => array_map(static fn ($text) => hash('sha256', $text), $texts);
+    $old = $sums(array('collective/a.php' => 'a', 'collective/b.php' => 'b', 'collective/Old/c.php' => 'c', 'collective/Old/d.php' => 'd', 'README.md' => 'r'));
+    $new = $sums(array('collective/a.php' => 'a', 'collective/b.php' => 'b2', 'collective/New/e.php' => 'e'));
+    foreach (array('collective/a.php' => 'a', 'collective/b.php' => 'b', 'collective/Old/c.php' => 'c', 'collective/Old/d.php' => 'my own', 'README.md' => 'r') as $name => $text) { $put($name, $text); }
+    same(array('collective/b.php', 'collective/New/e.php'), Collective_Package::waiting($new, $old, $root), 'one is still old, one is missing');
+    $put('collective/New/e.php', 'e');
+    $put('collective/b.php', 'changed by the owner');
+    same(array(), Collective_Package::waiting($new, $old, $root), 'nobody has to wait for what the owner has changed');
+    touch("$root/collective/b.php");
+    same(array('collective/b.php'), Collective_Package::waiting($new, $old, $root), 'what was written a moment ago may not be complete');
+    same(array('missing' => array(), 'changed' => array('collective/b.php'), 'extra' => array('collective/Old/c.php', 'collective/Old/d.php')), Collective_Package::compare($new, $root));
+    same(array('collective/Old/c.php'), Collective_Package::tidy($new, $old, $root), 'only what nobody has changed is removed, and only in the folders of the program');
+    same(array(false, true, true), array(is_file("$root/collective/Old/c.php"), is_file("$root/collective/Old/d.php"), is_file("$root/README.md")));
+    $put('list.txt', "# Collective 5\n" . str_repeat('a', 64) . "  collective/a.php\n" . str_repeat('b', 64) . "  ../secret.php\n" . str_repeat('b', 64) . "  collective/../../x.php\n" . str_repeat('b', 64) . "  /etc/passwd\nnonsense\n" . str_repeat('c', 64) . "  runtime/b.php\r\n");
+    same(array('collective/a.php', 'runtime/b.php'), array_keys(Collective_Package::files("$root/list.txt")), 'no name leads out of the program');
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $path) { $path->isDir() ? rmdir($path) : unlink($path); }
+    rmdir($root);
+});

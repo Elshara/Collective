@@ -34,6 +34,7 @@ return function (array $sent, string $address, ?\Closure $tell = null): array {
     if ($wasInterrupted) { Schema::drop(); }
     Schema::install();
     \Collective_Settings::forget();
+    Package::keep();
     foreach (['app.id' => 'n' . bin2hex(random_bytes(6)), 'app.created' => time(), 'code.version' => COLLECTIVE_VERSION . '/' . Schema::VERSION] as $name => $value) { \Collective_Settings::set($name, $value); }
 
     $tell(t('Making your account and the first pages'));

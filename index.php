@@ -12,5 +12,13 @@ if (!defined('PHP_VERSION_ID') || PHP_VERSION_ID < 80100) {
     exit;
 }
 define('NF_APP_BASE', dirname(__FILE__));
+foreach (array('bootstrap', 'Collective/Errors', 'Collective/Front', 'Collective/Package') as $name) {
+    if (is_file(NF_APP_BASE . '/runtime/' . $name . '.php')) { continue; }
+    header('HTTP/1.1 503 Service Unavailable');
+    header('Content-Type: text/html; charset=utf-8');
+    header('Retry-After: 60');
+    echo '<!DOCTYPE html><title>Please come back in a few minutes</title><h1>Please come back in a few minutes</h1><p>Not all files of this website are there yet. <a href="/install.php">Is it your website? This page says what is missing.</a></p>';
+    exit;
+}
 require NF_APP_BASE . '/runtime/bootstrap.php';
 Collective_Front::run();

@@ -35,14 +35,32 @@ final class Collective_Errors {
 
     /** Logs an unhandled problem and ends the request with the error page. */
     public static function fail(Throwable $e): void {
-        self::log($e);
         self::$failed = true;
+        // While files are being uploaded, some are missing, some are half there, and some are already of the next version
+        $waiting = Collective_Package::missing();
+        if ($e instanceof ParseError && Collective_Package::isDamaged($e->getFile())) { $waiting[] = Collective_Package::name($e->getFile()); }
+        if ($waiting || Collective_Package::isArriving()) { self::updating($waiting); exit(1); }
+        self::log($e);
         if ($e instanceof PDOException && ! Collective_Db::isConnected()) {
             self::page(503, 'The network cannot reach its data at the moment', 'Please try again in a few minutes.', '<a href="/install.php">Is it your network? This page helps.</a>');
             exit(1);
         }
         self::page(500);
         exit(1);
+    }
+
+    /** Asks people to come back while the program is being uploaded, and tells the owner what is still missing. */
+    public static function updating(array $waiting): void {
+        $count = count($waiting);
+        $names = implode(', ', array_slice($waiting, 0, 8)) . ($count > 8 ? ' …' : '');
+        $what = $waiting ? ($count === 1 ? 'One file has' : "$count files have") . " not arrived yet: $names." : 'Not all files have arrived yet.';
+        $then = 'If nothing is being uploaded any more, upload the program once more.';
+        if (PHP_SAPI === 'cli') { self::page(503, 'Not all files are there yet', "$what $then"); return; }
+        if (! class_exists('Collective_Config') || ! Collective_Config::installed()) {
+            self::page(503, 'Not all files are there yet', htmlspecialchars($what) . ' When the upload has finished, open this page again. ' . $then, '<a href="">Look again</a>');
+            return;
+        }
+        self::page(503, 'We are updating', 'Please come back in a few minutes.', '<details><summary>Is it your network?</summary><p>The new version begins when all of its files are there. ' . htmlspecialchars($what) . " $then</p></details>");
     }
 
     /** Writes the problem, where it happened and how the code got there to the log. */
@@ -101,7 +119,7 @@ final class Collective_Errors {
                 . '<title>' . $title . '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f5f6;color:#26323a;'
                 . 'font:1rem/1.6 system-ui,sans-serif}main{max-width:34rem;margin:1rem;padding:2rem;background:#fff;border-radius:.75rem;'
                 . 'box-shadow:0 1px 3px #0002}h1{margin:0 0 .5rem;font-size:1.4rem;line-height:1.3}a{color:#0b5d85}</style></head><body><main><h1>'
-                . $title . '</h1><p>' . $text . '</p><p>' . ($link ?? '<a href="/">Go to the main page</a>') . '</p></main></body></html>';
+                . $title . '</h1><p>' . $text . '</p><div>' . ($link ?? '<a href="/">Go to the main page</a>') . '</div></main></body></html>';
     }
 
     /**

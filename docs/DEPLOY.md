@@ -437,8 +437,22 @@ Large pictures need memory: 256 MB as `memory_limit` are enough for photos from 
 
 1. Make [a safe copy](#safe-copies).
 2. Upload the files of the new version over the old ones. The folders `private` and `files` keep what is yours; no file
-   of the new version replaces anything in them.
+   of the new version replaces anything in them. One ZIP file that you unpack in the file manager of your host is the
+   quickest way.
 3. Open your network. The first page brings the data up to date, which usually takes less than a second.
+
+The package that `build/package.php` makes has a list of its files, `collective/files.txt`. With it, the network looks
+after itself while a new version arrives, however long that takes:
+
+* From the moment when the new list is there until the last file has arrived, visitors are asked to come back in a few
+  minutes. Under "Is it your network?", the page says which files are still missing.
+* Files that came with the old version and are not needed any more are removed. A file that you have changed stays, and
+  so does everything that you have added.
+* If a file never arrives, the network goes on without it after half an hour, and says so under "Manage", "System".
+
+Every day, and whenever you open "Manage", "System", the network compares its files with the list: is one missing, has
+one been changed, is there one that nobody has published? In a terminal, `sha256sum --check --quiet
+collective/files.txt` says the same.
 
 ## Safe copies
 
@@ -477,8 +491,8 @@ page again: it begins anew.
 ## The file with the settings
 
 Nearly everything is set in the network itself. What has to be known before the data can be read is in the file
-`private/config.php`. The network writes it. If you change it by hand, keep a copy, because a missing comma stops
-everything.
+`private/config.php`. The network writes it. If you change it by hand, keep a copy: a missing comma stops everything,
+until it is there again. Some hosts take up to a minute until they notice a change.
 
 * `installed`, `started`: whether the network has been set up, and when that began.
 * `url`: its address. `earlier`: the addresses it had before, so that links in older posts still find their way.
@@ -492,7 +506,7 @@ everything.
   file `path`, to try things out), `host`, `port`, `secure`, `user`, `password`, `from`, `per_hour`.
 * `client_address_header`: the line in which a proxy hands over the address of the visitor, see [Https](#https).
 * `max_upload_mb`: the largest file, usually 512. `max_image_side`: pictures that are longer than this many pixels are
-  made smaller when they are uploaded, usually 4096.
+  made smaller when they are uploaded, usually 2560.
 * `debug`: with `true`, browsers load styles and scripts anew with each page, for people who change them.
 
 These can also be handed over in the environment: `COLLECTIVE_CONFIG`, the path of this file, and `COLLECTIVE_FILES`,
@@ -506,9 +520,14 @@ latest errors are at the bottom of that page, and in the file `error.log` in the
 **Only the first page opens, all others are not found.** The web server does not pass addresses on to the network. See
 [A web server of your own](#a-web-server-of-your-own).
 
-**The page is empty, or shows only "500".** The version of PHP may be too old, or not all files have arrived. Look at
-the list of errors of your host. After an upload with an FTP program, upload everything once more, and let it skip the
-files that are already there.
+**It says "Not all files are there yet".** The page names the files that are missing. If the upload is still going on,
+wait until it has finished. Otherwise, upload everything once more; an FTP program can skip what is already there.
+
+**It says "The settings of this website cannot be read".** Something is wrong in `private/config.php`, and the page says
+in which line. Put the copy from before there again, or add what is missing: mostly a comma or a quotation mark.
+
+**The page is empty, or shows only "500".** The version of PHP may be too old, or the host does not follow a line in the
+file `.htaccess`. Look at the list of errors of your host.
 
 **It says "The network cannot reach its data at the moment".** The database does not answer, or its password has
 changed. See [Moving, and getting back in](#moving-and-getting-back-in).

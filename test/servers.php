@@ -83,8 +83,11 @@ $starts = [
 
 /** What has to be the same everywhere. */
 $ask = static function (Place $place): void {
+    // Many hosts put a page of their own into a new website
+    file_put_contents("$place->folder/index.html", '<!DOCTYPE html><title>Your new website</title><p>Welcome to your host</p>');
     $olivia = new Visitor('Olivia', $place->url);
-    $olivia->open('/'); // here, the network writes the rules for web servers that read them from a file
+    $olivia->open('/install.php'); // here, the network writes the rules for web servers that read them from a file
+    is([$olivia->open('/')->url, str_contains($olivia->body, 'Welcome to your host')], ["$place->url/install.php", false], 'the page of the host no longer stands in front of the network');
     $olivia->open('/people?sort=newest');
     is($olivia->url, "$place->url/install.php", 'clean addresses lead to the network');
     is((new Visitor('Program', $place->url))->open('/collective-rewrite-test')->body, 'rewriting works', 'the rules are followed');
@@ -149,12 +152,17 @@ $ask = static function (Place $place): void {
     is($leads('/people?sort=newest', ['Host: www.network.example']), [301, "$place->url/people?sort=newest"], 'another name of the network leads to its own');
     $secure = str_replace('http:', 'https:', $place->url);
     $config = $place->config();
-    file_put_contents("$place->folder/private/config.php", '<?php return ' . var_export(['url' => $secure] + $config, true) . ';');
+    $change = static function (array $config) use ($place): void {
+        file_put_contents("$place->folder/private/config.php", '<?php return ' . var_export($config, true) . ';');
+        // PHP may keep a file in memory for some seconds before it looks whether somebody has changed it
+        for ($i = 0; $i < 60 && ! str_contains((string) @file_get_contents("$place->url/people"), "\"$config[url]/people\""); $i++) { usleep(100000); }
+    };
+    $change(['url' => $secure] + $config);
     is($leads('/people', []), [200, ''], 'behind a proxy that does not tell about https, nobody is sent in circles');
     is($leads('/people', ['X-Forwarded-Proto: https']), [200, ''], 'with https, pages open');
     is($leads('/people?page=2', []), [301, "$secure/people?page=2"], 'as soon as https has been seen, http leads there');
     is($leads('/.well-known/acme-challenge/token', [])[0], 200, 'the certificate can still be renewed');
-    file_put_contents("$place->folder/private/config.php", '<?php return ' . var_export($config, true) . ';');
+    $change($config);
 
     // Both signing in and sending a form go through all rules
     $olivia->post('/do/publish', ['kind' => 'post', 'text' => '<p>Written behind this server</p>', '_form' => '1']);

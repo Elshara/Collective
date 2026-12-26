@@ -12,11 +12,16 @@ if (!defined('PHP_VERSION_ID') || PHP_VERSION_ID < 80100) {
     exit;
 }
 define('NF_APP_BASE', dirname(__FILE__));
-if (!is_file(NF_APP_BASE . '/runtime/bootstrap.php')) {
+foreach (array('runtime/bootstrap.php', 'runtime/Collective/Errors.php', 'runtime/Collective/Package.php') as $name) {
+    if (is_file(NF_APP_BASE . '/' . $name)) { continue; }
+    header('HTTP/1.1 503 Service Unavailable');
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!DOCTYPE html><title>Files are missing</title><h1>Not all files are there yet</h1><p>Upload the complete program, with all folders, and then open this page again.</p>';
-    exit;
+    echo '<!DOCTYPE html><title>Files are missing</title><h1>Not all files are there yet</h1><p>Upload the complete program, with all folders, and then open this page again. The first missing file is ' . $name . '.</p>';
+    exit(1);
 }
+require_once NF_APP_BASE . '/runtime/Collective/Errors.php';
+require_once NF_APP_BASE . '/runtime/Collective/Package.php';
+if ($missing = Collective_Package::missing()) { Collective_Errors::updating($missing); exit(1); }
 require NF_APP_BASE . '/runtime/bootstrap.php';
 require NF_APP_BASE . '/collective/start.php';
 if (PHP_SAPI === 'cli') { exit(Collective\Install::terminal(array_slice($argv, 1))); }

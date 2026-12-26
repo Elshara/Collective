@@ -4,8 +4,13 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **The network knows its own files.** The package has a list of them with check sums. Whoever opens a page while the upload
+  is still going on reads which files are missing, instead of an error. A new version begins when all of it has arrived;
+  what the old one leaves behind is removed, except for files that the owner has changed. Every day, the network looks
+  whether a file is missing, was changed, or does not belong there.
+* **A mistake in the settings file** is named with its line, instead of an empty page or an offer to set up a new network.
 * **The same network behind every web server.** Apache, nginx, Caddy, lighttpd, PHP's own server and a container get the same
-  66 questions: does every address work, can nobody read the settings, is nothing executed that somebody has uploaded? The
+  67 questions: does every address work, can nobody read the settings, is nothing executed that somebody has uploaded? The
   rules for nginx had two mistakes, and those for the others are new. If a host refuses a rule, the network takes its rules
   back instead of answering everything with an error.
 * **A container** with everything the network can use: `docker compose up -d`. With one more word, it gets a certificate.

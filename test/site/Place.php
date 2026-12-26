@@ -5,10 +5,13 @@ final class Place {
     public int $port;
     private array $servers = [];
 
-    public function __construct(private array $environment = [], private string $inside = '') {
+    /** With $isWhole, the folder gets everything that is in the project, as in the ZIP file that GitHub offers, instead of the package. */
+    public function __construct(private array $environment = [], private string $inside = '', bool $isWhole = false) {
         $this->folder = sys_get_temp_dir() . '/collective-place-' . bin2hex(random_bytes(6));
         mkdir($this->folder . $inside, 0755, true);
-        exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, dirname(__DIR__, 2) . '/build/package.php', $this->folder . $inside])), $said, $code);
+        $root = dirname(__DIR__, 2);
+        if ($isWhole) { exec('cd ' . escapeshellarg($root) . ' && git ls-files -z --cached --others --exclude-standard | tar --create --null --files-from=- | tar --extract --directory=' . escapeshellarg($this->folder . $inside), $said, $code); }
+        else { exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, "$root/build/package.php", $this->folder . $inside])), $said, $code); }
         if ($code) { throw new RuntimeException('There is no package: ' . implode("\n", $said)); }
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         $this->port = (int) substr(strrchr(stream_socket_get_name($socket, false), ':'), 1);
@@ -17,10 +20,10 @@ final class Place {
         register_shutdown_function([$this, 'end']);
     }
 
-    /** Lets PHP's own web server show the folder, if wanted some seconds later than now. */
-    public function serve(int $later = 0): self {
+    /** Lets PHP's own web server show the folder, if wanted some seconds later than now, or without sending everything to index.php. */
+    public function serve(int $later = 0, bool $isPlain = false): self {
         $command = [PHP_BINARY, '-d', 'opcache.enable=0', '-S', "127.0.0.1:$this->port", '-t', $this->folder];
-        if ($this->inside === '') { $command[] = 'index.php'; }
+        if ($this->inside === '' && ! $isPlain) { $command[] = 'index.php'; }
         if ($later) {
             // Inside of the program, this function takes the place of the one of PHP
             file_put_contents("$this->folder.later.php", "<?php\nnamespace Collective;\nfunction time(): int { return \\time() + $later; }\nreturn require '$this->folder/index.php';\n");

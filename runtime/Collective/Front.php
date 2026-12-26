@@ -19,6 +19,7 @@ final class Collective_Front {
         if (PHP_SAPI === 'cli-server' && ($path === '/install.php' || $path === '/cron.php')) {
             // PHP's own web server knows no rules, so it hands everything to this one: php -S localhost:8000 index.php
             if ($path === '/cron.php') { self::cron(); return; }
+            if ($missing = Collective_Package::missing()) { Collective_Errors::updating($missing); return; }
             require_once NF_APP_BASE . '/collective/start.php';
             Collective\Install::page();
             return;
@@ -48,6 +49,7 @@ final class Collective_Front {
     }
 
     private static function notInstalled(string $path): void {
+        if ($missing = Collective_Package::missing()) { Collective_Errors::updating($missing); return; }
         // The page for setting up the network needs its styles, also on servers that do not know the rules in .htaccess
         require_once NF_APP_BASE . '/collective/start.php';
         if (Collective\Look::serve($path)) { return; }
@@ -77,6 +79,16 @@ final class Collective_Front {
     /** Adapts the database after a new version of the program has been uploaded. */
     private static function upgrade(): void {
         $version = COLLECTIVE_VERSION . '/' . Collective_Schema::VERSION;
+        $isArriving = Collective_Package::isArriving();
+        if (! $isArriving && Collective_Settings::get('code.version') === $version) { return; }
+        // Uploading takes a while, and people come meanwhile: the new version begins when all of it is there
+        $files = Collective_Package::files();
+        $before = Collective_Package::files(Collective_Package::kept());
+        if ($files && ($waiting = Collective_Package::waiting($files, $before) ?: ($isArriving ? array('runtime/bootstrap.php') : array())) && ! self::hasWaitedEnough($waiting)) {
+            if ($isArriving && function_exists('opcache_reset')) { @opcache_reset(); } // some hosts keep the old version in memory
+            Collective_Errors::updating($waiting);
+            exit(1);
+        }
         if (Collective_Settings::get('code.version') === $version) { return; }
         if (! Collective_Db::lock('upgrade', 30)) { Collective_Errors::page(503, 'We are updating', 'Please try again in a minute.'); exit; }
         Collective_Settings::forget();
@@ -87,9 +99,21 @@ final class Collective_Front {
             if (function_exists('opcache_reset')) { @opcache_reset(); } // files of the same date would stay as they were
             require_once NF_APP_BASE . '/collective/start.php';
             Collective\Server::prepare(); // new rules for the web server
+            if ($files) { Collective_Package::tidy($files, $before); }
+            Collective_Package::keep();
             Collective_Settings::set('code.version', $version);
+            if (! Collective_Settings::isClassic()) { Collective\Job::add('checkup'); }
         }
         Collective_Db::unlock('upgrade');
+    }
+
+    /** Whether the same files have been missing for half an hour. Then the network does without them, and its checks say so. */
+    private static function hasWaitedEnough(array $waiting): bool {
+        $sum = md5(implode("\n", $waiting));
+        list($since, $last) = explode(' ', Collective_Settings::get('code.waiting') . ' ') + array('', '');
+        if ($last === $sum) { return (int) $since < time() - 1800; }
+        Collective_Settings::set('code.waiting', time() . " $sum");
+        return false;
     }
 
     // Postponed work -------------------------------------------------------------------------------

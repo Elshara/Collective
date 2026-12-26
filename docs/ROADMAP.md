@@ -431,7 +431,8 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 | ✅ | **Owners get back in by themselves:** after moving to another address, after losing the password, after a change of the database. The installation page puts it right, for whoever can open the files of the website |
 | ✅ | A button that switches to https, and makes sure first that nobody is locked out |
 | ✅ | [A guide for hosts](DEPLOY.md), whose parts about panels, web servers and commands are written by the program itself |
-| 🧭 | Every file has arrived whole, and nothing is left over from an older version: the network checks itself after each upload |
+| ✅ | **It knows its own files.** While they are being uploaded, each page says which are still missing. A new version begins when all of it is there, and what the old one leaves behind is removed. Every day, the network looks whether a file is missing, was changed, or does not belong there |
+| 🧭 | One file is enough: `install.php` fetches everything else by itself |
 | 🧭 | More databases to choose from, such as PostgreSQL. Each is one description in one place, with what it can do and what it cannot |
 | ✅ | Tasks in the background with a cron job, or without one while visitors use the site |
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |

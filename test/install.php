@@ -14,6 +14,8 @@ error_reporting(E_ALL);
 require __DIR__ . '/site/Visitor.php';
 require __DIR__ . '/site/Place.php';
 require __DIR__ . '/site/parts.php';
+defined('NF_APP_BASE') || define('NF_APP_BASE', dirname(__DIR__));
+require_once dirname(__DIR__) . '/runtime/Collective/Package.php';
 
 const PERSON = ['name' => 'Garden <Friends> & "Co"', 'owner' => 'Olivia Owner', 'email' => 'owner@example.com', 'password' => 'violets and roses'];
 
@@ -267,6 +269,40 @@ part('locked out', function () {
     is([$guest->open('/', 503)->sees('cannot reach its data')->status, $guest->open('/install.php')->sees('It cannot reach its data at the moment')->status], [503, 200], 'visitors are told to come back, and the page for repairs opens');
 });
 
+part('everything from the project', function () {
+    $place = (new Place(isWhole: true))->serve();
+    is([is_file("$place->folder/lib/index.php"), is_file("$place->folder/collective/files.txt")], [true, false], 'the edition of 2008 is there as well');
+    $olivia = new Visitor('Olivia', $place->url);
+    $olivia->open('/')->submit('found', PERSON);
+    is([$olivia->url, $olivia->status], ["$place->url/", 200], 'the network is set up');
+    $olivia->sees('First steps');
+    is([$olivia->open('/people')->status, $olivia->open('/manage/system')->status, str_contains($olivia->text(), 'belong to the program')], [200, 200, false], 'it is the new edition');
+    is($place->errors(), '', 'nothing has gone wrong');
+});
+
+part('settings changed by hand', function () {
+    $place = new Place();
+    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->serve();
+    $guest = new Visitor('Guest', $place->url);
+    is($guest->open('/')->status, 200, 'there is a network');
+    $path = "$place->folder/private/config.php";
+    $whole = file_get_contents($path);
+    $secret = $place->config()['secret'];
+    foreach (['a comma is missing' => str_replace("'folder'", "'garden' => 'violets', 'folder'", str_replace(",\n", "\n", $whole)), 'a quotation mark is missing' => str_replace("'secret' => '", "'secret' => ", $whole), 'half of it is missing' => substr($whole, 0, 300)] as $what => $text) {
+        file_put_contents($path, $text);
+        foreach (['/', '/people', '/install.php'] as $address) {
+            $guest->open($address, 500)->sees('The settings of this website cannot be read')->sees('something is wrong in line');
+            is(str_contains($guest->body, substr($secret, 0, 6)), false, "$what: $address does not show any of the settings");
+        }
+    }
+    file_put_contents($path, '');
+    $guest->open('/install.php', 500)->sees('it contains no settings');
+    is($place->run(['install.php', '--name=Another'])[0], 1, 'nobody can set up another network now');
+    file_put_contents($path, $whole);
+    is($guest->open('/')->status, 200, 'with the copy from before, everything is there again');
+});
+
 part('a new version', function () {
     $place = new Place();
     $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
@@ -281,6 +317,88 @@ part('a new version', function () {
     is($data->query("SELECT value FROM setting WHERE name = 'code.version'")->fetchColumn() !== 'older', true, 'the data has been adapted');
     is([str_starts_with($rules = file_get_contents("$place->folder/.htaccess"), "# of the host\n"), str_contains($rules, 'old rules'), str_contains($rules, 'RewriteEngine On')], [true, false, true], 'the web server has the new rules');
     is($place->errors(), '', 'nothing has gone wrong');
+});
+
+part('opened too early', function () {
+    $place = (new Place())->serve(0, true);
+    $folder = $place->folder;
+    $olivia = new Visitor('Olivia', $place->url);
+    $olivia->open('/install.php')->sees('Four answers, and it is there');
+    // Files that have not arrived, and what the pages say then
+    foreach ([
+        'runtime/bootstrap.php' => ['/' => 'Not all files of this website are there yet', '/install.php' => 'The first missing file is runtime/bootstrap.php'],
+        'runtime/Collective/Errors.php' => ['/' => 'Not all files of this website are there yet', '/install.php' => 'The first missing file is runtime/Collective/Errors.php'],
+        'runtime/Collective/Config.php' => ['/install.php' => 'One file has not arrived yet: runtime/Collective/Config.php'],
+        'collective/start.php' => ['/install.php' => 'One file has not arrived yet: collective/start.php', '/' => 'One file has not arrived yet: collective/start.php'],
+        'collective/Install/form.php' => ['/install.php' => 'One file has not arrived yet: collective/Install/form.php'],
+        'collective/files.txt' => ['/install.php' => 'One file has not arrived yet: collective/files.txt'],
+    ] as $name => $pages) {
+        rename("$folder/$name", "$folder.later");
+        foreach ($pages as $address => $text) { $olivia->open($address, 503)->sees($text); }
+        [$code, $said] = $place->run(['install.php', '--name=Garden']);
+        is([$code, str_contains($said, $name)], [1, true], "the terminal says that $name is missing");
+        rename("$folder.later", "$folder/$name");
+    }
+    unlink("$folder/README.md"); // is only there to be read
+    // The connection was lost in the middle of a file
+    $whole = file_get_contents("$folder/collective/Install/form.php");
+    file_put_contents("$folder/collective/Install/form.php", substr($whole, 0, 900));
+    $olivia->open('/install.php', 503)->sees('One file has not arrived yet: collective/Install/form.php');
+    file_put_contents("$folder/collective/Install/form.php", $whole . '// changed');
+    $olivia->open('/install.php')->sees('One file is not as it was published: collective/Install/form.php');
+    file_put_contents("$folder/collective/Install/form.php", $whole);
+    file_put_contents("$folder/collective/Looks/strange.php", '<?php return [];');
+    $olivia->open('/install.php')->sees('One file does not belong to the program: collective/Looks/strange.php');
+    unlink("$folder/collective/Looks/strange.php");
+    $olivia->open('/install.php')->sees('files are there, and as they were published');
+    is($place->errors(), '', 'none of it is written down as an error');
+});
+
+part('an upload that takes a while', function () {
+    $place = new Place();
+    $folder = $place->folder;
+    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->serve();
+    $guest = new Visitor('Guest', $place->url);
+    $guest->open('/');
+    $read = static fn (string $name) => (string) file_get_contents("$folder/$name");
+    // The next version: one file is new, one is different, and one is not needed any more. The owner has changed two others.
+    $was = Collective_Package::files("$folder/collective/files.txt");
+    $next = ['runtime/bootstrap.php' => preg_replace("/(COLLECTIVE_VERSION', ')[^']+/", '${1}4.0.0+thenext1', $read('runtime/bootstrap.php')), 'collective/Looks/plum.php' => str_replace("'Berry'", "'Plum'", $read('collective/Looks/berry.php')), 'collective/Text/plain.php' => $read('collective/Text/plain.php') . "// new\n"];
+    file_put_contents("$folder/collective/Looks/moss.php", str_replace("'Moss'", "'My own moss'", $read('collective/Looks/moss.php')));
+    file_put_contents("$folder/collective/Looks/clay.php", str_replace("'Clay'", "'My own clay'", $read('collective/Looks/clay.php')));
+    $sums = array_map(static fn ($text) => hash('sha256', $text), $next) + array_diff_key($was, ['collective/Looks/berry.php' => 0, 'collective/Looks/clay.php' => 0]);
+    $next = ['collective/files.txt' => "# Collective 4.0.0+thenext1\n" . implode('', array_map(static fn ($name, $sum) => "$sum  $name\n", array_keys($sums), $sums))] + $next;
+    $send = static function (string $name) use ($folder, &$next): void { file_put_contents("$folder/$name", $next[$name]); };
+    $send('collective/files.txt');
+    $guest->open('/', 503)->sees('We are updating')->sees('3 files have not arrived yet')->sees('runtime/bootstrap.php');
+    [$code, $said] = $place->run(['cron.php']);
+    is([$code, str_contains($said, '3 files have not arrived yet')], [1, true], 'the scheduler of the host waits as well');
+    $send('runtime/bootstrap.php');
+    $guest->open('/', 503)->sees('2 files have not arrived yet')->sees('collective/Looks/plum.php')->sees('collective/Text/plain.php');
+    $send('collective/Looks/plum.php');
+    $guest->open('/people', 503)->sees('One file has not arrived yet: collective/Text/plain.php');
+    $send('collective/Text/plain.php');
+    is($guest->open('/')->status, 200, 'the new version begins when everything is there');
+    is([is_file("$folder/collective/Looks/berry.php"), is_file("$folder/collective/Looks/clay.php"), str_contains($read('collective/Looks/moss.php'), 'My own moss')], [false, true, true], 'what is left over is gone, but nothing that the owner has changed');
+    is(file_get_contents($place->hidden('files.txt')), $next['collective/files.txt'], 'the network knows which files are its own now');
+    is($place->errors(), '', 'nothing has gone wrong');
+
+    // A file that never arrives does not stop the network for good
+    $next['runtime/bootstrap.php'] = str_replace('thenext1', 'thenext2', $next['runtime/bootstrap.php']);
+    $sums['runtime/bootstrap.php'] = hash('sha256', $next['runtime/bootstrap.php']);
+    $next['collective/files.txt'] = "# Collective 4.0.0+thenext2\n" . implode('', array_map(static fn ($name, $sum) => "$sum  $name\n", array_keys($sums), $sums)) . str_repeat('0', 64) . "  collective/Looks/lost.php\n";
+    $send('collective/files.txt');
+    $send('runtime/bootstrap.php');
+    $guest->open('/', 503)->sees('collective/Looks/lost.php');
+    $data = new PDO('sqlite:' . $place->hidden('network.sqlite'));
+    [$since, $sum] = explode(' ', $data->query("SELECT value FROM setting WHERE name = 'code.waiting'")->fetchColumn());
+    $data->exec("UPDATE setting SET value = '" . ($since - 1801) . " $sum' WHERE name = 'code.waiting'");
+    $data = null;
+    is($guest->open('/')->status, 200, 'after half an hour, it does without the file');
+    $ada = new Visitor('Ada', $place->url);
+    $ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses']);
+    $ada->open('/manage/system')->sees('One file has not arrived: collective/Looks/lost.php');
 });
 
 part('many at once', function () {
@@ -329,7 +447,12 @@ if ($dsn = (string) getenv('TEST_DSN')) {
         $ben->open('/install.php')->submit('found', $base + PERSON, 422);
         is(array_map(static fn ($one) => $one->value, $ben->find('//*[@aria-invalid="true"]/@name')), ['prefix'], 'a database that is in use is not touched');
         is($ada->open('/')->status, 200, 'the first network is as it was');
-        is($place->errors(), '', 'nothing has gone wrong');
+        // With other first letters, both have room in it
+        $ben->submit('found', ['prefix' => 'try_b_', 'name' => 'Beekeepers', 'owner' => 'Ben', 'email' => 'ben@example.com'] + $base + PERSON);
+        is([$ben->url, $ben->status], ["$other->url/", 200], 'the second network is there');
+        $ben->post('/do/publish', ['kind' => 'post', 'title' => 'Only for beekeepers', 'text' => 'Honey', '_form' => '1']);
+        is([str_contains($ben->open('/people')->text(), 'Olivia Owner'), str_contains($ada->open('/people')->text(), 'Ben'), str_contains($ada->open('/')->text(), 'Only for beekeepers'), str_contains($ben->open('/')->text(), 'Only for beekeepers')], [false, false, false, true], 'the two networks know nothing about each other');
+        is([$other->errors(), $place->errors()], ['', ''], 'nothing has gone wrong');
 
         // The host has changed the password of the database
         $config = $place->config();

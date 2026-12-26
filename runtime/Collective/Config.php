@@ -52,8 +52,15 @@ final class Collective_Config {
 
     public static function reload(): void {
         $path = self::path();
-        $values = is_file($path) ? include $path : array();
+        $line = null;
+        try { $values = is_file($path) ? include $path : array(); } catch (ParseError $e) { $values = null; $line = $e->getLine(); }
         self::$values = is_array($values) ? $values : array();
+        if (! is_array($values)) {
+            // Without its settings, a network would look as if there were none yet. What PHP says about the mistake may contain a password
+            Collective_Errors::page(500, 'The settings of this website cannot be read', 'Is it your website? Then look at the file ' . basename(dirname($path)) . '/' . basename($path) . ': '
+                . ($line ? "something is wrong in line $line, or just before it. Often a comma, a quotation mark or a bracket is missing." : 'it contains no settings.') . ' If you have a copy of it from before, put that one there again.');
+            exit(1);
+        }
     }
 
     /** Replaces the settings for this request only. */
