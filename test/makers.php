@@ -33,6 +33,10 @@ function picture(int $width = 80, int $height = 60): string {
 }
 function empty_file(): string { return tempnam($GLOBALS['directory'], 'empty'); }
 
+/** Returns a file with a text, or a ZIP archive with files (name => text), as people send them for an import. */
+function file_called(string $text, string $name): Archive { file_put_contents($path = empty_file(), $text); return new Archive($path, $name); }
+function archive(array $files, string $name = 'archive.zip'): Archive { return file_called(implode('', iterator_to_array(Archive::pack($files), false)), $name); }
+
 /** Empties everything between the examples of two files. */
 function clear(): void {
     foreach (['thing', 'thing_value', 'thing_search', 'link', 'history', 'notice', 'file', 'account', 'account_session', 'mail_queue'] as $table) { Db::exec("DELETE FROM {{$table}}"); }
