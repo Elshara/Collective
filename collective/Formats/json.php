@@ -1,0 +1,8 @@
+<?php
+namespace Collective;
+
+/** Everything about each thing, exactly as it is. Another network of this kind takes it over without losing anything. */
+return ['title' => 'Everything (JSON)', 'about' => 'Complete, for programs and for moving to another network of this kind', 'icon' => 'braces', 'ending' => 'json', 'type' => 'application/json; charset=utf-8', 'for' => ['thing', 'export'], 'order' => 20,
+    'begin' => static fn (array $about): string => empty($about['single']) ? '{"format":"collective","version":1,"network":' . Format::json(['name' => $about['network'] ?? Setting::get('name'), 'url' => Request::origin()]) . ',"made":"' . Time::iso(time()) . "\",\"things\":[\n" : '',
+    'item' => static fn (Thing $thing, array $about): string => (($about['n'] ?? 0) ? ",\n" : '') . Format::json($thing->record()),
+    'end' => static fn (array $about): string => empty($about['single']) ? "\n]}\n" : "\n"];

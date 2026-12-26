@@ -1,7 +1,16 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'show' => static function (Page $page): ?Html {
+return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
+    $space = $page->thing;
+    $url = $space->url();
+    $tab = (string) ($page->rest[0] ?? '');
+    if (! $space->shows(Person::current())) { return null; }
+    if ($tab === '') { return new View(['place' => $space->id, 'deep' => true, 'title' => $space->title, 'sort' => 'newest', 'display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => 'Nothing has been posted here yet.'], $page->query, $url); }
+    if ($tab === 'members') { return new View(['kinds' => ['person'], 'ids' => [$space->person, ...Link::sources($space->id, 'member')], 'title' => "$space->title: " . t('Members'), 'display' => 'people', 'filters' => [], 'sorts' => ['popular', 'newest', 'title', 'active']], $page->query, "$url/members"); }
+    foreach (Kind::used($space) as $name => $kind) { if ($kind->address === $tab) { return new View(['kinds' => [$name], 'place' => $space->id, 'deep' => true, 'title' => "$space->title: " . t((string) $kind->plural), 'display' => $kind->display ?? 'cards', 'sort' => $kind->sort ?? 'newest', 'size' => 24], $page->query, "$url/$tab"); } }
+    return null;
+}, 'show' => static function (Page $page): ?Html {
     $space = $page->thing;
     $person = Person::current();
     $url = $space->url();
@@ -11,7 +20,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'show' => static func
     $page->beside = [];
     $page->feeds["$url/feed"] = $space->title;
     $tab = (string) ($page->rest[0] ?? '');
-    $maySeeInside = $space->contents !== 'insiders' && ($space->contents !== 'members' || $person->id) || array_intersect(['insider', 'moderator'], $person->roles($space));
+    $maySeeInside = $space->shows($person);
     $isGuide = (bool) array_intersect(['guide', 'host', 'moderator'], $person->roles($space));
     $counts = $maySeeInside ? (new Find(['place' => $space->id, 'deep' => true]))->groups('kind', 50) : [];
     $page->tabs = [$url => [t('News'), 'rows-2']];
@@ -27,12 +36,12 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'show' => static func
     if ($tab === 'members') {
         if (! $maySeeInside) { throw new Problem(t('Only members of the space can see this.'), '', $person->id ? 403 : 401); }
         $page->isIndexed = false;
-        return Html::join([$head, (new View(['kinds' => ['person'], 'ids' => [$space->person, ...Link::sources($space->id, 'member')], 'display' => 'people', 'filters' => [], 'sorts' => ['popular', 'newest', 'title', 'active']], $page->query, "$url/members"))->show()]);
+        return Html::join([$head, $page->view()->show()]);
     }
     if (! $maySeeInside) { return Html::join([$head, Html::section(['class' => 'card empty'], Icon::show('lock'), Html::p(t('Only members of the space can see what is in it.')), $space->together())]); }
     if ($tab === '') {
         if (! empty($space->blocks)) { return Html::join([$head, Blocks::show((array) $space->blocks, $space)]); }
-        $view = new View(['place' => $space->id, 'deep' => true, 'sort' => 'newest', 'display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => 'Nothing has been posted here yet.'], $page->query, $url);
+        $view = $page->view();
         return Html::join([$head, $view->page === 1 ? Thing::composer($space) : null, $view->page === 1 ? Space::pinned($space) : null, $view->show()]);
     }
     foreach (Kind::used($space) as $name => $kind) {
@@ -40,7 +49,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'show' => static func
         $page->title = "$space->title: " . t((string) $kind->plural);
         $page->address = "$url/$tab";
         if ($person->may('fill', $space) && $person->may('publish', Thing::make($name, ['place' => $space->id], $person))) { $add = Html::p(Html::a(['href' => "/do/publish?kind=$name&place=$space->id", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New: {kind}', ['kind' => t((string) $kind->title)]))); }
-        return Html::join([$head, $add ?? null, (new View(['kinds' => [$name], 'place' => $space->id, 'deep' => true, 'display' => $kind->display ?? 'cards', 'sort' => $kind->sort ?? 'newest', 'size' => 24], $page->query, "$url/$tab"))->show()]);
+        return Html::join([$head, $add ?? null, $page->view()->show()]);
     }
     throw new Problem(t('This page does not exist.'), '', 404);
 }];

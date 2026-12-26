@@ -32,8 +32,11 @@ return function (Page $page, array $look): array {
         $page->thing && $type === 'article' ? [$meta('article:published_time', Time::iso($page->thing->published)), $meta('article:modified_time', Time::iso(max($page->thing->changed, $page->thing->published)))] : null,
         $meta('twitter:card', $picture !== '' ? 'summary_large_image' : 'summary'),
         array_map(static fn ($link, $title) => Html::link(['rel' => 'alternate', 'type' => 'application/atom+xml', 'title' => $title, 'href' => $link]), array_keys($page->feeds), $page->feeds),
+        // The same in other forms: for programs, for AI assistants, for websites that want to show it
+        $page->word->inner && $page->thing && $page->thing->id && ! $page->rest && $page->thing->audience === 'everyone' ? [Html::link(['rel' => 'alternate', 'type' => 'text/markdown', 'href' => $page->thing->url() . '.md']), Html::link(['rel' => 'alternate', 'type' => 'application/json+oembed', 'title' => $page->title, 'href' => '/oembed?url=' . rawurlencode($page->thing->url(true))])] : null,
+        $page->path === '/' && preg_match_all('/<meta\s+(?:name|property)="([\w:.-]+)"\s+content="([^"<>]+)"/', (string) Setting::get('verification'), $codes, PREG_SET_ORDER) ? array_map(static fn ($code) => Html::meta(['name' => $code[1], 'content' => html_entity_decode($code[2], ENT_QUOTES)]), $codes) : null,
         $page->thing && $page->thing->id && Setting::get('federation') ? Html::link(['rel' => 'alternate', 'type' => 'application/activity+json', 'href' => $page->thing->url(true)]) : null,
-        Html::link(['rel' => 'manifest', 'href' => '/manifest']), Html::link(['rel' => 'icon', 'href' => '/icon']), Html::link(['rel' => 'apple-touch-icon', 'href' => '/icon?size=180']),
+        Html::link(['rel' => 'manifest', 'href' => '/manifest']), (string) Setting::get('icon') === '' ? Html::link(['rel' => 'icon', 'type' => 'image/svg+xml', 'href' => '/icon.svg']) : null, Html::link(['rel' => 'icon', 'type' => 'image/png', 'sizes' => '64x64', 'href' => '/icon']), Html::link(['rel' => 'apple-touch-icon', 'href' => '/icon?size=180']),
         Html::link(['rel' => 'search', 'type' => 'application/opensearchdescription+xml', 'title' => $network, 'href' => '/opensearch']),
         Html::meta(['name' => 'theme-color', 'content' => $look['accent']]),
         array_map(static fn ($name) => Html::link(['rel' => 'stylesheet', 'href' => Look::file("$name.css")]), ['base', 'frame', 'things', 'prose', 'view', 'forms', 'parts', 'inside']),

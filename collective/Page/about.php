@@ -17,7 +17,7 @@ return function (Page $page, Thing $thing): void {
     $page->address = $thing->url();
     $page->hasHeading = false;
     // Things from other networks, short remarks and what not everyone can see stay out of search engines
-    $page->isIndexed = $thing->audience === 'everyone' && $thing->state === 'public' && $thing->origin === '' && ($thing->title !== '' || mb_strlen($page->description) > 40 || $thing->picture !== '');
+    $page->isIndexed = Thing::isFindable($thing);
     $space = Space::around($thing);
     if ($space && $space->id !== $thing->id) { $page->trail = [$space->url() => $space->title, $space->url() . "/$kind->address" => t((string) $kind->plural)]; }
     else { $page->trail = ["/$kind->address" => t((string) $kind->plural)]; }

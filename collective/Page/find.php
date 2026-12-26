@@ -17,18 +17,47 @@ namespace Collective;
  *     $chat = Chat::between([ada(), ben()]);
  *     [Page::find('/messages')->word->name, Page::find($chat->url())->word->name]  →  ['messages', 'chat']
  *     Page::find('/nothing/like/this')  →  null
+ *     $feed = Page::find('/photos/feed.rss');
+ *     [$feed->word->name, $feed->rest, $feed->of->word->name]  →  ['feed', ['rss'], 'kind']
+ *     $copy = Page::find($photo->url() . '.md');
+ *     [$copy->word->name, $copy->rest, $copy->thing->id === $photo->id]  →  ['written', ['md'], true]
+ *     [Page::find('/photos.md'), Page::find($photo->url() . '.exe')->word->name]  →  [null, 'thing']
  */
 return function (string $path, array $query = []): ?Page {
     $parts = array_values(array_filter(explode('/', $path), static fn ($part) => $part !== ''));
     $path = '/' . implode('/', $parts);
     if (count($parts) > 8) { return null; }
     if (! $parts) { return new Page(Pages::get('home'), '/', [], $query); }
+    $last = end($parts);
+    $before = '/' . implode('/', array_slice($parts, 0, -1));
+    // Every list and every thing can be had in other forms: /photos/feed.json, /photos/25-roses/embed, /events/34-picnic.ics
+    if (preg_match('/^(feed|embed)(?:\.([a-z_]+))?$/D', $last, $match)) {
+        if (! $of = Page::find($before, $query)) { return null; }
+        $page = new Page(Pages::get($match[1]), $path, array_slice($match, 2), $query);
+        $page->of = $of;
+        $page->thing = $of->thing;
+        return $page;
+    }
+    if (str_contains($path, '.')) {
+        // Files that programs look for at fixed places: robots.txt, .well-known/webfinger
+        $word = preg_match('@^/[a-z0-9./_-]+$@D', $path) ? Pages::find(trim(strtr($path, './-', '___'), '_')) : null;
+        if ($word && $word->at === substr($path, 1)) { return new Page($word, $path, [], $query); }
+        if (preg_match('/^(.+)\.([a-z0-9]{2,8})$/D', $last, $match) && Format::of($match[2], 'thing') && ! ($last[0] === '@' && Thing::called('person', substr($last, 1)))) {
+            $of = Page::find(rtrim($before, '/') . "/$match[1]", $query);
+            if ($of?->thing?->id && ! $of->rest) {
+                $page = new Page(Pages::get('written'), $path, [$match[2]], $query);
+                $page->of = $of;
+                $page->thing = $of->thing;
+                return $page;
+            }
+        }
+    }
     // The longest name wins: /manage/people is a page of its own, /manage/anything belongs to /manage. But /messages is a page,
     // and /messages/47 is a conversation
     $isNumbered = ctype_digit($parts[1][0] ?? '') && array_filter(Kinds::all(), static fn ($kind) => $kind->address === $parts[0]);
     for ($n = min(4, count($parts)); $n > ($isNumbered ? 1 : 0); $n--) {
         $name = strtr(implode('/', array_slice($parts, 0, $n)), ['-' => '_', '/' => '_', '_' => '?']);
-        if (preg_match('/^[a-z][a-z0-9_]*$/D', $name) && ($word = Pages::find($name)) && ! $word->inner) { return new Page($word, $path, array_slice($parts, $n), $query); }
+        if (preg_match('/^[a-z][a-z0-9_]*$/D', $name) && ($word = Pages::find($name)) && ! $word->inner && ! $word->at) { return new Page($word, $path, array_slice($parts, $n), $query); }
     }
     $thing = null;
     $rest = array_slice($parts, 1);

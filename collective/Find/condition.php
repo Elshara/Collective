@@ -23,7 +23,10 @@ return function (Find $find, array $condition): array {
     if (! $word) { return ['1 = 0', []]; }
     if ($word->not) { [$sql, $values] = $find->condition([$field, $word->not, $wants]); return ["NOT ($sql)", $values]; }
     $me = $find->person->id;
-    if ($word->relation) { return ['EXISTS (SELECT 1 FROM {link} l WHERE l.source = ? AND l.relation = ? AND l.target = t.id)', [$me, (string) $wants]]; }
+    if ($word->relation) {
+        $values = (array) $word->values;
+        return ['EXISTS (SELECT 1 FROM {link} l WHERE l.source = ? AND l.relation = ? AND l.target = t.id' . ($values ? ' AND l.value IN (' . Db::marks($values) . ')' : '') . ')', [$me, is_string($word->relation) ? $word->relation : (string) $wants, ...$values]];
+    }
     $source = Find::source($field);
     $isNumber = $word->numeric || in_array($source['type'], ['number', 'time', 'person', 'place'], true) && $word->takes !== 'text' && ! $word->pattern;
     if ($word->exists) { return $source['column'] ? [in_array($source['type'], ['text'], true) ? "{$source['column']} <> ''" : "COALESCE({$source['column']}, 0) <> 0", []] : ['EXISTS (SELECT 1 FROM {thing_value} v WHERE v.thing = t.id AND v.field = ?)', [$field]]; }

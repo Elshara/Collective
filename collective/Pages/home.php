@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Home', 'keep' => 60, 'show' => static function (Page $page): Html {
+return ['title' => 'Home', 'keep' => 60, 'view' => static fn (Page $page): View => new View(['title' => (string) Setting::get('name'), 'loose' => true, 'sort' => 'newest', 'display' => 'feed'], array_diff_key($page->query, ['tab' => 0]), '/'), 'show' => static function (Page $page): Html {
     $person = Person::current();
     $page->title = (string) Setting::get('name');
     $page->address = '/';

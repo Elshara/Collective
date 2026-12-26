@@ -13,7 +13,7 @@ namespace Collective;
 return function (Page $page): Html {
     $person = Person::current();
     $tab = in_array($page->query['tab'] ?? '', ['following', 'new'], true) ? $page->query['tab'] : 'you';
-    $follows = ['any', [['person', 'followed'], ['place', 'joined'], ['id', 'followed'], ['person', 'is', $person->id]]];
+    $follows = ['any', [['person', 'followed'], ['place', 'joined'], ['id', 'followed'], ['tags', 'liked'], ['person', 'is', $person->id]]];
     $views = ['you' => ['sort' => 'chosen'], 'following' => ['sort' => 'newest', 'where' => [$follows]], 'new' => ['sort' => 'newest']];
     $page->tabs = ['/' => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('New'), 'clock']];
     $view = new View($views[$tab] + ['display' => 'feed', 'loose' => true, 'size' => 15, 'bar' => false, 'empty' => $tab === 'following' ? 'You do not follow anybody yet. Look around for people and spaces that you like.' : 'There is nothing here yet. Post something!', 'start' => Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button main-button'])], ['page' => $page->query['page'] ?? 1], $page->address(['page' => null]));

@@ -13,7 +13,7 @@ return function (string $html, string $format): string {
     return match ($format) {
         'markdown' => trim(Markup::markdown_of(Markup::tree($html)), "\n"),
         'bbcode' => trim(Markup::bbcode_of(Markup::tree($html)), "\n"),
-        'plain' => Text::plain($html),
+        'plain' => Markup::plain_of(Markup::tree($html)),
         default => $html,
     };
 };

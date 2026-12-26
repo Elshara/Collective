@@ -1,7 +1,15 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Search', 'icon' => 'search', 'show' => static function (Page $page): Html {
+return ['title' => 'Search', 'icon' => 'search', 'view' => static function (Page $page): ?View {
+    $words = mb_substr(trim((string) (is_string($page->query['words'] ?? null) ? $page->query['words'] : '')), 0, 200);
+    $tab = (string) (is_string($page->query['in'] ?? null) ? $page->query['in'] : '');
+    $kinds = ['' => array_keys(Kind::used()), 'people' => ['person'], 'spaces' => ['space'], 'comments' => ['comment'], 'tags' => ['tag']];
+    foreach (Kind::used() as $name => $kind) { $kinds[$name] ??= [$name]; }
+    if (! isset($kinds[$tab])) { $tab = ''; }
+    if ($words === '') { return null; }
+    return new View(['kinds' => $kinds[$tab], 'title' => t('Search'), 'words' => '', 'answers' => $tab === 'comments', 'sort' => 'related', 'display' => ['people' => 'people', 'spaces' => 'people', 'tags' => 'cloud'][$tab] ?? 'list', 'size' => 20, 'empty' => 'Nothing fits. Try fewer or other words.'], ['words' => $words] + array_diff_key($page->query, ['words' => 0, 'in' => 0]), '/search' . ($tab === '' ? '' : "?in=$tab"));
+}, 'show' => static function (Page $page): Html {
     $words = mb_substr(trim((string) (is_string($page->query['words'] ?? null) ? $page->query['words'] : '')), 0, 200);
     $page->isIndexed = false;
     $page->hasHeading = false;
@@ -21,8 +29,8 @@ return ['title' => 'Search', 'icon' => 'search', 'show' => static function (Page
         // A member or a space with this name is probably what somebody is looking for
         $first = Find::kind(['person', 'space'], ['words' => $words, 'sort' => 'related'])->things(4);
     }
-    $chosen = array_diff_key($page->query, ['words' => 0, 'in' => 0]);
-    $view = new View(['kinds' => $kinds[$tab], 'words' => '', 'answers' => $tab === 'comments', 'sort' => 'related', 'display' => ['people' => 'people', 'spaces' => 'people', 'tags' => 'cloud'][$tab] ?? 'list', 'size' => 20, 'empty' => 'Nothing fits. Try fewer or other words.'], ['words' => $words] + $chosen, "/search" . ($tab === '' ? '' : "?in=$tab"));
+    $view = $page->view();
+    $page->feeds["/search/feed?$query"] = $page->title;
     return Html::join([Html::h1($page->title, ['class' => 'only-heard']), $form, Page::tabs($page), $first ? Html::div(['class' => 'cards search-first'], array_map(static fn ($thing) => Thing::portrait($thing), Thing::warm($first))) : null, $view->show(),
         Setting::get('federation') && Person::current()->id && preg_match('@^(https?://\S+|\@?[\w.-]+\@[\w.-]+\.\w+)$@', $words) ? Html::form(['method' => 'post', 'action' => '/do/fetch', 'class' => 'card row'], Html::span(t('Look in other networks as well'), ['class' => 'grow']), Html::input(['type' => 'hidden', 'name' => 'address', 'value' => $words]), Html::button(['class' => 'main-button'], Icon::show('globe'), t('Look it up'))) : null]);
 }];

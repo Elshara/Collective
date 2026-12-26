@@ -1,0 +1,8 @@
+<?php
+namespace Collective;
+
+/** One page that can be kept, printed and read without the network. */
+return ['title' => 'Page to keep', 'about' => 'One page for reading and printing, without the network', 'icon' => 'file-text', 'ending' => 'html', 'type' => 'text/html; charset=utf-8', 'for' => ['export'], 'order' => 22,
+    'begin' => static fn (array $about): string => '<!DOCTYPE html><html lang="' . htmlspecialchars($about['language'] ?? 'en') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . htmlspecialchars($about['title'] ?? '') . '</title><style>body{font:1.05rem/1.6 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color-scheme:light dark}img,video,iframe{max-width:100%;height:auto}article{border-top:1px solid;padding:1.5rem 0}figure{margin:1rem 0}pre{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid;padding:.3rem .6rem}@media print{article{break-inside:avoid-page}}</style></head><body><h1>' . htmlspecialchars($about['title'] ?? '') . "</h1>\n",
+    'item' => static fn (Thing $thing, array $about): string => (string) Html::article(['id' => "thing-$thing->id"], Html::h2(Html::a($thing->headline(200), ['href' => $thing->url(true)])), Html::p($thing->kind === 'person' ? "@$thing->name" : $thing->author()->title, ' · ', Html::time(['datetime' => Time::iso($thing->published ?: $thing->created)], Time::date($thing->published ?: $thing->created, t('j F Y, H:i')))), Html::raw($thing->abroad()), $thing->tags() ? Html::p(implode(' ', array_map(static fn ($tag) => "#$tag", $thing->tags()))) : null) . "\n",
+    'end' => static fn (array $about): string => "</body></html>\n"];

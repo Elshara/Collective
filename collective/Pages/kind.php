@@ -1,7 +1,10 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Things', 'inner' => true, 'keep' => 60, 'show' => static function (Page $page): ?Html {
+return ['title' => 'Things', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
+    $kind = Kinds::get($page->rest[0]);
+    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => t((string) $kind->plural), 'about' => t('{things} on {network}', ['things' => t((string) $kind->plural), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
+}, 'show' => static function (Page $page): ?Html {
     $kind = Kinds::get($page->rest[0]);
     $person = Person::current();
     if (isset($page->rest[1])) {
@@ -11,9 +14,9 @@ return ['title' => 'Things', 'inner' => true, 'keep' => 60, 'show' => static fun
     if ($kind->group === 'inner' && $kind->name !== 'tag' || $kind->group === 'building' && ! $person->id || ! $person->may('see', $kind->name) || in_array($kind->group, ['content', 'moment'], true) && ! isset(Kind::used()[$kind->name])) { throw new Problem(t('This page does not exist.'), '', 404); }
     $page->title = t((string) $kind->plural);
     $page->about = $kind->about ? t((string) $kind->about) : '';
-    $page->description = t('{things} on {network}', ['things' => $page->title, 'network' => (string) Setting::get('name')]);
+    $view = $page->view();
+    $page->description = $view->facts['about'];
     $page->feeds["/$kind->address/feed"] = $page->title;
-    $view = new View(['kinds' => [$kind->name], 'title' => $page->title, 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
     // Only the plain list belongs into search engines, not each way of sorting it
     $page->isIndexed = ! array_diff_key($page->query, ['page' => 0]);
     $page->address = $view->address(['page' => $view->page > 1 ? $view->page : null, 'words' => null, 'sort' => null, 'where' => null, 'display' => null, 'group' => null]);
