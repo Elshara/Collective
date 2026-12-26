@@ -13,5 +13,5 @@ namespace Collective;
 return function (int $id): ?array {
     $row = $id ? Db::row('SELECT * FROM {file} WHERE id = ? AND person = ? AND state <> \'refused\'', [$id, Person::current()->id]) : null;
     if (! $row || ! Person::current()->id) { return null; }
-    return array_filter(['id' => (int) $row['id'], 'url' => (string) parse_url(Files::url($row['token'], $row['name']), PHP_URL_PATH), 'name' => $row['name'], 'type' => $row['type'], 'size' => (int) $row['size'], 'width' => (int) $row['width'], 'height' => (int) $row['height'], 'duration' => $row['duration'] === null ? null : (float) $row['duration']]);
+    return array_filter(['id' => (int) $row['id'], 'url' => (string) parse_url(Files::url($row['token'], $row['name']), PHP_URL_PATH), 'name' => $row['name'], 'type' => $row['type'], 'size' => (int) $row['size'], 'width' => (int) $row['width'], 'height' => (int) $row['height'], 'duration' => $row['duration'] === null ? null : (float) $row['duration'], 'called' => json_decode((string) $row['data'], true)['called'] ?? null]);
 };

@@ -32,7 +32,9 @@ return function (Archive $files): \Generator {
             if ($type === 'product' && ($price = $more['_price'] ?? $more['_regular_price'] ?? '') !== '') { $values['price'] = ['amount' => $price, 'currency' => (string) Setting::get('currency')]; $values['deal'] = 'sell'; }
             if ($type === 'tribe_events') { $values['time'] = array_filter(['from' => strtotime(($more['_EventStartDateUTC'] ?? $more['_EventStartDate'] ?? '') . ' UTC'), 'to' => strtotime(($more['_EventEndDateUTC'] ?? $more['_EventEndDate'] ?? '') . ' UTC')]); }
             $id = (int) $wp->post_id;
-            yield ['id' => "$id", 'url' => (string) $one->link, 'kind' => $kinds[$type], 'title' => $type === 'reply' ? '' : html_entity_decode((string) $one->title, ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'text' => $word->text((string) $one->children('content', true)->encoded, $media),
+            // WordPress knows every page by its number as well
+            $home = preg_match('~^https?://[^/]+~', (string) $one->link, $match) ? $match[0] : '';
+            yield ['id' => "$id", 'url' => (string) $one->link, 'was' => $home === '' ? null : ($type === 'page' ? ["$home/?page_id=$id", "$home/?p=$id"] : ["$home/?p=$id"]), 'kind' => $kinds[$type], 'title' => $type === 'reply' ? '' : html_entity_decode((string) $one->title, ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'text' => $word->text((string) $one->children('content', true)->encoded, $media),
                 'summary' => Text::plain((string) $one->children('excerpt', true)->encoded), 'tags' => array_values(array_unique($tags)), 'published' => $time ?: null, 'state' => $state, 'audience' => (string) $wp->status === 'private' ? 'me' : null, 'name' => $type === 'page' ? (string) $wp->post_name : '',
                 'about' => $type === 'reply' && (int) $wp->post_parent ? (string) (int) $wp->post_parent : null, 'person' => $people[$creator] ?? ['name' => $creator], 'cover' => $media[(int) ($more['_thumbnail_id'] ?? 0)][0] ?? null, 'values' => $values];
             foreach ($wp->comment as $comment) {

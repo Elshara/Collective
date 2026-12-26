@@ -75,7 +75,7 @@ return function (string $path, array $query = []): ?Page {
         $thing ??= Thing::called('space', $parts[0]) ?? Thing::called('page', $parts[0]);
     }
     if (! $thing) { return null; }
-    $page = new Page(Pages::get(Pages::find($thing->kind)?->inner ? $thing->kind : 'thing'), $path, $rest, $query);
+    $page = new Page(Pages::get($thing->word()->page ?? (Pages::find($thing->kind)?->inner ? $thing->kind : 'thing')), $path, $rest, $query);
     $page->thing = $thing;
     return $page;
 };

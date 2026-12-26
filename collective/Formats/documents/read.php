@@ -32,6 +32,8 @@ return function (Archive $files): \Generator {
                 $one = array_filter($entry) + $one;
                 $text = $entry['text'];
             } elseif (! $isPlain) {
+                // Paths with spaces, as many programs write them although Markdown does not allow it
+                $text = preg_replace('/(!?\[[^\]\n]*\]\()(?!<)([^()<>"\n]*? [^()<>"\n]*\.\w{2,5})\)/', '$1<$2>)', $text);
                 $text = preg_replace_callback('/(!?)\[\[([^\]|#\n]*)(#[^\]|\n]*)?(?:\|([^\]\n]*))?\]\]/u', static function ($match) use ($places) {
                     $path = $places[mb_strtolower(basename(trim($match[2])))] ?? null;
                     $title = trim(($match[4] ?? '') !== '' && ! preg_match('/^\d+(x\d+)?$/', $match[4]) ? $match[4] : ($match[1] !== '' ? '' : $match[2]));

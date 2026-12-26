@@ -16,5 +16,6 @@ return ['title' => 'Thing', 'inner' => true, 'keep' => 60, 'view' => static func
     if ($page->path !== rawurldecode($thing->url()) && ! $page->wantsData()) { return $page->go($thing->url(), 301); }
     Page::about($page, $thing);
     $thing->seen();
+    Notice::seen(Person::current(), $thing);
     return Html::join([Thing::card($thing, true), $thing->talk()]);
 }];

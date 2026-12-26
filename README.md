@@ -31,7 +31,7 @@ There are two editions in this repository:
 
 ### Now
 
-* Taking everything along and bringing it in: export and import from other networks and programs
+* Bringing things in from about 25 other networks and programs, with a look at what was found before anything happens
 * Choosing the new edition in the installer
 
 ### Next

@@ -36,3 +36,14 @@
 /* Things that can be put into another order */
 .arrange-handle { flex: none; inline-size: 2rem; min-block-size: 2rem; padding: 0; border: 0; background: none; color: var(--soft); cursor: grab; border-radius: 8px; } .arrange-handle:active { cursor: grabbing; }
 :is(.pictures, .cards) button.arrange-handle { position: absolute; inset: .4rem .4rem auto auto; z-index: 2; background: rgb(0 0 0 / .55); color: #fff; opacity: 0; transition: opacity .15s; } :is(.pictures, .cards) .is-arranged:is(:hover, :focus-within) button.arrange-handle, button.arrange-handle:focus-visible { opacity: 1; } @media (hover: none) { :is(.pictures, .cards) button.arrange-handle { opacity: 1; } }
+
+/* Import */
+.import-ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .75rem; align-items: start; }
+.import-way { border: 1px solid var(--line); border-radius: var(--round-small); background: var(--card); }
+.import-way > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; padding: .9rem 1rem; cursor: pointer; list-style: none; border-radius: inherit; } .import-way > summary::-webkit-details-marker { display: none; }
+.import-way > summary:hover { background: var(--sunken); } .import-way > summary > .icon { margin-block-start: .15rem; color: var(--main); }
+.import-way small { display: block; color: var(--soft); font-size: .88rem; line-height: 1.45; } .import-way[open] { grid-row-end: span 2; } .import-way > ol { margin: 0; padding: .2rem 1.2rem 1rem 2.6rem; font-size: .95rem; } .import-way li { margin-block-end: .35rem; }
+.import-state progress { display: block; inline-size: 100%; block-size: .8rem; margin-block: .4rem .9rem; accent-color: var(--main); } .import-state .numbers-row { margin-block: .9rem .2rem; }
+.import-remarks { max-block-size: 24rem; overflow: auto; font-size: .92rem; padding-inline-start: 1.2rem; } .import-remarks li { margin-block-end: .3rem; overflow-wrap: anywhere; }
+.import-rows { align-items: end; flex-wrap: wrap; }
+.import-list { list-style: none; margin: 0; padding: 0; } .import-list > li { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: center; padding-block: .55rem; } .import-list > li + li { border-block-start: 1px solid var(--line); } .import-list a { flex: 1 1 16rem; display: flex; gap: .7rem; align-items: center; min-block-size: 2.2rem; } .import-list time { color: var(--soft); font-size: .9rem; }

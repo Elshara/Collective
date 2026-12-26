@@ -14,6 +14,7 @@ return function (array $row): Thing {
     $class = match (true) {
         ($row['kind'] ?? '') === 'person' => Person::class,
         ($row['kind'] ?? '') === 'chat' => Chat::class,
+        ($row['kind'] ?? '') === 'import' => Import::class,
         (bool) Kinds::find((string) ($row['kind'] ?? ''))?->is('space') => Space::class,
         default => Thing::class,
     };

@@ -201,7 +201,8 @@ facts, a preview if the file contains one, and new versions by upload.
 | ✅ | Feeds (Atom, RSS, JSON, calendar, map, OPML) of every list, with private addresses for members |
 | 🧭 | **Fediverse** (23): ActivityPub in both directions, usable with the apps that exist for Mastodon |
 | 🧭 | Bluesky (AT Protocol), Matrix, Telegram, Discord, Slack; posting in several places at once |
-| 🧭 | Import of archives from Mastodon, X, Facebook, Instagram, WordPress, Tumblr, Reddit, Blogger, phpBB and others; chains of migrations |
+| ✅ | Import of archives from Mastodon, Misskey, X, Facebook, Instagram, Threads, Bluesky, Tumblr, Telegram, Reddit, LinkedIn, Flickr, Slack, WordPress, Ghost, Medium, Substack, Blogger; of feeds, calendars, contacts, notes, tables and folders of texts |
+| 🧭 | Import of forums (phpBB, MyBB, vBulletin, XenForo, SMF) and wikis (MediaWiki); reading by address and with keys; chains of migrations |
 | 🧭 | **Tools on demand** (41): tools in the browser, on the server and from outside, each described once, switched on per role and project, used by people and by the assistant |
 
 ## 9. Earning money
@@ -228,7 +229,7 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Pages the new edition still lacks: installable app with notices, import and export; choosing it in the installer
+1. Pages the new edition still lacks: export; choosing it in the installer
 2. The builder: modules, areas, parts, the panel "how it is found", and the query builder as its source of data
 3. Files of any kind, and modes for code
 4. Queue, automations, API and webhooks

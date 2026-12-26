@@ -18,7 +18,7 @@ return function (View $view): array {
     $fields += ['published' => ['type' => 'moment', 'title' => $kinds === ['person'] ? 'Joined on' : 'Published on'], 'active' => ['type' => 'moment', 'title' => 'Last activity']];
     $list = Field::list($fields);
     foreach ($kinds as $kind) {
-        foreach (Field::all($kind) as $name => $field) { if (($field->filter || $name === 'tags') && ! isset($list[$name])) { $list[$name] = $field; } }
+        foreach (Field::all($kind) as $name => $field) { if (($field->filter || $name === 'tags') && ! $field->inner && ! isset($list[$name])) { $list[$name] = $field; } }
     }
     $list += Field::list(['replies' => ['type' => 'number', 'title' => 'Number of comments'], 'reactions' => ['type' => 'number', 'title' => 'Number of reactions']]);
     if (isset($view->facts['filters'])) { $all = $list + Field::all($kinds[0] ?? 'any'); $list = array_intersect_key(array_replace(array_flip((array) $view->facts['filters']), $all), array_flip((array) $view->facts['filters'])); }

@@ -11,5 +11,7 @@ return ['title' => 'Thing', 'plural' => 'Things', 'icon' => 'box', 'address' => 
         'locked' => ['type' => 'yes', 'title' => 'Closed', 'auto' => true, 'filter' => true],
         'position' => ['type' => 'number', 'title' => 'Position', 'auto' => true],
         'featured' => ['type' => 'moment', 'title' => 'Recommended', 'auto' => true, 'filter' => true],
+        'came' => ['type' => 'number', 'title' => 'Import', 'auto' => true, 'inner' => true],
+        'was' => ['type' => 'lines', 'title' => 'Earlier addresses', 'auto' => true, 'inner' => true, 'filter' => true],
         'language' => ['type' => 'language', 'title' => 'Language', 'column' => true, 'show' => 'none', 'order' => 95, 'group' => 'More'],
     ]];

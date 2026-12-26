@@ -4,6 +4,12 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Import**: a file or an address goes in, you see what was found, you choose, and it carries on in the background.
+  Understands the archives of Mastodon and its relatives, Misskey, X, Facebook, Instagram, Threads, Bluesky, Tumblr,
+  Telegram, Reddit, LinkedIn, Flickr, Slack, WordPress, Ghost, Medium, Substack and Blogger; feeds, calendars, contacts,
+  bookmarks, notes from Evernote, Google Keep, Notion and Obsidian; tables from Excel, LibreOffice and CSV; folders of
+  Markdown, HTML or plain text. Links between the pieces keep working, old addresses lead to the new ones, blogs can be
+  looked at again every day, and everything can be taken back. (Tested with samples made after the published formats.)
 * **Notices on phones and computers**, encrypted for each device. The last pages can be read without a connection, and
   other apps can share pictures and addresses with the network.
 * **Sharing page**: here, with about 25 other networks, as address, QR code, embed code or copy.
