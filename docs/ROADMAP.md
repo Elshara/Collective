@@ -51,6 +51,40 @@ it comes before the features further down, because each of those is made of modu
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
 
+## What should make it feel like home
+
+Most networks are built to keep people looking. This one is meant to be a place that one is glad to come to and can leave
+again. These ideas are 🧭 as well; each is small, can be switched off, and is made of the same words as everything else.
+
+**For everybody**
+
+* **Pages that end.** A list says "that was everything since yesterday" instead of going on forever. Whoever likes can get
+  one page a day, put together from their people and spaces like a small newspaper, to read here, by e-mail or on paper.
+* **Undertakings.** Something somebody wants to finish: learn a song, restore a boat, write a book. It has steps, a diary
+  and companions, people with the same wish. The network asks once after a long silence, kindly, and celebrates the end.
+* **Rounds.** A small circle gets one question a week. The answers of the others open when one has given one's own, so
+  that the quiet ones are heard as well as the loud ones.
+* **The porch light.** Instead of a green dot that says when somebody is online: "I am around until eight, come by."
+* **Let it rest.** An answer written in anger can wait an hour before it is sent. Until then nobody has seen it.
+* **Numbers for oneself.** Whether others see how many people liked something is a choice, of the author and of the space.
+* **It comes back.** What one has saved, promised or written long ago turns up again at a good moment.
+* **A garden.** Every person and space has a small drawing that grows out of what they have shared. It never withers.
+
+**For groups with an ideal in common**
+
+* **Neighbours.** Spaces say in their own words what they care about and find others who care about the same, here and on
+  other networks. "I can help with …" and "I am looking for …" meet each other.
+* **Deciding together.** Proposals, concerns, votes in several forms, and a book of what has been decided and why.
+* **Repair before punishment.** The first answer to a bad post is a request to put it differently, with the rule and the
+  reason. Whoever does so gets it back.
+* **Someone who takes over.** Owners name a successor, so that a community does not end when one person disappears.
+
+**For managers and builders**
+
+* **One page that says what needs you today**, and that all is well when nothing does.
+* **"How is this made?"** on every part of every page: it shows the words it consists of, and "make one like it".
+* **A workshop** where everything can be tried without anybody seeing it, and taken over with one click.
+
 ## 1. Runs on ordinary web space
 
 | | |
@@ -199,7 +233,7 @@ Card payments always need a company that is licensed for them. Points and paymen
 3. Files of any kind, and modes for code
 4. Queue, automations, API and webhooks
 5. Fediverse and other networks
-6. Versions, working together, forums, wikis, stages, guides
+6. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
 7. Money, updates, several networks, assistant, tools on demand
 8. Documentation for members, owners and builders; translations
 

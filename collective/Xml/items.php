@@ -38,7 +38,7 @@ return function (string $path, array $names): \Generator {
         while ($goesOn) {
             if ($reader->nodeType === \XMLReader::ELEMENT && in_array($reader->localName, $names, true)) {
                 $element = simplexml_import_dom($reader->expand(new \DOMDocument()));
-                if ($element) { yield $element; }
+                if ($element instanceof \SimpleXMLElement) { yield $element; } // an element counts as false when all that is in it has a prefix
                 $goesOn = $reader->next();
             } else { $goesOn = $reader->read(); }
         }

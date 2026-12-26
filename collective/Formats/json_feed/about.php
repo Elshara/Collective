@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** JSON Feed 1.1 (jsonfeed.org): what Atom says, in the form that web programs read most easily. */
-return ['title' => 'JSON Feed', 'about' => 'For web programs', 'icon' => 'braces', 'ending' => 'json', 'type' => 'application/feed+json; charset=utf-8', 'for' => ['feed'], 'order' => 12,
+return ['title' => 'JSON Feed', 'about' => 'For web programs', 'icon' => 'braces', 'ending' => 'json', 'type' => 'application/feed+json; charset=utf-8', 'for' => ['feed', 'import'], 'order' => 12, 'takes' => 'The entries of a blog',
     'begin' => static function (array $about): string {
         $head = Format::json(['version' => 'https://jsonfeed.org/version/1.1', 'title' => $about['title'] ?? 'Feed', 'description' => $about['about'] ?? '', 'home_page_url' => $about['address'] ?? null, 'feed_url' => $about['self'] ?? null, 'next_url' => $about['next'] ?? null, 'icon' => $about['picture'] ?? null, 'favicon' => $about['icon'] ?? null, 'language' => $about['language'] ?? null,
             'authors' => isset($about['person']) ? [['name' => $about['person']->title, 'url' => $about['person']->url(true)]] : null, 'hubs' => isset($about['hub']) ? [['type' => 'WebSub', 'url' => $about['hub']]] : null]);
