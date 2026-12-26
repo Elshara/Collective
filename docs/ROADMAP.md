@@ -64,10 +64,21 @@ it comes before the features further down, because each of those is made of modu
   one agrees and kept with the version before. Nothing is so small that it has no room for a module: a comment, a photo,
   a tag, a setting can each hold at least one. A whole idea is then nothing but the modules inside it, all the way down.
 * **Built in this order.** First the idea itself, made of fields. Then how it connects: a subject is where a connection
-  starts, an object is where it arrives, and the same idea is one or the other depending on the side from which one looks.
-  Then what can be done with it, and what it does with everything around it. Last the settings, because they follow from
-  what the idea has become and what has happened to it. Each step lights up when the one before it holds something, and
-  one can go back to any of them.
+  starts, an object is where it arrives, and the same idea is one or the other depending on the side from which one
+  looks. Then what can be done with it, and what it does with everything around it. Last the settings, because they
+  follow from what the idea has become and what has happened to it. Each step lights up when the one before it holds
+  something, and one can go back to any of them.
+* **What is there comes first, and the field forms around it.** Nobody begins with empty fields. One puts in what one
+  has, and what fits it closes around it: a date gets a field for dates, a list of names a list of people, a heap of
+  pictures a gallery. That is the centre, and everything else finds its place from there. The same few moves work on
+  every level: add, take out, change, put in order, list, bring together, separate, take from, give to. Every part can
+  become a centre of its own, with settings of its own. Only a blank goes the other way round: there the field comes
+  first and is left open on purpose, so that somebody else can bring what goes into it.
+* **The rules decide how it begins, and everything inside counts.** The rules of a kind say with which fields something
+  starts. Whatever is added later, a field in a field, an idea in an idea, however deep, counts for what is around it,
+  up to the whole: a step for its project, the project for its space, the space for the network. Each place shows only
+  those figures and only that activity that matter right there, and the rest is one step away. How much is shown, and
+  how much is done by itself, everybody chooses between everything and nothing.
 * **Every part is an idea as well.** A field, a module, a connection, an action, a setting: each can be subject or object,
   has connections, actions and settings of its own, and answers the same questions as everything else. So each of them can
   be found, filtered, sorted, grouped, counted, shown and built upon.
@@ -118,6 +129,54 @@ it comes before the features further down, because each of those is made of modu
   can change or switch off. Nothing is shared and nobody is told anything until the people concerned agree.
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
+
+### Nothing is held back in silence (59)
+
+Every idea can answer one question: **what can I do with this, and what not?** The answer is a list, line by line, and
+every line comes from a setting that really exists.
+
+* **Each line says** whether it is possible, for whom, who has decided that, on which level (this idea, what it is in, its
+  space, the network), since when, and who can change it. Whoever may change it does so in this line.
+* **A "no" comes with its reason,** and with the way to a "yes" if there is one: sign in, join, ask, wait until Friday,
+  ask the person to whom it belongs.
+* **What the host and safety demand stands in the same list:** how large a file can be, how often something can be done
+  in an hour, what waits for approval, which words are looked at more closely.
+* **There is no other limit.** What the program refuses, it refuses through one of these lines, and a test tries every
+  action with every sort of person and compares. Whoever writes something that is hidden, waits or is shown to fewer
+  people reads it there and is told. One thing is said without a name: whom a single person has blocked or muted for
+  themselves is theirs to know. The list says "somebody has decided this for themselves", and not more.
+* **Every set of rules can be branched,** whole, in part, or a single control: as a reference that changes along, or as
+  a copy. The branch shows what is different from the original, and what the original has changed since.
+
+✅ Whoever presses a button that does not work for them is told why. 🧭 The list, the levels, the branches, the test.
+
+### What hangs on it (58)
+
+Everything here can be built upon, so a change can reach further than one sees. Before something is changed, moved,
+merged, split, switched off, handed over or deleted, the network shows what hangs on it: where it stands, what is in it,
+who uses it, and which lists, sentences, figures, automations, copies and other networks read from it. Then one decides
+what becomes of them, all at once, in groups or one by one:
+
+| What becomes of it | |
+|---|---|
+| It follows | and changes along, now or on a day that is announced |
+| It keeps what it has | the version of today stays, and says that there is a newer one |
+| It gets one of its own | a copy that names the original |
+| It takes another | something else moves into the place; what the new one cannot hold is shown first |
+| It waits | until somebody has decided |
+| It is let go | the connection ends, and what has been made with it stays |
+| It is asked | whoever it belongs to decides until a certain day; and what happens if nobody answers is said beforehand |
+
+What is chosen already is the answer that breaks nothing. Nothing happens before the list has been seen, everything can be
+taken back, and what belongs to somebody never disappears because something of somebody else does.
+
+**And from the other side:** whoever relies on something chooses what they want to know about it. That it has changed,
+has moved, has a new name, new rules, a new owner or another price; that it is going to end; that it has not answered
+since yesterday; that nobody looks after it any more. How early, and how: here, by e-mail, on the phone, in the
+calendar, through an address that is called. And what is to happen by itself if they do not answer: follow, keep, copy,
+replace, or ask somebody else. Once for everything ("keep me a copy of whatever ends"), or for a single field.
+
+🔨 Deleting something with contents asks whether they go along or stay (45). 🧭 Everything else.
 
 ## The language: names, questions and directions
 
@@ -327,6 +386,29 @@ More is asked than anybody notices. It is answered by what people do, and can be
 * **From thought to thought.** Between the one who thinks something and the one who finds it stands nothing that neither
   of them has chosen. Whoever wants a frame, a filter, a delay, an order or an assistant in between puts one there, and
   takes it away again.
+
+### One sentence at a time (33)
+
+Whoever wants to build something does not have to know what it is made of. A guide begins with the whole, in one
+sentence: "I want a place where ___ can ___ whenever ___." From the answer it knows what this could be made of, and goes
+through it, one sentence after the other: "People who ___ may write without asking." "If nobody has answered after ___,
+then ___."
+
+* **Every sentence is finished when one gets to it.** A good answer stands in each blank already, so reading and nodding
+  is enough. Whoever wants something else changes a word.
+* **One sees what comes of it.** Beside the sentence stands what it makes: the page, the form, the button; and in words,
+  "one kind with four fields, two lists and a rule". Where something exists already, it shows what would become
+  different. Nothing is there for others before one says so.
+* **One always knows where one is:** "step 3 of 7: who may add something". What does not apply is gone, what an answer
+  adds is counted at once, and says why it is there. One can go back, jump, leave out, stop, and go on tomorrow on
+  another device.
+* **Another one, or another word.** At the end it asks whether there should be another. And every part of what has been
+  made leads back to the sentence from which it came, to change just that.
+* **With an assistant or without.** The guide works with plain rules: it knows the fields, what suits them, and what
+  others of the same kind have. With an assistant (28) one can also tell it what one has in mind. It fills in the same
+  sentences, and the same picture shows what comes of them.
+* **One for every template, and one for making guides.** A guide is made of sentences with blanks like everything else, so
+  everybody can write one, change one, branch one and pass it on.
 
 ### Meeting
 
@@ -646,7 +728,7 @@ facts, a preview if the file contains one, and new versions by upload.
 | 🧭 | **Wiki pages** (31): change every part, compare, suggest, discuss; guests may contribute with an account from elsewhere |
 | 🧭 | **Free layouts** (32): grid, columns, layers and shapes by dragging or by keyboard, for each size of screen (see "The heart") |
 | 🧭 | **Stages** (35): every idea, file, button or answer can be a place where somebody sets what happens, alone or making room for others |
-| 🧭 | **Guides** (33) that show the way on the page itself, notice what is done, and can be left at any time |
+| 🧭 | **Guides** (33) that show the way on the page itself, notice what is done, and can be left at any time; and, for everything that can be built, [one sentence at a time](#one-sentence-at-a-time-33) |
 
 ### At the same time: going live (55)
 
@@ -855,10 +937,10 @@ Looking after a network should become a formality. So the network looks at itsel
 1. ✅ Every page read as a screen reader reads it
 2. ✅ A fresh installation gets the new edition, in one short form and without creating a database first
 3. Sentences with blanks for making, asking, setting and managing; names that everybody can change; the first icebreakers
-4. Connections with both directions; albums, folders and projects attached to everything; the clipboard and the drive;
-   the map; every script
-5. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
-   builder as its source of data
+4. Connections with both directions; albums, folders and projects attached to everything; what one can do with something
+   and what not; what hangs on it; the clipboard and the drive; the map; every script
+5. The builder: modules, areas, parts, the same questions for everything new, one sentence at a time, the panel "how it is
+   found", and the query builder as its source of data
 6. Files of any kind, and modes for code
 7. Queue, automations, API and webhooks; numbers that explain themselves, and data that meet
 8. Fediverse and other networks

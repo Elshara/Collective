@@ -53,7 +53,10 @@ There are two editions in this repository:
 * **Places to meet:** an open sentence wherever people come together, made from what they have in common
 * **One language for everything:** all names in every form, which owners can change in every language; the same questions
   for everything new; an idea becomes a person, a place, an event or a belonging by what is attached to it
-* **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted
+* **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted. One puts
+  in what one has, and the fitting fields form around it; a guide asks for the rest, one sentence at a time
+* **Nothing held back in silence:** everything says what one can do with it and what not, who has decided that, and who can
+  change it. Before a change, one sees what hangs on it and chooses what becomes of each part
 * **Many more ways to show a list:** magazine pages, maps, mind maps, project plans, shelves, charts and others, each of
   which can be heard as well as seen
 * **Numbers that explain themselves:** attached to anything, or the beginning of something new; each says what it counts,
