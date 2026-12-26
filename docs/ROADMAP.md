@@ -130,6 +130,32 @@ it comes before the features further down, because each of those is made of modu
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
 
+### One picker for every way in and every way out (60)
+
+Whatever somebody wants others to enter, or wants to show, is chosen in one place, and chosen by looking at it: the
+picker shows each control finished and working, with the words and values that are there already. What it takes to build
+it happens behind the scenes.
+
+* **Ways in:** a line, a large text, a number, a slider, stars; a box, a switch, buttons, cards, a list; a date, a time, a
+  spot on a map, a colour, a person, an idea, a file, a table; a picture one takes, a sound one records, a drawing, a
+  signature, a code one scans; a sentence with blanks. About sixty exist today, ✅ behind the forms, 🧭 in one picker.
+* **Ways out:** for lists everything from [every way of showing a list](#every-way-of-showing-a-list-54), and for a single
+  value a word, a number, a bar, a badge, a button, a picture, a sound, a sentence, a pin on a map, or nothing at all.
+* **Several at once.** The same value can have a slider here and a field there, a bar on the card and a number in the
+  table. Each says what it is good for, and what it becomes without scripts, on an old phone and when it is read aloud.
+* **Or one's own:** put together from those that exist, with other words, another look and another behaviour, or drawn
+  from scratch. From then on it stands in the picker too, for oneself, a space or everybody.
+* **One or any number, alone or in groups, always or under a condition,** attached to whatever one likes: an idea, a
+  field, an action, a figure, a setting, a place on a page.
+* **Every value can set something off:** when somebody enters it, changes it, takes it away or reads it; when it has stood
+  there for a week, or has been read for the hundredth time. What follows is an action like all others (22), or several:
+  one after the other, all at once, the first that fits, or only when all of them have come together.
+* **Each place decides for itself** how that looks (a button, a word in the text, nothing at all), whether it acts alone
+  or with others, for whom, and when: from when until when it is there, at which hours, how often, after what, how long
+  it rests in between, what it does while it runs, and what happens when its time is over.
+* **Reading stays one's own.** Where reading something sets something off, it says so at that place, and everybody can
+  decide that their reading sets off nothing.
+
 ### Nothing is held back in silence (59)
 
 Every idea can answer one question: **what can I do with this, and what not?** The answer is a list, line by line, and
@@ -939,8 +965,8 @@ Looking after a network should become a formality. So the network looks at itsel
 3. Sentences with blanks for making, asking, setting and managing; names that everybody can change; the first icebreakers
 4. Connections with both directions; albums, folders and projects attached to everything; what one can do with something
    and what not; what hangs on it; the clipboard and the drive; the map; every script
-5. The builder: modules, areas, parts, the same questions for everything new, one sentence at a time, the panel "how it is
-   found", and the query builder as its source of data
+5. The builder: modules, areas, parts, one picker for every way in and out, the same questions for everything new, one
+   sentence at a time, the panel "how it is found", and the query builder as its source of data
 6. Files of any kind, and modes for code
 7. Queue, automations, API and webhooks; numbers that explain themselves, and data that meet
 8. Fediverse and other networks
