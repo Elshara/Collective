@@ -9,10 +9,10 @@ namespace Collective;
  *     $post->state  →  'public'
  *     Action::run('approve', make('post', ['state' => 'waiting'], ada()), [], ada())->isGood()  →  false
  */
-return function (Thing $thing): void {
-    $thing->state = $thing->published > time() ? 'scheduled' : 'public';
-    if ($thing->state === 'public') { $thing->published = $thing->active = time(); }
-    $thing->save();
-    $thing->mentions();
-    foreach (array_unique([$thing->parent, $thing->root]) as $id) { if ($id) { Thing::get($id)?->recount(); } }
+return function (Idea $idea): void {
+    $idea->state = $idea->published > time() ? 'scheduled' : 'public';
+    if ($idea->state === 'public') { $idea->published = $idea->active = time(); }
+    $idea->save();
+    $idea->mentions();
+    foreach (array_unique([$idea->parent, $idea->root]) as $id) { if ($id) { Idea::get($id)?->recount(); } }
 };

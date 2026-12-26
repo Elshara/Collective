@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns whether two things are connected in this way.
+ * Returns whether two ideas are connected in this way.
  *
  *     $post = make('post');
  *     Link::exists(ada()->id, 'likes', $post->id)  →  false

@@ -14,14 +14,14 @@ namespace Collective;
  *     $fields = Action::fields(Actions::get('begin_import'), [$table], ['kind' => 'event']);
  *     [$fields['column_1']->title, $fields['column_1']->help, isset($fields['column_1']->options['time.from'])]  →  ['Begin', '2027-05-01', true]
  */
-return function (array $things, array $values): array {
-    $import = reset($things);
+return function (array $ideas, array $values): array {
+    $import = reset($ideas);
     if (! $import instanceof Import) { return []; }
     $person = Person::current();
     $isForAll = in_array('administrator', $person->rank(), true);
     $kinds = Import::kinds($person);
     $leave = ['' => t('Leave out')];
-    $isEmpty = $isForAll && ! Db::value('SELECT 1 FROM {thing} WHERE kind NOT IN (\'person\', \'page\', \'import\', \'export\', \'tag\') LIMIT 1');
+    $isEmpty = $isForAll && ! Db::value('SELECT 1 FROM {idea} WHERE kind NOT IN (\'person\', \'page\', \'import\', \'export\', \'tag\') LIMIT 1');
     $fields = [];
     if ($import->format === 'table') {
         $kind = Import::rowKind($import, $values);
@@ -32,7 +32,7 @@ return function (array $things, array $values): array {
             $fields["column_$n"] = ['type' => 'choice', 'title' => $column['title'] !== '' ? $column['title'] : t('Column {n}', ['n' => $n + 1]), 'help' => implode(' · ', $column['examples']), 'options' => $options, 'default' => $column['field'], 'literal' => true];
         }
     } else {
-        $special = ['repeat' => 'Things of others that you have passed on', 'answer' => 'Answers to people elsewhere', 'profile' => 'Your profile', 'link' => 'Likes, follows, votes and memberships', 'settings' => 'Name, look and settings of the network'];
+        $special = ['repeat' => 'Ideas of others that you have passed on', 'answer' => 'Answers to people elsewhere', 'profile' => 'Your profile', 'link' => 'Likes, follows, votes and memberships', 'settings' => 'Name, look and settings of the network'];
         $alone = ['comment', 'person', 'space', 'profile', 'link', 'settings', ...Words::KINDS];
         // Kinds of content that the other network has made itself come along
         $brought = array_column($import->examples['kind'] ?? [], 'title');
@@ -54,7 +54,7 @@ return function (array $things, array $values): array {
         $fields['mine'] = ['type' => 'choices', 'title' => $isForAll ? 'Who of these are you?' : 'Which of these are you?', 'help' => $isForAll ? '' : 'What others have written is left out, because it belongs to them', 'literal' => true, 'options' => array_map(static fn ($one) => "$one[title] (" . Text::number($one['count']) . ')', $people),
             'default' => (count((array) $import->people) === 1 ? array_keys($people) : array_keys(array_filter($people, static fn ($one, $who) => Import::resembles($person, $one + ['name' => (string) $who]), ARRAY_FILTER_USE_BOTH))) ?: null, 'required' => ! $isForAll];
         if ($isForAll) {
-            $fields['others'] = ['type' => 'choice', 'title' => 'And the things of all others?', 'default' => 'members', 'options' => ['members' => 'Under their names; members are recognised by their e-mail address', 'accounts' => 'Make accounts for everybody with an e-mail address', 'mine' => 'Under my name', 'leave' => 'Leave out']];
+            $fields['others'] = ['type' => 'choice', 'title' => 'And what everybody else has made?', 'default' => 'members', 'options' => ['members' => 'Under their names; members are recognised by their e-mail address', 'accounts' => 'Make accounts for everybody with an e-mail address', 'mine' => 'Under my name', 'leave' => 'Leave out']];
         }
     }
     if ($import->web) {

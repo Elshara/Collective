@@ -8,7 +8,7 @@ namespace Collective;
 return ['title' => 'Imports, exports and other long work', 'every' => 600, 'do' => static function (array $data): void {
     $now = (int) ($data['now'] ?? time());
     if (! empty($data['work'])) {
-        $work = Thing::get((int) $data['work']);
+        $work = Idea::get((int) $data['work']);
         if (! $work instanceof Work || $work->state === 'deleted') { return; }
         // The page is open and does the work already
         if ($work->stage === 'running' && $work->worked < $now - 15) { $work->work(15); }
@@ -16,12 +16,12 @@ return ['title' => 'Imports, exports and other long work', 'every' => 600, 'do' 
         return;
     }
     // Those that were interrupted, perhaps because the server was restarted
-    foreach (Db::column('SELECT t.id FROM {thing} t JOIN {thing_value} v ON v.thing = t.id AND v.field = \'stage\' AND v.text = \'running\' WHERE t.kind IN (\'import\', \'export\') AND t.state = \'public\' LIMIT 20') as $id) {
-        $work = Thing::get((int) $id);
+    foreach (Db::column('SELECT t.id FROM {idea} t JOIN {idea_value} v ON v.idea = t.id AND v.field = \'stage\' AND v.text = \'running\' WHERE t.kind IN (\'import\', \'export\') AND t.state = \'public\' LIMIT 20') as $id) {
+        $work = Idea::get((int) $id);
         if ($work instanceof Work && $work->worked < $now - 300) { Job::add('work', ['work' => $work->id]); }
     }
-    foreach (Db::column('SELECT t.id FROM {thing} t JOIN {thing_value} v ON v.thing = t.id AND v.field = \'next\' AND v.number <= ? WHERE t.kind IN (\'import\', \'export\') AND t.state = \'public\' ORDER BY v.number LIMIT 5', [$now]) as $id) {
-        $work = Thing::get((int) $id);
+    foreach (Db::column('SELECT t.id FROM {idea} t JOIN {idea_value} v ON v.idea = t.id AND v.field = \'next\' AND v.number <= ? WHERE t.kind IN (\'import\', \'export\') AND t.state = \'public\' ORDER BY v.number LIMIT 5', [$now]) as $id) {
+        $work = Idea::get((int) $id);
         if ($work instanceof Work) { $work->again(8); }
         if ($work instanceof Work && $work->stage === 'running') { Job::add('work', ['work' => $work->id]); }
     }

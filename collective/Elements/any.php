@@ -14,7 +14,7 @@ return ['title' => 'Element', 'group' => 'other',
     'classes' => ['align-left', 'align-right', 'align-center', 'align-wide', 'left', 'right', 'center', 'lead', 'drop-cap', 'box', 'tip', 'info', 'warn', 'danger', 'columns', 'two', 'three', 'four', 'side', 'button', 'round', 'shadow', 'framed', 'checklist',
         'spoiler', 'notes', 'note-back', 'contents', 'gallery', 'cards', 'card', 'page-break', 'more', 'chart', 'bars', 'lines', 'pie', 'striped', 'sortable', 'narrow', 'stars', 'dots', 'thick', 'marquee', 'blink', 'one-line', 'timeline', 'steps', 'no-marks', 'big-quote',
         'mention', 'hashtag', 'embed', 'program', 'sound', 'file', 'math', 'h-card', 'u-url', 'u-photo', 'invisible', 'ellipsis', 'collective_embed', 'yui-img'],
-    // Properties for the look. A text cannot leave its place on the page, so it may move and animate things inside of it. The last
+    // Properties for the look. A text cannot leave its place on the page, so it may move and animate ideas inside of it. The last
     // line is for programs that speak; browsers pass over it
     'styles' => ['accent-color', 'align-*', 'alignment-baseline', 'all', 'animation', 'animation-*', 'appearance', 'aspect-ratio', 'backdrop-filter', 'backface-visibility', 'background', 'background-*', 'baseline-shift', 'block-size',
         'border', 'border-*', 'bottom', 'box-*', 'break-*', 'caption-side', 'caret-color', 'caret-*', 'clear', 'clip', 'clip-*', 'color', 'color-*', 'column-*', 'columns', 'contain', 'container', 'container-*', 'contain-*',

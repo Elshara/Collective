@@ -8,9 +8,9 @@ return ['title' => 'Overview', 'about' => 'Everything there is here, on one page
     $list = static fn (array $links) => Html::ul(['class' => 'columns-list'], array_map(static fn ($link) => Html::li(Html::a($link[1], ['href' => $link[0]]), isset($link[2]) ? [' ', Html::span($link[2], ['class' => 'muted'])] : null), $links));
     $part = static fn (string $title, array $links) => $links ? Html::section(['class' => 'card'], Html::h2($title), $list($links)) : null;
     $kinds = array_filter(Kind::used(), static fn ($kind) => ! $kind->places && $person->may('see', $kind->name));
-    $spaces = Find::kind('space', ['sort' => 'title'])->things(200);
-    $tags = Find::kind('tag', ['sort' => 'popular'])->things(100);
-    $pages = Find::kind('page', ['sort' => 'title'])->things(100);
+    $spaces = Find::kind('space', ['sort' => 'title'])->ideas(200);
+    $tags = Find::kind('tag', ['sort' => 'popular'])->ideas(100);
+    $pages = Find::kind('page', ['sort' => 'title'])->ideas(100);
     return Html::join([
         $part(t('What people post'), array_map(static fn ($kind) => ["/$kind->address", t((string) $kind->plural), Text::number((int) ($counts[$kind->name] ?? 0))], array_values($kinds))),
         $part(t('Find and join in'), [['/', t('Home')], ['/discover', t('Discover')], ['/people', t('People')], ['/spaces', t('Spaces')], ['/search', t('Search')], ...($person->id ? [['/me', t('My page')], ['/messages', t('Messages')], ['/notices', t('Notices')], ['/settings', t('Settings')]] : [['/sign-in', t('Sign in')], ['/sign-up', t('Join')]]), ['/connect', t('Feeds and connections')]]),

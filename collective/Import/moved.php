@@ -13,11 +13,11 @@ namespace Collective;
 return static function (string $address): ?string {
     $word = Import::was($address);
     if ($word === '' || $word === '/' || $word[0] !== '/') { return null; }
-    $id = Db::value('SELECT v.thing FROM {thing_value} v JOIN {thing} t ON t.id = v.thing WHERE v.field = \'was\' AND v.text = ? AND t.state = \'public\' ORDER BY t.id DESC LIMIT 1', [$word]);
-    if ($id) { return Thing::get((int) $id)?->url(); }
+    $id = Db::value('SELECT v.idea FROM {idea_value} v JOIN {idea} t ON t.id = v.idea WHERE v.field = \'was\' AND v.text = ? AND t.state = \'public\' ORDER BY t.id DESC LIMIT 1', [$word]);
+    if ($id) { return Idea::get((int) $id)?->url(); }
     // Lists by tags, categories and authors, as most programs for blogs have them
     if (preg_match('~/(?:tag|tags|category|categories|topics?|labels?|author|authors)/(?:.+/)?([^/?]+)$~', $word, $match)) {
-        foreach ([$match[1], strtr($match[1], '-_', '  ')] as $name) { $found = Thing::called('tag', $name) ?? Thing::called('person', $name); if ($found && ($found->kind === 'person' || $found->members)) { return $found->url(); } }
+        foreach ([$match[1], strtr($match[1], '-_', '  ')] as $name) { $found = Idea::called('tag', $name) ?? Idea::called('person', $name); if ($found && ($found->kind === 'person' || $found->members)) { return $found->url(); } }
     }
     return null;
 };

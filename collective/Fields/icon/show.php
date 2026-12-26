@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     str_contains((new Field('icon', ['type' => 'icon']))->show('calendar'), '#calendar')  →  true
  */
-return function (Field $field, mixed $value, ?Thing $thing = null): Html {
+return function (Field $field, mixed $value, ?Idea $idea = null): Html {
     return $value ? Icon::show((string) $value) : Html::raw('');
 };

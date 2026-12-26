@@ -7,6 +7,6 @@ namespace Collective;
  *     $post = make('post'); Link::add(ben()->id, 'writes', $post->id);
  *     Actions::get('cowrite')->before([$post])  →  ['people' => [ben()->id]]
  */
-return function (array $things): array {
-    return ['people' => $things ? Link::sources($things[0]->id, 'writes') : []];
+return function (array $ideas): array {
+    return ['people' => $ideas ? Link::sources($ideas[0]->id, 'writes') : []];
 };

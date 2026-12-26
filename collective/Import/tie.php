@@ -2,11 +2,11 @@
 namespace Collective;
 
 /**
- * Connects two things as they were connected before: who has liked what, who is a member where, who follows whom. Only
+ * Connects two ideas as they were connected before: who has liked what, who is a member where, who follows whom. Only
  * administrators can do that, because it speaks for others.
  *
  *     $post = make('post', [], ada());
- *     $import = Thing::make('import', ['format' => 'json', 'site' => 'old.example', 'options' => []], cora())->save();
+ *     $import = Idea::make('import', ['format' => 'json', 'site' => 'old.example', 'options' => []], cora())->save();
  *     $post->was = [$import->key('8')]; $post->save(); $ben = ben(); $ben->was = [$import->key('9')]; $ben->save();
  *     $import->tie(['source' => 9, 'relation' => 'likes', 'target' => 8, 'value' => '❤️', 'created' => 86400])  →  'links'
  *     [Link::value(ben()->id, 'likes', $post->id), $import->tie(['source' => 9, 'relation' => 'likes', 'target' => 8])]  →  ['❤️', 'same']

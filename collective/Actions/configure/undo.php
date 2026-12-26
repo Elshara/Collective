@@ -8,6 +8,6 @@ namespace Collective;
  *     Actions::get('configure')->undo(null, ['was' => '{"currency":"EUR"}'], cora());
  *     Setting::get('currency')  →  'EUR'
  */
-return function (?Thing $thing, array $row, Person $person): void {
+return function (?Idea $idea, array $row, Person $person): void {
     Setting::restore($row);
 };

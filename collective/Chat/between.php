@@ -13,8 +13,8 @@ return function (array $people, string $title = ''): Chat {
     $ids = array_values(array_unique(array_map(static fn ($person) => $person->id, $people)));
     sort($ids);
     $name = count($ids) <= 2 && $title === '' ? 'chat ' . implode(' ', $ids) : '';
-    if ($name !== '' && ($found = Thing::called('chat', $name))) { return $found; }
-    $chat = Thing::make('chat', ['title' => $title, 'name' => $name, 'audience' => 'people'], $people[0])->save();
+    if ($name !== '' && ($found = Idea::called('chat', $name))) { return $found; }
+    $chat = Idea::make('chat', ['title' => $title, 'name' => $name, 'audience' => 'people'], $people[0])->save();
     foreach ($ids as $id) { Link::add($chat->id, 'invites', $id); }
     return $chat;
 };

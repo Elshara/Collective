@@ -14,12 +14,12 @@ return function (Field $field): array {
     if (! $person->id) { return []; }
     $of = (string) $field->of;
     $kinds = array_keys(array_filter(Kinds::all(), static fn ($kind) => $kind->is('space') || $kind->attaches || $kind->holds && (! $of || in_array($of, Kind::holds($kind), true))));
-    $rows = Db::all('SELECT * FROM {thing} t WHERE t.state = \'public\' AND t.kind IN (' . Db::marks($kinds) . ') AND (t.person = ? OR t.id IN (SELECT target FROM {link} WHERE source = ? AND relation IN (\'member\', \'writes\'))) ORDER BY t.active DESC, t.id DESC LIMIT 200', array_merge($kinds, [$person->id, $person->id]));
+    $rows = Db::all('SELECT * FROM {idea} t WHERE t.state = \'public\' AND t.kind IN (' . Db::marks($kinds) . ') AND (t.person = ? OR t.id IN (SELECT target FROM {link} WHERE source = ? AND relation IN (\'member\', \'writes\'))) ORDER BY t.active DESC, t.id DESC LIMIT 200', array_merge($kinds, [$person->id, $person->id]));
     $options = ['' => t('My page')];
     foreach ($rows as $row) {
-        $place = Thing::from($row);
+        $place = Idea::from($row);
         if ($of && ! $place->takes($of)) { continue; }
-        $in = $place->place ? Thing::get($place->place) : null;
+        $in = $place->place ? Idea::get($place->place) : null;
         $options[(string) $place->id] = $place->headline(80) . ($in ? ' · ' . $in->headline(40) : '');
     }
     return $options;

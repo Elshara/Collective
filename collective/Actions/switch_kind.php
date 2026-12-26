@@ -13,4 +13,4 @@ return ['title' => 'Switch on or off', 'said' => 'Kept', 'icon' => 'power', 'gro
         $outcome->message = $isOn ? t('Switched on: {title}', ['title' => t((string) $kind->plural)]) : t('Switched off: {title}', ['title' => t((string) $kind->plural)]);
         $outcome->go = '/manage/kinds';
     },
-    'undo' => static function (?Thing $thing, array $row, Person $person): void { Setting::restore($row); }];
+    'undo' => static function (?Idea $idea, array $row, Person $person): void { Setting::restore($row); }];

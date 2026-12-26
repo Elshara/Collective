@@ -2,8 +2,8 @@
 namespace Collective;
 
 /**
- * A folder of functions. Text::slug($title) runs the function in Text/slug.php, and $thing->save() the one in
- * Thing/save.php, with $thing as the first argument. A folder that extends another one has its functions as well.
+ * A folder of functions. Text::slug($title) runs the function in Text/slug.php, and $idea->save() the one in
+ * Idea/save.php, with $idea as the first argument. A folder that extends another one has its functions as well.
  */
 abstract class Folder {
 

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * A field of a kind of things or of a form: "Title", "Price", "Taken on". Its type is a word in Fields/, which knows how
+ * A field of a kind of ideas or of a form: "Title", "Price", "Taken on". Its type is a word in Fields/, which knows how
  * the field is filled in, checked and shown. $field->required returns a fact; $field->show($value) runs the function
  * show of the type.
  */

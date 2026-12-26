@@ -6,7 +6,7 @@ namespace Collective;
  * unless they want it replaced.
  *
  *     ada()->pronouns = 'they/them'; ada()->save();
- *     $import = Thing::make('import', ['format' => 'json', 'options' => ['files' => false]], ada())->save();
+ *     $import = Idea::make('import', ['format' => 'json', 'options' => ['files' => false]], ada())->save();
  *     $import->profile(['id' => '7', 'title' => 'Ada L.', 'text' => '<p>Roses</p>', 'values' => ['pronouns' => 'she/her']])  →  'replaced'
  *     [ada()->title, ada()->text, ada()->pronouns]  →  ['Ada', '<p>Roses</p>', 'they/them']
  *     Action::run('undo_import', $import, [], ada());

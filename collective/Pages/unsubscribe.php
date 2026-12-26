@@ -5,7 +5,7 @@ namespace Collective;
 return ['title' => 'No more e-mails like this', 'frame' => 'alone', 'open' => true, 'show' => static function (Page $page): ?Html {
     $page->isIndexed = false;
     $given = array_map(static fn ($value) => is_string($value) ? $value : '', $page->query) + ['of' => '', 'person' => '', 'key' => ''];
-    $person = Thing::get((int) $given['person']);
+    $person = Idea::get((int) $given['person']);
     $type = Notices::find($given['of']);
     $isDaily = $given['of'] === 'daily';
     $title = $isDaily ? t('One e-mail a day with everything new') : t((string) $type?->title);

@@ -4,7 +4,7 @@ namespace Collective;
 /**
  * Notes that something did not work, and why. The first hundred notes are kept.
  *
- *     $import = Thing::make('import', [], ada());
+ *     $import = Idea::make('import', [], ada());
  *     $import->remark('a.jpg', 'Damaged');
  *     [$import->remarks, $import->troubles]  →  [[['what' => 'a.jpg', 'why' => 'Damaged']], 1]
  */

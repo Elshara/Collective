@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Prepares what a slice of the work needs: which things and which files are taken along. What an interrupted slice has
+ * Prepares what a slice of the work needs: which ideas and which files are taken along. What an interrupted slice has
  * written after the last note is cut off.
  *
  *     $export = make('export', [], ada()); $export->append('x', 'abc'); $export->rest();

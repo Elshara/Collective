@@ -8,9 +8,9 @@ namespace Collective;
  *     $message = Chat::write($chat, ada(), ['text' => '<p>Hello Ben</p>']);
  *     [$message->kind, $message->parent === $chat->id, ben()->sees($message), cora()->sees($message)]  →  ['message', true, true, false]
  */
-return function (Chat $chat, Person $person, array $values): Thing {
-    $message = Thing::make('message', ['parent' => $chat->id, 'audience' => 'people'], $person)->set($values)->save();
-    Db::update('thing', ['active' => $message->published, 'replies' => $chat->replies + 1], ['id' => $chat->id]);
+return function (Chat $chat, Person $person, array $values): Idea {
+    $message = Idea::make('message', ['parent' => $chat->id, 'audience' => 'people'], $person)->set($values)->save();
+    Db::update('idea', ['active' => $message->published, 'replies' => $chat->replies + 1], ['id' => $chat->id]);
     $chat->active = $message->published;
     $chat->replies++;
     Chat::read($chat, $person);

@@ -2,12 +2,12 @@
 namespace Collective;
 
 /**
- * Somebody who uses the network, or somebody from another network. A person is a thing, so everything that works for
- * things works for people: they have pages, can be found, followed, tagged and sorted.
+ * Somebody who uses the network, or somebody from another network. A person is an idea, so everything that works for
+ * ideas works for people: they have pages, can be found, followed, tagged and sorted.
  *
  * A guest is a person whose number is 0.
  */
-final class Person extends Thing {
+final class Person extends Idea {
 
     private static ?Person $current = null;
     private static array $roles = [];
@@ -39,7 +39,7 @@ final class Person extends Thing {
         return self::$roles[$key] ?? null;
     }
 
-    /** Forgets the roles, after a connection between things has changed. */
+    /** Forgets the roles, after a connection between ideas has changed. */
     public static function forgetRoles(): void {
         self::$roles = [];
     }

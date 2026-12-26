@@ -3,7 +3,7 @@ namespace Collective;
 
 /**
  * A list to choose who can see something. The first answer has no value of its own: it is what happens if nobody chooses.
- * That is everyone; or, for what is put into an album or another thing, those who can see that.
+ * That is everyone; or, for what is put into an album or another idea, those who can see that.
  *
  *     $field = new Field('audience', ['type' => 'audience']);
  *     str_contains($field->input('everyone', 'audience'), '<option value="" selected>Everyone</option>')  →  true
@@ -15,7 +15,7 @@ namespace Collective;
 return function (Field $field, mixed $value, string $name, array $attributes = []): Html {
     $options = $field->options();
     $value = is_scalar($value) ? (string) $value : '';
-    $holder = $field->holder ? Thing::get((int) $field->holder) : null;
+    $holder = $field->holder ? Idea::get((int) $field->holder) : null;
     if ($holder) { $options = ['' => t('Everyone who can see “{title}”', ['title' => $holder->headline(50)])] + $options; }
     elseif (! $field->options && ! $field->required) {
         $usual = (string) array_key_first($options);

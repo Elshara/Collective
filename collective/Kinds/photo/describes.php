@@ -4,10 +4,10 @@ namespace Collective;
 /**
  * Adds the file, who has taken the picture and what others may do with it.
  *
- *     $facts = Thing::described(make('photo', ['image' => ['url' => '/files/a.jpg', 'type' => 'image/jpeg', 'width' => 800, 'height' => 600], 'licence' => 'by-sa'], ada()));
+ *     $facts = Idea::described(make('photo', ['image' => ['url' => '/files/a.jpg', 'type' => 'image/jpeg', 'width' => 800, 'height' => 600], 'licence' => 'by-sa'], ada()));
  *     [$facts['creditText'], $facts['license'], $facts['width']]  →  ['Ada', 'https://creativecommons.org/licenses/by-sa/4.0/', 800]
  */
-return function (Thing $photo, \Closure $full): array {
+return function (Idea $photo, \Closure $full): array {
     $file = File::list($photo->image)[0] ?? [];
     $licence = (string) $photo->licence;
     $author = $photo->author();

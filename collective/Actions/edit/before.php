@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     Actions::get('edit')->before([make('post', ['title' => 'Roses'])])['title']  →  'Roses'
  */
-return function (array $things): array {
-    return $things ? $things[0]->values() : [];
+return function (array $ideas): array {
+    return $ideas ? $ideas[0]->values() : [];
 };

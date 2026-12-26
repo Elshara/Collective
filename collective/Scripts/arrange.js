@@ -1,4 +1,4 @@
-// Puts things into another order: by dragging them, or with the arrow keys on their handle.
+// Puts ideas into another order: by dragging them, or with the arrow keys on their handle.
 import icon from './icon.js';
 import load from './load.js';
 import make from './make.js';
@@ -6,9 +6,9 @@ import t from './t.js';
 import tell from './tell.js';
 
 export default function arrange(box) {
-  const items = () => [...box.querySelectorAll('[data-thing]')].filter(one => { const outer = one.parentElement.closest('[data-thing]'); return !outer || !box.contains(outer); });
+  const items = () => [...box.querySelectorAll('[data-idea]')].filter(one => { const outer = one.parentElement.closest('[data-idea]'); return !outer || !box.contains(outer); });
   // In a gallery the pictures themselves are the items
-  for (const link of box.querySelectorAll('.pictures > a[data-id]')) link.dataset.thing = link.dataset.id;
+  for (const link of box.querySelectorAll('.pictures > a[data-id]')) link.dataset.idea = link.dataset.id;
   const list = items()[0]?.parentElement;
   if (!list || items().length < 2) return;
   const isRow = getComputedStyle(list).display === 'grid' || getComputedStyle(list).display === 'flex';
@@ -19,7 +19,7 @@ export default function arrange(box) {
     if (all.every((other, n) => other === was[n])) return;
     const next = all[all.indexOf(one) + 1];
     const body = new FormData();
-    for (const [key, value] of Object.entries({ about: one.dataset.thing, in: box.dataset.in, before: next?.dataset.thing ?? 0 })) body.append(key, value);
+    for (const [key, value] of Object.entries({ about: one.dataset.idea, in: box.dataset.in, before: next?.dataset.idea ?? 0 })) body.append(key, value);
     try { await load('/do/arrange', { body }); tell(t('The order has changed'), { place: true }); } catch { list.append(...was); }
   };
   for (const one of items()) {

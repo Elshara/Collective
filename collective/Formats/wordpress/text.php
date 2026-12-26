@@ -29,7 +29,7 @@ return function (string $text, array $media = []): string {
     }, $text);
     $text = preg_replace('~\[embed[^\]]*\](.*?)\[/embed\]~is', "\n\n$1\n\n", $text);
     $text = preg_replace_callback('~\[(code|sourcecode)[^\]]*\](.*?)\[/\1\]~is', static fn ($match) => '<pre><code>' . htmlspecialchars(html_entity_decode(trim($match[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) . '</code></pre>', $text);
-    // Words of plugins that arrange things: what is between them stays
+    // Words of plugins that arrange ideas: what is between them stays
     $text = preg_replace('~\[/?[a-z]+(?:[_-][a-z0-9_-]+)(?:\s[^\]]*)?\]~i', '', $text);
     if ($isMarked || preg_match('/<p[\s>]/i', $text)) { return trim(preg_replace("/\n{2,}/", "\n", $text)); }
     $blocks = '/^<\/?(?:p|div|h[1-6]|ul|ol|li|dl|table|t[rhdb]|figure|figcaption|blockquote|pre|hr|iframe|section|article|details|form|address)\b/i';

@@ -2,8 +2,8 @@
 namespace Collective;
 
 /**
- * Puts a list into a form for doing something with many things: mark some, or take all that have been found, choose what
- * to do. What is offered is what the person may do with this kind of things.
+ * Puts a list into a form for doing something with many ideas: mark some, or take all that have been found, choose what
+ * to do. What is offered is what the person may do with this kind of ideas.
  *
  *     Person::current(cora()); make('photo', ['title' => 'Roses']); make('photo');
  *     $html = (string) (new View(['kinds' => ['photo'], 'bulk' => true, 'display' => 'table', 'size' => 1], [], '/manage/content'))->contents();

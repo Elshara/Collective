@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Tells whether a person may take a thing along: always what they have made or look after; what others have made only if
+ * Tells whether a person may take an idea along: always what they have made or look after; what others have made only if
  * everybody can read it anyway. People are taken along only by those who look after the network. When a network moves as a
  * whole, its owner takes everything along, drafts included, so that nobody loses anything; only messages stay.
  *
@@ -12,10 +12,10 @@ namespace Collective;
  *     $draft = make('post', ['state' => 'draft'], ben());
  *     [Export::may(olivia(), $draft), Export::may(olivia(), $draft, true), Export::may(cora(), $draft, true)]  →  [false, true, false]
  */
-return static function (Person $person, Thing $thing, bool $isMove = false): bool {
-    if ($person->id && $thing->person === $person->id) { return true; }
-    if ($isMove && $thing->kind !== 'message' && in_array('owner', $person->rank(), true)) { return true; }
-    if ($thing->kind === 'message' || ! $person->sees($thing)) { return false; }
-    if (array_intersect($thing->kind === 'person' ? ['administrator'] : ['moderator', 'guide', 'host'], $person->roles($thing))) { return true; }
-    return $thing->kind !== 'person' && $thing->audience === 'everyone' && $thing->state === 'public';
+return static function (Person $person, Idea $idea, bool $isMove = false): bool {
+    if ($person->id && $idea->person === $person->id) { return true; }
+    if ($isMove && $idea->kind !== 'message' && in_array('owner', $person->rank(), true)) { return true; }
+    if ($idea->kind === 'message' || ! $person->sees($idea)) { return false; }
+    if (array_intersect($idea->kind === 'person' ? ['administrator'] : ['moderator', 'guide', 'host'], $person->roles($idea))) { return true; }
+    return $idea->kind !== 'person' && $idea->audience === 'everyone' && $idea->state === 'public';
 };

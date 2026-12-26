@@ -14,7 +14,7 @@ namespace Collective;
  *     Http::$instead = fn () => ['headers' => ['content-type' => 'application/rss+xml'], 'body' => $feed(['B', 'A'])];
  *     $import->again();
  *     Http::$instead = null;
- *     [$import->counts, Thing::written('B')->came === $import->id, $import->whole, $import->stage]  →  [['made' => 1, 'same' => 1], true, 2, 'finished']
+ *     [$import->counts, Idea::written('B')->came === $import->id, $import->whole, $import->stage]  →  [['made' => 1, 'same' => 1], true, 2, 'finished']
  */
 return function (Import $import, float $seconds = 15): Import {
     $options = (array) $import->options;
@@ -30,9 +30,9 @@ return function (Import $import, float $seconds = 15): Import {
     $before = time();
     $import->start(['again' => 'skip'] + $options)->work($seconds);
     if ($import->stage === 'running') { return $import; }
-    foreach (Db::column('SELECT t.id FROM {thing} t JOIN {thing_value} v ON v.thing = t.id AND v.field = \'came\' AND v.number = ? WHERE t.changed >= ? AND t.parent = 0 AND t.state = \'public\' ORDER BY t.id LIMIT 20', [$import->id, $before]) as $id) {
-        $thing = Thing::get((int) $id);
-        if ($thing->revision === 1) { Happening::tell(Actions::get('publish'), $thing, $thing->author(), [], 'import'); }
+    foreach (Db::column('SELECT t.id FROM {idea} t JOIN {idea_value} v ON v.idea = t.id AND v.field = \'came\' AND v.number = ? WHERE t.changed >= ? AND t.parent = 0 AND t.state = \'public\' ORDER BY t.id LIMIT 20', [$import->id, $before]) as $id) {
+        $idea = Idea::get((int) $id);
+        if ($idea->revision === 1) { Happening::tell(Actions::get('publish'), $idea, $idea->author(), [], 'import'); }
     }
     return $import;
 };

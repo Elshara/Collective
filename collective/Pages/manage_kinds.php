@@ -5,13 +5,13 @@ return ['title' => 'Kinds of content', 'about' => 'What people can post, with wh
     $page->isIndexed = false;
     $page->trail = ['/manage' => t('Manage')];
     $page->buttons = [Html::a(['href' => '/do/publish?kind=kind', 'class' => 'button main-button'], Icon::show('plus'), t('New kind'))];
-    $counts = Db::pairs('SELECT kind, COUNT(*) FROM {thing} WHERE state = \'public\' GROUP BY kind');
+    $counts = Db::pairs('SELECT kind, COUNT(*) FROM {idea} WHERE state = \'public\' GROUP BY kind');
     $switches = (array) Setting::get('kinds', []);
     $changed = [];
-    foreach (Find::kind('kind', ['states' => ['public', 'hidden']])->things(500) as $thing) { $changed[$thing->name] = $thing; }
+    foreach (Find::kind('kind', ['states' => ['public', 'hidden']])->ideas(500) as $idea) { $changed[$idea->name] = $idea; }
     $groups = ['content' => [], 'moment' => [], 'people' => [], 'inner' => []];
     foreach (Kinds::all() as $name => $kind) { if (isset($groups[$kind->group])) { $groups[$kind->group][$name] = $kind; } }
-    $titles = ['content' => t('Content'), 'moment' => t('For a short time'), 'people' => t('People and spaces'), 'inner' => t('Inside other things')];
+    $titles = ['content' => t('Content'), 'moment' => t('For a short time'), 'people' => t('People and spaces'), 'inner' => t('Inside other ideas')];
     return Html::join(array_map(static function ($group, $kinds) use ($titles, $counts, $switches, $changed) {
         uasort($kinds, static fn ($a, $b) => $a->order <=> $b->order);
         return Html::section(['class' => 'card'], Html::h2($titles[$group]), Html::ul(['class' => 'lines'], array_map(static function ($name, $kind) use ($group, $counts, $switches, $changed) {

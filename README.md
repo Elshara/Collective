@@ -1,6 +1,6 @@
 # Collective
 
-**Your own social network, on ordinary web space.** People post, talk, meet in spaces of their own, and take their things
+**Your own social network, on ordinary web space.** People post, talk, meet in spaces of their own, and take their ideas
 with them whenever they like. It needs PHP and MySQL, nothing else: no command line, no build step, no service in between.
 
 ![The front page of a network](docs/pictures/home.webp)
@@ -9,7 +9,7 @@ with them whenever they like. It needs PHP and MySQL, nothing else: no command l
 |---|---|---|
 | ![The editor](docs/pictures/writing.webp) | ![The manager](docs/pictures/manage.webp) | ![The front page on a phone](docs/pictures/phone.webp) |
 
-## Where things stand
+## Where it stands
 
 There are two editions in this repository:
 
@@ -24,11 +24,11 @@ There are two editions in this repository:
 * Runs on shared hosting: installer in the browser, work in the background with or without a cron job, large uploads
 * One editor with 150 tools for rich text, HTML, Markdown and BBCode
 * 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and buttons without code
-* One manager for contents and people: filter, sort, group, change many things at once, undo
+* One manager for contents and people: filter, sort, group, change many ideas at once, undo
 * Permissions for each action, role and kind of content, for the network and for each space
 * Search, suggestions, trends, notices here, by e-mail and on phones, installable as an app
 * Sitemap, structured data, feeds in every format, embedding, sharing with about 25 other networks
-* Bringing things in from about 25 other networks and programs, with a look at what was found before anything happens
+* Bringing ideas in from about 25 other networks and programs, with a look at what was found before anything happens
 * Taking everything along in 17 formats; a whole network can move with people, memberships, likes, settings and addresses
 
 ### Now
@@ -38,6 +38,8 @@ There are two editions in this repository:
 
 ### Next
 
+* **One language for everything:** all names in every form, which owners can change in every language; the same questions
+  for everything new; an idea becomes a person, a place, an event or a belonging by what is attached to it
 * **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted
 * Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money, an
   assistant, updates that a main network passes on, and every device that has a browser
@@ -56,7 +58,7 @@ You need PHP 8.1 or newer with the usual extensions, MySQL 5.7 or MariaDB 10.3 o
 ## For people who build
 
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the new edition is built. One function per file; names read like
-  sentences: `collective/Thing/save.php` is `$thing->save()`, `collective/Actions/like/` is the button "Like".
+  sentences: `collective/Idea/save.php` is `$idea->save()`, `collective/Actions/like/` is the button "Like".
 * [docs/COMPARISON.md](docs/COMPARISON.md): what other platforms offer, and where it is planned here.
 
 | Folder | What is in it |
@@ -72,8 +74,9 @@ Every function has examples in its comment, and these examples are the tests. Th
 here, for each version of PHP and on both databases:
 
     php test/words.php               all examples of the new edition
-    php test/words.php Text Thing    only those of some folders
+    php test/words.php Text Idea     only those of some folders
     php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
+    php test/rights.php              builds networks by chance and compares every list with every single permission
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)
 

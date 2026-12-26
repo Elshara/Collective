@@ -7,10 +7,10 @@ namespace Collective;
  *     $lesson = make('lesson', [], ada()); Person::current(ben());
  *     str_contains($lesson->word()->inside($lesson, true), 'action="/do/finish"')  →  true
  */
-return function (Thing $lesson, bool $isWhole = false): Html {
+return function (Idea $lesson, bool $isWhole = false): Html {
     if (! $isWhole) { return Html::raw(''); }
     $person = Person::current();
-    $course = $lesson->place ? Thing::get($lesson->place) : null;
+    $course = $lesson->place ? Idea::get($lesson->place) : null;
     $lessons = $course && $course->kind === 'course' ? array_values(Kinds::get('course')->lessons($course, $person)) : [];
     $at = array_search($lesson->id, array_map(static fn ($row) => $row[0]->id, $lessons), true);
     $isDone = $person->id && Link::exists($person->id, 'finished', $lesson->id);

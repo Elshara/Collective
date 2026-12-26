@@ -5,7 +5,7 @@ namespace Collective;
  * Does the work of a job.
  *
  *     $post = make('post', [], ada());
- *     Job::work('act', ['action' => 'pin', 'things' => [$post->id], 'person' => ada()->id, 'values' => []]);
+ *     Job::work('act', ['action' => 'pin', 'ideas' => [$post->id], 'person' => ada()->id, 'values' => []]);
  *     $post->pinned  →  true
  *     Job::work('no such job', [])  →  throws
  */

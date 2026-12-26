@@ -8,6 +8,6 @@ namespace Collective;
  *     History::undo(History::of(['action' => 'set_rules'])[0]['id'], cora());
  *     Rule::all()  →  []
  */
-return function (?Thing $thing, array $row, Person $person): void {
+return function (?Idea $idea, array $row, Person $person): void {
     Setting::restore($row);
 };

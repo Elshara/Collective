@@ -12,23 +12,23 @@ return ['title' => 'Atom', 'about' => 'For feed readers and other networks', 'ic
             . $link('self', $about['self'] ?? null, 'application/atom+xml') . $link('alternate', $about['address'] ?? null, 'text/html') . $link('next', $about['next'] ?? null) . $link('hub', $about['hub'] ?? null)
             . $x('icon', $about['icon'] ?? '') . $x('logo', $about['picture'] ?? '') . (isset($about['person']) ? $x('author', [$x('name', $about['person']->title), $x('uri', $about['person']->url(true))]) : '') . $x('generator', 'Collective', ['version' => COLLECTIVE_VERSION]) . "\n";
     },
-    'item' => static function (Thing $thing, array $about): string {
+    'item' => static function (Idea $idea, array $about): string {
         $x = Format::named('xml');
-        $author = $thing->author();
-        $parent = $thing->parent ? Thing::get($thing->parent) : null;
-        $files = Thing::files($thing);
-        $picture = $thing->picture === '' ? '' : (str_starts_with($thing->picture, '/') ? Request::origin() . File::resized($thing->picture, 600) : $thing->picture);
+        $author = $idea->author();
+        $parent = $idea->parent ? Idea::get($idea->parent) : null;
+        $files = Idea::files($idea);
+        $picture = $idea->picture === '' ? '' : (str_starts_with($idea->picture, '/') ? Request::origin() . File::resized($idea->picture, 600) : $idea->picture);
         return $x('entry', [
-            $x('id', $thing->anchor()), $x('title', $thing->headline(150)), $x('link', null, ['rel' => 'alternate', 'type' => 'text/html', 'href' => $thing->url(true)]),
-            $x('published', Time::iso($thing->published ?: $thing->created)), $x('updated', Time::iso(max($thing->changed, $thing->published))),
+            $x('id', $idea->anchor()), $x('title', $idea->headline(150)), $x('link', null, ['rel' => 'alternate', 'type' => 'text/html', 'href' => $idea->url(true)]),
+            $x('published', Time::iso($idea->published ?: $idea->created)), $x('updated', Time::iso(max($idea->changed, $idea->published))),
             $author->id ? $x('author', [$x('name', $author->title), $x('uri', $author->url(true))]) : $x('author', [$x('name', $about['network'] ?? $author->title)]),
-            $x('summary', $thing->summary), $x('content', Text::absolute($thing->abroad()), ['type' => 'html', 'xml:lang' => $thing->language ?: null]),
-            ...array_map(static fn ($tag) => $x('category', null, ['term' => $tag]), $thing->tags()),
+            $x('summary', $idea->summary), $x('content', Text::absolute($idea->abroad()), ['type' => 'html', 'xml:lang' => $idea->language ?: null]),
+            ...array_map(static fn ($tag) => $x('category', null, ['term' => $tag]), $idea->tags()),
             ...array_map(static fn ($file) => $x('link', null, ['rel' => 'enclosure', 'type' => $file['type'], 'length' => $file['size'] ?: null, 'title' => $file['name'], 'href' => $file['url']]), $files),
             $picture === '' ? '' : $x('media:thumbnail', null, ['url' => $picture]),
             $parent ? $x('thr:in-reply-to', null, ['ref' => $parent->anchor(), 'href' => $parent->url(true), 'type' => 'text/html']) : '',
-            $thing->word()->replies && ! $thing->parent ? $x('link', null, ['rel' => 'replies', 'type' => 'application/atom+xml', 'href' => $thing->url(true) . '/feed', 'thr:count' => $thing->replies]) : '',
-            isset($thing->spot['latitude']) ? $x('georss:point', $thing->spot['latitude'] . ' ' . $thing->spot['longitude']) : '',
+            $idea->word()->replies && ! $idea->parent ? $x('link', null, ['rel' => 'replies', 'type' => 'application/atom+xml', 'href' => $idea->url(true) . '/feed', 'thr:count' => $idea->replies]) : '',
+            isset($idea->spot['latitude']) ? $x('georss:point', $idea->spot['latitude'] . ' ' . $idea->spot['longitude']) : '',
         ]) . "\n";
     },
     'end' => static fn (array $about): string => "</feed>\n"];

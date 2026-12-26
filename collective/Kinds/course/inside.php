@@ -8,7 +8,7 @@ namespace Collective;
  *     Link::add(ben()->id, 'finished', $one->id); Person::current(ben());
  *     str_contains($course->word()->inside($course), '1 of 2 lessons')  →  true
  */
-return function (Thing $course, bool $isWhole = false): Html {
+return function (Idea $course, bool $isWhole = false): Html {
     $person = Person::current();
     $lessons = $course->word()->lessons($course, $person);
     if (! $lessons) { return Html::raw(''); }

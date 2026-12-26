@@ -17,8 +17,8 @@ export default function more(nav) {
     let page;
     try { page = new DOMParser().parseFromString(await load(next, { as: 'text' }), 'text/html'); } catch { button.removeAttribute('aria-busy'); return; }
     const fresh = page.querySelector(`[data-list="${view.dataset.list}"]`);
-    const here = new Set([...items.querySelectorAll('[data-thing]')].map(one => one.dataset.thing));
-    const rows = [...(fresh?.querySelector('[data-items]')?.children ?? [])].filter(one => !here.has(one.dataset.thing ?? one.querySelector('[data-thing]')?.dataset.thing));
+    const here = new Set([...items.querySelectorAll('[data-idea]')].map(one => one.dataset.idea));
+    const rows = [...(fresh?.querySelector('[data-items]')?.children ?? [])].filter(one => !here.has(one.dataset.idea ?? one.querySelector('[data-idea]')?.dataset.idea));
     const hadFocus = document.activeElement === button;
     items.append(...rows.map(row => document.adoptNode(row)));
     rows.forEach(wake);

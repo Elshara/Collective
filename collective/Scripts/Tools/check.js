@@ -54,7 +54,7 @@ export default async editor => {
   const count = make('p', { class: 'quiet', role: 'status' });
   const show = () => {
     const found = find();
-    count.textContent = found.length ? (found.length === 1 ? t('One thing could be better.') : t('{n} things could be better.', { n: found.length })) : t('Everything is fine: the pictures have descriptions, the headings are in order, the links say where they lead.');
+    count.textContent = found.length ? (found.length === 1 ? t('One suggestion.') : t('{n} suggestions.', { n: found.length })) : t('Everything is fine: the pictures have descriptions, the headings are in order, the links say where they lead.');
     list.replaceChildren(...found.map(({ one, title, about, mend, isBad }) => make('li', { class: isBad ? 'is-bad' : null }, icon(isBad ? 'circle-alert' : 'lightbulb'), make('div', { class: 'grow' }, make('b', {}, title), make('p', {}, about)), mend && make('button', { type: 'button', class: 'small-button', onclick: () => { if (mend[1] === mark || /ask|setTimeout/.test(mend[1].toString())) { dialog.close(); mend[1](one); return; } mend[1](one); show(); } }, mend[0]))));
   };
   const dialog = open(make('div', {}, make('h2', {}, t('Check')), count, list), { ended: () => editor.focus() });

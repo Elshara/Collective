@@ -11,7 +11,7 @@ namespace Collective;
  *     $poll = make('poll', ['options' => ['Red', 'Blue'], 'many' => true]);
  *     str_contains($poll->word()->inside($poll), '<input type="checkbox" name="choice[]" value="2">')  →  true
  */
-return function (Thing $poll, bool $isWhole = false): Html {
+return function (Idea $poll, bool $isWhole = false): Html {
     $person = Person::current();
     $options = array_values((array) $poll->options);
     $mine = $person->id ? array_filter(array_map('intval', explode(',', (string) Link::value($person->id, 'voted', $poll->id)))) : [];

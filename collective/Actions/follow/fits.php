@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     [Action::fits(Actions::get('follow'), ada(), ben()), Action::fits(Actions::get('follow'), ada(), ada())]  →  [true, false]
  */
-return function (Thing $thing, Person $person): bool {
-    return $thing->id !== $person->id && ($thing->kind !== 'person' || $thing->origin === '' || $thing->actor);
+return function (Idea $idea, Person $person): bool {
+    return $idea->id !== $person->id && ($idea->kind !== 'person' || $idea->origin === '' || $idea->actor);
 };

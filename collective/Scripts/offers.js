@@ -1,4 +1,4 @@
-// The button with three dots: shows what can be done with a thing, straight below it.
+// The button with three dots: shows what can be done with an idea, straight below it.
 import drop from './drop.js';
 import load from './load.js';
 import make from './make.js';

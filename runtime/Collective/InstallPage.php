@@ -97,7 +97,7 @@ final class Collective_InstallPage {
         self::start('Set up your network');
         echo '<p class="lead">This takes about two minutes. You need a database, which you can create in the control panel of your hosting account.</p>';
         if (self::$problems) {
-            echo '<div class="problem" role="alert" id="problems" tabindex="-1"><b>', count(self::$problems) === 1 ? 'Something needs your attention' : 'A few things need your attention', '</b><ul>';
+            echo '<div class="problem" role="alert" id="problems" tabindex="-1"><b>', count(self::$problems) === 1 ? 'Something needs your attention' : 'Some answers need your attention', '</b><ul>';
             foreach (self::$problems as $field => $problem) { echo '<li>', isset(self::FIELDS[$field]) ? '<a href="#' . self::FIELDS[$field] . '">' . $problem . '</a>' : $problem, '</li>'; }
             echo '</ul></div>';
         }
@@ -259,7 +259,7 @@ if (problems) { problems.focus(); }
         self::start('Your network is ready');
         echo '<p class="lead">', self::h((string) Collective_Settings::get('app.name')), ' is running at <b>', self::h(Collective_Request::origin()), '</b>, and you are signed in as its owner.</p>',
             '<p><a class="button" href="/">Choose features and appearance</a></p>',
-            '<h2>One more thing: regular work</h2><p>The network sends e-mails and tidies up in the background while people visit it. So that this also happens when nobody is there, add a <b>cron job</b> in your control panel that runs every five minutes:</p>',
+            '<h2>One more step: regular work</h2><p>The network sends e-mails and tidies up in the background while people visit it. So that this also happens when nobody is there, add a <b>cron job</b> in your control panel that runs every five minutes:</p>',
             '<pre>*/5 * * * * ', self::h($php . ' ' . NF_APP_BASE . '/cron.php'), '</pre><p>If your host only accepts addresses, use this one, and keep it to yourself:</p>',
             '<pre>', self::h(Collective_Request::origin() . '/cron.php?key=' . Collective_Config::get('cron_key')), '</pre>',
             '<h2>E-mail</h2><p>E-mails are sent from <b>', self::h(Collective_Mailer::sender()), '</b>. Under <a href="/main/site/system">Manage &rarr; System</a> you can send yourself a test, choose another sender and use the mail server of your host, which makes it less likely that e-mails end up as spam.</p>',

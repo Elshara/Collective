@@ -7,13 +7,13 @@ namespace Collective;
  *
  *     $post = make('post', ['title' => 'Roses'], ada());
  *     Action::run('convert', $post, ['kind' => 'article'], ada());
- *     [$post->kind, $post->title, Thing::get($post->id)->kind]  →  ['article', 'Roses', 'article']
+ *     [$post->kind, $post->title, Idea::get($post->id)->kind]  →  ['article', 'Roses', 'article']
  */
-return function (Thing $thing, array $values, Person $person, Outcome $outcome): void {
+return function (Idea $idea, array $values, Person $person, Outcome $outcome): void {
     if (! $person->may('publish', (string) $values['kind'])) { throw new Problem(t('You are not allowed to post this.'), 'kind', 403); }
-    if ($thing->parent) { Thing::detach($thing); }
-    $thing->kind = (string) $values['kind'];
-    if ($thing->title === '') { $thing->title = Text::excerpt($thing->text, 80); }
-    $thing->save();
-    $outcome->go = $thing->url();
+    if ($idea->parent) { Idea::detach($idea); }
+    $idea->kind = (string) $values['kind'];
+    if ($idea->title === '') { $idea->title = Text::excerpt($idea->text, 80); }
+    $idea->save();
+    $outcome->go = $idea->url();
 };

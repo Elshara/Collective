@@ -2,14 +2,14 @@
 namespace Collective;
 
 /**
- * Writes the connections between the things that are taken along (who has liked what, who is a member where), for the formats
+ * Writes the connections between the ideas that are taken along (who has liked what, who is a member where), for the formats
  * that can keep them, and then the end of the file.
  *
  *     $post = make('post', ['title' => 'Roses'], ada());
  *     Action::run('like', $post, [], ada());
  *     Action::run('like', $post, [], ben());
  *     $export = Export::begin(ada(), ['what' => 'mine'], 'json')->work(5);
- *     $links = array_filter(json_decode(file_get_contents($export->written()), true)['things'], fn ($one) => $one['kind'] === 'link');
+ *     $links = array_filter(json_decode(file_get_contents($export->written()), true)['ideas'], fn ($one) => $one['kind'] === 'link');
  *     array_map(fn ($link) => [$link['source'], $link['relation'], $link['target']], array_values($links)) === [[ada()->id, 'likes', $post->id]]  →  true
  */
 return function (Export $export, float $end): bool {

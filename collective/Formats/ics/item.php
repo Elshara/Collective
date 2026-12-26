@@ -14,27 +14,27 @@ namespace Collective;
  *     $event->time = ['from' => 1799971200, 'to' => 1800057599, 'whole' => true]; $event->repeats = null; $event->author()->time_zone = 'UTC';
  *     str_contains(Format::write(Formats::get('ics'), [$event]), "DTSTART;VALUE=DATE:20270115\r\nDTEND;VALUE=DATE:20270116\r\n")  →  true
  */
-return function (Thing $thing, array $about): string {
-    $from = (int) ($thing->time['from'] ?? 0);
+return function (Idea $idea, array $about): string {
+    $from = (int) ($idea->time['from'] ?? 0);
     if (! $from) { return ''; }
-    $to = (int) ($thing->time['to'] ?? 0);
+    $to = (int) ($idea->time['to'] ?? 0);
     $ics = Formats::get('ics');
     $line = $ics->part('line');
-    $author = $thing->author();
+    $author = $idea->author();
     $name = (string) ($author->time_zone ?: Setting::get('time_zone', 'UTC'));
     $zone = new \DateTimeZone(in_array($name, \DateTimeZone::listIdentifiers(), true) ? $name : 'UTC');
-    $rule = ['daily' => 'FREQ=DAILY', 'weekly' => 'FREQ=WEEKLY', 'fortnightly' => 'FREQ=WEEKLY;INTERVAL=2', 'monthly' => 'FREQ=MONTHLY', 'yearly' => 'FREQ=YEARLY'][(string) $thing->repeats] ?? '';
+    $rule = ['daily' => 'FREQ=DAILY', 'weekly' => 'FREQ=WEEKLY', 'fortnightly' => 'FREQ=WEEKLY;INTERVAL=2', 'monthly' => 'FREQ=MONTHLY', 'yearly' => 'FREQ=YEARLY'][(string) $idea->repeats] ?? '';
     $local = static fn (int $time, string $format) => (new \DateTimeImmutable("@$time"))->setTimezone($zone)->format($format);
-    if ($rule === 'FREQ=MONTHLY' && ($day = (int) $local((int) ($thing->first ?: $from), 'j')) > 28) { $rule .= ';BYMONTHDAY=' . implode(',', range(28, $day)) . ';BYSETPOS=-1'; } // the last day of shorter months
+    if ($rule === 'FREQ=MONTHLY' && ($day = (int) $local((int) ($idea->first ?: $from), 'j')) > 28) { $rule .= ';BYMONTHDAY=' . implode(',', range(28, $day)) . ';BYSETPOS=-1'; } // the last day of shorter months
     $before = '';
-    if (! empty($thing->time['whole'])) { $when = $line('DTSTART;VALUE=DATE', $local($from, 'Ymd'), false) . $line('DTEND;VALUE=DATE', $local(($to ?: $from + 86399) + 1, 'Ymd'), false); }
+    if (! empty($idea->time['whole'])) { $when = $line('DTSTART;VALUE=DATE', $local($from, 'Ymd'), false) . $line('DTEND;VALUE=DATE', $local(($to ?: $from + 86399) + 1, 'Ymd'), false); }
     elseif ($rule !== '' && $zone->getName() !== 'UTC') {
         $before = $ics->zone($zone, $from);
         $when = $line('DTSTART;TZID=' . $zone->getName(), $local($from, 'Ymd\THis'), false) . ($to ? $line('DTEND;TZID=' . $zone->getName(), $local($to, 'Ymd\THis'), false) : '');
     } else { $when = $line('DTSTART', gmdate('Ymd\THis\Z', $from), false) . ($to ? $line('DTEND', gmdate('Ymd\THis\Z', $to), false) : ''); }
-    $spot = (array) $thing->spot;
-    $text = Markup::written($thing->text, 'plain');
-    return $before . "BEGIN:VEVENT\r\n" . $line('UID', "$thing->kind-$thing->id@" . Request::host(), false) . $line('DTSTAMP', gmdate('Ymd\THis\Z', max($thing->changed, $thing->created)), false) . $line('LAST-MODIFIED', gmdate('Ymd\THis\Z', max($thing->changed, $thing->created)), false) . $when . $line('RRULE', $rule, false)
-        . $line('SUMMARY', $thing->headline(200)) . $line('DESCRIPTION', trim($text . "\n" . $thing->url(true))) . $line('LOCATION', (string) ($spot['address'] ?? '') ?: (string) $thing->online) . (isset($spot['latitude']) ? $line('GEO', "$spot[latitude];$spot[longitude]", false) : '')
-        . $line('URL', $thing->url(true), false) . $line('CATEGORIES', implode(',', array_map(static fn ($tag) => strtr($tag, [',' => ' ', ';' => ' ']), $thing->tags())), false) . ($thing->picture === '' ? '' : $line('IMAGE;VALUE=URI', str_starts_with($thing->picture, '/') ? Request::origin() . $thing->picture : $thing->picture, false)) . "END:VEVENT\r\n";
+    $spot = (array) $idea->spot;
+    $text = Markup::written($idea->text, 'plain');
+    return $before . "BEGIN:VEVENT\r\n" . $line('UID', "$idea->kind-$idea->id@" . Request::host(), false) . $line('DTSTAMP', gmdate('Ymd\THis\Z', max($idea->changed, $idea->created)), false) . $line('LAST-MODIFIED', gmdate('Ymd\THis\Z', max($idea->changed, $idea->created)), false) . $when . $line('RRULE', $rule, false)
+        . $line('SUMMARY', $idea->headline(200)) . $line('DESCRIPTION', trim($text . "\n" . $idea->url(true))) . $line('LOCATION', (string) ($spot['address'] ?? '') ?: (string) $idea->online) . (isset($spot['latitude']) ? $line('GEO', "$spot[latitude];$spot[longitude]", false) : '')
+        . $line('URL', $idea->url(true), false) . $line('CATEGORIES', implode(',', array_map(static fn ($tag) => strtr($tag, [',' => ' ', ';' => ' ']), $idea->tags())), false) . ($idea->picture === '' ? '' : $line('IMAGE;VALUE=URI', str_starts_with($idea->picture, '/') ? Request::origin() . $idea->picture : $idea->picture, false)) . "END:VEVENT\r\n";
 };

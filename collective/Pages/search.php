@@ -27,10 +27,10 @@ return ['title' => 'Search', 'icon' => 'search', 'view' => static function (Page
     $first = [];
     if ($tab === '' && empty($page->query['page'])) {
         // A member or a space with this name is probably what somebody is looking for
-        $first = Find::kind(['person', 'space'], ['words' => $words, 'sort' => 'related'])->things(4);
+        $first = Find::kind(['person', 'space'], ['words' => $words, 'sort' => 'related'])->ideas(4);
     }
     $view = $page->view();
     $page->feeds["/search/feed?$query"] = $page->title;
-    return Html::join([Html::h1($page->title, ['class' => 'only-heard']), $form, Page::tabs($page), $first ? Html::div(['class' => 'cards search-first'], array_map(static fn ($thing) => Thing::portrait($thing), Thing::warm($first))) : null, $view->show(),
+    return Html::join([Html::h1($page->title, ['class' => 'only-heard']), $form, Page::tabs($page), $first ? Html::div(['class' => 'cards search-first'], array_map(static fn ($idea) => Idea::portrait($idea), Idea::warm($first))) : null, $view->show(),
         Setting::get('federation') && Person::current()->id && preg_match('@^(https?://\S+|\@?[\w.-]+\@[\w.-]+\.\w+)$@', $words) ? Html::form(['method' => 'post', 'action' => '/do/fetch', 'class' => 'card row'], Html::span(t('Look in other networks as well'), ['class' => 'grow']), Html::input(['type' => 'hidden', 'name' => 'address', 'value' => $words]), Html::button(['class' => 'main-button'], Icon::show('globe'), t('Look it up'))) : null]);
 }];

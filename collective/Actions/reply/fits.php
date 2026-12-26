@@ -7,7 +7,7 @@ namespace Collective;
  *     $post = make('post', ['locked' => true]);
  *     [Action::fits(Actions::get('reply'), $post, ben()), Action::fits(Actions::get('reply'), make('post'), ben())]  →  [false, true]
  */
-return function (Thing $thing, Person $person): bool {
-    $root = $thing->root ? Thing::get($thing->root) : $thing;
+return function (Idea $idea, Person $person): bool {
+    $root = $idea->root ? Idea::get($idea->root) : $idea;
     return $root && $root->word()->replies && ! $root->locked;
 };

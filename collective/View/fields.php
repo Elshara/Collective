@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the fields by which a list can be filtered: name => Field. Those that every thing has come first, then those of
+ * Returns the fields by which a list can be filtered: name => Field. Those that every idea has come first, then those of
  * the kinds in the list.
  *
  *     $names = array_keys((new View(['kinds' => ['event']]))->fields());

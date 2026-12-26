@@ -4,5 +4,5 @@ return ['title' => 'Note', 'plural' => 'Notes', 'about' => 'A page that everyone
     'fields' => [
         'title' => ['required' => true],
         'text' => ['required' => true, 'size' => 'large'],
-        'parent_note' => ['type' => 'thing', 'title' => 'Belongs under', 'kinds' => ['note'], 'order' => 60, 'group' => 'More'],
+        'parent_note' => ['type' => 'idea', 'title' => 'Belongs under', 'kinds' => ['note'], 'order' => 60, 'group' => 'More'],
     ]];

@@ -11,8 +11,8 @@ namespace Collective;
  */
 return function (?Page $page = null): array {
     $look = ['theme' => 'garden', 'tone' => 'auto'];
-    $space = $page?->thing ? Space::around($page->thing) : null;
-    foreach ([Setting::get('look', []), $space?->look, $page?->thing?->kind === 'person' ? $page->thing->look : null] as $choice) { $look = array_filter((array) $choice, static fn ($value) => $value !== null && $value !== '') + $look; }
+    $space = $page?->idea ? Space::around($page->idea) : null;
+    foreach ([Setting::get('look', []), $space?->look, $page?->idea?->kind === 'person' ? $page->idea->look : null] as $choice) { $look = array_filter((array) $choice, static fn ($value) => $value !== null && $value !== '') + $look; }
     // How large the letters are and whether it is dark is up to whoever reads
     $own = array_intersect_key((array) Person::current()->reading, array_flip(['tone', 'scale', 'font']));
     $look = array_filter($own, static fn ($value) => $value !== null && $value !== '') + $look;

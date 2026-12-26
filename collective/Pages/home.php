@@ -9,8 +9,8 @@ return ['title' => 'Home', 'keep' => 60, 'view' => static fn (Page $page): View 
     $page->feeds['/feed'] = t('News from {network}', ['network' => $page->title]);
     $page->facts[] = ['@type' => 'WebSite', 'name' => $page->title, 'url' => Request::origin() . '/', 'potentialAction' => ['@type' => 'SearchAction', 'target' => Request::origin() . '/search?words={words}', 'query-input' => 'required name=words']];
     // The owner can arrange a front page of blocks
-    $front = Thing::called('page', 'front');
-    if ($front && $front->state === 'public' && ! empty($front->blocks) && (! $person->id || $front->everyone)) { $page->thing = $front; return $page->word('page')->show($page); }
+    $front = Idea::called('page', 'front');
+    if ($front && $front->state === 'public' && ! empty($front->blocks) && (! $person->id || $front->everyone)) { $page->idea = $front; return $page->word('page')->show($page); }
     if (! $person->id) { return Home::guest($page); }
     return Home::member($page);
 }];

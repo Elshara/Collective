@@ -5,7 +5,7 @@ return ['title' => 'History', 'about' => 'Everything that has been done, by whom
     $page->isIndexed = false;
     $page->trail = ['/manage' => t('Manage')];
     $given = array_filter(array_intersect_key($page->query, ['action' => 0, 'name' => 0, 'changes' => 0]), 'is_string');
-    $person = ($given['name'] ?? '') === '' ? null : Thing::called('person', ltrim($given['name'], '@'));
+    $person = ($given['name'] ?? '') === '' ? null : Idea::called('person', ltrim($given['name'], '@'));
     $where = ['action' => $given['action'] ?? '', 'changes' => $given['changes'] ?? ''] + (($given['name'] ?? '') === '' ? [] : ['person' => $person?->id ?? -1]);
     $number = max(1, (int) ($page->query['page'] ?? 1));
     $rows = History::of($where, 51, ($number - 1) * 50);

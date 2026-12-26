@@ -6,8 +6,8 @@ namespace Collective;
  *
  *     Action::fields(Actions::get('vote'), [make('poll', ['options' => ['Red', 'Blue']])])['choice']->options  →  [1 => 'Red', 2 => 'Blue']
  */
-return function (array $things, array $values): array {
-    $poll = $things[0] ?? null;
+return function (array $ideas, array $values): array {
+    $poll = $ideas[0] ?? null;
     $options = [];
     foreach ((array) $poll?->options as $n => $option) { $options[$n + 1] = $option; }
     $mine = $poll && Person::current()->id ? array_filter(explode(',', (string) Link::value(Person::current()->id, 'voted', $poll->id))) : [];

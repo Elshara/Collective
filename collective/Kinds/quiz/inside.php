@@ -10,7 +10,7 @@ namespace Collective;
  *     Action::run('check', $quiz, ['q1' => '2'], ben());
  *     str_contains($quiz->word()->inside($quiz, true), '0 of 1')  →  true
  */
-return function (Thing $quiz, bool $isWhole = false): Html {
+return function (Idea $quiz, bool $isWhole = false): Html {
     $questions = $quiz->questions();
     if (! $questions) { return Html::raw(''); }
     $person = Person::current();

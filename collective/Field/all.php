@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the fields of a kind of things in their order: name => Field. Those that all things have come from the kind
+ * Returns the fields of a kind of ideas in their order: name => Field. Those that all ideas have come from the kind
  * "any"; a kind can change them, or leave them out.
  *
  *     array_slice(array_keys(Field::all('quote')), 0, 6)  →  ['text', 'by', 'tags', 'audience', 'place', 'language']

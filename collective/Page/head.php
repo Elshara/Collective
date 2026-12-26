@@ -18,7 +18,7 @@ return function (Page $page, array $look): array {
     $address = str_starts_with($address, '/') ? $origin . $address : $address;
     $picture = $page->picture ?: (string) Setting::get('picture');
     $isIndexed = $page->isIndexed && $page->status === 200 && Setting::get('privacy') !== 'members';
-    $type = $page->thing ? ($page->thing->kind === 'person' ? 'profile' : ($page->thing->word()->is('article') ? 'article' : 'website')) : 'website';
+    $type = $page->idea ? ($page->idea->kind === 'person' ? 'profile' : ($page->idea->word()->is('article') ? 'article' : 'website')) : 'website';
     $meta = static fn (string $name, ?string $content) => $content === null || $content === '' ? null : Html::meta([str_starts_with($name, 'og:') || str_starts_with($name, 'article:') ? 'property' : 'name' => $name, 'content' => $content]);
     $facts = $page->facts;
     if ($page->trail) { $facts[] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(static fn ($n, $link, $title) => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => (string) (((array) $title)[0]), 'item' => $origin . $link], range(0, count($page->trail) - 1), array_keys($page->trail), $page->trail)]; }
@@ -29,17 +29,17 @@ return function (Page $page, array $look): array {
         $isIndexed ? Html::link(['rel' => 'canonical', 'href' => $address]) : null,
         $meta('og:site_name', $network), $meta('og:type', $type), $meta('og:title', $page->title ?: $network), $meta('og:description', $description), $meta('og:url', $address), $meta('og:locale', strtr(Text::language(), '-', '_')),
         $picture !== '' ? $meta('og:image', str_starts_with($picture, '/') ? $origin . $picture . (str_contains($picture, '?') || str_ends_with($picture, '.svg') ? '' : '?width=1200') : $picture) : null,
-        $page->thing && $type === 'article' ? [$meta('article:published_time', Time::iso($page->thing->published)), $meta('article:modified_time', Time::iso(max($page->thing->changed, $page->thing->published)))] : null,
+        $page->idea && $type === 'article' ? [$meta('article:published_time', Time::iso($page->idea->published)), $meta('article:modified_time', Time::iso(max($page->idea->changed, $page->idea->published)))] : null,
         $meta('twitter:card', $picture !== '' ? 'summary_large_image' : 'summary'),
         array_map(static fn ($link, $title) => Html::link(['rel' => 'alternate', 'type' => 'application/atom+xml', 'title' => $title, 'href' => $link]), array_keys($page->feeds), $page->feeds),
         // The same in other forms: for programs, for AI assistants, for websites that want to show it
-        $page->word->inner && $page->thing && $page->thing->id && ! $page->rest && $page->thing->audience === 'everyone' ? [Html::link(['rel' => 'alternate', 'type' => 'text/markdown', 'href' => $page->thing->url() . '.md']), Html::link(['rel' => 'alternate', 'type' => 'application/json+oembed', 'title' => $page->title, 'href' => '/oembed?url=' . rawurlencode($page->thing->url(true))])] : null,
+        $page->word->inner && $page->idea && $page->idea->id && ! $page->rest && $page->idea->audience === 'everyone' ? [Html::link(['rel' => 'alternate', 'type' => 'text/markdown', 'href' => $page->idea->url() . '.md']), Html::link(['rel' => 'alternate', 'type' => 'application/json+oembed', 'title' => $page->title, 'href' => '/oembed?url=' . rawurlencode($page->idea->url(true))])] : null,
         $page->path === '/' && preg_match_all('/<meta\s+(?:name|property)="([\w:.-]+)"\s+content="([^"<>]+)"/', (string) Setting::get('verification'), $codes, PREG_SET_ORDER) ? array_map(static fn ($code) => Html::meta(['name' => $code[1], 'content' => html_entity_decode($code[2], ENT_QUOTES)]), $codes) : null,
-        $page->thing && $page->thing->id && Setting::get('federation') ? Html::link(['rel' => 'alternate', 'type' => 'application/activity+json', 'href' => $page->thing->url(true)]) : null,
+        $page->idea && $page->idea->id && Setting::get('federation') ? Html::link(['rel' => 'alternate', 'type' => 'application/activity+json', 'href' => $page->idea->url(true)]) : null,
         Html::link(['rel' => 'manifest', 'href' => '/manifest']), (string) Setting::get('icon') === '' ? Html::link(['rel' => 'icon', 'type' => 'image/svg+xml', 'href' => '/icon.svg']) : null, Html::link(['rel' => 'icon', 'type' => 'image/png', 'sizes' => '64x64', 'href' => '/icon']), Html::link(['rel' => 'apple-touch-icon', 'href' => '/icon?size=180']),
         Html::link(['rel' => 'search', 'type' => 'application/opensearchdescription+xml', 'title' => $network, 'href' => '/opensearch']),
         Html::meta(['name' => 'theme-color', 'content' => $look['accent']]),
-        array_map(static fn ($name) => Html::link(['rel' => 'stylesheet', 'href' => Look::file("$name.css")]), ['base', 'frame', 'things', 'prose', 'view', 'forms', 'parts', 'inside']),
+        array_map(static fn ($name) => Html::link(['rel' => 'stylesheet', 'href' => Look::file("$name.css")]), ['base', 'frame', 'ideas', 'prose', 'view', 'forms', 'parts', 'inside']),
         Html::style(Html::raw(Look::variables($look))),
         Html::script(['type' => 'module', 'src' => Look::file('start.js')]),
         array_map(static fn ($one) => Html::script(['type' => 'application/ld+json'], Html::raw(json_encode(['@context' => 'https://schema.org'] + $one, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE))), $facts),

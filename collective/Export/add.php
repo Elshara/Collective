@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Writes something at the end of a file of the package that grows with each thing. A name that begins with a point is only a
+ * Writes something at the end of a file of the package that grows with each idea. A name that begins with a point is only a
  * note for later (see Export/part.php), and the name '' is the file itself, for formats that are no package.
  *
  *     $export = make('export', [], ada()); $export->add('a.txt', 'x'); $export->add('a.txt', 'y');

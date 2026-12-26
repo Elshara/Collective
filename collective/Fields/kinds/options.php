@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the kinds of things that people can post.
+ * Returns the kinds of ideas that people can post.
  *
  *     (new Field('offers', ['type' => 'kinds']))->options()['photo']  →  'Photos'
  */

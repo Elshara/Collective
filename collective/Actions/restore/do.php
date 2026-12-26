@@ -2,15 +2,15 @@
 namespace Collective;
 
 /**
- * Shows a thing again.
+ * Shows an idea again.
  *
  *     $post = make('post', ['state' => 'draft'], ada());
  *     Action::run('delete', $post, [], ada()); Action::run('restore', $post, [], ada());
  *     [$post->state, $post->deleted]  →  ['draft', null]
  */
-return function (Thing $thing): void {
-    $thing->state = in_array($thing->before, ['draft', 'waiting', 'scheduled'], true) ? $thing->before : 'public';
-    $thing->before = $thing->deleted = $thing->by = $thing->why = null;
-    $thing->save();
-    foreach (array_unique([$thing->parent, $thing->root]) as $id) { if ($id) { Thing::get($id)?->recount(); } }
+return function (Idea $idea): void {
+    $idea->state = in_array($idea->before, ['draft', 'waiting', 'scheduled'], true) ? $idea->before : 'public';
+    $idea->before = $idea->deleted = $idea->by = $idea->why = null;
+    $idea->save();
+    foreach (array_unique([$idea->parent, $idea->root]) as $id) { if ($id) { Idea::get($id)?->recount(); } }
 };

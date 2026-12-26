@@ -7,7 +7,7 @@ namespace Collective;
  *     $post = make('post', ['pinned' => 1]); Person::current(ben()); Link::add(ben()->id, 'saves', $post->id);
  *     [Action::isOn(Actions::get('save'), $post), Action::isOn(Actions::get('like'), $post), Action::isOn(Actions::get('pin'), $post)]  →  [true, false, true]
  */
-return function (Word $action, Thing $thing, ?Person $person = null): bool {
-    if ($action->switch) { return (bool) $thing->{$action->switch}; }
-    return $action->relation && Link::exists(($person ?? Person::current())->id, (string) $action->relation, $thing->id);
+return function (Word $action, Idea $idea, ?Person $person = null): bool {
+    if ($action->switch) { return (bool) $idea->{$action->switch}; }
+    return $action->relation && Link::exists(($person ?? Person::current())->id, (string) $action->relation, $idea->id);
 };

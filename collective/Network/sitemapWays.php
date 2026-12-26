@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Lists the pages that lead to the things: the main page and the lists.
+ * Lists the pages that lead to the ideas: the main page and the lists.
  *
  *     str_contains(Network::sitemapWays(), '<loc>https://network.example/photos</loc>')  →  true
  */

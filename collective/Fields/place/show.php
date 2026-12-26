@@ -1,2 +1,2 @@
 <?php
-return Collective\Fields::get('thing')->part('show');
+return Collective\Fields::get('idea')->part('show');

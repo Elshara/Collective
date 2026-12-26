@@ -7,10 +7,10 @@ namespace Collective;
  *
  *     $eve = Account::make(['email' => 'eve@example.com', 'password' => 'violets and roses', 'title' => 'Eve']); $post = make('post', [], $eve);
  *     Action::run('delete_account', null, ['password' => 'violets and roses', 'posts' => 'keep', 'sure' => '1'], $eve)->isGood()  →  true
- *     [Account::find('eve'), Thing::called('person', 'eve'), Thing::get($post->id)->person]  →  [null, null, 0]
+ *     [Account::find('eve'), Idea::called('person', 'eve'), Idea::get($post->id)->person]  →  [null, null, 0]
  *     $fay = Account::make(['email' => 'fay@example.com', 'password' => 'violets and roses', 'title' => 'Fay']); $post = make('post', [], $fay);
  *     Action::run('delete_account', null, ['password' => 'violets and roses', 'posts' => 'erase', 'sure' => '1'], $fay);
- *     Thing::get($post->id)  →  null
+ *     Idea::get($post->id)  →  null
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
     Account::prove($person, (string) $values['password']);

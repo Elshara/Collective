@@ -3,7 +3,7 @@ namespace Collective;
 
 /**
  * Returns the person under whose name something is taken over, or null if it is left out. Members import only what is theirs;
- * administrators choose what becomes of the things of others.
+ * administrators choose what becomes of the ideas of others.
  *
  *     $import = make('import', ['site' => 'old.example', 'options' => ['mine' => ['ada l.']]], ada());
  *     [$import->writer(null)->name, $import->writer(['title' => 'Ada L.'])->name, $import->writer(['title' => 'Ben']), $import->writer(['title' => 'X', 'isMe' => true])->name]  →  ['ada', 'ada', null, 'ada']

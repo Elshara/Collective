@@ -3,14 +3,14 @@ namespace Collective;
 
 /**
  * A folder of words, such as Kinds, Fields or Actions: what exists of something. A word is an array of facts in a file of
- * its own; owners and members can add words on the screen, which are kept as things.
+ * its own; owners and members can add words on the screen, which are kept as ideas.
  */
 abstract class Words {
 
-    /** Kind of the things with which people add words to this folder, or null if only programmers can add some */
+    /** Kind of the ideas with which people add words to this folder, or null if only programmers can add some */
     const MADE = null;
 
-    /** Kinds of all things that are words */
+    /** Kinds of all ideas that are words */
     const KINDS = ['kind', 'role', 'action', 'measure', 'reaction', 'view', 'automation', 'template', 'outlet'];
 
     private static array $words = [];
@@ -52,11 +52,11 @@ abstract class Words {
     /** Forgets the words that have been read, after somebody has added or changed one. */
     public static function forget(): void {
         self::$words = [];
-        Thing::words('', true);
+        Idea::words('', true);
     }
 
     /** Returns the facts of the words that people have added: name => facts. */
     private static function made(): array {
-        return static::MADE === null ? [] : Thing::words(static::MADE);
+        return static::MADE === null ? [] : Idea::words(static::MADE);
     }
 }

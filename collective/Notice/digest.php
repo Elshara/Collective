@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     $post = make('post', ['title' => 'Roses'], ada()); Action::run('like', $post, [], ben()); Action::run('follow', ada(), [], ben());
  *     Notice::digest(ada())  →  2
- *     Db::value('SELECT subject FROM {mail_queue} ORDER BY id DESC LIMIT 1')  →  '2 things are new for you'
+ *     Db::value('SELECT subject FROM {mail_queue} ORDER BY id DESC LIMIT 1')  →  '2 pieces of news for you'
  *     Notice::digest(ada())  →  0
  */
 return function (Person $person): int {
@@ -25,7 +25,7 @@ return function (Person $person): int {
         $lines = array_map(static fn ($row) => Html::a((string) Notice::text($row), ['href' => Request::origin() . Notice::url($row), 'style' => 'color:inherit']), array_slice($rows, 0, 25));
         if (count($rows) > 25) { $lines[] = Text::count(count($rows) - 25, 'And one more', 'And {n} more'); }
         $lines[] = Html::small(Html::a(t('No daily e-mails'), ['href' => $end, 'style' => 'color:#666']), ' · ', Html::a(t('Choose what you hear about'), ['href' => Request::origin() . '/settings/notices', 'style' => 'color:#666']));
-        Account::letter($account['email'], Text::count(count($rows), 'One thing is new for you', '{n} things are new for you'), $lines, t('Have a look'), Request::origin() . '/notices', ['unsubscribeUrl' => $end]);
+        Account::letter($account['email'], Text::count(count($rows), 'One piece of news for you', '{n} pieces of news for you'), $lines, t('Have a look'), Request::origin() . '/notices', ['unsubscribeUrl' => $end]);
     } finally { Person::current($before[0]); Text::language($before[1]); }
     return count($rows);
 };

@@ -4,6 +4,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **It starts with an idea**: the base word of the whole network, on the screen, in the code and in the documentation, is
+  now "idea". The plan has a new part about names, questions and directions.
 * **Everything can be in anything**: a photo in an album, the album on a comment, a folder in a folder, a post on somebody's
   page. What is inside follows the outside, however deep: who may see it, in which space it is, and whether it can be seen
   at all. When a space becomes private, everything in it does; when a post is deleted, so are its answers and albums, until
@@ -36,7 +38,7 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 25 December 2026
 
-* **The new edition begins**: things, people, links, fields, permissions, search, pages, lists, accounts, looks, the
+* **The new edition begins**: ideas, people, links, fields, permissions, search, pages, lists, accounts, looks, the
   manager, history with undo, notices, settings, live updates.
 * **The edition of 2008 runs again**: ported to PHP 8, without the platform it was made for. Flash and Java have been
   replaced by what browsers can do today; every form works without JavaScript; e-mail, invitations, search, feeds,

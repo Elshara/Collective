@@ -6,10 +6,10 @@ import t from './t.js';
 
 export default function shortcuts() {
   if (document.body.dataset.shortcuts === 'off') return;
-  const things = () => [...document.querySelectorAll('#main [data-items] > *')].filter(one => one.offsetParent);
+  const ideas = () => [...document.querySelectorAll('#main [data-items] > *')].filter(one => one.offsetParent);
   let at = -1;
   const step = by => {
-    const all = things();
+    const all = ideas();
     if (!all.length) return;
     at = Math.max(0, Math.min(all.length - 1, at + by));
     const link = all[at].querySelector('h2 a, h3 a, .title, a[href]') ?? all[at];
@@ -21,7 +21,7 @@ export default function shortcuts() {
     n: [t('New'), () => document.querySelector('a[href^="/do/publish"]')?.click()],
     j: [t('Next in the list'), () => step(1)],
     k: [t('Previous in the list'), () => step(-1)],
-    l: [t('Like'), () => (things()[at] ?? document).querySelector('form[action="/do/like"] button')?.click()],
+    l: [t('Like'), () => (ideas()[at] ?? document).querySelector('form[action="/do/like"] button')?.click()],
     h: [t('Home'), () => { location.href = '/'; }],
     '?': [t('Show these keys'), () => open(make('div', {}, make('h2', {}, t('Keys')), make('dl', { class: 'keys' }, Object.entries(keys).map(([key, [title]]) => [make('dt', {}, make('kbd', {}, key)), make('dd', {}, title)]))))],
   };

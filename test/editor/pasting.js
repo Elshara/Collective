@@ -1,4 +1,4 @@
-// Things from the clipboard: plain text, formatted text, addresses, cells of a spreadsheet, and copies from the editor itself.
+// Ideas from the clipboard: plain text, formatted text, addresses, cells of a spreadsheet, and copies from the editor itself.
 module.exports = async ({ page, check, set, get }) => {
   const paste = async (what, { html = '', text = '' }, expected, before = '<p>[]<br></p>') => {
     await set(before);

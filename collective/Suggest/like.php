@@ -2,23 +2,23 @@
 namespace Collective;
 
 /**
- * Returns boxes with more of the kind that one is looking at: things with the same tags, and others by the same author.
+ * Returns boxes with more of the kind that one is looking at: ideas with the same tags, and others by the same author.
  *
  *     $one = make('photo', ['title' => 'Red roses', 'tags' => ['roses']], ada()); make('photo', ['title' => 'White roses', 'tags' => ['roses']], ben());
  *     str_contains((string) Html::join(Suggest::like($one)), 'White roses')  →  true
  */
-return function (Thing $thing): array {
+return function (Idea $idea): array {
     $boxes = [];
-    $seen = [$thing->id];
-    $tags = $thing->tags();
+    $seen = [$idea->id];
+    $tags = $idea->tags();
     $lists = [];
-    if ($tags) { $lists[t('More like this')] = Find::kind(array_unique([$thing->kind, 'article', 'post', 'topic']), ['where' => [['tags', 'in', $tags]], 'sort' => 'trending'])->things(6); }
-    if ($thing->person) { $lists[t('More by {name}', ['name' => $thing->author()->title])] = Find::kind($thing->kind, ['person' => $thing->person])->things(6); }
-    foreach ($lists as $title => $things) {
-        $things = array_slice(array_diff_key($things, array_flip($seen)), 0, 4, true);
-        if (! $things) { continue; }
-        array_push($seen, ...array_keys($things));
-        $boxes[] = Html::section(['class' => 'card'], Html::h2($title), $thing->word()->display === 'gallery' ? Displays::get('gallery')->show($things, new View([])) : Html::ul(['class' => 'lines'], array_map(static fn ($one) => Thing::line($one), $things)));
+    if ($tags) { $lists[t('More like this')] = Find::kind(array_unique([$idea->kind, 'article', 'post', 'topic']), ['where' => [['tags', 'in', $tags]], 'sort' => 'trending'])->ideas(6); }
+    if ($idea->person) { $lists[t('More by {name}', ['name' => $idea->author()->title])] = Find::kind($idea->kind, ['person' => $idea->person])->ideas(6); }
+    foreach ($lists as $title => $ideas) {
+        $ideas = array_slice(array_diff_key($ideas, array_flip($seen)), 0, 4, true);
+        if (! $ideas) { continue; }
+        array_push($seen, ...array_keys($ideas));
+        $boxes[] = Html::section(['class' => 'card'], Html::h2($title), $idea->word()->display === 'gallery' ? Displays::get('gallery')->show($ideas, new View([])) : Html::ul(['class' => 'lines'], array_map(static fn ($one) => Idea::line($one), $ideas)));
     }
     return $boxes;
 };

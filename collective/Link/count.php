@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns how many things are connected to a thing, by value: how many people have reacted, and how.
+ * Returns how many ideas are connected to an idea, by value: how many people have reacted, and how.
  *
  *     $post = make('post');
  *     Link::add(ada()->id, 'likes', $post->id, '👍'); Link::add(ben()->id, 'likes', $post->id, '👍'); Link::add(cora()->id, 'likes', $post->id, '🎉');

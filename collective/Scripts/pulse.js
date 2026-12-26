@@ -15,7 +15,7 @@ export default function pulse(element) {
     const fresh = page.getElementById(element.id);
     const isAtEnd = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
     for (const row of fresh?.children ?? []) {
-      const id = row.querySelector('[data-thing]')?.id;
+      const id = row.querySelector('[data-idea]')?.id;
       if (!id || document.getElementById(id)) continue;
       const own = document.importNode(row, true);
       element.append(own);
@@ -36,7 +36,7 @@ export default function pulse(element) {
     chat,
     page: () => refresh(),
     counts,
-    feed: () => { if (!element.firstChild) element.append(make('button', { type: 'button', class: 'main-button small-button new-things', onclick: async () => { await refresh(); scrollTo({ top: 0 }); } }, t('Something new'))); },
+    feed: () => { if (!element.firstChild) element.append(make('button', { type: 'button', class: 'main-button small-button new-ideas', onclick: async () => { await refresh(); scrollTo({ top: 0 }); } }, t('Something new'))); },
   }[kind];
   const listen = async () => {
     if (!element.isConnected) return;

@@ -2,8 +2,8 @@
 namespace Collective;
 
 /**
- * Returns the condition for what a person may see. It gives the same answer as $person->sees($thing), which decides for a
- * single thing.
+ * Returns the condition for what a person may see. It gives the same answer as $person->sees($idea), which decides for a
+ * single idea.
  *
  *     $mine = make('quote', ['text' => 'A', 'audience' => 'me'], ada()); $all = make('quote', ['text' => 'B'], ada()); $draft = make('quote', ['text' => 'C', 'state' => 'draft'], ada());
  *     $seen = fn ($person, $view = []) => Find::kind('quote', $view, $person)->ids();
@@ -17,13 +17,13 @@ return function (Find $find): array {
     $me = $person->id;
     $rank = $person->rank();
     $isModerator = in_array('moderator', $rank, true);
-    $states = array_values(array_intersect((array) ($find->view['states'] ?? ['public']), Thing::STATES));
+    $states = array_values(array_intersect((array) ($find->view['states'] ?? ['public']), Idea::STATES));
     if (! $states) { $states = ['public']; }
     if ($states !== ['public'] && ! $me) { $states = ['public']; }
     $now = time();
     $where = [count($states) === 1 ? 't.state = ?' : 't.state IN (' . Db::marks($states) . ')'];
     $values = $states;
-    $guided = static fn () => array_map('intval', array_merge(Db::column('SELECT target FROM {link} WHERE source = ? AND relation = \'member\' AND value IN (\'guide\', \'host\')', [$me]), Db::column('SELECT id FROM {thing} WHERE person = ? AND kind = \'space\'', [$me])));
+    $guided = static fn () => array_map('intval', array_merge(Db::column('SELECT target FROM {link} WHERE source = ? AND relation = \'member\' AND value IN (\'guide\', \'host\')', [$me]), Db::column('SELECT id FROM {idea} WHERE person = ? AND kind = \'space\'', [$me])));
     // What is not public is seen by its author, and by those who look after the network or the space
     $guide = $me && ! $isModerator ? $guided() : [];
     // Spaces that the person looks after, with everything that is in them, however deep
@@ -32,7 +32,7 @@ return function (Find $find): array {
         $written = '(SELECT target FROM {link} WHERE source = ? AND relation = \'writes\')';
         $keepers = ['t.person = ?', '(t.state = \'public\' AND t.published <= ?)', "(t.state IN ('draft', 'waiting', 'scheduled', 'away') AND t.id IN $written)"];
         array_push($values, $me, $now, $me);
-        if (in_array('away', $states, true)) { $keepers[] = "(t.state = 'away' AND (t.gate IN (SELECT id FROM {thing} WHERE person = ?) OR t.gate IN $written))"; array_push($values, $me, $me); }
+        if (in_array('away', $states, true)) { $keepers[] = "(t.state = 'away' AND (t.gate IN (SELECT id FROM {idea} WHERE person = ?) OR t.gate IN $written))"; array_push($values, $me, $me); }
         if ($isModerator) { $keepers[] = 't.state IN (\'waiting\', \'hidden\', \'scheduled\', \'deleted\', \'away\')'; }
         elseif ($guide) { $keepers[] = "(t.state IN ('waiting', 'hidden', 'scheduled', 'deleted', 'away') AND $within)"; array_push($values, ...$guide); }
         $where[] = '(' . implode(' OR ', $keepers) . ')';
@@ -51,9 +51,9 @@ return function (Find $find): array {
             $add('(t.audience = \'followers\' AND t.circle IN ' . $linked('follows') . ')', [$me]);
             // A space in a space can be found by the members of both
             $add('(t.audience = \'place\' AND (t.around IN ' . $linked('member') . ' OR t.around = t.id AND t.place IN ' . $linked('member') . '))', [$me, $me]);
-            // Bought is the thing itself, what decides about it, or what one of these is in: a course, for the files of a lesson
+            // Bought is the idea itself, what decides about it, or what one of these is in: a course, for the files of a lesson
             $bought = $linked('bought');
-            $add("(t.audience = 'buyers' AND (t.id IN $bought OR t.place IN $bought OR t.gate IN $bought OR t.gate IN (SELECT id FROM {thing} WHERE place IN $bought) OR t.circle IN " . $linked('supports') . '))', [$me, $me, $me, $me, $me]);
+            $add("(t.audience = 'buyers' AND (t.id IN $bought OR t.place IN $bought OR t.gate IN $bought OR t.gate IN (SELECT id FROM {idea} WHERE place IN $bought) OR t.circle IN " . $linked('supports') . '))', [$me, $me, $me, $me, $me]);
         }
         $invited = '(SELECT source FROM {link} WHERE target = ? AND relation = \'invites\')';
         $add("(t.audience IN ('people', 'me') AND (t.id IN $invited OR t.gate IN $invited))", [$me, $me]);
@@ -75,7 +75,7 @@ return function (Find $find): array {
         foreach (Rule::all()[$role]['see'] ?? [] as $kind => $verdict) {
             if ($verdict !== 'never') { continue; }
             // Whoever may not see articles does not see what others say about one, or what is in it
-            $where[] = '(' . ($kind === '*' ? '' : 't.kind <> ? AND NOT EXISTS (SELECT 1 FROM {thing} h WHERE h.id IN (t.gate, t.root, t.place) AND h.kind = ?) OR ') . 't.person = ?' . ($guide ? " OR $within" : '') . ')';
+            $where[] = '(' . ($kind === '*' ? '' : 't.kind <> ? AND NOT EXISTS (SELECT 1 FROM {idea} h WHERE h.id IN (t.gate, t.root, t.place) AND h.kind = ?) OR ') . 't.person = ?' . ($guide ? " OR $within" : '') . ')';
             if ($kind !== '*') { array_push($values, $kind, $kind); }
             array_push($values, $me ?: -1, ...$guide);
         }

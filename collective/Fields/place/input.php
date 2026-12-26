@@ -11,7 +11,7 @@ namespace Collective;
  */
 return function (Field $field, mixed $value, string $name, array $attributes = []): Html {
     $options = $field->options();
-    $now = is_numeric($value) && (int) $value ? Thing::get((int) $value) : null;
+    $now = is_numeric($value) && (int) $value ? Idea::get((int) $value) : null;
     if ($field->grows) {
         $list = ($attributes['id'] ?? Field::id($name)) . '-list';
         unset($options['']);

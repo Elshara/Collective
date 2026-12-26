@@ -7,6 +7,6 @@ namespace Collective;
  *     $post = make('post', [], ada()); Action::run('lock', $post, [], ada());
  *     Action::run('reply', $post, ['text' => 'x'], ben())->isGood()  →  false
  */
-return function (Thing $thing, array $values): void {
-    $thing->locked = match ($values['state'] ?? '') { 'on' => true, 'off' => null, default => $thing->locked ? null : true };
+return function (Idea $idea, array $values): void {
+    $idea->locked = match ($values['state'] ?? '') { 'on' => true, 'off' => null, default => $idea->locked ? null : true };
 };

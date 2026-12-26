@@ -10,7 +10,7 @@ namespace Collective;
  *     $html = (string) $event->word()->inside($event);
  *     [str_contains($html, 'value="yes" aria-pressed="true"'), str_contains($html, '3 people come')]  →  [true, true]
  */
-return function (Thing $event, bool $isWhole = false): Html {
+return function (Idea $event, bool $isWhole = false): Html {
     $person = Person::current();
     $kind = $event->word();
     $mine = $person->id ? Link::value($person->id, 'attends', $event->id) : null;
@@ -25,7 +25,7 @@ return function (Thing $event, bool $isWhole = false): Html {
     $isListed = $kind->showsGuests($event, $person);
     return Html::join([$form,
         $mine === 'yes' && $form ? Html::p(['class' => 'small'], $number ? Text::count($number, 'You bring one person along.', 'You bring {n} people along.') . ' ' : null, Html::a($number ? t('Change') : t('Do you bring somebody along?'), ['href' => "/do/attend?about=$event->id&value=yes", 'data-does' => 'ask', 'rel' => 'nofollow'])) : null,
-        Html::div(['class' => 'row small'], $isListed && $coming ? Thing::faces(Link::sources($event->id, 'attends', 8, 'yes'), $text, $event->url() . '#guests') : ($text !== '' ? Html::span($text) : null),
+        Html::div(['class' => 'row small'], $isListed && $coming ? Idea::faces(Link::sources($event->id, 'attends', 8, 'yes'), $text, $event->url() . '#guests') : ($text !== '' ? Html::span($text) : null),
             $free !== null && (! $event->ends || $event->ends > time()) ? Html::span($free ? Text::count($free, 'One place is free', '{n} places are free') : t('All places are taken'), ['class' => 'muted']) : null,
             $event->time ? Html::a(['href' => $event->url() . '.ics', 'class' => 'button plain small-button', 'download' => true], Icon::show('calendar-plus'), t('Into my calendar')) : null)]);
 };

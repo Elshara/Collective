@@ -5,9 +5,9 @@ namespace Collective;
  * Makes an account for somebody in the archive. Whoever has one here already is recognised by the e-mail address, and
  * somebody without an address stays known by name, as a person of the old place.
  *
- *     $import = Thing::make('import', ['format' => 'json', 'site' => 'old.example', 'options' => []], cora())->save();
+ *     $import = Idea::make('import', ['format' => 'json', 'site' => 'old.example', 'options' => []], cora())->save();
  *     $import->member(['id' => 5, 'title' => 'Dina', 'name' => 'dina', 'email' => 'dina@example.com', 'values' => ['pronouns' => 'she/her'], 'published' => 86400])  →  'made'
- *     $dina = Thing::called('person', 'dina');
+ *     $dina = Idea::called('person', 'dina');
  *     [$dina->title, $dina->pronouns, $dina->published, $import->earlier('person 5')->id === $dina->id]  →  ['Dina', 'she/her', 86400, true]
  *     $import->member(['id' => 6, 'title' => 'Dina again', 'email' => 'dina@example.com'])  →  'same'
  *     $import->member(['id' => 7, 'title' => 'Emil', 'name' => 'emil', 'url' => 'https://old.example/@emil'])  →  'made'
@@ -19,7 +19,7 @@ return function (Import $import, array $record): string {
     $email = mb_strtolower(trim((string) ($record['email'] ?? $record['person']['email'] ?? '')));
     $title = Input::clean((string) ($record['title'] ?? '')) ?: (string) strstr($email, '@', true);
     $id = (string) ($record['id'] ?? '');
-    // The keys by which the person's things, and links to the old profile, find them
+    // The keys by which the person's ideas, and links to the old profile, find them
     $know = static function (Person $person) use ($import, $record, $id): void {
         $keys = $id === '' ? [] : [$import->key("person $id"), ...($import->format === 'json' ? [$import->key($id)] : [])];
         if (preg_match('~^https?://[^/]+(/.+)$~', (string) ($record['url'] ?? ''), $match)) { array_push($keys, Import::was($match[0]), Import::was($match[1])); }

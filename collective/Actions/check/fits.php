@@ -6,4 +6,4 @@ namespace Collective;
  *
  *     Action::fits(Actions::get('check'), make('lesson'), ben())  →  false
  */
-return fn (Thing $thing, Person $person): bool => (bool) $thing->questions();
+return fn (Idea $idea, Person $person): bool => (bool) $idea->questions();

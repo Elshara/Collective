@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Something that takes longer than a page may take: an import, a copy to take along. It is a thing of its own, so that
+ * Something that takes longer than a page may take: an import, a copy to take along. It is an idea of its own, so that
  * people can see how far it is, pause it, go on, and find it again. Each word in PASSES is a function that gets the moment
  * at which it has to stop, and returns whether it is through; it remembers by itself where it has stopped. The page that
  * is open does the work slice by slice (Scripts/carry.js), and without the page the jobs of the network (Jobs/work.php).
@@ -13,7 +13,7 @@ namespace Collective;
  *     every, next      how often it is done anew, and when
  *     remarks          what did not work
  */
-abstract class Work extends Thing {
+abstract class Work extends Idea {
 
     /** What is done one after the other */
     const PASSES = [];

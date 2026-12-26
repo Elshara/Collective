@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-/** A table with columns that can be sorted, for looking after many things. */
+/** A table with columns that can be sorted, for looking after many ideas. */
 return ['title' => 'Table', 'icon' => 'table', 'order' => 8,
-    'show' => static function (array $things, View $view): Html {
+    'show' => static function (array $ideas, View $view): Html {
         $columns = View::columns($view);
         $isBulk = ! empty($view->facts['bulk']);
         $sort = (string) ($view->find->view['sort'] ?? 'newest');
@@ -15,6 +15,6 @@ return ['title' => 'Table', 'icon' => 'table', 'order' => 8,
         };
         return Html::div(['class' => 'sheet', 'tabindex' => '0', 'role' => 'region', 'aria-label' => $view->facts['title'] ?? t('Table')], Html::table(
             Html::thead(Html::tr($isBulk ? Html::th(Html::span(t('Mark'), ['class' => 'only-heard']), ['class' => 'check', 'scope' => 'col']) : null, array_map($title, array_keys($columns), $columns))),
-            Html::tbody(['data-items' => true], array_map(static fn ($thing) => Html::tr(['data-thing' => $thing->id], $isBulk ? Html::td(['class' => 'check'], Html::input(['type' => 'checkbox', 'name' => 'about[]', 'value' => $thing->id, 'aria-label' => t('Mark {title}', ['title' => $thing->headline(60)])])) : null,
-                array_map(static fn ($column) => Html::td(($column['show'])($thing), ['class' => $column['class']]), $columns)), $things))));
+            Html::tbody(['data-items' => true], array_map(static fn ($idea) => Html::tr(['data-idea' => $idea->id], $isBulk ? Html::td(['class' => 'check'], Html::input(['type' => 'checkbox', 'name' => 'about[]', 'value' => $idea->id, 'aria-label' => t('Mark {title}', ['title' => $idea->headline(60)])])) : null,
+                array_map(static fn ($column) => Html::td(($column['show'])($idea), ['class' => $column['class']]), $columns)), $ideas))));
     }];

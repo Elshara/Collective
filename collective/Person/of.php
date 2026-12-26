@@ -10,13 +10,13 @@ namespace Collective;
  *     Person::of('nobody-at-all')  →  null
  */
 return function (string $account): ?Person {
-    $person = Thing::called('person', $account);
+    $person = Idea::called('person', $account);
     if ($person instanceof Person) { return $person; }
     $row = Db::row('SELECT * FROM {account} WHERE screen_name = ?', [$account]);
     if (! $row) { return null; }
     Db::lock("person $account", 10);
     try {
-        $person = Thing::called('person', $row['screen_name']) ?? Thing::make('person', ['name' => $row['screen_name'], 'title' => trim((string) $row['full_name']) ?: $row['screen_name'],
+        $person = Idea::called('person', $row['screen_name']) ?? Idea::make('person', ['name' => $row['screen_name'], 'title' => trim((string) $row['full_name']) ?: $row['screen_name'],
                 'picture' => (string) $row['picture'], 'text' => nl2br(htmlspecialchars((string) $row['description']), false), 'city' => (string) $row['location'], 'country' => $row['country'],
                 'created' => (int) $row['created'], 'published' => (int) $row['created'], 'active' => (int) $row['last_seen']], Person::guest())->save();
     } finally {

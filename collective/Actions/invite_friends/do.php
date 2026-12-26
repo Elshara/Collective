@@ -11,7 +11,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     preg_match_all('/[^\s,;<>"\']+@[^\s,;<>"\']+\.[^\s,;<>"\']+/', (string) $values['emails'], $found);
     $emails = array_slice(array_unique(array_filter(array_map('mb_strtolower', $found[0]), static fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)), 0, 50);
     if (! $emails) { throw new Problem(t('There is no e-mail address among them.'), 'emails'); }
-    $space = ! empty($values['place']) ? Thing::get((int) $values['place']) : null;
+    $space = ! empty($values['place']) ? Idea::get((int) $values['place']) : null;
     if ($space && (! $space instanceof Space || ! $person->may('invite', $space))) { throw new Problem(t('You are not allowed to invite people there.'), '', 403); }
     $link = Invitation::make($person, $space);
     $name = $space ? $space->title : (string) Setting::get('name');

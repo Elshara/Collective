@@ -5,7 +5,7 @@ namespace Collective;
  * Takes over one file: from the archive, from the web, or from the text it came with. It is checked like every other file.
  * Returns what a field remembers about it, or null; then the remarks say why.
  *
- *     $import = Thing::make('import', [], ada()); $import->archive = archive(['img/red.png' => file_get_contents(picture()), 'x' => '']);
+ *     $import = Idea::make('import', [], ada()); $import->archive = archive(['img/red.png' => file_get_contents(picture()), 'x' => '']);
  *     $file = $import->file(['source' => 'img/red.png', 'alt' => 'A rose']);
  *     [$file['name'], $file['alt'], $file['type']]  →  ['red.png', 'A rose', 'image/png']
  *     $import->file(['source' => '../img/red.png'], 'posts')['id'] === $file['id']  →  true

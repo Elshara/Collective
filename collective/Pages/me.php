@@ -19,7 +19,7 @@ return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'who' => 
     ];
     if (! isset($views[$tab])) { throw new Problem(t('This page does not exist.'), '', 404); }
     if ($tab === '') {
-        $states = Db::pairs('SELECT state, COUNT(*) FROM {thing} WHERE person = ? AND parent = 0 AND kind IN (' . Db::marks(array_keys(Kind::used())) . ') GROUP BY state', [$person->id, ...array_keys(Kind::used())]);
+        $states = Db::pairs('SELECT state, COUNT(*) FROM {idea} WHERE person = ? AND parent = 0 AND kind IN (' . Db::marks(array_keys(Kind::used())) . ') GROUP BY state', [$person->id, ...array_keys(Kind::used())]);
         $numbers = Html::div(['class' => 'numbers-row'], array_map(static fn ($state) => empty($states[$state]) && $state !== 'public' ? null : Html::a(Html::b(Text::number((int) ($states[$state] ?? 0))), Html::small(View::nameOf('state', $state)), ['class' => 'number-tile', 'href' => "/me?states%5B%5D=$state"]), $all));
         $page->buttons[] = Html::a(['href' => '/import', 'class' => 'button plain'], Icon::show('upload'), t('Import')); $page->buttons[] = Html::a(['href' => '/export', 'class' => 'button plain'], Icon::show('download'), t('Export'));
     }

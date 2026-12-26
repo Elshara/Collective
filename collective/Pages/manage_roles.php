@@ -6,12 +6,12 @@ return ['title' => 'Roles', 'about' => 'Groups of people with the same permissio
     $page->trail = ['/manage' => t('Manage')];
     $page->buttons = [Html::a(['href' => '/do/publish?kind=role', 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New role'))];
     $count = static fn (string $name) => match ($name) {
-        'visitor' => null, 'member' => (int) Db::value('SELECT COUNT(*) FROM {thing} WHERE kind = \'person\' AND origin = \'\' AND state = \'public\''),
-        'moderator', 'administrator' => (int) Db::value('SELECT COUNT(*) FROM {thing_value} v JOIN {thing} t ON t.id = v.thing WHERE t.kind = \'person\' AND v.field = \'role\' AND v.text = ?', [$name]),
-        default => (int) Db::value('SELECT COUNT(*) FROM {thing_value} v JOIN {thing} t ON t.id = v.thing WHERE t.kind = \'person\' AND v.field = \'groups\' AND v.text = ?', [$name]),
+        'visitor' => null, 'member' => (int) Db::value('SELECT COUNT(*) FROM {idea} WHERE kind = \'person\' AND origin = \'\' AND state = \'public\''),
+        'moderator', 'administrator' => (int) Db::value('SELECT COUNT(*) FROM {idea_value} v JOIN {idea} t ON t.id = v.idea WHERE t.kind = \'person\' AND v.field = \'role\' AND v.text = ?', [$name]),
+        default => (int) Db::value('SELECT COUNT(*) FROM {idea_value} v JOIN {idea} t ON t.id = v.idea WHERE t.kind = \'person\' AND v.field = \'groups\' AND v.text = ?', [$name]),
     };
     $made = [];
-    foreach (Find::kind('role', ['states' => ['public']])->things(200) as $thing) { $made[$thing->name ?: Text::slug($thing->title)] = $thing; }
+    foreach (Find::kind('role', ['states' => ['public']])->ideas(200) as $idea) { $made[$idea->name ?: Text::slug($idea->title)] = $idea; }
     $general = $relative = [];
     foreach (Rule::roles() as $name => $title) {
         $role = Roles::get($name);

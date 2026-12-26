@@ -9,6 +9,6 @@ namespace Collective;
  *     Link::add($closed->id, 'invites', ben()->id);
  *     Action::fits(Actions::get('join'), $closed, ben())  →  true
  */
-return function (Thing $thing, Person $person): bool {
-    return $thing instanceof Space && $thing->roleOf($person) === null && ($thing->joining !== 'invite' || Link::exists($thing->id, 'invites', $person->id));
+return function (Idea $idea, Person $person): bool {
+    return $idea instanceof Space && $idea->roleOf($person) === null && ($idea->joining !== 'invite' || Link::exists($idea->id, 'invites', $person->id));
 };

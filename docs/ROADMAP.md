@@ -9,7 +9,7 @@ Two rules hold for everything below:
 
 * **Simple first, everything underneath.** Each page shows what most people need. "More" opens the rest in the same
   place, with the same lists, menus and forms everywhere.
-* **One way for all.** What a person can do with a button can also be done to many things at once, by an automation, by a
+* **One way for all.** What a person can do with a button can also be done to many ideas at once, by an automation, by a
   program over the API and by the assistant. All of them ask the same permissions and leave the same traces in the history.
 
 ## The heart: everything is a module, and one builder changes them all
@@ -25,15 +25,15 @@ it comes before the features further down, because each of those is made of modu
 * **Areas.** Modules live in areas: above, below, beside and inside of everything. A module can have areas of its own, so
   they nest as deep as somebody likes. An area can repeat: the look of one entry is drawn once, and the area shows it for
   every entry of a list. An area can be left open for others: what may go there, who may put it there, how much of it.
-* **Everywhere.** For the whole network, a sort of page, all things of a kind, one space, one person, or this single page.
+* **Everywhere.** For the whole network, a sort of page, all ideas of a kind, one space, one person, or this single page.
   What is closer wins, and "back to what it was" is always one click away.
 * **One editor with six sides:** contents, structure (HTML and attributes), look (CSS, for each size of screen), behaviour
   (what happens on a click, on a condition, at a time), settings (who, when, how often), and how it is found. By hand with
   mouse or keyboard, as code, or by saying what is wanted. All ways change the same data, so one can switch at any time.
 * **Parts belong to people.** Any module can become an entry of its own in its maker's profile, with versions, rights,
   co-authors, reactions and comments. Elsewhere it is placed as a reference that changes along, or as a copy that names the
-  original. The profile is the place where all of somebody's things live; the main page shows what has been published.
-* **By itself.** While somebody writes, the builder puts things into place: an address becomes a preview, several pictures
+  original. The profile is the place where all of somebody's ideas live; the main page shows what has been published.
+* **By itself.** While somebody writes, the builder puts everything into place: an address becomes a preview, several pictures
   become a gallery, a date with a place becomes an event if one agrees. Sections, order and spacing follow rules for good
   reading, which every look and every person can change.
 * **Found everywhere.** Every place that search engines, directories, previews, feeds, other networks and assistants read
@@ -50,6 +50,52 @@ it comes before the features further down, because each of those is made of modu
   change or switch off. Nothing is shared and nobody is told anything until the people concerned agree.
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
+
+## The language: names, questions and directions
+
+A network feels like one's own when it speaks one's own language: when members are called neighbours, photos are called
+finds, and "share" says what it means there. So names are not written into pages, but looked up, in every form in which
+a sentence needs them. All of it is 🧭 (46); the base word is already the one that people see: an **idea**.
+
+* **It starts with an idea.** Whatever somebody makes is an idea first. What is attached to it makes it what it is:
+
+  | Attached | It becomes | Also called | What it can do from then on |
+  |---|---|---|---|
+  | somebody who can sign in or be written to | a person | people, profiles, members | follow, invite, write to, appoint |
+  | a spot on the map | a place | places, locations, areas | find nearby, visit, show on a map |
+  | a time | an event | events, activities, gatherings | attend, be reminded, repeat, put into a calendar |
+  | an owner, a price, a number of pieces | a belonging | belongings, items, goods | lend, give, sell, collect |
+  | steps and an end | a project | projects, plans, undertakings | tick off, help, celebrate |
+  | other ideas | a list | albums, folders, collections | add, sort, split, merge |
+
+  These are placeholders. They can be filled at once, later, or never; several can come together, as in a concert, which
+  has a time and a spot; and if one is taken away, the rest stays what it was.
+* **Every name in every form.** One, many, "a", "the", "no", a number of them; "list of people" as well as "people list";
+  what somebody has of them; for actions also doing, did, done, who does it, how often, and how to take it back; and all
+  other words for the same. The first name is enough: the others are derived from it and can be corrected. Buttons,
+  headings, menus, addresses, messages and the search are put together from these forms, so that a name that is changed
+  in one place has changed everywhere, separately for each language, in the editor or by saying so.
+* **Both directions.** Every connection can be read from both ends. *What Ada likes* and *who likes this photo*; *what is
+  in this list* and *in which lists this is*. Each end has its own names, its own list and its own address.
+* **Actions are more than buttons.** The same action is something to press, something to wait for (when somebody shares
+  …), something to filter by (what I have not shared yet), to sort and count by (shared most often), to group by, and a
+  list seen from both ends. It leads from somebody (the subject) to something (the object), and says what changes at
+  either end, so that one action can set off the next.
+* **The same questions for everything new**, whether it is a subject (who does something), an action (what is done), an
+  object (what it is done with), or a list of any of them:
+
+  1. What is it called, one of them and many of them?
+  2. Does it do something, is it something that is done, or is something done with it?
+  3. What is attached to it?
+  4. Who may make one, see it, change it, add to it?
+  5. What can be done with it, and what are these actions called here?
+  6. What happens then, to those who did it, to what it was done with, and to the lists they are in?
+  7. How are many of them found, filtered, sorted, grouped and shown?
+  8. Where does it belong, and what belongs to it?
+
+  They come as a form, as a guide that asks one after the other, or as a prompt, where a single sentence may answer
+  several at once: "Recipes with ingredients, a time and photos, that only members can add to." Nothing has to be
+  answered but the first.
 
 ## What should make it feel like home
 
@@ -135,13 +181,13 @@ very old devices do not know today's secure connections, and not every host stil
 | | |
 |---|---|
 | ✅ | One kind of list for everything: filter, sort, group, search, choose a display, save the result |
-| ✅ | Actions for one thing, for many, or for everything that a filter finds; large jobs go on in the background |
+| ✅ | Actions for one idea, for many, or for everything that a filter finds; large jobs go on in the background |
 | ✅ | Permissions for each action, each role and each kind of content, for the network and for each space |
 | ✅ | People: roles, invitations, approval, suspension until a date, reports, history of everything |
 | ✅ | Own kinds of content, reactions, roles, actions and views without code |
 | ✅ | Import and export of everything, as table, as data, as web page, as folders of texts and as e-book |
 | ✅ | A whole network can move: people, spaces, contents, memberships, likes, settings, own kinds; addresses stay the same |
-| 🧭 | **Everything can hold something** (45): every piece of content, every answer and every profile can have albums, folders and projects of its own attached, and those can hold others again, without limit. Whoever made a thing says who may attach something to it |
+| 🧭 | **Everything can hold something** (45): every piece of content, every answer and every profile can have albums, folders and projects of its own attached, and those can hold others again, without limit. Whoever made an idea says who may attach something to it |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |
 | 🧭 | **Queue** (36): send anything to the background, watch it, pause it, move it up, plan it, repeat it |
@@ -191,7 +237,7 @@ facts, a preview if the file contains one, and new versions by upload.
 | 🧭 | **Forum features** (30): boards in boards, sticky and closed topics, prefixes, quoting several answers, ranks, reputation, warnings with points, unread marks, who is online, word filter … |
 | 🧭 | **Wiki pages** (31): change every part, compare, suggest, discuss; guests may contribute with an account from elsewhere |
 | 🧭 | **Free layouts** (32): grid, columns, layers and shapes by dragging or by keyboard, for each size of screen (see "The heart") |
-| 🧭 | **Stages** (35): every thing, file, button or answer can be a place where somebody sets what happens, alone or making room for others |
+| 🧭 | **Stages** (35): every idea, file, button or answer can be a place where somebody sets what happens, alone or making room for others |
 | 🧭 | **Guides** (33) that show the way on the page itself, notice what is done, and can be left at any time |
 
 ## 8. Connections
@@ -259,14 +305,16 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Albums, folders and projects attached to everything; choosing the new edition in the installer
-2. The builder: modules, areas, parts, the panel "how it is found", and the query builder as its source of data
-3. Files of any kind, and modes for code
-4. Queue, automations, API and webhooks
-5. Fediverse and other networks
-6. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
-7. Money, updates, several networks, assistant, tools on demand
-8. Documentation for members, owners and builders; translations
-9. The last test: four living networks move in
+1. Every name in every form, connections with both directions; albums, folders and projects attached to everything
+2. Choosing the new edition in the installer
+3. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
+   builder as its source of data
+4. Files of any kind, and modes for code
+5. Queue, automations, API and webhooks
+6. Fediverse and other networks
+7. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
+8. Money, updates, several networks, assistant, tools on demand
+9. Documentation for members, owners and builders; translations
+10. The last test: four living networks move in
 
 The numbers in brackets are those of the list of tasks used while building.

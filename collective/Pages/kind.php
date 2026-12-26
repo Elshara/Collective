@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Things', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
+return ['title' => 'Ideas', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
     $kind = Kinds::get($page->rest[0]);
-    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => t((string) $kind->plural), 'about' => t('{things} on {network}', ['things' => t((string) $kind->plural), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
+    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => t((string) $kind->plural), 'about' => t('{ideas} on {network}', ['ideas' => t((string) $kind->plural), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
 }, 'show' => static function (Page $page): ?Html {
     $kind = Kinds::get($page->rest[0]);
     $person = Person::current();
@@ -20,7 +20,7 @@ return ['title' => 'Things', 'inner' => true, 'keep' => 60, 'view' => static fun
     // Only the plain list belongs into search engines, not each way of sorting it
     $page->isIndexed = ! array_diff_key($page->query, ['page' => 0]);
     $page->address = $view->address(['page' => $view->page > 1 ? $view->page : null, 'words' => null, 'sort' => null, 'where' => null, 'display' => null, 'group' => null]);
-    if ($person->may('publish', Thing::make($kind->name, [], $person))) { $page->buttons[] = Html::a(['href' => "/do/publish?kind=$kind->name", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New')); }
+    if ($person->may('publish', Idea::make($kind->name, [], $person))) { $page->buttons[] = Html::a(['href' => "/do/publish?kind=$kind->name", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New')); }
     if ($view->page === 1 && ! $view->chosen) { $page->beside = Suggest::around($kind); }
     return $view->show();
 }];

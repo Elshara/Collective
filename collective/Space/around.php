@@ -10,8 +10,8 @@ namespace Collective;
  *     Space::around($space)->id === $space->id  →  true
  *     Space::around(make('photo'))  →  null
  */
-return function (?Thing $thing): ?Space {
-    if (! $thing || $thing instanceof Space) { return $thing; }
-    foreach ($thing->above() as $one) { if ($one instanceof Space) { return $one; } }
+return function (?Idea $idea): ?Space {
+    if (! $idea || $idea instanceof Space) { return $idea; }
+    foreach ($idea->above() as $one) { if ($one instanceof Space) { return $one; } }
     return null;
 };

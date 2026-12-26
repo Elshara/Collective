@@ -18,7 +18,7 @@ return function (Archive $files): \Generator {
         $isPage = (bool) preg_match('/\.html?$/i', $name);
         $isPlain = (bool) preg_match('/\.txt$/i', $name);
         $parts = [$text];
-        // Several things in one file, as this network writes them
+        // Several ideas in one file, as this network writes them
         if (! $isPage && preg_match('/^---\n(?:[a-z]+: [^\n]*\n)*kind: /', $text)) { $parts = preg_split('/\n\n(?=---\n(?:title: "[^\n]*"\n)?kind: "\w+"\nurl: "https?:)/', $text); }
         foreach ($parts as $n => $text) {
             [$facts, $text] = $isPlain ? [[], $text] : $matter($text);
@@ -52,7 +52,7 @@ return function (Archive $files): \Generator {
             $url = $word($first($facts, 'url', 'canonical_url', 'canonicalurl', 'permalink', 'link'));
             $person = $word($first($facts, 'author', 'authors', 'by'));
             // A comment has no page of its own; its number is in the address
-            $mark = static fn (string $address): string => preg_match('~#(thing-\d+)$~D', $address, $match) ? $match[1] : $address;
+            $mark = static fn (string $address): string => preg_match('~#(idea-\d+)$~D', $address, $match) ? $match[1] : $address;
             if (isset($one['id'])) { $one['id'] = $mark($one['id']); }
             $folder = trim(dirname("/$name"), '/');
             $holds = $isOurs ? array_map(static fn ($path) => $places[$path = Formats::get('documents')->place((string) $path, $folder)] ?? $path, array_filter((array) ($facts['holds'] ?? []), 'is_string')) : [];

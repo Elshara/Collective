@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the numbers of all things that are connected to a thing, the newest connection first.
+ * Returns the numbers of all ideas that are connected to an idea, the newest connection first.
  *
  *     $post = make('post');
  *     Link::add(ada()->id, 'likes', $post->id, '👍'); Link::add(ben()->id, 'likes', $post->id, '🎉');

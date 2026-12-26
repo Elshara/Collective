@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the kinds of things that somebody may import: name => title. The rules of the network count here as well.
+ * Returns the kinds of ideas that somebody may import: name => title. The rules of the network count here as well.
  *
  *     $kinds = Import::kinds(ada());
  *     [isset($kinds['article']), isset($kinds['comment']), isset($kinds['space']), isset($kinds['job']), isset($kinds['person'])]  →  [true, true, true, false, false]
@@ -10,9 +10,9 @@ namespace Collective;
  */
 return static function (Person $person): array {
     $kinds = [];
-    foreach (Kind::used() as $name => $kind) { if ($person->may('publish', Thing::make($name, [], $person))) { $kinds[$name] = t((string) $kind->plural); } }
+    foreach (Kind::used() as $name => $kind) { if ($person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = t((string) $kind->plural); } }
     $kinds['comment'] = t((string) Kinds::get('comment')->plural);
-    if ($person->may('publish', Thing::make('space', [], $person))) { $kinds['space'] = t('Spaces'); }
+    if ($person->may('publish', Idea::make('space', [], $person))) { $kinds['space'] = t('Spaces'); }
     $kinds['profile'] = t('Take it over, where mine is empty');
     if (in_array('administrator', $person->rank(), true)) {
         $kinds['person'] = t('Members');

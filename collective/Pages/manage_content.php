@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Content', 'about' => 'Everything that has been posted: find it, change it, sort it, many things at once', 'icon' => 'files', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Content', 'order' => 10, 'show' => static function (Page $page): Html {
+return ['title' => 'Content', 'about' => 'Everything that has been posted: find it, change it, sort it, many ideas at once', 'icon' => 'files', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Content', 'order' => 10, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage' => t('Manage')];
     $kinds = array_keys(array_filter(Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true) || in_array($kind->name, ['comment', 'page'], true)));

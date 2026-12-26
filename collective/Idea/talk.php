@@ -1,0 +1,25 @@
+<?php
+namespace Collective;
+
+/**
+ * Shows the conversation about an idea: the comments, and a form for writing one.
+ *
+ *     $post = make('post'); make('comment', ['parent' => $post->id, 'text' => '<p>First</p>'], ben());
+ *     $html = (string) Idea::talk($post->recount());
+ *     [str_contains($html, 'One comment'), str_contains($html, '<p>First</p>'), str_contains($html, '/do/reply')]  →  [true, true, false]
+ *     Person::current(ada());
+ *     str_contains(Idea::talk($post), 'action="/do/reply"')  →  true
+ */
+return function (Idea $idea): Html {
+    $person = Person::current();
+    if (! $idea->word()->replies || $idea->state === 'draft') { return Html::raw(''); }
+    $sort = Input::text('sort') === 'best' || $idea->kind === 'question' && Input::text('sort') === '' ? 'best' : (Input::text('sort') === 'newest' ? 'newest' : 'oldest');
+    $view = new View(['kinds' => ['comment'], 'root' => $idea->id, 'answers' => true, 'sort' => $sort, 'display' => 'talk', 'size' => 100, 'bar' => false, 'id' => 'talk', 'title' => t('Comments'), 'states' => ['public', ...($person->may('approve', $idea) ? ['waiting'] : []), ...($idea->state === 'public' ? [] : ['away'])]], ['page' => Input::number('page', 1)], $idea->url());
+    $mayAnswer = Action::fits(Actions::get('reply'), $idea, $person);
+    return Html::section(['class' => 'card', 'id' => 'talk', 'aria-labelledby' => 'talk-title'],
+        Html::div(['class' => 'row'], Html::h2($idea->replies ? Text::count($idea->replies, 'One comment', '{n} comments') : t('Comments'), ['id' => 'talk-title', 'class' => 'grow']),
+            $idea->replies > 2 ? array_map(static fn ($id, $title) => Html::a($title, ['href' => $idea->url() . "?sort=$id#talk", 'class' => 'small', 'aria-current' => $id === $sort ? 'true' : null, 'rel' => 'nofollow']), ['oldest', 'newest', 'best'], [t('In order'), t('Newest first'), t('Best first')]) : null),
+        Html::div(['id' => "talk-$idea->id", 'data-talk' => $idea->id], $view->contents()),
+        $mayAnswer ? Action::form(Actions::get('reply'), [$idea], [], [], ['class' => 'reply-form', 'puts' => "#talk-$idea->id", 'avatar' => $person, 'id' => "reply-$idea->id"])
+            : ($idea->locked ? Html::p(['class' => 'muted'], Icon::show('lock'), ' ', t('This conversation is closed.')) : ($person->id ? Html::p(t('You cannot comment here.'), ['class' => 'muted']) : Html::p(Html::a(t('Sign in to join the conversation'), ['href' => '/sign-in?go=' . rawurlencode($idea->url() . '#talk'), 'class' => 'button'])))));
+};

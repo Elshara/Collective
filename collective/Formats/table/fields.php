@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns all that a column can stand for when things of a kind are imported: name => title, for a menu.
+ * Returns all that a column can stand for when ideas of a kind are imported: name => title, for a menu.
  *
  *     $fields = Formats::get('table')->fields('event');
  *     [$fields['title'], $fields['published'], $fields['time.from'], isset($fields['spot.latitude']), isset($fields['pinned'])]  →  ['Name', 'Date', 'When? Beginning', true, false]

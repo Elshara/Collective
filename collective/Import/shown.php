@@ -3,14 +3,14 @@ namespace Collective;
 
 /**
  * The page of an import: what was found and what is to become of it, then how the work goes on, and in the end everything
- * that has come, with all the actions for many things.
+ * that has come, with all the actions for many ideas.
  *
  *     Person::current(ada());
  *     $import = make('import')->bring([[archive(['a.md' => '# A'])->path, 'x.zip']])->look();
  *     $page = Page::find($import->url());
  *     [str_contains((string) $import->shown($page), 'name="as_article"'), $page->title]  →  [true, 'Texts · x.zip']
  *     $import->start(['kinds' => ['article' => 'article']])->work(5);
- *     str_contains((string) $import->shown($page), Thing::written('A')->url())  →  true
+ *     str_contains((string) $import->shown($page), Idea::written('A')->url())  →  true
  */
 return function (Import $import, Page $page): Html {
     $person = Person::current();
@@ -46,7 +46,7 @@ return function (Import $import, Page $page): Html {
         } catch (Problem $problem) { $parts[] = Html::p($problem->getMessage(), ['class' => 'card problem']); }
         if ($format && $format->takes) { $parts[] = Html::p(['class' => 'muted'], Icon::show($format->icon), ' ', t((string) $format->title), ': ', t((string) $format->takes)); }
     }
-    $kinds = Db::column('SELECT DISTINCT t.kind FROM {thing_value} v JOIN {thing} t ON t.id = v.thing WHERE v.field = \'came\' AND v.number = ? AND t.state <> \'deleted\'', [$import->id]);
+    $kinds = Db::column('SELECT DISTINCT t.kind FROM {idea_value} v JOIN {idea} t ON t.id = v.idea WHERE v.field = \'came\' AND v.number = ? AND t.state <> \'deleted\'', [$import->id]);
     if ($kinds && ! $isAsked && $import->stage !== 'running') {
         $parts[] = Html::h2(t('What has come'));
         $parts[] = (new View(['kinds' => $kinds, 'where' => [['came', 'is', $import->id]], 'answers' => in_array('comment', $kinds, true), 'states' => ['public', 'draft', 'waiting', 'scheduled', 'hidden'], 'display' => 'table', 'bulk' => true, 'columns' => ['title', 'kind', 'state', 'published', 'menu'], 'size' => 50, 'title' => t('What has come')], array_diff_key($page->query, ['anew' => 0]), $import->url()))->show();

@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     (new Field('mail', ['type' => 'email']))->show('a@b.example')  →  '<a href="mailto:a&#64;b.example">a&#64;b.example</a>'
  */
-return function (Field $field, mixed $value, ?Thing $thing = null): Html {
+return function (Field $field, mixed $value, ?Idea $idea = null): Html {
     return is_string($value) ? Html::raw(str_replace('@', '&#64;', (string) Html::a(['href' => "mailto:$value"], $value))) : Html::raw('');
 };

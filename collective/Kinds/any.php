@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Thing', 'plural' => 'Things', 'icon' => 'box', 'address' => 'things', 'prefix' => '', 'order' => 500, 'group' => 'content', 'on' => true,
+return ['title' => 'Idea', 'plural' => 'Ideas', 'icon' => 'box', 'address' => 'ideas', 'prefix' => '', 'order' => 500, 'group' => 'content', 'on' => true,
     'display' => 'cards', 'sort' => 'newest', 'replies' => true, 'reactions' => true, 'schema' => 'CreativeWork', 'activity' => 'Note',
     'fields' => [
         'title' => ['type' => 'line', 'title' => 'Title', 'most' => 250, 'column' => true, 'show' => 'none', 'order' => 1],

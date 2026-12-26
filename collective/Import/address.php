@@ -5,7 +5,7 @@ namespace Collective;
  * Finds out what an address in a text means: ['web' => address], ['file' => name in the archive], ['was' => a text in the
  * archive, or an address of the old place], or null if it is to stay as it is. $from: the address of the text itself.
  *
- *     $import = Thing::make('import', [], ada()); $import->archive = archive(['posts/a.md' => '', 'static/img/Red rose.jpg' => 'x']);
+ *     $import = Idea::make('import', [], ada()); $import->archive = archive(['posts/a.md' => '', 'static/img/Red rose.jpg' => 'x']);
  *     $import->address('../static/img/Red%20rose.jpg', 'posts')  →  ['file' => 'static/img/Red rose.jpg']
  *     $import->address('/img/Red rose.jpg?w=5', 'posts')  →  ['file' => 'static/img/Red rose.jpg']
  *     [$import->address('a.md#top', 'posts'), $import->address('//x.example/a'), $import->address('#top'), $import->address('mailto:a@x.example')]  →  [['was' => 'posts/a.md'], ['web' => 'https://x.example/a'], null, null]

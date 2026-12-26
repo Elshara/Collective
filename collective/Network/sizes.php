@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns how many things of each kind a person can find here: kind => number. It is counted roughly: what is only for some
+ * Returns how many ideas of each kind a person can find here: kind => number. It is counted roughly: what is only for some
  * people is left out.
  *
  *     make('photo'); make('photo', ['audience' => 'members']); make('photo', ['audience' => 'me']);
@@ -10,5 +10,5 @@ namespace Collective;
  */
 return function (Person $person): array {
     $audiences = $person->id ? ['everyone', 'members'] : ['everyone'];
-    return array_map('intval', Db::pairs('SELECT kind, COUNT(*) FROM {thing} WHERE state = \'public\' AND origin = \'\' AND audience IN (' . Db::marks($audiences) . ') GROUP BY kind', $audiences));
+    return array_map('intval', Db::pairs('SELECT kind, COUNT(*) FROM {idea} WHERE state = \'public\' AND origin = \'\' AND audience IN (' . Db::marks($audiences) . ') GROUP BY kind', $audiences));
 };

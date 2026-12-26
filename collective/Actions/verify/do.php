@@ -7,6 +7,6 @@ namespace Collective;
  *     Action::run('verify', ben(), [], cora());
  *     ben()->verified > 0  →  true
  */
-return function (Thing $thing, array $values): void {
-    $thing->verified = match ($values['state'] ?? '') { 'on' => time(), 'off' => null, default => $thing->verified ? null : time() };
+return function (Idea $idea, array $values): void {
+    $idea->verified = match ($values['state'] ?? '') { 'on' => time(), 'off' => null, default => $idea->verified ? null : time() };
 };

@@ -16,7 +16,7 @@ namespace Collective;
 return function (Field $field, mixed $sent, mixed $before = null): int {
     $text = is_scalar($sent) ? trim((string) $sent) : '';
     if ($text === '' || $text === '0') { return 0; }
-    $place = Thing::written($text);
+    $place = Idea::written($text);
     if (! $place || ! $place->holds() || ! Person::current()->sees($place)) { throw new Problem(t('This place was not found.'), $field->name); }
     if ($place->id === (int) $before) { return $place->id; }
     if ($field->of && ! $place->takes((string) $field->of)) { throw new Problem(t('“{place}” does not take this.', ['place' => $place->headline(60)]), $field->name); }

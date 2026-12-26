@@ -5,7 +5,7 @@ namespace Collective;
  * Returns what a record says about a person, as the values of a profile here.
  *
  *     $import = Import::open(cora(), ['web' => 'https://old.example/'])->set(['format' => 'json', 'options' => []]);  →  throws
- *     $import = Thing::make('import', ['format' => 'json', 'options' => ['files' => false]], cora());
+ *     $import = Idea::make('import', ['format' => 'json', 'options' => ['files' => false]], cora());
  *     $import->portrait(['text' => "I grow roses\n\nand bees", 'format' => 'plain', 'values' => ['pronouns' => 'she/her', 'country' => 'Italy', 'nonsense' => 1]])  →  ['pronouns' => 'she/her', 'country' => 'IT', 'text' => '<p>I grow roses</p><p>and bees</p>']
  */
 return function (Import $import, array $record): array {

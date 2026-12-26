@@ -17,7 +17,7 @@ export default function put(answer, form = null) {
     }
   }
   for (const id of answer.gone ?? []) {
-    for (const old of document.querySelectorAll(`[data-thing="${id}"]`)) {
+    for (const old of document.querySelectorAll(`[data-idea="${id}"]`)) {
       const whole = old.parentElement.matches('li') ? old.parentElement : old;
       whole.classList.add('is-leaving');
       setTimeout(() => whole.remove(), 220);

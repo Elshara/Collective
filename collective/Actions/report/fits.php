@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     [Action::fits(Actions::get('report'), make('post'), ben()), Action::fits(Actions::get('report'), make('post'), ada())]  →  [true, false]
  */
-return function (Thing $thing, Person $person): bool {
-    return $thing->person !== $person->id;
+return function (Idea $idea, Person $person): bool {
+    return $idea->person !== $person->id;
 };

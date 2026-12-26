@@ -6,7 +6,7 @@ namespace Collective;
  * changes are facts of the view, such as another size.
  *
  *     $photo = make('photo', ['title' => 'Roses']); make('post', ['title' => 'Slugs']);
- *     array_keys(Page::find('/photos')->view()->find->things())  →  [$photo->id]
+ *     array_keys(Page::find('/photos')->view()->find->ideas())  →  [$photo->id]
  *     Page::find('/photos', ['sort' => 'best'])->view(['size' => 5])->size()  →  5
  *     Page::find('/sign-in')->view()  →  null
  */

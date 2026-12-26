@@ -30,10 +30,10 @@ return function (Import $import, float $end): bool {
             if (! empty($record['holds']) && ! $import->round) {
                 $holder = $import->earlier((string) $record['id']);
                 foreach ($holder ? array_values((array) $record['holds']) : [] as $n => $id) {
-                    $thing = $import->earlier((string) $id);
-                    if (! $thing || $thing->came !== $import->id) { continue; }
-                    if ($holder->word()->collects_links) { Link::add($holder->id, 'holds', $thing->id, '', $n + 1); }
-                    elseif ($holder->takes($thing->kind) && $thing->place !== $holder->id) { $thing->place = $holder->id; $thing->position = $n + 1; if ($thing->audience === $holder->audience) { $thing->audience = ''; } $thing->save(); }
+                    $idea = $import->earlier((string) $id);
+                    if (! $idea || $idea->came !== $import->id) { continue; }
+                    if ($holder->word()->collects_links) { Link::add($holder->id, 'holds', $idea->id, '', $n + 1); }
+                    elseif ($holder->takes($idea->kind) && $idea->place !== $holder->id) { $idea->place = $holder->id; $idea->position = $n + 1; if ($idea->audience === $holder->audience) { $idea->audience = ''; } $idea->save(); }
                 }
                 if ($holder) { $import->touched[$holder->id] = true; }
             }
@@ -53,7 +53,7 @@ return function (Import $import, float $end): bool {
         if (! $import->joined) { $import->isLast = $isLast = true; }
         $import->joined = 0;
     }
-    // What is left answers something that is not in the archive: a comment by somebody else, or a thing
+    // What is left answers something that is not in the archive: a comment by somebody else, or an idea
     if ($waits = (int) ($import->counts['waits'] ?? 0)) { $import->count('waits', -$waits); $import->count('left', $waits); }
     return true;
 };

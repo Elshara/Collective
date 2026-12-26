@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Nothing that is sent counts; the value is calculated when the thing is saved.
+ * Nothing that is sent counts; the value is calculated when the idea is saved.
  *
  *     (new Field('total', ['type' => 'formula', 'formula' => '{a} * 2']))->read('99')  →  null
  */

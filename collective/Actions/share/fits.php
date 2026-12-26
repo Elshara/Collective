@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     [Action::fits(Actions::get('share'), make('post'), ben()), Action::fits(Actions::get('share'), make('post', ['audience' => 'followers']), ada())]  →  [true, false]
  */
-return function (Thing $thing, Person $person): bool {
-    return in_array($thing->audience, ['everyone', 'members'], true);
+return function (Idea $idea, Person $person): bool {
+    return in_array($idea->audience, ['everyone', 'members'], true);
 };

@@ -4,8 +4,8 @@ namespace Collective;
 /** An event that repeats moves on to its next date as soon as it is over. Everybody can answer anew. */
 return ['title' => 'Moves repeating events on to their next date', 'every' => 1800, 'do' => static function (array $data): void {
     $now = (int) ($data['now'] ?? time());
-    foreach (Db::column('SELECT t.id FROM {thing} t JOIN {thing_value} v ON v.thing = t.id AND v.field = \'repeats\' WHERE t.state = \'public\' AND t.ends > 0 AND t.ends < ? ORDER BY t.ends LIMIT 100', [$now]) as $id) {
-        $event = Thing::get((int) $id);
+    foreach (Db::column('SELECT t.id FROM {idea} t JOIN {idea_value} v ON v.idea = t.id AND v.field = \'repeats\' WHERE t.state = \'public\' AND t.ends > 0 AND t.ends < ? ORDER BY t.ends LIMIT 100', [$now]) as $id) {
+        $event = Idea::get((int) $id);
         $time = (array) $event->time;
         if (empty($time['from'])) { continue; }
         $first = (int) ($event->first ?: $time['from']);

@@ -12,8 +12,8 @@ final class Collective_Schema {
      * key(n) = short case-sensitive text that can be indexed, name(n) = the same but ignoring case,
      * text = up to 16 MB, blob = up to 16 MB of binary data.
      *
-     * Version 2 added the tables of the newer part in collective/: thing, thing_value, thing_search, link, history, notice.
-     * Version 3 added pass: devices that show notices, programs that may act for somebody, and other things that let something in.
+     * Version 2 added the tables of the newer part in collective/: idea, idea_value, idea_search, link, history, notice.
+     * Version 3 added pass: devices that show notices, programs that may act for somebody, and other ideas that let something in.
      *
      * Tables and columns that are missing are added by themselves. Nothing is ever removed.
      *
@@ -23,12 +23,12 @@ final class Collective_Schema {
     private static function tables(): array {
         return array(
             // The newer part (see docs/ARCHITECTURE.md): everything that people make, people themselves, spaces, tags ...
-            'thing' => array(
+            'idea' => array(
                 'columns' => array('id' => 'id', 'kind' => 'key(40)',
                         'person' => 'big', // who has made it
-                        'place' => 'big', // the space, album, folder, person or other thing it is in
+                        'place' => 'big', // the space, album, folder, person or other idea it is in
                         'around' => 'big', // the space in which it is, however deep
-                        'gate' => 'big', // the thing that decides who may see this one; 0 if it decides itself
+                        'gate' => 'big', // the idea that decides who may see this one; 0 if it decides itself
                         'parent' => 'big', 'root' => 'big', // what it answers, and where that conversation started
                         'circle' => 'big', // whose friends or followers may see it: the author of the root
                         'name' => 'name(190)', // its own address, such as "ada", "gardening" or "ada@other.example"
@@ -43,27 +43,27 @@ final class Collective_Schema {
                         'by_space' => 'around, state, published', 'by_gate' => 'gate',
                         'by_parent' => 'parent, state, published', 'by_root' => 'root', 'by_name' => 'name, kind', 'by_origin' => 'origin',
                         'by_date' => 'state, published', 'by_activity' => 'state, active', 'by_score' => 'state, score')),
-            // A copy of the values by which things can be filtered and sorted
-            'thing_value' => array(
-                'columns' => array('thing' => 'big', 'field' => 'key(60)', 'position' => 'big', 'text' => 'name(190)', 'number' => 'num'),
-                'primary' => 'thing, field, position',
+            // A copy of the values by which ideas can be filtered and sorted
+            'idea_value' => array(
+                'columns' => array('idea' => 'big', 'field' => 'key(60)', 'position' => 'big', 'text' => 'name(190)', 'number' => 'num'),
+                'primary' => 'idea, field, position',
                 'indexes' => array('by_text' => 'field, text', 'by_number' => 'field, number')),
-            'thing_search' => array(
-                'columns' => array('thing' => 'big', 'words' => 'text'),
-                'primary' => 'thing',
+            'idea_search' => array(
+                'columns' => array('idea' => 'big', 'words' => 'text'),
+                'primary' => 'idea',
                 'fulltext' => 'words'),
             // Ada follows Ben, Ben likes a photo, the photo is in an album
             'link' => array(
                 'columns' => array('id' => 'id', 'source' => 'big', 'relation' => 'key(24)', 'target' => 'big', 'value' => 'key(100)', 'number' => 'num', 'created' => 'big', 'data' => 'text'),
                 'unique' => array('one_each' => 'source, relation, target'),
                 'indexes' => array('by_source' => 'source, relation, created', 'by_target' => 'target, relation, created')),
-            // Who did what, and how things were before
+            // Who did what, and how ideas were before
             'history' => array(
-                'columns' => array('id' => 'id', 'person' => 'big', 'action' => 'key(40)', 'thing' => 'big', 'place' => 'big', 'via' => 'key(20)', 'happened' => 'big', 'was' => 'text', 'became' => 'text', 'undone' => 'big'),
-                'indexes' => array('by_thing' => 'thing, happened', 'by_person' => 'person, happened', 'by_place' => 'place, happened', 'by_date' => 'happened')),
+                'columns' => array('id' => 'id', 'person' => 'big', 'action' => 'key(40)', 'idea' => 'big', 'place' => 'big', 'via' => 'key(20)', 'happened' => 'big', 'was' => 'text', 'became' => 'text', 'undone' => 'big'),
+                'indexes' => array('by_idea' => 'idea, happened', 'by_person' => 'person, happened', 'by_place' => 'place, happened', 'by_date' => 'happened')),
             // What people have been told
             'notice' => array(
-                'columns' => array('id' => 'id', 'person' => 'big', 'type' => 'key(40)', 'thing' => 'big', 'actor' => 'big', 'others' => 'big', 'data' => 'text', 'created' => 'big', 'seen' => 'big', 'sent' => 'big'),
+                'columns' => array('id' => 'id', 'person' => 'big', 'type' => 'key(40)', 'idea' => 'big', 'actor' => 'big', 'others' => 'big', 'data' => 'text', 'created' => 'big', 'seen' => 'big', 'sent' => 'big'),
                 'indexes' => array('by_person' => 'person, created', 'unseen' => 'person, seen', 'unsent' => 'sent, created')),
             // What lets a device or a program in: "code" is the hash of what it shows, "session" the sign-in it belongs to
             'pass' => array(
@@ -72,8 +72,8 @@ final class Collective_Schema {
             // Files that people have uploaded, and what the checks have found
             'file' => array(
                 'columns' => array('id' => 'id', 'token' => 'key(64)', 'name' => 'text', 'type' => 'key(100)', 'size' => 'big', 'hash' => 'key(64)', 'width' => 'big', 'height' => 'big', 'duration' => 'num',
-                        'person' => 'big', 'thing' => 'big', 'state' => 'key(12)', 'report' => 'text', 'data' => 'text', 'created' => 'big'),
-                'indexes' => array('by_token' => 'token', 'by_hash' => 'hash', 'by_person' => 'person, created', 'by_thing' => 'thing', 'by_state' => 'state, created')),
+                        'person' => 'big', 'idea' => 'big', 'state' => 'key(12)', 'report' => 'text', 'data' => 'text', 'created' => 'big'),
+                'indexes' => array('by_token' => 'token', 'by_hash' => 'hash', 'by_person' => 'person, created', 'by_idea' => 'idea', 'by_state' => 'state, created')),
 
             // Every object of the application: topics, photos, comments, members' profile data...
             'content' => array(

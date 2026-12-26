@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     [Action::fits(Actions::get('delete'), make('post'), ada()), Action::fits(Actions::get('delete'), ada(), cora())]  →  [true, false]
  */
-return function (Thing $thing, Person $person): bool {
-    return $thing->kind !== 'person';
+return function (Idea $idea, Person $person): bool {
+    return $idea->kind !== 'person';
 };

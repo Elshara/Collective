@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Makes a thing of a record, with its old dates and without telling anybody. Returns what has happened: made, replaced, same
+ * Makes an idea of a record, with its old dates and without telling anybody. Returns what has happened: made, replaced, same
  * (it is here already), left (the person does not want it, or it cannot be used), or waits (what it is about is not here).
  *
  *     $import = make('import', ['format' => 'rss', 'site' => 'old.example', 'options' => ['kinds' => ['post' => 'post', 'comment' => 'comment'], 'mine' => []]], ada());
@@ -37,16 +37,16 @@ return function (Import $import, array $record): string {
     $parent = null;
     if ($kind === 'comment') {
         $parent = isset($record['about']) && $record['about'] !== '' ? $import->earlier((string) $record['about']) : null;
-        // The comment that it answers may have been left out; then it stands under the thing itself
+        // The comment that it answers may have been left out; then it stands under the idea itself
         if (! $parent && ! empty($record['isLast'])) { $parent = $import->earlier((string) ($record['root'] ?? ''), $address); }
         if (! $parent) { return 'waits'; }
-        if (! Thing::get($parent->root ?: $parent->id)?->word()->replies) { return 'left'; }
+        if (! Idea::get($parent->root ?: $parent->id)?->word()->replies) { return 'left'; }
     }
     $isForAll = in_array('administrator', $import->author()->rank(), true);
     try {
-        $thing = Thing::make($kind, ['parent' => $parent->id ?? 0], $writer);
-        $thing->set($import->fill($thing->kind, $record));
-        if (($name = (string) ($record['name'] ?? '')) !== '' && ($thing->word()->named || in_array($kind, Words::KINDS, true)) && ! Thing::called($kind, $name)) { $thing->name = Text::slug($name) === '' ? $name : mb_substr($name, 0, 190); }
+        $idea = Idea::make($kind, ['parent' => $parent->id ?? 0], $writer);
+        $idea->set($import->fill($idea->kind, $record));
+        if (($name = (string) ($record['name'] ?? '')) !== '' && ($idea->word()->named || in_array($kind, Words::KINDS, true)) && ! Idea::called($kind, $name)) { $idea->name = Text::slug($name) === '' ? $name : mb_substr($name, 0, 190); }
     } catch (Problem $problem) {
         $import->remark((string) (($record['title'] ?? '') ?: Text::excerpt((string) ($record['text'] ?? ''), 60) ?: $record['id']), $problem->getMessage());
         return 'left';
@@ -54,34 +54,34 @@ return function (Import $import, array $record): string {
     $holder = ! empty($record['inside']) ? $import->earlier((string) $record['inside']) : null;
     if ($holder && ! $holder->takes($kind)) { $holder = null; }
     $place = $holder ?? ($parent || $kind === 'space' ? null : $import->where($record));
-    if ($place) { $thing->place = $place->id; }
-    elseif (! $parent && ! empty($record['place']) && ($options['spaces'] ?? 'tags') === 'tags') { $thing->tags = array_values(array_unique([...(array) $thing->tags, mb_substr(Input::clean((string) (is_array($record['place']) ? $record['place']['title'] ?? '' : $record['place'])), 0, 100)])); }
-    $thing->came = $import->id;
-    if (! empty($record['more'])) { $import->more($thing, array_diff_key((array) $record['more'], ['solution' => 0])); }
-    $was = array_filter([(string) $record['id'] === '' ? '' : $import->key((string) $record['id']), $kind === 'space' ? $import->key('place ' . $thing->title) : '']);
+    if ($place) { $idea->place = $place->id; }
+    elseif (! $parent && ! empty($record['place']) && ($options['spaces'] ?? 'tags') === 'tags') { $idea->tags = array_values(array_unique([...(array) $idea->tags, mb_substr(Input::clean((string) (is_array($record['place']) ? $record['place']['title'] ?? '' : $record['place'])), 0, 100)])); }
+    $idea->came = $import->id;
+    if (! empty($record['more'])) { $import->more($idea, array_diff_key((array) $record['more'], ['solution' => 0])); }
+    $was = array_filter([(string) $record['id'] === '' ? '' : $import->key((string) $record['id']), $kind === 'space' ? $import->key('place ' . $idea->title) : '']);
     foreach (array_filter([(string) $record['url'], ...(array) ($record['was'] ?? [])]) as $address) {
         $was[] = Import::was($address);
         // Whoever knows the old address finds the new page, if the network has moved here as a whole
         if ($isForAll && preg_match('~^https?://[^/]+(/.+)$~', $address, $match)) { $was[] = Import::was($match[1]); }
     }
-    $thing->was = array_slice(array_values(array_unique([...$was, ...(array) $thing->was])), 0, 10);
-    $thing->published = (int) $record['published'] ?: (in_array($record['state'] ?? 'public', ['draft', 'hidden'], true) ? 0 : time());
-    $thing->created = (int) ($record['created'] ?? 0) ?: ($thing->published ?: time());
-    $thing->active = min(time(), $thing->published ?: $thing->created);
+    $idea->was = array_slice(array_values(array_unique([...$was, ...(array) $idea->was])), 0, 10);
+    $idea->published = (int) $record['published'] ?: (in_array($record['state'] ?? 'public', ['draft', 'hidden'], true) ? 0 : time());
+    $idea->created = (int) ($record['created'] ?? 0) ?: ($idea->published ?: time());
+    $idea->active = min(time(), $idea->published ?: $idea->created);
     $wish = ($options['audience'] ?? '') ?: 'everyone';
     // What only some could see before does not become public by accident
-    if ($wish === 'everyone' && ($was = (string) ($record['audience'] ?? 'everyone')) !== 'everyone') { $wish = in_array($was, ['members', 'followers', 'friends', 'people', 'buyers', 'me'], true) || $was === 'place' && $thing->place ? $was : 'me'; }
+    if ($wish === 'everyone' && ($was = (string) ($record['audience'] ?? 'everyone')) !== 'everyone') { $wish = in_array($was, ['members', 'followers', 'friends', 'people', 'buyers', 'me'], true) || $was === 'place' && $idea->place ? $was : 'me'; }
     // What the same people can see as the album around it follows that album from now on
-    $thing->audience = $holder && $holder->audience === $wish ? '' : $wish;
+    $idea->audience = $holder && $holder->audience === $wish ? '' : $wish;
     $state = (string) ($record['state'] ?? 'public');
-    $thing->state = $state === 'draft' || ! empty($options['drafts']) ? 'draft' : ($thing->published > time() ? 'scheduled' : 'public');
+    $idea->state = $state === 'draft' || ! empty($options['drafts']) ? 'draft' : ($idea->published > time() ? 'scheduled' : 'public');
     // What moderators have hidden, or have not looked at yet, stays with them; for others it is a draft
-    if (in_array($state, ['hidden', 'waiting'], true)) { $thing->state = $isForAll ? $state : 'draft'; }
-    if ($thing->state === 'public' && ! $parent && ! $import->author()->may('publish_directly', $thing)) { $thing->state = 'waiting'; }
+    if (in_array($state, ['hidden', 'waiting'], true)) { $idea->state = $isForAll ? $state : 'draft'; }
+    if ($idea->state === 'public' && ! $parent && ! $import->author()->may('publish_directly', $idea)) { $idea->state = 'waiting'; }
     // A network that moves as a whole keeps its numbers, and with them its addresses, where they are free
-    if ($isForAll && $import->format === 'json' && ctype_digit((string) $record['id']) && strlen((string) $record['id']) < 16 && ! Db::value('SELECT 1 FROM {thing} WHERE id = ?', [(int) $record['id']])) { $thing->wish = (int) $record['id']; }
-    $thing->save();
+    if ($isForAll && $import->format === 'json' && ctype_digit((string) $record['id']) && strlen((string) $record['id']) < 16 && ! Db::value('SELECT 1 FROM {idea} WHERE id = ?', [(int) $record['id']])) { $idea->wish = (int) $record['id']; }
+    $idea->save();
     if ($parent) { $import->touched[$parent->id] = $import->touched[$parent->root ?: $parent->id] = true; }
-    if ($thing->place) { $import->touched[$thing->place] = true; }
+    if ($idea->place) { $import->touched[$idea->place] = true; }
     return 'made';
 };

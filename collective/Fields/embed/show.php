@@ -8,9 +8,9 @@ namespace Collective;
  *     str_contains($field->show('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), '<iframe')  →  true
  *     str_contains($field->show('https://example.com/a'), '<iframe')  →  false
  */
-return function (Field $field, mixed $value, ?Thing $thing = null): Html {
+return function (Field $field, mixed $value, ?Idea $idea = null): Html {
     if (! is_string($value) || $value === '') { return Html::raw(''); }
     if ($value[0] === '<') { return Html::raw(Embed::fromCode($value)?->html() ?? ''); }
     $embed = Embed::fromUrl($value);
-    return $embed ? Html::raw($embed->html($thing ? $thing->headline() : '')) : (Fields::get('web')->part('show'))($field, $value, $thing);
+    return $embed ? Html::raw($embed->html($idea ? $idea->headline() : '')) : (Fields::get('web')->part('show'))($field, $value, $idea);
 };

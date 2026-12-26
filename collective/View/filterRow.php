@@ -12,7 +12,7 @@ return function (array $fields, array $row, string $name): Html {
     $value = is_array($value) ? implode(', ', array_filter($value, 'is_scalar')) : (string) $value;
     $of = $fields[$field] ?? null;
     $options = $of && ($of->type()->is('choice') || $of->type()->is('choices')) ? $of->options() : [];
-    if ($of && $of->type()->is('person') && ctype_digit($value)) { $value = '@' . (Thing::get((int) $value)?->name ?? $value); }
+    if ($of && $of->type()->is('person') && ctype_digit($value)) { $value = '@' . (Idea::get((int) $value)?->name ?? $value); }
     $conditions = array_filter(Conditions::all(), static fn ($word) => ! $word->inner);
     uasort($conditions, static fn ($a, $b) => $a->order <=> $b->order);
     return Html::div(['class' => 'filter-row'],

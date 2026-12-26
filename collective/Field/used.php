@@ -8,6 +8,6 @@ namespace Collective;
  *     Field::used(Field::all('job')['company'])  →  ['Flora' => 'Flora']
  */
 return function (Field $field, int $most = 100): array {
-    $values = Db::column('SELECT text FROM {thing_value} WHERE field = ? AND text <> \'\' GROUP BY text ORDER BY COUNT(*) DESC, text LIMIT ' . $most, [$field->name]);
+    $values = Db::column('SELECT text FROM {idea_value} WHERE field = ? AND text <> \'\' GROUP BY text ORDER BY COUNT(*) DESC, text LIMIT ' . $most, [$field->name]);
     return $values ? array_combine($values, $values) : [];
 };

@@ -7,14 +7,14 @@ namespace Collective;
  *     Person::current(ada());
  *     $import = make('import')->bring([[archive(['a.md' => '# A', 'b.md' => '# B'])->path, 'x.zip']])->look();
  *     $outcome = Action::run('begin_import', $import, ['as_article' => 'note', 'audience' => 'me', 'files' => true, 'tags' => ['old']], ada());
- *     [$outcome->isGood(), $import->stage, $import->counts, Thing::written('A')->kind, Thing::written('A')->audience, Thing::written('A')->tags]  →  [true, 'finished', ['made' => 2], 'note', 'me', ['old']]
+ *     [$outcome->isGood(), $import->stage, $import->counts, Idea::written('A')->kind, Idea::written('A')->audience, Idea::written('A')->tags]  →  [true, 'finished', ['made' => 2], 'note', 'me', ['old']]
  *     Action::run('begin_import', $import, ['as_article' => ''], ada())->isGood()  →  false
  *     Action::run('begin_import', $import, ['as_article' => 'note'], ben())->isGood()  →  false
  *     $table = make('import')->bring([[file_called("Title,Begin,Junk\nPicnic,2027-05-01 15:00,5", 'x.csv')->path, 'x.csv']])->look();
  *     Action::run('begin_import', $table, ['kind' => 'event', 'column_0' => 'title', 'column_1' => 'time.from', 'column_2' => ''], ada());
- *     [$table->stage, $table->counts, gmdate('j.n.Y', Thing::written('Picnic')->time['from'])]  →  ['finished', ['made' => 1], '1.5.2027']
+ *     [$table->stage, $table->counts, gmdate('j.n.Y', Idea::written('Picnic')->time['from'])]  →  ['finished', ['made' => 1], '1.5.2027']
  */
-return function (Thing $import, array $values, Person $person, Outcome $outcome): void {
+return function (Idea $import, array $values, Person $person, Outcome $outcome): void {
     $allowed = Import::kinds($person);
     $isForAll = in_array('administrator', $person->rank(), true);
     $options = array_filter(['audience' => $values['audience'] ?? null, 'place' => $values['place'] ?? null, 'tags' => $values['tags'] ?? null, 'drafts' => $values['drafts'] ?? null, 'again' => $values['again'] ?? null, 'mine' => $values['mine'] ?? null, 'others' => $values['others'] ?? null,

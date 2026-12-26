@@ -2,10 +2,10 @@
 namespace Collective;
 
 /**
- * Reads what another network of this kind has written. Whoever has written the file is "me": their things stay theirs, and
+ * Reads what another network of this kind has written. Whoever has written the file is "me": their ideas stay theirs, and
  * their profile can fill the one here.
  *
- *     $file = file_called('{"format":"collective","by":{"id":7},"things":[{"id":7,"kind":"person","title":"Ada"},{"id":8,"kind":"photo","title":"Red","person":{"id":7,"title":"Ada"},"place":{"id":5,"kind":"album","title":"Roses"}},{"kind":"link","source":7,"relation":"likes","target":8}]}', 'x.json');
+ *     $file = file_called('{"format":"collective","by":{"id":7},"ideas":[{"id":7,"kind":"person","title":"Ada"},{"id":8,"kind":"photo","title":"Red","person":{"id":7,"title":"Ada"},"place":{"id":5,"kind":"album","title":"Roses"}},{"kind":"link","source":7,"relation":"likes","target":8}]}', 'x.json');
  *     $records = iterator_to_array(Formats::get('json')->read($file), false);
  *     array_column($records, 'kind')  →  ['profile', 'photo', 'link']
  *     [$records[1]['person']['isMe'], $records[1]['inside'], $records[1]['place']]  →  [true, '5', null]
@@ -13,10 +13,10 @@ namespace Collective;
 return function (Archive $files): \Generator {
     $name = $files->names('/(^|\/)collective\.json$/')[0] ?? $files->names()[0];
     $path = $files->take($name);
-    $head = Json::head($path, 'things');
+    $head = Json::head($path, 'ideas');
     $me = is_scalar($head['by']['id'] ?? null) ? (string) $head['by']['id'] : '';
     if (! empty($head['settings']) && is_array($head['settings'])) { yield ['id' => 'settings', 'kind' => 'settings', 'title' => (string) ($head['network']['name'] ?? ''), 'url' => (string) ($head['network']['url'] ?? ''), 'values' => $head['settings']]; }
-    foreach (Json::items($path, 'things') as $one) {
+    foreach (Json::items($path, 'ideas') as $one) {
         if (! is_array($one) || ! is_string($one['kind'] ?? null)) { continue; }
         $times = [];
         foreach (['created', 'published', 'changed', 'ends'] as $which) { $times[$which] = isset($one[$which]) && is_string($one[$which]) ? (strtotime($one[$which]) ?: null) : null; }

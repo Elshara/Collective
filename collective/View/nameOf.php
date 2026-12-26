@@ -10,7 +10,7 @@ namespace Collective;
  *     View::nameOf('city', 'Rome')  →  'Rome'
  */
 return function (string $field, string $value, array $kinds = []): string {
-    if (in_array($field, ['person', 'place', 'circle'], true)) { return ctype_digit($value) ? (Thing::get((int) $value)?->headline(80) ?? ($value === '0' ? t('Nowhere') : t('Somebody'))) : $value; }
+    if (in_array($field, ['person', 'place', 'circle'], true)) { return ctype_digit($value) ? (Idea::get((int) $value)?->headline(80) ?? ($value === '0' ? t('Nowhere') : t('Somebody'))) : $value; }
     if ($field === 'kind') { return t(Kinds::find($value)?->plural ?? $value); }
     if ($field === 'state') { return t(['draft' => 'Draft', 'waiting' => 'Waiting for approval', 'scheduled' => 'Scheduled', 'public' => 'Published', 'hidden' => 'Hidden', 'away' => 'Not shown, like what it is in', 'deleted' => 'Deleted'][$value] ?? $value); }
     foreach ($kinds ?: array_keys(Kinds::all()) as $kind) {

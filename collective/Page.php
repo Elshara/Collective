@@ -29,8 +29,8 @@ final class Page extends Folder {
     public array $buttons = [], $beside = [];
     /** Descriptions for search engines, as in schema.org; and feeds: address => title */
     public array $facts = [], $feeds = [];
-    /** What the page is about, if it is about one thing */
-    public ?Thing $thing = null;
+    /** What the page is about, if it is about one idea */
+    public ?Idea $idea = null;
     /** The page that this one shows in another form: as a feed, as a file, as a part of another website */
     public ?Page $of = null;
     /** How programs call the contents, if the word does not know it, and more that is sent before them: name => value */

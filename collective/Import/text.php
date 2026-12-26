@@ -2,10 +2,10 @@
 namespace Collective;
 
 /**
- * Makes clean HTML of the text of a record. Pictures, sounds and videos in it are taken over; links to other things of the
+ * Makes clean HTML of the text of a record. Pictures, sounds and videos in it are taken over; links to other ideas of the
  * old place are prepared for connect.php.
  *
- *     $import = Thing::make('import', ['site' => 'old.example'], ada()); $import->archive = archive(['img/red.png' => file_get_contents(picture()), 'b.md' => 'B']);
+ *     $import = Idea::make('import', ['site' => 'old.example'], ada()); $import->archive = archive(['img/red.png' => file_get_contents(picture()), 'b.md' => 'B']);
  *     $text = $import->text(['text' => 'See ![rose](img/red.png) and [this](b.md), [that](https://x.example/)', 'format' => 'markdown']);
  *     preg_match('~<img src="/files/[^"]+/red\.png" alt="rose" width="80" height="60"~', $text)  →  1
  *     [str_contains($text, '<a href="https://was.invalid/b.md" rel="nofollow ugc">this</a>'), str_contains($text, 'href="https://x.example/"')]  →  [true, true]

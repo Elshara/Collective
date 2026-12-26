@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     Action::fits(Actions::get('like'), make('post'), ben())  →  true
  */
-return function (Thing $thing, Person $person): bool {
-    return (bool) $thing->word()->reactions;
+return function (Idea $idea, Person $person): bool {
+    return (bool) $idea->word()->reactions;
 };

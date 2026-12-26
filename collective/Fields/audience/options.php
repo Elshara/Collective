@@ -13,7 +13,7 @@ return function (Field $field): array {
     if (! Setting::get('money')) { unset($all['buyers']); }
     if (Setting::get('privacy') === 'members') { unset($all['everyone']); }
     if ($field->options) { return array_intersect_key($all, array_flip((array) $field->options)); }
-    $space = $field->space ? Thing::get((int) $field->space) : null;
+    $space = $field->space ? Idea::get((int) $field->space) : null;
     if ($space instanceof Space) {
         $all['place'] = t('Members of “{title}”', ['title' => $space->headline(50)]);
         if ($space->limit() !== 'everyone') { unset($all['everyone']); }

@@ -36,8 +36,8 @@ return function (Import $import, string $kind, array $record): array {
     foreach ((array) $record['values'] as $name => $value) {
         $field = $fields[$name] ?? null;
         if (! $field || $isEmpty($value)) { continue; }
-        // Numbers of other things mean the things that have come along
-        if ($field->type()->is('thing') && ($import->format === 'json' || preg_match('~^https?://~', (string) (is_array($value) ? reset($value) : $value)))) {
+        // Numbers of other ideas mean the ideas that have come along
+        if ($field->type()->is('idea') && ($import->format === 'json' || preg_match('~^https?://~', (string) (is_array($value) ? reset($value) : $value)))) {
             $known = array_values(array_filter(array_map(static fn ($id) => is_scalar($id) ? $import->earlier((string) $id)?->id : null, (array) $value)));
             if ($known) { $values[$name] = is_array($value) ? $known : $known[0]; }
             continue;

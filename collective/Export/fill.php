@@ -2,12 +2,12 @@
 namespace Collective;
 
 /**
- * Writes one thing after the other. Comments of others stand behind what they are about, if they are wanted.
+ * Writes one idea after the other. Comments of others stand behind what they are about, if they are wanted.
  *
  *     $post = make('post', ['title' => 'Roses'], ada()); Action::run('reply', $post, ['text' => 'Lovely'], ben());
  *     $with = Export::begin(ada(), ['what' => 'mine', 'kinds' => ['post']], 'json', ['answers' => true])->work(5);
  *     $without = Export::begin(ada(), ['what' => 'mine', 'kinds' => ['post']], 'json')->work(5);
- *     [$with->counts, $without->counts]  →  [['things' => 1, 'answers' => 1], ['things' => 1]]
+ *     [$with->counts, $without->counts]  →  [['ideas' => 1, 'answers' => 1], ['ideas' => 1]]
  */
 return function (Export $export, float $end): bool {
     $person = $export->author();
@@ -22,18 +22,18 @@ return function (Export $export, float $end): bool {
     }
     $ids = array_keys($export->chosen);
     while ($part = array_slice($ids, (int) $export->at, 50)) {
-        $things = Thing::warm(Thing::many($part));
+        $ideas = Idea::warm(Idea::many($part));
         foreach ($part as $id) {
             $export->at = $export->done = $export->at + 1;
-            $thing = $things[$id] ?? null;
-            if (! $thing || ! Export::may($person, $thing, ($export->choice['what'] ?? '') === 'network') || $about['answers'] && $thing->parent && isset($export->chosen[$thing->root])) { continue; }
-            $export->item($format, $thing, $about);
-            if ($about['answers'] && $thing->replies && ! $thing->parent) {
-                foreach (Thing::warm(Find::kind('comment', ['answers' => true, 'root' => $thing->id, 'sort' => 'oldest'])->things(1000)) as $answer) { $export->item($format, $answer, $about, true); }
+            $idea = $ideas[$id] ?? null;
+            if (! $idea || ! Export::may($person, $idea, ($export->choice['what'] ?? '') === 'network') || $about['answers'] && $idea->parent && isset($export->chosen[$idea->root])) { continue; }
+            $export->item($format, $idea, $about);
+            if ($about['answers'] && $idea->replies && ! $idea->parent) {
+                foreach (Idea::warm(Find::kind('comment', ['answers' => true, 'root' => $idea->id, 'sort' => 'oldest'])->ideas(1000)) as $answer) { $export->item($format, $answer, $about, true); }
             }
             if (microtime(true) > $end && $export->at < count($ids)) { return false; }
         }
-        foreach ($part as $id) { Thing::known($id, false); }
+        foreach ($part as $id) { Idea::known($id, false); }
     }
     if (! $export->counts) { throw new Problem($ids ? t('This format has no use for what you have chosen. Please choose another one.') : t('There is nothing to take along yet.')); }
     return true;

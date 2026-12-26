@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Reads the lines of a table as things of a kind. $about: kind, sheet, columns [number => name of the field].
+ * Reads the lines of a table as ideas of a kind. $about: kind, sheet, columns [number => name of the field].
  *
  *     $file = file_called("Name,Start,End,Location,Tags,Author\nPicnic,2027-01-15 08:00,2027-01-15 09:00,Park,\"food, sun\",ada\n,,,,,\n", 'x.csv');
  *     $one = iterator_to_array(Formats::get('table')->read($file, ['kind' => 'event']), false)[0];
@@ -30,7 +30,7 @@ return function (Archive $files, array $about = []): \Generator {
             elseif ($first === 'state') { $one['state'] = in_array(mb_strtolower($value), ['draft', 'private', 'pending', 'entwurf', 'unpublished', 'hidden', '0', 'no', 'false'], true) ? 'draft' : 'public'; }
             elseif ($first === 'kind') { $one['kind'] = Kinds::exists($value) ? $value : $kind; }
             elseif ($first === 'audience') { $one['audience'] = $one['values']['audience'] = $value; }
-            elseif ($first === 'about') { $one['about'] = preg_match('~#thing-(\d+)$~D', $value, $match) ? $match[1] : $value; }
+            elseif ($first === 'about') { $one['about'] = preg_match('~#idea-(\d+)$~D', $value, $match) ? $match[1] : $value; }
             elseif ($first === 'more') { $one['more'][$part] = is_numeric($value) ? $value + 0 : $value; }
             elseif (in_array($first, ['id', 'url', 'title', 'text', 'summary', 'language', 'place', 'inside', 'cover', 'name', 'email'], true) && $part === '') { $one[$first] = $value; }
             elseif ($part !== '') { $one['values'][$first][$part] = $value; }

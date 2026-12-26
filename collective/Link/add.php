@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Connects two things. If they are connected already, the value is changed. Returns whether the link is new.
+ * Connects two ideas. If they are connected already, the value is changed. Returns whether the link is new.
  *
  *     $post = make('post');
  *     Link::add(ada()->id, 'likes', $post->id, '👍')  →  true

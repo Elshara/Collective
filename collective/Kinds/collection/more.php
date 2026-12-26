@@ -9,9 +9,9 @@ namespace Collective;
  *     $html = (string) $collection->word()->more($collection);
  *     strpos($html, 'Second') < strpos($html, 'First')  →  true
  */
-return function (Thing $collection): Html {
+return function (Idea $collection): Html {
     $ids = array_map('intval', Db::column('SELECT target FROM {link} WHERE source = ? AND relation = \'holds\' ORDER BY number, id LIMIT 2000', [$collection->id]));
     $view = new View(['kinds' => array_keys(array_filter(Kinds::all(), static fn ($kind) => ! in_array($kind->group, ['inner'], true))), 'ids' => $ids ?: [0], 'sort' => 'given', 'display' => 'cards', 'displays' => ['cards', 'list', 'gallery', 'feed', 'slideshow', 'table'], 'sorts' => ['given', 'newest', 'title', 'best'], 'filters' => [], 'size' => 60, 'icon' => 'library', 'id' => 'collection', 'title' => $collection->title,
-        'empty' => 'This collection is still empty. Everything on this network can be added to it: open the menu of a thing and choose “Add to a collection”.'], Page::current()?->query ?? [], $collection->url());
+        'empty' => 'This collection is still empty. Everything on this network can be added to it: open the menu of an idea and choose “Add to a collection”.'], Page::current()?->query ?? [], $collection->url());
     return Html::div(['data-does' => Person::current()->may('edit', $collection) ? 'arrange' : null, 'data-in' => $collection->id], $view->show());
 };

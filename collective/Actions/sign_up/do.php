@@ -12,7 +12,7 @@ namespace Collective;
  *     Setting::set('joining', 'nobody');
  *     Action::run('sign_up', null, ['title' => 'Fay', 'email' => 'fay@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at])->isGood()  →  false
  */
-return function (mixed $nothing, array $values, Person $person, Outcome $outcome): ?Thing {
+return function (mixed $nothing, array $values, Person $person, Outcome $outcome): ?Idea {
     if ($person->id) { $outcome->go = '/'; return null; }
     $invitation = is_string($values['invitation'] ?? null) && $values['invitation'] !== '' ? Invitation::read($values['invitation']) : null;
     $joining = (string) Setting::get('joining');

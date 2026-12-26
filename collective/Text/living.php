@@ -20,7 +20,7 @@ return function (string $html): string {
         if ($inside) { continue; }
         $part = preg_replace_callback('/(?<![\w\/&#@.])@([\p{L}\p{N}_][\p{L}\p{N}_.-]*(?:@[\w.-]+\.\w{2,})?)/u', static function ($match) {
             $name = rtrim($match[1], '.-');
-            return Thing::called('person', $name) ? '<a href="/@' . rawurlencode($name) . "\" class=\"mention\">@$name</a>" . substr($match[1], strlen($name)) : $match[0];
+            return Idea::called('person', $name) ? '<a href="/@' . rawurlencode($name) . "\" class=\"mention\">@$name</a>" . substr($match[1], strlen($name)) : $match[0];
         }, $part) ?? $part;
         $parts[$n] = preg_replace_callback('/(?<![\w\/&#])#([\p{L}\p{N}_]*[\p{L}_][\p{L}\p{N}_]*)/u', static fn ($match) => '<a href="/tag/' . rawurlencode(mb_strtolower($match[1])) . "\" rel=\"tag\">#$match[1]</a>", $part) ?? $part;
     }

@@ -9,9 +9,9 @@ namespace Collective;
  *     $post->title  →  'B'
  *     Action::run('edit', $post, ['title' => 'C'], ben())->isGood()  →  false
  */
-return function (Thing $thing, array $values, Person $person, Outcome $outcome): void {
-    $thing->set($values);
-    if ($thing->state !== 'draft') { $thing->mentions(); }
-    if ($thing->state === 'public' && ! in_array($thing->kind, ['person', 'message'], true)) { $thing->edited = time(); }
-    $outcome->go = $thing->url();
+return function (Idea $idea, array $values, Person $person, Outcome $outcome): void {
+    $idea->set($values);
+    if ($idea->state !== 'draft') { $idea->mentions(); }
+    if ($idea->state === 'public' && ! in_array($idea->kind, ['person', 'message'], true)) { $idea->edited = time(); }
+    $outcome->go = $idea->url();
 };

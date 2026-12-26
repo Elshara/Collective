@@ -7,6 +7,6 @@ namespace Collective;
  *     Actions::get('set_look')->undo(null, ['was' => '{"look":{"theme":"ink"}}'], cora());
  *     Look::of()['theme']  →  'ink'
  */
-return function (?Thing $thing, array $row, Person $person): void {
-    if (! $thing) { Setting::restore($row); }
+return function (?Idea $idea, array $row, Person $person): void {
+    if (! $idea) { Setting::restore($row); }
 };

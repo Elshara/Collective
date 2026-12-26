@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the kinds of things that search engines should find.
+ * Returns the kinds of ideas that search engines should find.
  *
  *     array_intersect(['photo', 'story', 'person', 'tag', 'comment'], Network::findable())  →  [0 => 'photo', 2 => 'person', 3 => 'tag']
  */

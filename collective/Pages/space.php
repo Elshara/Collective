@@ -2,7 +2,7 @@
 namespace Collective;
 
 return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
-    $space = $page->thing;
+    $space = $page->idea;
     $url = $space->url();
     $tab = (string) ($page->rest[0] ?? '');
     if (! $space->shows(Person::current())) { return null; }
@@ -11,7 +11,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     foreach (Kind::used($space) as $name => $kind) { if ($kind->address === $tab) { return new View(['kinds' => [$name], 'place' => $space->id, 'deep' => true, 'title' => "$space->title: " . t((string) $kind->plural), 'display' => $kind->display ?? 'cards', 'sort' => $kind->sort ?? 'newest', 'size' => 24], $page->query, "$url/$tab"); } }
     return null;
 }, 'show' => static function (Page $page): ?Html {
-    $space = $page->thing;
+    $space = $page->idea;
     $person = Person::current();
     $url = $space->url();
     if ($page->path !== rawurldecode($url) && ! $page->rest) { return $page->go($url, 301); }
@@ -42,13 +42,13 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     if ($tab === '') {
         if (! empty($space->blocks)) { return Html::join([$head, Blocks::show((array) $space->blocks, $space)]); }
         $view = $page->view();
-        return Html::join([$head, $view->page === 1 ? Thing::composer($space) : null, $view->page === 1 ? Space::pinned($space) : null, $view->show()]);
+        return Html::join([$head, $view->page === 1 ? Idea::composer($space) : null, $view->page === 1 ? Space::pinned($space) : null, $view->show()]);
     }
     foreach (Kind::used($space) as $name => $kind) {
         if ($kind->address !== $tab) { continue; }
         $page->title = "$space->title: " . t((string) $kind->plural);
         $page->address = "$url/$tab";
-        if ($person->may('fill', $space) && $person->may('publish', Thing::make($name, ['place' => $space->id], $person))) { $add = Html::p(Html::a(['href' => "/do/publish?kind=$name&place=$space->id", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New: {kind}', ['kind' => t((string) $kind->title)]))); }
+        if ($person->may('fill', $space) && $person->may('publish', Idea::make($name, ['place' => $space->id], $person))) { $add = Html::p(Html::a(['href' => "/do/publish?kind=$name&place=$space->id", 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New: {kind}', ['kind' => t((string) $kind->title)]))); }
         return Html::join([$head, $add ?? null, $page->view()->show()]);
     }
     throw new Problem(t('This page does not exist.'), '', 404);

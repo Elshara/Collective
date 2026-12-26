@@ -12,8 +12,8 @@ namespace Collective;
 return function (string $words): array {
     $where = $values = [];
     $rest = preg_replace_callback('/(?<!\S)([#@])([\p{L}\p{N}_.-]+(?:@[\w.-]+)?)/u', static function ($match) use (&$where, &$values) {
-        if ($match[1] === '#') { $where[] = 'EXISTS (SELECT 1 FROM {thing_value} w WHERE w.thing = t.id AND w.field = \'tags\' AND w.text = ?)'; }
-        else { $where[] = 't.person IN (SELECT id FROM {thing} WHERE kind = \'person\' AND name = ?)'; }
+        if ($match[1] === '#') { $where[] = 'EXISTS (SELECT 1 FROM {idea_value} w WHERE w.idea = t.id AND w.field = \'tags\' AND w.text = ?)'; }
+        else { $where[] = 't.person IN (SELECT id FROM {idea} WHERE kind = \'person\' AND name = ?)'; }
         $values[] = $match[2];
         return '';
     }, $words) ?? $words;

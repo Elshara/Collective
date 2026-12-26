@@ -3,7 +3,7 @@ namespace Collective;
 
 /** The colours and letters for a choice that has not been kept yet, for the preview. */
 return ['title' => 'Preview of a look', 'isData' => true, 'who' => ['member'], 'show' => static function (Page $page): array {
-    $about = Input::number('about') ? Thing::get(Input::number('about')) : null;
+    $about = Input::number('about') ? Idea::get(Input::number('about')) : null;
     $action = Actions::get($about ? 'set_own_look' : 'set_look');
     try { $values = Form::read(Action::fields($action, array_filter([$about])), $_POST); } catch (Problem $problem) { return ['variables' => null, 'error' => $problem->getMessage()]; }
     $theme = Looks::find((string) ($values['theme'] ?? '')) ?? Looks::get('garden');

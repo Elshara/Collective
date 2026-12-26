@@ -9,7 +9,7 @@ namespace Collective;
  *     Action::run('add_person', null, ['title' => 'Eve', 'email' => 'eve@example.com'], cora())->problems['email'] !== null  →  true
  *     Action::run('add_person', null, ['title' => 'Fay', 'email' => 'fay@example.com'], ada())->isGood()  →  false
  */
-return function (mixed $nothing, array $values, Person $person, Outcome $outcome): Thing {
+return function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
     if (Account::find((string) $values['email'])) { throw new Problem(t('There is an account with this address already.'), 'email'); }
     $made = Account::make(['title' => $values['title'], 'email' => $values['email'], 'password' => bin2hex(random_bytes(20))]);
     if (($values['role'] ?? '') !== '') { $made->role = $values['role']; $made->save(); }

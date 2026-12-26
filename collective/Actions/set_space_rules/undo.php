@@ -6,4 +6,4 @@ namespace Collective;
  *
  *     Actions::get('set_space_rules')->undo(make('space'), [], ada())  →  null
  */
-return function (?Thing $thing, array $row, Person $person): void { };
+return function (?Idea $idea, array $row, Person $person): void { };

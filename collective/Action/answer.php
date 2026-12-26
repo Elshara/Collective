@@ -15,9 +15,9 @@ namespace Collective;
 return function (Page $page, Word $action, array $ids, array $values): mixed {
     $wantsData = $page->wantsData();
     $outcome = Action::run($action->name, $ids, $values);
-    $step = $outcome->done && ! $action->silent ? (int) Db::value('SELECT MAX(id) FROM {history} WHERE person = ? AND thing = ? AND was IS NOT NULL AND happened >= ?', [Person::current()->id, $outcome->done[0], time() - 5]) : 0;
+    $step = $outcome->done && ! $action->silent ? (int) Db::value('SELECT MAX(id) FROM {history} WHERE person = ? AND idea = ? AND was IS NOT NULL AND happened >= ?', [Person::current()->id, $outcome->done[0], time() - 5]) : 0;
     $given = Page::back((string) ($values['go'] ?? ''), '');
-    $first = $outcome->done ? Thing::get($outcome->done[0]) : null;
+    $first = $outcome->done ? Idea::get($outcome->done[0]) : null;
     $back = $given !== '' && ! $outcome->go ? $given : ($outcome->go ?? Page::back($_SERVER['HTTP_REFERER'] ?? '', ''));
     // What has just been deleted has no page any more
     if ($first && in_array($first->state, ['deleted', 'hidden'], true) && ! Person::current()->may('restore', $first)) { $back = '/'; }

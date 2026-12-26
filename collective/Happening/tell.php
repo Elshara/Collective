@@ -10,11 +10,11 @@ namespace Collective;
  *     Happening::tell(Actions::get('like'), $post, ben(), ['value' => '❤️'], 'page');
  *     Db::value('SELECT COUNT(*) FROM {notice} WHERE person = ? AND actor = ?', [ada()->id, ben()->id])  →  1
  */
-return function (Word $action, ?Thing $thing, Person $person, array $values = [], string $via = 'page', array $changed = []): void {
+return function (Word $action, ?Idea $idea, Person $person, array $values = [], string $via = 'page', array $changed = []): void {
     foreach (Notices::all() as $notice) {
-        if (in_array($action->name, (array) $notice->on, true)) { Notice::spread($notice, $thing, $person, $values); }
+        if (in_array($action->name, (array) $notice->on, true)) { Notice::spread($notice, $idea, $person, $values); }
     }
     if (Happening::matters($action->name)) {
-        Job::add('happened', ['action' => $action->name, 'thing' => $thing?->id ?? 0, 'person' => $person->id, 'via' => $via, 'changed' => $changed, 'values' => array_filter($values, static fn ($value) => is_scalar($value) && strlen((string) $value) < 500), 'when' => time()]);
+        Job::add('happened', ['action' => $action->name, 'idea' => $idea?->id ?? 0, 'person' => $person->id, 'via' => $via, 'changed' => $changed, 'values' => array_filter($values, static fn ($value) => is_scalar($value) && strlen((string) $value) < 500), 'when' => time()]);
     }
 };

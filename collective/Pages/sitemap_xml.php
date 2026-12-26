@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Lists all public pages for search engines. The address without parameters lists the parts; each part holds the things of
+ * Lists all public pages for search engines. The address without parameters lists the parts; each part holds the ideas of
  * one kind whose numbers lie in the same 5000, so that a small server can make it quickly and it hardly ever changes.
  */
 return ['title' => 'Sitemap', 'at' => 'sitemap.xml', 'isData' => true, 'open' => true, 'starts' => false, 'keep' => 3600, 'type' => 'application/xml; charset=utf-8', 'show' => static function (Page $page): string {

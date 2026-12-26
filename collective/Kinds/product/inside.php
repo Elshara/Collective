@@ -9,7 +9,7 @@ namespace Collective;
  *     $offer->stock = 0;
  *     str_contains($offer->word()->inside($offer), 'Sold out')  →  true
  */
-return function (Thing $offer, bool $isWhole = false): Html {
+return function (Idea $offer, bool $isWhole = false): Html {
     $person = Person::current();
     $isGone = $offer->stock === 0 || $offer->stock === '0';
     $write = $person->id && $offer->person !== $person->id && ! $isGone && Action::fits(Actions::get('write'), $offer->author(), $person);

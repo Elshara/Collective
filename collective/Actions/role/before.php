@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     Actions::get('role')->before([cora()])['role']  →  'administrator'
  */
-return function (array $things): array {
-    return $things ? ['role' => $things[0]->role ?: 'member', 'groups' => $things[0]->groups] : [];
+return function (array $ideas): array {
+    return $ideas ? ['role' => $ideas[0]->role ?: 'member', 'groups' => $ideas[0]->groups] : [];
 };

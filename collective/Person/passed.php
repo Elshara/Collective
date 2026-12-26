@@ -9,6 +9,6 @@ namespace Collective;
  *     Person::passed($ada->pass('feed'), 'feed')->name  →  'ada'
  */
 return function (string $key, string $for): ?Person {
-    $person = Thing::get((int) $key);
+    $person = Idea::get((int) $key);
     return $person instanceof Person && $person->id && $person->state === 'public' && hash_equals($person->pass($for), $key) ? $person : null;
 };

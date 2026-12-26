@@ -1,4 +1,4 @@
-// The field for people or things: chips with pictures, found while typing.
+// The field for people or ideas: chips with pictures, found while typing.
 import chips from './chips.js';
 import load from './load.js';
 

@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     (new Field('city', []))->show('Rome & more')  →  'Rome &amp; more'
  */
-return function (Field $field, mixed $value, ?Thing $thing = null): Html {
+return function (Field $field, mixed $value, ?Idea $idea = null): Html {
     return Html::join([$field->text($value)]);
 };

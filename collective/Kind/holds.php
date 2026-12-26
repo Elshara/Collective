@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the names of the kinds that things of a kind can hold: those for which it is made ("holds", where * means
+ * Returns the names of the kinds that ideas of a kind can hold: those for which it is made ("holds", where * means
  * everything), those that are made for it ("places"), and those that can be attached to everything ("attaches").
  *
  *     Kind::holds(Kinds::get('album'))  →  ['photo', 'video', 'song', 'album', 'project', 'folder', 'collection']

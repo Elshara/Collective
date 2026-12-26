@@ -6,8 +6,8 @@ namespace Collective;
  * without it, the first list in the file is taken. What stands around it, such as "window.data =", does not matter.
  *
  *     iterator_to_array(Json::items(file_called('window.x = [{"a": 1}, {"a": "[}, \\"2"}, [3, 4], 5, "six", null]', 'x.js')->path))  →  [['a' => 1], ['a' => '[}, "2'], [3, 4], 5, 'six', null]
- *     iterator_to_array(Json::items(file_called('{"name": "x", "list": ["no"], "things": [1, 2]}', 'x.json')->path, 'things'))  →  [1, 2]
- *     iterator_to_array(Json::items(file_called('{"things": 5}', 'x.json')->path, 'things'))  →  []
+ *     iterator_to_array(Json::items(file_called('{"name": "x", "list": ["no"], "ideas": [1, 2]}', 'x.json')->path, 'ideas'))  →  [1, 2]
+ *     iterator_to_array(Json::items(file_called('{"ideas": 5}', 'x.json')->path, 'ideas'))  →  []
  */
 return function (string $path, string $key = ''): \Generator {
     $file = fopen($path, 'rb');

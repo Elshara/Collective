@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Connections between things: Ada follows Ben, Ben likes a photo, the photo is in an album. A link leads from a source to
+ * Connections between ideas: Ada follows Ben, Ben likes a photo, the photo is in an album. A link leads from a source to
  * a target. It has a relation, and sometimes a value: which reaction, which role, which answer.
  */
 final class Link extends Folder {
@@ -10,7 +10,7 @@ final class Link extends Folder {
     /** What has been read already: "source>target" => [relation => value] */
     private static array $known = [];
 
-    /** Returns all links from one thing to another if they have been read already, or null. With $links, remembers them. */
+    /** Returns all links from one idea to another if they have been read already, or null. With $links, remembers them. */
     public static function known(int $source, int $target, ?array $links = null): ?array {
         if ($links !== null) { self::$known["$source>$target"] = $links; }
         return self::$known["$source>$target"] ?? null;

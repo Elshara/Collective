@@ -9,7 +9,7 @@ namespace Collective;
  *     Space::led($space->id, ben())  →  throws
  */
 return function (int $id, Person $person): Space {
-    $space = Thing::get($id);
+    $space = Idea::get($id);
     if (! $space instanceof Space || ! array_intersect(['guide', 'host', 'administrator'], $person->roles($space))) { throw new Problem(t('You are not allowed to do this.'), '', 403); }
     return $space;
 };

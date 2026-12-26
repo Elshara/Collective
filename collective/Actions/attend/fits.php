@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     Action::fits(Actions::get('attend'), make('event', ['time' => ['from' => 5]]), ben())  →  false
  */
-return function (Thing $thing, Person $person): bool {
-    return ! $thing->ends || $thing->ends > time();
+return function (Idea $idea, Person $person): bool {
+    return ! $idea->ends || $idea->ends > time();
 };

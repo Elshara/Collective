@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns all roles that a person has, in general and for one thing: the author of a post is its "author", a member of
+ * Returns all roles that a person has, in general and for one idea: the author of a post is its "author", a member of
  * the space it is in an "insider", and so on. Permissions are given to roles.
  *
  *     $post = make('post', [], ada());
@@ -12,7 +12,7 @@ namespace Collective;
  *     in_array('follower', ben()->roles($post))  →  true
  *     in_array('friend', ben()->roles($post))  →  false
  */
-return function (Person $person, ?Thing $about = null): array {
+return function (Person $person, ?Idea $about = null): array {
     $key = $person->id . '/' . ($about ? "$about->person $about->place $about->circle $about->gate $about->parent " . ($about->id ?: 'new ' . spl_object_id($about)) : '');
     if ($known = Person::rememberedRoles($key)) { return $known; }
     $roles = $person->rank();

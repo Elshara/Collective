@@ -12,9 +12,9 @@ namespace Collective;
  *     make('import', ['options' => ['spaces' => 'tags']])->where(['place' => 'Lilies'])  →  null
  *     make('import', ['options' => ['place' => $roses->id]])->where(['place' => 'Lilies'])->id === $roses->id  →  true
  */
-return function (Import $import, array $record): ?Thing {
+return function (Import $import, array $record): ?Idea {
     $options = (array) $import->options;
-    if (! empty($options['place'])) { return Thing::get((int) $options['place']); }
+    if (! empty($options['place'])) { return Idea::get((int) $options['place']); }
     $place = $record['place'] ?? null;
     // The space itself may have come along
     if (is_array($place) && isset($place['id']) && ($came = $import->earlier((string) $place['id'])) instanceof Space) { return $came; }
@@ -22,10 +22,10 @@ return function (Import $import, array $record): ?Thing {
     if ($title === '' || ($options['spaces'] ?? 'tags') !== 'make' && is_array($place)) { return null; }
     $person = $import->author();
     $key = 'place ' . (is_array($place) && isset($place['id']) ? $place['id'] : $title);
-    $found = $import->earlier($key) ?? Thing::called('space', is_array($place) ? (string) ($place['name'] ?? Text::slug($title)) : Text::slug($title));
+    $found = $import->earlier($key) ?? Idea::called('space', is_array($place) ? (string) ($place['name'] ?? Text::slug($title)) : Text::slug($title));
     if ($found && $person->may('fill', $found)) { return $found; }
-    if (($options['spaces'] ?? 'tags') !== 'make' || ! $person->may('publish', Thing::make('space', [], $person))) { return null; }
-    $space = Thing::make('space', ['title' => $title, 'came' => $import->id, 'was' => [$import->key($key)], 'audience' => ($options['audience'] ?? '') ?: 'everyone'], $person);
+    if (($options['spaces'] ?? 'tags') !== 'make' || ! $person->may('publish', Idea::make('space', [], $person))) { return null; }
+    $space = Idea::make('space', ['title' => $title, 'came' => $import->id, 'was' => [$import->key($key)], 'audience' => ($options['audience'] ?? '') ?: 'everyone'], $person);
     $import->count('spaces');
     return $space->save();
 };

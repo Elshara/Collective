@@ -11,17 +11,17 @@ namespace Collective;
  *     $html = (string) Action::form(Actions::get('edit'), [$post]);
  *     [str_contains($html, 'action="/do/edit"'), str_contains($html, 'value="Roses"'), str_contains($html, 'name="_form"')]  →  [true, true, true]
  */
-return function (Word $action, array $things = [], array $values = [], array $problems = [], array $look = []): Html {
-    $things = array_values($things);
-    $fields = Action::fields($action, $things, $values);
-    if ($action->can('before')) { $values += (array) $action->before($things, $values); }
+return function (Word $action, array $ideas = [], array $values = [], array $problems = [], array $look = []): Html {
+    $ideas = array_values($ideas);
+    $fields = Action::fields($action, $ideas, $values);
+    if ($action->can('before')) { $values += (array) $action->before($ideas, $values); }
     $hidden = static fn (string $name, mixed $value) => $value === null || $value === '' ? null : Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]);
-    $ids = $look['about'] ?? implode(',', array_map(static fn ($thing) => $thing->id, $things));
+    $ids = $look['about'] ?? implode(',', array_map(static fn ($idea) => $idea->id, $ideas));
     $title = t((string) ($look['button'] ?? $action->button ?? $action->title));
     $isInline = isset($look['avatar']);
     return Html::form(['method' => 'post', 'action' => '/do/' . $action->name, 'enctype' => 'multipart/form-data', 'class' => $look['class'] ?? 'card', 'id' => $look['id'] ?? null, 'data-does' => 'act', 'data-puts' => $look['puts'] ?? null, 'data-sends' => $look['sends'] ?? null, 'novalidate' => $isInline ?: null],
         $hidden('_form', '1'), $hidden('about', $ids), $hidden('go', $values['go'] ?? $look['go'] ?? null), array_map(static fn ($name) => is_scalar($values[$name] ?? null) && ! isset($fields[$name]) ? $hidden($name, $values[$name]) : null, (array) $action->takes),
-        $isInline ? Thing::avatar($look['avatar'], '', false) : null,
+        $isInline ? Idea::avatar($look['avatar'], '', false) : null,
         Html::div(['class' => 'grow'], isset($problems['']) ? Html::p($problems[''], ['class' => 'problem', 'role' => 'alert']) : ($problems ? Html::p(t('Please check what is marked.'), ['class' => 'problem', 'role' => 'alert']) : null),
             Form::fields($fields, $values, $problems),
             Html::div(['class' => 'buttons'], Html::button($title, ['class' => $action->isDangerous ? 'main-button bad-button' : 'main-button']), $look['more'] ?? null)));

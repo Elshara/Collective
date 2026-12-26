@@ -6,4 +6,4 @@ namespace Collective;
  *
  *     Markup::filled('<p>Hello {{reader}}, {{nothing}}</p>')  →  '<p>Hello you, {{nothing}}</p>'
  */
-return fn (string $html, ?Thing $thing = null): string => ! str_contains($html, '{{') ? $html : preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', static fn ($match) => ($one = Placeholders::find($match[1])) ? htmlspecialchars((string) (is_string($one->value) ? $one->value : $one->value($thing))) : $match[0], $html);
+return fn (string $html, ?Idea $idea = null): string => ! str_contains($html, '{{') ? $html : preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', static fn ($match) => ($one = Placeholders::find($match[1])) ? htmlspecialchars((string) (is_string($one->value) ? $one->value : $one->value($idea))) : $match[0], $html);

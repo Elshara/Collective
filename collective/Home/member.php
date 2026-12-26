@@ -20,10 +20,10 @@ return function (Page $page): Html {
     $page->beside = Suggest::beside($person);
     $tabs = Page::tabs($page);
     $page->tabs = []; // they belong below the field for something new
-    $stories = $view->page === 1 && isset(Kind::used()['story']) ? Find::kind('story', ['sort' => 'newest'])->things(60) : [];
+    $stories = $view->page === 1 && isset(Kind::used()['story']) ? Find::kind('story', ['sort' => 'newest'])->ideas(60) : [];
     return Html::join([
-        $view->page === 1 ? Thing::composer() : null,
-        $stories ? Displays::get('stories')->show(Thing::warm($stories), $view) : null,
+        $view->page === 1 ? Idea::composer() : null,
+        $stories ? Displays::get('stories')->show(Idea::warm($stories), $view) : null,
         $tabs,
         Html::div(Pulse::listen($person, 'feed')),
         $view->show(),

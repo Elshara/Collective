@@ -7,7 +7,7 @@ namespace Collective;
  *     [$joins, $where, $values] = Find::kind('photo', ['where' => [['taken', 'after', '2026-01-01']]], Person::guest())->sql();
  *     [str_contains($where, 't.kind = ?'), in_array('photo', $values), str_contains($where, 'v.number > ?')]  →  [true, true, true]
  *     $album = make('album'); $a = make('photo', ['place' => $album->id]); $b = make('photo'); $inner = make('album', ['place' => $album->id]); $c = make('photo', ['place' => $inner->id]);
- *     array_keys(Find::kind(['photo', 'album'], ['loose' => true])->things())  →  [$b->id, $album->id]
+ *     array_keys(Find::kind(['photo', 'album'], ['loose' => true])->ideas())  →  [$b->id, $album->id]
  *     Find::kind('photo', ['place' => $album->id])->ids()  →  [$a->id]
  *     Find::kind('photo', ['place' => $album->id, 'deep' => true])->ids()  →  [$c->id, $a->id]
  *     $project = make('project'); $news = make('post', ['place' => $project->id]);
@@ -30,7 +30,7 @@ return function (Find $find): array {
     if (! empty($view['place'])) {
         $place = (int) $view['place'];
         if (empty($view['deep'])) { $add('t.place = ?', [$place]); }
-        elseif (($holder = Thing::get($place)) instanceof Space) { in_array('space', $kinds, true) ? $add('(t.around = ? AND t.id <> ? OR t.place = ?)', [$place, $place, $place]) : $add('t.around = ?', [$place]); }
+        elseif (($holder = Idea::get($place)) instanceof Space) { in_array('space', $kinds, true) ? $add('(t.around = ? AND t.id <> ? OR t.place = ?)', [$place, $place, $place]) : $add('t.around = ?', [$place]); }
         else { $holders = [$place, ...($holder ? $holder->holders() : [])]; $add('t.place IN (' . Db::marks($holders) . ')', $holders); }
     }
     // The page of a person: what this person has made, and what others have put there
@@ -43,5 +43,5 @@ return function (Find $find): array {
     }
     if (trim((string) ($view['words'] ?? '')) !== '') { [$sql, $more] = Find::words((string) $view['words']); $add($sql, $more); }
     foreach ((array) ($view['where'] ?? []) as $condition) { if ([$sql, $more] = $find->condition((array) $condition)) { $add($sql, $more); } }
-    return [! empty($view['words']) ? 'LEFT JOIN {thing_search} s ON s.thing = t.id' : '', implode(' AND ', $where), $values];
+    return [! empty($view['words']) ? 'LEFT JOIN {idea_search} s ON s.idea = t.id' : '', implode(' AND ', $where), $values];
 };

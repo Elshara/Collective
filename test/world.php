@@ -1,14 +1,14 @@
 <?php
 /**
- * A small network with something of everything, for tests that need more than one thing: people who follow each other,
+ * A small network with something of everything, for tests that need more than one idea: people who follow each other,
  * spaces, posts with pictures, comments, an event, a poll with votes, an album, a course, a question with its solution,
- * a kind of its own, and things that only some may see.
+ * a kind of its own, and ideas that only some may see.
  */
 namespace Collective;
 
 function world(): array {
     [$olivia, $cora, $ada, $ben] = [olivia(), cora(), ada(), ben()];
-    foreach (['name' => 'Garden Friends', 'description' => 'We grow things', 'look' => ['theme' => 'berry'], 'joining' => 'ask'] as $name => $value) { Setting::set($name, $value); }
+    foreach (['name' => 'Garden Friends', 'description' => 'We grow ideas', 'look' => ['theme' => 'berry'], 'joining' => 'ask'] as $name => $value) { Setting::set($name, $value); }
     $file = static function (Person $person, string $name, int $width = 320, int $height = 200): array {
         Person::current($person);
         $kept = File::add(picture($width, $height), $name, $person);
@@ -18,7 +18,7 @@ function world(): array {
     $ada->set(['title' => 'Ada Lovewell', 'text' => '<p>I grow <b>roses</b>.</p>', 'pronouns' => 'she/her', 'country' => 'IT', 'web' => 'https://ada.example/', 'tags' => ['roses', 'bees'], 'avatar' => $file($ada, 'ada.png', 90, 90)]);
     $ada->quiet = true;
     $ada->save();
-    $kind = Thing::make('kind', ['name' => 'recipe', 'title' => 'Recipe', 'plural' => 'Recipes', 'text' => '', 'fields' => [['name' => 'minutes', 'title' => 'Minutes', 'type' => 'number', 'required' => true], ['name' => 'steps', 'title' => 'Steps', 'type' => 'lines']], 'on' => true], $cora);
+    $kind = Idea::make('kind', ['name' => 'recipe', 'title' => 'Recipe', 'plural' => 'Recipes', 'text' => '', 'fields' => [['name' => 'minutes', 'title' => 'Minutes', 'type' => 'number', 'required' => true], ['name' => 'steps', 'title' => 'Steps', 'type' => 'lines']], 'on' => true], $cora);
     $kind->state = 'public';
     $kind->save();
     $space = make('space', ['name' => 'roses', 'title' => 'Rose growers', 'text' => '<p>We meet.</p>', 'joining' => 'ask', 'questions' => ['Why?']], $ada);
@@ -50,10 +50,10 @@ function world(): array {
     $page = make('page', ['name' => 'rules', 'title' => 'Our rules', 'text' => '<p>Be kind.</p>', 'foot' => true], $olivia);
     foreach ([[$ada, 'follows', $ben], [$ben, 'follows', $ada], [$ben, 'follows', $space], [$ben, 'likes', $post, '❤️'], [$cora, 'likes', $post, '👍'], [$cora, 'likes', $comment, '😀'], [$ben, 'saves', $article], [$ada, 'voted', $poll, '1,3'], [$cora, 'voted', $poll, '1'], [$ben, 'attends', $event, 'yes', 2], [$cora, 'attends', $event, 'maybe'],
         [$cora, 'rates', $recipe, '', 4], [$ada, 'blocks', $cora], [$ben, 'reports', $post, 'spam'], [$invited, 'invites', $ben], [$shared, 'shares', $article], [$ben, 'finished', $lesson]] as [$source, $relation, $target, $value, $number]) { Link::add($source->id, $relation, $target->id, (string) $value, $number); }
-    Thing::keep($question, 'solution', $solution->id);
-    Thing::keep($solution, 'accepted', true);
-    foreach ([$article, $post] as $thing) { $thing->text = Markup::clean($thing->text); $thing->save(); }
+    Idea::keep($question, 'solution', $solution->id);
+    Idea::keep($solution, 'accepted', true);
+    foreach ([$article, $post] as $idea) { $idea->text = Markup::clean($idea->text); $idea->save(); }
     $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'product', 'recipe', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
-    foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $thing) { $thing->recount(); }
+    foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $idea) { $idea->recount(); }
     return $all;
 }

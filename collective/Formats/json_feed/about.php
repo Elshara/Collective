@@ -8,11 +8,11 @@ return ['title' => 'JSON Feed', 'about' => 'For web programs', 'icon' => 'braces
             'authors' => isset($about['person']) ? [['name' => $about['person']->title, 'url' => $about['person']->url(true)]] : null, 'hubs' => isset($about['hub']) ? [['type' => 'WebSub', 'url' => $about['hub']]] : null]);
         return substr($head, 0, -1) . ',"items":[';
     },
-    'item' => static function (Thing $thing, array $about): string {
-        $author = $thing->author();
+    'item' => static function (Idea $idea, array $about): string {
+        $author = $idea->author();
         $full = static fn (string $url) => str_starts_with($url, '/') ? Request::origin() . $url : $url;
-        return ($about['n'] ?? 0 ? ',' : '') . Format::json(['id' => $thing->anchor(), 'url' => $thing->url(true), 'external_url' => is_string($thing->web) ? $thing->web : null, 'title' => $thing->title, 'content_html' => $thing->abroad() ?: htmlspecialchars($thing->headline()), 'summary' => $thing->summary,
-            'image' => $full($thing->picture), 'date_published' => Time::iso($thing->published ?: $thing->created), 'date_modified' => Time::iso(max($thing->changed, $thing->published)), 'authors' => $author->id ? [array_filter(['name' => $author->title, 'url' => $author->url(true), 'avatar' => $full($author->picture)])] : null, 'tags' => $thing->tags(), 'language' => $thing->language,
-            'attachments' => array_map(static fn ($file) => array_filter(['url' => $file['url'], 'mime_type' => $file['type'], 'title' => $file['name'], 'size_in_bytes' => $file['size'], 'duration_in_seconds' => $file['duration']]), Thing::files($thing))]) . "\n";
+        return ($about['n'] ?? 0 ? ',' : '') . Format::json(['id' => $idea->anchor(), 'url' => $idea->url(true), 'external_url' => is_string($idea->web) ? $idea->web : null, 'title' => $idea->title, 'content_html' => $idea->abroad() ?: htmlspecialchars($idea->headline()), 'summary' => $idea->summary,
+            'image' => $full($idea->picture), 'date_published' => Time::iso($idea->published ?: $idea->created), 'date_modified' => Time::iso(max($idea->changed, $idea->published)), 'authors' => $author->id ? [array_filter(['name' => $author->title, 'url' => $author->url(true), 'avatar' => $full($author->picture)])] : null, 'tags' => $idea->tags(), 'language' => $idea->language,
+            'attachments' => array_map(static fn ($file) => array_filter(['url' => $file['url'], 'mime_type' => $file['type'], 'title' => $file['name'], 'size_in_bytes' => $file['size'], 'duration_in_seconds' => $file['duration']]), Idea::files($idea))]) . "\n";
     },
     'end' => static fn (array $about): string => ']}'];

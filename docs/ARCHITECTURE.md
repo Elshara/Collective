@@ -3,16 +3,20 @@
 This page explains the new part of Collective, in the folder `collective/`. You do not need to be a programmer to
 follow the first half. The second half is for people who want to add to it.
 
-## Four ideas
+## Four principles
 
-**1. Everything is a thing.** A post, a photo, a comment, a person, a space, a tag, a saved list, an automation, even a
-kind of content that you have designed yourself: they are all *things*. A thing has a kind, an author, a place where it
-belongs, people who may see it, and values for its fields. Whatever works for one thing works for all of them: finding,
+**1. Everything is an idea.** A post, a photo, a comment, a person, a space, a tag, a saved list, an automation, even a
+kind of content that you have designed yourself: they are all *ideas*. An idea has a kind, an author, a place where it
+belongs, people who may see it, and values for its fields. Whatever works for one idea works for all of them: finding,
 sorting, sharing, moving, copying, commenting, permissions, history, import and export.
 
-**2. Things are connected by links.** Ada *follows* Ben. Ben *likes* a photo. The photo is *in* an album. The album is
-*tagged* "roses". A link has a direction, a relation and sometimes a value (which reaction, which role, which place in
-the order). That is how the network knows what somebody has and hasn't done with something.
+**2. Ideas are connected by links.** Ada *follows* Ben. Ben *likes* a photo. Cora is a *member* of a space. A link
+has a direction, a relation and sometimes a value (which reaction, which role, which place in the order). That is how the
+network knows what somebody has and hasn't done with something.
+
+**An idea can be in another idea:** a photo in an album, the album in a folder, the folder on somebody's page or attached
+to a comment. What is inside follows the outside, however deep: who sees it, in which space it is, and whether it can be
+seen at the moment (`collective/Idea/inherit.php` has all of these rules, and `test/rights.php` tries them).
 
 **3. Pages show, actions change.** A page never changes anything. Everything that changes something is an *action*:
 publish, edit, move, merge, split, follow, buy … An action says who may do it, what it needs to know, what it does and
@@ -27,7 +31,7 @@ used by the program, by the builders on the screen, by automations and by the AP
 | *Moderators* may *move* *posts* in *this space* | permission table |
 | Show *photos* where *tag* *is* *roses*, sorted by *trending*, as a *gallery* | views |
 | When somebody *joins* *this space*, if *country* *is* *France*, then *send a message* | automations |
-| `$post->moveTo($space)` | program |
+| `Action::run('move', $post, ['place' => $space->id], $person)` | program |
 
 ## Folders and files
 
@@ -35,7 +39,7 @@ One function per file. The name of the folder and the name of the file are the n
 read when somebody uses it:
 
     collective/Text/slug.php        Text::slug('Fish & chips')
-    collective/Thing/save.php       $thing->save()
+    collective/Idea/save.php        $idea->save()
     collective/Person/may.php       $person->may('edit', $post)
 
 A folder in the **singular** holds functions: what can be done with one of them. A folder in the **plural** holds words:
@@ -43,28 +47,35 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 
 | Words | What they are | Examples |
 |---|---|---|
-| `Kinds` | kinds of things | post, photo, event, person, space |
-| `Fields` | what a value can be | line, text, date, choice, picture, group of fields |
-| `Conditions` | comparisons | is, contains, before, within, is empty |
-| `Measures` | orders | newest, trending, most discussed, recommended |
-| `Displays` | ways to show a list | feed, cards, table, gallery, calendar |
-| `Actions` | what can be done | publish, move, merge, follow, buy |
-| `Roles` | who somebody is, in general or for one thing | visitor, member, author, friend, moderator |
-| `Triggers` | when an automation starts | an action, a time, a webhook |
-| `Channels` | how news reach people | site, e-mail, push, webhook |
-| `Bridges` | other networks and protocols | ActivityPub, Bluesky, Matrix, feeds |
-| `Formats` | files for import and export | CSV, JSON, archives of other networks |
-| `Checks` | tests for uploaded files | type, size, macros, viruses |
-| `Blocks` | parts of a page | a view, a text, a composer, a menu |
-| `Pages` | addresses | `Pages/manage/things.php` answers `/manage/things` |
-| `Recipes` | ready-made combinations | marketplace, job board, directory, course |
+| `Kinds` | kinds of ideas | post, photo, event, folder, person, space |
+| `Fields` | what a value can be | line, text, moment, choice, picture, money, place |
+| `Conditions` | comparisons | is, contains, before, coming, empty, have (done something with it) |
+| `Measures` | orders | newest, trending, discussed, upcoming, viewed |
+| `Displays` | ways to show a list | feed, cards, table, gallery, calendar, board |
+| `Actions` | what can be done | publish, move, merge, follow, attach, export |
+| `Roles` | who somebody is, in general or for one idea | visitor, member, author, friend, moderator |
+| `Pages` | addresses | `Pages/manage_content.php` answers `/manage/content` |
+| `Notices`, `Channels` | what people are told, and how | reply, mention, join; mail, push |
+| `Listeners`, `Jobs` | what follows an action, and what is done in the background | indexnow; deliver, pulse, digest |
+| `Settings`, `Choices` | what the owner, and what each person can choose | look, joining, crawlers; audience, tone, language |
+| `Looks` | sets of colours, shapes and letters | garden, harbor, paper |
+| `Elements`, `Tools` | what a text can contain, and the tools of the editor | table, details, video; bold, link, outline |
+| `Templates`, `Placeholders` | texts to begin with, and what is filled in | news, recipe; date, author |
+| `Formats` | files for import, export and feeds | csv, markdown, rss, mastodon, wordpress |
+| `Outlets`, `Connections` | where things can be shared, and how others connect | mastodon, email; feeds, calendar |
+| `Checks`, `Checkups` | tests of uploaded files, and of the network itself | empty; mail, storage, secure |
 
-A word with a single function is one file. A word with several is a folder with one file for each: `Fields/date/input.php`,
+Planned are `Names` (forms of a name), `Relations` (what links mean, in both directions), `Traits` (what can be attached
+to an idea), `Questions`, `Blocks` (parts of a page), `Triggers`, `Bridges` (other networks), `Types` (files), `Modes`
+(languages of code), `Helpers` (tools on the server) and `Guides`.
+
+A word is a list of facts: its name, its icon, what it can do. If these are all, it is one file. A word with functions of
+its own is a folder with one file for each, next to the facts in `about.php`: `Fields/date/input.php`,
 `Fields/date/read.php`, `Fields/date/show.php`. What a word does not say itself comes from the word it is `like`, and
-finally from `Fields/any/`.
+finally from the word `any`.
 
 Owners and members add words on the screen, without code: a kind of content, a view, an automation, a role. Those are
-stored as things, in the same format as the files, so they can be copied, shared, exported and given to other networks.
+stored as ideas, in the same format as the files, so they can be copied, shared, exported and given to other networks.
 
 ## Reading and writing a function
 
@@ -117,10 +128,10 @@ One MySQL/MariaDB database (or SQLite for small networks and tests):
 
 | Table | Holds |
 |---|---|
-| `thing` | every thing: kind, author, place, title, text, state, audience, dates, counts, values of its fields as JSON |
-| `thing_value` | a copy of the values by which things can be filtered and sorted |
-| `thing_search` | the words of each thing, for the search |
-| `link` | connections between things, with relation, value and position |
+| `idea` | every idea: kind, author, place, title, text, state, audience, dates, counts, values of its fields as JSON |
+| `idea_value` | a copy of the values by which ideas can be filtered and sorted |
+| `idea_search` | the words of each idea, for the search |
+| `link` | connections between ideas, with relation, value and position |
 | `history` | who did what, when, and how to undo it |
 | `notice` | what people have been told |
 | `account`, `account_session`, … | signing in |
@@ -128,9 +139,12 @@ One MySQL/MariaDB database (or SQLite for small networks and tests):
 
 Files are kept in `files/`, settings and secrets in `xn_private/`.
 
-**States** of a thing: `draft`, `waiting` (for approval), `scheduled`, `public`, `hidden`, `deleted`.
-**Audiences**: `everyone`, `members`, `followers`, `friends`, `place` (members of the space), `people` (chosen by name),
-`buyers`, `me`.
+**Where an idea is:** `place` is what it is in, `around` the space that it is in, however deep, `gate` the idea that
+decides who sees it (0 if somebody has chosen that for this one), `parent` and `root` what it answers.
+**States:** `draft`, `waiting` (for approval), `scheduled`, `public`, `hidden`, `away` (what it is in cannot be seen at
+the moment), `deleted`.
+**Audiences:** `everyone`, `members`, `followers`, `friends`, `place` (members of the space), `people` (chosen by name),
+`buyers`, `me`; nothing means "as usual": those who see what it is in.
 
 ## Which language, and why
 

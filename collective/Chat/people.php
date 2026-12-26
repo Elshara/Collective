@@ -9,5 +9,5 @@ namespace Collective;
 return function (Chat $chat): array {
     $ids = Link::targets($chat->id, 'invites', 500);
     sort($ids);
-    return array_values(array_filter(Thing::many($ids), static fn ($one) => $one instanceof Person));
+    return array_values(array_filter(Idea::many($ids), static fn ($one) => $one instanceof Person));
 };

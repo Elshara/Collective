@@ -179,7 +179,7 @@ final class Collective_Installer {
         Collective_Settings::set('widget.main.private', $private->asXML());
     }
 
-    /** Things that need the network to run already. */
+    /** Ideas that need the network to run already. */
     public static function finish(string $screenName): void {
         Collective_Request::prepare();
         Collective_Session::start($screenName);

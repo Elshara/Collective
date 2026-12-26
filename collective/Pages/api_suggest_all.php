@@ -7,7 +7,7 @@ return ['title' => 'Suggestions', 'isData' => true, 'show' => static function (P
     if (mb_strlen($words) < 2) { return []; }
     $rows = [];
     foreach ([[['person'], 3], [['space'], 3], [array_keys(array_diff_key(Kind::used(), ['person' => 0, 'space' => 0, 'comment' => 0, 'message' => 0, 'chat' => 0, 'tag' => 0])), 5]] as [$kinds, $most]) {
-        foreach (Suggest::find($words, $kinds, $most) as $thing) { $rows[] = Suggest::row($thing); }
+        foreach (Suggest::find($words, $kinds, $most) as $idea) { $rows[] = Suggest::row($idea); }
     }
     // Whoever knows what a page is called gets there without looking for it in the menu
     $roles = ['visitor', ...Person::current()->rank()];

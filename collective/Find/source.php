@@ -11,7 +11,7 @@ namespace Collective;
  */
 return function (string $field): array {
     $types = ['person' => 'person', 'place' => 'place', 'created' => 'time', 'changed' => 'time', 'published' => 'time', 'active' => 'time', 'ends' => 'time'];
-    if (array_key_exists($field, Thing::COLUMNS)) { return ['column' => "t.$field", 'type' => $types[$field] ?? (is_string(Thing::COLUMNS[$field]) ? 'text' : 'number')]; }
+    if (array_key_exists($field, Idea::COLUMNS)) { return ['column' => "t.$field", 'type' => $types[$field] ?? (is_string(Idea::COLUMNS[$field]) ? 'text' : 'number')]; }
     if ($field === 'me') { return ['column' => null, 'type' => 'done']; }
     foreach (Kinds::all() as $kind) {
         $of = Field::all($kind->name)[$field] ?? null;

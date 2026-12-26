@@ -11,7 +11,7 @@ namespace Collective;
  */
 return function (Space $space, array $values, Person $person, Outcome $outcome): void {
     $isInvited = Link::exists($space->id, 'invites', $person->id);
-    if ($space->joining === 'pay' && ! $isInvited && ! Link::exists($person->id, 'bought', $space->id)) { $outcome->go = "/do/buy?thing=$space->id"; $outcome->message = t('Please choose how you want to pay.'); return; }
+    if ($space->joining === 'pay' && ! $isInvited && ! Link::exists($person->id, 'bought', $space->id)) { $outcome->go = "/do/buy?idea=$space->id"; $outcome->message = t('Please choose how you want to pay.'); return; }
     if ($space->joining === 'ask' && ! $isInvited) {
         $answers = [];
         foreach ((array) $space->questions as $n => $question) { $answers[$question] = $values['answer' . ($n + 1)] ?? ''; }

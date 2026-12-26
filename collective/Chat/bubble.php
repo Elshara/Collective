@@ -8,8 +8,8 @@ namespace Collective;
  *     Person::current(ada());
  *     str_contains(Chat::bubble($message), 'class="bubble mine"')  →  true
  */
-return function (Thing $message): Html {
+return function (Idea $message): Html {
     $isMine = $message->person === Person::current()->id;
-    return Html::article(['class' => ['bubble', $isMine ? 'mine' : ''], 'id' => "thing-$message->id", 'data-thing' => $message->id], $isMine ? null : Thing::avatar($message->author(), 'small'),
+    return Html::article(['class' => ['bubble', $isMine ? 'mine' : ''], 'id' => "idea-$message->id", 'data-idea' => $message->id], $isMine ? null : Idea::avatar($message->author(), 'small'),
         Html::div(['class' => 'bubble-body'], $isMine ? null : Html::b($message->author()->title, ['class' => 'small']), $message->contents('body'), Html::small(Time::show($message->published), $message->edited ? ' · ' . t('edited') : null, ['class' => 'muted'])), $message->menu());
 };

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the value of a connection, an empty text if it has none, or null if the two things are not connected.
+ * Returns the value of a connection, an empty text if it has none, or null if the two ideas are not connected.
  *
  *     $post = make('post');
  *     Link::value(ada()->id, 'likes', $post->id)  →  null

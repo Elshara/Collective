@@ -5,7 +5,7 @@ return ['title' => 'Do something', 'open' => true, 'show' => static function (Pa
     $page->isIndexed = false;
     $sent = Input::all();
     $name = strtr((string) ($page->rest[0] ?? Input::text('action')), '-', '_');
-    $ids = Action::things($sent);
+    $ids = Action::ideas($sent);
     $isPart = ! empty($page->query['part']);
     if ($isPart) { $page->frame = 'bare'; }
     if ($name === '') { return Action::menu($page, $ids); }

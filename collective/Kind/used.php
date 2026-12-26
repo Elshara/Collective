@@ -3,14 +3,14 @@ namespace Collective;
 
 /**
  * Returns the kinds of content that are switched on, in their order: name => Word. A space can offer fewer, and an album, a
- * folder or another thing takes only what is made for it.
+ * folder or another idea takes only what is made for it.
  *
  *     isset(Kind::used()['photo'])  →  true
  *     isset(Kind::used()['job'])  →  false
  *     isset(Kind::used()['comment'])  →  false
  *     array_keys(Kind::used(make('album')))  →  ['photo', 'album', 'video', 'song', 'project', 'folder', 'collection']
  */
-return function (?Thing $place = null): array {
+return function (?Idea $place = null): array {
     $switches = (array) Setting::get('kinds', []);
     $around = Space::around($place);
     $offers = $place instanceof Space ? (array) $place->offers : [];

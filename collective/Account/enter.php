@@ -9,7 +9,7 @@ namespace Collective;
  *     Account::enter(Account::find('eve'), new Outcome(Actions::get('sign_in')))  →  throws
  *     $eve->until = time() - 5; $eve->save();
  *     Account::enter(Account::find('eve'), new Outcome(Actions::get('sign_in')));
- *     Thing::get($eve->id)->state  →  'public'
+ *     Idea::get($eve->id)->state  →  'public'
  */
 return function (array $account, Outcome $outcome, string $go = ''): Person {
     $person = Person::of($account['screen_name']);

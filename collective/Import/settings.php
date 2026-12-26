@@ -4,10 +4,10 @@ namespace Collective;
 /**
  * Sets up this network as the other one was: its name, its look, its rules. Only its owner can do that.
  *
- *     $import = Thing::make('import', ['options' => ['files' => false]], olivia());
+ *     $import = Idea::make('import', ['options' => ['files' => false]], olivia());
  *     $import->settings(['values' => ['name' => 'Garden', 'owner' => 'mallory', 'joining' => 'nonsense', 'look' => ['theme' => 'berry']]])  →  'replaced'
  *     [Setting::get('name'), Setting::get('owner'), Setting::get('joining'), Setting::get('look')]  →  ['Garden', 'olivia', 'everyone', ['theme' => 'berry']]
- *     Thing::make('import', ['options' => []], cora())->settings(['values' => ['name' => 'Mine']])  →  'left'
+ *     Idea::make('import', ['options' => []], cora())->settings(['values' => ['name' => 'Mine']])  →  'left'
  */
 return function (Import $import, array $record): string {
     if (! in_array('owner', $import->author()->rank(), true)) { return 'left'; }

@@ -4,9 +4,9 @@ namespace Collective;
 /**
  * Returns what stands in a JSON file before a long list, without reading the list.
  *
- *     file_put_contents($path = empty_file(), '{"by":{"id":5},"things":[' . str_repeat('{"a":1},', 1000));
- *     Json::head($path, 'things')  →  ['by' => ['id' => 5]]
- *     Json::head(empty_file(), 'things')  →  []
+ *     file_put_contents($path = empty_file(), '{"by":{"id":5},"ideas":[' . str_repeat('{"a":1},', 1000));
+ *     Json::head($path, 'ideas')  →  ['by' => ['id' => 5]]
+ *     Json::head(empty_file(), 'ideas')  →  []
  */
 return static function (string $path, string $list, int $most = 5000000): array {
     $file = fopen($path, 'rb');

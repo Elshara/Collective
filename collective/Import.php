@@ -21,10 +21,10 @@ namespace Collective;
  *     cover, files     [source (a name in the archive or an address on the web) or data, name, alt, as, field]
  *     holds            the ids of what is in an album or a collection
  *     values           name of a field => value
- *     more             what no form asks for: pinned, locked, position, rules … (Export::OF_THINGS, Export::OF_PEOPLE)
+ *     more             what no form asks for: pinned, locked, position, rules … (Export::OF_IDEAS, Export::OF_PEOPLE)
  *     was              more addresses under which it could be found
  *
- * All of them are first written into a private folder, one in each line (unpack). Then things are made of them (build),
+ * All of them are first written into a private folder, one in each line (unpack). Then ideas are made of them (build),
  * comments find what they are about and albums their photos (join), and links between the texts lead to the new pages
  * (connect). The work is done in slices, by the page that is open or by the jobs, and goes on after an interruption.
  */
@@ -48,9 +48,9 @@ final class Import extends Work {
     /** Files of the record at hand that its text shows: how the text calls them => true */
     public array $shown = [];
 
-    /** People who have written something: how they are known => Person, or null if their things are left out */
+    /** People who have written something: how they are known => Person, or null if their ideas are left out */
     public array $writers = [];
 
-    /** Things whose numbers have to be counted anew: id => true */
+    /** Ideas whose numbers have to be counted anew: id => true */
     public array $touched = [];
 }

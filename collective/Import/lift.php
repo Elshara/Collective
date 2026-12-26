@@ -5,7 +5,7 @@ namespace Collective;
  * Takes a picture, sound or video out of a text that has been taken over, because the field for it is empty: the first one,
  * or ($isLast) one that stands alone at the end. Returns the file and the rest of the text, or null.
  *
- *     $import = Thing::make('import', [], ada());
+ *     $import = Idea::make('import', [], ada());
  *     $import->taken = ['web x' => $red = ['id' => 5, 'url' => '/files/ab/abc/red.png', 'name' => 'red.png', 'type' => 'image/png']];
  *     [$file, $rest] = $import->lift('<p>One</p><figure><img src="/files/ab/abc/red.png?width=800" alt="A rose"></figure><p>Two</p>', 'image/*');
  *     [$file['id'], $file['alt'], $rest]  →  [5, 'A rose', '<p>One</p><p>Two</p>']

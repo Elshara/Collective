@@ -3,7 +3,7 @@ namespace Collective;
 
 /**
  * Returns what a list is about as a text that can be sent through a form, and cannot be changed on the way. With it, an
- * action works on all things that were found, not only on those of one page.
+ * action works on all ideas that were found, not only on those of one page.
  *
  *     $view = new View(['kinds' => ['photo']], ['words' => 'roses'], '/');
  *     View::opened($view->sealed())  →  ['kinds' => ['photo'], 'words' => 'roses']

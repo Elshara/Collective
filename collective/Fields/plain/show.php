@@ -6,6 +6,6 @@ namespace Collective;
  *
  *     (new Field('note', ['type' => 'plain']))->show("one\ntwo\n\nthree")  →  '<p>one<br>two</p><p>three</p>'
  */
-return function (Field $field, mixed $value, ?Thing $thing = null): Html {
+return function (Field $field, mixed $value, ?Idea $idea = null): Html {
     return Html::raw(Text::paragraphs((string) $value));
 };

@@ -1,3 +1,3 @@
 <?php
 namespace Collective;
-return ['title' => 'Name of the network', 'order' => 3, 'value' => static fn (?Thing $thing) => (string) Setting::get('name')];
+return ['title' => 'Name of the network', 'order' => 3, 'value' => static fn (?Idea $idea) => (string) Setting::get('name')];

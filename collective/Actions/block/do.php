@@ -10,11 +10,11 @@ namespace Collective;
  *     Action::run('block', ben(), [], ada());
  *     Link::exists(ada()->id, 'blocks', ben()->id)  →  false
  */
-return function (Thing $thing, array $values, Person $person): void {
-    Action::toggle(Actions::get('block'), $thing, $values, $person);
-    if (! Link::exists($person->id, 'blocks', $thing->id)) { return; }
-    Link::remove($person->id, 'follows', $thing->id);
-    Link::remove($thing->id, 'follows', $person->id);
-    $thing->recount();
+return function (Idea $idea, array $values, Person $person): void {
+    Action::toggle(Actions::get('block'), $idea, $values, $person);
+    if (! Link::exists($person->id, 'blocks', $idea->id)) { return; }
+    Link::remove($person->id, 'follows', $idea->id);
+    Link::remove($idea->id, 'follows', $person->id);
+    $idea->recount();
     $person->recount();
 };

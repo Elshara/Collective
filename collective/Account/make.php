@@ -20,7 +20,7 @@ return function (array $values): Person {
     $name = Account::name((string) ($values['name'] ?? '') ?: $title);
     $now = time();
     Db::insert('account', ['screen_name' => $name, 'email' => $email, 'password' => password_hash(substr($values['password'], 0, Account::LONGEST_PASSWORD), PASSWORD_DEFAULT), 'full_name' => $title, 'created' => $now, 'updated' => $now, 'last_seen' => $now]);
-    $person = Thing::make('person', ['name' => $name, 'title' => $title, 'published' => $now], Person::guest())->set(array_diff_key($values, array_flip(['email', 'password', 'title', 'name'])));
+    $person = Idea::make('person', ['name' => $name, 'title' => $title, 'published' => $now], Person::guest())->set(array_diff_key($values, array_flip(['email', 'password', 'title', 'name'])));
     $person->state = (string) ($values['state'] ?? 'public');
     return $person->save();
 };

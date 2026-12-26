@@ -1,8 +1,8 @@
 <?php
 namespace Collective;
-return ['title' => 'Another post', 'icon' => 'link-2', 'group' => 'insert', 'order' => 18, 'about' => 'Shows a post, a person, an event or a space of this network as a card', 'words' => 'reference relation embed thing', 'is' => 'a.card',
-    'fields' => ['thing' => ['title' => 'Which one?', 'type' => 'thing', 'required' => true]],
+return ['title' => 'Another post', 'icon' => 'link-2', 'group' => 'insert', 'order' => 18, 'about' => 'Shows a post, a person, an event or a space of this network as a card', 'words' => 'reference relation embed idea thing item', 'is' => 'a.card',
+    'fields' => ['idea' => ['title' => 'Which one?', 'type' => 'idea', 'required' => true]],
     'make' => static function (array $values): Html {
-        $thing = Thing::get((int) (is_array($values['thing']) ? $values['thing'][0] ?? 0 : $values['thing'])) ?? throw new Problem(t('It does not exist any more.'), 'thing');
-        return Html::p(Html::a(['class' => 'card', 'href' => $thing->url()], $thing->headline()));
+        $idea = Idea::get((int) (is_array($values['idea']) ? $values['idea'][0] ?? 0 : $values['idea'])) ?? throw new Problem(t('It does not exist any more.'), 'idea');
+        return Html::p(Html::a(['class' => 'card', 'href' => $idea->url()], $idea->headline()));
     }];

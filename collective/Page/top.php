@@ -20,7 +20,7 @@ return function (Page $page): Html {
             Html::a(['href' => '/do/publish', 'class' => 'button main-button small-button in-bottom', 'data-does' => 'ask'], Icon::show('plus'), t('New')),
             Html::a(['href' => '/messages', 'class' => 'button plain round', 'aria-label' => t('Messages')], Icon::show('mail'), Html::span($letters ?: '', ['class' => 'count', 'data-counts' => 'messages', 'hidden' => ! $letters])),
             Html::a(['href' => '/notices', 'class' => 'button plain round in-bottom', 'aria-label' => t('Notices')], Icon::show('bell'), Html::span($notices ?: '', ['class' => 'count', 'data-counts' => 'notices', 'hidden' => ! $notices])),
-            Html::details(['class' => 'menu', 'data-does' => 'menu'], Html::summary(['class' => 'button plain round', 'aria-label' => t('My menu')], Thing::avatar($person, 'small', false)),
+            Html::details(['class' => 'menu', 'data-does' => 'menu'], Html::summary(['class' => 'button plain round', 'aria-label' => t('My menu')], Idea::avatar($person, 'small', false)),
                 Html::div(['class' => 'menu-list'], Html::div($person->title, ['class' => 'menu-title']), Html::a(['href' => $person->url()], Icon::show('user'), t('My page')), Html::a(['href' => '/me'], Icon::show('layout-dashboard'), t('Everything of mine')),
                     Html::a(['href' => '/me?tab=saved'], Icon::show('bookmark'), t('Saved')), Html::a(['href' => '/settings'], Icon::show('settings'), t('Settings')),
                     array_intersect(['moderator'], $person->rank()) ? Html::a(['href' => '/manage'], Icon::show('sliders'), t('Manage the network')) : null, Html::hr(),

@@ -1,0 +1,23 @@
+<?php
+namespace Collective;
+
+/**
+ * Shows the fields of an idea in one part of its page: "head", "body", "facts", "tags" or "about". Fields that this person may not
+ * see, that are empty or that do not apply are left out.
+ *
+ *     $idea = make('product', ['title' => 'Spade', 'deal' => 'give', 'text' => '<p>Used</p>']);
+ *     str_contains(Idea::contents($idea, 'body'), '<p>Used</p>')  →  true
+ *     str_contains(Idea::contents($idea, 'facts'), 'To give away')  →  true
+ */
+return function (Idea $idea, string $part): Html {
+    $shown = [];
+    foreach (Field::all($idea->kind) as $name => $field) {
+        if ($field->auto || ($field->show ?? 'facts') !== $part) { continue; }
+        $value = $idea->$name;
+        if ($value === null || $value === '' || $value === [] || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }
+        $html = $name === 'text' && is_string($value) ? Html::div(['class' => 'prose'], Html::raw(Markup::shown($value, $idea))) : $field->show($value, $idea);
+        if ($html->isEmpty()) { continue; }
+        $shown[] = $part === 'facts' ? Html::div(Html::dt(t((string) $field->title)), Html::dd($html)) : $html;
+    }
+    return $part === 'facts' && $shown ? Html::dl(['class' => 'facts'], $shown) : Html::join($shown);
+};

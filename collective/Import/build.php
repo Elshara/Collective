@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Makes things of all records, beginning where the last slice has stopped. Returns whether it has come to the end before the
+ * Makes ideas of all records, beginning where the last slice has stopped. Returns whether it has come to the end before the
  * time was over. Comments whose post is not there yet wait for join.php.
  *
  *     $import = make('import', ['format' => 'documents', 'options' => ['kinds' => ['article' => 'article']]])->bring([[archive(['a.md' => '# A', 'b.md' => '# B', 'c.md' => '# C'])->path, 'x.zip']]);

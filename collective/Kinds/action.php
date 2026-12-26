@@ -5,7 +5,7 @@ return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'An action of you
         'after' => ['type' => 'line', 'title' => 'Words after somebody has clicked it', 'help' => 'For example "Tried"', 'order' => 2],
         'text' => ['type' => 'line', 'title' => 'What is it for?', 'order' => 3],
         'icon' => ['type' => 'icon', 'title' => 'Icon', 'default' => 'check', 'order' => 4],
-        'kinds' => ['type' => 'kinds', 'title' => 'On which things?', 'required' => true, 'order' => 5],
+        'kinds' => ['type' => 'kinds', 'title' => 'On which ideas?', 'required' => true, 'order' => 5],
         'where' => ['type' => 'conditions', 'title' => 'Only if', 'order' => 6],
         'who' => ['type' => 'roles', 'title' => 'Who can click it?', 'default' => ['member'], 'order' => 7],
         'asks' => ['type' => 'fields', 'title' => 'What does it ask?', 'help' => 'Leave it empty if a click is enough', 'order' => 8],

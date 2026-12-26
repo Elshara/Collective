@@ -4,23 +4,23 @@ namespace Collective;
 /** What an action has led to. Pages, the API, automations and the assistant all get the same answer. */
 final class Outcome {
 
-    /** Numbers of the things with which it worked */
+    /** Numbers of the ideas with which it worked */
     public array $done = [];
-    /** Things with which it did not work, and why: number => reason */
+    /** Ideas with which it did not work, and why: number => reason */
     public array $refused = [];
     /** What has to be filled in differently: field => what is wrong */
     public array $problems = [];
     /** Whether the action has questions that have not been answered */
     public bool $asks = false;
-    /** How many things are dealt with later, because there are many */
+    /** How many ideas are dealt with later, because there are many */
     public int $later = 0;
-    /** The thing that has been made, if one has */
-    public ?Thing $made = null;
+    /** The idea that has been made, if one has */
+    public ?Idea $made = null;
     /** Where to go next */
     public ?string $go = null;
     /** Anything else that the action has found out */
     public mixed $result = null;
-    /** For actions without a thing: values before and after, for the history */
+    /** For actions without an idea: values before and after, for the history */
     public ?array $was = null, $became = null;
     public string $message = '';
 

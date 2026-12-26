@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns what the page, the table or the folder with things of a kind is called in a package.
+ * Returns what the page, the table or the folder with ideas of a kind is called in a package.
  *
  *     [Export::page(Kinds::get('article')), Export::page(Kinds::get('message'))]  →  ['articles', 'messages']
  */

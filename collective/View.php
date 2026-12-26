@@ -12,7 +12,7 @@ namespace Collective;
  *     sorts, displays                          what people can choose between; empty: nothing
  *     filters                                  fields for filtering; without it, those of the kinds
  *     words                                    false: no search
- *     bulk                                     true: things can be marked, and something done with all of them
+ *     bulk                                     true: ideas can be marked, and something done with all of them
  *     empty                                    what is said when there is nothing
  */
 final class View extends Folder {
@@ -32,12 +32,12 @@ final class View extends Folder {
         $this->find = new Find(Reader::find('View', 'merged')($facts, $chosen), $this->person);
     }
 
-    /** Returns how many things are in the whole list. */
+    /** Returns how many ideas are in the whole list. */
     public function count(): int {
         return $this->count ??= $this->find->count();
     }
 
-    /** Returns how many things are on one page. */
+    /** Returns how many ideas are on one page. */
     public function size(): int {
         return max(1, min(200, (int) ($this->find->view['size'] ?? 20)));
     }

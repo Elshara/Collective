@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns how many things there are.
+ * Returns how many ideas there are.
  *
  *     Find::kind('quote')->count()  →  0
  *     make('quote', ['text' => 'A']);
@@ -10,5 +10,5 @@ namespace Collective;
  */
 return function (Find $find): int {
     [$joins, $where, $values] = $find->sql();
-    return (int) Db::value("SELECT COUNT(*) FROM {thing} t $joins WHERE $where", $values);
+    return (int) Db::value("SELECT COUNT(*) FROM {idea} t $joins WHERE $where", $values);
 };

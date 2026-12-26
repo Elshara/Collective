@@ -54,9 +54,9 @@ export default function insert(editor, html) {
   } else now.insertNode(part);
   const last = nodes.at(-1);
   // Something that is no text needs a line after it, so that one can go on writing
-  const isThing = last.nodeType === 1 && isBlock(last) && (last.matches('hr, figure, table, .object, .gallery, .columns, .contents, aside, details') || !last.isContentEditable);
-  let next = isThing ? last.nextElementSibling : null;
-  if (isThing && !next && (last.parentNode === editor.page || !around(editor, last, 'td, th, li'))) { next = make('p', {}, make('br')); last.after(next); }
+  const isIdea = last.nodeType === 1 && isBlock(last) && (last.matches('hr, figure, table, .object, .gallery, .columns, .contents, aside, details') || !last.isContentEditable);
+  let next = isIdea ? last.nextElementSibling : null;
+  if (isIdea && !next && (last.parentNode === editor.page || !around(editor, last, 'td, th, li'))) { next = make('p', {}, make('br')); last.after(next); }
   if (slot) {
     // The next words are an example: they are marked, so that one writes over them
     let example = null;
@@ -71,7 +71,7 @@ export default function insert(editor, html) {
     return nodes;
   }
   const place = document.createRange();
-  if (isThing) { if (next) place.setStart(next, 0); else place.setStartAfter(last); place.collapse(true); } else if (last.nodeType === 1 && isBlock(last)) {
+  if (isIdea) { if (next) place.setStart(next, 0); else place.setStartAfter(last); place.collapse(true); } else if (last.nodeType === 1 && isBlock(last)) {
     // The end of a list is the end of its last item
     let inside = last;
     while (inside.lastElementChild && isBlock(inside.lastElementChild) && inside.lastElementChild.isContentEditable) inside = inside.lastElementChild;

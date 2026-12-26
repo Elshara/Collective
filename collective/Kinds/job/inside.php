@@ -7,7 +7,7 @@ namespace Collective;
  *     $job = make('job', ['title' => 'Gardener', 'company' => 'Green', 'apply' => 'https://green.example/jobs'], ada()); Person::current(ben());
  *     str_contains($job->word()->inside($job), 'href="https://green.example/jobs"')  →  true
  */
-return function (Thing $job, bool $isWhole = false): Html {
+return function (Idea $job, bool $isWhole = false): Html {
     $person = Person::current();
     if ($job->ends && $job->ends < time()) { return Html::p(Html::span(t('No longer open'), ['class' => 'badge'])); }
     if ($job->apply) { return Html::p(Html::a(['href' => $job->apply, 'class' => 'button main-button small-button', 'rel' => 'nofollow noopener'], Icon::show('external-link'), t('Apply'))); }

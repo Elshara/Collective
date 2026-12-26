@@ -16,10 +16,10 @@ return ['title' => 'Feed', 'inner' => true, 'isData' => true, 'open' => true, 'k
     $view = $page->of->view(['size' => min(200, max(1, (int) ($page->query['size'] ?? $changes['size'] ?? 30))), 'group' => '', 'sort' => 'newest']) ?? throw new Problem(t('This page does not exist.'), '', 404);
     if (isset($changes['where'])) { $view = new View(['where' => [...(array) ($view->facts['where'] ?? []), ...$changes['where']]] + $view->facts, $view->chosen, $view->path, $view->person); }
     $size = $view->size();
-    $things = $view->find->things($size + 1, ($view->page - 1) * $size);
-    $hasMore = count($things) > $size;
-    $things = Thing::warm(array_slice($things, 0, $size, true));
+    $ideas = $view->find->ideas($size + 1, ($view->page - 1) * $size);
+    $hasMore = count($ideas) > $size;
+    $ideas = Idea::warm(array_slice($ideas, 0, $size, true));
     $page->type = (string) $format->type;
     if ($format->isFile) { $page->headers['Content-Disposition'] = 'inline; filename="' . (Text::slug((string) ($view->facts['title'] ?? '')) ?: 'network') . ".$format->ending\""; }
-    return Format::write($format, $things, Format::about($page, $view, $things, $hasMore));
+    return Format::write($format, $ideas, Format::about($page, $view, $ideas, $hasMore));
 }];

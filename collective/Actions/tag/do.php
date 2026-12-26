@@ -8,9 +8,9 @@ namespace Collective;
  *     Action::run('tag', $post, ['add' => 'garden, roses', 'remove' => 'RED'], ada());
  *     $post->tags  →  ['roses', 'garden']
  */
-return function (Thing $thing, array $values): void {
+return function (Idea $idea, array $values): void {
     $tags = [];
-    foreach (array_merge((array) $thing->tags, (array) ($values['add'] ?? [])) as $tag) { $tags[mb_strtolower($tag)] ??= $tag; }
+    foreach (array_merge((array) $idea->tags, (array) ($values['add'] ?? [])) as $tag) { $tags[mb_strtolower($tag)] ??= $tag; }
     foreach ((array) ($values['remove'] ?? []) as $tag) { unset($tags[mb_strtolower($tag)]); }
-    $thing->tags = array_values($tags);
+    $idea->tags = array_values($tags);
 };

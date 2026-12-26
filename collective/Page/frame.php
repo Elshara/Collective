@@ -12,7 +12,7 @@ return function (Page $page, Html $content): string {
     $isFull = $page->frame === 'full';
     $language = Text::language();
     $look = Look::of($page);
-    $main = Html::main(['id' => 'main', 'tabindex' => '-1'], Page::said($page), $page->hasHeading ? Page::heading($page) : ($page->tabs && ! $page->thing ? Page::tabs($page) : null), $content);
+    $main = Html::main(['id' => 'main', 'tabindex' => '-1'], Page::said($page), $page->hasHeading ? Page::heading($page) : ($page->tabs && ! $page->idea ? Page::tabs($page) : null), $content);
     $body = [
         Html::a(t('Go to the contents'), ['href' => '#main', 'class' => 'skip']),
         Page::top($page),

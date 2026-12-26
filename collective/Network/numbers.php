@@ -11,7 +11,7 @@ namespace Collective;
 return function (): array {
     $week = time() - 7 * 86400;
     $count = static function (string $where, array $values = []) use ($week): array {
-        $row = Db::row("SELECT COUNT(*) AS number, SUM(CASE WHEN published >= ? THEN 1 ELSE 0 END) AS latest FROM {thing} WHERE state = 'public' AND $where", [$week, ...$values]);
+        $row = Db::row("SELECT COUNT(*) AS number, SUM(CASE WHEN published >= ? THEN 1 ELSE 0 END) AS latest FROM {idea} WHERE state = 'public' AND $where", [$week, ...$values]);
         return [(int) ($row['number'] ?? 0), (int) ($row['latest'] ?? 0)];
     };
     $kinds = array_keys(array_filter(Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true)));

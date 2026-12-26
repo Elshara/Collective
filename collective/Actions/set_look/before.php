@@ -7,6 +7,6 @@ namespace Collective;
  *     Setting::set('look', ['theme' => 'sky']);
  *     (Actions::get('set_look')->part('before'))([])  →  ['theme' => 'sky']
  */
-return function (array $things, array $values = []): array {
-    return (array) ($things ? reset($things)->look : Setting::get('look', []));
+return function (array $ideas, array $values = []): array {
+    return (array) ($ideas ? reset($ideas)->look : Setting::get('look', []));
 };

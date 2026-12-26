@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the columns of a table with things of some kinds: what all have, then what is special about these.
+ * Returns the columns of a table with ideas of some kinds: what all have, then what is special about these.
  *
  *     array_slice(Format::columns(['product']), 0, 5)  →  ['id', 'kind', 'title', 'text', 'url']
  *     in_array('price', Format::columns(['product']), true)  →  true

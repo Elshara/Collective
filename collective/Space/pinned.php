@@ -9,6 +9,6 @@ namespace Collective;
  *     Space::pinned(make('space', ['title' => 'Empty']))->isEmpty()  →  true
  */
 return function (Space $space): Html {
-    $things = (new Find(['place' => $space->id, 'deep' => true, 'where' => [['pinned', 'yes']], 'sort' => 'newest']))->things(5);
-    return $things ? Html::section(['class' => 'card', 'aria-label' => t('Pinned')], Html::ul(['class' => 'lines'], array_map(static fn ($thing) => Html::li(['class' => 'line'], Icon::show('pin'), Html::a($thing->headline(120), ['href' => $thing->url(), 'class' => 'title']), Html::span($thing->author()->title, ['class' => 'muted numbers'])), $things))) : Html::raw('');
+    $ideas = (new Find(['place' => $space->id, 'deep' => true, 'where' => [['pinned', 'yes']], 'sort' => 'newest']))->ideas(5);
+    return $ideas ? Html::section(['class' => 'card', 'aria-label' => t('Pinned')], Html::ul(['class' => 'lines'], array_map(static fn ($idea) => Html::li(['class' => 'line'], Icon::show('pin'), Html::a($idea->headline(120), ['href' => $idea->url(), 'class' => 'title']), Html::span($idea->author()->title, ['class' => 'muted numbers'])), $ideas))) : Html::raw('');
 };

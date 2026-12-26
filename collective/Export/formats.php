@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Returns the formats in which things can be taken along: name => word. Those that have no use for any of the kinds are
+ * Returns the formats in which ideas can be taken along: name => word. Those that have no use for any of the kinds are
  * left out.
  *
  *     array_slice(array_keys(Export::formats()), 0, 2)  →  ['archive', 'folders']

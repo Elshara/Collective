@@ -2,12 +2,12 @@
 namespace Collective;
 
 /**
- * What a person can choose: what is to be taken along, if it is not a list or some marked things, and in which form.
+ * What a person can choose: what is to be taken along, if it is not a list or some marked ideas, and in which form.
  *
  *     array_keys(Action::fields(Actions::get('export'), [], []))  →  ['what', 'format', 'files', 'answers', 'kinds', 'since', 'until', 'every']
  *     isset(Action::fields(Actions::get('export'), [], ['about' => '1,2'])['what'])  →  false
  */
-return function (array $things, array $values): array {
+return function (array $ideas, array $values): array {
     $person = Person::current();
     $choice = Export::choice($values);
     $isGiven = isset($choice['ids']) || isset($choice['view']);
@@ -17,7 +17,7 @@ return function (array $things, array $values): array {
     $fields = [];
     if (! $isGiven) {
         $what = ['mine' => t('Everything that I have made'), 'saved' => t('What I have saved')];
-        foreach (Db::all('SELECT t.id, t.title FROM {thing} t WHERE t.kind = \'space\' AND t.state <> \'deleted\' AND (t.person = ? OR t.id IN (SELECT target FROM {link} WHERE source = ? AND relation = \'member\' AND value = \'host\')) ORDER BY t.title LIMIT 50', [$person->id, $person->id]) as $space) { $what["place:$space[id]"] = t('Everything in {space}', ['space' => $space['title']]); }
+        foreach (Db::all('SELECT t.id, t.title FROM {idea} t WHERE t.kind = \'space\' AND t.state <> \'deleted\' AND (t.person = ? OR t.id IN (SELECT target FROM {link} WHERE source = ? AND relation = \'member\' AND value = \'host\')) ORDER BY t.title LIMIT 50', [$person->id, $person->id]) as $space) { $what["place:$space[id]"] = t('Everything in {space}', ['space' => $space['title']]); }
         if ($isKeeper) { $what['network'] = t('The whole network'); }
         $fields['what'] = ['type' => 'pick', 'title' => 'What do you want to take along?', 'options' => $what, 'literal' => true, 'default' => 'mine'];
     }
