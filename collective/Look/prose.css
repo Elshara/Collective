@@ -1,0 +1,76 @@
+/* How texts look that people have written: every element and every class from Elements/any.php. The editor uses it too. */
+.prose { position: relative; isolation: isolate; overflow: clip; overflow-clip-margin: 1.5rem; overflow-wrap: anywhere; margin-block-end: 1rem; }
+.prose > :first-child, .own-look > :first-child:not(style), .own-look > style + * { margin-block-start: 0; }
+.prose > :last-child { margin-block-end: 0; }
+.prose :is(h1, h2, h3, h4, h5, h6) { margin-block: 1.6em .5em; line-height: 1.25; text-wrap: balance; }
+.prose h1 { font-size: 1.8em; } .prose h2 { font-size: 1.5em; } .prose h3 { font-size: 1.25em; } .prose h4 { font-size: 1.1em; } .prose :is(h5, h6) { font-size: 1em; } .prose h6 { color: var(--soft); }
+.prose :is(p, ul, ol, dl, blockquote, figure, table, pre, details, aside, address, .columns, .gallery) { margin-block: 0 1em; }
+.prose :is(li, dd) > :is(ul, ol, p:last-child) { margin-block-end: .25em; }
+.prose .lead { font-size: 1.2em; line-height: 1.5; color: var(--soft); }
+.prose .drop-cap::first-letter { float: inline-start; font-size: 3.4em; line-height: .85; padding: .06em .1em 0 0; font-weight: 700; color: var(--main); }
+.prose small { font-size: .85em; } .prose big { font-size: 1.2em; }
+.prose mark { background: #ffe58a; color: #221c00; padding: .05em .2em; border-radius: .2em; }
+.prose ins { text-decoration-color: var(--good); text-decoration-thickness: .1em; } .prose del, .prose s { color: var(--soft); }
+.prose kbd { font: .85em ui-monospace, monospace; background: var(--sunken); border: 1px solid var(--line); border-block-end-width: 3px; border-radius: .35em; padding: .1em .45em; }
+.prose samp, .prose var { font-family: ui-monospace, monospace; font-size: .92em; } .prose var { font-style: italic; }
+.prose abbr[title] { text-decoration: underline dotted; cursor: help; } .prose dfn { font-style: italic; font-weight: 600; }
+.prose :is(sub, sup) { line-height: 0; }
+.prose code { font: .9em ui-monospace, Consolas, monospace; background: var(--sunken); padding: .1em .35em; border-radius: .3em; }
+.prose pre { font: .9em/1.55 ui-monospace, Consolas, monospace; background: var(--sunken); padding: 1rem; border-radius: var(--round-small); overflow-x: auto; tab-size: 4; white-space: pre; }
+.prose pre code { font-size: 1em; background: none; padding: 0; }
+.prose blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--main); color: var(--soft); }
+.prose blockquote > :last-child { margin-block-end: 0; } .prose blockquote footer { font-size: .9em; } .prose blockquote footer::before { content: "— "; }
+.prose .big-quote { border: 0; padding: 1rem; text-align: center; font-size: 1.45em; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+.prose .big-quote::before { content: "“"; display: block; font: 3em/.6 Georgia, serif; color: var(--main); margin-block-start: .25em; }
+.prose .box { --tint: var(--main); border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent); border-inline-start-width: 5px; background: color-mix(in srgb, var(--tint) 9%, transparent); border-radius: var(--round-small); padding: .85rem 1rem; }
+.prose .box > :last-child { margin-block-end: 0; }
+.prose .tip { --tint: #1f8f5f; } .prose .info { --tint: #2f74d0; } .prose .warn { --tint: #b77900; } .prose .danger { --tint: #cc3340; }
+.prose details { border: 1px solid var(--line); border-radius: var(--round-small); padding: 0 1rem; } .prose details + details { margin-block-start: -.6em; }
+.prose summary { cursor: pointer; font-weight: 600; padding-block: .7rem; } .prose details[open] > summary { margin-block-end: .25rem; }
+.prose .spoiler:not(:hover, :focus, :active, .is-open) { background: currentColor; border-radius: .2em; } .prose .spoiler:not(:hover, :focus, :active, .is-open) * { visibility: hidden; }
+.prose hr { border: 0; border-block-start: 1px solid var(--line); margin-block: 2em; } .prose hr.thick { border-block-start-width: 5px; border-color: var(--main); }
+.prose hr:is(.dots, .stars) { block-size: 1em; text-align: center; border: 0; } .prose hr.dots::before { content: "· · ·"; font-size: 1.6em; line-height: .6; } .prose hr.stars::before { content: "✻ ✻ ✻"; }
+.prose hr.page-break { border-block-start: 2px dashed var(--line); } @media print { .prose hr.page-break { break-after: page; border: 0; margin: 0; } }
+.prose :is(ul, ol, menu) { padding-inline-start: 1.6em; } .prose li { margin-block: .25em; } .prose li::marker { color: var(--soft); }
+.prose .no-marks { list-style: none; padding-inline-start: 0; }
+.prose .checklist { list-style: none; padding-inline-start: .25rem; } .prose .checklist > li { padding-inline-start: 1.7em; text-indent: -1.7em; } .prose .checklist > li > * { text-indent: 0; }
+.prose .checklist input { inline-size: 1.1em; block-size: 1.1em; margin: 0 .35em 0 0; vertical-align: -.15em; accent-color: var(--main); opacity: 1; }
+.prose .steps { list-style: none; counter-reset: step; padding: 0; } .prose .steps > li { counter-increment: step; position: relative; padding: 0 0 1.2em 3em; margin: 0; }
+.prose .steps > li::before { content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: -.15em; inline-size: 2em; block-size: 2em; border-radius: 50%; display: grid; place-content: center; background: var(--main); color: var(--on-main); font-weight: 700; }
+.prose .steps > li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 1em; inset-block: 2.1em .1em; border-inline-start: 2px solid var(--line); }
+.prose .timeline { list-style: none; padding: 0; margin-inline-start: .5em; border-inline-start: 2px solid var(--line); } .prose .timeline > li { position: relative; padding: 0 0 1em 1.4em; margin: 0; }
+.prose .timeline > li::before { content: ""; position: absolute; inset-inline-start: calc(-.4em - 1px); inset-block-start: .45em; inline-size: .8em; block-size: .8em; border-radius: 50%; background: var(--main); }
+.prose dt { font-weight: 600; } .prose dd { margin-inline-start: 1.5em; margin-block-end: .6em; }
+.prose table { inline-size: 100%; border-collapse: collapse; display: block; overflow-x: auto; } .prose table.narrow { inline-size: max-content; max-inline-size: 100%; }
+.prose caption { caption-side: bottom; color: var(--soft); font-size: .9em; padding-block: .5em; text-align: start; }
+.prose :is(td, th) { border: 1px solid var(--line); padding: .5em .75em; text-align: start; vertical-align: top; min-inline-size: 3em; } .prose th { background: var(--sunken); }
+.prose .striped tbody tr:nth-child(even) > td { background: color-mix(in srgb, var(--sunken) 60%, transparent); }
+.prose .sortable thead th { cursor: pointer; } .prose .sortable th[aria-sort]::after { content: " ▲"; font-size: .7em; } .prose .sortable th[aria-sort=descending]::after { content: " ▼"; }
+.prose figure { margin-inline: 0; } .prose figcaption { color: var(--soft); font-size: .9em; margin-block-start: .4em; }
+.prose :is(img, video, svg, canvas) { max-inline-size: 100%; block-size: auto; } .prose img { border-radius: var(--round-small); } .prose video { inline-size: 100%; border-radius: var(--round-small); background: #000; } .prose audio { inline-size: 100%; }
+.prose img.round { border-radius: 1.5rem; } .prose img.framed { border: 1px solid var(--line); padding: .5rem; background: var(--card); } .prose img.shadow { box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .25); }
+.prose :is(.align-left, .left:is(figure, img)) { float: left; margin: .25em 1.25em .75em 0; max-inline-size: min(50%, 24rem); } .prose :is(.align-right, .right:is(figure, img)) { float: right; margin: .25em 0 .75em 1.25em; max-inline-size: min(50%, 24rem); }
+.prose figure.align-center, .prose .center { text-align: center; margin-inline: auto; } .prose figure.align-center > img { margin-inline: auto; } .prose .align-wide > :is(img, video, a, a > img) { inline-size: 100%; }
+@media (max-width: 30rem) { .prose :is(.align-left, .align-right) { float: none; margin-inline: 0; max-inline-size: 100%; } }
+.prose .columns { display: grid; gap: 1.5rem; } @media (min-width: 40rem) { .prose .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prose .columns.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .prose .columns.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.prose .columns > * > :last-child { margin-block-end: 0; }
+.prose .side { float: inline-end; inline-size: min(40%, 16rem); margin: 0 0 1em 1.25em; padding-inline-start: 1em; border-inline-start: 3px solid var(--line); font-size: .92em; color: var(--soft); }
+.prose .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); gap: .5rem; } .prose .gallery figure { margin: 0; } .prose .gallery img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; cursor: zoom-in; }
+.prose .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 1rem; padding: 0; list-style: none; } .prose .cards > * { border: 1px solid var(--line); border-radius: var(--round); padding: 1rem; margin: 0; }
+.prose a.button { display: inline-block; background: var(--main); color: var(--on-main); font-weight: 600; text-decoration: none; padding: .6em 1.2em; border-radius: var(--round-small); } .prose a.button.round { border-radius: 99em; } .prose a.button:hover { filter: brightness(1.08); }
+.prose a.card, .prose a.file { display: inline-flex; align-items: center; gap: .6em; border: 1px solid var(--line); border-radius: var(--round-small); padding: .6em .9em; text-decoration: none; color: inherit; font-weight: 600; } .prose :is(a.card, a.file):hover { border-color: var(--main); }
+.prose a.file::before { content: "⬇"; color: var(--main); } .prose a.card::after { content: "→"; color: var(--main); }
+.prose .notes { border-block-start: 1px solid var(--line); margin-block-start: 2em; padding-block-start: 1em; font-size: .9em; } .prose .note-back { text-decoration: none; }
+.prose .contents { border: 1px solid var(--line); border-radius: var(--round-small); padding: .8rem 1.2rem; } .prose .contents ol { list-style: none; padding-inline-start: 1em; margin: 0; } .prose .contents > ol { padding: 0; } .prose .contents a { text-decoration: none; }
+.prose math { font-size: 1.12em; } .prose math[display=block] { display: block math; overflow-x: auto; margin-block: 0 1em; padding-block: .25em; }
+.prose progress { inline-size: min(14rem, 50%); vertical-align: middle; accent-color: var(--main); } .prose meter { vertical-align: middle; }
+.prose meter.stars { appearance: none; -webkit-appearance: none; border: 0; background: none; inline-size: auto; color: transparent; font-size: 1.1em; } .stars-shown { color: #c27c00; letter-spacing: .05em; white-space: nowrap; }
+.prose ruby rt { font-size: .55em; } .prose fieldset { border: 1px solid var(--line); border-radius: var(--round-small); } .prose address { font-style: normal; }
+.prose .one-line { white-space: nowrap; } .prose .marquee { display: inline-block; white-space: nowrap; animation: marquee 14s linear infinite; } .prose .blink { animation: blink 1.2s steps(2, start) infinite; }
+/* Movements that a style can name without defining them */
+@keyframes marquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } } @keyframes blink { to { visibility: hidden; } } @keyframes spin { to { transform: rotate(1turn); } } @keyframes pulse { 50% { transform: scale(1.06); } } @keyframes bounce { 50% { transform: translateY(-.5em); } }
+@keyframes shake { 20%, 60% { transform: translateX(-.2em); } 40%, 80% { transform: translateX(.2em); } } @keyframes float { 50% { transform: translateY(-.35em) rotate(.6deg); } } @keyframes fade-in { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(1.5em); } } @keyframes slide-in { from { transform: translateX(-100%); } } @keyframes zoom-in { from { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .prose, .prose * { animation: none !important; transition: none !important; } } .is-calm .prose, .is-calm .prose * { animation: none !important; transition: none !important; }
+.player { position: relative; margin-block: 0 1em; border-radius: var(--round-small); overflow: hidden; background: var(--sunken); min-block-size: 9rem; } .player > :is(iframe, a) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+.player > a { display: grid; place-content: center; justify-items: center; gap: .6rem; text-decoration: none; color: var(--ink); font-weight: 600; text-align: center; padding: 1rem; } .player > a > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 0; }
+.player-sign { position: relative; display: grid; place-content: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; background: var(--main); color: var(--on-main); } .player-sign .icon { inline-size: 1.8rem; block-size: 1.8rem; } .player-name { position: relative; background: color-mix(in srgb, var(--card) 88%, transparent); padding: .2rem .7rem; border-radius: 1rem; }

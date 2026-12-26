@@ -60,6 +60,7 @@ return function (array $nodes): string {
         if (($name === 'p' || $name === 'div') && $keys === ['style'] && preg_match('/^text-align:\s*(left|center|right|justify)$/', $node->has['style'], $match)) { $blocks[] = "[$match[1]]" . $inside() . "[/$match[1]]"; continue; }
         if ($name === 'hr' && ! $keys) { $blocks[] = '[hr]'; continue; }
         if ($name === 'blockquote' && ! $keys) { $blocks[] = '[quote]' . $inside() . '[/quote]'; continue; }
+        if ($name === 'style') { $blocks[] = '[style]' . $plain($node->in) . '[/style]'; continue; }
         if ($name === 'pre' && ! $keys) { $code = count($node->in) === 1 && is_object($node->in[0]) ? $node->in[0] : $node; preg_match('/language-(\S+)/', $code->has['class'] ?? '', $match); $blocks[] = '[code' . (isset($match[1]) ? "=$match[1]" : '') . ']' . $plain($code->in) . '[/code]'; continue; }
         if (($name === 'ul' || $name === 'ol') && ! array_diff($keys, ['type']) && ! array_filter($node->in, static fn ($item) => is_object($item) && ($item->name !== 'li' || $item->has))) {
             $items = array_map(static fn ($item) => '[*]' . trim(Markup::bbcode_of($item->in)), array_filter($node->in, 'is_object'));

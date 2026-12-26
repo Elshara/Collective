@@ -27,6 +27,7 @@ return function (string $text): string {
         if (isset($simple[$name])) { return ["<$simple[$name]>" . $inline($node->in) . "</$simple[$name]>", false]; }
         switch ($name) {
             case 'code': case 'php': case 'html': return ['<pre><code' . ($value === '' && $name === 'code' ? '' : ' class="language-' . $escape($value === '' ? $name : $value) . '"') . '>' . htmlspecialchars(preg_replace('/^\n|\n$/D', '', $node->in[0] ?? ''), ENT_NOQUOTES) . '</code></pre>', true];
+            case 'style': return ['<style>' . ($node->in[0] ?? '') . '</style>', true];
             case 'c': return ['<code>' . htmlspecialchars($node->in[0] ?? '', ENT_NOQUOTES) . '</code>', false];
             case 'noparse': case 'plain': return [nl2br(htmlspecialchars($node->in[0] ?? '', ENT_NOQUOTES), false), false];
             case 'math': if ($has) { break; } return [Markup::maths($source, $value === 'block'), $value === 'block'];

@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Guide', 'icon' => 'list-todo', 'order' => 2, 'text' => '<p class="lead">What will people be able to do afterwards?</p><h2>What you need</h2><ul><li>…</li></ul><h2>Step by step</h2><ol class="steps"><li><strong>Begin</strong><br>What to do first</li><li><strong>Go on</strong><br>What comes next</li></ol><aside class="box warn"><p>What to look out for</p></aside><h2>If it does not work</h2><details><summary>A frequent question</summary><p>The answer</p></details>'];

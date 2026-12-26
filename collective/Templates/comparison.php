@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Comparison', 'icon' => 'columns', 'order' => 5, 'text' => '<p class="lead">What is being compared, and why?</p><table class="striped"><thead><tr><th></th><th scope="col">First</th><th scope="col">Second</th></tr></thead><tbody><tr><th scope="row">Price</th><td>…</td><td>…</td></tr><tr><th scope="row">Good for</th><td>…</td><td>…</td></tr></tbody></table><h2>Which one should you take?</h2><p>…</p>'];

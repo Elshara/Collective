@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'News for the press', 'icon' => 'newspaper', 'order' => 6, 'text' => '<p><strong>City, {{date}} –</strong> Who does what, when, where and why? The most important thing in two sentences.</p><p>What else matters.</p><blockquote><p>“What the most important person says about it.”</p><footer>Name, role</footer></blockquote><h2>About {{network}}</h2><p>…</p><p><strong>Contact:</strong> …</p>'];

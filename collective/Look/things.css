@@ -13,10 +13,7 @@
 .thing > h1, .thing > h2 { margin-block-end: .4rem; } .thing > h2 a { color: var(--ink); text-decoration: none; } .thing > h2 a:hover { text-decoration: underline; }
 .thing .note { display: flex; gap: .5rem; align-items: center; font-size: .875rem; color: var(--soft); margin-block-end: .6rem; }
 .thing-head { margin: -1.1rem -1.25rem 1rem; overflow: hidden; border-radius: var(--round) var(--round) 0 0; } .thing-head img { display: block; inline-size: 100%; max-block-size: 34rem; object-fit: cover; }
-.prose > :first-child { margin-block-start: 0; } .prose > :last-child { margin-block-end: 0; } .prose { margin-block-end: 1rem; }
-.prose img { border-radius: var(--round-small); } .prose pre { background: var(--sunken); padding: 1rem; border-radius: var(--round-small); overflow-x: auto; } .prose :not(pre) > code, kbd { background: var(--sunken); padding: .1em .35em; border-radius: 5px; font-size: .92em; }
-.prose blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--main); color: var(--soft); } .prose iframe { border: 0; border-radius: var(--round-small); inline-size: 100%; aspect-ratio: 16/9; block-size: auto; }
-.prose table { display: block; overflow-x: auto; } .prose .checklist { list-style: none; padding-inline-start: .25rem; } .prose figure { margin-inline: 0; } .prose figcaption { color: var(--soft); font-size: .9rem; margin-block-start: .4rem; }
+kbd { background: var(--sunken); padding: .1em .35em; border-radius: .3em; font-size: .9em; }
 .excerpt { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0 0 .75rem; } .tags a, a.tag { color: var(--main); text-decoration: none; } .tags a { background: var(--tint); border-radius: 999px; padding: .15rem .7rem; font-size: .9rem; } .tags a:hover { text-decoration: underline; }
 .gallery { display: grid; gap: 3px; border-radius: var(--round-small); overflow: hidden; margin-block-end: .9rem; } .gallery-item { display: block; inline-size: 100%; } .gallery-item img, video.gallery-item { display: block; inline-size: 100%; block-size: 100%; max-block-size: 38rem; object-fit: cover; background: var(--sunken); } .gallery-1 img { object-fit: contain; }

@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Recipe', 'icon' => 'cooking-pot', 'order' => 1, 'text' => '<p class="lead">What makes this dish special?</p><h2>Ingredients</h2><p>For 4 people</p><ul class="checklist"><li><input type="checkbox"> 500 g flour</li><li><input type="checkbox"> 1 pinch of salt</li></ul><h2>Preparation</h2><ol class="steps"><li>First …</li><li>Then …</li></ol><aside class="box tip"><p>What helps if something goes wrong?</p></aside>'];

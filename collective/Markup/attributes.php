@@ -8,7 +8,7 @@ namespace Collective;
  *     $of = fn ($name, $has) => Markup::attributes(Elements::get($name), $has, false);
  *     $of('a', ['href' => 'https://other.example/', 'onclick' => 'x()', 'target' => '_blank'])  →  ' href="https://other.example/" target="_blank" rel="nofollow ugc noopener"'
  *     $of('a', ['href' => '#top', 'rel' => 'license evil'])  →  ' href="#t-top" rel="license"'
- *     $of('p', ['id' => 'top', 'class' => 'lead password-form', 'style' => 'color:red;position:fixed'])  →  ' id="t-top" class="lead" style="color:red"'
+ *     $of('p', ['id' => 'top', 'class' => 'lead password-form', 'style' => 'color:red;position:fixed'])  →  ' id="t-top" class="lead t-password-form" style="color:red"'
  *     $of('img', ['alt' => 'x'])  →  null
  *     $of('video', ['src' => '/a.mp4', 'autoplay' => ''])  →  ' src="/a.mp4" controls preload="metadata"'
  *     Markup::attributes(Elements::get('svg'), ['fill' => 'url(#g)', 'filter' => 'url(https://x.example/a)', 'viewbox' => '0 0 9 9'], false, 'rect')  →  ' fill="url(#t-g)" viewBox="0 0 9 9"'
@@ -28,19 +28,26 @@ return function (Word $element, array $given, bool $isTrusted = false, string $p
     $mark = static fn ($id) => preg_match('/^t\d*-/', $id) ? $id : "t-$id";
     $kept = [];
     foreach ($given as $name => $value) {
-        $name = $names[$name] ?? null;
-        if ($name === null) { continue; }
+        if (! isset($names[$name])) {
+            // Own data for own rules; the sign in front keeps it away from what our scripts read
+            if (preg_match('/^data-(t-)?([a-z][a-z0-9-]{0,40})$/', $name, $match) && ! $isDrawing) { $kept["data-t-$match[2]"] = mb_substr($value, 0, 500); }
+            continue;
+        }
+        $name = $names[$name];
         $type = $isDrawing && ! in_array($name, ['href', 'id', 'aria-describedby', 'aria-labelledby'], true) ? null : ($types[$name] ?? null);
         if ($type === 'address') { $value = $name === 'href' && ($value[0] ?? '') === '#' ? (strlen($value) > 1 ? '#' . $mark(substr($value, 1)) : '#') : \Collective_Html::address($value, $name === 'href' ? ['http', 'https', 'mailto', 'tel', 'sms', 'ftp', 'webcal', 'geo', 'xmpp', 'matrix', 'magnet'] : ['http', 'https']); }
         elseif ($type === 'addresses') { $value = implode(', ', array_filter(array_map(static fn ($one) => preg_match('/^(\S+)(\s+[\d.]+[wx])?$/', trim($one), $match) && ($address = \Collective_Html::address($match[1], ['http', 'https'])) !== '' ? $address . ($match[2] ?? '') : '', preg_split('/,\s+/', $value)))); }
         elseif ($type === 'number') { $value = preg_match('/^\s*(-?\d{1,6}(?:\.\d+)?%?)/', $value, $match) ? $match[1] : ''; }
         elseif ($type === 'yes') { $value = true; }
         elseif ($type === 'name') { $value = implode(' ', array_map(static fn ($one) => ($name === 'usemap' ? '#' : '') . $mark(ltrim($one, '#')), preg_split('/\s+/', preg_match('/^[#\w:.\s-]{1,200}$/u', trim($value)) ? trim($value) : '', -1, PREG_SPLIT_NO_EMPTY))); }
-        elseif ($name === 'class') { $value = implode(' ', array_filter(preg_split('/\s+/', $value), static fn ($one) => isset($classes[$one]) || preg_match('/^language-[\w+#.-]{1,30}$/', $one))); }
+        elseif ($name === 'class') { $value = implode(' ', array_filter(preg_split('/\s+/', $value), 'strlen')); $value = implode(' ', array_unique(array_filter(array_map(static fn ($one) => isset($classes[$one]) || preg_match('/^(language-[\w+#.-]{1,30}|t-[\p{L}\p{N}_-]{1,60})$/u', $one) ? $one : (preg_match('/^[\p{L}_-][\p{L}\p{N}_-]{0,60}$/u', $one) ? "t-$one" : ''), explode(' ', $value))))); }
         elseif ($name === 'style') { $value = Markup::style($value); }
         elseif ($name === 'target') { $value = strtolower($value) === '_blank' ? '_blank' : ''; }
         elseif ($name === 'rel') { $value = implode(' ', array_intersect(preg_split('/\s+/', strtolower($value)), ['license', 'author', 'tag', 'bookmark', 'next', 'prev', 'sponsored', 'nofollow', 'help'])); }
         elseif ($name === 'role') { $value = preg_match('/^(img|note|math|presentation|none|group|list|listitem|doc-[a-z]+)$/', $value) ? $value : ''; }
+        elseif ($name === 'tabindex') { $value = (string) max(-1, min(0, (int) $value)); }
+        elseif ($name === 'hidden') { $value = strtolower($value) === 'until-found' ? 'until-found' : true; }
+        elseif ($name === 'spellcheck' || $name === 'draggable') { $value = strtolower($value) === 'true' ? 'true' : 'false'; }
         elseif ($name === 'dir') { $value = preg_match('/^(ltr|rtl|auto)$/i', $value) ? strtolower($value) : ''; }
         elseif ($name === 'lang' || $name === 'srclang' || $name === 'hreflang') { $value = preg_match('/^[a-z]{2,8}(-[a-z0-9]{1,8})*$/i', $value) ? $value : ''; }
         elseif ($isDrawing) {

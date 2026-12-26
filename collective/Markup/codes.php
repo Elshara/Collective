@@ -36,7 +36,7 @@ return function (string $text): array {
         end($open)->in[] = $node;
         if (in_array($name, $single, true) || $has && Elements::find($name)?->isEmpty) { continue; }
         // What is between these is taken as it is
-        if (! $has && (in_array($name, ['code', 'c', 'php', 'html', 'noparse', 'plain', 'math', 'img', 'email', 'youtube', 'video', 'media', 'embed', 'audio'], true) || $name === 'url' && $node->value === '')) {
+        if (! $has && (in_array($name, ['code', 'c', 'php', 'html', 'noparse', 'plain', 'math', 'img', 'email', 'youtube', 'video', 'media', 'embed', 'audio', 'style'], true) || $name === 'url' && $node->value === '')) {
             $end = stripos($text, "[/$name]", $at);
             if ($end === false) { array_pop(end($open)->in); end($open)->in[] = $source; continue; }
             $node->in = [substr($text, $at, $end - $at)];

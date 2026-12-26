@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Minutes of a meeting', 'icon' => 'clipboard-list', 'order' => 3, 'text' => '<table class="narrow"><tbody><tr><th scope="row">When</th><td>{{date}}</td></tr><tr><th scope="row">Present</th><td>…</td></tr></tbody></table><h2>What we talked about</h2><h3>1. …</h3><p>…</p><h2>What we decided</h2><ul><li>…</li></ul><h2>Who does what</h2><ul class="checklist"><li><input type="checkbox"> Task – person – until when</li></ul>'];

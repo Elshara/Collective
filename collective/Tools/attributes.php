@@ -1,0 +1,8 @@
+<?php
+namespace Collective;
+return ['title' => 'Everything about this part', 'icon' => 'sliders', 'group' => 'edit', 'order' => 30, 'about' => 'Look, name, language and note of the paragraph, list or box', 'words' => 'attributes class id style css properties', 'sets' => '*',
+    'fields' => ['class' => ['title' => 'Look', 'type' => 'choices', 'options' => static fn () => array_combine($names = array_values(array_diff(Elements::get('any')->classes, ['mention', 'hashtag', 'embed', 'program', 'collective_embed', 'yui-img', 'h-card', 'u-url', 'u-photo', 'invisible', 'ellipsis', 'math', 'note-back', 'notes', 'file'])), $names)],
+        'style' => ['title' => 'Style', 'type' => 'plain', 'size' => 'small', 'most' => 5000, 'help' => 'CSS, for example “color: red; padding: 1em”'], 'id' => ['title' => 'Name', 'most' => 60, 'help' => 'A link to “#name” leads there'], 'title' => ['title' => 'Note', 'most' => 300, 'help' => 'Appears when somebody stays on it with the mouse'],
+        'lang' => ['title' => 'Language', 'type' => 'language'], 'dir' => ['title' => 'Writing direction', 'type' => 'choice', 'options' => ['ltr' => 'From left to right', 'rtl' => 'From right to left']], 'aria-label' => ['title' => 'Name for screen readers', 'most' => 300]],
+    'make' => static fn (array $values): array => ['class' => implode(' ', (array) $values['class']) ?: null, 'style' => $values['style'], 'id' => $values['id'] ? Text::slug($values['id']) : null, 'title' => $values['title'], 'lang' => $values['lang'], 'dir' => $values['dir'], 'aria-label' => $values['aria-label']],
+    'read' => static fn (object $node): array => ['class' => array_filter(explode(' ', $node->has['class'] ?? '')), 'id' => preg_replace('/^t-/', '', $node->has['id'] ?? '')] + $node->has];

@@ -11,7 +11,7 @@ abstract class Words {
     const MADE = null;
 
     /** Kinds of all things that are words */
-    const KINDS = ['kind', 'role', 'action', 'measure', 'reaction', 'view', 'automation'];
+    const KINDS = ['kind', 'role', 'action', 'measure', 'reaction', 'view', 'automation', 'template'];
 
     private static array $words = [];
 

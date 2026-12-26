@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Rules for the look', 'group' => 'form', 'keeps' => 'nothing', 'example' => '<style>b{color:red}</style>text', 'gives' => 'text'];
+return ['title' => 'Rules for the look', 'group' => 'block', 'isBlock' => true, 'isSheet' => true, 'about' => 'Reaches only the text in which it stands', 'example' => '<style>p:hover{color:red}</style>'];

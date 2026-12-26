@@ -11,6 +11,7 @@ namespace Collective;
 return function (Field $field): array {
     $options = [];
     $given = $field->options ?? [];
+    if ($given instanceof \Closure) { $given = $given(); }
     foreach (is_string($given) ? Text::lines($given) : $given as $value => $title) {
         if (is_int($value) && preg_match('/^([\w-]+)\s*=\s*(.+)$/u', (string) $title, $part)) { [, $value, $title] = $part; }
         $options[is_int($value) && array_is_list((array) $given) ? $title : $value] = t((string) $title);

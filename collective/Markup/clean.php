@@ -56,6 +56,11 @@ return function (string|\Stringable|null $html, ?bool $isTrusted = null): string
         $element = preg_match('/^[a-z][a-z0-9]*$/D', $name) ? Elements::find($name) : null;
         if (! $element || $element->keeps === 'contents') { continue; }
         if ($element->keeps === 'nothing') { [, $at] = Markup::inside($html, $name, $at); continue; }
+        if ($element->isSheet) {
+            [$inner, $at] = Markup::inside($html, $name, $at);
+            if (($rules = Markup::sheet($inner)) !== '') { $output .= "<style>$rules</style>"; }
+            continue;
+        }
         if ($element->isFrame) {
             $inner = '';
             if (! $element->isEmpty) { [$inner, $at] = Markup::inside($html, $name, $at); }

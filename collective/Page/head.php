@@ -36,7 +36,7 @@ return function (Page $page, array $look): array {
         Html::link(['rel' => 'manifest', 'href' => '/manifest']), Html::link(['rel' => 'icon', 'href' => '/icon']), Html::link(['rel' => 'apple-touch-icon', 'href' => '/icon?size=180']),
         Html::link(['rel' => 'search', 'type' => 'application/opensearchdescription+xml', 'title' => $network, 'href' => '/opensearch']),
         Html::meta(['name' => 'theme-color', 'content' => $look['accent']]),
-        array_map(static fn ($name) => Html::link(['rel' => 'stylesheet', 'href' => Look::file("$name.css")]), ['base', 'frame', 'things', 'view', 'forms', 'parts']),
+        array_map(static fn ($name) => Html::link(['rel' => 'stylesheet', 'href' => Look::file("$name.css")]), ['base', 'frame', 'things', 'prose', 'view', 'forms', 'parts']),
         Html::style(Html::raw(Look::variables($look))),
         Html::script(['type' => 'module', 'src' => Look::file('start.js')]),
         array_map(static fn ($one) => Html::script(['type' => 'application/ld+json'], Html::raw(json_encode(['@context' => 'https://schema.org'] + $one, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE))), $facts),
