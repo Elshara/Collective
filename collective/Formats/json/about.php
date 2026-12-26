@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Everything about each thing, exactly as it is. Another network of this kind takes it over without losing anything. */
-return ['title' => 'Everything (JSON)', 'about' => 'Complete, for programs and for moving to another network of this kind', 'icon' => 'braces', 'ending' => 'json', 'type' => 'application/json; charset=utf-8', 'for' => ['thing', 'export', 'import'], 'order' => 20, 'takes' => 'Everything from another network of this kind',
+return ['title' => 'Everything (JSON)', 'about' => 'Complete, for programs and for moving to another network of this kind', 'icon' => 'braces', 'ending' => 'json', 'type' => 'application/json; charset=utf-8', 'for' => ['thing', 'export', 'import'], 'rank' => 8, 'order' => 20, 'takes' => 'Everything from another network of this kind',
     'begin' => static fn (array $about): string => empty($about['single']) ? '{"format":"collective","version":1,"network":' . Format::json(['name' => $about['network'] ?? Setting::get('name'), 'url' => Request::origin()]) . ',"made":"' . Time::iso(time()) . "\",\"things\":[\n" : '',
-    'item' => static fn (Thing $thing, array $about): string => (($about['n'] ?? 0) ? ",\n" : '') . Format::json($thing->record()),
+    'item' => static fn (Thing $thing, array $about): string => (($about['n'] ?? 0) ? ",\n" : '') . Format::json($thing->record() + (! empty($about['mails']) && $thing->kind === 'person' && ($mail = (string) Db::value('SELECT email FROM {account} WHERE screen_name = ?', [$thing->name])) !== '' ? ['email' => $mail] : [])),
     'end' => static fn (array $about): string => empty($about['single']) ? "\n]}\n" : "\n"];

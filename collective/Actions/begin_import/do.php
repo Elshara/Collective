@@ -33,7 +33,7 @@ return function (Thing $import, array $values, Person $person, Outcome $outcome)
     $import->next = $import->seen = null;
     $import->isWatched = true;
     $import->start($options)->work(4);
-    if ($import->stage === 'running') { Job::add('import', ['import' => $import->id], 20); }
+    if ($import->stage === 'running') { Job::add('work', ['work' => $import->id], 20); }
     $outcome->go = $import->url();
     $outcome->message = $import->stage === 'finished' ? t('Everything is here.') : ($import->error ?: t('The work has begun.'));
 };

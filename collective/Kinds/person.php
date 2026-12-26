@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Person', 'plural' => 'People', 'icon' => 'user', 'address' => 'people', 'order' => 41, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'display' => 'people', 'replies' => false, 'reactions' => false, 'schema' => 'Person', 'activity' => 'Person', 'who' => ['publish' => []],
+return ['title' => 'Person', 'plural' => 'People', 'icon' => 'user', 'class' => 'Person', 'address' => 'people', 'order' => 41, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'display' => 'people', 'replies' => false, 'reactions' => false, 'schema' => 'Person', 'activity' => 'Person', 'who' => ['publish' => []],
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true, 'most' => 100],
         'avatar' => ['type' => 'picture', 'title' => 'Picture', 'shape' => '1:1', 'show' => 'none', 'order' => 2, 'main' => true],

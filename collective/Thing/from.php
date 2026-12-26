@@ -11,13 +11,9 @@ namespace Collective;
 return function (array $row): Thing {
     $id = (int) ($row['id'] ?? 0);
     if ($id && ($known = Thing::known($id)) && $known->revision >= (int) ($row['revision'] ?? 0)) { return $known; }
-    $class = match (true) {
-        ($row['kind'] ?? '') === 'person' => Person::class,
-        ($row['kind'] ?? '') === 'chat' => Chat::class,
-        ($row['kind'] ?? '') === 'import' => Import::class,
-        (bool) Kinds::find((string) ($row['kind'] ?? ''))?->is('space') => Space::class,
-        default => Thing::class,
-    };
+    // The kind says which class its things have. Kinds that people have made inherit it, but may not name any other class
+    $name = ($row['kind'] ?? '') === 'person' ? 'Person' : (string) (Kinds::find((string) ($row['kind'] ?? ''))?->class ?? '');
+    $class = $name !== '' && is_subclass_of($name = __NAMESPACE__ . "\\$name", Thing::class) ? $name : Thing::class;
     $thing = new $class($row);
     if ($id) { Thing::known($id, $thing); }
     return $thing;

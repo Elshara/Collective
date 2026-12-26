@@ -13,7 +13,7 @@ return function (View $view, Html $list): Html {
     $kinds = (array) ($view->find->view['kinds'] ?? []) ?: array_keys(Kind::used());
     $groups = [];
     foreach (Actions::all() as $name => $action) {
-        if ($action->inner || $action->on === 'kind' || $action->on === 'nothing' || in_array($name, ['reply', 'report', 'block', 'attend', 'vote', 'join', 'leave'], true)) { continue; }
+        if ($action->inner || $action->on === 'kind' || $action->on === 'nothing' && ! $action->page || in_array($name, ['reply', 'report', 'block', 'attend', 'vote', 'join', 'leave'], true)) { continue; }
         $of = (array) $action->kinds;
         if (! array_filter($kinds, static fn ($kind) => array_intersect(['*', $kind, Kinds::find($kind)?->group], $of))) { continue; }
         $groups[$action->group][$name] = $action;

@@ -9,7 +9,7 @@ namespace Collective;
  */
 return function (Import $import): Archive {
     if ($import->archive) { return $import->archive; }
-    $path = Config::volatilePath("imports/$import->id/source");
+    $path = Config::volatilePath("work/$import->id/source");
     if (! is_file($path) && $import->web) { $import->bring([Import::fetch((string) $import->web)]); }
     if (! is_file($path)) { throw new Problem(t('The file is not there any more. Please choose it again.')); }
     return $import->archive = new Archive($path, (string) $import->called);

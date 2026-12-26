@@ -4,6 +4,7 @@
  *
  *   php test/words.php              all of them
  *   php test/words.php Text Time    only those in these folders, or files with these names
+ *   php test/words.php --part=1/3   the first of three equal parts, so that several can run side by side
  *
  * In a comment, a line with an arrow is a check, "Text::slug('Ä b')  →  'a-b'": what is on the left must return what is on
  * the right. Html is compared as text. Lines that end with a semicolon prepare something. "→  throws" expects an
@@ -12,13 +13,15 @@
 if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);
 set_error_handler(static function ($level, $message, $file, $line) { if (! (error_reporting() & $level)) { return false; } throw new ErrorException($message, 0, $level, $file, $line); });
+$wanted = preg_grep('/^--/', array_slice($argv, 1), PREG_GREP_INVERT);
+[$part, $parts] = preg_match('~--part=(\d+)/(\d+)~', implode(' ', $argv), $match) ? [(int) $match[1], max(1, (int) $match[2])] : [1, 1];
+if ($parts > 1) { putenv("TEST_PREFIX=unit{$part}_"); }
 require __DIR__ . '/network.php';
 require dirname(__DIR__) . '/collective/start.php';
 require __DIR__ . '/makers.php';
 fresh_network();
 
 $root = dirname(__DIR__) . '/collective/';
-$wanted = array_slice($argv, 1);
 $checks = $failures = $files = 0;
 $without = [];
 foreach (new RegexIterator(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)), '/\.php$/') as $file) {
@@ -28,6 +31,7 @@ foreach (new RegexIterator(new RecursiveIteratorIterator(new RecursiveDirectoryI
     $names[] = $name;
 }
 sort($names);
+$names = array_values(array_filter($names, static fn ($n) => $n % $parts === $part - 1, ARRAY_FILTER_USE_KEY));
 foreach ($names as $name) {
     $source = file_get_contents("$root$name.php");
     preg_match('@/\*\*(.*?)\*/\s*return (function|static function|fn|static fn)@s', $source, $match);

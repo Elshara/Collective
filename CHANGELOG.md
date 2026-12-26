@@ -4,6 +4,10 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Take along**: everything a person has made, saved, or runs as a host becomes a file: a package with pages, tables,
+  data and pictures; folders of Markdown for Obsidian, Notion or Hugo; one page with the pictures in it; an e-book; an
+  Excel workbook; CSV, WordPress, JSON, text, feeds, calendar, contacts, maps. Lists and marked entries as well. Large
+  ones are written in the background, downloads can be resumed, and a copy can be made anew every day, week or month.
 * **Import**: a file or an address goes in, you see what was found, you choose, and it carries on in the background.
   Understands the archives of Mastodon and its relatives, Misskey, X, Facebook, Instagram, Threads, Bluesky, Tumblr,
   Telegram, Reddit, LinkedIn, Flickr, Slack, WordPress, Ghost, Medium, Substack and Blogger; feeds, calendars, contacts,

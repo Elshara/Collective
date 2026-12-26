@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Space', 'plural' => 'Spaces', 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'replies' => false, 'reactions' => false, 'schema' => 'Organization', 'activity' => 'Group',
+return ['title' => 'Space', 'plural' => 'Spaces', 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'class' => 'Space', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'replies' => false, 'reactions' => false, 'schema' => 'Organization', 'activity' => 'Group',
     'starts' => ['members' => 1, 'contents' => 'everyone', 'joining' => 'open', 'offers' => ['post', 'photo', 'event', 'topic']],
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true],

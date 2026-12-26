@@ -24,10 +24,10 @@ return function (Import $import, Page $page): Html {
     $facts = array_filter([$import->total ? Text::count((int) $import->total, 'One entry', '{n} entries') : null, $import->from ? implode(' – ', array_unique([Time::date((int) $import->from, t('j F Y')), Time::date((int) $import->to, t('j F Y'))])) : null, $import->web ? (string) $import->web : null]);
     if ($facts) { $page->about = implode(' · ', $facts); }
     $isAsked = $isMine && ($import->stage === 'ready' || isset($page->query['anew'])) && $import->stage !== 'running';
-    if ($import->stage !== 'ready') { $parts[] = Html::section(['class' => 'card'], $import->inside(true), $import->troubles ? Html::details(['class' => 'more'], Html::summary(Text::count((int) $import->troubles, 'One thing did not work', '{n} things did not work')), Html::ul(['class' => 'import-remarks'], array_map(static fn ($one) => Html::li(Html::b($one['what']), ' ', $one['why']), (array) $import->remarks))) : null,
+    if ($import->stage !== 'ready') { $parts[] = Html::section(['class' => 'card'], $import->inside(true), $import->troubles(),
         $import->stage === 'finished' && $import->next ? Html::p(['class' => 'muted'], Icon::show('repeat'), ' ', t('The address is looked at again: {when}', ['when' => Time::date((int) $import->next)]), $import->error ? [' ', Html::span($import->error, ['class' => 'problem'])] : null) : null,
         in_array($import->stage, ['finished', 'paused', 'failed', 'undone'], true) ? Html::div(['class' => 'buttons'], $isMine && ! $isAsked && ($import->web || is_file($import->folder() . '/source')) ? Html::a(['href' => $import->url() . '?anew=1', 'class' => 'button'], Icon::show('settings-2'), t('Once more, with other choices')) : null,
-            $import->stage !== 'undone' && ($import->counts['made'] ?? $import->whole) ? Action::button('undo_import', $import) : null, $import->every ? Action::button('stop_import', $import, ['inside' => [Icon::show('pause'), Html::span(t('Do not look any more'))]]) : null) : null); }
+            $import->stage !== 'undone' && ($import->counts['made'] ?? $import->whole) ? Action::button('undo_import', $import) : null, $import->every ? Action::button('pause', $import, ['inside' => [Icon::show('pause'), Html::span(t('Do not look any more'))]]) : null) : null); }
     if ($isAsked) {
         try {
             $chosen = array_filter(['kind' => $page->query['kind'] ?? null, 'sheet' => $page->query['sheet'] ?? null], 'is_string');

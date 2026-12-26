@@ -139,7 +139,7 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | Permissions for each action, each role and each kind of content, for the network and for each space |
 | ✅ | People: roles, invitations, approval, suspension until a date, reports, history of everything |
 | ✅ | Own kinds of content, reactions, roles, actions and views without code |
-| 🔨 | Import and export of everything, as table, as data and as web page |
+| ✅ | Import and export of everything, as table, as data, as web page, as folders of texts and as e-book |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |
 | 🧭 | **Queue** (36): send anything to the background, watch it, pause it, move it up, plan it, repeat it |
@@ -229,7 +229,7 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Pages the new edition still lacks: export; choosing it in the installer
+1. Moving a whole network, with memberships, likes and settings; choosing the new edition in the installer
 2. The builder: modules, areas, parts, the panel "how it is found", and the query builder as its source of data
 3. Files of any kind, and modes for code
 4. Queue, automations, API and webhooks

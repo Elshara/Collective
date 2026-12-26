@@ -11,14 +11,9 @@ namespace Collective;
  *     [$again->next > time() + 80000, (int) Db::value('SELECT COUNT(*) FROM {notice}')]  →  [true, 1]
  */
 return function (Import $import): Import {
-    $import->stage = 'finished';
+    Work::named('finish')($import);
     $import->pass = 'build';
-    $import->finished = time();
-    $every = Import::every((string) $import->every);
-    if ($every) { $import->next = time() + $every; $import->clear(); }
-    $made = (int) ($import->counts['made'] ?? 0) + (int) ($import->counts['replaced'] ?? 0);
-    if (! $import->seen && (! $import->isWatched || time() - (int) $import->began > 60)) { Notice::send($import->author(), 'import', $import, null, ['made' => $made]); }
-    $import->seen = time();
-    $import->whole = (int) $import->whole + $made;
+    if ($import->every) { $import->rest(); $import->taken = null; $import->clear(); }
+    $import->whole = (int) $import->whole + (int) ($import->counts['made'] ?? 0) + (int) ($import->counts['replaced'] ?? 0);
     return $import;
 };

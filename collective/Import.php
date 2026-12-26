@@ -23,7 +23,7 @@ namespace Collective;
  * comments find what they are about and albums their photos (join), and links between the texts lead to the new pages
  * (connect). The work is done in slices, by the page that is open or by the jobs, and goes on after an interruption.
  */
-final class Import extends Thing {
+final class Import extends Work {
 
     /** Stands in a text for the address of something that is not there yet. See connect.php */
     const WAS = 'https://was.invalid/';
@@ -48,7 +48,4 @@ final class Import extends Thing {
 
     /** Things whose numbers have to be counted anew: id => true */
     public array $touched = [];
-
-    /** Whether the person looks at the page while the work is done, and so sees by themselves that it is finished. */
-    public bool $isWatched = false;
 }

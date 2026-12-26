@@ -9,11 +9,11 @@ return ['title' => 'Removes what was deleted long ago', 'every' => 86400, 'do' =
     Db::exec('DELETE FROM {notice} WHERE seen > 0 AND created < ? OR created < ?', [$now - 90 * 86400, $now - 365 * 86400]);
     // Devices on which nobody is signed in any more, and programs whose time is over
     Db::exec('DELETE FROM {pass} WHERE type = \'device\' AND session NOT IN (SELECT id FROM {account_session}) OR expires > 0 AND expires < ?', [$now]);
-    // Archives that somebody has imported are kept for a week, pieces of interrupted work for a day
-    foreach (glob(Config::volatilePath('imports') . '/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [] as $folder) {
-        $import = Thing::get((int) basename($folder));
-        if (! $import instanceof Import) { $import = Thing::make('import'); $import->id = (int) basename($folder); $import->clear(); }
-        elseif ($import->state === 'deleted' || $import->stage !== 'running' && $import->changed < $now - 7 * 86400) { $import->clear(); }
+    // Archives that somebody has imported and copies to take along are kept for a week, pieces of interrupted work for a day
+    foreach (glob(Config::volatilePath('work') . '/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [] as $folder) {
+        $work = Thing::get((int) basename($folder));
+        if (! $work instanceof Work) { $work = Thing::make('import'); $work->id = (int) basename($folder); $work->clear(); }
+        elseif ($work->state === 'deleted' || $work->stage !== 'running' && ! $work->every && $work->changed < $now - 7 * 86400) { $work->clear(); if ($work instanceof Export) { $work->erase(); } }
     }
     foreach (glob(Files::temporaryDirectory() . '/{open,out}-*', GLOB_BRACE | GLOB_NOSORT) ?: [] as $path) { if (filemtime($path) < $now - 86400) { @unlink($path); } }
     if (count($ids) === 200) { Job::add('clean', $data, 60); }

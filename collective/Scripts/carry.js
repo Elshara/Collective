@@ -1,7 +1,7 @@
 // Carries on with long work while the page is open: one slice after the other, so that nobody has to wait for the next turn of
 // the jobs. Each answer brings the state with a new form, which goes on in the same way until there is nothing left to do.
 //
-//     <form data-does="carry" action="/do/carry_import" method="post">…
+//     <form data-does="carry" action="/do/carry" method="post">…
 import load from './load.js';
 import put from './put.js';
 import refresh from './refresh.js';
