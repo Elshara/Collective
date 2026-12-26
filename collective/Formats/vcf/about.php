@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Address books of phones and computers (vCard 3.0, which all of them understand). */
-return ['title' => 'Contact', 'about' => 'For address books', 'icon' => 'contact', 'ending' => 'vcf', 'type' => 'text/vcard; charset=utf-8', 'for' => ['thing', 'export'], 'order' => 14, 'isFile' => true, 'kinds' => ['person', 'space'],
+return ['title' => 'Contact', 'about' => 'For address books', 'icon' => 'contact', 'ending' => 'vcf', 'type' => 'text/vcard; charset=utf-8', 'for' => ['thing', 'export', 'import'], 'order' => 14, 'takes' => 'People from an address book', 'roles' => ['administrator'], 'isFile' => true, 'kinds' => ['person', 'space'],
     'item' => static function (Thing $thing, array $about): string {
         if (! in_array($thing->kind, ['person', 'space'], true)) { return ''; }
         $line = Formats::get('ics')->part('line');
