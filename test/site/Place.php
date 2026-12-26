@@ -22,7 +22,7 @@ final class Place {
 
     /** Lets PHP's own web server show the folder, if wanted some seconds later than now, or without sending everything to index.php. */
     public function serve(int $later = 0, bool $isPlain = false): self {
-        $command = [PHP_BINARY, '-d', 'opcache.enable=0', '-S', "127.0.0.1:$this->port", '-t', $this->folder];
+        $command = [...$this->php(), '-d', 'opcache.enable=0', '-S', "127.0.0.1:$this->port", '-t', $this->folder];
         if ($this->inside === '' && ! $isPlain) { $command[] = 'index.php'; }
         if ($later) {
             // Inside of the program, this function takes the place of the one of PHP
@@ -49,7 +49,7 @@ final class Place {
 
     /** Starts a command in the folder, as somebody in a terminal, and gives back what it says. */
     public function start(array $arguments, &$output) {
-        $process = proc_open([PHP_BINARY, ...$arguments], [['file', '/dev/null', 'r'], ['pipe', 'w'], ['redirect', 1]], $pipes, $this->folder, $this->environment + $this->plain());
+        $process = proc_open([...$this->php(), ...$arguments], [['file', '/dev/null', 'r'], ['pipe', 'w'], ['redirect', 1]], $pipes, $this->folder, $this->environment + $this->plain());
         $output = $pipes[1];
         return $process;
     }
@@ -60,6 +60,9 @@ final class Place {
         $said = stream_get_contents($output);
         return [proc_close($process), $said];
     }
+
+    /** PHP, with a mail program that puts letters into a file: no test ever sends one to somebody. */
+    public function php(): array { return [PHP_BINARY, '-d', "sendmail_path=/bin/sh -c 'cat >> $0' $this->folder.mail"]; }
 
     /** The environment without what belongs to the tests. */
     private function plain(): array { return ['NO_PROXY' => '*', 'no_proxy' => '*'] + array_filter(getenv(), static fn ($name) => ! preg_match('/^(COLLECTIVE|TEST|DB|DATABASE|MYSQL|MARIADB)_/', $name), ARRAY_FILTER_USE_KEY); }

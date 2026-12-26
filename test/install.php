@@ -168,6 +168,8 @@ part('letters', function () {
         $ada->open('/do/set_mail')->submit('set_mail', ['secret' => 'the wrong one'] + $values, 422);
         is(array_map(static fn ($one) => $one->value, $ada->find('//*[@aria-invalid="true"]/@name')), ['secret'], 'a wrong password is shown at the password: ' . implode(' ', array_map(static fn ($one) => $one->textContent, $ada->find('//*[contains(@class, "problem")]'))));
         is([$letters(), $place->config()['mail'] ?? []], [[], []], 'nothing has been changed');
+        // The scheduler of the host comes by again and again while the letter is on its way: it goes out only once
+        $place->runs(['/bin/sh', '-c', 'for i in 1 2 3 4 5 6 7 8; do "$@" cron.php; sleep .1; done', 'sh', ...$place->php()]);
         $ada->submit('set_mail', ['secret' => 'the right one'] + $values);
         $ada->sees('A letter is on its way to ada@example.com');
         [$letter] = $letters();

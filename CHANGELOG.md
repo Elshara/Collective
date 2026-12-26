@@ -16,6 +16,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   after, with the arrow keys as well.
 * **Everything of this can be had without code.** A field of the type "Done" is enough to make a kind of one's own that
   can be ticked off, and any field can be shown in lists, right below the title.
+* **A letter goes out once.** The test letter after setting up e-mail could arrive twice if the scheduler came by at the
+  same moment. And if a host cannot send e-mail, the reason given is the real one.
 * **Lists say what matters.** An event has its time and place below its title, a product its price, a song its artist, a
   job its company. And a list can only be sorted by what it has: photos no longer offer "Coming up".
 * **A message says what has really happened.** For a draft it said "Published". Now it is "Saved as a draft", "It

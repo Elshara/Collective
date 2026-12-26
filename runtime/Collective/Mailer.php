@@ -18,12 +18,19 @@ final class Collective_Mailer {
      * @param array $options  html, replyTo, fromName, unsubscribeUrl, priority (0 to 9), images (array of data, type and cid)
      */
     public static function send(string $to, string $subject, string $text, array $options = array()): bool {
+        if (! self::queue($to, $subject, $text, $options)) { return false; }
+        Collective_Jobs::noteWork();
+        return true;
+    }
+
+    /** Puts an e-mail into the queue and returns its number, or 0 if the address is not valid. Nobody takes it out in the next $wait seconds. */
+    private static function queue(string $to, string $subject, string $text, array $options = array(), int $wait = 0): int {
         list($name, $address) = self::parse($to);
         if (preg_match('/^(.+)@users$/', $address, $match)) {
-            try { $address = (string) XN_Profile::load($match[1])->email; } catch (XN_Exception $e) { return false; }
+            try { $address = (string) XN_Profile::load($match[1])->email; } catch (XN_Exception $e) { return 0; }
         }
         $address = self::normalizeAddress($address);
-        if ($address === null) { return false; }
+        if ($address === null) { return 0; }
         list($headers, $body) = self::compose($text, $options['html'] ?? '', $options['images'] ?? array());
         $headers += array('From' => self::format((string) ($options['fromName'] ?? Collective_Settings::get('app.name')), self::sender()),
                 'Date' => date(DATE_RFC2822), 'Message-ID' => '<' . Collective_Crypto::token(18) . '@' . self::domain() . '>', 'Auto-Submitted' => 'auto-generated', 'X-Auto-Response-Suppress' => 'All');
@@ -35,10 +42,8 @@ final class Collective_Mailer {
             $headers['List-Unsubscribe'] = '<' . str_replace(array("\r", "\n", '<', '>'), '', $options['unsubscribeUrl']) . '>';
             $headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'; // the page also accepts a request from the mail program (RFC 8058)
         }
-        Collective_Db::insert('mail_queue', array('priority' => (int) ($options['priority'] ?? 5), 'recipient' => self::format($name, $address), 'subject' => trim(preg_replace('/\s+/u', ' ', $subject)),
-                'headers' => json_encode($headers), 'body' => $body, 'run_after' => time(), 'created' => time()));
-        Collective_Jobs::noteWork();
-        return true;
+        return (int) Collective_Db::insert('mail_queue', array('priority' => (int) ($options['priority'] ?? 5), 'recipient' => self::format($name, $address), 'subject' => trim(preg_replace('/\s+/u', ' ', $subject)),
+                'headers' => json_encode($headers), 'body' => $body, 'run_after' => time() + $wait, 'created' => time()));
     }
 
     // Delivery -------------------------------------------------------------------------------------
@@ -92,6 +97,7 @@ final class Collective_Mailer {
         }
         if (! function_exists('mail')) { throw new Exception('The host has switched off mail(); enter an SMTP account in the settings', Collective_Smtp::NO_CONNECTION); }
         $arguments = array($mail['recipient'], self::encodeText($mail['subject']), $mail['body'], self::lines($headers));
+        error_clear_last(); // or an older one would be given as the reason
         // With the network's own address as the sender, replies about undeliverable mail go there; some hosts forbid setting it
         if (! @mail(...array_merge($arguments, array('-f' . self::sender()))) && ! @mail(...$arguments)) {
             throw new Exception('mail() failed: ' . (error_get_last()['message'] ?? 'no reason given'));
@@ -104,14 +110,16 @@ final class Collective_Mailer {
      * @return string|null  why it could not be handed to the mail server, or null
      */
     public static function sendNow(string $to, string $subject, string $text): ?string {
-        if (! self::send($to, $subject, $text, array('priority' => self::URGENT))) { return 'The address is not valid'; }
-        $mail = Collective_Db::row('SELECT * FROM {mail_queue} WHERE id = ?', array((int) Collective_Db::value('SELECT MAX(id) FROM {mail_queue}')));
+        // It is this process that sends it. Should it be stopped in the middle, others take over after a while
+        $id = self::queue($to, $subject, $text, array('priority' => self::URGENT), 900);
+        if (! $id) { return 'The address is not valid'; }
+        $mail = Collective_Db::row('SELECT * FROM {mail_queue} WHERE id = ?', array($id));
         $smtp = $error = null;
         try {
             self::transmit($mail, $smtp);
             if ($smtp) { $smtp->quit(); }
         } catch (Throwable $e) { $error = $e->getMessage(); }
-        Collective_Db::update('mail_queue', array('sent' => $error === null ? time() : -1, 'body' => null, 'last_error' => $error), array('id' => (int) $mail['id']));
+        Collective_Db::update('mail_queue', array('sent' => $error === null ? time() : -1, 'body' => null, 'last_error' => $error), array('id' => $id));
         return $error;
     }
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * A small mail server for tests. It takes letters from whoever knows the password, and writes them into a file, one JSON
- * object per line.
+ * object per line. As with a real one, it takes a moment.
  *
  *     php test/site/letters.php PORT FILE PASSWORD
  */
@@ -27,6 +27,7 @@ while ($guest = @stream_socket_accept($server, 120)) {
             for ($text = ''; ($line = fgets($guest)) !== false && rtrim($line, "\r\n") !== '.';) { $text .= preg_replace('/^\.\./', '.', $line); }
             file_put_contents($file, json_encode($letter + ['text' => $text], JSON_INVALID_UTF8_SUBSTITUTE) . "\n", FILE_APPEND | LOCK_EX);
             $letter['to'] = [];
+            usleep(400000);
             $say('250 It is on its way');
         } else { $say('500 What?'); }
     }
