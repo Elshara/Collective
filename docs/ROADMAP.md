@@ -967,8 +967,48 @@ Card payments always need a company that is licensed for them. Points and paymen
 | | |
 |---|---|
 | 🧭 | Chat with your network: the assistant uses the same actions as you, with your permissions, and asks before it changes something (28) |
+| 🧭 | A draft at every step, for one idea or for thousands: words, pictures, fields, forms, designs, rules, code (28) |
 | 🧭 | Own key for the service of your choice, or a model on your own server; other assistants can connect (MCP) |
 | 🧭 | The command line of the server, where a host allows it: the assistant can propose what is missing there and carry it out, but only after the owner has approved each single command |
+
+### A draft at every step (28)
+
+Wherever something can be made or changed, an assistant can draft what fits there, if one is connected. The draft appears
+in the blank itself. Whoever has asked for it changes it, takes it, or throws it away.
+
+| At this step | it can draft |
+|---|---|
+| A word, a text | a title, a summary, a continuation, another tone, a translation, the description of a picture for people who cannot see it |
+| A field, a form | which fields suit the idea, with help and examples; a formula, a condition, the answers to choose from |
+| A list | the query for "everything about roses that nobody has answered", the order, the way of showing it |
+| An action | what should happen, when, and to whom; the notice that goes with it |
+| A page, a design | modules and where they stand, colours that can be read, what it looks like on a phone |
+| A space, a network | roles, rules, sections, the first contents, a guide for newcomers |
+| Code | HTML, styles and scripts for a sealed frame; a new word or a new function for the program itself |
+| Something that does not work | what is wrong, why, and the change that would put it right |
+
+* **It sees what is around the blank.** What it is asked for depends on where one stands: this part, what it is in, which
+  fields, words and actions exist here, what others of the same kind have, and what this person may do. One click shows
+  exactly what it has been told, and every line of that can be taken out before anything is sent.
+* **It speaks the language of the program.** An assistant never writes into the data. It answers with the same words
+  that a form would send: an action, its fields, their values. So every draft is checked by the same functions, bound to
+  the same rules, seen before it counts, and taken back with the same click. Code comes with its examples, as every
+  function here does, and they have to pass before anybody can switch it on. On the server it runs only if the owner
+  wants that.
+* **For thousands at once.** "A description for every photo that has none." It shows three of them first. One corrects
+  them, and it goes on in the same way, in the queue (36): with the costs named beforehand and a limit that it cannot
+  pass, to be paused at any time. Afterwards one takes the drafts all together, one by one, or only those that it is
+  sure of. The whole run can be taken back, like an import.
+* **For one person alone.** It can write as somebody writes, from what they have written themselves, and only for them.
+  What it has understood about their style is a text on their own page that they can read, change and delete.
+* **Everything also works without it.** The program guesses what it can by plain rules: the kind, the fields, the tags, a
+  summary from the first sentences. An assistant makes the guesses better and is never needed.
+* **Whose assistant, and what it learns.** A network, a space or a person can connect one: a service of their choice
+  with a key of their own, or a model on their own server; a small one for tags, a large one for code. Before anything
+  leaves the network, it says what, and to whom. What is not public goes nowhere unless everybody whose it is agrees,
+  and people can keep all of theirs out of it.
+* **As much or as little as wanted.** For every place, kind and role: never, only when asked, or with suggestions by
+  itself. What an assistant has drafted is marked as that in the history, and also for readers, if the network wants it.
 
 ### Regular audits
 

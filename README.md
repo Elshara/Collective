@@ -64,8 +64,11 @@ There are two editions in this repository:
   have something in common
 * **Going live:** picture, sound, screens, files and words at the same time, as far as the host can do it. Everybody has a
   say in what others see, what is recorded and what is kept; how something came about can be played back, step by step
-* Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money, an
-  assistant, updates that a main network passes on, and every device that has a browser
+* **An assistant at every step, if one is connected:** it drafts what fits into the blank in front of you, from a single word
+  to a whole space, for one idea or for thousands. It sees what is around it and what you are allowed to do, and nothing
+  counts before you have seen it
+* Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money,
+  updates that a main network passes on, and every device that has a browser
 
 The whole plan, with what works and what is only designed, is in [docs/ROADMAP.md](docs/ROADMAP.md). What has changed so
 far is in [CHANGELOG.md](CHANGELOG.md).
