@@ -7,9 +7,9 @@ a page, a whole network.
 A blank can stand anywhere, and a sentence can be made of anything. Every blank shows all the sentences that it is part
 of, so that one can step from one into the next and meet whoever is there.
 
-**Underneath is a store of equal values.** A single word, a person, a picture, a whole space: each is kept in the same way,
-and none of them starts out worth more than another. Each can stand on its own, or be led to the people who care about it.
-What they make from it is the next equal value, and finds its own people in turn.
+**Underneath is a store of equal values.** A single word, a person, a picture, a whole space: each is kept in the same
+way, and none of them starts out worth more than another. Each can stand on its own, or be led to the people who care
+about it. What they make from it is the next equal value, and finds its own people in turn.
 
 ---
 
@@ -23,25 +23,27 @@ Nine rules hold for everything below:
 * **Simple first, everything underneath.** Each page shows what most people need. "More" opens the rest in the same
   place, with the same lists, menus and forms everywhere.
 * **One way for all.** What a person can do with a button can also be done to many ideas at once, by an automation, by a
-  program over the API and by the assistant. All of them ask the same permissions and leave the same traces in the history.
+  program over the API and by the assistant. All of them ask the same permissions and leave the same traces in the
+  history.
 * **Described once.** The least to look after, the most to make of it. Whatever exists is described in one place, and its
   sentence, form, button, menu, permission, help, search, import, export and API come from this one description. If
   something has to be changed in two places, the foundation is wrong, not the feature.
 * **One of each, and a template for every way of using it.** When two features do the same, they become one. What was
-  special about each lives on as a template: ready to start with, to change, or to put aside for one's own. The same holds
-  underneath: no new field, table or file as long as one that exists can do the job, and one function for each job, in one
-  file, used by all. The first pair to go through: albums, folders, collections and projects, which all hold things together.
-* **Nothing is cast in stone.** Whatever comes with the program (a post, a photo, an event, a space, a forum, a shop) is a
-  description made of the same parts that everybody builds with: fields, modules, connections and actions. It can be opened,
-  changed, copied and replaced like something of one's own, and so can the way in which these parts are connected. Whoever
-  starts a network decides which roles are possible there, and holds nothing else. What people make stays theirs: to host
-  where they like, to share as they like, and to take along.
+  special about each lives on as a template: ready to start with, to change, or to put aside for one's own. The same
+  holds underneath: no new field, table or file as long as one that exists can do the job, and one function for each
+  job, in one file, used by all. The first pair to go through: albums, folders, collections and projects, which all hold
+  things together.
+* **Nothing is cast in stone.** Whatever comes with the program (a post, a photo, an event, a space, a forum, a shop) is
+  a description made of the same parts that everybody builds with: fields, modules, connections and actions. It can be
+  opened, changed, copied and replaced like something of one's own, and so can the way in which these parts are
+  connected. Whoever starts a network decides which roles are possible there, and holds nothing else. What people make
+  stays theirs: to host where they like, to share as they like, and to take along.
 * **Nobody is sorted.** There are no editions for beginners, for professionals or for businesses, and no kinds of users.
   People come together around an idea, however small or large it is, and everybody gets all that their role allows.
 * **Open while it is needed.** From the smallest function to the server, a need is a blank as well. Whatever fills it is
-  brought in the moment somebody asks for it, gets more room while it is used, and is let go when nothing needs it any more:
-  code, modules, work in the background, stored copies, connections, helpers. That is only about the machinery, never about
-  what people have made.
+  brought in the moment somebody asks for it, gets more room while it is used, and is let go when nothing needs it any
+  more: code, modules, work in the background, stored copies, connections, helpers. That is only about the machinery,
+  never about what people have made.
 * **It runs by itself.** Updates, cleaning up, checks and repairs happen on their own, with a copy of what was before and
   a way back. The owner is asked only where there is a real decision to make. (See "Regular audits".)
 * **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
@@ -57,10 +59,10 @@ it comes before the features further down, because each of those is made of modu
   comment thread, a player, an HTML element, a whole page. What exists already becomes a module by itself, without being
   written a second time: each display, kind, field, action, page and connection. Modules can be joined, taken apart,
   moved with everything inside them, copied, and used in any number of places.
-* **Swapped while everything runs.** A single field is the smallest module. One can take the place of another on a living
-  page: what people have entered stays wherever the new one can hold it, and what it cannot hold is shown before one agrees
-  and kept with the version before. Nothing is so small that it has no room for a module: a comment, a photo, a tag, a
-  setting can each hold at least one. A whole idea is then nothing but the modules inside it, all the way down.
+* **Swapped while everything runs.** A single field is the smallest module. One can take the place of another on a
+  living page: what people have entered stays wherever the new one can hold it, and what it cannot hold is shown before
+  one agrees and kept with the version before. Nothing is so small that it has no room for a module: a comment, a photo,
+  a tag, a setting can each hold at least one. A whole idea is then nothing but the modules inside it, all the way down.
 * **Built in this order.** First the idea itself, made of fields. Then how it connects: a subject is where a connection
   starts, an object is where it arrives, and the same idea is one or the other depending on the side from which one looks.
   Then what can be done with it, and what it does with everything around it. Last the settings, because they follow from
@@ -73,15 +75,15 @@ it comes before the features further down, because each of those is made of modu
   fill it is about to. What can be done with it and what can be set stands inside its own zone, not in a menu far away.
   That includes what still has to wait: "opens when Ben has answered", "after three have agreed". Everybody sees what it
   is waiting for, and whoever it waits for is told.
-* **With or without a condition.** Every field and every module is always there, or only when something is true: an answer,
-  a state, a role, a time, a number, something another person has done. Conditions can stand on a single field or on a
-  group, and groups can be in groups. There is one rule only: a module stands in a field.
-* **Beautiful from the start.** A module is finished when it looks good in every look, light and dark, in every width, empty
-  and full, with a single word and with a thousand. Spacing, sizes, colours and movement come from one scale, so what
-  people put together themselves looks as if it had been designed together. What is beautiful has to be readable too:
-  contrast is measured, not guessed. Pictures of all modules in all these states are compared with every change.
-* **The host decides about options, never about ideas.** Where a module could do more with something the host does not have,
-  only that option is off, and it says there what would switch it on.
+* **With or without a condition.** Every field and every module is always there, or only when something is true: an
+  answer, a state, a role, a time, a number, something another person has done. Conditions can stand on a single field
+  or on a group, and groups can be in groups. There is one rule only: a module stands in a field.
+* **Beautiful from the start.** A module is finished when it looks good in every look, light and dark, in every width,
+  empty and full, with a single word and with a thousand. Spacing, sizes, colours and movement come from one scale, so
+  what people put together themselves looks as if it had been designed together. What is beautiful has to be readable
+  too: contrast is measured, not guessed. Pictures of all modules in all these states are compared with every change.
+* **The host decides about options, never about ideas.** Where a module could do more with something the host does not
+  have, only that option is off, and it says there what would switch it on.
 * **Areas.** Modules live in areas: above, below, beside and inside of everything. A module can have areas of its own, so
   they nest as deep as somebody likes. An area can repeat: the look of one entry is drawn once, and the area shows it for
   every entry of a list. An area can be left open for others: what may go there, who may put it there, how much of it.
@@ -91,23 +93,29 @@ it comes before the features further down, because each of those is made of modu
   (what happens on a click, on a condition, at a time), settings (who, when, how often), and how it is found. By hand with
   mouse or keyboard, as code, or by saying what is wanted. All ways change the same data, so one can switch at any time.
 * **Parts belong to people.** Any module can become an entry of its own in its maker's profile, with versions, rights,
-  co-authors, reactions and comments. Elsewhere it is placed as a reference that changes along, or as a copy that names the
-  original. The profile is the place where all of somebody's ideas live; the main page shows what has been published.
-* **By itself.** While somebody writes, the builder puts everything into place: an address becomes a preview, several pictures
-  become a gallery, a date with a place becomes an event if one agrees. Sections, order and spacing follow rules for good
-  reading, which every look and every person can change.
+  co-authors, reactions and comments. Elsewhere it is placed as a reference that changes along, or as a copy that names
+  the original. The profile is the place where all of somebody's ideas live; the main page shows what has been
+  published.
+* **By itself.** While somebody writes, the builder puts everything into place: an address becomes a preview, several
+  pictures become a gallery, a date with a place becomes an event if one agrees. Sections, order and spacing follow
+  rules for good reading, which every look and every person can change.
 * **Found everywhere.** Every place that search engines, directories, previews, feeds, other networks and assistants read
   is filled from the contents: title, description, picture, structured data, tags, categories, language, author, licence,
   place, time. All of them can be seen in one panel, changed there, and checked for what is missing.
 * **The right size everywhere.** A module measures the space it stands in, not the screen: the same calendar is a month in
   a wide area, a list in a narrow one, and both offer the same functions. That holds on phones, tablets, large screens, in
   a side column, in a dialog, in the installed app and embedded in another website. Nothing is left out on small screens.
-* **Settings where they are used.** Every module, old or new, says itself what can be set. The gear on the module opens it:
-  look, contents, behaviour, who may do what. Each setting can apply to this one place, to all of its kind, to a space or
-  to the network, and at every level the answer can be all, some or none.
+* **Settings where they are used.** Every module, old or new, says itself what can be set. The gear on the module opens
+  it: look, contents, behaviour, who may do what. Each setting can apply to this one place, to all of its kind, to a
+  space or to the network, and at every level the answer can be all, some or none.
+* **The same questions for every part, however small.** Who may see it, use it, answer it, change it, move it, copy it,
+  pass it on, record it, delete it? Who is told? When does it apply, how often, for how long? What is kept of it? These
+  can be asked about an idea, a field, a connection, an action, an interaction, a setting, a condition, a single
+  function and a single block of code. Each has an answer already, which is "as usual", so nobody has to look at any of
+  them, and whoever wants can decide case by case.
 * **Working together suggests itself.** What people write, collect and look for tells the network who could do something
-  together: "three of you collect old roses – a shared album?" Such suggestions are automations that owners and members can
-  change or switch off. Nothing is shared and nobody is told anything until the people concerned agree.
+  together: "three of you collect old roses – a shared album?" Such suggestions are automations that owners and members
+  can change or switch off. Nothing is shared and nobody is told anything until the people concerned agree.
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
 
@@ -332,8 +340,8 @@ that they have to do with.
 * **A place of return.** Every gateway leads out from one's own page, and back to it. What somebody has put in along the
   way, an answer, an anchor, a person met, is there when they return and has grown a little. That makes it a home, and
   gives the first page after signing in its task.
-* **"I want to discover ___."** This sentence stands on one's own page and can be written anew at any time. *What* is up to
-  the person, *how* is the work of the network. Part of what it brings comes from just outside of the answer, always
+* **"I want to discover ___."** This sentence stands on one's own page and can be written anew at any time. *What* is up
+  to the person, *how* is the work of the network. Part of what it brings comes from just outside of the answer, always
   with a person or a word that both sides know: so nobody sits in an echo chamber, and nobody arrives as a stranger.
 * **"You should discover ___."** A blank on one's own page that only others can fill in. The next find comes from somebody
   who has thought of one, and it is an easy first thing to say to a person one has just met.
@@ -346,12 +354,14 @@ that they have to do with.
   hall of mirrors in which every angle is another exchange. Where two versions touch, that point becomes a place of its
   own, and others can build on it. An idea can be one of a kind, one of many kinds, or many of one kind; most of all, it
   stays its own kind.
-* **Quiet is not over.** An idea that nobody has touched for a while is waiting for the right person. It comes round again,
-  to people who share a word, a place or an answer with it, and says why it does. They can go on with it, use it for
-  something else, question it or answer it. Whoever began it stays named and hears of it, and can let it rest for good.
-* **Any part can become a place of its own.** Nobody has to read a wall of text or scroll past pictures at random. One stays
-  with what resonates, a sentence, a line of a poem, a corner of a photo, and lifts it out. It then has its own page, its
-  own talk and its own branches, leads back to where it came from, and is found by others through what one does with it.
+* **Quiet is not over.** An idea that nobody has touched for a while is waiting for the right person. It comes round
+  again, to people who share a word, a place or an answer with it, and says why it does. They can go on with it, use it
+  for something else, question it or answer it. Whoever began it stays named and hears of it, and can let it rest for
+  good.
+* **Any part can become a place of its own.** Nobody has to read a wall of text or scroll past pictures at random. One
+  stays with what resonates, a sentence, a line of a poem, a corner of a photo, and lifts it out. It then has its own
+  page, its own talk and its own branches, leads back to where it came from, and is found by others through what one
+  does with it.
 * **Differences count as much.** Those who give the same answer have something in common. So have those who answer the
   same question differently, and they often have more to tell each other. Both are shown, and neither is ranked above
   the other. A connection may be meant for an evening, a season or for good, or nobody says: it is worth the same.
@@ -397,8 +407,8 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 * **The porch light.** Instead of a green dot that says when somebody is online: "I am around until eight, come by."
 * **Let it rest.** An answer written in anger can wait an hour before it is sent. Until then nobody has seen it.
 * **Numbers for oneself.** Whether others see how many people liked something is a choice, of the author and of the space.
-* **It comes back.** What one has saved, promised or written long ago turns up again at a good moment. (What others have left
-  behind does so too, see "Quiet is not over".)
+* **It comes back.** What one has saved, promised or written long ago turns up again at a good moment. (What others have
+  left behind does so too, see "Quiet is not over".)
 * **A garden.** Every person and space has a small drawing that grows out of what they have shared. It never withers.
 
 **For groups with an ideal in common**
@@ -495,6 +505,46 @@ very old devices do not know today's secure connections, and not every host stil
 | 🧭 | **Queue** (36): send anything to the background, watch it, pause it, move it up, plan it, repeat it |
 | 🧭 | **Versions of everything** (38): compare, go back, branch, remix with credit, clone with control over what comes along, switch between configurations, templates of every kind |
 
+### Every way of showing a list (54)
+
+A list is one thing, and how it looks is another. Whoever looks at it chooses the form, and the ideas in it stay the same.
+Each display is one description in one file, so a few more come with every step. In italics is what works already.
+
+| | |
+|---|---|
+| **One below the other** | *list, feed, conversation, voices, index from A to Z, steps to tick off, tree* · narrow rows · numbered list · charts with places going up and down · outline that folds · questions that open · tabs · glossary with letters to jump to · directory with sections and numbers · list of changes · the list beside the chosen idea, as in a mail program · columns that open from left to right, as in a file explorer |
+| **Grids and tiles** | *cards, small tiles, pictures* · tiles as tall as they like (masonry) · rows of equal height · mosaic of large and small tiles · honeycomb · wall of faces or signs · magazine page with a main story · newspaper columns · catalogue · bookshelf with spines or covers · desktop with icons · sheet of small prints · pinboard and sticky notes, placed freely · doors that open on their day |
+| **One after the other** | *slides, stories, playlist* · a row that moves sideways · several such rows, one for each topic · one that fills the screen, with the next below it · a pile of cards to say yes or no to · cards to turn over, for learning · a book with chapters and pages · a presentation with notes for whoever speaks · ticker · prompter · radio that goes on by itself · one a day · a surprise · before and after, with a slider in between |
+| **Tables** | *table* · one to type into, like a spreadsheet · groups with sums · cross table · two or more ideas side by side · price list · timetable · ticks for who has what · a tree with columns |
+| **Time** | *calendar, agenda, timeline* · day, week and year · columns for rooms or people, as at a conference · shifts · project plan with bars and what waits for what · plan by quarters · several timelines beside each other, to zoom into · days coloured by how much has happened · countdown · on this day · when everybody has time |
+| **Places** | map with pins that gather · coloured regions · routes with stations · what is near · a map with a slider for the time · any picture as a map: a floor plan, a garden, the sky · pictures to look around in · a room to walk through |
+| **Connections** | mind map · net of ideas · family tree · who works with whom · flow chart · circles that overlap · circles in circles · streams as wide as what flows · the way from one idea to another · map of a conversation · the spiral (see "Meeting") |
+| **Boards** | *board* · lanes in both directions · four fields, such as urgent and important · story map · stages with sums · whiteboard · seating plan |
+| **Numbers** | *cloud of tags* · single numbers as tiles · bars, columns, lines, areas, parts of a whole, points, bubbles, spread, nets, gauges, small lines in a text · ranking · league table · tournament · a goal with a bar |
+| **People** | *people* · faces · a round table · near and far · who is here · teams · pairs · one introduction at a time |
+| **Files** | explorer with large icons, details and a preview beside it · how much room each one takes · versions on top of each other · light table for choosing pictures |
+| **Sound** | *playlist* · waves · pads to play on · episodes with chapters · a text that follows the sound |
+| **Other devices, and paper** | rows for the remote control of a television · one at a time for a watch · a screen on the wall that goes on by itself · booklet, poster, labels, name tags, index cards · plain text · a list that reads itself aloud |
+
+What holds for all of them:
+
+* **It fits, or it says why not.** Each display knows what it needs: a time, a place, a picture, a number, a connection.
+  Those that fit are offered first. The others say what is missing, and which one comes closest.
+* **It can be heard.** Behind every display is a plain form: a chart is a table as well, a map is a list of places, a
+  mind map an outline, a board a list with headings. Nothing moves by itself without a button that stops it, and
+  whatever can be dragged can also be moved with keys and from a menu.
+* **It fits everywhere.** A display measures the room it has been given, from a watch to a wall. Without scripts it is a
+  list.
+* **Everything can be set, and nothing has to be:** columns, width, height, gaps, shapes, proportions, how close
+  together, in which direction; what is shown of each idea, how large, and from which width on; groups that fold; what
+  dragging changes; what a click, a touch and a key do; how it goes on at the end; how it moves, if at all. For the
+  network, a space, a page, one list, or for oneself alone, and what is closest counts.
+* **Displays work together.** A map beside a list, a calendar above a table, a chart over the ideas that it counts:
+  choosing something in one narrows down the others. And they fit into each other, such as a board whose cards hold
+  small galleries.
+* **People make their own.** A display is a template as well: fields in an arrangement, repeated for each idea. It gets a
+  name, can be passed on, and others build on it.
+
 ## 4. Finding contents and people
 
 | | |
@@ -543,6 +593,104 @@ facts, a preview if the file contains one, and new versions by upload.
 | 🧭 | **Stages** (35): every idea, file, button or answer can be a place where somebody sets what happens, alone or making room for others |
 | 🧭 | **Guides** (33) that show the way on the page itself, notice what is done, and can be left at any time |
 
+### At the same time: going live (55)
+
+Most things here wait patiently for whoever comes later. Some are better at the same moment. A live room is an idea like
+any other: it can be attached to a post, an event, a folder, a space or a profile, it can hold ideas and files, and what
+came out of it stays afterwards as a post of its own, if that is wanted. All of it is 🧭.
+
+**First a look at what is possible.** Nothing is offered before it has been tried, and what is missing is said in plain
+words, with what to add, like everywhere else on this network (see "It says what a host can do"):
+
+* **The host:** Is there https, without which no browser opens a camera? How long may an answer stay open, and how many
+  at once? May a program keep running? Is there a tool for videos? How fast does something get in and out, how much room
+  is left?
+* **The connection between people:** Do they reach each other directly, or is a relay needed?
+* **The device:** Which cameras, microphones and screens are there, what can this browser send and show, how fast is the
+  line? Before anybody else can see or hear something, there is a preview for oneself.
+
+**Four ways, from small to large.** The network takes the best one that is there. A room that grows moves on to the next
+one, and stays the same room.
+
+| Way | What it needs | Good for |
+|---|---|---|
+| **Directly, from browser to browser** | ordinary web space with https. The server only introduces people to each other. In some networks a relay is needed as well | a handful of people who see each other, more with sound alone; handing over files that never lie on the server |
+| **Piece by piece** | ordinary web space with enough room and traffic. The browser sends a few seconds at a time, and the others play them one after the other | one who speaks and some dozens who watch, about half a minute later; it is recorded on the way |
+| **An own server for streams** | a host on which programs may keep running, or a second one | hundreds of people, programs such as OBS, several qualities |
+| **A service from outside** | a key of the owner | very many people; several networks at once; the room is still here |
+
+**What can be live**, each on its own or together in one room:
+
+* **Pictures:** a camera, several cameras, a stage with a few people on it, everybody with everybody; a photo every few
+  minutes from a window or a nest box; a live album in which the pictures of all guests appear at once; slides that one
+  person turns for all
+* **Sound:** a conversation without pictures, a radio, a concert, a podcast recorded together, a language to interpret
+  into
+* **A screen, a window, a tab;** a presentation, a whiteboard, code, a game
+* **Files and folders:** a folder that fills up while others look at it; from device to device directly; the same folder
+  on all devices (see "The clipboard")
+* **Words:** chat, a ticker from the spot, questions with votes, polls, reactions, raised hands, subtitles, translation,
+  minutes that write themselves
+* **Numbers and places:** scores, donations, measurements, a dot on the map for as long as one likes
+* **Doing something together:** watching, listening, reading, playing, practising; one text, table, board, list or
+  layout (40); a quiet room in which everybody works on something of their own, and nobody is alone
+
+**Who with whom:** one with one, one for many, a few for many, all with all, many for one who listens; small groups that
+split up and come back; one network that carries it on to others; a person with their television; a device that shows
+something to all; the assistant that takes notes, if everybody agrees.
+
+**What can be set**, for the network, a role, a space, a room, a person or a single moment, and in each case for all,
+some or none:
+
+| | |
+|---|---|
+| **Who may** | start, see, hear, speak, show themselves, share a screen, draw, write, send and take files, invite, record, embed it elsewhere, carry it on; at once, or after raising a hand; with a waiting room, a link, a ticket, a number of places |
+| **What others get to know of me** | picture, voice alone, initials or a drawn figure, a background out of focus, name or alias; whether I am listed; my internet address, or always through a relay. Nobody else can ever switch on a camera or a microphone |
+| **What stays** | nothing, until a day, or for good. Recording begins when everybody has been told, and whoever does not agree can leave or is left out; afterwards chapters, text, excerpts; who may see it, take it along or delete it for all |
+| **How it runs** | now, at a time, every week, as soon as three are there; ends by itself; quality, sound alone on slow lines, how much later it arrives |
+| **What protects** | report, mute, remove, block, slow down, a few seconds for whoever looks after it, words that do not get through; and always in sight: who is here, who hears, whether it is recorded, and between whom it is encrypted |
+| **What it costs** | nothing, a ticket, a tip, for supporters (25) |
+| **What comes next** | reminders before, a place to go on talking after, suggestions for those who missed it |
+
+**Everybody can take part:** subtitles, descriptions of what can be seen, a window for sign language that stays large;
+whoever cannot speak writes, and it is read out; every signal (somebody comes, a hand goes up, recording begins) can be
+heard, seen, felt or switched off; all of it with the keyboard; and whoever comes late reads in three sentences what has
+happened so far.
+
+#### Recordings
+
+Whatever happens can be recorded, and each recording is decided on by itself. There are two sorts, and one player for
+both:
+
+* **What can be seen and heard:** pictures, sound, screens, together with everything around them: chat, questions,
+  votes, raised hands, slides, files.
+* **What is done:** the steps in which something comes about. A text, a table, a board, a layout, a field, a condition,
+  an action, a setting, a function, a block of code: every change to it, one after the other. It is played back like a
+  film, but it is not one: one can stop anywhere, look at who changed what and why, copy what was there, and go on from
+  that point in a version of one's own (see "Versions of everything"). It takes little room, and it can be read out step
+  by step.
+
+From a recording something new can be made: a post, an excerpt, a text to read along, chapters, a lesson, a guide that
+shows others the same steps where they have to click, or an automation that takes these steps by itself from then on.
+
+| | |
+|---|---|
+| **For what** | one idea, one part of it, one field, action, setting or block of code; a room, a person, a moment; everything of a kind, in a space or on the network; or nothing |
+| **What goes in** | each thing by itself: camera, sound, screen, chat, names, hands, files, places, numbers, edits, clicks; from everybody, or only from some |
+| **When** | by hand, always, never; from one point to another; as soon as something is true; the last few minutes afterwards, if everybody had agreed to that before |
+| **Who agrees** | everybody who can be recognised in it, before it begins. Whoever says no is left out: no picture, a silent track, "somebody" instead of a name. Whoever agreed can take that back later, and is taken out |
+| **Who may** | begin, pause and end it; know that it exists; watch, listen, read along, search, comment on a moment, cut, make excerpts, translate, take along, share, embed, go on from it, delete it |
+| **What is never in it** | passwords, keys, secret fields and private messages. Of recorded steps everybody sees only what they may see in the original, even if that changes later |
+| **How long and where** | for a time, until a day, as long as the idea exists, for good; on this host, on one's own device only, or somewhere else; in which quality, and how much room it may take. How much is left is looked up before it begins |
+| **What people notice** | a sign in sight and a signal to hear as long as it runs, for everybody, on every device; who began it and what for; a note before it is deleted |
+
+If two rules differ, the closest one counts, as everywhere. Only for being recorded it is the stricter one: nobody can be
+recorded with less protection than they have chosen for themselves.
+
+**In which order:** what every host can do comes first, because it uses what is there already: the live album, the
+ticker, questions with votes, who is here, and the recording of steps, for which the history of changes is the
+beginning. Then direct conversations and handing over files. Then piece by piece. Then own servers and services.
+
 ## 8. Connections
 
 | | |
@@ -570,15 +718,16 @@ people and real contents. What anybody can see of them today:
 
 What it takes:
 
-1. **Readers for the three platforms.** With a key where there is an interface. For SocialBuddy with a file from its maker,
-   or else by reading the pages that the owner may see, slowly and only once.
+1. **Readers for the three platforms.** With a key where there is an interface. For SocialBuddy with a file from its
+   maker, or else by reading the pages that the owner may see, slowly and only once.
 2. **What these networks use and Collective still lacks:** circles that repeat every week and have a room for sound and
    video, a chat for a whole group, boards, badges and labels for people, plans with prices, menus and pages of one's own.
 3. **People.** Names, pictures and what they have written come along. Passwords, private messages and payments do not;
    everybody chooses a new password by letter. No letter leaves before the owner says so.
 4. **Addresses.** Two of the networks can be reached at two addresses each, which show the same site: both count as one
    source, so that nothing arrives twice. etcmd.net and soulcords.net are domains of their own: they can point here
-   afterwards, and every old address leads to its new page. The other two addresses belong to the platforms; there, a note with a link stays behind.
+   afterwards, and every old address leads to its new page. The other two addresses belong to the platforms; there, a
+   note with a link stays behind.
 5. **Order.** First a rehearsal in an empty network at a test address, counted and compared piece by piece. A second run
    takes only what is new since then. The old networks are only read, never changed, until their owner closes them.
 6. **One or four.** They can become four spaces of one network, or four networks that know each other. The rehearsal shows
@@ -613,8 +762,8 @@ Looking after a network should become a formality. So the network looks at itsel
   other, files that nothing uses, a page that has become slow, something that the host now offers or no longer has.
 * **Whoever is in charge of a part decides** how often it is looked at, how much of it is kept, and whether the audit only
   suggests or may also put small things right by itself. There is a way back from everything.
-* **Two sorts of eyes.** Simple checks follow plain rules and run on every host. The deeper ones are the assistant's, with the
-  same rights as the person who has asked for them.
+* **Two sorts of eyes.** Simple checks follow plain rules and run on every host. The deeper ones are the assistant's,
+  with the same rights as the person who has asked for them.
 
 ## What will not come
 
@@ -634,9 +783,12 @@ Looking after a network should become a formality. So the network looks at itsel
 6. Files of any kind, and modes for code
 7. Queue, automations, API and webhooks
 8. Fediverse and other networks
-9. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
+9. Versions, working together, going live, forums, wikis, stages, guides; undertakings, rounds, deciding together,
+   neighbours
 10. Money, updates, several networks, assistant, regular audits, tools on demand
 11. Documentation for members, owners and builders; translations
 12. The last test: four living networks move in
+
+More ways of showing a list come along with every step.
 
 The numbers in brackets are those of the list of tasks used while building.

@@ -54,6 +54,10 @@ There are two editions in this repository:
 * **One language for everything:** all names in every form, which owners can change in every language; the same questions
   for everything new; an idea becomes a person, a place, an event or a belonging by what is attached to it
 * **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted
+* **Many more ways to show a list:** magazine pages, maps, mind maps, project plans, shelves, charts and others, each of
+  which can be heard as well as seen
+* **Going live:** picture, sound, screens, files and words at the same time, as far as the host can do it. Everybody has a
+  say in what others see, what is recorded and what is kept; how something came about can be played back, step by step
 * Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money, an
   assistant, updates that a main network passes on, and every device that has a browser
 
