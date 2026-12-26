@@ -6,11 +6,11 @@ return ['title' => 'History', 'about' => 'Everything that has been done, by whom
     $page->trail = ['/manage' => t('Manage')];
     $given = array_filter(array_intersect_key($page->query, ['action' => 0, 'name' => 0, 'changes' => 0]), 'is_string');
     $person = ($given['name'] ?? '') === '' ? null : Idea::called('person', ltrim($given['name'], '@'));
-    $where = ['action' => $given['action'] ?? '', 'changes' => $given['changes'] ?? ''] + (($given['name'] ?? '') === '' ? [] : ['person' => $person?->id ?? -1]);
+    $where = ['for' => Person::current(), 'action' => $given['action'] ?? '', 'changes' => $given['changes'] ?? ''] + (($given['name'] ?? '') === '' ? [] : ['person' => $person?->id ?? -1]);
     $number = max(1, (int) ($page->query['page'] ?? 1));
     $rows = History::of($where, 51, ($number - 1) * 50);
     $actions = [];
-    foreach (Db::column('SELECT DISTINCT action FROM {history}') as $name) { $actions[$name] = (Actions::find($name)?->called('Do') ?? $name); }
+    foreach (Db::column('SELECT DISTINCT action FROM {history}') as $name) { if (($action = Actions::find($name)) && ! Action::isPrivate($action)) { $actions[$name] = $action->called('Do'); } }
     asort($actions);
     return Html::join([
         Html::form(['class' => 'view-bar', 'action' => '/manage/history', 'data-does' => 'sift'], Html::label(['class' => 'view-words'], Html::span(t('Name of a person'), ['class' => 'only-heard']), Icon::show('user'), Html::input(['name' => 'name', 'value' => $given['name'] ?? '', 'placeholder' => t('Name of a person')])),

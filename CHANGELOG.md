@@ -16,6 +16,11 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   after, with the arrow keys as well.
 * **Everything of this can be had without code.** A field of the type "Done" is enough to make a kind of one's own that
   can be ticked off, and any field can be shown in lists, right below the title.
+* **What people do for themselves stays with them.** The page "What has happened to it" could be opened by every member,
+  and it named those who had reported, saved, muted or blocked something. Now nobody else learns that, not even those
+  who manage the network. Earlier versions of a text are only for those who look after it, unless it belongs to
+  everybody, as notes do; that is a permission of its own, for every role and every kind of content.
+* **Changes can be read as sentences:** "State: Published, now Hidden" instead of the words of the program.
 * **A letter goes out once.** The test letter after setting up e-mail could arrive twice if the scheduler came by at the
   same moment. And if a host cannot send e-mail, the reason given is the real one.
 * **Lists say what matters.** An event has its time and place below its title, a product its price, a song its artist, a

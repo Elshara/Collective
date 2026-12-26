@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'New conversation', 'said' => 'Sent', 'button' => 'Send', 'icon' => 'mail', 'on' => 'nothing', 'inner' => true, 'who' => ['member'], 'limit' => [20, 600],
+return ['title' => 'New conversation', 'isPrivate' => true, 'said' => 'Sent', 'button' => 'Send', 'icon' => 'mail', 'on' => 'nothing', 'inner' => true, 'who' => ['member'], 'limit' => [20, 600],
     'fields' => ['people' => ['type' => 'people', 'title' => 'With whom?', 'required' => true, 'most' => 50], 'title' => ['type' => 'line', 'title' => 'Name of the conversation', 'help' => 'Only useful if there are several people', 'most' => 100], 'text' => ['type' => 'rich', 'title' => 'Message', 'size' => 'small', 'required' => true]],
     'do' => static function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
         $people = array_values(array_filter(Idea::many((array) $values['people']), static fn ($one) => $one instanceof Person && $one->id !== $person->id));

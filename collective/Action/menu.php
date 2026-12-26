@@ -34,6 +34,6 @@ return function (Page $page, array $ids): Html {
     }
     $html[] = Html::hr();
     $html[] = Html::a(['href' => $idea->url(), 'data-does' => 'copy', 'data-text' => $idea->url(true)], Icon::show('link'), t('Copy the address'));
-    $html[] = Html::a(['href' => "/history?idea=$idea->id"], Icon::show('history'), t('What has happened to it'));
+    if ($person->may('look_back', $idea)) { $html[] = Html::a(['href' => "/history?idea=$idea->id"], Icon::show('history'), t('What has happened to it')); }
     return Html::div(['class' => $page->frame === 'bare' ? 'offers' : 'menu-list offers-page'], $html);
 };

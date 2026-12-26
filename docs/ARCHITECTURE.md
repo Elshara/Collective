@@ -225,6 +225,16 @@ the box, "3 of 7 done" at everything that holds something of this sort (`howFar(
 of what somebody still has to do (`$person->todo()`), sorted by what ends first. So a kind "Chore" needs a title and a
 field of the type "Done", and nobody has to write a line for it.
 
+### What has happened to it
+
+Every action is written into the history: who, what, when, and what it was before. `History::of()` reads it, and
+`History::seen()` decides what somebody may know of it. What people do only for themselves is never shown to anybody
+else: whom they block, what they report, save or vote for. An action says so with the fact `isPrivate`; without it, that
+is so for everything that only connects a person with an idea (`relation`), and for all that people say about something.
+
+Who may look at earlier versions at all is a permission like any other (`look_back`). A kind can answer it differently, as
+notes do, which belong to everybody: `'who' => ['look_back' => ['member']]`.
+
 ## What a host can do
 
 A network has to run on hosts that nobody has seen before. So nothing takes a part of PHP, a database or a web server for
