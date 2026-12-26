@@ -15,6 +15,8 @@ return function (Page $page, mixed $content): int {
     else { $text = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); $type = $page->word->type ?? 'application/json; charset=utf-8'; }
     if (headers_sent()) { echo $text; return $page->status; }
     header("Content-Type: $type");
+    // Only our own scripts may run, whatever a text contains. Frames, pictures and sounds may come from elsewhere
+    header('Content-Security-Policy: ' . ($page->word->policy ?? "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob:; font-src * data:; connect-src 'self'; frame-src * blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"));
     if (! $page->isIndexed) { header('X-Robots-Tag: noindex'); }
     $keep = (int) $page->word->keep;
     if ($page->status === 200 && $_SERVER['REQUEST_METHOD'] !== 'POST') {

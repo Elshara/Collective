@@ -11,6 +11,8 @@ namespace Collective;
  *     $of('[text](https://a.example/x_y_z "Title") ![A rose](/r.png)')  →  '<a href="https://a.example/x_y_z" title="Title">text</a> <img src="/r.png" alt="A rose">'
  *     $of('[Rose][] <https://a.example> https://b.example/c.')  →  '<a href="/roses">Rose</a> <a href="https://a.example">https://a.example</a> <a href="https://b.example/c">https://b.example/c</a>.'
  *     $of("one  \ntwo <b>three</b>")  →  "one<br>\ntwo <b>three</b>"
+ *     $of('||secret|| 5 $ and $6')  →  '<span class="spoiler">secret</span> 5 $ and $6'
+ *     str_contains($of('so $x^2$ is'), '<msup><mi>x</mi><mn>2</mn></msup>')  →  true
  *     $of('Note[^a]')  →  'Note<sup><a href="#note-1" id="ref-1">1</a></sup>'
  */
 return function (string $text, object $state): string {
@@ -19,6 +21,7 @@ return function (string $text, object $state): string {
     $keep = static function (string $html) use (&$kept): string { $kept[] = $html; return "\x02" . (count($kept) - 1) . "\x03"; };
     $text = str_replace(["\x02", "\x03"], '', $text);
     $text = preg_replace_callback('/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/s', static fn ($match) => $keep('<code>' . htmlspecialchars(preg_replace('/^ (.*\S.*) $/s', '$1', strtr($match[2], "\n", ' ')), ENT_NOQUOTES) . '</code>'), $text);
+    $text = preg_replace_callback('/(?<![\\\\$\w])\$(?=[^\s$])((?:\\\\.|[^$\\\\\n]){1,400}?)(?<=[^\s\\\\])\$(?![\d$])/', static fn ($match) => $keep(Markup::maths($match[1])), $text);
     $text = preg_replace_callback('/\\\\([!-\/:-@\[-`{-~])/', static fn ($match) => $keep(htmlspecialchars($match[1], ENT_NOQUOTES)), $text);
     $text = preg_replace_callback('/<(https?:\/\/[^\s<>]+)>/i', static fn ($match) => $keep('<a href="' . htmlspecialchars($match[1]) . '">' . htmlspecialchars($match[1]) . '</a>'), $text);
     $text = preg_replace_callback('/<([\w.+-]+@[\w-]+(?:\.[\w-]+)+)>/', static fn ($match) => $keep('<a href="mailto:' . htmlspecialchars($match[1]) . '">' . htmlspecialchars($match[1]) . '</a>'), $text);
@@ -42,8 +45,8 @@ return function (string $text, object $state): string {
     $text = preg_replace_callback('@(?<![\w/])https?://[^\s<>"\x02\x03]+[^\s<>".,;:!?)\'*_\x02\x03]@i', static fn ($match) => $keep('<a href="' . htmlspecialchars($match[0]) . '">' . htmlspecialchars($match[0]) . '</a>'), $text);
     $text = htmlspecialchars($text, ENT_NOQUOTES);
     $text = preg_replace(['/(?<![*\w])\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*(?![*\w])/s', '/\*\*(?=\S)(.+?[*]?)(?<=\S)\*\*/s', '/(?<![\w_])__(?=\S)(.+?)(?<=\S)__(?![\w_])/s', '/\*(?=\S)(.+?)(?<=\S)\*/s', '/(?<![\w_])_(?=\S)(.+?)(?<=\S)_(?![\w_])/s',
-            '/~~(?=\S)(.+?)(?<=\S)~~/s', '/==(?=\S)(.+?)(?<=\S)==/s', '/\+\+(?=\S)(.+?)(?<=\S)\+\+/s', '/(?<!~)~(?=\S)([^~\s]+)~(?!~)/', '/\^(?=\S)([^^\s]+)\^/', '/ {2,}\n/', '/\\\\\n/'],
-        ['<strong><em>$1</em></strong>', '<strong>$1</strong>', '<strong>$1</strong>', '<em>$1</em>', '<em>$1</em>', '<del>$1</del>', '<mark>$1</mark>', '<ins>$1</ins>', '<sub>$1</sub>', '<sup>$1</sup>', "<br>\n", "<br>\n"], $text);
+            '/~~(?=\S)(.+?)(?<=\S)~~/s', '/==(?=\S)(.+?)(?<=\S)==/s', '/\+\+(?=\S)(.+?)(?<=\S)\+\+/s', '/(?<!~)~(?=\S)([^~\s]+)~(?!~)/', '/\^(?=\S)([^^\s]+)\^/', '/\|\|(?=\S)(.+?)(?<=\S)\|\|/s', '/ {2,}\n/', '/\\\\\n/'],
+        ['<strong><em>$1</em></strong>', '<strong>$1</strong>', '<strong>$1</strong>', '<em>$1</em>', '<em>$1</em>', '<del>$1</del>', '<mark>$1</mark>', '<ins>$1</ins>', '<sub>$1</sub>', '<sup>$1</sup>', '<span class="spoiler">$1</span>', "<br>\n", "<br>\n"], $text);
     for ($i = 0; $i < 5 && str_contains($text, "\x02"); $i++) { $text = preg_replace_callback('/\x02(\d+)\x03/', static fn ($match) => $kept[(int) $match[1]], $text); }
     return $text;
 };

@@ -16,6 +16,7 @@ return function (Page $page, Problem $problem): mixed {
     if ($page->wantsData()) { return ['error' => $problem->getMessage(), 'field' => $problem->field]; }
     if ($page->frame === 'full') { $page->frame = 'alone'; }
     $page->title = [401 => t('Sign in'), 403 => t('Not allowed'), 404 => t('Not found')][$page->status] ?? t('That did not work');
+    if ($page->frame === 'bare') { return Html::join([Html::h2($page->title), Html::p($problem->getMessage(), ['role' => 'status'])]); }
     if ($page->status === 401) { return Html::join([Html::p($problem->getMessage(), ['class' => 'message', 'role' => 'status']), Action::form(Actions::get('sign_in'), [], ['go' => $page->path === '/sign-in' ? '/' : $page->address()])]); }
     return Html::section(['class' => 'card empty'], Icon::show($page->status === 404 ? 'compass' : 'circle-alert'), Html::h1($page->title), Html::p($problem->getMessage()),
         $page->status === 404 ? Html::form(['action' => '/search', 'role' => 'search', 'class' => 'row'], Html::input(['name' => 'words', 'type' => 'search', 'class' => 'grow', 'aria-label' => t('Search'), 'placeholder' => t('Search'), 'value' => trim(preg_replace('@[^\p{L}\p{N}]+|\d{3,}@u', ' ', $page->path))]), Html::button(t('Search'), ['class' => 'main-button'])) : null,

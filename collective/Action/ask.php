@@ -23,7 +23,7 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
         if (! $person->may($action->name)) { throw $person->id ? new Problem(t('You are not allowed to do this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }
     } else {
         $things = array_filter($things, static fn ($thing) => Action::fits($action, $thing, $person));
-        if (! $things) { throw $person->id ? new Problem($ids ? t('You are not allowed to do this.') : t('Please choose something first.'), '', $ids ? 403 : 422) : new Problem(t('Please sign in first.'), '', 401); }
+        if (! $things) { throw $person->id ? new Problem($ids ? (count($ids) > 1 ? t('This cannot be done with what you have marked.') : t('You are not allowed to do this.')) : t('Please choose something first.'), '', $ids ? 403 : 422) : new Problem(t('Please sign in first.'), '', 401); }
     }
     $count = count($ids);
     $list = $isAlone ? null : Html::div(['class' => 'about-what'], count($things) === 1 && $count === 1 ? Html::p(t('About: {title}', ['title' => reset($things)->headline(100)]), ['class' => 'muted']) : Html::details(Html::summary(Text::count($count, 'About one thing', 'About {n} things')), Html::ul(array_map(static fn ($thing) => Html::li(Html::a($thing->headline(100), ['href' => $thing->url()])), array_slice($things, 0, 30))), $count > 30 ? Html::p(t('and {n} more', ['n' => $count - 30]), ['class' => 'muted']) : null));

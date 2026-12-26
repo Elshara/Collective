@@ -1,10 +1,15 @@
 <?php
 namespace Collective;
 
-/** A row of circles, one for each person who has a story. */
+/** Stories as a row of faces: one for each person. With scripts they open one after the other and fill the screen. */
 return ['title' => 'Stories', 'icon' => 'circle-dashed', 'order' => 15, 'for' => ['story'],
     'show' => static function (array $things, View $view): Html {
         $people = [];
-        foreach ($things as $thing) { $people[$thing->person] ??= $thing; }
-        return Html::div(['class' => 'story-row', 'data-does' => 'stories', 'data-items' => true], array_map(static fn ($thing) => Html::a(['href' => $thing->url()], Thing::avatar($thing->author(), '', false), Html::span($thing->author()->title)), $people));
+        foreach (array_reverse($things, true) as $thing) { $people[$thing->person][] = $thing; }
+        $facts = static function (Thing $story): array {
+            $file = File::list($story->file)[0] ?? null;
+            $isVideo = str_starts_with((string) ($file['type'] ?? ''), 'video/');
+            return array_filter(['address' => $story->url(), 'picture' => $file && ! $isVideo ? File::resized($file['url'], 1200) : null, 'video' => $isVideo ? $file['url'] : null, 'alt' => $file['alt'] ?? null, 'text' => (string) $story->text, 'colour' => $story->colour, 'when' => Time::ago($story->published)]);
+        };
+        return Html::div(['class' => 'story-row', 'data-does' => 'stories', 'data-items' => true], array_map(static fn ($stories) => Html::a(['href' => $stories[0]->url(), 'data-stories' => json_encode(array_map($facts, $stories), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], Thing::avatar($stories[0]->author(), '', false), Html::span($stories[0]->author()->title)), array_values(array_reverse($people, true))));
     }];

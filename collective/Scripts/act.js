@@ -1,0 +1,40 @@
+// Sends a form without leaving the page, and shows what has changed: new numbers, new posts, what is gone.
+import load from './load.js';
+import mark from './mark.js';
+import put from './put.js';
+import refresh from './refresh.js';
+import t from './t.js';
+import tell from './tell.js';
+
+export default function act(form) {
+  form.addEventListener('input', () => form.classList.add('is-touched'));
+  form.addEventListener('submit', async event => {
+    if (event.defaultPrevented || event.submitter?.formMethod === 'dialog') return;
+    event.preventDefault();
+    if (form.getAttribute('aria-busy')) return;
+    const button = event.submitter ?? form.querySelector('button:not([type=button])');
+    form.setAttribute('aria-busy', 'true');
+    button?.setAttribute('aria-busy', 'true');
+    let answer = null;
+    try {
+      if (form.uploads?.size) { tell(t('Sent as soon as the files have arrived.')); await Promise.allSettled([...form.uploads]); }
+      const body = new FormData(form);
+      if (event.submitter?.name) body.set(event.submitter.name, event.submitter.value);
+      answer = await load(form.getAttribute('action'), { body });
+    } catch { /* load() has said what is wrong */ }
+    form.removeAttribute('aria-busy');
+    button?.removeAttribute('aria-busy');
+    if (!answer) return;
+    mark(form, answer.problems ?? (answer.field ? { [answer.field]: answer.error } : {}));
+    if (answer.error || !answer.ok) { tell(answer.error ?? answer.message, { bad: true }); return; }
+    form.classList.remove('is-touched');
+    if (answer.moves) { location.href = answer.go; return; }
+    const dialog = form.closest('dialog');
+    form.closest('.menu-list[popover]')?.hidePopover();
+    if (dialog) dialog.close();
+    form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
+    const hasChanged = put(answer, form);
+    tell(answer.message, { undo: answer.undo, address: answer.made && !form.dataset.puts ? answer.address : '' });
+    if (!hasChanged) refresh();
+  });
+}

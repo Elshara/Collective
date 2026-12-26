@@ -6,7 +6,7 @@ return ['title' => 'Board', 'icon' => 'kanban', 'order' => 12, 'arranges' => tru
     'show' => static function (array $things, View $view): Html {
         $fields = $view->fields();
         $group = (string) ($view->find->view['group'] ?? '');
-        if ($group === '') { foreach ($fields as $name => $field) { if ($field->type()->is('choice') && $name !== 'place') { $group = $name; break; } } }
+        if ($group === '') { foreach ($fields as $name => $field) { if ($field->type()->is('choice') && ! in_array($name, ['place', 'audience', 'language'], true)) { $group = $name; break; } } }
         $group = $group ?: 'person';
         $field = $fields[$group] ?? null;
         $values = $field && $field->type()->is('choice') && ! $field->grows && $group !== 'place' ? array_map('strval', array_keys($field->options())) : array_map('strval', array_keys($view->find->groups($group, 12)));

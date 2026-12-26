@@ -18,7 +18,7 @@ return ['title' => 'Messages', 'icon' => 'mail', 'who' => ['member'], 'show' => 
     $last = [];
     foreach (Db::all('SELECT * FROM {thing} WHERE id IN (SELECT MAX(id) FROM {thing} WHERE kind = \'message\' AND state = \'public\' AND parent IN (' . Db::marks($chats) . ') GROUP BY parent)', array_keys($chats)) as $row) { $last[(int) $row['parent']] = Thing::from($row); }
     $read = Db::pairs('SELECT target, number FROM {link} WHERE source = ? AND relation = \'reads\'', [$person->id]);
-    return Html::join([Html::ul(['class' => 'lines card', 'data-does' => 'pulse', 'data-beat' => Pulse::file($person->id), 'data-for' => 'page'], array_map(static function ($chat) use ($person, $last, $read) {
+    return Html::join([Html::ul(['class' => 'lines card'] + Pulse::listen($person, 'page'), array_map(static function ($chat) use ($person, $last, $read) {
         $others = array_values(array_filter(Chat::people($chat), static fn ($one) => $one->id !== $person->id));
         $isNew = $chat->active > (float) ($read[$chat->id] ?? 0);
         return Html::li(['class' => ['line', $isNew ? 'is-new' : '']], Thing::avatar($others[0] ?? $person, '', false), Html::div(['class' => 'grow'], Html::a(Chat::title($chat, $person), ['href' => $chat->url(), 'class' => 'title']), isset($last[$chat->id]) ? Html::div($last[$chat->id]->person === $person->id ? t('You: {text}', ['text' => $last[$chat->id]->headline(90)]) : $last[$chat->id]->headline(100), ['class' => 'muted']) : null), Html::span(Time::show($chat->active), ['class' => 'muted numbers']), $isNew ? Html::span(t('New'), ['class' => 'badge']) : null);

@@ -14,6 +14,7 @@ if (preg_match('@^/(index|install|cron)\.php$@', $path, $match) && is_file("$roo
     require $root . $path;
     return;
 }
+$path = preg_replace('@^/collective/[0-9a-f]{8}/((?:Look|Scripts)/)@', '/collective/$1', $path); // as in .htaccess
 $isHidden = preg_match('@(^|/)\.|\.(php\d?|phtml|phar|inc|cgi|pl|py|sh|sql|log|ini|lock|md)($|/)|^/(lib|runtime|widgets|instances|xn_private|xn|tests?|tmp|docs|OpenSocial)(/|$)@i', $path);
 if (! $isHidden && is_file($root . $path)) {
     // PHP's server does not know the types of newer files

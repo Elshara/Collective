@@ -28,7 +28,7 @@ final class Collective_Front {
         if (Collective_Styles::serve($path) || Collective_Uploads::serve($path)) { return; }
         if ($isNew) {
             require_once NF_APP_BASE . '/collective/start.php';
-            Collective\Page::serve($path);
+            Collective\Look::serve($path) || Collective\Page::serve($path);
             return;
         }
         require NF_APP_BASE . '/lib/index.php'; // the edition of 2008

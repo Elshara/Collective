@@ -29,7 +29,7 @@
 .side details > summary { min-block-size: 2.7rem; display: flex; align-items: center; gap: .8rem; padding: .4rem .8rem; cursor: pointer; font-weight: 550; list-style: none; border-radius: var(--round-small); } .side details > summary:hover { background: var(--sunken); }
 #main { min-inline-size: 0; } #main:focus { outline: none; } #main > .card + *, #main > * + .card { margin-block-start: var(--gap); }
 .beside { position: sticky; top: 5rem; } .beside > * + * { margin-block-start: var(--gap); }
-.beside h2 { font-size: 1rem; margin-block-end: .75rem; }
+.beside h2 { font-size: 1rem; margin-block-end: .5rem; } .beside .line { gap: .65rem; padding-inline: 0; } .beside .line .title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .beside .line .muted { line-height: 1.3; } .beside .line .avatar { inline-size: 2.5rem; block-size: 2.5rem; } .beside .line .small-button { padding-inline: .65rem; font-size: .84rem; min-block-size: 2rem; } .beside .lines { margin: 0; }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block-end: 1.25rem; }
 .page-head h1 { margin: 0; } .page-head .buttons { margin: 0; margin-inline-start: auto; }
 .page-head p { flex-basis: 100%; margin: 0; color: var(--soft); }

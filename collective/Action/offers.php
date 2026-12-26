@@ -13,7 +13,7 @@ namespace Collective;
 return function (Thing $thing, ?Person $person = null, ?string $group = null): array {
     $offers = [];
     foreach (Actions::all() as $name => $action) {
-        if (! $action->inner && ($group === null || $action->group === $group) && Action::fits($action, $thing, $person ?? Person::current())) { $offers[$name] = $action; }
+        if (! $action->inner && ! in_array($action->on, ['kind', 'nothing'], true) && ($group === null || $action->group === $group) && Action::fits($action, $thing, $person ?? Person::current())) { $offers[$name] = $action; }
     }
     uasort($offers, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
     return $offers;

@@ -7,7 +7,8 @@ namespace Collective;
  *     Html::p('Fish & ', Html::b('chips'), ['class' => 'menu'])   makes   <p class="menu">Fish &amp; <b>chips</b></p>
  *
  * Every element can be written like this. Arrays with names are attributes: true means without a value; null and false
- * leave one out. If an attribute is given twice, the later one counts. Other arrays are lists of contents.
+ * leave one out. If an attribute is given twice, the later one counts. Other arrays are lists of contents, and so is
+ * everything in an array with names that is HTML already.
  */
 final class Html implements \Stringable {
 
@@ -55,7 +56,8 @@ final class Html implements \Stringable {
     private static function add(mixed $part, array &$attributes, string &$contents): void {
         if (! is_array($part)) { $contents .= self::escape($part); return; }
         foreach ($part as $name => $value) {
-            if (is_int($name)) { self::add($value, $attributes, $contents); }
+            // Lists made from arrays with names keep the names. What is HTML cannot be meant as an attribute
+            if (is_int($name) || $value instanceof self || is_array($value) && reset($value) instanceof self) { self::add($value, $attributes, $contents); }
             elseif ($value !== null) { $attributes[$name] = $value; }
         }
     }

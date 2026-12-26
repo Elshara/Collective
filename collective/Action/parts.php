@@ -17,7 +17,7 @@ return function (Outcome $outcome): array {
         if (! $thing || in_array($thing->state, ['deleted', 'hidden'], true) || ! $person->sees($thing)) { $answer['gone'][] = $id; continue; }
         if (count($outcome->done) > 5) { continue; }
         if ($outcome->action->group === 'react') { $answer['parts']["[data-doings=\"$id\"]"] = (string) ($thing->kind === 'comment' ? Html::raw(preg_match('@<div class="doings".*?</div>\s*$|<div class="doings".*(?=</article>)@s', (string) Thing::comment($thing), $match) ? $match[0] : '') : $thing->doings()); }
-        if (in_array($thing->kind, ['person', 'space'], true)) { $answer['parts']["[data-thing=\"$id\"] .tile-more > *, [data-with=\"$id\"] > *"] = (string) $thing->together(); }
+        if (in_array($thing->kind, ['person', 'space'], true)) { $answer['parts']["[data-together=\"$id\"]"] = (string) $thing->together(); }
     }
     $answer['parts'] = array_filter($answer['parts'], static fn ($html) => $html !== '');
     if ($outcome->made && $outcome->made->id && $person->sees($outcome->made)) { $answer['shown'] = (string) ($outcome->made->kind === 'comment' ? Html::li(Thing::comment($outcome->made)) : ($outcome->made->kind === 'message' ? Html::li(Chat::bubble($outcome->made)) : (in_array($outcome->made->word()->group, ['content', 'moment'], true) ? $outcome->made->card() : ''))); }

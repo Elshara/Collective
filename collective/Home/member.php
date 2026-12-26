@@ -18,12 +18,14 @@ return function (Page $page): Html {
     $page->tabs = ['/' => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('New'), 'clock']];
     $view = new View($views[$tab] + ['display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => $tab === 'following' ? 'You do not follow anybody yet. Look around for people and spaces that you like.' : 'There is nothing here yet. Post something!', 'start' => Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button main-button'])], ['page' => $page->query['page'] ?? 1], $page->address(['page' => null]));
     $page->beside = Suggest::beside($person);
+    $tabs = Page::tabs($page);
+    $page->tabs = []; // they belong below the field for something new
     $stories = $view->page === 1 && isset(Kind::used()['story']) ? Find::kind('story', ['sort' => 'newest'])->things(60) : [];
     return Html::join([
         $view->page === 1 ? Thing::composer() : null,
         $stories ? Displays::get('stories')->show(Thing::warm($stories), $view) : null,
-        Page::tabs($page),
-        Html::div(['data-does' => 'pulse', 'data-beat' => Pulse::file($person->id), 'data-for' => 'feed']),
+        $tabs,
+        Html::div(Pulse::listen($person, 'feed')),
         $view->show(),
     ]);
 };

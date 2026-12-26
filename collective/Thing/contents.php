@@ -15,7 +15,7 @@ return function (Thing $thing, string $part): Html {
         if ($field->auto || ($field->show ?? 'facts') !== $part) { continue; }
         $value = $thing->$name;
         if ($value === null || $value === '' || $value === [] || ! $field->applies($thing->data + $thing->row()) || ! Field::visible($field, $thing)) { continue; }
-        $html = $name === 'text' && is_string($value) ? Html::div(['class' => 'prose'], Html::raw(Text::living($value))) : $field->show($value, $thing);
+        $html = $name === 'text' && is_string($value) ? Html::div(['class' => 'prose'], Html::raw(Markup::shown($value, $thing))) : $field->show($value, $thing);
         if ($html->isEmpty()) { continue; }
         $shown[] = $part === 'facts' ? Html::div(Html::dt(t((string) $field->title)), Html::dd($html)) : $html;
     }

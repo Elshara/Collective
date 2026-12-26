@@ -9,7 +9,7 @@ return ['title' => 'Notices', 'icon' => 'bell', 'who' => ['member'], 'show' => s
     $hasMore = count($rows) > 30;
     $page->buttons[] = Html::a(['href' => '/settings/notices', 'class' => 'button plain'], Icon::show('settings'), t('What do I hear about?'));
     if (array_filter($rows, static fn ($row) => ! $row['seen'])) { $page->buttons[] = Html::form(['method' => 'post', 'action' => '/do/see_all'], Html::button(Icon::show('check'), t('I have seen all'))); }
-    $html = $rows ? Html::ul(['class' => 'lines card notices', 'data-does' => 'pulse', 'data-beat' => Pulse::file($person->id), 'data-for' => 'page'], array_map(static function ($row) {
+    $html = $rows ? Html::ul(['class' => 'lines card notices'] + Pulse::listen($person, 'page'), array_map(static function ($row) {
         $actor = $row['actor'] ? Thing::get($row['actor']) : null;
         return Html::li(['class' => ['line', $row['seen'] ? '' : 'is-new']], $actor ? Thing::avatar($actor) : Html::span(['class' => 'thumbnail'], Icon::show(Notices::get($row['type'])->icon)), Html::div(['class' => 'grow'], Html::a(Notice::text($row, true), ['href' => "/notices/open/$row[id]", 'class' => 'title', 'rel' => 'nofollow']), isset($row['data']['text']) ? Html::div(Text::excerpt(htmlspecialchars((string) $row['data']['text']), 160), ['class' => 'muted']) : null, Html::div(['class' => 'muted'], Time::show($row['created']))), $row['seen'] ? null : Html::span(t('New'), ['class' => 'badge']));
     }, array_slice($rows, 0, 30))) : Html::section(['class' => 'card empty'], Icon::show('bell'), Html::p(t('Nothing has happened yet. You get notices when somebody answers, mentions or follows you.')));

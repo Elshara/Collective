@@ -13,5 +13,5 @@ return function (Field $field, mixed $value, string $name, array $attributes = [
     foreach (array_merge(array_map(null, array_keys($pairs), array_values($pairs)), array_fill(0, $empty, ['', ''])) as $n => [$key, $text]) {
         $rows[] = Html::div(['class' => 'pair'], Html::input(['type' => 'text', 'name' => "{$name}[$n][name]", 'value' => (string) $key, 'maxlength' => 100, 'aria-label' => t('Name'), 'placeholder' => t('Name')]), Html::input(['type' => 'text', 'name' => "{$name}[$n][value]", 'value' => is_scalar($text) ? (string) $text : '', 'maxlength' => 500, 'aria-label' => t('Value'), 'placeholder' => t('Value')]));
     }
-    return Html::div(['class' => 'pairs', 'data-does' => 'rows', 'data-most' => $field->most], $rows);
+    return Html::div(['class' => 'pairs', 'data-does' => 'rows', 'data-name' => $name, 'data-most' => $field->most], $rows);
 };

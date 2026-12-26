@@ -10,6 +10,6 @@ return function (Field $field, mixed $value, string $name, array $attributes = [
     $chosen = Thing::many(array_filter((array) $value, 'is_numeric'));
     $isPerson = $field->type()->is('person') || $field->type()->is('people');
     $shown = implode(', ', array_map(static fn ($thing) => $isPerson ? "@$thing->name" : $thing->headline(60) . " #$thing->id", $chosen));
-    return Html::input($attributes, ['type' => 'text', 'value' => $shown, 'maxlength' => 2000, 'autocomplete' => 'off', 'data-does' => 'choose', 'data-many' => $field->many ? 'yes' : null,
+    return Html::input($attributes, ['type' => 'text', 'value' => $shown, 'maxlength' => 2000, 'autocomplete' => 'off', 'data-does' => 'choose', 'data-many' => $field->many ? 'yes' : null, 'data-chosen' => $chosen ? json_encode(array_values(array_map(static fn ($thing) => Suggest::row($thing), $chosen)), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
         'data-from' => $isPerson ? '/api/suggest/people' : '/api/suggest/things' . ($field->kinds ? '?kinds=' . implode(',', (array) $field->kinds) : ''), 'placeholder' => $isPerson ? t('Name of a person') : t('Type to search')]);
 };

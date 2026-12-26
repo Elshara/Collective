@@ -7,7 +7,7 @@ namespace Collective;
  *     Markup::html('<b>x</b>', 'html')  →  '<b>x</b>'
  *     Markup::html('a < b', 'plain')  →  '<p>a &lt; b</p>'
  *     Markup::html('**x**', 'markdown')  →  '<p><strong>x</strong></p>'
- *     Markup::html('[b]x[/b]', 'bbcode')  →  '<p><b>x</b></p>'
+ *     Markup::html('[b]x[/b]', 'bbcode')  →  '<p><strong>x</strong></p>'
  */
 return function (string $text, string $format): string {
     return match ($format) {

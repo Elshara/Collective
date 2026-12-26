@@ -11,5 +11,5 @@ return function (Field $field, mixed $value, string $name, array $attributes = [
     $fields = Field::list((array) $field->fields);
     $entries = array_values((array) $value);
     if (count($entries) < (int) $field->most) { $entries[] = []; }
-    return Html::div(['class' => 'entries', 'data-does' => 'rows', 'data-most' => $field->most], array_map(static fn ($entry, $n) => Html::div(['class' => 'entry'], Form::fields($fields, (array) $entry, [], "{$name}[$n]")), $entries, array_keys($entries)));
+    return Html::div(['class' => 'entries', 'data-does' => 'rows', 'data-name' => $name, 'data-most' => $field->most], array_map(static fn ($entry, $n) => Html::div(['class' => 'entry'], Form::fields($fields, (array) $entry, [], "{$name}[$n]")), $entries, array_keys($entries)));
 };

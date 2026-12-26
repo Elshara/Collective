@@ -10,6 +10,9 @@ namespace Collective;
  *     Markup::blocks(['Title', '====='], $state)  →  '<h1>Title</h1>'
  *     Markup::blocks(['* * *'], $state)  →  '<hr>'
  *     Markup::blocks(['Rose', ': A flower'], $state)  →  '<dl><dt>Rose</dt><dd>A flower</dd></dl>'
+ *     Markup::blocks(['> [!TIP]', '> Water'], $state)  →  "<aside class=\"box tip\">\n<p>Water</p>\n</aside>"
+ *     Markup::blocks(['::: details More', 'x', ':::'], $state)  →  "<details>\n<summary>More</summary>\n<p>x</p>\n</details>"
+ *     str_starts_with(Markup::blocks(['$$', 'x', '$$'], $state), '<math display="block">')  →  true
  */
 return function (array $lines, object $state, bool $isTight = false): string {
     $html = [];
@@ -32,12 +35,37 @@ return function (array $lines, object $state, bool $isTight = false): string {
             $html[] = '<pre><code>' . htmlspecialchars(rtrim(implode("\n", $code)), ENT_NOQUOTES) . '</code></pre>';
             continue;
         }
+        // $$ formula $$
+        if (preg_match('/^ {0,3}\$\$(.*)$/', $line, $match)) {
+            $source = $match[1];
+            while (! preg_match('/^(.*?)\$\$\s*$/s', $source, $match) && ++$i < $count) { $source .= "\n" . $lines[$i]; }
+            $html[] = Markup::maths(trim($match[1] ?? $source, " \n"), true);
+            continue;
+        }
+        // ::: name title ... ::: are boxes, folded texts and columns
+        if (preg_match('/^ {0,3}(:{3,})\s*([\w-]+)\s*(.*)$/', $line, $match)) {
+            $inner = [];
+            for ($i++, $depth = 1; $i < $count; $i++) { if (preg_match('/^ {0,3}:{3,}\s*$/', $lines[$i])) { if (--$depth === 0) { break; } } elseif (preg_match('/^ {0,3}:{3,}\s*[\w-]/', $lines[$i])) { $depth++; } $inner[] = $lines[$i]; }
+            $name = strtolower($match[2]);
+            $title = trim($match[3]) === '' ? '' : Markup::inline(trim($match[3]), $state);
+            $box = ['tip' => 'tip', 'hint' => 'tip', 'info' => 'info', 'note' => 'info', 'important' => 'info', 'warn' => 'warn', 'warning' => 'warn', 'danger' => 'danger', 'caution' => 'danger'][$name] ?? null;
+            $made = Markup::blocks($inner, $state);
+            if ($name === 'details' || $name === 'spoiler') { $html[] = "<details>\n<summary>" . ($title === '' ? htmlspecialchars(t('Show more')) : $title) . "</summary>\n$made\n</details>"; }
+            elseif ($box) { $html[] = "<aside class=\"box $box\">\n" . ($title === '' ? '' : "<p><strong>$title</strong></p>\n") . "$made\n</aside>"; }
+            else { $html[] = '<div class="' . htmlspecialchars($name . ($title === '' ? '' : ' ' . strip_tags($title))) . "\">\n$made\n</div>"; }
+            continue;
+        }
         if (preg_match('/^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/', $line, $match)) { $level = strlen($match[1]); $html[] = "<h$level>" . Markup::inline($match[2] ?? '', $state) . "</h$level>"; continue; }
         if (preg_match('/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/', $line)) { $html[] = '<hr>'; continue; }
         if (preg_match('/^ {0,3}>/', $line)) {
             $inner = [];
             for (; $i < $count && trim($lines[$i]) !== '' && (preg_match('/^ {0,3}>/', $lines[$i]) || $inner && ! preg_match('/^ {0,3}([-*+]|\d+[.)]|#{1,6})\s/', $lines[$i])); $i++) { $inner[] = preg_replace('/^ {0,3}> ?/', '', $lines[$i]); }
             $i--;
+            if (preg_match('/^\[!(TIP|NOTE|INFO|IMPORTANT|WARNING|CAUTION|DANGER)\]\s*$/i', $inner[0] ?? '', $match)) {
+                $box = ['TIP' => 'tip', 'WARNING' => 'warn', 'CAUTION' => 'danger', 'DANGER' => 'danger'][strtoupper($match[1])] ?? 'info';
+                $html[] = "<aside class=\"box $box\">\n" . Markup::blocks(array_slice($inner, 1), $state) . "\n</aside>";
+                continue;
+            }
             $html[] = "<blockquote>\n" . Markup::blocks($inner, $state) . "\n</blockquote>";
             continue;
         }
@@ -63,7 +91,7 @@ return function (array $lines, object $state, bool $isTight = false): string {
             continue;
         }
         // HTML stays as it is, up to the next empty line
-        if (preg_match('@^ {0,3}<(?:/?(?:address|article|aside|audio|blockquote|canvas|center|details|dialog|div|dl|dt|dd|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|iframe|li|main|math|nav|ol|p|picture|pre|section|summary|svg|table|tbody|td|tfoot|th|thead|tr|ul|video)\b|!--)@i', $line)) {
+        if (preg_match('@^ {0,3}<(?:!--|/?([a-z][a-z0-9]*)\b)@i', $line, $match) && (! isset($match[1]) || ($element = Elements::find(strtolower($match[1]))) && ($element->isBlock || $element->isFrame || $element->parts || $element->keeps || in_array($element->name, ['picture', 'map', 'figcaption', 'summary', 'legend', 'tr', 'td', 'th', 'li', 'dt', 'dd', 'thead', 'tbody', 'tfoot', 'caption'], true)))) {
             $raw = [];
             for (; $i < $count && trim($lines[$i]) !== ''; $i++) { $raw[] = $lines[$i]; }
             $html[] = implode("\n", $raw);
