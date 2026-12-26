@@ -44,7 +44,7 @@ final class Collective_Settings {
     /** Returns a long text, such as a style sheet, which is read from the database only when it is needed. */
     public static function text(string $name): ?string {
         if (! Collective_Config::get('db')) { return null; }
-        $value = Collective_Db::value('SELECT value FROM {setting} WHERE name = ?', array('text.' . $name));
+        $value = self::read(static fn () => Collective_Db::value('SELECT value FROM {setting} WHERE name = ?', array('text.' . $name)));
         return $value === null || $value === false ? null : (string) $value;
     }
 
@@ -61,6 +61,15 @@ final class Collective_Settings {
     private static function load(): void {
         if (self::$values !== null) { return; }
         if (! Collective_Config::get('db')) { self::$values = array(); return; } // there is no network yet
-        self::$values = Collective_Db::pairs("SELECT name, value FROM {setting} WHERE name NOT LIKE 'text.%'");
+        self::$values = self::read(static fn () => Collective_Db::pairs("SELECT name, value FROM {setting} WHERE name NOT LIKE 'text.%'")) ?? array();
+    }
+
+    /** Reads from the table, which may not be there yet if somebody has begun to set up the network and was interrupted. */
+    private static function read(callable $query) {
+        try { return $query(); }
+        catch (PDOException $problem) {
+            if (Collective_Config::installed()) { throw $problem; }
+            return null;
+        }
     }
 }

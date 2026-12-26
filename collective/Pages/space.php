@@ -40,7 +40,6 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     }
     if (! $maySeeInside) { return Html::join([$head, Html::section(['class' => 'card empty'], Icon::show('lock'), Html::p(t('Only members of the space can see what is in it.')), $space->together())]); }
     if ($tab === '') {
-        if (! empty($space->blocks)) { return Html::join([$head, Blocks::show((array) $space->blocks, $space)]); }
         $view = $page->view();
         return Html::join([$head, $view->page === 1 ? Idea::composer($space) : null, $view->page === 1 ? Space::pinned($space) : null, $view->show()]);
     }

@@ -43,16 +43,20 @@ final class Collective_Mailer {
 
     // Delivery -------------------------------------------------------------------------------------
 
-    /** Sends queued mail until the time or the hourly allowance is used up. */
-    public static function deliver(float $end): void {
+    /**
+     * Sends queued mail until the time or the hourly allowance is used up. Returns false if there would have been more to do
+     * with more time.
+     */
+    public static function deliver(float $end): bool {
         $limit = (int) Collective_Config::get('mail.per_hour', 200);
         $sent = (int) Collective_Db::value('SELECT COUNT(*) FROM {mail_queue} WHERE sent > ?', array(time() - 3600));
         $smtp = null;
-        while (microtime(true) < $end) {
+        $isOver = false;
+        while (true) {
             $minimum = $sent < $limit ? 0 : self::URGENT;
             $now = time();
             $mail = Collective_Db::row('SELECT * FROM {mail_queue} WHERE sent = 0 AND priority >= ? AND run_after <= ? ORDER BY priority DESC, run_after, id LIMIT 1', array($minimum, $now));
-            if (! $mail) { break; }
+            if (! $mail || ($isOver = microtime(true) >= $end)) { break; }
             // Postponing it first means that it is not sent twice if this process is stopped
             if (! Collective_Db::exec('UPDATE {mail_queue} SET run_after = ?, attempts = attempts + 1 WHERE id = ? AND attempts = ? AND sent = 0', array($now + 60 * 4 ** (int) $mail['attempts'], (int) $mail['id'], (int) $mail['attempts']))) { continue; }
             try {
@@ -69,6 +73,7 @@ final class Collective_Mailer {
             }
         }
         if ($smtp) { $smtp->quit(); }
+        return ! $isOver;
     }
 
     private static function transmit(array $mail, ?Collective_Smtp &$smtp): void {

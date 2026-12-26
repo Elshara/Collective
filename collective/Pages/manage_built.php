@@ -1,10 +1,10 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Buttons, automations, views', 'about' => 'What people here have built: pages, own buttons, automations, measures, views', 'icon' => 'blocks', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 31, 'show' => static function (Page $page): Html {
+return ['title' => 'Pages, buttons, views', 'about' => 'What people here have built: pages, own buttons, reactions, measures, views', 'icon' => 'blocks', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 31, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage' => t('Manage')];
-    $kinds = array_filter(Kinds::all(), static fn ($kind) => $kind->group === 'building');
+    $kinds = array_filter(Kinds::all(), static fn ($kind) => $kind->group === 'building' && ($kind->facts['on'] ?? true));
     uasort($kinds, static fn ($a, $b) => $a->order <=> $b->order);
     $name = strtr((string) ($page->rest[0] ?? 'page'), '-', '_');
     if (! isset($kinds[$name])) { throw new Problem(t('This page does not exist.'), '', 404); }

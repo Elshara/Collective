@@ -14,16 +14,17 @@ namespace Collective;
 return function (Field $field, array $values, $in, $out): mixed {
     $isYes = $field->type()->is('yes');
     // Long lists, such as those of languages and time zones, would fill the screen
-    $options = $isYes || ! $field->type()->can('options') || count($field->options()) > 20 ? [] : $field->options();
+    $all = $isYes || ! $field->type()->can('options') ? [] : $field->options();
+    $options = count($all) > 20 ? [] : $all;
     $default = $field->default;
     fwrite($out, "\n" . t((string) $field->title) . "\n" . ($field->help ? t((string) $field->help) . "\n" : ''));
     foreach (array_values($options) as $n => $title) { fwrite($out, '  ' . ($n + 1) . '. ' . $title . "\n"); }
     if ($isYes) { fwrite($out, t('Yes or no? Enter means {answer}.', ['answer' => $default ? t('yes') : t('no')]) . "\n"); }
-    elseif ($default !== null && $default !== '') { fwrite($out, t('Enter means: {answer}', ['answer' => $options[$default] ?? $default]) . "\n"); }
+    elseif ($default !== null && $default !== '') { fwrite($out, t('Enter means: {answer}', ['answer' => $all[$default] ?? $default]) . "\n"); }
     while (true) {
         fwrite($out, '> ');
         $isSecret = $field->type()->is('password') && stream_isatty($in) && function_exists('shell_exec') && DIRECTORY_SEPARATOR === '/';
-        if ($isSecret) { shell_exec('stty -echo 2>/dev/null'); }
+        if ($isSecret) { fwrite($out, t('(What you type is not shown.)') . ' '); shell_exec('stty -echo 2>/dev/null'); }
         $line = fgets($in);
         if ($isSecret) { shell_exec('stty echo 2>/dev/null'); fwrite($out, "\n"); }
         if ($line === false) { return $default; }

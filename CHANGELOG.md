@@ -4,6 +4,20 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Every form has been filled in and sent**, the way a browser without scripts does it: for all kinds of ideas, with every
+  answer that decides about others, and for all actions, more than a thousand checks. It found forms that could not work
+  in a browser: the page used some words for itself ("from", "view") and took them away from fields with the same name, so
+  the settings for e-mail, a video from another website and a kept list lost what had been entered. Those names are free now.
+* **The installation is tried in every way** before each change is published: in the browser, in a terminal, unattended, in
+  a folder, stopped by force at each step, an hour later, with a letter that really arrives, updated to a new version, and
+  with sixty people who post at the same moment.
+* **Work in the background no longer stands in the way.** Every page used to call the network a second time for it, so
+  sixty posts at once blocked each other for four seconds. Now one process does all of it, and they take less than half a
+  second, even with a file as the database.
+* **Only what works is offered.** Prices for spaces, "people who pay", automations and the connection with the Fediverse
+  are not to be chosen until they are built.
+* **When something is refused, the reason is right**: not signed in, not allowed, closed, or not possible here. If an
+  action works for most of what was marked, the list shows it at once and says what is left.
 * **Four answers, and the network is there.** Upload the files, open the address, and enter the name of the network, your
   name, your e-mail address and a password. A picture of the network next to the form changes with what is typed and with
   the colours that are chosen. No database has to be prepared: the data goes into a file, or into the database that the

@@ -113,9 +113,8 @@ final class Collective_Front {
         if (! $isOwnRequest && ! $isScheduled) { http_response_code(403); echo 'The key is missing or wrong'; return; }
         Collective_Request::prepare();
         self::upgrade();
-        @ignore_user_abort(true);
-        if ($isOwnRequest) { self::endResponse(); } else { Collective_Settings::set('jobs.last_cron', time()); }
-        Collective_Jobs::run($isScheduled ? 50 : 25);
+        if ($isScheduled) { Collective_Settings::set('jobs.last_cron', time()); }
+        Collective_Jobs::run($isScheduled ? 50 : 25, true, $isOwnRequest ? self::endResponse(...) : null);
         if ($isScheduled) { echo 'Done'; }
     }
 

@@ -6,8 +6,13 @@ export default function editor(box) {
   const start = async wantsFocus => {
     if (isStarted) return;
     isStarted = true;
-    const made = await (await import('./Editor/start.js')).default(box, area);
-    if (wantsFocus) made.focus();
+    try {
+      const made = await (await import('./Editor/start.js')).default(box, area);
+      if (wantsFocus) made.focus();
+    } catch (error) {
+      box.classList.remove('is-asleep'); // the text box itself still works, with a choice of how it is written
+      throw error;
+    }
   };
   if (box.dataset.size === 'small' || !box.offsetParent) {
     box.classList.add('is-asleep');

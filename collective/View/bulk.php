@@ -22,8 +22,8 @@ return function (View $view, Html $list): Html {
     $many = $view->page > 1 || count($view->find->ids($view->size() + 1)) > $view->size();
     return Html::form(['method' => 'get', 'action' => '/do', 'data-does' => 'bulk'], $list,
         Html::div(['class' => 'bulk'], Html::label(['class' => 'choice'], Html::input(['type' => 'checkbox', 'data-marks' => 'all']), Html::span(t('Mark all'), ['data-marked' => t('{n} marked')])),
-            $many ? Html::label(['class' => 'choice'], Html::input(['type' => 'checkbox', 'name' => 'all', 'value' => '1']), Text::count($view->count(), 'The one that was found', 'All {n} that were found')) : null,
-            Html::input(['type' => 'hidden', 'name' => 'from', 'value' => $view->address(['page' => null])]), Html::input(['type' => 'hidden', 'name' => 'view', 'value' => $view->sealed()]),
+            $many ? Html::label(['class' => 'choice'], Html::input(['type' => 'checkbox', 'name' => 'all', 'value' => $view->sealed()]), Text::count($view->count(), 'The one that was found', 'All {n} that were found')) : null,
+            Html::input(['type' => 'hidden', 'name' => 'go', 'value' => $view->address(['page' => null])]),
             Html::label(['class' => 'grow'], Html::span(t('What to do with them'), ['class' => 'only-heard']), Html::select(['name' => 'action', 'required' => true], Html::option(t('What to do with them?'), ['value' => '']),
                 array_map(static function ($group, $actions) use ($titles) { uasort($actions, static fn ($a, $b) => $a->order <=> $b->order); return Html::optgroup(['label' => t($titles[$group] ?? 'Other')], array_map(static fn ($name, $action) => Html::option($action->called('Do'), ['value' => $name]), array_keys($actions), $actions)); }, array_keys($groups), $groups))),
             Html::button(t('Go on'), ['class' => 'main-button'])));

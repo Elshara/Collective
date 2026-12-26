@@ -4,7 +4,8 @@ namespace Collective;
 /**
  * Returns who can be chosen to see something. In a space it is nobody whom the space keeps out.
  *
- *     array_keys((new Field('audience', ['type' => 'audience']))->options())  →  ['everyone', 'members', 'followers', 'friends', 'place', 'people', 'buyers', 'me']
+ *     array_keys((new Field('audience', ['type' => 'audience']))->options())  →  ['everyone', 'members', 'followers', 'friends', 'place', 'people', 'me']
+ *     Setting::set('money', true);
  *     $secret = make('space', ['title' => 'Secret', 'contents' => 'insiders']);
  *     (new Field('audience', ['type' => 'audience', 'space' => $secret->id]))->options()  →  ['place' => 'Members of “Secret”', 'people' => 'People whom I mention', 'buyers' => 'People who pay for it', 'me' => 'Only me']
  */

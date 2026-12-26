@@ -66,7 +66,7 @@ class Visitor {
             CURLOPT_PROXY => '',
             CURLOPT_ENCODING => '',
             CURLOPT_USERAGENT => 'Mozilla/5.0 (test visitor)',
-            CURLOPT_HTTPHEADER => array_merge(array('Accept: text/html,*/*', 'Accept-Language: en-US'), $method === 'GET' ? array() : array('Origin: ' . $this->origin), $headers),
+            CURLOPT_HTTPHEADER => array_merge(preg_grep('/^Accept:/i', $headers) ? array() : array('Accept: text/html,*/*'), array('Accept-Language: en-US'), $method === 'GET' ? array() : array('Origin: ' . $this->origin), $headers),
             CURLOPT_HEADERFUNCTION => function ($curl, $line) {
                 if (strpos($line, ':')) { list($name, $value) = explode(':', $line, 2); $this->headers[strtolower(trim($name))] = trim($value); }
                 return strlen($line);

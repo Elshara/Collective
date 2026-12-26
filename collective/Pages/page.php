@@ -10,8 +10,7 @@ return ['title' => 'Page', 'inner' => true, 'keep' => 300, 'show' => static func
     $page->picture = $idea->picture;
     $page->hasHeading = false;
     if ($page->path !== '/') { $page->facts[] = Idea::described($idea); }
-    $blocks = (array) $idea->blocks;
     $mayEdit = Person::current()->may('edit', $idea);
     return Html::join([$mayEdit ? Html::div(['class' => 'row page-tools'], Html::a(['href' => "/do/edit?about=$idea->id", 'class' => 'button small-button'], Icon::show('pencil'), t('Change this page'))) : null,
-        $blocks ? Blocks::show($blocks, $idea) : Html::article(['class' => 'card idea'], Html::h1($idea->title), Html::div(['class' => 'prose'], Html::raw(Text::living($idea->text))))]);
+        Html::article(['class' => 'card idea'], Html::h1($idea->title), Html::div(['class' => 'prose'], Html::raw(Text::living($idea->text))))]);
 }];

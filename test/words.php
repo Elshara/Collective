@@ -24,16 +24,21 @@ fresh_network();
 $root = dirname(__DIR__) . '/collective/';
 $checks = $failures = $files = 0;
 $without = [];
-foreach (new RegexIterator(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)), '/\.php$/') as $file) {
-    $name = substr($file->getPathname(), strlen($root), -4);
-    if (! str_contains($name, '/') || strpos($name, 'Languages/') === 0) { continue; }
-    if ($wanted && ! array_filter($wanted, static fn ($part) => strpos($name, "$part/") === 0 || strpos("$name/", "/$part/") !== false || $name === $part)) { continue; }
-    $names[] = $name;
+$names = [];
+// Longer tests are in test/words/. Most belong to a function, others tell how several of them work together
+foreach ([$root, __DIR__ . '/words/'] as $folder) {
+    foreach (new RegexIterator(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)), '/\.php$/') as $file) {
+        $name = substr($file->getPathname(), strlen($folder), -4);
+        if (! str_contains($name, '/') || strpos($name, 'Languages/') === 0) { continue; }
+        if ($wanted && ! array_filter($wanted, static fn ($part) => strpos($name, "$part/") === 0 || strpos("$name/", "/$part/") !== false || $name === $part)) { continue; }
+        $names[$name] = $name;
+    }
 }
+if (! $names) { echo 'There is nothing called ' . implode(' or ', $wanted) . "\n"; exit(1); }
 sort($names);
 $names = array_values(array_filter($names, static fn ($n) => $n % $parts === $part - 1, ARRAY_FILTER_USE_KEY));
 foreach ($names as $name) {
-    $source = file_get_contents("$root$name.php");
+    $source = is_file("$root$name.php") ? file_get_contents("$root$name.php") : '';
     preg_match('@/\*\*(.*?)\*/\s*return (function|static function|fn|static fn)@s', $source, $match);
     $isFunction = (bool) preg_match('/^return (static )?(function|fn)\b/m', $source);
     $lines = $match ? preg_replace('/^ \* ?/m', '', explode("\n", $match[1])) : [];

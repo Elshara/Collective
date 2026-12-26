@@ -12,7 +12,7 @@ namespace Collective;
  *     Action::resume(null, ben(), $outcome)  →  false
  *     $post->locked = true; $post->save();
  *     Action::resume(['action' => 'reply', 'ideas' => [$post->id], 'values' => ['text' => 'More']], ben(), $outcome);
- *     [$outcome->go === $post->url(), $outcome->message]  →  [true, 'You are not allowed to do this.']
+ *     [$outcome->go === $post->url(), $outcome->message]  →  [true, 'It is closed.']
  */
 return function (?array $begun, Person $person, Outcome $outcome): bool {
     if (! $begun) { return false; }

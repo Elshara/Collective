@@ -37,6 +37,7 @@ kbd { background: var(--sunken); padding: .1em .35em; border-radius: .3em; font-
 .reply-form .field-rich > label, .reply-form .field-files > :is(legend, .legend) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .reply-form .files-input { border: 0; padding: 0; } .reply-form .files-choose { justify-content: start; inline-size: fit-content; font-size: .92rem; font-weight: 500; }
 /* A field for an answer takes little room until somebody writes in it */
+.editor.is-asleep .editor-format { display: none; }
 .reply-form:has(.editor.is-asleep) :is(.editor-format, .field-files, .buttons) { display: none; } .reply-form .editor.is-asleep textarea { block-size: 2.75rem; min-block-size: 0; resize: none; border-radius: 1.4rem; padding: .6rem 1.1rem; overflow: hidden; background: var(--sunken); border-color: transparent; }
 
 /* Lists */

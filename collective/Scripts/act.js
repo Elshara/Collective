@@ -28,7 +28,8 @@ export default function act(form) {
     // A visitor has begun something: the next page asks for the name
     if (answer.begins) { form.classList.remove('is-touched'); HTMLFormElement.prototype.submit.call(form); return; }
     mark(form, answer.problems ?? (answer.field ? { [answer.field]: answer.error } : {}));
-    if (answer.error || !answer.ok) { tell(answer.error ?? answer.message, { bad: true }); return; }
+    // With many ideas, some can have worked and others not
+    if (answer.error || !answer.ok && !answer.done?.length) { tell(answer.error ?? answer.message, { bad: true }); return; }
     form.classList.remove('is-touched');
     // What has been made appears where the form says; everything else has a page of its own
     if (answer.moves && !(answer.shown && form.dataset.puts && document.querySelector(form.dataset.puts))) { location.href = answer.go; return; }
@@ -38,7 +39,7 @@ export default function act(form) {
     form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
     const hasChanged = put(answer, form);
     if (answer.shown && form.dataset.puts && form.isConnected) form.reset();
-    tell(answer.message, { undo: answer.undo, address: answer.made && !form.dataset.puts ? answer.address : '' });
+    tell(answer.message, { bad: !answer.ok, undo: answer.undo, address: answer.made && !form.dataset.puts ? answer.address : '' });
     if (!hasChanged) refresh();
   });
 }

@@ -98,6 +98,8 @@ here, for each version of PHP and on both databases:
     php test/rights.php              builds networks by chance and compares every list with every single permission
     php test/listen.php              goes through all pages and reads them the way a screen reader does
     php test/needs.php               whether each part of PHP that is used has a check that names it
+    php test/install.php             installs the package in every way, and uses it
+    php test/forms.php               fills in every form there is, sends it, and looks whether everything arrives
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)
 

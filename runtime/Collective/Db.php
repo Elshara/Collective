@@ -264,19 +264,38 @@ final class Collective_Db {
         // SQLite has no locks with names, so a file stands for each of them
         $path = Collective_Config::privatePath('locks/' . self::lockName($name));
         Collective_Files::makeDirectory(dirname($path));
-        $file = fopen($path, 'c');
-        if (! $file) { throw new Exception('Could not write ' . $path); }
-        for ($end = microtime(true) + $seconds; ! flock($file, LOCK_EX | LOCK_NB); usleep(50000)) {
-            if (microtime(true) >= $end) { fclose($file); return false; }
-        }
-        touch($path);
+        do {
+            $file = fopen($path, 'c');
+            if (! $file) { throw new Exception('Could not write ' . $path); }
+            for ($end = microtime(true) + $seconds; ! flock($file, LOCK_EX | LOCK_NB); usleep(50000)) {
+                if (microtime(true) >= $end) { fclose($file); return false; }
+            }
+            // Old files are cleared away; this one may have been just now
+            $isThere = fstat($file)['nlink'] > 0;
+            if (! $isThere) { fclose($file); }
+        } while (! $isThere);
+        ftruncate($file, 0);
+        fwrite($file, '1'); // for isFree()
         self::$locks[$name] = array($file, 1);
+        return true;
+    }
+
+    /** Whether nobody has the lock at this moment. This does not get in the way of those who want it. */
+    public static function isFree(string $name): bool {
+        if (self::isMysql()) { return (int) self::value('SELECT IS_FREE_LOCK(?)', array(self::lockName($name))) === 1; }
+        $path = Collective_Config::privatePath('locks/' . self::lockName($name));
+        clearstatcache(true, $path);
+        if (isset(self::$locks[$name]) || ! @filesize($path)) { return ! isset(self::$locks[$name]); }
+        // Somebody has it, or has ended without giving it back
+        if (! self::lock($name, 0)) { return false; }
+        self::unlock($name);
         return true;
     }
 
     public static function unlock(string $name): void {
         if (self::isMysql()) { self::value('SELECT RELEASE_LOCK(?)', array(self::lockName($name))); return; }
         if (! isset(self::$locks[$name]) || --self::$locks[$name][1] > 0) { return; }
+        ftruncate(self::$locks[$name][0], 0);
         flock(self::$locks[$name][0], LOCK_UN);
         fclose(self::$locks[$name][0]);
         unset(self::$locks[$name]);

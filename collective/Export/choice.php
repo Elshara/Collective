@@ -2,17 +2,17 @@
 namespace Collective;
 
 /**
- * Returns what is to be taken along from what a form or an address says: a sealed list ("view"), numbers of ideas
+ * Returns what is to be taken along from what a form or an address says: a sealed list ("all"), numbers of ideas
  * ("about"), or "what" with kinds and times.
  *
  *     Export::choice(['about' => '3,4'])  →  ['ids' => [3, 4]]
  *     Export::choice(['what' => 'saved', 'kinds' => ['post'], 'since' => '2024-05-01'])  →  ['what' => 'saved', 'kinds' => ['post'], 'since' => 1714521600]
- *     Export::choice(['view' => 'nonsense'])  →  throws
+ *     Export::choice(['all' => 'nonsense'])  →  throws
  */
 return static function (array $values): array {
     if (! empty($values['about'])) { return ['ids' => Action::ideas(['about' => $values['about']])]; }
-    if (! empty($values['view'])) {
-        $facts = is_string($values['view']) ? View::opened($values['view']) : null;
+    if (! empty($values['all'])) {
+        $facts = is_string($values['all']) ? View::opened($values['all']) : null;
         if ($facts === null) { throw new Problem(t('This list is not known any more. Please open it again.')); }
         return ['view' => $facts] + (is_string($values['title'] ?? null) && $values['title'] !== '' ? ['title' => mb_substr($values['title'], 0, 100)] : []);
     }

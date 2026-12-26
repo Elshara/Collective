@@ -46,12 +46,12 @@ return function (string $name, Idea|array|null $about = null, array $values = []
             Action::apply($action, null, $values, $outcome, $via);
         } elseif ($action->on === 'all') {
             // Acts on all ideas together: merging, putting in order
-            foreach ($ideas as $id => $idea) { if (! Action::fits($action, $idea, $person)) { $outcome->refused[$id] = t('You are not allowed to do this.'); } }
+            foreach ($ideas as $id => $idea) { if (! Action::fits($action, $idea, $person)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person); } }
             if ($outcome->refused || ! $ideas) { return $outcome; }
             Action::apply($action, array_values($ideas), $values, $outcome, $via);
         } else {
             foreach ($ideas as $id => $idea) {
-                if (! Action::fits($action, $idea, $person)) { $outcome->refused[$id] = $person->id ? ($person->sees($idea) ? t('You are not allowed to do this.') : t('It does not exist any more.')) : t('Please sign in first.'); continue; }
+                if (! Action::fits($action, $idea, $person)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person); continue; }
                 try { Action::apply($action, $idea, $values, $outcome, $via); }
                 catch (Problem $problem) { if (count($ideas) === 1 && $problem->field !== '') { throw $problem; } $outcome->refused[$id] = $problem->getMessage(); }
             }

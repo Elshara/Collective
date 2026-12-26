@@ -6,6 +6,9 @@
  *  - cron.php is requested by the host's scheduler, every five minutes or so;
  *  - a page that creates work requests cron.php itself, without waiting for the answer;
  *  - if the server cannot reach itself, that page does some of the work after its answer has been sent.
+ *
+ * One process does all of it, however many visitors there are: small hosts allow only a few at the same time. Before it goes
+ * home, it looks whether something has come in the meantime; if its time is over, it calls the next one.
  */
 final class Collective_Jobs {
 
@@ -42,18 +45,36 @@ final class Collective_Jobs {
         try {
             // Now and then check for work that an earlier request has left behind
             $isDue = self::$hasWork || (random_int(1, 20) === 1 && (int) Collective_Settings::get('jobs.last_run', 0) < time() - 300);
-            if (! $isDue || self::$current) { return; }
-            if (Collective_Settings::get('jobs.loopback', '1') !== '0') {
-                $reply = self::request('/cron.php?run=' . self::signature(), false);
-                if ($reply['status'] === 200 || $reply['status'] === 204) { return; }
-                if ($reply['status'] === 0 && stripos((string) $reply['error'], 'timed out') !== false) { return; } // it has been sent
-                Collective_Settings::set('jobs.loopback', '0'); // cron.php tries again from time to time
-            }
+            if (! $isDue || self::$current || self::call()) { return; }
             if (! self::releaseVisitor()) { return; } // the visitor would have to wait; leave the work to cron.php
             self::run(20, false);
         } catch (Throwable $e) {
             Collective_Errors::log($e);
         }
+    }
+
+    /** Sees to it that a process of the server does what is waiting. Returns whether there is one. */
+    private static function call(): bool {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            if (! Collective_Db::isFree('jobs')) { return true; } // it looks again before it goes home
+            if (Collective_Settings::get('jobs.loopback', '1') === '0') { return false; }
+            if (! Collective_Db::lock('jobs.call', 0)) { return true; } // another page is calling at this moment
+            try { $reply = self::request('/cron.php?run=' . self::signature(), false); }
+            finally { Collective_Db::unlock('jobs.call'); }
+            if ($reply['status'] === 0 && stripos((string) $reply['error'], 'timed out') !== false) { return true; } // it has been sent
+            if ($reply['status'] !== 200 && $reply['status'] !== 204) {
+                Collective_Settings::set('jobs.loopback', '0'); // cron.php tries again from time to time
+                return false;
+            }
+            // Another page may have relied on this call when the work had just been finished
+            if (! self::isDue()) { return true; }
+        }
+        return true;
+    }
+
+    /** Whether there is a job whose time has come. */
+    private static function isDue(): bool {
+        return Collective_Db::value('SELECT 1 FROM {job} WHERE run_after <= ? AND claimed < ? LIMIT 1', array(time(), time() - self::TIMEOUT)) !== null;
     }
 
     /** Ends the answer to the visitor while PHP continues. Returns whether the server supports that. */
@@ -99,18 +120,49 @@ final class Collective_Jobs {
     /**
      * Does as much of the waiting work as fits into the time.
      *
-     * @param bool $mayRunHere  whether this process may execute a job itself, which ends it, if the server cannot reach itself
+     * @param bool $mayRunHere  whether this process may execute a job of the edition of 2008 itself, which ends it, if the
+     *         server cannot reach itself
+     * @param ?callable $begin  called as soon as it is certain who does the work
      */
-    public static function run(float $seconds, bool $mayRunHere = true): void {
-        if (! Collective_Db::lock('jobs', 0)) { return; } // somebody else is at it
+    public static function run(float $seconds, bool $mayRunHere = true, ?callable $begin = null): void {
         @ignore_user_abort(true);
-        @set_time_limit((int) $seconds + 60);
         $end = microtime(true) + $seconds;
-        Collective_Settings::set('jobs.last_run', time());
-        if (! Collective_Settings::isClassic()) { require_once NF_APP_BASE . '/collective/start.php'; Collective\Job::plan(); }
-        $canReachItself = Collective_Settings::get('jobs.loopback', '1') !== '0' || (random_int(1, 12) === 1 && self::testLoopback());
-        Collective_Mailer::deliver($end); // e-mails come first, because people are waiting for them
-        while (microtime(true) < $end && ($job = self::claim())) {
+        $person = Collective_Session::screenName();
+        $isNew = ! Collective_Settings::isClassic();
+        if ($isNew) { require_once NF_APP_BASE . '/collective/start.php'; }
+        do {
+            $hasLock = Collective_Db::lock('jobs', 0); // otherwise, somebody else is at it
+            if ($begin) { $begin(); $begin = null; }
+            if (! $hasLock) { break; }
+            @set_time_limit((int) $seconds + 60);
+            try {
+                Collective_Settings::set('jobs.last_run', time());
+                if ($isNew) { Collective\Job::plan(); }
+                Collective_Mailer::deliver($end); // e-mails come first, because people are waiting for them
+                $isDone = self::work($end, $mayRunHere);
+                $last = (int) Collective_Db::value('SELECT MAX(id) FROM {mail_queue}');
+                $isSent = Collective_Mailer::deliver($end); // those that the jobs have written
+                self::maintain($end);
+            } finally {
+                Collective_Db::unlock('jobs');
+            }
+            // What has come in the meantime was left to this process, because it was still here
+            $isMore = self::isDue() || (int) Collective_Db::value('SELECT MAX(id) FROM {mail_queue}') > $last;
+            $hasRoom = microtime(true) < $end && self::hasMemory();
+        } while ($isDone && $isMore && $hasRoom);
+        if ($isNew && $hasLock) { Collective\Job::begin($person); }
+        if ($hasLock && ! $hasRoom && ($isMore || ! $isSent)) { self::call(); } // the next one carries on
+    }
+
+    /** Does one job after the other. Returns whether all have been done for which the time has come. */
+    private static function work(float $end, bool $mayRunHere): bool {
+        $canReachItself = null;
+        while (microtime(true) < $end && self::hasMemory()) {
+            $job = self::claim();
+            if (! $job) { return true; }
+            if (self::isNative($job)) { self::serveNative($job); continue; }
+            // The edition of 2008 needs a process of its own for each job
+            $canReachItself ??= Collective_Settings::get('jobs.loopback', '1') !== '0' || (random_int(1, 12) === 1 && self::testLoopback());
             if ($canReachItself) {
                 $reply = self::request("/cron.php?job={$job['id']}&claim={$job['claim']}", true);
                 if ($reply['status'] !== 0) { continue; } // serve() has recorded how it went
@@ -124,11 +176,15 @@ final class Collective_Jobs {
                 self::serve((int) $job['id'], $job['claim']); // does not return
             }
             self::release($job);
-            break;
+            return false;
         }
-        Collective_Mailer::deliver($end); // those that the jobs have written
-        self::maintain($end);
-        Collective_Db::unlock('jobs');
+        return true;
+    }
+
+    /** Whether there is enough memory for another job. */
+    private static function hasMemory(): bool {
+        $limit = Collective_Images::bytes((string) ini_get('memory_limit'));
+        return $limit <= 0 || memory_get_usage() < $limit * .6;
     }
 
     /** Takes the next job, so that no other process does. */
@@ -153,6 +209,7 @@ final class Collective_Jobs {
     public static function serve(int $id, string $claim): void {
         $job = Collective_Db::row('SELECT * FROM {job} WHERE id = ? AND claim = ? AND claimed > 0', array($id, $claim));
         if (! $job || $claim === '') { http_response_code(404); echo 'No such job'; exit; }
+        if (self::isNative($job)) { self::serveNative($job); exit; }
         self::$current = $job;
         $content = json_decode($job['body'], true);
         $parts = parse_url($job['url']);
@@ -168,7 +225,6 @@ final class Collective_Jobs {
         Collective_Session::impersonate($job['owner'] === '' ? null : $job['owner']);
         @set_time_limit(300);
         ob_start();
-        if (strncmp($job['url'], 'collective:', 11) === 0) { self::serveNative($job, is_array($content) ? $content : array()); }
         register_shutdown_function(static function () use ($job) {
             $error = error_get_last();
             $hasDied = $error && in_array($error['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR), true);
@@ -179,14 +235,36 @@ final class Collective_Jobs {
         exit;
     }
 
-    /** Does a job of the part of the program in collective/, see Jobs/ there. */
-    private static function serveNative(array $job, array $content): void {
+    /** Whether the job belongs to the program in collective/, see Jobs/ there. */
+    private static function isNative(array $job): bool {
+        return strncmp($job['url'], 'collective:', 11) === 0;
+    }
+
+    /** Does such a job in this process, as if it had been started for this job alone. */
+    private static function serveNative(array $job): void {
+        static $isWatched = false;
         require_once NF_APP_BASE . '/collective/start.php';
+        if (! $isWatched) {
+            $isWatched = true;
+            register_shutdown_function(static function () {
+                // PHP has given up in the middle of a job, because of the memory or the time
+                if (self::$current && self::isNative(self::$current)) { self::finish(self::$current, error_get_last()['message'] ?? 'It ended early'); }
+            });
+        }
+        self::$current = $job;
+        @set_time_limit(300);
         $error = null;
-        try { Collective\Job::work(substr($job['url'], 11), $content); }
-        catch (Throwable $e) { $error = $e->getMessage() . ' @ ' . basename(dirname($e->getFile())) . '/' . basename($e->getFile()) . ':' . $e->getLine(); Collective_Errors::log($e); }
+        ob_start();
+        try {
+            Collective\Job::begin($job['owner'] === '' ? null : $job['owner']);
+            Collective\Job::work(substr($job['url'], 11), json_decode($job['body'], true) ?: array());
+        } catch (Throwable $e) {
+            $error = $e->getMessage() . ' @ ' . basename(dirname($e->getFile())) . '/' . basename($e->getFile()) . ':' . $e->getLine();
+            Collective_Errors::log($e);
+        }
+        ob_end_clean();
+        self::$current = null;
         self::finish($job, $error);
-        exit;
     }
 
     /** Records how a job went: removes it, or schedules another attempt. */

@@ -421,15 +421,16 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 | | |
 |---|---|
 | ✅ | PHP 8.1 or newer and MySQL/MariaDB are enough. No Composer, no command line, no build step |
-| 🔨 | **As few steps as possible:** upload the files, open the address, give the network a name and yourself a sign-in. That is all. Everything else is set already and can be changed later, in the network itself |
-| 🔨 | No database has to be created first: a network can begin with one that is a file on the server, and move to MySQL or MariaDB with one form when it has grown |
+| ✅ | **As few steps as possible:** upload the files, open the address, give the network a name and yourself a sign-in. That is all. Everything else is set already and can be changed later, in the network itself |
+| ✅ | No database has to be created first: a network can begin with one that is a file on the server |
+| 🧭 | Moving from that file to MySQL or MariaDB with one form, when the network has grown |
 | ✅ | Installation in the browser, with a check of the host and clear messages about what is missing |
-| 🔨 | **Two ways in that do the same:** the form in the browser, and a single command for those who prefer a terminal. Each step is announced in plain words; after the first answers there is nothing to do but watch |
-| 🔨 | **It says what a host can do.** The network looks at what is there and uses the best of it. For everything else it says in plain words what works now, what does not work yet, and exactly what to add. What is missing switches off one feature instead of breaking everything, and the network keeps looking: as soon as the host has it, the feature is there |
+| ✅ | **Two ways in that do the same:** the form in the browser, and a single command for those who prefer a terminal. Each step is announced in plain words; after the first answers there is nothing to do but watch |
+| ✅ | **It says what a host can do.** The network looks at what is there and uses the best of it. For everything else it says in plain words what works now, what does not work yet, and exactly what to add. What is missing switches off one feature instead of breaking everything, and the network keeps looking: as soon as the host has it, the feature is there |
 | 🧭 | More to choose from: PostgreSQL and other databases beside MySQL, MariaDB and the file; nginx and other web servers beside Apache and LiteSpeed; containers. Each is one description in one place, with what it can do and what it cannot |
 | ✅ | Tasks in the background with a cron job, or without one while visitors use the site |
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |
-| 🔨 | A fresh installation gets the new edition. The one of 2008 can still be chosen |
+| ✅ | A fresh installation gets the new edition. The one of 2008 can still be chosen |
 | 🧭 | **Each job in the language that does it best, on every host.** PHP is the base, because nearly every host runs it. In the browser it is JavaScript, and WebAssembly where a picture, a sound or a database is worked on. Heavy work on the server, such as videos, can go to helper programs written in Rust, Go, Python or anything else, wherever a host allows them. Each has a plain PHP way beside it, so that nothing depends on them |
 | 🧭 | Updates with one click: signed packages, backup before, way back afterwards |
 | 🧭 | **A main network that updates the others** (27): it passes signed versions, extensions, looks, templates and settings on to every connected network as soon as that one can be reached; each keeps a backup, checks itself afterwards and goes back if something fails; each owner decides whether all, some or none of it arrive by themselves |
@@ -614,7 +615,7 @@ Looking after a network should become a formality. So the network looks at itsel
 ## Order of the next steps
 
 1. ✅ Every page read as a screen reader reads it
-2. A fresh installation gets the new edition, in one short form and without creating a database first
+2. ✅ A fresh installation gets the new edition, in one short form and without creating a database first
 3. Sentences with blanks for making, asking, setting and managing; names that everybody can change; the first icebreakers
 4. Connections with both directions; albums, folders and projects attached to everything; the clipboard and the drive;
    the map; every script

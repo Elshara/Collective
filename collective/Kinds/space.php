@@ -10,12 +10,11 @@ return ['title' => 'Space', 'plural' => 'Spaces', 'also' => ['group', 'community
         'text' => ['title' => 'What is it about?', 'show' => 'about'],
         'audience' => ['title' => 'Who can find the space?', 'options' => ['everyone', 'members', 'place'], 'order' => 30],
         'contents' => ['type' => 'choice', 'title' => 'Who can see what is in it?', 'options' => ['everyone' => 'Everyone', 'members' => 'Everyone who has signed in', 'insiders' => 'Members of the space'], 'default' => 'everyone', 'filter' => true, 'show' => 'none', 'order' => 31],
-        'joining' => ['type' => 'choice', 'title' => 'Who can join?', 'options' => ['open' => 'Everyone', 'ask' => 'Everyone may ask', 'invite' => 'Only people who are invited', 'pay' => 'People who pay'], 'default' => 'open', 'filter' => true, 'show' => 'none', 'order' => 32],
+        'joining' => ['type' => 'choice', 'title' => 'Who can join?', 'options' => static fn () => ['open' => 'Everyone', 'ask' => 'Everyone may ask', 'invite' => 'Only people who are invited'] + (\Collective\Setting::get('money') ? ['pay' => 'People who pay'] : []), 'default' => 'open', 'filter' => true, 'show' => 'none', 'order' => 32],
         'price' => ['type' => 'money', 'title' => 'Price', 'when' => [['joining', 'is', 'pay']], 'show' => 'facts', 'order' => 33],
         'every' => ['type' => 'choice', 'title' => 'Paid', 'options' => ['once' => 'Once', 'month' => 'Every month', 'year' => 'Every year'], 'default' => 'month', 'when' => [['joining', 'is', 'pay']], 'show' => 'none', 'order' => 34],
         'questions' => ['type' => 'lines', 'title' => 'Questions to people who want to join', 'when' => [['joining', 'is', 'ask']], 'show' => 'none', 'order' => 35],
         'offers' => ['type' => 'kinds', 'title' => 'What can be posted?', 'show' => 'none', 'order' => 36],
         'guidelines' => ['type' => 'rich', 'title' => 'Rules of the space', 'show' => 'about', 'order' => 40, 'group' => 'More'],
         'spot' => ['type' => 'spot', 'title' => 'Location', 'show' => 'facts', 'order' => 60, 'group' => 'More'],
-        'blocks' => ['type' => 'blocks', 'title' => 'Front page', 'show' => 'none', 'order' => 70, 'group' => 'More'],
     ]];

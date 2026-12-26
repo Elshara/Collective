@@ -24,6 +24,9 @@ return function (): string {
     if (! Config::get('secret') || ! Config::get('folder')) {
         Config::save(['installed' => false, 'folder' => Config::get('folder') ?: 'data-' . bin2hex(random_bytes(8)), 'secret' => Config::get('secret') ?: Crypto::token(32), 'cron_key' => Config::get('cron_key') ?: Crypto::token(18)]);
     }
+    // The server has been looked at before the folder had its name
+    @rmdir("$folder/setup/locks");
+    @rmdir("$folder/setup");
     $data = rtrim(Config::privatePath(''), '/');
     return is_dir($data) || @mkdir($data, 0700, true) ? '' : t('The folder “{folder}” is missing and cannot be made.', ['folder' => $data]);
 };

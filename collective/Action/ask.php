@@ -27,7 +27,7 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
     }
     $count = count($ids);
     $list = $isAlone ? null : Html::div(['class' => 'about-what'], count($ideas) === 1 && $count === 1 ? Html::p(t('About: {title}', ['title' => reset($ideas)->headline(100)]), ['class' => 'muted']) : Html::details(Html::summary(Text::count($count, 'About one idea', 'About {n} ideas')), Html::ul(array_map(static fn ($idea) => Html::li(Html::a($idea->headline(100), ['href' => $idea->url()])), array_slice($ideas, 0, 30))), $count > 30 ? Html::p(t('and {n} more', ['n' => $count - 30]), ['class' => 'muted']) : null));
-    $from = Page::back($_GET['from'] ?? $_SERVER['HTTP_REFERER'] ?? '', '');
+    $from = Page::back($_GET['go'] ?? $_SERVER['HTTP_REFERER'] ?? '', '');
     $given = array_intersect_key($values, Action::fields($action, $ideas, $values) + array_flip((array) $action->takes) + ['go' => 0]);
     return Html::join([$page->frame === 'bare' ? Html::h2($page->title) : null, $page->frame === 'bare' && $page->about !== '' ? Html::p($page->about, ['class' => 'muted']) : null,
         $kind && $kind->group !== 'building' ? Action::kinds($kind, (int) ($values['place'] ?? 0)) : null, $list, $action->confirm ? Html::p(t((string) $action->confirm), ['class' => 'question']) : null,

@@ -10,6 +10,8 @@ namespace Collective;
  *     rewind($out); $text = stream_get_contents($out);
  *     [str_contains($text, 'php install.php'), str_contains($text, '--email'), str_contains($text, 'Name of the network')]  →  [true, true, true]
  *     Install::terminal(['--name', 'Gardeners', '--colour'], $in, $out)  →  1
+ *
+ * If nobody is there who could be asked, everything that is missing is said at once. For more, see test/install.php.
  */
 return function (array $arguments, $in = null, $out = null): int {
     $in ??= fopen('php://stdin', 'r');
@@ -53,10 +55,16 @@ return function (array $arguments, $in = null, $out = null): int {
                 foreach (array_diff_key($fields, $questions) as $name => $field) { if (! isset($sent[$name]) && $field->applies($values + array_map(static fn ($one) => $one->default, $fields))) { $values[$name] = Install::ask($field, $values, $in, $out); } }
             }
         }
-    } elseif (($values['password'] ?? '') === '') {
-        // Nobody is there to think of one
-        $values['password'] = implode('-', str_split(bin2hex(random_bytes(8)), 4));
-        $hasMade = true;
+    } else {
+        $missing = array_filter(array_diff_key($questions, ['password' => true]) + ['url' => new Field('url', ['title' => 'Address of the website'])], static fn ($name) => ($values[$name] ?? '') === '', ARRAY_FILTER_USE_KEY);
+        if ($missing) {
+            $say(t('These answers are missing:'));
+            foreach ($missing as $name => $field) { $say('  ' . str_pad('--' . strtr($name, '_', '-'), 12) . t((string) $field->title)); }
+            $say(t('For example: {command}', ['command' => 'php install.php --name "Garden Friends" --owner "Ada Lovelace" --email ada@example.com --url https://example.com']));
+            return 1;
+        }
+        // Nobody is there to think of a password
+        if (($values['password'] ?? '') === '') { $values['password'] = implode('-', str_split(bin2hex(random_bytes(8)), 4)); $hasMade = true; }
     }
     if (! str_contains($address, '://') && $address !== '') { $address = 'https://' . $address; }
 

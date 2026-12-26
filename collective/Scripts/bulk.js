@@ -34,7 +34,6 @@ export default function bulk(form) {
     event.preventDefault();
     if (!every?.checked && !boxes().some(box => box.checked)) { tell(t('Mark something first.'), { bad: true }); return; }
     const query = new URLSearchParams(new FormData(form));
-    if (!every?.checked) query.delete('view');
     query.append('part', '1');
     try { open(await load(`/do?${query}`, { as: 'text' })); } catch (error) { if (error.html) open(error.html); }
   });

@@ -10,6 +10,5 @@ return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'An action of you
         'who' => ['type' => 'roles', 'title' => 'Who can click it?', 'default' => ['member'], 'order' => 7],
         'asks' => ['type' => 'fields', 'title' => 'What does it ask?', 'help' => 'Leave it empty if a click is enough', 'order' => 8],
         'once' => ['type' => 'yes', 'title' => 'Clicking again takes it back', 'default' => true, 'order' => 9],
-        'steps' => ['type' => 'steps', 'title' => 'What happens then?', 'order' => 10],
         'tags' => null, 'audience' => null, 'place' => null, 'language' => null,
     ]];
