@@ -4,6 +4,16 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Every person and every space has a shelf.** Albums, folders, projects and collections stand in a row above the news,
+  with their picture, their name and what is in them; where something has happened last comes first. The tab "Shelf" has all
+  of them, instead of one tab for each kind. What stands on the shelf is not repeated below it, and whoever looks after the
+  page puts something new on it with a name and one click.
+* **Small tiles** are a new way of showing any list.
+* **The page of a space no longer shows every photo of an album one by one** in its news. They are in the album, as on every
+  other page.
+* **A button for something new** stands above each list on one's own page, too: "New photo" above the photos.
+* **Pages of people and spaces fit on phones again.** Words that only screen readers hear had made them wider than the
+  screen. More than seventy pages have been measured at four widths, from 320 to 1280 pixels.
 * **Anything can be put together with anything, from both sides.** "Add to …" at every idea shows all albums, folders,
   projects and collections somebody may put it into, with a tick where it is already; "Attach something" at every post,
   answer, profile and space shows what could belong to it. Both can make something new on the way: a name is enough. Who

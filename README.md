@@ -30,7 +30,8 @@ There are two editions in this repository:
 * One editor with 150 tools for rich text, HTML, Markdown and BBCode
 * 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and ways of
   sorting without code
-* Albums, folders, projects and collections that hold everything and can be attached to everything
+* Albums, folders, projects and collections that hold everything, can be attached to everything, and stand on a shelf on
+  every profile and in every space
 * One manager for contents and people: filter, sort, group, change many ideas at once, undo
 * Permissions for each action, role and kind of content, for the network and for each space
 * Sentences with blanks that others fill in, and that bring together those who say the same, or something different
@@ -42,7 +43,7 @@ There are two editions in this repository:
 
 ### Now
 
-* Albums and folders in sight on every profile and space, and steps of a project that can be ticked off
+* Steps of a project that can be ticked off, by everybody who helps
 * Moving from the file with the data to a database of the host, with one form
 
 ### Next

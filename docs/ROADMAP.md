@@ -488,7 +488,8 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | A whole network can move: people, spaces, contents, memberships, likes, settings, own kinds; addresses stay the same |
 | ✅ | **One way of holding things together** (45): album, folder, collection and project are templates of the same thing. What is in it can live there or somewhere else, in any order, and whoever made it says who may add something |
 | ✅ | **Everything can hold something** (45): every piece of content, every answer, every space and every profile can have albums, folders, projects and collections of its own attached, and those can hold others again, without limit. "Add to …" works from anywhere, "Attach something" from the other side |
-| 🧭 | More of the same (45): a row of albums and folders on profiles and spaces, steps that can be ticked off, notices about what others put into one's album, a choice for each idea who may attach something to it |
+| ✅ | **A shelf for everyone** (45): albums, folders, projects and collections stand in a row on every profile and in every space, those with something new first; what stands there is not repeated in the news |
+| 🧭 | More of the same (45): steps that can be ticked off, notices about what others put into one's album, a choice for each idea who may attach something to it |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |
 | 🧭 | **Queue** (36): send anything to the background, watch it, pause it, move it up, plan it, repeat it |

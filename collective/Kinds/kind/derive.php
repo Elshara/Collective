@@ -10,6 +10,7 @@ namespace Collective;
  *     $other = Idea::make('kind', ['title' => 'Recipe', 'plural' => 'Recipes'], olivia())->save();
  *     [$other->name, $other->address]  →  ['recipe_2', 'recipes-2']
  *     Idea::make('kind', ['title' => 'Photo of us', 'plural' => 'Photos'], olivia())->save()->address  →  'photos-2'
+ *     Idea::make('kind', ['title' => 'Shelf', 'plural' => 'Shelf'], olivia())->save()->address  →  'shelf-2'
  *     $photo = Idea::make('kind', ['name' => 'photo', 'title' => 'Photo', 'plural' => 'Photos', 'fields' => Kind::asIdea('photo')['fields']], olivia());
  *     $photo->fields = [['title' => 'The picture'] + $photo->fields[0], ['off' => true] + $photo->fields[1]] + $photo->fields;
  *     $photo->save();
@@ -20,7 +21,7 @@ namespace Collective;
 return function (Idea $kind): void {
     if (! $kind->address && ! Reader::facts('Kinds', $kind->name)) {
         $address = $of = Text::slug((string) ($kind->plural ?: $kind->title), 40) ?: strtr($kind->name, '_', '-');
-        for ($n = 2; Page::taken($address); $n++) { $address = "$of-$n"; }
+        for ($n = 2; Page::taken($address) || in_array($address, Page::TABS, true); $n++) { $address = "$of-$n"; }
         $kind->address = $address;
     }
     if (! $kind->fields) { return; }

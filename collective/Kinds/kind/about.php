@@ -4,7 +4,7 @@ return ['title' => 'Kind of content', 'plural' => 'Kinds of content', 'about' =>
         'title' => ['title' => 'Name of one', 'help' => 'For example "Recipe"', 'required' => true],
         'plural' => ['type' => 'line', 'title' => 'Name of several', 'help' => 'For example "Recipes"', 'required' => true, 'order' => 2],
         'name' => ['type' => 'name', 'title' => 'Name in the program', 'column' => true, 'show' => 'none', 'order' => 3, 'group' => 'More', 'isTaken' => static fn (string $name): bool => \Collective\Kinds::exists($name)],
-        'address' => ['type' => 'name', 'title' => 'Address of the list', 'help' => 'What stands behind the name of the network, for example recipes', 'show' => 'none', 'order' => 29, 'group' => 'More'],
+        'address' => ['type' => 'name', 'title' => 'Address of the list', 'help' => 'What stands behind the name of the network, for example recipes', 'isTaken' => static fn (string $name): bool => in_array($name, \Collective\Page::TABS, true), 'show' => 'none', 'order' => 29, 'group' => 'More'],
         'text' => ['type' => 'line', 'title' => 'What is it for?', 'order' => 4],
         'icon' => ['type' => 'icon', 'title' => 'Icon', 'default' => 'box', 'order' => 5],
         'fields' => ['type' => 'fields', 'title' => 'What is asked', 'help' => 'The fields of the form, in this order', 'order' => 10],

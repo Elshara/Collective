@@ -23,5 +23,5 @@ return function (?Idea $place = null): Html {
     if ($first === '') { return Html::section(['class' => 'card composer'], Html::h2(t('Something new'), ['class' => 'only-heard']), $ways); }
     return Html::section(['class' => 'card', 'aria-label' => t('Something new')], Html::details(['class' => 'composer', 'data-does' => 'composer'],
         Html::summary(Idea::avatar($person, '', false), Html::span(t('What is on your mind?'), ['class' => 'composer-hint'])),
-        Action::form(Actions::get('publish'), [], ['kind' => 'post', 'place' => (int) $place?->id ?: null], [], ['class' => '', 'puts' => ! $place || $place instanceof Space || $place instanceof Person ? '[data-items]' : null, 'button' => 'Post'])), $ways);
+        Action::form(Actions::get('publish'), [], ['kind' => 'post', 'place' => (int) $place?->id ?: null], [], ['class' => '', 'puts' => ! $place || $place instanceof Space || $place instanceof Person ? '#list [data-items]' : null, 'button' => 'Post'])), $ways);
 };

@@ -16,7 +16,7 @@
 .prose abbr[title] { text-decoration: underline dotted; cursor: help; } .prose dfn { font-style: italic; font-weight: 600; }
 .prose :is(sub, sup) { line-height: 0; }
 .prose code { font: .9em ui-monospace, Consolas, monospace; background: var(--sunken); padding: .1em .35em; border-radius: .3em; }
-.prose pre { font: .9em/1.55 ui-monospace, Consolas, monospace; background: var(--sunken); padding: 1rem; border-radius: var(--round-small); overflow-x: auto; tab-size: 4; white-space: pre; }
+.prose pre { position: relative; font: .9em/1.55 ui-monospace, Consolas, monospace; background: var(--sunken); padding: 1rem; border-radius: var(--round-small); overflow-x: auto; tab-size: 4; white-space: pre; }
 .prose pre code { font-size: 1em; background: none; padding: 0; }
 .prose blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--main); color: var(--soft); }
 .prose blockquote > :last-child { margin-block-end: 0; } .prose blockquote footer { font-size: .9em; } .prose blockquote footer::before { content: "— "; }
@@ -42,7 +42,7 @@
 .prose .timeline > li::before { content: ""; position: absolute; inset-inline-start: calc(-.4em - 1px); inset-block-start: .45em; inline-size: .8em; block-size: .8em; border-radius: 50%; background: var(--main); }
 .prose dt { font-weight: 600; } .prose dd { margin-inline-start: 1.5em; margin-block-end: .6em; }
 /* Tables with many columns can be scrolled, all others are as wide as the text */
-.prose table { inline-size: 100%; border-collapse: collapse; } .prose table:has(tr > :nth-child(8)) { display: block; overflow-x: auto; } @media (max-width: 40rem) { .prose table:has(tr > :nth-child(4)) { display: block; overflow-x: auto; } } .prose table.narrow { inline-size: max-content; max-inline-size: 100%; }
+.prose table { inline-size: 100%; border-collapse: collapse; } .prose table:has(tr > :nth-child(8)) { position: relative; display: block; overflow-x: auto; } @media (max-width: 40rem) { .prose table:has(tr > :nth-child(4)) { position: relative; display: block; overflow-x: auto; } } .prose table.narrow { inline-size: max-content; max-inline-size: 100%; }
 .prose caption { caption-side: bottom; color: var(--soft); font-size: .9em; padding-block: .5em; text-align: start; }
 .prose :is(td, th) { border: 1px solid var(--line); padding: .5em .75em; text-align: start; vertical-align: top; min-inline-size: 3em; } .prose th { position: static; background: var(--sunken); color: inherit; font-size: inherit; font-weight: 600; }
 .prose .striped tbody tr:nth-child(even) > td { background: color-mix(in srgb, var(--sunken) 60%, transparent); }
@@ -63,7 +63,7 @@
 .prose a.file::before { content: "⬇"; color: var(--main); } .prose a.card::after { content: "→"; color: var(--main); }
 .prose .notes { border-block-start: 1px solid var(--line); margin-block-start: 2em; padding-block-start: 1em; font-size: .9em; } .prose .note-back { text-decoration: none; }
 .prose .contents { border: 1px solid var(--line); border-radius: var(--round-small); padding: .8rem 1.2rem; } .prose .contents ol { list-style: none; padding-inline-start: 1em; margin: 0; } .prose .contents > ol { padding: 0; } .prose .contents a { text-decoration: none; }
-.prose math { font-size: 1.12em; } .prose math[display=block] { display: block math; overflow-x: auto; margin-block: 0 1em; padding-block: .25em; }
+.prose math { font-size: 1.12em; } .prose math[display=block] { position: relative; display: block math; overflow-x: auto; margin-block: 0 1em; padding-block: .25em; }
 .prose progress { inline-size: min(14rem, 50%); vertical-align: middle; accent-color: var(--main); } .prose meter { vertical-align: middle; }
 .prose meter.stars { appearance: none; -webkit-appearance: none; border: 0; background: none; inline-size: auto; color: transparent; font-size: 1.1em; } .stars-shown { color: #c27c00; letter-spacing: .05em; white-space: nowrap; }
 .prose ruby rt { font-size: .55em; } .prose fieldset { border: 1px solid var(--line); border-radius: var(--round-small); } .prose address { font-style: normal; }

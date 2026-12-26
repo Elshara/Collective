@@ -14,6 +14,8 @@ namespace Collective;
  *     words                                    false: no search
  *     bulk                                     true: ideas can be marked, and something done with all of them
  *     empty                                    what is said when there is nothing
+ *     adds                                     the button for something new: above the list, or in it as long as it is empty
+ *     all                                      the address of a page with the whole list; this one shows only its beginning
  *     heading                                  true: the title stands above the list
  *     menus                                    false: no button for what can be done with each idea
  *     leaf                                     name of the page number in the address, if there are several lists on a page

@@ -19,6 +19,12 @@ namespace Collective;
  *     [str_contains(make('album')->shelf(), 'This album is still empty.'), str_contains($post->shelf(), "/do/attach?about=$post->id")]  →  [true, true]
  *     Person::current(ben());
  *     $post->shelf()->isEmpty()  →  true
+ *
+ * On the page of a person or a space there is room for a few. The others have a page of their own, see tab.php.
+ *
+ *     foreach (range(1, 5) as $n) { make('folder', ['title' => "Plan $n", 'active' => $n], cora()); }
+ *     $html = (string) cora()->shelf();
+ *     [str_contains($html, '>5 folders</h2>'), substr_count($html, 'rel="bookmark"'), str_contains($html, 'href="/@cora/shelf"')]  →  [true, 4, true]
  */
 return function (Idea $idea): Html {
     $kind = $idea->word();
@@ -33,6 +39,7 @@ return function (Idea $idea): Html {
         $isMain = $part === '*';
         $number = array_sum($tally);
         $facts = ($isMain ? array_filter(['display' => $idea->display, 'sort' => $idea->sort]) : []) + (array) $kind->shows[$part];
+        if (isset($facts['all'])) { $facts['all'] = $idea->url() . "/$facts[all]"; }
         $view = new View($idea->within($facts + ['kinds' => array_keys($tally), 'title' => Kind::amount($tally), 'heading' => true, 'id' => $isMain ? '' : "-$part", 'display' => 'cards', 'size' => $isMain ? 60 : 100, 'bar' => $isMain && $number > 12]), $isMain ? Page::current()?->query ?? [] : [], $idea->url());
         // An order made by hand can be changed by hand, as long as all of it is there
         $isWhole = ($view->find->view['sort'] ?? '') === 'placed' && ! array_filter(array_intersect_key($view->find->view, ['words' => 0, 'where' => 0, 'group' => 0, 'turn' => 0]));

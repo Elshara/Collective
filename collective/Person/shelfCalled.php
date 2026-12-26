@@ -5,12 +5,12 @@ namespace Collective;
  * Returns the album, the folder or the collection of somebody that has a certain name, and makes it if there is none. With
  * $place, it belongs to that idea.
  *
- *     $list = ada()->shelf('collection', 'Best roses');
- *     [$list->kind, $list->title, ada()->shelf('collection', 'Best roses')->id === $list->id]  →  ['collection', 'Best roses', true]
+ *     $list = ada()->shelfCalled('collection', 'Best roses');
+ *     [$list->kind, $list->title, ada()->shelfCalled('collection', 'Best roses')->id === $list->id]  →  ['collection', 'Best roses', true]
  *     $post = make('post', [], ada());
- *     [ada()->shelf('album', 'Our garden', $post)->place === $post->id, ada()->shelf('album', 'Our garden', ada())->place]  →  [true, 0]
+ *     [ada()->shelfCalled('album', 'Our garden', $post)->place === $post->id, ada()->shelfCalled('album', 'Our garden', ada())->place]  →  [true, 0]
  *     Rule::set('member', 'publish', 'album', 'never');
- *     ada()->shelf('album', 'Summer')  →  throws
+ *     ada()->shelfCalled('album', 'Summer')  →  throws
  */
 return function (Person $person, string $kind, string $title, ?Idea $place = null): Idea {
     $in = $place && $place->id !== $person->id ? $place->id : 0;

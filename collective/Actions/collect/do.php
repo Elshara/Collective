@@ -31,7 +31,7 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $was = array_filter(array_map('intval', explode(',', (string) ($values['was'] ?? ''))));
     $name = trim((string) ($values['new'] ?? ''));
     if (! $chosen && ! $was && $name === '') { throw new Problem(t('Please choose something, or give something new a name.'), 'new'); }
-    if ($name !== '') { $chosen[] = $person->shelf((string) $values['as'], $name)->id; }
+    if ($name !== '') { $chosen[] = $person->shelfCalled((string) $values['as'], $name)->id; }
     $take = Actions::get('take_out');
     $leaves = array_filter(Idea::many(array_diff($was, $chosen)), static fn ($one) => Action::fits($take, $idea, $person, ['in' => $one->id]));
     $added = $gone = [];

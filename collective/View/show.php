@@ -9,16 +9,20 @@ namespace Collective;
  *     [str_contains($html, 'Roses'), str_contains($html, 'Tulips'), str_contains($html, 'role="search"')]  →  [true, false, true]
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'empty' => 'No photos yet.'], ['words' => 'nothing'], '/photos')), 'Nothing fits')  →  true
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'title' => '2 photos', 'heading' => true], [], '/photos')), 'aria-labelledby="list-title"><h2 id="list-title"')  →  true
+ *     substr_count(View::show(new View(['kinds' => ['photo'], 'adds' => Html::a('New photo')], [], '/photos')), 'New photo')  →  1
+ *     substr_count(View::show(new View(['kinds' => ['video'], 'adds' => Html::a('New video')], [], '/videos')), 'New video')  →  1
  */
 return function (View $view): Html {
     $contents = $view->contents();
     $isChosen = array_diff_key(array_filter($view->chosen), ['page' => 0, 'display' => 0, 'sort' => 0, 'size' => 0]);
+    $adds = isset($view->facts['adds']) && ! $view->facts['adds']->isEmpty() ? Html::p($view->facts['adds']) : null;
     if ($contents->isEmpty()) {
         $contents = Html::div(['class' => 'card empty'], Icon::show($view->facts['icon'] ?? 'inbox'), Html::p($isChosen ? t('Nothing fits what you are looking for.') : t((string) ($view->facts['empty'] ?? 'There is nothing here yet.'))),
-            $isChosen ? Html::p(Html::a(t('Show everything'), ['href' => $view->path])) : ($view->facts['start'] ?? null));
+            $isChosen ? Html::p(Html::a(t('Show everything'), ['href' => $view->path])) : ($view->facts['start'] ?? $adds));
+        if (! $isChosen) { $adds = null; }
     }
     $id = 'list' . ($view->facts['id'] ?? '');
     $title = $view->facts['title'] ?? t('Everything');
     $hasHeading = ! empty($view->facts['heading']);
-    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading ? null : $title, 'aria-labelledby' => $hasHeading ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents);
+    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading ? null : $title, 'aria-labelledby' => $hasHeading ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents);
 };

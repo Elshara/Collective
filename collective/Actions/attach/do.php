@@ -27,8 +27,8 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     if (! $chosen && ! $was && $name === '') { throw new Problem(t('Please choose something, or give something new a name.'), 'new'); }
     $added = array_filter(Idea::many(array_diff($chosen, $was)), static fn ($one) => $person->sees($one) && $idea->add($one));
     $gone = array_filter(Idea::many(array_diff($was, $chosen)), static fn ($one) => Action::fits(Actions::get('take_out'), $one, $person, ['in' => $idea->id]) && $idea->takeOut($one) !== null);
-    if ($name !== '') { $added[] = $new = $person->shelf((string) $values['as'], $name, $idea); $outcome->go = $new->url(); }
+    if ($name !== '') { $added[] = $new = $person->shelfCalled((string) $values['as'], $name, $idea); $outcome->go = $new->url(); }
     if ($added && ! $idea instanceof Space && ! $idea instanceof Person) { $idea->liven(); }
-    $isFilled = (bool) $idea->word()->attaches;
+    $isFilled = $idea->word()->attaches || $idea instanceof Person || $idea instanceof Space;
     $outcome->message = implode(' ', array_filter([$added ? t($isFilled ? 'Added: {titles}.' : 'Attached: {titles}.', ['titles' => Text::titles($added)]) : '', $gone ? t('No longer attached: {titles}.', ['titles' => Text::titles($gone)]) : ''])) ?: t('Nothing has changed.');
 };

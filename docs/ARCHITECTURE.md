@@ -175,6 +175,10 @@ return ['title' => 'Playlist', 'plural' => 'Playlists', 'like' => 'folder', 'hol
     'shows' => ['*' => ['display' => 'playlist']]];
 ```
 
+The page of a person and a space has no room for everything. There, `shows` says how many are shown (`size`) and on which
+tab the others are (`all`): the shelf. What stands on it is left out of the news below it, because nothing is on a page
+twice. `$idea->tabs()` returns the tabs for what somebody has there, `$idea->tab('photos')` the list behind one of them.
+
 `$idea->tally()` counts what somebody finds in it, `within()` lists it, `ranks()` knows its order, `order()` changes it,
 `shelf()` shows it on its page, `peek()` in a list, and `enclosed()` in feeds and letters. The picture of an album is the
 first one in it; it is renewed by itself whenever something in it changes (`repaint()`).

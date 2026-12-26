@@ -15,6 +15,8 @@ namespace Collective;
  *     $folder->tally()  →  ['post' => 1, 'photo' => 1, 'comment' => 1]
  *     Person::current(ada());
  *     $folder->tally()  →  ['post' => 2, 'photo' => 1, 'comment' => 1]
+ *     make('folder', ['place' => $folder->id], ada());
+ *     [ada()->tally()['folder'], isset(ben()->tally()['folder'])]  →  [1, false]
  */
 return function (Idea $idea, array $ids = []): array {
     $person = Person::current();
@@ -22,6 +24,7 @@ return function (Idea $idea, array $ids = []): array {
     $missing = [];
     foreach ($ids ?: [$idea->id] as $id) {
         if (! $id || isset($known[$id])) { continue; }
+        if ($id === $idea->id && $idea instanceof Person) { $known[$id] = (new Find($idea->within(), $person))->groups('kind', 50); continue; }
         $known[$id] = [];
         // What is in something that is not public yet is "away" itself, for those who may see it
         $missing[($id === $idea->id ? $idea : Idea::known($id))?->state === 'public' ? 'open' : 'closed'][] = $id;
