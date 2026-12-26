@@ -548,10 +548,10 @@ What holds for all of them:
 ### Numbers that explain themselves (56)
 
 A figure is an idea like any other, and it never hangs in the air: it belongs to a subject, an object, an action, an
-interaction or a list of them, or it is one of these itself. It can be attached to whatever it is about: a post, a person, a space, a list, a
-field, an action, a setting, a live room, another figure. Or it stands on its own and is where something begins:
-somebody puts up one number, and others build a question, a goal, a comparison or a whole project around it. The
-measures, formulas and filters that lists use already are the ground for it; the rest is 🧭.
+interaction or a list of them, or it is one of these itself. It can be attached to whatever it is about: a post, a
+person, a space, a list, a field, an action, a setting, a live room, another figure. Or it stands on its own and is
+where something begins: somebody puts up one number, and others build a question, a goal, a comparison or a whole
+project around it. The measures, formulas and filters that lists use already are the ground for it; the rest is 🧭.
 
 **What can be counted:** everything that is here and everything that happens: ideas, people, answers, fields, words,
 connections, actions, time. What people enter themselves: rain, pages read, kilometres. What comes from a form, a table,
@@ -568,8 +568,19 @@ share, growth, rank, spread, the most frequent, the first and the last, a row wi
 | **What would move it** | the actions that change it, right there as buttons; and for goals and formulas a try: "what if" |
 | **How to change what it means** | what is counted, how much each part weighs, the period, the limits, the name. The old meaning stays beside the new one, with the day of the change, so that nobody compares what cannot be compared |
 
-**What one can do with it:** set a goal, a limit or a day; be told when it gets there; let it start an automation (22);
-show something only above a number; sort by it; put several next to each other; pass it on, embed it, take it along.
+**What one can do with it:** set a goal, a limit or a day; be told when it gets there; show something only above a
+number; sort by it; put several next to each other; pass it on, embed it, take it along.
+
+**What it does itself:** actions start from a figure as they do from a button (22). When it rises, falls, reaches
+something, stands still for too long or does what it never did before, it can tell somebody, open or close something,
+change a setting, make a new entry or ask a question. And what people do with it, looking closer, doubting it, answering
+it, are interactions like all others, from which something can follow again.
+
+**It comes along when a template is built.** Whoever makes a kind of content from scratch, or opens one for others, gets
+suggestions that follow from its fields, each with its reason and an example: a time brings calendars, reminders and
+"how long until"; a number brings sums, averages and goals; a place brings maps and "near me"; a choice brings shares
+and boards; people bring "who helps" and "who has not answered". One click takes a suggestion over, and nothing is there
+that was not chosen. When others are let in, it proposes in the same way who should see, add, change and pass on what.
 
 **How it appears:** inside a sentence, as a tile, as one of the displays above, or as a page of figures that everybody
 arranges as they like. Each one can be read as a table and as text ("rises until Thursday, highest there with 42, then
@@ -748,6 +759,30 @@ beginning. Then direct conversations and handing over files. Then piece by piece
 | 🧭 | Import of forums (phpBB, MyBB, vBulletin, XenForo, SMF) and wikis (MediaWiki); reading by address and with keys; chains of migrations |
 | 🧭 | **Tools on demand** (41): tools in the browser, on the server and from outside, each described once, switched on per role and project, used by people and by the assistant |
 
+### Data that meet (57)
+
+Two lists, two spaces or two whole networks often know something about the same matter without knowing of each other.
+Where they have something in common, they can meet: one garden club knows when the roses bloom, another where the bees
+are, and both have a place and a date. All of it is 🧭.
+
+* **Points of contact.** A tag, a place, a date, a name, a number such as an ISBN, an address on the web, the same file,
+  the same kind or field, the same answer in the same blank, or a person who has said themselves that they are both.
+  Exactly the same, or near enough: within a kilometre, in the same week, nearly the same word.
+* **It finds them by itself, and asks before it does something.** "Both lists have a place and a date. 214 entries belong
+  together, 12 could, 30 stand alone." Examples are shown before anything is connected, and what is not certain is asked,
+  not guessed.
+* **What comes of it:** a list of both together, a figure or a map over both, what one has and the other lacks, a
+  comparison, an entry that says "elsewhere they know more about this", and actions: when something new meets something,
+  tell those who care.
+* **Everything stays where it lives.** Data are read where they are, or copied as of a certain day. Each entry says
+  where it comes from, and changes there, if at all.
+* **From the smallest to the largest:** two fields, two tables, two lists, two spaces, a part of a network, whole
+  networks, in one installation or far apart; also with files, feeds and public collections of data. Several in a chain,
+  but each only as far as the one before has agreed that it is passed on.
+* **Both sides decide,** each for itself and at any time: which entries, which fields, how exact, for whom, for how
+  long; whether they may be changed, copied, counted, recorded or passed on; what happens to them when the connection
+  ends. Where the two differ, the stricter one counts. Whoever's own entries take part is told, and can leave them out.
+
 ### The last test: four living networks move in (44)
 
 At the very end, when everything above works, four networks that exist today are to move in. They are the test with real
@@ -825,7 +860,7 @@ Looking after a network should become a formality. So the network looks at itsel
 5. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
    builder as its source of data
 6. Files of any kind, and modes for code
-7. Queue, automations, API and webhooks; numbers that explain themselves
+7. Queue, automations, API and webhooks; numbers that explain themselves, and data that meet
 8. Fediverse and other networks
 9. Versions, working together, going live, forums, wikis, stages, guides; undertakings, rounds, deciding together,
    neighbours
