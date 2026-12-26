@@ -16,6 +16,8 @@ return function (Import $import, array $record): ?Thing {
     $options = (array) $import->options;
     if (! empty($options['place'])) { return Thing::get((int) $options['place']); }
     $place = $record['place'] ?? null;
+    // The space itself may have come along
+    if (is_array($place) && isset($place['id']) && ($came = $import->earlier((string) $place['id'])) instanceof Space) { return $came; }
     $title = Input::clean((string) (is_array($place) ? $place['title'] ?? $place['name'] ?? '' : $place));
     if ($title === '' || ($options['spaces'] ?? 'tags') !== 'make' && is_array($place)) { return null; }
     $person = $import->author();

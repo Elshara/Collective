@@ -26,7 +26,7 @@ return function (Export $export, float $end): bool {
         foreach ($part as $id) {
             $export->at = $export->done = $export->at + 1;
             $thing = $things[$id] ?? null;
-            if (! $thing || ! Export::may($person, $thing) || $about['answers'] && $thing->parent && isset($export->chosen[$thing->root])) { continue; }
+            if (! $thing || ! Export::may($person, $thing, ($export->choice['what'] ?? '') === 'network') || $about['answers'] && $thing->parent && isset($export->chosen[$thing->root])) { continue; }
             $export->item($format, $thing, $about);
             if ($about['answers'] && $thing->replies && ! $thing->parent) {
                 foreach (Thing::warm(Find::kind('comment', ['answers' => true, 'root' => $thing->id, 'sort' => 'oldest'])->things(1000)) as $answer) { $export->item($format, $answer, $about, true); }
@@ -35,8 +35,6 @@ return function (Export $export, float $end): bool {
         }
         foreach ($part as $id) { Thing::known($id, false); }
     }
-    if (! $isPackage) { $export->add('', $format->end(['n' => array_sum((array) $export->counts)] + $about)); }
-    elseif ($format->can('close')) { $format->close($export, $about); }
     if (! $export->counts) { throw new Problem($ids ? t('This format has no use for what you have chosen. Please choose another one.') : t('There is nothing to take along yet.')); }
     return true;
 };

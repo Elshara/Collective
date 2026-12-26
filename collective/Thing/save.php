@@ -28,7 +28,7 @@ return function (Thing $thing): Thing {
         $row = $thing->row();
         unset($row['id']);
         $row['data'] = json_encode((object) $thing->data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
-        if ($isNew) { $thing->id = (int) Db::insert('thing', $row); }
+        if ($isNew) { $thing->id = (int) Db::insert('thing', ($thing->wish ? ['id' => $thing->wish] : []) + $row) ?: (int) $thing->wish; }
         else { Db::update('thing', $row, ['id' => $thing->id]); }
         // Whoever makes a person makes it for that person
         if ($thing->kind === 'person' && $thing->person !== $thing->id) { $thing->person = $thing->id; Db::update('thing', ['person' => $thing->id], ['id' => $thing->id]); }

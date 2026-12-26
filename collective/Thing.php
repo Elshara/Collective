@@ -21,6 +21,9 @@ class Thing extends Folder {
     /** Values of the fields that have no column of their own */
     public array $data = [];
 
+    /** The number that a new thing would like to have, if it is free: when a network moves */
+    public ?int $wish = null;
+
     /** Things that this request has read already: id => Thing */
     private static array $known = [];
 

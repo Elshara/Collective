@@ -21,6 +21,8 @@ return function (Import $import, float $end): bool {
     foreach (Formats::get((string) $import->format)->read($import->open(), (array) $import->options + ['address' => (string) $import->web]) as $record) {
         if ($n++ < $had) { continue; } // written already, in an earlier slice
         $record = array_filter($record, static fn ($value) => $value !== null && $value !== '' && $value !== []);
+        // Messages stay private: they are counted, but never taken over
+        if (in_array($record['kind'] ?? '', ['message', 'chat'], true)) { $record['kind'] = 'letter'; }
         // Files that came inside of the text wait in the folder
         foreach ($record['files'] ?? [] as $f => $file) {
             if (! isset($file['data'])) { continue; }
@@ -31,7 +33,7 @@ return function (Import $import, float $end): bool {
         if (fwrite($out, json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n") === false) { throw new Problem(t('There is not enough space on the server.')); }
         $kind = (string) ($record['kind'] ?? 'post');
         $found[$kind] = ($found[$kind] ?? 0) + 1;
-        if (count($examples[$kind] ?? []) < 3) {
+        if ($kind !== 'link' && count($examples[$kind] ?? []) < 3) {
             $title = (string) ($record['title'] ?? '');
             if ($title === '') { $title = Text::excerpt(Markup::html(substr((string) ($record['text'] ?? ''), 0, 5000), ($record['format'] ?? 'html') === 'guess' ? 'plain' : (string) ($record['format'] ?? 'html')), 120); }
             $examples[$kind][] = array_filter(['title' => mb_substr($title !== '' ? $title : (string) ($record['values']['web'] ?? $record['url'] ?? $record['files'][0]['name'] ?? ''), 0, 200), 'published' => $record['published'] ?? null]);

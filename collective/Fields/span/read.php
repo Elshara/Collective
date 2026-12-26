@@ -7,11 +7,15 @@ namespace Collective;
  *     $field = new Field('time', ['type' => 'span']);
  *     $field->read(['from' => '1970-01-02T01:00', 'to' => '1970-01-02T02:00'])  →  ['from' => 90000, 'to' => 93600]
  *     $field->read(['from' => '1970-01-02T01:00', 'to' => '', 'whole' => '1'])  →  ['from' => 86400, 'to' => 172799, 'whole' => true]
+ *     $field->read('1970-01-02 – 1970-01-03')  →  ['from' => 86400, 'to' => 259199, 'whole' => true]
  *     $field->read(['from' => '', 'to' => ''])  →  null
  *     $field->read(['from' => '1970-01-03T01:00', 'to' => '1970-01-02T01:00'])  →  throws
  */
 return function (Field $field, mixed $sent, mixed $before = null): ?array {
-    if (is_string($sent)) { $sent = array_combine(['from', 'to'], array_pad(preg_split('/\s+(?:–|-|to|\/)\s+/u', trim($sent), 2), 2, '')); }
+    if (is_string($sent)) {
+        $sent = array_combine(['from', 'to'], array_pad(preg_split('/\s+(?:–|-|to|\/)\s+/u', trim($sent), 2), 2, ''));
+        if (! preg_grep('/^(\d{4}-\d\d-\d\d)?$/D', $sent, PREG_GREP_INVERT) && $sent['from'] !== '') { $sent['whole'] = true; } // days without a time
+    }
     $read = Fields::get('moment')->part('read');
     $from = $read($field, $sent['from'] ?? '');
     $to = $read($field, $sent['to'] ?? '');

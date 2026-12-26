@@ -16,17 +16,19 @@ namespace Collective;
  */
 return function (Thing $import, array $values, Person $person, Outcome $outcome): void {
     $allowed = Import::kinds($person);
+    $isForAll = in_array('administrator', $person->rank(), true);
     $options = array_filter(['audience' => $values['audience'] ?? null, 'place' => $values['place'] ?? null, 'tags' => $values['tags'] ?? null, 'drafts' => $values['drafts'] ?? null, 'again' => $values['again'] ?? null, 'mine' => $values['mine'] ?? null, 'others' => $values['others'] ?? null,
-        'whose' => $values['whose'] ?? null, 'spaces' => $values['spaces'] ?? null, 'letters' => $values['letters'] ?? null, 'address' => $values['address'] ?? null]) + ['files' => (bool) ($values['files'] ?? true), 'kinds' => []];
+        'whose' => $values['whose'] ?? null, 'spaces' => $values['spaces'] ?? null, 'letters' => $values['letters'] ?? null, 'roles' => $values['roles'] ?? null, 'address' => $values['address'] ?? null]) + ['files' => (bool) ($values['files'] ?? true), 'kinds' => []];
     if ($import->format === 'table') {
         $kind = Import::rowKind($import, $values);
-        $options = ['kind' => $kind, 'sheet' => (int) ($values['sheet'] ?? 0), 'columns' => []] + $options;
+        $options = ['kind' => $kind, 'sheet' => is_numeric($values['sheet'] ?? null) ? (int) $values['sheet'] : null, 'columns' => []] + $options;
         foreach ($values as $name => $value) { if (preg_match('/^column_(\d+)$/', (string) $name, $match)) { $options['columns'][(int) $match[1]] = (string) $value; } }
         if (! array_filter($options['columns'])) { throw new Problem(t('Please choose what is to be taken over.')); }
-        $options['kinds'] = array_fill_keys(array_keys($allowed), null);
-        foreach ($options['kinds'] as $name => $ignored) { $options['kinds'][$name] = $name; } // a column can say what each line is
+        // A column can say what each line is
+        foreach (array_keys(Kinds::all() + $allowed) as $name) { $options['kinds'][$name] = Import::fits((string) $name, $allowed); }
+        $options['kinds'] = array_filter($options['kinds']);
     } else {
-        foreach ($values as $name => $value) { if (str_starts_with((string) $name, 'as_') && isset($allowed[(string) $value])) { $options['kinds'][substr((string) $name, 3)] = $value; } }
+        foreach ($values as $name => $value) { if (str_starts_with((string) $name, 'as_') && $value !== '' && (isset($allowed[(string) $value]) || $isForAll && isset($import->found['kind']) && 'as_' . $value === $name)) { $options['kinds'][substr((string) $name, 3)] = $value; } }
         if (! $options['kinds']) { throw new Problem(t('Please choose what is to be taken over.')); }
     }
     $import->every = Import::every((string) ($values['every'] ?? '')) ? $values['every'] : null;

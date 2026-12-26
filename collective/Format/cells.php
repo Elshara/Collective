@@ -7,6 +7,8 @@ namespace Collective;
  *     $song = make('product', ['title' => 'Tulips', 'price' => ['amount' => 5, 'currency' => 'EUR'], 'published' => 86400], ada());
  *     [$title, $person, $published, $views] = Format::cells($song, ['title', 'person', 'published', 'views']);
  *     [$title, $person, $published->getTimestamp(), $views]  →  ['Tulips', 'ada', 86400, 0]
+ *     $space = make('space', ['title' => 'Roses', 'name' => 'roses']); $album = make('album', ['place' => $space->id]);
+ *     Format::cells(make('photo', ['place' => $album->id, 'position' => 2]), ['place', 'inside', 'position']) === ['roses', $album->id, 2]  →  true
  */
 return static function (Thing $thing, array $columns): array {
     $fields = Field::all($thing->kind);
@@ -14,7 +16,8 @@ return static function (Thing $thing, array $columns): array {
     foreach ($columns as $name) {
         $value = match ($name) {
             'person' => $thing->kind === 'person' ? '' : $thing->author()->name,
-            'place' => $thing->place ? (Thing::get($thing->place)?->name ?: (string) $thing->place) : '',
+            'place' => $thing->place ? (string) Space::around(Thing::get($thing->place))?->name : '',
+            'inside' => $thing->parent || ! ($holder = $thing->place ? Thing::get($thing->place) : null) || $holder instanceof Space ? '' : $holder->id,
             'about' => $thing->parent ? (string) Thing::get($thing->parent)?->url(true) : '',
             'url' => $thing->url(true), 'tags' => implode(', ', $thing->tags()), 'text' => $thing->text,
             'email' => $thing->kind === 'person' ? (string) Db::value('SELECT email FROM {account} WHERE screen_name = ?', [$thing->name]) : '',

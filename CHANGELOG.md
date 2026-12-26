@@ -4,6 +4,11 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **A whole network can move**: people with their profiles, spaces with their members and rules, contents, answers, likes,
+  votes, subscriptions, own kinds with their fields, settings. Numbers and addresses stay as they were where they are
+  free; other old addresses lead to the new pages. A test moves a network with something of everything and compares each
+  value. Members get the same for what is theirs: package, folders, Markdown and tables come back as what they were, with
+  dates, places, albums, order and pictures. What an import has changed can be taken back as well.
 * **Take along**: everything a person has made, saved, or runs as a host becomes a file: a package with pages, tables,
   data and pictures; folders of Markdown for Obsidian, Notion or Hugo; one page with the pictures in it; an e-book; an
   Excel workbook; CSV, WordPress, JSON, text, feeds, calendar, contacts, maps. Lists and marked entries as well. Large

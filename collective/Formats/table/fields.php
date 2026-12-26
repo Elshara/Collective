@@ -7,15 +7,15 @@ namespace Collective;
  *     $fields = Formats::get('table')->fields('event');
  *     [$fields['title'], $fields['published'], $fields['time.from'], isset($fields['spot.latitude']), isset($fields['pinned'])]  →  ['Name', 'Date', 'When? Beginning', true, false]
  */
-return function (string $kind): array {
+return function (string $kind, string ...$others): array {
     $fields = [];
-    foreach (Field::asked($kind) as $name => $field) {
+    foreach (array_merge(...array_map(static fn ($one) => Field::asked($one), array_reverse([$kind, ...$others]))) as $name => $field) {
         $title = t((string) $field->title);
         $parts = (array) ($field->type()->parts ?? []);
-        if (! $parts || $field->type()->is('money')) { $fields[$name] = $title; }
+        $fields[$name] = $title;
         foreach ($parts as $part => $of) { $fields["$name.$part"] = $title . ' ' . t($of); }
     }
-    $more = ['title' => t('Title'), 'text' => t('Text'), 'summary' => t('Summary'), 'tags' => t('Tags'), 'published' => t('Date'), 'cover' => t('Address of a picture'), 'files' => t('Addresses of files'), 'person.name' => t('Name of the author'), 'person.email' => t('E-mail address of the author'), 'place' => t('Space'), 'state' => t('State'), 'url' => t('Old address'), 'id' => t('Number')];
+    $more = ['title' => t('Title'), 'text' => t('Text'), 'summary' => t('Summary'), 'tags' => t('Tags'), 'published' => t('Date'), 'cover' => t('Address of a picture'), 'files' => t('Addresses of files'), 'person.name' => t('Name of the author'), 'person.email' => t('E-mail address of the author'), 'place' => t('Space'), 'inside' => t('Number of the album or course'), 'more.position' => t('Position in it'), 'state' => t('State'), 'url' => t('Old address'), 'id' => t('Number'), 'kind' => t('What each line is'), 'about' => t('Address of what it answers')];
     if ($kind === 'person') { $more = ['email' => t('E-mail address'), 'name' => t('Name for signing in'), 'title' => t('Name')] + array_diff_key($more, ['person.name' => 1, 'person.email' => 1, 'place' => 1, 'cover' => 1, 'files' => 1, 'summary' => 1]); }
     return $fields + $more;
 };

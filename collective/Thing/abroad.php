@@ -2,16 +2,20 @@
 namespace Collective;
 
 /**
- * Returns the contents of a thing in simple HTML, as they look elsewhere: in feed readers, e-mails, files and other
- * networks. Nothing in it needs scripts or styles, and all addresses are complete.
+ * Returns the whole thing as HTML that stands on its own, for people who read it somewhere else: feeds, mails, search
+ * engines, other networks, exports. With complete addresses, and without anything that needs this network's styles.
+ * $without leaves something out: "cover", "values" (what is in the other fields) or "contents" (what the kind adds, such as
+ * the pictures of an album).
  *
  *     $photo = make('photo', ['title' => 'Roses', 'image' => ['url' => '/files/a/roses.jpg', 'type' => 'image/jpeg', 'alt' => 'Red roses'], 'text' => '<p>For <a href="/@ada">Ada</a></p>']);
  *     $photo->abroad()  →  '<figure><img src="https://network.example/files/a/roses.jpg?width=1200" alt="Red roses"></figure><p>For <a href="https://network.example/@ada">Ada</a></p>'
  *     make('product', ['title' => 'Spade', 'text' => '', 'price' => ['amount' => '5.00', 'currency' => 'EUR'], 'deal' => 'sell'])->abroad()  →  '<ul><li><b>What is it?</b> For sale</li><li><b>Price:</b> €5</li></ul>'
  *     $original = make('post', ['title' => 'Slugs', 'text' => '<p>Beer</p>'], ben());
  *     str_contains(make('post', ['shared' => $original->id, 'text' => '<p>Look</p>'], ada())->abroad(), '<blockquote cite="https://network.example/posts/')  →  true
+ *     $event = make('event', ['title' => 'E', 'text' => '<p>x</p>', 'time' => ['from' => 1800000000], 'where' => 'spot', 'spot' => ['address' => 'Rome']], ada());
+ *     [str_contains($event->abroad(), 'Rome'), $event->abroad(['values'])]  →  [true, '<p>x</p>']
  */
-return function (Thing $thing): string {
+return function (Thing $thing, array $without = []): string {
     $parts = $lines = [];
     $file = static function (array $file): Html {
         $type = (string) ($file['type'] ?? '');
@@ -23,17 +27,18 @@ return function (Thing $thing): string {
         return Html::p(Html::a($name ?: t('File'), ['href' => $url]));
     };
     foreach (Field::all($thing->kind) as $name => $field) {
-        if ($field->auto || $field->show === 'none' || in_array($name, ['title', 'tags'], true)) { continue; }
+        if ($field->auto || $field->show === 'none' || in_array($name, ['title', 'tags', ...$without], true)) { continue; }
         $value = $thing->$name;
         if ($value === null || $value === '' || $value === [] || ! $field->applies($thing->data + $thing->row()) || ! Field::visible($field, $thing)) { continue; }
         $type = $field->type();
         if ($type->is('files')) { $parts[] = Html::join(array_map($file, File::list($value))); }
         elseif ($type->is('rich') && is_string($value)) { $parts[] = Html::raw(preg_replace('@<iframe class="program"[^>]*title="([^"]*)"[^>]*></iframe>@', '<p><a href="' . htmlspecialchars($thing->url()) . '">$1</a></p>', Text::living($value))); }
+        elseif (in_array('values', $without, true)) { continue; }
         elseif (($type->is('embed') || $type->is('web')) && is_string($value) && $value[0] !== '<') { $parts[] = Html::p(Html::a($value, ['href' => $value])); }
         elseif (($text = Text::plain($field->show($value, $thing))) !== '') { $title = t((string) $field->title); $lines[] = Html::li(Html::b($title . (preg_match('/\pP$/u', $title) ? '' : ':')), " $text"); }
     }
     if ($lines) { $parts[] = Html::ul($lines); }
-    if ($thing->word()->can('abroad')) { $parts[] = $thing->word()->abroad($thing); }
+    if (! in_array('contents', $without, true) && $thing->word()->can('abroad')) { $parts[] = $thing->word()->abroad($thing); }
     if ($thing->shared && ($shared = Thing::get((int) $thing->shared)) && Person::current()->sees($shared)) {
         $author = $shared->author();
         $parts[] = Html::blockquote(['cite' => $shared->anchor()], Html::p(Html::a($author->title, ['href' => $author->url()]), ': ', Html::a($shared->headline(), ['href' => $shared->url()])), Html::raw($shared->shared ? '' : $shared->abroad()));

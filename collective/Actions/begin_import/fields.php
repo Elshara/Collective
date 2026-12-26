@@ -21,29 +21,38 @@ return function (array $things, array $values): array {
     $isForAll = in_array('administrator', $person->rank(), true);
     $kinds = Import::kinds($person);
     $leave = ['' => t('Leave out')];
+    $isEmpty = $isForAll && ! Db::value('SELECT 1 FROM {thing} WHERE kind NOT IN (\'person\', \'page\', \'import\', \'export\', \'tag\') LIMIT 1');
     $fields = [];
     if ($import->format === 'table') {
         $kind = Import::rowKind($import, $values);
-        $columns = Formats::get('table')->columns($import->open(), ['kind' => $kind, 'sheet' => (int) ($values['sheet'] ?? $import->options['sheet'] ?? 0)]);
-        $options = $leave + Formats::get('table')->fields($kind);
+        $chosen = ['kind' => $kind, 'sheet' => $values['sheet'] ?? $import->options['sheet'] ?? null];
+        $columns = Formats::get('table')->columns($import->open(), $chosen);
+        $options = $leave + Formats::get('table')->fields(...Formats::get('table')->kinds($import->open(), $chosen));
         foreach ($columns as $n => $column) {
             $fields["column_$n"] = ['type' => 'choice', 'title' => $column['title'] !== '' ? $column['title'] : t('Column {n}', ['n' => $n + 1]), 'help' => implode(' · ', $column['examples']), 'options' => $options, 'default' => $column['field'], 'literal' => true];
         }
     } else {
-        $special = ['repeat' => 'Things of others that you have passed on', 'answer' => 'Answers to people elsewhere'];
+        $special = ['repeat' => 'Things of others that you have passed on', 'answer' => 'Answers to people elsewhere', 'profile' => 'Your profile', 'link' => 'Likes, follows, votes and memberships', 'settings' => 'Name, look and settings of the network'];
+        $alone = ['comment', 'person', 'space', 'profile', 'link', 'settings', ...Words::KINDS];
+        // Kinds of content that the other network has made itself come along
+        $brought = array_column($import->examples['kind'] ?? [], 'title');
         foreach ((array) $import->found as $found => $count) {
-            if ($found === 'letter') { continue; } // private messages stay private
+            if ($found === 'letter' || in_array($found, ['link', 'settings', ...Words::KINDS], true) && ! isset($kinds[$found])) { continue; } // private messages stay private
             $title = t((string) ($special[$found] ?? Kinds::find($found)?->plural ?? $found));
-            $options = $found === 'comment' || $found === 'person' || $found === 'space' ? array_intersect_key($kinds, [$found => 0]) : array_diff_key($kinds, ['comment' => 0, 'person' => 0, 'space' => 0]);
-            $fields["as_$found"] = ['type' => 'choice', 'title' => $title . ' (' . Text::number($count) . ')', 'help' => implode(' · ', array_filter(array_column($import->examples[$found] ?? [], 'title'))), 'options' => $options + $leave, 'default' => Import::fits($found, $kinds), 'literal' => true];
+            $options = in_array($found, $alone, true) ? array_intersect_key($kinds, [$found => 0]) : array_diff_key($kinds, array_flip($alone));
+            if (! isset($kinds[$found]) && isset($import->found['kind']) && $isForAll && ! in_array($found, ['repeat', 'answer'], true)) { $options = [$found => t('As what it is')] + $options; }
+            // An empty network can become like the other one; a living one stays as it is, unless its owner wants something else
+            if ($found === 'settings' && ! $isEmpty) { $options = $leave + $options; }
+            $fields["as_$found"] = ['type' => 'choice', 'title' => in_array($found, ['profile', 'settings'], true) ? $title : $title . ' (' . Text::number($count) . ')', 'help' => implode(' · ', array_filter(array_column($import->examples[$found] ?? [], 'title'))), 'options' => $options + $leave, 'default' => $found === 'settings' && ! $isEmpty ? '' : (isset($options[$found]) ? $found : Import::fits($found, $kinds)), 'literal' => true];
         }
     }
     $hasPeople = isset($import->found['person']) || ($kind ?? '') === 'person';
     if ($hasPeople && $isForAll) { $fields['letters'] = ['type' => 'yes', 'title' => 'Send everybody an e-mail with a link for choosing a password', 'default' => true]; }
+    if (isset($import->found['person']) && in_array('owner', $person->rank(), true)) { $fields['roles'] = ['type' => 'yes', 'title' => 'Moderators and administrators keep their roles', 'help' => 'Only if you know them, and trust the file', 'default' => false]; }
     $people = array_slice(array_filter((array) $import->people, static fn ($one) => empty($one['isMe'])), 0, 40, true);
-    if ($people && ! $hasPeople) {
+    if ($people && ! ($hasPeople && $isForAll)) {
         $fields['mine'] = ['type' => 'choices', 'title' => $isForAll ? 'Who of these are you?' : 'Which of these are you?', 'help' => $isForAll ? '' : 'What others have written is left out, because it belongs to them', 'literal' => true, 'options' => array_map(static fn ($one) => "$one[title] (" . Text::number($one['count']) . ')', $people),
-            'default' => count((array) $import->people) === 1 ? array_keys($people) : null];
+            'default' => (count((array) $import->people) === 1 ? array_keys($people) : array_keys(array_filter($people, static fn ($one, $who) => Import::resembles($person, $one + ['name' => (string) $who]), ARRAY_FILTER_USE_BOTH))) ?: null, 'required' => ! $isForAll];
         if ($isForAll) {
             $fields['others'] = ['type' => 'choice', 'title' => 'And the things of all others?', 'default' => 'members', 'options' => ['members' => 'Under their names; members are recognised by their e-mail address', 'accounts' => 'Make accounts for everybody with an e-mail address', 'mine' => 'Under my name', 'leave' => 'Leave out']];
         }

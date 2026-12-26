@@ -18,6 +18,7 @@ return function (Import $import, ?array $person): ?Person {
     if ($who === '' || ! empty($person['isMe']) || in_array($who, (array) ($options['mine'] ?? []), true)) { return $import->author(); }
     if (array_key_exists($who, $import->writers)) { return $import->writers[$who]; }
     $isForAll = in_array('administrator', $import->author()->rank(), true);
+    if ($isForAll && isset($person['id']) && ($known = $import->earlier("person $person[id]")) instanceof Person) { return $import->writers[$who] = $known; }
     $way = $isForAll ? (string) ($options['others'] ?? 'leave') : 'leave';
     if ($way === 'leave') { return $import->writers[$who] = null; }
     if ($way === 'mine') { return $import->writers[$who] = $import->author(); }

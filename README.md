@@ -28,10 +28,12 @@ There are two editions in this repository:
 * Permissions for each action, role and kind of content, for the network and for each space
 * Search, suggestions, trends, notices here, by e-mail and on phones, installable as an app
 * Sitemap, structured data, feeds in every format, embedding, sharing with about 25 other networks
+* Bringing things in from about 25 other networks and programs, with a look at what was found before anything happens
+* Taking everything along in 17 formats; a whole network can move with people, memberships, likes, settings and addresses
 
 ### Now
 
-* Bringing things in from about 25 other networks and programs, with a look at what was found before anything happens
+* Albums, folders and projects of its own for every piece of content and every profile
 * Choosing the new edition in the installer
 
 ### Next
@@ -71,6 +73,7 @@ here, for each version of PHP and on both databases:
 
     php test/words.php               all examples of the new edition
     php test/words.php Text Thing    only those of some folders
+    php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)
 

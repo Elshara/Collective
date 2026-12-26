@@ -1,0 +1,182 @@
+<?php
+/**
+ * Moves a network with something of everything to another, empty one, and compares every value, connection and file. Then a
+ * member moves with their own things, in each format that can be written and read.
+ *
+ *     php test/move.php
+ */
+namespace Collective;
+
+require __DIR__ . '/network.php';
+require dirname(__DIR__) . '/collective/start.php';
+require __DIR__ . '/makers.php';
+require __DIR__ . '/world.php';
+
+$checks = $failures = 0;
+$begun = microtime(true);
+
+/** Tells whether two values are the same, and shows them if not. */
+function same(string $what, mixed $is, mixed $should): void {
+    global $checks, $failures;
+    $checks++;
+    if ($is === $should) { return; }
+    $failures++;
+    $show = static fn ($value) => mb_substr(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '?', 0, 700);
+    echo "FAILED $what\n  is:     {$show($is)}\n  should: {$show($should)}\n";
+}
+
+/** Begins anew: an empty network that belongs to somebody, without any files. */
+function empty_network(array $people = []): Person {
+    foreach (glob(getenv('COLLECTIVE_FILES') . '/*') ?: [] as $folder) { exec('rm -rf ' . escapeshellarg($folder)); }
+    if (! getenv('TEST_DSN')) { Db::disconnect(); }
+    \fresh_network();
+    Thing::forget(); Words::forget(); Person::forgetRoles(); Person::current(null); Text::language('');
+    foreach (Db::all('SELECT id FROM {thing} LIMIT 1') as $row) { throw new \Exception('The network is not empty'); }
+    $owner = Network::found(['name' => 'New place', 'owner' => 'Olivia', 'email' => 'olivia@example.com', 'password' => 'a long password']);
+    foreach ($people as $name) { Account::make(['email' => "$name@example.com", 'title' => ucfirst($name), 'password' => 'a long password']); }
+    return $owner;
+}
+
+/** Keeps the files of the network, so that they can be fetched from their old addresses later, as long as it is online. */
+function still_online(): void {
+    $GLOBALS['old'] = sys_get_temp_dir() . '/move-' . getmypid();
+    exec('rm -rf ' . escapeshellarg($GLOBALS['old']) . '; cp -r ' . escapeshellarg(getenv('COLLECTIVE_FILES')) . ' ' . escapeshellarg($GLOBALS['old']));
+    Http::$instead = static function (string $url): array {
+        $path = $GLOBALS['old'] . preg_replace('~^https://network\.example/files|\?.*$~', '', rawurldecode($url));
+        return ['status' => is_file($path) ? 200 : 404, 'headers' => [], 'body' => is_file($path) ? file_get_contents($path) : '', 'url' => $url, 'error' => ''];
+    };
+}
+
+/** Writes everything into a file and returns the file. */
+function taken(Person $person, array $choice, string $format, array $options = []): Archive {
+    $export = Export::begin($person, $choice, $format, $options + ['files' => true, 'answers' => false, 'mails' => false]);
+    while ($export->stage === 'running') { $export->work(0.05); }
+    if ($export->stage !== 'finished') { throw new \Exception("$format: $export->stage $export->error"); }
+    copy($export->written(), $path = tempnam(sys_get_temp_dir(), 'move'));
+    $GLOBALS['remove'][] = $path;
+    return new Archive($path, (string) $export->called);
+}
+
+/** Takes everything over as the form suggests it. */
+function brought(Person $person, Archive $file, array $values = []): Import {
+    Person::current($person);
+    $import = Thing::make('import', [], $person)->save();
+    copy($file->path, $copy = $file->path . '-copy');
+    $import->bring([[$copy, $file->name]])->look();
+    $values += array_map(static fn ($field) => $field->default, Action::fields(Actions::get('begin_import'), [$import], []));
+    $outcome = Action::run('begin_import', $import, array_filter($values, static fn ($value) => $value !== null), $person);
+    if (! $outcome->isGood()) { throw new \Exception('begin_import: ' . json_encode($outcome->toArray(), JSON_UNESCAPED_UNICODE)); }
+    $import = Thing::get($import->id);
+    while ($import->stage === 'running') { $import->work(0.05); }
+    if ($import->stage !== 'finished') { throw new \Exception("Import: $import->stage $import->error"); }
+    Person::current(null);
+    return $import;
+}
+
+/** Everything that is in the network, by kind and title: without numbers and times that are different by nature. */
+function everything(): array {
+    $things = [];
+    Person::current(Person::of((string) Setting::get('owner')));
+    $names = Db::pairs('SELECT id, CONCAT(kind, \' \', CASE WHEN title <> \'\' THEN title ELSE SUBSTR(text, 1, 30) END) FROM {thing}');
+    $clean = static function (mixed $value) use (&$clean, $names): mixed {
+        if (is_array($value)) {
+            if (isset($value['id'], $value['url']) && isset($value['kind'])) { return $names[$value['id']] ?? '?'; }
+            if (isset($value['id'], $value['url'])) { unset($value['id'], $value['url']); }
+            return array_map($clean, $value);
+        }
+        if (! is_string($value)) { return $value; }
+        // Files are compared by what is in them
+        return preg_replace_callback('~(?:https://network\.example)?/files/[\w-]{2}/([\w-]+)/([^"\s<>?]+)~', static fn ($match) => 'file ' . substr(sha1((string) @file_get_contents(Files::path($match[1], $match[2]) ?: 'x')), 0, 10), $value);
+    };
+    foreach (Db::column('SELECT id FROM {thing} WHERE kind NOT IN (\'import\', \'export\', \'tag\', \'outlet\', \'chat\', \'message\') AND state <> \'deleted\' ORDER BY id') as $id) {
+        $thing = Thing::get((int) $id);
+        $record = Export::whole($thing, true);
+        unset($record['id'], $record['created'], $record['changed'], $record['url'], $record['more']['sources']);
+        if (isset($record['holds'])) { $record['holds'] = array_map(static fn ($id) => $names[$id] ?? '?', $record['holds']); }
+        foreach (['solution'] as $name) { if (isset($record['more'][$name])) { $record['more'][$name] = $names[$record['more'][$name]] ?? '?'; } }
+        foreach (['parent_note', 'about_thing'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
+        if ($thing->kind === 'person') { unset($record['published']); }
+        $record['links'] = [];
+        foreach (Db::all('SELECT relation, target, value, number, created FROM {link} WHERE source = ? AND relation <> \'reports\' AND relation <> \'reads\' ORDER BY relation, target', [$id]) as $link) { $record['links'][] = "$link[relation] " . ($names[$link['target']] ?? '?') . " $link[value] " . ($link['number'] === null ? '' : $link['number'] + 0); }
+        sort($record['links']);
+        $things[$names[$id]] = $clean($record);
+    }
+    Person::current(null);
+    $sort = static function (array $list) use (&$sort): array { if (! array_is_list($list)) { ksort($list); } return array_map(static fn ($one) => is_array($one) ? $sort($one) : $one, $list); };
+    return $sort($things);
+}
+
+// 1. The whole network
+empty_network();
+Db::exec('DELETE FROM {thing}'); Db::exec('DELETE FROM {account}');
+Thing::forget();
+$made = world();
+$addresses = array_map(static fn ($thing) => $thing->url(true), $made);
+$before = everything();
+$file = taken(olivia(), ['what' => 'network'], 'archive', ['mails' => true]);
+$settings = Export::settings();
+
+$owner = empty_network();
+$import = brought($owner, $file, ['roles' => true, 'letters' => false]);
+$after = everything();
+$pages = ['page About us', 'page How we treat each other', 'page Privacy'];
+same('Everything is there', array_keys(array_diff_key($after, array_flip($pages))), array_keys($before));
+foreach (array_intersect_key($before, $after) as $name => $record) {
+    foreach ($record as $fact => $value) { same("$name: $fact", $after[$name][$fact] ?? null, $value); }
+    same("$name: nothing else", array_values(array_diff(array_keys($after[$name] ?? []), array_keys($record))), []);
+}
+same('The settings are the same', Export::settings(), $settings);
+same('Nothing is told as a problem', (array) $import->remarks, []);
+foreach ($addresses as $name => $address) {
+    $path = substr($address, strlen('https://network.example'));
+    $page = Page::find($path);
+    $found = $page?->thing ?? null;
+    same("The old address of “{$name}” still leads there", $found?->headline(), ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name])->headline());
+}
+
+// 2. Once more: nothing is there twice
+$again = brought(Person::of((string) Setting::get('owner')), $file, ['roles' => true, 'letters' => false]);
+same('The second time brings nothing new', [(int) ($again->counts['made'] ?? 0), (int) ($again->counts['links'] ?? 0)], [0, 0]);
+same('Everything is as before', array_keys(everything()), array_keys($after));
+
+// 3. A member takes along what is theirs, and brings it into another network. Some formats cannot hold everything: a comment
+// on what somebody else has written has nothing to stand under, WordPress has no spaces, a calendar knows events only, a
+// page or a text for reading comes back as one article, and a list of feeds as bookmarks.
+$holds = ['folders' => 15, 'markdown' => 15, 'csv' => 15, 'workbook' => 15, 'wordpress' => 14, 'atom' => 16, 'rss' => 16, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
+$files = [];
+empty_network();
+Db::exec('DELETE FROM {thing}'); Db::exec('DELETE FROM {account}');
+Thing::forget();
+world();
+$mine = array_filter(everything(), static fn ($record) => ($record['person'] ?? '') === 'person Ada Lovewell');
+still_online();
+foreach (['archive', 'json', ...array_keys($holds)] as $format) { $files[$format] = taken(ada(), ['what' => 'mine'], $format); }
+foreach ($files as $format => $file) {
+    empty_network(['ada']);
+    $ada = Person::of('ada');
+    try { $import = brought($ada, $file); } catch (\Throwable $e) { same("$format can be read", $e->getMessage(), ''); continue; }
+    $there = array_filter(everything(), static fn ($record) => ($record['person'] ?? '') === 'person ' . Person::of('ada')->title);
+    $titles = static fn (array $records) => array_values(array_unique(array_filter(array_map(static fn ($one) => $one['title'] ?? '', $records))));
+    [$is, $should] = [$titles($there), $titles($mine)];
+    sort($is); sort($should);
+    if (in_array($format, ['archive', 'json'], true)) {
+        same("$format: all titles", $is, $should);
+        same("$format: the profile", [Person::of('ada')->text, Person::of('ada')->pronouns, Person::of('ada')->country], ['<p>I grow <b>roses</b>.</p>', 'she/her', 'IT']);
+        continue;
+    }
+    same("$format: as many things as it can hold", count($there), $holds[$format]);
+    if ($holds[$format] < 14) { continue; }
+    same("$format: nothing is lost but what it cannot hold", array_values(array_diff($should, $is)), $format === 'wordpress' ? ['Rose growers'] : []);
+    // Dates, places, answers and pictures come back as what they were, where the format has room for them
+    if (in_array($format, ['wordpress', 'atom', 'rss'], true)) { continue; }
+    $event = Find::kind('event', ['states' => ['public', 'draft']], $ada)->things(1); $event = reset($event);
+    same("$format: time and place of the event", [$event->time ?? null, $event->spot['address'] ?? null, round($event->spot['latitude'] ?? 0, 1)], [['from' => 1800000000, 'to' => 1800010000], 'Via dei Fiori 12, Rome', 41.9]);
+    $reply = Find::kind('comment', ['answers' => true], $ada)->things(1); $reply = reset($reply);
+    same("$format: the answer stands under its post", [Text::plain((string) ($reply->text ?? '')), Thing::get($reply->parent ?? 0)?->kind], ['Thank you, Ben.', 'post']);
+    $album = Thing::written('Summer');
+    same("$format: the album holds its photos", array_map(static fn ($id) => Thing::get($id)->title, $album ? $album->held() : []), ['Yellow', 'White', 'Red']);
+}
+foreach ($GLOBALS['remove'] ?? [] as $path) { @unlink($path); }
+exec('rm -rf ' . escapeshellarg($GLOBALS['old']));
+echo "$checks checks, $failures failures in ", round(microtime(true) - $begun, 1), " s\n";
+exit($failures ? 1 : 0);

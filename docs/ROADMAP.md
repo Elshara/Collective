@@ -140,6 +140,8 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | People: roles, invitations, approval, suspension until a date, reports, history of everything |
 | ✅ | Own kinds of content, reactions, roles, actions and views without code |
 | ✅ | Import and export of everything, as table, as data, as web page, as folders of texts and as e-book |
+| ✅ | A whole network can move: people, spaces, contents, memberships, likes, settings, own kinds; addresses stay the same |
+| 🧭 | **Everything can hold something** (45): every piece of content, every answer and every profile can have albums, folders and projects of its own attached, and those can hold others again, without limit. Whoever made a thing says who may attach something to it |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |
 | 🧭 | **Queue** (36): send anything to the background, watch it, pause it, move it up, plan it, repeat it |
@@ -205,6 +207,34 @@ facts, a preview if the file contains one, and new versions by upload.
 | 🧭 | Import of forums (phpBB, MyBB, vBulletin, XenForo, SMF) and wikis (MediaWiki); reading by address and with keys; chains of migrations |
 | 🧭 | **Tools on demand** (41): tools in the browser, on the server and from outside, each described once, switched on per role and project, used by people and by the assistant |
 
+### The last test: four living networks move in (44)
+
+At the very end, when everything above works, four networks that exist today are to move in. They are the test with real
+people and real contents. What anybody can see of them today:
+
+| Network | Runs on | What it holds | The way in |
+|---|---|---|---|
+| [etcmd.net](https://etcmd.net), also reached as home.socibd.com | SocialBuddy | about 630 people, 30 groups, 8 pages, 1,400 photos, 17 albums, 200 videos and 34 songs with playlists, 120 blog entries, 70 forum topics, events, a market, pages of its own | no published interface; feeds with the beginnings of the newest 20 blog entries |
+| [soulcords.net](https://soulcords.net), also reached as communion.hiveflare.com | SocialBuddy | a small circle with about 400 videos in playlists, blog entries, groups, forums, group chat | the same |
+| [our.mate.so](https://our.mate.so) | Mateflow | posts in spaces, of which visitors see the newest | interface with a key of the owner (part of the larger plans): spaces, posts, answers, courses, pictures; people without their e-mail addresses |
+| [mageship.mn.co](https://mageship.mn.co) | Mighty Networks | about 3,000 posts since June 2025, questions, live circles every week, a theme for every month | interface with a key of the owner: people, spaces, collections, posts, articles, comments, reactions, events with answers, polls, courses, tags, badges; list of members as an Excel file |
+
+What it takes:
+
+1. **Readers for the three platforms.** With a key where there is an interface. For SocialBuddy with a file from its maker,
+   or else by reading the pages that the owner may see, slowly and only once.
+2. **What these networks use and Collective still lacks:** circles that repeat every week and have a room for sound and
+   video, a chat for a whole group, boards, badges and labels for people, plans with prices, menus and pages of one's own.
+3. **People.** Names, pictures and what they have written come along. Passwords, private messages and payments do not;
+   everybody chooses a new password by letter. No letter leaves before the owner says so.
+4. **Addresses.** Two of the networks can be reached at two addresses each, which show the same site: both count as one
+   source, so that nothing arrives twice. etcmd.net and soulcords.net are domains of their own: they can point here
+   afterwards, and every old address leads to its new page. The other two addresses belong to the platforms; there, a note with a link stays behind.
+5. **Order.** First a rehearsal in an empty network at a test address, counted and compared piece by piece. A second run
+   takes only what is new since then. The old networks are only read, never changed, until their owner closes them.
+6. **One or four.** They can become four spaces of one network, or four networks that know each other. The rehearsal shows
+   both, and the owner decides.
+
 ## 9. Earning money
 
 | | |
@@ -229,7 +259,7 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Moving a whole network, with memberships, likes and settings; choosing the new edition in the installer
+1. Albums, folders and projects attached to everything; choosing the new edition in the installer
 2. The builder: modules, areas, parts, the panel "how it is found", and the query builder as its source of data
 3. Files of any kind, and modes for code
 4. Queue, automations, API and webhooks
@@ -237,5 +267,6 @@ Card payments always need a company that is licensed for them. Points and paymen
 6. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
 7. Money, updates, several networks, assistant, tools on demand
 8. Documentation for members, owners and builders; translations
+9. The last test: four living networks move in
 
 The numbers in brackets are those of the list of tasks used while building.

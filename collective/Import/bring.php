@@ -10,6 +10,7 @@ namespace Collective;
  *     [make('import')->bring([[file_called('# A', 'a.md')->path, 'a.md']])->open()->names(), $import->called]  →  [['a.md'], 'a.md …']
  */
 return function (Import $import, array $files): Import {
+    if (! $import->stage) { $import->clear(); } // a network that was here before may have left something under the same number
     $folder = $import->folder();
     $import->archive = $import->places = null;
     if (count($files) === 1) {

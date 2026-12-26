@@ -12,16 +12,18 @@ namespace Collective;
  */
 return function (Archive $files, array $about = []): array {
     $columns = [];
-    foreach (Sheet::rows($files, (int) ($about['sheet'] ?? 0)) as $n => $row) {
+    foreach (Formats::get('table')->rows($files, $about) as $n => $row) {
         if ($n === 0) { foreach ($row as $title) { $columns[] = ['title' => trim((string) $title), 'examples' => [], 'field' => '']; } continue; }
         foreach ($columns as $c => $column) { $value = trim((string) ($row[$c] ?? '')); if ($value !== '' && count($column['examples']) < 3) { $columns[$c]['examples'][] = Text::excerpt($value, 80); } }
         if ($n > 30) { break; }
     }
-    $words = Formats::get('table')->words((string) ($about['kind'] ?? 'article'));
+    $words = Formats::get('table')->words(...Formats::get('table')->kinds($files, $about));
     $used = [];
     foreach ($columns as $c => $column) {
         $name = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($column['title'])));
         $field = $words[$name] ?? $words[str_replace(' ', '', $name)] ?? '';
+        // "Where" can be a choice, or an address
+        if ($field !== '' && $column['examples'] && ($asked = Field::asked((string) ($about['kind'] ?? 'article'))[$field] ?? null) && $asked->type()->is('choice') && ! $asked->grows && ! array_filter($column['examples'], static function ($example) use ($asked) { try { return $asked->read($example) !== null; } catch (Problem) { return false; } })) { $field = $field === 'where' ? 'spot' : ''; }
         if ($field !== '' && ! isset($used[$field])) { $columns[$c]['field'] = $field; $used[$field] = true; }
     }
     return $columns;

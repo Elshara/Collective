@@ -13,7 +13,7 @@ namespace Collective;
 return function (Export $export, Thing $thing, array $about): bool {
     [$html, $csv, $json] = [Formats::get('html'), Formats::get('csv'), Formats::get('json')];
     $page = Export::page($thing->word());
-    if (! isset($export->grows['collective.json'])) { $export->add('collective.json', $json->begin($about)); }
+    if (! isset($export->grows['collective.json'])) { $export->add('collective.json', $export->local($json->begin($about))); }
     $export->add('collective.json', $export->local($json->item($thing, $about)));
     if (! isset($export->grows["$page.html"])) {
         $export->add("$page.html", $html->begin(['title' => t((string) $thing->word()->plural), 'about' => $about['title'], 'style' => 'style.css', 'back' => $about['title']] + $about));

@@ -16,7 +16,10 @@ return function (Import $import, array $file, string $base = '', string $from = 
     $alt = trim((string) ($file['alt'] ?? '')) === '' ? [] : ['alt' => mb_substr(trim((string) $file['alt']), 0, 1500)];
     $where = isset($file['part']) ? ['part' => $file['part']] : $import->address((string) ($file['source'] ?? ''), $base, $from);
     $key = $where ? key($where) . ' ' . reset($where) : '';
-    if (isset($import->taken[$key])) { return $alt + $import->taken[$key]; }
+    // The same picture can be there twice, under different names
+    $ending = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $called = $ending !== '' && isset(Files::TYPES[$ending]) ? ['name' => mb_substr(Input::clean((string) $file['name']), 0, 150)] : [];
+    if (isset($import->taken[$key])) { return $alt + $called + $import->taken[$key]; }
     if ($key !== '' && array_key_exists($key, (array) $import->taken)) { return null; }
     $person = $import->author();
     $name = (string) ($file['name'] ?? '') ?: rawurldecode(basename((string) parse_url($where['web'] ?? '', PHP_URL_PATH)) ?: basename((string) ($where['file'] ?? $where['was'] ?? '')));
@@ -41,5 +44,5 @@ return function (Import $import, array $file, string $base = '', string $from = 
         $import->remark($name !== '' ? $name : (string) ($file['source'] ?? ''), $problem->getMessage());
     } finally { if (preg_match('~/(open|out)-[^/]+$~', $path)) { @unlink($path); } }
     $import->taken[$key] = $kept;
-    return $kept === null ? null : $alt + $kept;
+    return $kept === null ? null : $alt + $called + $kept;
 };

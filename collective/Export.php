@@ -19,7 +19,17 @@ namespace Collective;
 final class Export extends Work {
 
     /** First the list of all things, then one after the other, then the package */
-    const PASSES = ['collect', 'fill', 'close'];
+    const PASSES = ['collect', 'fill', 'tie', 'close'];
+
+    /** What is written about things and people besides their record, for another network of this kind */
+    const OF_THINGS = ['allows', 'pinned', 'locked', 'featured', 'verified', 'edited', 'accepted', 'solution', 'position', 'who', 'look', 'rules', 'sources', 'why', 'until'];
+    const OF_PEOPLE = ['role', 'groups', 'notices', 'mail', 'ways', 'time_zone', 'currency', 'reading', 'look', 'quiet', 'hidden', 'alone', 'digest', 'verified', 'allows', 'why', 'until'];
+
+    /** Connections that move along. What somebody has reported, or how far they have read, stays */
+    const LINKS = ['likes', 'saves', 'follows', 'hears', 'member', 'asks', 'invites', 'shares', 'mentions', 'voted', 'attends', 'rates', 'writes', 'blocks', 'mutes', 'silences', 'bought', 'supports', 'solved', 'finished'];
+
+    /** Of these, others are not told; they only move with the whole network */
+    const PRIVATE_LINKS = ['saves', 'hears', 'asks', 'blocks', 'mutes', 'silences', 'bought'];
 
     /** Kinds that nobody takes along: they are about the network, or hold keys for other places */
     const LEFT = ['import', 'export', 'outlet', 'tag', 'chat'];

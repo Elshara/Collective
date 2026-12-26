@@ -16,7 +16,7 @@ return function (Import $import, array $options): Import {
     $import->pass = $isOther || $import->pass === 'unpack' ? 'unpack' : 'build';
     if ($isOther) { foreach (['found', 'examples', 'people', 'spots', 'from', 'to', 'total'] as $name) { $import->$name = null; } }
     if ($import->pass === 'build' && ! is_file($import->folder() . '/records')) { $import->pass = 'unpack'; foreach (['found', 'examples', 'people', 'spots', 'from', 'to', 'total'] as $name) { $import->$name = null; } } // cleared in the meantime
-    foreach (['at', 'done', 'counts', 'remarks', 'troubles', 'round', 'joined', 'finished', 'error'] as $name) { $import->$name = null; }
+    foreach (['at', 'done', 'counts', 'remarks', 'troubles', 'round', 'joined', 'isLast', 'finished', 'error'] as $name) { $import->$name = null; }
     $import->began = time();
     $import->stage = 'running';
     return $import->save();

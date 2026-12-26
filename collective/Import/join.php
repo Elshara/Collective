@@ -12,11 +12,19 @@ namespace Collective;
  *     $import->at = 0;
  *     [$import->join(microtime(true) + 5), $import->counts]  →  [true, ['waits' => 0, 'made' => 3, 'left' => 1]]
  *     $import->earlier('3')->parent === $import->earlier('2')->id  →  true
+ *     $lines = ['{"id":"1","kind":"post","text":"A"}', '{"id":"2","kind":"comment","about":"1","root":"1","text":"B","person":{"title":"Ben"}}', '{"id":"3","kind":"comment","about":"2","root":"1","text":"C"}'];
+ *     $other = make('import', ['format' => 'rss', 'site' => 'old.example', 'total' => 3, 'options' => ['kinds' => ['post' => 'post', 'comment' => 'comment']]]);
+ *     file_put_contents($other->folder() . '/records', implode("\n", $lines) . "\n");
+ *     $other->build(microtime(true) + 5);
+ *     $other->at = 0;
+ *     [$other->join(microtime(true) + 5), $other->counts, $other->earlier('3')->parent === $other->earlier('1')->id]  →  [true, ['made' => 2, 'left' => 1, 'waits' => 0], true]
  */
 return function (Import $import, float $end): bool {
     $waits = (int) ($import->counts['waits'] ?? 0);
     $hasAlbums = (bool) array_intersect(array_keys((array) $import->found), ['album', 'collection', 'course']);
-    if (! $waits && ! $hasAlbums) { return true; }
+    $isCopy = $import->format === 'json';
+    $isLast = (bool) $import->isLast;
+    if (! $waits && ! $hasAlbums && ! $isCopy) { return true; }
     while (true) {
         foreach ($import->records((int) $import->at) as $at => $record) {
             if (! empty($record['holds']) && ! $import->round) {
@@ -29,19 +37,23 @@ return function (Import $import, float $end): bool {
                 }
                 if ($holder) { $import->touched[$holder->id] = true; }
             }
+            // What points to something that came later can find it now
+            if ($isCopy && ! $import->round && (isset($record['more']['solution']) || isset($record['values']) || isset($record['shared']))) { $import->settle($record); }
             if ($record['kind'] === 'comment' && ($import->counts['waits'] ?? 0) > 0 && ! $import->earlier((string) $record['id'])) {
-                $what = $import->take($record);
-                if ($what !== 'waits') { $import->count('waits', -1); $import->count($what); $import->joined = (int) $import->joined + 1; }
+                $what = $import->take($record + ['isLast' => $isLast]);
+                // Those that are left out have been counted before, or are counted at the end
+                if (! in_array($what, ['waits', 'left'], true)) { $import->count('waits', -1); $import->count($what); $import->joined = (int) $import->joined + 1; }
             }
             $import->at = $at;
             if (microtime(true) > $end) { return false; }
         }
         $import->at = 0;
         $import->round = (int) $import->round + 1;
-        if (! $import->joined || ! ($import->counts['waits'] ?? 0)) { break; }
+        if (! ($import->counts['waits'] ?? 0) || $isLast && ! $import->joined) { break; }
+        if (! $import->joined) { $import->isLast = $isLast = true; }
         $import->joined = 0;
     }
-    // What is left answers something that is not in the archive
+    // What is left answers something that is not in the archive: a comment by somebody else, or a thing
     if ($waits = (int) ($import->counts['waits'] ?? 0)) { $import->count('waits', -$waits); $import->count('left', $waits); }
     return true;
 };

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Atom (RFC 4287), which nearly every feed reader and many networks understand. */
-return ['title' => 'Atom', 'about' => 'For feed readers and other networks', 'icon' => 'rss', 'ending' => 'atom', 'type' => 'application/atom+xml; charset=utf-8', 'for' => ['feed', 'export', 'import'], 'order' => 10, 'takes' => 'The entries of a blog; copies of blogs at Blogger with pages and comments',
+return ['title' => 'Atom', 'about' => 'For feed readers and other networks', 'icon' => 'rss', 'ending' => 'atom', 'type' => 'application/atom+xml; charset=utf-8', 'for' => ['feed', 'export', 'import'], 'without' => ['person'], 'order' => 10, 'takes' => 'The entries of a blog; copies of blogs at Blogger with pages and comments',
     'how' => ['At Blogger: open the settings of the blog, then “Back up content”.', 'Choose the file here.'],
     'begin' => static function (array $about): string {
         $x = Format::named('xml');

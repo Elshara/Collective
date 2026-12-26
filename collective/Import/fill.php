@@ -36,7 +36,16 @@ return function (Import $import, string $kind, array $record): array {
     foreach ((array) $record['values'] as $name => $value) {
         $field = $fields[$name] ?? null;
         if (! $field || $isEmpty($value)) { continue; }
-        if ($field->type()->is('files')) { foreach (is_array($value) ? $value : preg_split('/[\s,]+(?=https?:)/', (string) $value) as $one) { $files[] = (is_array($one) ? $one : ['source' => $one]) + ['field' => $name]; } continue; }
+        // Numbers of other things mean the things that have come along
+        if ($field->type()->is('thing') && ($import->format === 'json' || preg_match('~^https?://~', (string) (is_array($value) ? reset($value) : $value)))) {
+            $known = array_values(array_filter(array_map(static fn ($id) => is_scalar($id) ? $import->earlier((string) $id)?->id : null, (array) $value)));
+            if ($known) { $values[$name] = is_array($value) ? $known : $known[0]; }
+            continue;
+        }
+        if ($field->type()->is('files')) {
+            foreach (Import::sources($value) as $one) { $files[] = $one + ['field' => $name]; }
+            continue;
+        }
         try { $values[$name] = $field->type()->is('rich') ? $import->text(['text' => (string) $value] + $record) : $field->read($value); }
         catch (Problem $problem) { $import->remark($title !== '' ? $title : (string) ($record['id'] ?? ''), t((string) $field->title) . ': ' . $problem->getMessage()); }
     }
@@ -63,6 +72,16 @@ return function (Import $import, string $kind, array $record): array {
         elseif ($text === '') { $text = (string) Html::p(Text::plain((string) $record['summary'])); }
     }
     if ($text . $rest !== '' && isset($fields['text'])) { $values['text'] = Markup::clean($text . $rest); }
+    // A picture that has a field of its own may stand in the text; and pictures at the end of a post are its gallery
+    foreach ($fields as $name => $field) {
+        if (! $field->required || ! $field->type()->is('files') || ! $isEmpty($values[$name] ?? null) || $isEmpty($values['text'] ?? null) || ! $field->applies($values + ['from' => 'file'])) { continue; }
+        if ($found = $import->lift((string) $values['text'], (string) $field->accept)) { [$values[$name], $values['text']] = $field->many ? [[$found[0]], $found[1]] : $found; }
+    }
+    if (isset($fields['files'], $fields['title']) && ! $fields['title']->required && $isEmpty($values['files'] ?? null)) {
+        $gallery = [];
+        while (count($gallery) < (int) ($fields['files']->most ?: 20) && ($found = $import->lift((string) ($values['text'] ?? ''), 'image/*', true))) { array_unshift($gallery, $found[0]); $values['text'] = $found[1]; }
+        if ($gallery) { $values['files'] = $gallery; }
+    }
     if (isset($fields['title'])) {
         if ($title === '' && $fields['title']->required) { $title = Text::excerpt($text, 80) ?: ucfirst(strtr(pathinfo((string) ($record['files'][0]['name'] ?? basename((string) ($record['files'][0]['source'] ?? ''))), PATHINFO_FILENAME), '-_', '  ')) ?: ($values['web'] ?? t('Without a title')); }
         $values['title'] = $title;
@@ -75,7 +94,8 @@ return function (Import $import, string $kind, array $record): array {
         if (! $isEmpty($values[$name] ?? null)) { continue; }
         if ($name === 'text' && ! $isEmpty($values['title'] ?? null)) { continue; } // a title alone is little, but not nothing
         if ($field->required) { throw new Problem(t('Something is missing: {field}', ['field' => t((string) $field->title)])); }
-        if ($field->default !== null) { $values[$name] = $field->default; }
+        // What another network of this kind does not mention was not set there
+        if ($field->default !== null && $import->format !== 'json') { $values[$name] = $field->default; }
         elseif ($field->needs && ! array_filter((array) $field->needs, static fn ($other) => ! $isEmpty($values[$other] ?? null))) { throw new Problem(t('There is nothing in it.')); }
     }
     return array_filter($values, static fn ($value) => ! $isEmpty($value));

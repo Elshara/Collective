@@ -21,7 +21,7 @@ return function (Thing $thing, ?Person $person = null): array {
     $card = static fn (?Thing $one) => $one && $one->id ? array_filter(['id' => $one->id, 'kind' => $one->kind, 'name' => $one->name, 'title' => $one->headline(), 'url' => $one->url(true), 'picture' => $full($one->picture)], static fn ($value) => $value !== '') : null;
     $values = [];
     foreach (Field::all($thing->kind) as $name => $field) {
-        if ($field->column && isset(Thing::COLUMNS[$name]) || $name === 'tags') { continue; }
+        if ($field->column && isset(Thing::COLUMNS[$name]) || $name === 'tags' || $field->inner) { continue; }
         $value = $thing->$name;
         if ($value === null || $value === '' || $value === [] || ! Field::visible($field, $thing, $person)) { continue; }
         $values[$name] = $full($value);

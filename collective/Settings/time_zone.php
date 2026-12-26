@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Time zone', 'type' => 'choice', 'order' => 5, 'default' => 'UTC'];
+return ['title' => 'Time zone', 'type' => 'zone', 'order' => 5, 'default' => 'UTC'];

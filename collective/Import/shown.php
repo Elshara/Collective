@@ -35,9 +35,10 @@ return function (Import $import, Page $page): Html {
                 $kinds = array_diff_key(Import::kinds($person), ['comment' => 0]);
                 $kind = Import::rowKind($import, $chosen);
                 $sheets = Sheet::names($import->open());
+                $sheet = Formats::get('table')->sheet($import->open(), ['sheet' => $chosen['sheet'] ?? $import->options['sheet'] ?? null]);
                 $parts[] = Html::form(['method' => 'get', 'action' => $import->url(), 'class' => 'card row import-rows'], isset($page->query['anew']) ? Html::input(['type' => 'hidden', 'name' => 'anew', 'value' => 1]) : null,
                     Html::label(['class' => 'grow'], t('What is in each line?'), Html::select(['name' => 'kind'], array_map(static fn ($name, $title) => Html::option($title, ['value' => $name, 'selected' => $name === $kind]), array_keys($kinds), $kinds))),
-                    count($sheets) > 1 ? Html::label(['class' => 'grow'], t('Which table?'), Html::select(['name' => 'sheet'], array_map(static fn ($n, $title) => Html::option($title, ['value' => (string) $n, 'selected' => (string) $n === (string) ($chosen['sheet'] ?? $import->options['sheet'] ?? 0)]), array_keys($sheets), $sheets))) : null,
+                    count($sheets) > 1 ? Html::label(['class' => 'grow'], t('Which table?'), Html::select(['name' => 'sheet'], array_map(static fn ($n, $title) => Html::option($title, ['value' => (string) $n, 'selected' => $n === $sheet]), [-1, ...array_keys($sheets)], [t('All of them'), ...$sheets]))) : null,
                     Html::button(t('Show the columns')));
                 $chosen['kind'] = $kind;
             }

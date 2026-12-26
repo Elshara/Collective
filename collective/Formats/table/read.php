@@ -13,12 +13,14 @@ return function (Archive $files, array $about = []): \Generator {
     $kind = (string) ($about['kind'] ?? 'article');
     $columns = $about['columns'] ?? array_column(Formats::get('table')->columns($files, ['kind' => $kind] + $about), 'field');
     $time = static fn (string $text): ?int => preg_match('/^\d{9,10}$/', $text) ? (int) $text : (preg_match('/^(\d{1,2})\.(\d{1,2})\.(\d{4})(.*)$/', $text, $part) ? Time::read(sprintf('%s-%02d-%02d%s', $part[3], $part[2], $part[1], $part[4])) : Time::read($text));
-    foreach (Sheet::rows($files, (int) ($about['sheet'] ?? 0)) as $n => $row) {
+    foreach (Formats::get('table')->rows($files, $about) as $n => $row) {
         if ($n === 0) { continue; }
         $one = ['kind' => $kind, 'format' => 'guess', 'values' => []];
         foreach ($columns as $c => $name) {
             $value = trim((string) ($row[$c] ?? ''));
             if ($name === '' || $name === null || $value === '') { continue; }
+            // What a cell cannot hold otherwise is written like in a program
+            if (in_array($value[0], ['{', '['], true) && is_array($list = json_decode($value, true))) { if (! str_contains($name, '.')) { $one['values'][$name] = $list; } continue; }
             [$first, $part] = explode('.', $name, 2) + [1 => ''];
             if ($first === 'values') { $one['values'][$part] = $value; }
             elseif ($first === 'person') { $one['person'][$part] = $value; }
@@ -27,7 +29,10 @@ return function (Archive $files, array $about = []): \Generator {
             elseif ($first === 'files') { foreach (preg_split('/[\s,;]+(?=https?:|$)/', $value) as $address) { if ($address !== '') { $one['files'][] = ['source' => $address]; } } }
             elseif ($first === 'state') { $one['state'] = in_array(mb_strtolower($value), ['draft', 'private', 'pending', 'entwurf', 'unpublished', 'hidden', '0', 'no', 'false'], true) ? 'draft' : 'public'; }
             elseif ($first === 'kind') { $one['kind'] = Kinds::exists($value) ? $value : $kind; }
-            elseif (in_array($first, ['id', 'url', 'title', 'text', 'summary', 'language', 'place', 'cover', 'name', 'email'], true) && $part === '') { $one[$first] = $value; }
+            elseif ($first === 'audience') { $one['audience'] = $one['values']['audience'] = $value; }
+            elseif ($first === 'about') { $one['about'] = preg_match('~#thing-(\d+)$~D', $value, $match) ? $match[1] : $value; }
+            elseif ($first === 'more') { $one['more'][$part] = is_numeric($value) ? $value + 0 : $value; }
+            elseif (in_array($first, ['id', 'url', 'title', 'text', 'summary', 'language', 'place', 'inside', 'cover', 'name', 'email'], true) && $part === '') { $one[$first] = $value; }
             elseif ($part !== '') { $one['values'][$first][$part] = $value; }
             else { $one['values'][$first] = $value; }
         }

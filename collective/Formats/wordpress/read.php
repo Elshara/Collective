@@ -40,7 +40,7 @@ return function (Archive $files): \Generator {
             foreach ($wp->comment as $comment) {
                 if ((string) $comment->comment_approved !== '1' || in_array((string) $comment->comment_type, ['pingback', 'trackback', 'order_note'], true)) { continue; }
                 $login = (string) $comment->comment_author;
-                yield ['id' => 'comment-' . (int) $comment->comment_id, 'kind' => 'comment', 'about' => (int) $comment->comment_parent ? 'comment-' . (int) $comment->comment_parent : "$id", 'text' => $word->text((string) $comment->comment_content), 'published' => strtotime((string) $comment->comment_date_gmt . ' UTC') ?: $time,
+                yield ['id' => 'comment-' . (int) $comment->comment_id, 'kind' => 'comment', 'root' => "$id", 'about' => (int) $comment->comment_parent ? 'comment-' . (int) $comment->comment_parent : "$id", 'text' => $word->text((string) $comment->comment_content), 'published' => strtotime((string) $comment->comment_date_gmt . ' UTC') ?: $time,
                     'person' => array_filter(['title' => $login, 'email' => (string) $comment->comment_author_email, 'url' => (string) $comment->comment_author_url, 'name' => (int) $comment->comment_user_id ? array_search((string) $comment->comment_author_email, array_column($people, 'email', 'name'), true) ?: '' : ''])];
             }
         }

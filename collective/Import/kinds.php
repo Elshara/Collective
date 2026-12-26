@@ -13,6 +13,12 @@ return static function (Person $person): array {
     foreach (Kind::used() as $name => $kind) { if ($person->may('publish', Thing::make($name, [], $person))) { $kinds[$name] = t((string) $kind->plural); } }
     $kinds['comment'] = t((string) Kinds::get('comment')->plural);
     if ($person->may('publish', Thing::make('space', [], $person))) { $kinds['space'] = t('Spaces'); }
-    if (in_array('administrator', $person->rank(), true)) { $kinds['person'] = t('Members'); }
+    $kinds['profile'] = t('Take it over, where mine is empty');
+    if (in_array('administrator', $person->rank(), true)) {
+        $kinds['person'] = t('Members');
+        $kinds['link'] = t('Take over');
+        foreach (Words::KINDS as $name) { $kinds[$name] = t((string) Kinds::get($name)->plural); }
+    }
+    if (in_array('owner', $person->rank(), true)) { $kinds['settings'] = t('Take over'); }
     return $kinds;
 };

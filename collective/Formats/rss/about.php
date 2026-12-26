@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** RSS 2.0. With recordings in it, it is a podcast that every podcast program and directory accepts. */
-return ['title' => 'RSS', 'about' => 'For feed readers; with recordings in it, a podcast', 'icon' => 'rss', 'ending' => 'rss', 'type' => 'application/rss+xml; charset=utf-8', 'for' => ['feed', 'export', 'import'], 'order' => 11, 'takes' => 'The entries of a blog, a news website or a podcast',
+return ['title' => 'RSS', 'about' => 'For feed readers; with recordings in it, a podcast', 'icon' => 'rss', 'ending' => 'rss', 'type' => 'application/rss+xml; charset=utf-8', 'for' => ['feed', 'export', 'import'], 'without' => ['person'], 'order' => 11, 'takes' => 'The entries of a blog, a news website or a podcast',
     'begin' => static function (array $about): string {
         $x = Format::named('xml');
         $picture = $about['picture'] ?? '';

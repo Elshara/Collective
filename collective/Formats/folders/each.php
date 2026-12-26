@@ -12,9 +12,12 @@ namespace Collective;
 return function (Export $export, Thing $thing, array $about): bool {
     if (! empty($about['isAnswer'])) { return true; } // it stands under its thing already
     $text = Formats::get('markdown')->item($thing, ['n' => 0, 'single' => ! empty($about['answers']) && ! $thing->parent] + $about);
-    [$head, $body] = array_pad(explode("\n---\n", $text, 2), 2, ''); // the address in the facts at the top stays as it is
-    $text = $head . "\n---\n" . $export->local($export->links($body, static fn (Thing $other) => '../' . Formats::get('folders')->name($other)), '../');
-    if ($thing->parent) { $export->add($thing->kind === 'message' ? 'messages.md' : 'comments.md', str_replace('](../', '](', $text) . "\n\n"); return true; }
+    [$head, $body] = array_pad(explode("\n---\n", $text, 2), 2, '');
+    $up = $thing->parent ? '' : '../'; // comments stand together in a file at the top
+    $here = static fn (string $text) => $export->local($export->links($text, static fn (Thing $other) => $up . Formats::get('folders')->name($other)), $up);
+    // The address in the facts at the top stays as it is
+    $text = implode("\n", array_map(static fn ($line) => str_starts_with($line, 'url: ') ? $line : $here($line), explode("\n", $head))) . "\n---\n" . $here($body);
+    if ($thing->parent) { $export->add($thing->kind === 'message' ? 'messages.md' : 'comments.md', "$text\n\n"); return true; }
     $name = Formats::get('folders')->name($thing);
     // Two things can have the same title on the same day
     $export->used ??= array_flip(explode("\n", $export->part('.names')));

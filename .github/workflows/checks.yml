@@ -43,8 +43,16 @@ jobs:
         run: php test/runtime/run.php
       - name: Examples on SQLite
         run: php test/words.php
+      - name: Moving a network, on SQLite
+        run: php test/move.php
       - name: Examples on MariaDB
         run: php test/words.php
+        env:
+          TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=site;charset=utf8mb4
+          TEST_USER: site
+          TEST_PASSWORD: sitepw
+      - name: Moving a network, on MariaDB
+        run: php test/move.php
         env:
           TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=site;charset=utf8mb4
           TEST_USER: site
