@@ -18,5 +18,5 @@ return ['title' => 'Welcome', 'frame' => 'alone', 'who' => ['member'], 'show' =>
         return Html::join([$found ? Html::div(['class' => 'cards'], array_map(static fn ($id) => Idea::portrait(Idea::get($id)), array_keys($found))) : Html::section(['class' => 'card empty'], Icon::show('user'), Html::p(t('You are one of the first. Invite others!')), Html::a(t('Invite'), ['href' => '/do/invite_friends', 'class' => 'button'])), $next(4, t('Done'))]);
     }
     $page->title = t('Welcome, {name}', ['name' => $person->title]);
-    return Html::join([Html::p(t('Tell the others a little about yourself. All of it is up to you, and you can change it at any time.')), Action::form(Actions::get('introduce'), [], [], [], ['more' => Html::a(t('Later'), ['href' => '/welcome?step=2', 'class' => 'button plain'])])]);
+    return Html::join([Html::p(t('Tell the others a little about yourself. All of it is up to you, and you can change it at any time.')), Action::form(Actions::get('introduce'), [], is_string($page->query['tags'] ?? null) ? ['tags' => Text::tags($page->query['tags']) ?: [mb_substr($page->query['tags'], 0, 60)]] : [], [], ['more' => Html::a(t('Later'), ['href' => '/welcome?step=2', 'class' => 'button plain'])])]);
 }];

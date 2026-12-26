@@ -42,6 +42,12 @@ function world(): array {
     $lesson = make('lesson', ['title' => 'Pots', 'text' => '<p>Large ones.</p>', 'place' => $course->id, 'position' => 1], $ada);
     $product = make('product', ['title' => 'Cuttings', 'text' => '<p>Fresh</p>', 'price' => ['amount' => '5.50', 'currency' => 'EUR'], 'deal' => 'sell'], $ben);
     $recipe = make('recipe', ['title' => 'Rose jam', 'text' => '<p>Stir.</p>', 'minutes' => 40, 'steps' => ['Pick', 'Cook']], $ada);
+    $sentence = make('sentence', ['title' => '', 'text' => '<p>I grow {{what: roses | moss | …}} with {{who}} in ___.</p>'], $ada);
+    Person::current($ada);
+    $own = Action::run('fill_in', $sentence, ['said' => ['what' => 'roses', 'who' => '@ben', '3' => $photos[0]->url()]], $ada)->made;
+    Person::current($ben);
+    $filled = Action::run('fill_in', $sentence, ['said' => ['what' => 'daisies', 'who' => '@cora', '3' => $photos[0]->url()]], $ben)->made;
+    Person::current(null);
     $shared = make('post', ['title' => '', 'text' => '<p>Read this</p>', 'shared' => $article->id], $ben);
     $secret = make('post', ['title' => 'Only for followers', 'audience' => 'followers'], $ada);
     $invited = make('post', ['title' => 'Only for Ben', 'audience' => 'people'], $ada);
@@ -53,7 +59,7 @@ function world(): array {
     Idea::keep($question, 'solution', $solution->id);
     Idea::keep($solution, 'accepted', true);
     foreach ([$article, $post] as $idea) { $idea->text = Markup::clean($idea->text); $idea->save(); }
-    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'product', 'recipe', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
+    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
     foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $idea) { $idea->recount(); }
     return $all;
 }

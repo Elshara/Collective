@@ -11,6 +11,6 @@ return ['title' => 'Formatted text', 'isData' => true, 'starts' => false, 'show'
         $from === 'pasted' || $from === 'exact' => Markup::pasted($text, $from === 'exact'),
         default => Markup::clean(Markup::html($text, $from === 'auto' ? Markup::guess($text) : $from)),
     };
-    if (isset($_POST['shows'])) { return ['text' => Markup::shown($html)]; }
+    if (isset($_POST['shows'])) { return ['text' => Markup::shown(Sentence::shown($html))]; }
     return ['text' => match ($to) { 'markdown', 'bbcode' => Markup::written($html, $to), 'plain' => Markup::written($html, 'plain'), default => $html }];
 }];

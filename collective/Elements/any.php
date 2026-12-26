@@ -11,7 +11,7 @@ return ['title' => 'Element', 'group' => 'other',
     ],
     // Classes that have a look in every text. Others get the sign "t-" in front, so that they cannot make a text look like a part of
     // the page, such as the field for the password; rules in <style> find them all the same
-    'classes' => ['align-left', 'align-right', 'align-center', 'align-wide', 'left', 'right', 'center', 'lead', 'drop-cap', 'box', 'tip', 'info', 'warn', 'danger', 'columns', 'two', 'three', 'four', 'side', 'button', 'round', 'shadow', 'framed', 'checklist',
+    'classes' => ['align-left', 'align-right', 'align-center', 'align-wide', 'left', 'right', 'center', 'lead', 'drop-cap', 'box', 'tip', 'info', 'warn', 'danger', 'columns', 'two', 'three', 'four', 'side', 'button', 'filled', 'round', 'shadow', 'framed', 'checklist',
         'spoiler', 'notes', 'note-back', 'contents', 'gallery', 'cards', 'card', 'page-break', 'more', 'chart', 'bars', 'lines', 'pie', 'striped', 'sortable', 'narrow', 'stars', 'dots', 'thick', 'marquee', 'blink', 'one-line', 'timeline', 'steps', 'no-marks', 'big-quote',
         'mention', 'hashtag', 'embed', 'program', 'sound', 'file', 'math', 'h-card', 'u-url', 'u-photo', 'invisible', 'ellipsis', 'collective_embed', 'yui-img'],
     // Properties for the look. A text cannot leave its place on the page, so it may move and animate ideas inside of it. The last

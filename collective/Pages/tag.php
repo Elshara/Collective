@@ -31,5 +31,6 @@ return ['title' => 'Tag', 'inner' => true, 'keep' => 60, 'view' => static functi
         Html::section(['class' => 'card', 'data-idea' => $tag->id ?: null], Html::div(['class' => 'row'], Html::h1("#$tag->title", ['class' => 'grow']), $tag->id ? [$tag->together(), $tag->menu()] : null),
             Html::p(['class' => 'muted'], Text::count($tag->members, 'One idea', '{n} ideas'), $tag->followers ? ' · ' . Text::count($tag->followers, 'One follower', '{n} followers') : null),
             $tag->text === '' ? null : Html::div(['class' => 'prose'], Html::raw(Markup::shown($tag->text, $tag))), Page::tabs($page)),
+        $view->page === 1 && ! $page->rest ? [Home::meet($tag->title), Sentence::crossings($tag->name)] : null,
         $view->show()]);
 }];

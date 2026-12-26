@@ -21,6 +21,8 @@ return function (string $text, object $state): string {
     $keep = static function (string $html) use (&$kept): string { $kept[] = $html; return "\x02" . (count($kept) - 1) . "\x03"; };
     $text = str_replace(["\x02", "\x03"], '', $text);
     $text = preg_replace_callback('/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/s', static fn ($match) => $keep('<code>' . htmlspecialchars(preg_replace('/^ (.*\S.*) $/s', '$1', strtr($match[2], "\n", ' ')), ENT_NOQUOTES) . '</code>'), $text);
+    // Blanks to be filled in are no signs for bold or slanted letters
+    $text = preg_replace_callback('/\{\{[^{}<>\n]{0,500}\}\}|(?<![\w_\\\\])_{3,}(?![\w_])/u', static fn ($match) => $keep(htmlspecialchars($match[0], ENT_NOQUOTES)), $text);
     $text = preg_replace_callback('/(?<![\\\\$\w])\$(?=[^\s$])((?:\\\\.|[^$\\\\\n]){1,400}?)(?<=[^\s\\\\])\$(?![\d$])/', static fn ($match) => $keep(Markup::maths($match[1])), $text);
     $text = preg_replace_callback('/\\\\([!-\/:-@\[-`{-~])/', static fn ($match) => $keep(htmlspecialchars($match[1], ENT_NOQUOTES)), $text);
     $text = preg_replace_callback('/<(https?:\/\/[^\s<>]+)>/i', static fn ($match) => $keep('<a href="' . htmlspecialchars($match[1]) . '">' . htmlspecialchars($match[1]) . '</a>'), $text);

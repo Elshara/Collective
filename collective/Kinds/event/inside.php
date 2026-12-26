@@ -19,7 +19,7 @@ return function (Idea $event, bool $isWhole = false): Html {
     $coming = (int) ($counts['yes'] ?? 0);
     $free = $event->seats ? max(0, (int) $event->seats - $coming) : null;
     $choices = ['yes' => [$mine === 'waits' ? t('On the waiting list') : t('I will come'), 'check'], 'maybe' => [t('Maybe'), 'help-circle'], 'no' => [t('I cannot come'), 'close']];
-    $form = ! Action::fits(Actions::get('attend'), $event, $person) ? null : Html::form(['method' => 'post', 'action' => '/do/attend', 'data-does' => 'act', 'class' => 'switch-row'], Html::input(['type' => 'hidden', 'name' => 'about', 'value' => $event->id]), $number ? Html::input(['type' => 'hidden', 'name' => 'number', 'value' => $number]) : null,
+    $form = ! Action::fits(Actions::get('attend'), $event) && ! Action::begins(Actions::get('attend'), $event) ? null : Html::form(['method' => 'post', 'action' => '/do/attend', 'data-does' => 'act', 'class' => 'switch-row'], Html::input(['type' => 'hidden', 'name' => 'about', 'value' => $event->id]), $number ? Html::input(['type' => 'hidden', 'name' => 'number', 'value' => $number]) : null,
         array_map(static fn ($value, $choice) => Html::button(['name' => 'value', 'value' => $value, 'aria-pressed' => $mine === $value || $mine === 'waits' && $value === 'yes' ? 'true' : 'false'], Icon::show($choice[1]), Html::span($choice[0])), array_keys($choices), $choices));
     $text = $coming ? ($event->ends && $event->ends < time() ? Text::count($coming, 'One person was there', '{n} people were there') : Text::count($coming, 'One person comes', '{n} people come')) : '';
     $isListed = $kind->showsGuests($event, $person);

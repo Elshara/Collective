@@ -19,21 +19,10 @@ namespace Collective;
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
     $idea = Idea::make((string) ($values['kind'] ?? 'post'), [], $person);
-    $state = $values['state'] ?? 'public';
+    $state = (string) ($values['state'] ?? 'public');
     $when = (int) ($values['published'] ?? 0);
     unset($values['state'], $values['published']);
-    $idea->set($values);
-    if (! $person->may('publish', $idea)) { throw new Problem($person->id ? t('You are not allowed to post this.') : t('Please sign in first.'), '', $person->id ? 403 : 401); }
-    $holder = $idea->place ? Idea::get($idea->place) : null;
-    if ($holder && ! $person->may('fill', $holder)) { throw new Problem(t('You cannot post here.'), 'place', 403); }
-    if ($holder && ! $holder->takes($idea->kind)) { throw new Problem(t('“{place}” does not take this.', ['place' => $holder->headline(60)]), 'place'); }
-    if ($idea->audience === 'place' && ! Space::around($holder)) { throw new Problem(t('It is not in a space.'), 'audience'); }
-    $idea->state = $state === 'draft' ? 'draft' : ($when > time() ? 'scheduled' : 'public');
-    if ($when && ($when > time() || in_array('moderator', $person->rank(), true))) { $idea->published = $when; }
-    if ($idea->state !== 'draft' && ! $person->may('publish_directly', $idea)) { $idea->state = 'waiting'; $outcome->message = t('Thank you. It appears as soon as somebody has looked at it.'); }
-    $idea->save();
-    if ($idea->state !== 'draft') { $idea->mentions(); }
-    if ($idea->state === 'public' && $holder && ! $holder instanceof Space) { $holder->liven(); }
+    Idea::publish($idea->set($values), $person, $outcome, false, $state, $when);
     $outcome->go = $idea->url();
     return $idea;
 };

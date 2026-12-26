@@ -16,7 +16,7 @@ return function (string $html): string {
     $parts = preg_split('/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
     foreach ($parts as $n => $part) {
         if ($part === '') { continue; }
-        if ($part[0] === '<') { if (preg_match('@^<(/?)(a|code|pre|script|style|button|textarea|svg|math)\b@i', $part, $match)) { $inside = max(0, $inside + ($match[1] === '/' ? -1 : 1)); } continue; }
+        if ($part[0] === '<') { if (preg_match('@^<(/?)(a|code|pre|script|style|button|textarea|select|datalist|svg|math)\b@i', $part, $match)) { $inside = max(0, $inside + ($match[1] === '/' ? -1 : 1)); } continue; }
         if ($inside) { continue; }
         $part = preg_replace_callback('/(?<![\w\/&#@.])@([\p{L}\p{N}_][\p{L}\p{N}_.-]*(?:@[\w.-]+\.\w{2,})?)/u', static function ($match) {
             $name = rtrim($match[1], '.-');

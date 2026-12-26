@@ -14,7 +14,7 @@ the project; it is updated with every larger step.
 
 **Legend:** ✅ works and is tested · 🔨 begun, usable in part · 🧭 designed, not built yet
 
-Four rules hold for everything below:
+Five rules hold for everything below:
 
 * **Simple first, everything underneath.** Each page shows what most people need. "More" opens the rest in the same
   place, with the same lists, menus and forms everywhere.
@@ -25,6 +25,8 @@ Four rules hold for everything below:
   something has to be changed in two places, the foundation is wrong, not the feature.
 * **It runs by itself.** Updates, cleaning up, checks and repairs happen on their own, with a copy of what was before and
   a way back. The owner is asked only where there is a real decision to make.
+* **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
+  somebody came for. What is new shows itself where it is needed, once, and stays out of the way until then.
 
 ## The heart: everything is a module, and one builder changes them all
 
@@ -112,13 +114,43 @@ a sentence needs them. All of it is 🧭 (46); the base word is already the one 
   several at once: "Recipes with ingredients, a time and photos, that only members can add to." Nothing has to be
   answered but the first.
 
+### Every script and every sign
+
+Whatever can be written with a computer can be written here: ✅ all texts, titles, names and tags are stored as full
+Unicode, with emoji and with the scripts of today and of five thousand years ago. Still to come (48):
+
+* **Addresses keep their letters**, too. So far they use plain ones, and an address in many scripts is only a number.
+* **Every sign is its own.** Two different emoji, or two signs of an old script, must not count as the same name.
+
+* **It is found, sorted and told apart** in every script: words in languages that write without spaces, letters with and
+  without marks, signs that databases take for the same one unless one tells them otherwise.
+* **It can be read everywhere.** Fonts for scripts that devices rarely have come along from the network itself, only the
+  parts that a page needs, and only if somebody uses that script.
+* **In its own direction:** from right to left, and in columns from top to bottom, mixed in one sentence if need be.
+* **By the rules of each language:** many and few, he and she and they, the, a, order of words, quotation marks, numbers,
+  dates, calendars.
+* **Scripts of one's own.** Somebody who invents a script, or writes one that has no digital characters yet, brings a
+  font or pictures of the signs, and can use them like any other.
+* **Everything fits into a blank:** a letter, an emoji, a font, a picture, a sound, a film, a document, a program. It is
+  shown the way it is meant to be, and can become a part of what somebody builds.
+
 ## Living sentences
 
 A content management system asks people to think in types, fields, lists and templates. People think in sentences. So the
 builder is a sentence with blanks, and whoever fills in a blank has built something. The types, fields, lists and
-templates are still there, underneath, where the sentence stands on them. All of it is 🧭 (47), and it is the surface of
-everything in this plan: of the builder, the queries, the automations, the permissions, the settings, the guides and the
-assistant.
+templates are still there, underneath, where the sentence stands on them. It is the surface of everything in this plan:
+of the builder, the queries, the automations, the permissions, the settings, the guides and the assistant (47).
+
+| | |
+|---|---|
+| ✅ | Every text can have blanks: `___`, or with a question, answers to choose from, a unit: `{{how much: km}}`. The editor has a tool for it |
+| ✅ | Whoever fills in a blank has made an idea of their own. Blanks that stay open can be filled in by the next person |
+| ✅ | Answers are counted and added up; every word leads to those who have said it, and to the other sentences it stands in |
+| ✅ | Whoever has answered sees who said the same and who said something different, and is told when somebody says the same later |
+| ✅ | Answers that only the person who asks can read |
+| ✅ | Visitors begin first and join on the way: a blank, a comment, a vote, an invitation, a space, a person to follow |
+| 🔨 | An idea of any kind as an answer: a person, a photo, a list, another sentence (by its address so far) |
+| 🧭 | Everything below |
 
 | Somebody says | and it comes to life as |
 |---|---|
@@ -149,8 +181,143 @@ assistant.
 * **Progress that plays along.** What one does anyway lets something grow: a filled blank wakes a part, a finished
   sentence a page, several of them a place. The next step lights up by itself. There are no points to collect and nothing
   is lost by staying away.
+* **It speaks for itself.** Whoever listens to a page instead of looking at it, moves through it by lists: headings,
+  regions, links, buttons. A search engine reads the same lists. So every entry has a name of its own that says what it
+  is and what it is about, nothing stands there twice, and what one can do with something is one list that opens from it,
+  at every level. A test reads every page like this.
+* **The blank travels along.** A sentence that is shown on another website takes its blanks with it. Whoever finds it
+  there fills it in right there, and lands in the middle of the conversation here. Where nothing can be embedded, a link
+  opens the sentence at its first blank.
+* **Do first, join later.** Nobody has to sign up to begin: visitors fill in blanks, write a comment or choose an answer
+  at once. Only when they send it are they asked who they are, and what they have written is there afterwards.
 * **For every hand and eye.** Each blank is a real form field, so sentences work with a keyboard, with a screen reader,
   without JavaScript and on old phones; and by voice or prompt, because a sentence is already what one would say.
+
+### The grammar
+
+Every blank asks one of a few questions. What it asks says what can be put into it, how it is chosen, and what comes to
+life.
+
+| It asks | and takes | which then |
+|---|---|---|
+| **who** | a person, a role, a group, everybody, nobody, me | is asked, hears of it, can meet the others |
+| **what** | an idea of any kind, a file, a word | is there: read, played, looked at, held |
+| **which** | a condition, or several | keeps itself up to date |
+| **when** | a moment, a span, a rhythm, or something that happens | reminds, repeats, sets something going |
+| **where** | a place on the map, a space, an album, a page, a part of a page | holds it |
+| **why** | a reason, a goal, an ideal | connects those who share it |
+| **how** | an action with its settings, a display, an order | does it, shows it |
+| **how much** | a number, an amount, a share, a rating | adds up |
+
+Small words are the joints between the blanks. Each knows what it can join, and what usually follows it: *with, for, to,
+and, or, but not, of, by, as, in, into, out of, from, until, since, during, near, beside, through, than.*
+
+More is asked than anybody notices. It is answered by what people do, and can be changed at any time:
+
+| Question | Answered by |
+|---|---|
+| Direction: from whom to whom, into or out of what? | the action and its two ends |
+| Dimension: how large, how long, how many? | the space that it stands in, and what is in it |
+| Containment: in what is it, and what is in it? | the place where somebody makes it or puts it |
+| Capability: who can do that? | roles, spaces, and what the maker allows |
+| Potential: what could come next? | the blanks that are still open, and what others did here |
+| Definite or indefinite? | *this* photo · *a* photo that fits · *every* photo · ___, still open for whoever comes by |
+
+* **Stillness, movement, and what holds them together.** An idea rests: it is there, and one can look at it. A happening
+  moves: somebody shares it, answers it, brings it somewhere else. A connection holds two of them together, whether they
+  rest or move: *is in, belongs to, whenever, because of*. Everything can be seen as each of the three: a photo, all that
+  has happened to it, all that it is connected with. The foundation stores exactly these: ideas, history, links.
+* **Nothing is only one of the three.** A person, a photo, a list, a way of reacting: each can be the question, the answer
+  or the purpose. "Who wants to go for a walk with *Ada*?" "*Ada* is reading ___." "*Ada*: ___ in three words." So a blank
+  takes any of them, and a filled sentence can go straight into the blank of another one.
+* **An index of indexes.** A list is not the end of a search but an idea of its own: it has a page, a maker, a talk, and
+  a place in other lists. It can fill a blank ("I recommend *these twelve books*"), and be the question itself ("Which of
+  *these twelve books* have you read?"). Lists that share something are related, and lead to each other: by what they
+  hold, by who keeps them, by the sentences they stand in. Nobody has to sort anything for that.
+* **Actions and interactions are two things.** An action is a way that a place offers for making or extending something.
+  An interaction is somebody who explores what is there by means of it. Triggers put actions into the blanks of a
+  sentence, zones hold them on a page. The same thing can be both: a comment is an interaction with a photo, and offers
+  actions of its own as soon as somebody gathers around it.
+* **A tree of trees.** Nothing is only an attachment. A comment, a photo, a list that hangs on something else can become
+  a centre itself, with its own branches, its own people, its own actions, without leaving the tree on which it grew. Seen
+  from above it is a forest, and every tree in it deserves its own branches.
+* **A map instead of breadcrumbs.** What hangs on several trees has not one trail but many. So wherever one stands, a map
+  shows the surroundings from there: what this is in, what is in it, what it answers, what grows around it, and what
+  shares something with it. The line at the top of a page is only the shortest version of the map: the way by which one
+  came. Search engines and screen readers get that one, and the whole map as well.
+* **A spiral of spirals.** A list has a beginning and an end, a circle leads back to the same place. What people do here
+  is neither: the same question comes round again, tomorrow or next spring, and finds them a little further on. Every
+  answer is a point on the spiral of its maker, and every sentence, space and network has a spiral that is made of those
+  of its people. None of them has to begin or end anywhere. Whoever likes sets an anchor, a point with a name of its own:
+  *day one, since we met, before the winter*. From there one can look back, compare, go on, or begin something new.
+* **Any shape, one thread.** The spiral is a way of looking at it. The same answers can be shown as a line, a circle, a
+  tree, a map or a pile of cards, and somebody may invent another shape tomorrow. What must never break is the thread
+  that connects them: nothing loses its place, its people or its past because it is looked at in another way.
+* **Bridges of every size.** The same connection holds two words together, two people, two spaces, two networks, with
+  the same few settings: what may cross, in which direction, for whom, how often. It grows with what it connects. None is
+  open or closed for good: either side lets it rest and takes it up again later, and the thread is where it was.
+* **Anchors that move with people.** An anchor belongs to the connection, not to the calendar. People come closer or
+  drift apart, as life permits, and set it anew from where they stand now. The earlier ones stay behind it, as part of
+  what they have in common.
+* **Where two spirals touch, two people meet.** They have answered the same question around the same time. By choice: "who
+  else says that?" is one step away from every answer. By chance: "somebody here has just said the same". That is the
+  shortcut this platform is for, and it should be there at the moment that matters and nowhere else.
+* **Time with it, not time on it.** What counts is whether people find others like them and build something real
+  together: a walk, a band, a friendship, a move to another town. So the network counts those who met and what they did
+  together. It does not count minutes, and nothing in it is made to keep anybody there.
+* **From thought to thought.** Between the one who thinks something and the one who finds it stands nothing that neither
+  of them has chosen. Whoever wants a frame, a filter, a delay, an order or an assistant in between puts one there, and
+  takes it away again.
+
+### Meeting
+
+Whoever has said something has arrived. So the shortest way to other people is not a list of them but something to say
+that they have to do with.
+
+* **Icebreakers.** Wherever people meet stands an open blank: on a new profile, in a space, at an event, above the first
+  message between two people. It is made from what they have in common. An unfinished sentence asks for something of
+  one's own, where a finished one only wants to be read. Those who come back find one that takes up what they said last
+  time. There are no streaks and no countdowns, and nobody loses anything by staying away.
+* **A place of return.** Every gateway leads out from one's own page, and back to it. What somebody has put in along the
+  way, an answer, an anchor, a person met, is there when they return and has grown a little. That makes it a home, and
+  gives the first page after signing in its task.
+* **"I want to discover ___."** This sentence stands on one's own page and can be written anew at any time. *What* is up to
+  the person, *how* is the work of the network. Part of what it brings comes from just outside of the answer, always
+  with a person or a word that both sides know: so nobody sits in an echo chamber, and nobody arrives as a stranger.
+* **"You should discover ___."** A blank on one's own page that only others can fill in. The next find comes from somebody
+  who has thought of one, and it is an easy first thing to say to a person one has just met.
+* **Nobody is turned down.** "I would like to ___ with Ben" stays closed until Ben has written something like it about the
+  same person. Then both can read it. If that never happens, nobody ever knows.
+* **A sentence that travels.** Each person fills in one blank and hands it on to somebody else, until it comes home as a
+  small story by people who had not met before.
+* **Differences count as much.** Those who give the same answer have something in common. So have those who answer the
+  same question differently, and they often have more to tell each other. Both are shown, and neither is ranked above
+  the other. A connection may be meant for an evening, a season or for good, or nobody says: it is worth the same.
+* **A ping and an answer.** A connection opens when both have said yes, on whichever platforms they are. The ping is kept
+  and sent again until the other side has confirmed it, or else the sender is told that it did not arrive. Where a
+  platform takes nothing from outside, it is a link that the person can open.
+
+### The clipboard
+
+This platform began with a clipboard. Files and texts are all it needs to copy, move and list anything digital, and
+nobody has ever had to learn it. So everything here can be treated like that.
+
+* **Copy, cut and paste for everything:** a post, a person, a list, a filled sentence, a photo, twenty marked ideas, a
+  setting, a look, a part of a page. In the menu of everything, and with the usual keys on whatever is in focus.
+* **Several forms at once.** What is copied goes along as a formatted text, a plain text, an address and a file. Each
+  place takes the form it understands: a mail program the text, a file manager the file, another network of this kind the
+  thing itself, with all that belongs to it. Nobody on the other side has to know this network for that.
+* **The place decides what pasting means.** In a blank it becomes the answer. In a list it becomes an entry. In a space,
+  an album, a folder it lies there afterwards: moved if it was cut, as a reference or a copy of one's own if it was
+  copied. In a text it is embedded. And where there is nothing to paste into, it is the beginning of something new, which
+  the network recognises: an address, a picture, a table, an event, a contact, a poem, a piece of code.
+* **A clipboard that remembers.** It keeps the last things, on all devices of a person, until they are used or taken
+  out. It also works where a browser has no clipboard at all, by a button "Paste" at every place that takes something.
+* **Like a file manager, without the lag.** Whatever one has can be seen as folders: a tree at the side, a list, columns,
+  marked with the keyboard, dragged from here to there. What somebody moves is there at once, and the server follows.
+* **A drive of one's own.** The network can be opened like a disk in the file manager of a computer or a phone (WebDAV),
+  with the same rights as in the browser. To copy a file into a folder is to post it there. To change a text file is to
+  change the post. An editor, a photo program or a backup tool works with it without knowing what a social network is.
 
 ## What should make it feel like home
 
@@ -360,8 +527,10 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Every name in every form, connections with both directions; albums, folders and projects attached to everything
-2. Sentences with blanks for making, asking, setting and managing
+1. Sentences with blanks for making, asking, setting and managing, also for visitors without an account; every page
+   read as a screen reader reads it; names that everybody can change
+2. Connections with both directions; albums, folders and projects attached to everything; the clipboard and the drive;
+   the map; every script
 3. Choosing the new edition in the installer
 4. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
    builder as its source of data

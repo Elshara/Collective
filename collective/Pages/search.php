@@ -31,6 +31,6 @@ return ['title' => 'Search', 'icon' => 'search', 'view' => static function (Page
     }
     $view = $page->view();
     $page->feeds["/search/feed?$query"] = $page->title;
-    return Html::join([Html::h1($page->title, ['class' => 'only-heard']), $form, Page::tabs($page), $first ? Html::div(['class' => 'cards search-first'], array_map(static fn ($idea) => Idea::portrait($idea), Idea::warm($first))) : null, $view->show(),
+    return Html::join([Html::h1($page->title, ['class' => 'only-heard']), $form, Page::tabs($page), empty($page->query['page']) ? Home::meet($words) : null, $first ? Html::div(['class' => 'cards search-first'], array_map(static fn ($idea) => Idea::portrait($idea), Idea::warm($first))) : null, $view->show(),
         Setting::get('federation') && Person::current()->id && preg_match('@^(https?://\S+|\@?[\w.-]+\@[\w.-]+\.\w+)$@', $words) ? Html::form(['method' => 'post', 'action' => '/do/fetch', 'class' => 'card row'], Html::span(t('Look in other networks as well'), ['class' => 'grow']), Html::input(['type' => 'hidden', 'name' => 'address', 'value' => $words]), Html::button(['class' => 'main-button'], Icon::show('globe'), t('Look it up'))) : null]);
 }];

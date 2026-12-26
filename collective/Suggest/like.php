@@ -10,10 +10,13 @@ namespace Collective;
 return function (Idea $idea): array {
     $boxes = [];
     $seen = [$idea->id];
+    // What people have made of a sentence is shown with it, and beside an answer the others are one step away
+    $of = (int) (((array) $idea->fills)[0] ?? $idea->id);
+    $others = [['fills', 'isnt', $of]];
     $tags = $idea->tags();
     $lists = [];
-    if ($tags) { $lists[t('More like this')] = Find::kind(array_unique([$idea->kind, 'article', 'post', 'topic']), ['where' => [['tags', 'in', $tags]], 'sort' => 'trending'])->ideas(6); }
-    if ($idea->person) { $lists[t('More by {name}', ['name' => $idea->author()->title])] = Find::kind($idea->kind, ['person' => $idea->person])->ideas(6); }
+    if ($tags) { $lists[t('More like this')] = Find::kind(array_unique([$idea->kind, 'article', 'post', 'topic']), ['where' => [['tags', 'in', $tags], ...$others], 'sort' => 'trending'])->ideas(6); }
+    if ($idea->person) { $lists[t('More by {name}', ['name' => $idea->author()->title])] = Find::kind($idea->kind, ['person' => $idea->person, 'where' => $others])->ideas(6); }
     foreach ($lists as $title => $ideas) {
         $ideas = array_slice(array_diff_key($ideas, array_flip($seen)), 0, 4, true);
         if (! $ideas) { continue; }

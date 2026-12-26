@@ -9,6 +9,13 @@ namespace Collective;
  *     $outcome = Action::run('sign_up', null, ['title' => 'Eve', 'email' => 'eve@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at]);
  *     [$outcome->isGood(), Person::of('eve')->title]  →  [true, 'Eve']
  *     Action::run('sign_up', null, ['title' => 'Bot', 'email' => 'bot@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'website_url' => 'http://spam.example'])->isGood()  →  false
+ *     $post = make('post', [], ada()); $begun = Secret::seal(json_encode(['action' => 'reply', 'ideas' => [$post->id], 'values' => ['text' => 'Hello!'], 'time' => time()]));
+ *     $outcome = Action::run('sign_up', null, ['title' => 'Gus', 'email' => 'gus@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'begun' => $begun], Person::guest());
+ *     [str_starts_with($outcome->go, $post->url()), Person::of('gus')->id === (int) Db::value("SELECT person FROM {idea} WHERE kind = 'comment' ORDER BY id DESC LIMIT 1")]  →  [true, true]
+ *     Setting::set('joining', 'ask');
+ *     Action::run('sign_up', null, ['title' => 'Hal', 'email' => 'hal@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'begun' => $begun, 'hello' => 'Hi'], Person::guest());
+ *     Action::run('approve', Person::of('hal'), [], cora());
+ *     [Person::of('hal')->begun, Person::of('hal')->id === (int) Db::value("SELECT person FROM {idea} WHERE kind = 'comment' ORDER BY id DESC LIMIT 1")]  →  [null, true]
  *     Setting::set('joining', 'nobody');
  *     Action::run('sign_up', null, ['title' => 'Fay', 'email' => 'fay@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at])->isGood()  →  false
  */
@@ -32,5 +39,9 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $outcome->message = $mustWait ? t('Thank you. You can take part as soon as somebody has let you in.') : t('Welcome, {name}.', ['name' => $made->title]);
     $outcome->go = ! empty($values['go']) ? Page::back((string) $values['go']) : '/welcome';
     Person::current($made);
+    // What somebody has begun before joining is done now, or as soon as somebody has let them in
+    $begun = Action::begun($values['begun'] ?? null);
+    if ($begun && $mustWait) { $made->begun = $begun; $made->save(); $outcome->message = t('Thank you. It appears as soon as somebody has let you in.'); }
+    elseif ($begun) { Action::resume($begun, $made, $outcome); }
     return $made;
 };

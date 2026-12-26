@@ -17,5 +17,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     if (! empty($values['trust'])) { Second::trust($person); }
     Session::start($person->name);
     Person::current(false);
-    $outcome->go = Page::back($found['data']);
+    [$go, $begun] = explode("\n", $found['data'], 2) + ['', ''];
+    $outcome->go = Page::back($go);
+    Action::resume(Action::begun($begun), $person, $outcome);
 };

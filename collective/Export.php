@@ -22,7 +22,7 @@ final class Export extends Work {
     const PASSES = ['collect', 'fill', 'tie', 'close'];
 
     /** What is written about ideas and people besides their record, for another network of this kind */
-    const OF_IDEAS = ['allows', 'pinned', 'locked', 'featured', 'verified', 'edited', 'accepted', 'solution', 'position', 'who', 'look', 'rules', 'sources', 'why', 'until'];
+    const OF_IDEAS = ['allows', 'pinned', 'locked', 'featured', 'verified', 'edited', 'accepted', 'solution', 'fills', 'position', 'who', 'look', 'rules', 'sources', 'why', 'until'];
     const OF_PEOPLE = ['role', 'groups', 'notices', 'mail', 'ways', 'time_zone', 'currency', 'reading', 'look', 'quiet', 'hidden', 'alone', 'digest', 'verified', 'allows', 'why', 'until'];
 
     /** Connections that move along. What somebody has reported, or how far they have read, stays */

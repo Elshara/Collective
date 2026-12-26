@@ -12,7 +12,7 @@ return ['title' => 'Tool', 'frame' => 'bare', 'show' => static function (Page $p
         $made = Tool::make($name, $sent);
         if (isset($sent['_show'])) { return ['shows' => isset($made['html']) ? Markup::shown(str_replace('{}', '…', $made['html'])) : '']; }
         $as = (string) ($sent['as'] ?? 'html');
-        if (isset($made['html']) && in_array($as, ['markdown', 'bbcode'], true)) { $made['text'] = str_replace('\{\}', '{}', Markup::written($made['html'], $as)); }
+        if (isset($made['html']) && in_array($as, ['markdown', 'bbcode'], true)) { $made['text'] = str_replace(['\{\}', '\_\_\_'], ['{}', '___'], Markup::written($made['html'], $as)); }
         return $made;
     }
     $values = [];

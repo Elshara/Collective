@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Collects the addresses of public pages that are new, changed or gone, and reports them to search engines a few minutes later. */
-return ['title' => 'Tell search engines', 'order' => 40, 'hears' => static fn (string $action): bool => in_array($action, ['publish', 'publish_directly', 'approve', 'edit', 'delete', 'restore', 'move', 'reply'], true),
+return ['title' => 'Tell search engines', 'order' => 40, 'hears' => static fn (string $action): bool => Happening::heard($action, ['publish', 'publish_directly', 'approve', 'edit', 'delete', 'restore', 'move', 'reply']),
     'do' => static function (array $what): void {
         if (! Setting::get('indexnow') || Setting::get('privacy') === 'members' || ! Network::isPublic()) { return; }
         $idea = Idea::get((int) $what['idea']);

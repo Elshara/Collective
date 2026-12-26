@@ -18,7 +18,7 @@ return function (Idea $poll, bool $isWhole = false): Html {
     $votes = $poll->votes();
     $voters = array_sum(Link::count($poll->id, 'voted'));
     $isOpen = ! $poll->ends || $poll->ends > time();
-    $mayVote = $isOpen && Action::fits(Actions::get('vote'), $poll, $person);
+    $mayVote = $isOpen && (Action::fits(Actions::get('vote'), $poll) || Action::begins(Actions::get('vote'), $poll));
     $results = Html::ol(['class' => 'bars'], array_map(static function ($option, $n) use ($votes, $voters, $mine) {
         $part = $voters ? (int) round(100 * $votes[$n + 1] / $voters) : 0;
         $isMine = in_array($n + 1, $mine, true);

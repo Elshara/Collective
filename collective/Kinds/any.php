@@ -13,6 +13,8 @@ return ['title' => 'Idea', 'plural' => 'Ideas', 'icon' => 'box', 'address' => 'i
         'featured' => ['type' => 'moment', 'title' => 'Recommended', 'auto' => true, 'filter' => true],
         'came' => ['type' => 'number', 'title' => 'Import', 'auto' => true, 'inner' => true],
         'again' => ['type' => 'number', 'title' => 'Replaced by an import', 'auto' => true, 'inner' => true],
+        'fills' => ['type' => 'ideas', 'title' => 'Fills in', 'auto' => true, 'inner' => true, 'filter' => true],
+        'said' => ['type' => 'said', 'title' => 'Has been filled in', 'auto' => true, 'inner' => true, 'filter' => true],
         'was' => ['type' => 'lines', 'title' => 'Earlier addresses', 'auto' => true, 'inner' => true, 'filter' => true],
         'language' => ['type' => 'language', 'title' => 'Language', 'column' => true, 'show' => 'none', 'order' => 95, 'group' => 'More'],
     ]];

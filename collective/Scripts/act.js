@@ -25,6 +25,8 @@ export default function act(form) {
     form.removeAttribute('aria-busy');
     button?.removeAttribute('aria-busy');
     if (!answer) return;
+    // A visitor has begun something: the next page asks for the name
+    if (answer.begins) { form.classList.remove('is-touched'); HTMLFormElement.prototype.submit.call(form); return; }
     mark(form, answer.problems ?? (answer.field ? { [answer.field]: answer.error } : {}));
     if (answer.error || !answer.ok) { tell(answer.error ?? answer.message, { bad: true }); return; }
     form.classList.remove('is-touched');

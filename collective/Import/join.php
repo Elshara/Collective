@@ -38,7 +38,7 @@ return function (Import $import, float $end): bool {
                 if ($holder) { $import->touched[$holder->id] = true; }
             }
             // What points to something that came later can find it now
-            if ($isCopy && ! $import->round && (isset($record['more']['solution']) || isset($record['values']) || isset($record['shared']))) { $import->settle($record); }
+            if ($isCopy && ! $import->round && (isset($record['more']['solution']) || isset($record['more']['fills']) || isset($record['values']) || isset($record['shared']))) { $import->settle($record); }
             if ($record['kind'] === 'comment' && ($import->counts['waits'] ?? 0) > 0 && ! $import->earlier((string) $record['id'])) {
                 $what = $import->take($record + ['isLast' => $isLast]);
                 // Those that are left out have been counted before, or are counted at the end

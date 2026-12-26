@@ -15,6 +15,7 @@ return function (Import $import, array $record): void {
     if (! $idea || $idea->came !== $import->id) { return; }
     $find = static fn (mixed $id): ?int => is_scalar($id) && (string) $id !== '' ? $import->earlier((string) $id)?->id : null;
     foreach (['solution' => $record['more']['solution'] ?? null, 'shared' => $record['shared'] ?? null] as $name => $id) { if ($id && ! $idea->$name && ($found = $find($id))) { Idea::keep($idea, $name, $found); } }
+    if (! $idea->fills && ($fills = array_values(array_filter(array_map($find, (array) ($record['more']['fills'] ?? [])))))) { Idea::keep($idea, 'fills', $fills); }
     foreach (Field::asked($idea->kind) as $name => $field) {
         $value = $record['values'][$name] ?? null;
         if ($value === null || ! $field->type()->is('idea') || ! in_array($idea->$name, [null, 0, '', []], true)) { continue; }

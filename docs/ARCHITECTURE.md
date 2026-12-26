@@ -20,7 +20,8 @@ seen at the moment (`collective/Idea/inherit.php` has all of these rules, and `t
 
 **3. Pages show, actions change.** A page never changes anything. Everything that changes something is an *action*:
 publish, edit, move, merge, split, follow, buy … An action says who may do it, what it needs to know, what it does and
-how to undo it. Because every action is described the same way, it appears by itself in menus, in bulk operations, in
+how to undo it. It can count as another one as well (`counts_as`): whoever fills in a sentence has posted something, and
+everything that follows a post follows here, too. Because every action is described the same way, it appears by itself in menus, in bulk operations, in
 the permission table, in automations, in the API and in the assistant.
 
 **4. The code reads like a language.** There are words (what exists) and sentences (what happens). The same grammar is
@@ -49,6 +50,7 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 |---|---|---|
 | `Kinds` | kinds of ideas | post, photo, event, folder, person, space |
 | `Names` | forms in which a name is needed | one, many, a, no, count, list; do, doing, done |
+| `Questions` | what a blank asks | who, what, which, when, where, why, how, how much |
 | `Fields` | what a value can be | line, text, moment, choice, picture, money, place |
 | `Conditions` | comparisons | is, contains, before, coming, empty, have (done something with it) |
 | `Measures` | orders | newest, trending, discussed, upcoming, viewed |
@@ -67,7 +69,7 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 | `Checks`, `Checkups` | tests of uploaded files, and of the network itself | empty; mail, storage, secure |
 
 Planned are `Relations` (what links mean, in both directions), `Traits` (what can be attached
-to an idea), `Questions`, `Blocks` (parts of a page), `Triggers`, `Bridges` (other networks), `Types` (files), `Modes`
+to an idea), `Blocks` (parts of a page), `Triggers`, `Bridges` (other networks), `Types` (files), `Modes`
 (languages of code), `Helpers` (tools on the server) and `Guides`.
 
 A word is a list of facts: its name, its icon, what it can do. If these are all, it is one file. A word with functions of

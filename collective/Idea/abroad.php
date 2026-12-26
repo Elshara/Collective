@@ -32,7 +32,7 @@ return function (Idea $idea, array $without = []): string {
         if ($value === null || $value === '' || $value === [] || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }
         $type = $field->type();
         if ($type->is('files')) { $parts[] = Html::join(array_map($file, File::list($value))); }
-        elseif ($type->is('rich') && is_string($value)) { $parts[] = Html::raw(preg_replace('@<iframe class="program"[^>]*title="([^"]*)"[^>]*></iframe>@', '<p><a href="' . htmlspecialchars($idea->url()) . '">$1</a></p>', Text::living($value))); }
+        elseif ($type->is('rich') && is_string($value)) { $parts[] = Html::raw(preg_replace('@<iframe class="program"[^>]*title="([^"]*)"[^>]*></iframe>@', '<p><a href="' . htmlspecialchars($idea->url()) . '">$1</a></p>', Text::living(Sentence::plain($value)))); }
         elseif (in_array('values', $without, true)) { continue; }
         elseif (($type->is('embed') || $type->is('web')) && is_string($value) && $value[0] !== '<') { $parts[] = Html::p(Html::a($value, ['href' => $value])); }
         elseif (($text = Text::plain($field->show($value, $idea))) !== '') { $title = t((string) $field->title); $lines[] = Html::li(Html::b($title . (preg_match('/\pP$/u', $title) ? '' : ':')), " $text"); }

@@ -14,6 +14,8 @@ namespace Collective;
 return function (Word $action, array $ideas = [], array $values = [], array $problems = [], array $look = []): Html {
     $ideas = array_values($ideas);
     $fields = Action::fields($action, $ideas, $values);
+    // Files are only taken from people who are known here
+    if (! Person::current()->id) { $fields = array_filter($fields, static fn ($field) => ! $field->type()->is('files')); }
     if ($action->can('before')) { $values += (array) $action->before($ideas, $values); }
     $hidden = static fn (string $name, mixed $value) => $value === null || $value === '' ? null : Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]);
     $ids = $look['about'] ?? implode(',', array_map(static fn ($idea) => $idea->id, $ideas));

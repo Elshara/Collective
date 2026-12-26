@@ -18,11 +18,11 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
     $page->title = $kind ? $kind->called('New') : $action->called('Do', [], reset($ideas) ?: null);
     $page->about = $action->about && ! $kind ? t((string) $action->about) : '';
     if ($action->on === 'kind') {
-        if (! $kind || ! $person->may($action->name, Idea::make($kind->name, ['place' => (int) ($values['place'] ?? 0)], $person))) { throw $person->id ? new Problem(t('You are not allowed to post this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }
+        if (! $kind || ! $person->may($action->name, Idea::make($kind->name, ['place' => (int) ($values['place'] ?? 0)], $person)) && ! Action::begins($action, $kind->name, $person)) { throw $person->id ? new Problem(t('You are not allowed to post this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }
     } elseif ($action->on === 'nothing') {
         if (! $person->may($action->name)) { throw $person->id ? new Problem(t('You are not allowed to do this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }
     } else {
-        $ideas = array_filter($ideas, static fn ($idea) => Action::fits($action, $idea, $person));
+        $ideas = array_filter($ideas, static fn ($idea) => Action::fits($action, $idea, $person) || Action::begins($action, $idea, $person));
         if (! $ideas) { throw $person->id ? new Problem($ids ? (count($ids) > 1 ? t('This cannot be done with what you have marked.') : t('You are not allowed to do this.')) : t('Please choose something first.'), '', $ids ? 403 : 422) : new Problem(t('Please sign in first.'), '', 401); }
     }
     $count = count($ids);

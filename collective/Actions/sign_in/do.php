@@ -11,5 +11,5 @@ namespace Collective;
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
     $account = Account::open((string) $values['name'], (string) $values['password']);
-    Account::enter($account, $outcome, (string) ($values['go'] ?? ''));
+    Account::enter($account, $outcome, (string) ($values['go'] ?? ''), (string) ($values['begun'] ?? ''));
 };

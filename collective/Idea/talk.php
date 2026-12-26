@@ -6,8 +6,10 @@ namespace Collective;
  *
  *     $post = make('post'); make('comment', ['parent' => $post->id, 'text' => '<p>First</p>'], ben());
  *     $html = (string) Idea::talk($post->recount());
- *     [str_contains($html, '1 comment'), str_contains($html, '<p>First</p>'), str_contains($html, '/do/reply')]  →  [true, true, false]
+ *     [str_contains($html, '1 comment'), str_contains($html, '<p>First</p>'), str_contains($html, 'action="/do/reply"')]  →  [true, true, true]
  *     str_contains(Idea::talk(make('question', ['title' => 'Why?'], ada())), 'Answers')  →  true
+ *     Setting::set('joining', 'nobody');
+ *     str_contains(Idea::talk($post), 'action="/do/reply"')  →  false
  *     Person::current(ada());
  *     str_contains(Idea::talk($post), 'action="/do/reply"')  →  true
  */
@@ -16,7 +18,7 @@ return function (Idea $idea): Html {
     if (! $idea->word()->replies || $idea->state === 'draft') { return Html::raw(''); }
     $sort = Input::text('sort') === 'best' || $idea->kind === 'question' && Input::text('sort') === '' ? 'best' : (Input::text('sort') === 'newest' ? 'newest' : 'oldest');
     $view = new View(['kinds' => ['comment'], 'root' => $idea->id, 'answers' => true, 'sort' => $sort, 'display' => 'talk', 'size' => 100, 'bar' => false, 'id' => 'talk', 'title' => Actions::get('reply')->called('Many', [], $idea), 'states' => ['public', ...($person->may('approve', $idea) ? ['waiting'] : []), ...($idea->state === 'public' ? [] : ['away'])]], ['page' => Input::number('page', 1)], $idea->url());
-    $mayAnswer = Action::fits(Actions::get('reply'), $idea, $person);
+    $mayAnswer = Action::fits(Actions::get('reply'), $idea) || Action::begins(Actions::get('reply'), $idea);
     return Html::section(['class' => 'card', 'id' => 'talk', 'aria-labelledby' => 'talk-title'],
         Html::div(['class' => 'row'], Html::h2(Actions::get('reply')->called($idea->replies ? 'count' : 'Many', ['n' => $idea->replies], $idea), ['id' => 'talk-title', 'class' => 'grow']),
             $idea->replies > 2 ? array_map(static fn ($id, $title) => Html::a($title, ['href' => $idea->url() . "?sort=$id#talk", 'class' => 'small', 'aria-current' => $id === $sort ? 'true' : null, 'rel' => 'nofollow']), ['oldest', 'newest', 'best'], [t('In order'), t('Newest first'), t('Best first')]) : null),

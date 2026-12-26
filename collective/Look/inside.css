@@ -47,3 +47,12 @@
 .import-remarks { max-block-size: 24rem; overflow: auto; font-size: .92rem; padding-inline-start: 1.2rem; } .import-remarks li { margin-block-end: .3rem; overflow-wrap: anywhere; }
 .import-rows { align-items: end; flex-wrap: wrap; }
 .import-list { list-style: none; margin: 0; padding: 0; } .import-list > li { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: center; padding-block: .55rem; } .import-list > li + li { border-block-start: 1px solid var(--line); } .import-list a { flex: 1 1 16rem; display: flex; gap: .7rem; align-items: center; min-block-size: 2.2rem; } .import-list time { color: var(--soft); font-size: .9rem; }
+/* What people have filled into a sentence */
+.fill { margin-block: 0 1rem; } .fill form { display: contents; }
+.said-of { margin-block-end: 1rem; } .said-of h3 { font-size: 1rem; margin-block: 0 .4rem; } .said-of > :last-child { margin-block-end: 0; }
+.answers > .view { margin-block-start: 1rem; } .begun { margin-block-end: 1rem; border-inline-start: 4px solid var(--main); } .begun > :last-child { margin-block-end: 0; }
+.tags a small { color: var(--soft); }
+/* Who says what */
+.voices .line { align-items: flex-start; } .voice { margin-block-start: .15rem; overflow-wrap: anywhere; } .voices .avatar { inline-size: 2.5rem; block-size: 2.5rem; }
+/* The first sentence that a visitor can fill in */
+.opening { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1rem; margin-block: .5rem 1rem; } .opening .sentence { font-size: 1.3rem; margin: 0; } .opening .blank { min-inline-size: 8em; }

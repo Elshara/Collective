@@ -14,6 +14,7 @@ namespace Collective;
  */
 return function (Page $page, Word $action, array $ids, array $values): mixed {
     $wantsData = $page->wantsData();
+    if (! Person::current()->id && Action::begins($action, $action->on === 'kind' ? (string) ($values['kind'] ?? 'post') : ($ids ? Idea::get((int) $ids[0]) : null)) && ($ids || $action->on === 'kind')) { return Action::begin($page, $action, $ids, $values); }
     $outcome = Action::run($action->name, $ids, $values);
     $step = $outcome->done && ! $action->silent ? (int) Db::value('SELECT MAX(id) FROM {history} WHERE person = ? AND idea = ? AND was IS NOT NULL AND happened >= ?', [Person::current()->id, $outcome->done[0], time() - 5]) : 0;
     $given = Page::back((string) ($values['go'] ?? ''), '');

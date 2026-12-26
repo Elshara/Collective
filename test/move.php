@@ -142,7 +142,7 @@ same('Everything is as before', array_keys(everything()), array_keys($after));
 // 3. A member takes along what is theirs, and brings it into another network. Some formats cannot hold everything: a comment
 // on what somebody else has written has nothing to stand under, WordPress has no spaces, a calendar knows events only, a
 // page or a text for reading comes back as one article, and a list of feeds as bookmarks.
-$holds = ['folders' => 15, 'markdown' => 15, 'csv' => 15, 'workbook' => 15, 'wordpress' => 14, 'atom' => 16, 'rss' => 16, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
+$holds = ['folders' => 17, 'markdown' => 17, 'csv' => 17, 'workbook' => 17, 'wordpress' => 16, 'atom' => 18, 'rss' => 18, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
 $files = [];
 empty_network();
 Db::exec('DELETE FROM {idea}'); Db::exec('DELETE FROM {account}');
@@ -162,10 +162,13 @@ foreach ($files as $format => $file) {
     if (in_array($format, ['archive', 'json'], true)) {
         same("$format: all titles", $is, $should);
         same("$format: the profile", [Person::of('ada')->text, Person::of('ada')->pronouns, Person::of('ada')->country], ['<p>I grow <b>roses</b>.</p>', 'she/her', 'IT']);
+        // Here everything has other numbers: an answer still belongs to its sentence, and leads to the same photo
+        $own = Find::kind('sentence', ['where' => [['fills', 'filled']]], $ada)->ideas(1); $own = reset($own) ?: null;
+        same("$format: the filled sentence", [Idea::get((int) (((array) $own?->fills)[0] ?? 0))?->headline(), Idea::get((int) ($own?->said['3'][2] ?? 0))?->title, $own?->said['what'][0] ?? null], ['I grow ___ with ___ in ___.', 'Red', 'roses']);
         continue;
     }
     same("$format: as many ideas as it can hold", count($there), $holds[$format]);
-    if ($holds[$format] < 14) { continue; }
+    if ($holds[$format] < 16) { continue; }
     same("$format: nothing is lost but what it cannot hold", array_values(array_diff($should, $is)), $format === 'wordpress' ? ['Rose growers'] : []);
     // Dates, places, answers and pictures come back as what they were, where the format has room for them
     if (in_array($format, ['wordpress', 'atom', 'rss'], true)) { continue; }
@@ -173,6 +176,8 @@ foreach ($files as $format => $file) {
     same("$format: time and place of the event", [$event->time ?? null, $event->spot['address'] ?? null, round($event->spot['latitude'] ?? 0, 1)], [['from' => 1800000000, 'to' => 1800010000], 'Via dei Fiori 12, Rome', 41.9]);
     $reply = Find::kind('comment', ['answers' => true], $ada)->ideas(1); $reply = reset($reply);
     same("$format: the answer stands under its post", [Text::plain((string) ($reply->text ?? '')), Idea::get($reply->parent ?? 0)?->kind], ['Thank you, Ben.', 'post']);
+    $said = Find::kind('sentence', ['where' => [['said', 'is', 'what=roses']]], $ada)->ideas(1); $said = reset($said) ?: null;
+    same("$format: what was filled in is known", [$said?->said['what'][0] ?? null, Idea::get((int) ($said?->said['3'][2] ?? 0))?->title], ['roses', 'Red']);
     $album = Idea::written('Summer');
     same("$format: the album holds its photos", array_map(static fn ($id) => Idea::get($id)->title, $album ? $album->held() : []), ['Yellow', 'White', 'Red']);
 }

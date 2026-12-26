@@ -14,7 +14,7 @@ return function (Field $field, mixed $sent, mixed $before = null): ?string {
     $options = $field->options();
     if (isset($options[$value])) { return $value; }
     foreach ($options as $key => $title) { if (mb_strtolower($title) === mb_strtolower($value)) { return (string) $key; } }
-    if ($field->grows) { return mb_substr(\Collective_Text::clean($value), 0, 100); }
+    if ($field->grows) { return mb_substr(\Collective_Text::clean($value), 0, (int) ($field->most ?? 100)); }
     if ($value === $before) { return $value; }
     throw new Problem(t('Please choose one of the answers.'), $field->name);
 };

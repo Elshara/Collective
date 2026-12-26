@@ -4,6 +4,15 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Sentences with blanks**: "I grow ___ in {{how much: pots}} and give them ___." Everybody can write one, in any text.
+  Whoever fills it in has made an idea of their own. The answers are counted and added up, every word leads to those who
+  have said it and to the other sentences in which it stands, and whoever has answered sees who said the same and who said
+  something different. Works with the keyboard, with screen readers and without scripts, and survives Markdown, export and
+  import. Answers can be for the person who asks alone.
+* **Begin first, join later**: visitors fill in blanks, write comments, vote, answer invitations and follow somebody
+  before they have an account. What they have done waits for them, sealed, while they join, and is posted right after.
+  Nothing is stored about anybody who changes their mind. The first page asks what somebody is interested in and shows it.
+* **One happening, one notice**: whoever is answered and mentioned at the same time hears of it once.
 * **It starts with an idea**: the base word of the whole network, on the screen, in the code and in the documentation, is
   now "idea". The plan has new parts about names, questions and directions, and about living sentences.
 * **Every name in every form**: one photo, many photos, a photo, no photos, a list of photos, the photo list; share,

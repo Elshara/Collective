@@ -11,7 +11,7 @@ return function (Field $field, mixed $value, string $name, array $attributes = [
     if ($field->grows) {
         // People may add answers that are not in the list yet
         $list = ($attributes['id'] ?? Field::id($name)) . '-list';
-        return Html::join([Html::input($attributes, ['type' => 'text', 'value' => $value, 'maxlength' => 100, 'list' => $list]), Html::datalist(['id' => $list], array_map(static fn ($title) => Html::option(['value' => $title]), array_values($options + Field::used($field))))]);
+        return Html::join([Html::input($attributes, ['type' => 'text', 'value' => $value, 'maxlength' => $field->most ?? 100, 'list' => $list]), Html::datalist(['id' => $list], array_map(static fn ($title) => Html::option(['value' => $title]), array_values($options + Field::used($field))))]);
     }
     if (! isset($options['']) && (! $field->required || ! $value && $field->default === null)) { $options = ['' => t('–')] + $options; }
     if ($value !== null && $value !== '' && is_scalar($value) && ! isset($options[$value])) { $options[$value] = $value; }

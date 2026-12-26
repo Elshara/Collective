@@ -26,6 +26,7 @@ return function (Idea $idea): void {
     }
     if ($picture === '' && preg_match('/<img\b[^>]*?\ssrc="([^"]+)"/i', $idea->text, $match)) { $picture = html_entity_decode($match[1]); }
     if ($picture !== '' || $idea->kind !== 'person') { $idea->picture = $picture; }
+    $idea->said = Sentence::said($idea->text);
     $lasts = (int) $idea->word()?->lasts;
     if ($lasts && ! $idea->ends) { $idea->ends = ($idea->published ?: time()) + $lasts; }
 };

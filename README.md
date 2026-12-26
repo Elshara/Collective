@@ -29,6 +29,8 @@ There are two editions in this repository:
 * 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and buttons without code
 * One manager for contents and people: filter, sort, group, change many ideas at once, undo
 * Permissions for each action, role and kind of content, for the network and for each space
+* Sentences with blanks that others fill in, and that bring together those who say the same, or something different
+* Visitors begin at once, with an answer, a comment or a vote, and join on the way
 * Search, suggestions, trends, notices here, by e-mail and on phones, installable as an app
 * Sitemap, structured data, feeds in every format, embedding, sharing with about 25 other networks
 * Bringing ideas in from about 25 other networks and programs, with a look at what was found before anything happens
@@ -41,8 +43,9 @@ There are two editions in this repository:
 
 ### Next
 
-* **Living sentences:** "When ___ shares ___, show it to ___." Whoever fills in a blank has built something; the
-  sentence, its structure and its result are three views of the same
+* **Living sentences for everything:** "When ___ shares ___, show it to ___." Whoever fills in a blank has built
+  something; the sentence, its structure and its result are three views of the same
+* **Places to meet:** an open sentence wherever people come together, made from what they have in common
 * **One language for everything:** all names in every form, which owners can change in every language; the same questions
   for everything new; an idea becomes a person, a place, an event or a belonging by what is attached to it
 * **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted

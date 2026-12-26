@@ -75,3 +75,11 @@
 .player { position: relative; margin-block: 0 1em; border-radius: var(--round-small); overflow: hidden; background: var(--sunken); min-block-size: 9rem; } .player > :is(iframe, a) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
 .player > a { display: grid; place-content: center; justify-items: center; gap: .6rem; text-decoration: none; color: var(--ink); font-weight: 600; text-align: center; padding: 1rem; } .player > a > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 0; }
 .player-sign { position: relative; display: grid; place-content: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; background: var(--main); color: var(--on-main); } .player-sign .icon { inline-size: 1.8rem; block-size: 1.8rem; } .player-name { position: relative; background: color-mix(in srgb, var(--card) 88%, transparent); padding: .2rem .7rem; border-radius: 1rem; }
+/* Blanks in sentences: a gap, a control in it, what somebody has filled in */
+span.blank { display: inline-block; min-inline-size: 5em; padding-inline: .5em; border-block-end: 2px dotted var(--main); color: var(--soft); text-align: center; line-height: 1.3; }
+.blank-in { display: inline-flex; align-items: baseline; gap: .3em; max-inline-size: 100%; vertical-align: baseline; }
+:is(input, select, textarea).blank { inline-size: auto; min-inline-size: 6em; max-inline-size: 100%; min-block-size: 0; margin: .1em 0; padding: .2em .5em; font: inherit; line-height: 1.4; color: var(--ink); background: var(--tint); border: 0; border-block-end: 2px solid var(--main); border-radius: .35em .35em 0 0; field-sizing: content; }
+select.blank { padding-inline-end: 1.6em; } input[type=number].blank { min-inline-size: 5em; } textarea.blank { min-inline-size: min(16em, 70vw); vertical-align: top; resize: vertical; }
+:is(input, select, textarea).blank[aria-invalid=true] { border-color: var(--bad); }
+.filled { padding: .05em .3em; border-radius: .3em; background: color-mix(in srgb, var(--main) 12%, transparent); color: inherit; text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+a.filled { border-block-end: 1px solid color-mix(in srgb, var(--main) 55%, transparent); } a.filled:hover { background: color-mix(in srgb, var(--main) 22%, transparent); }

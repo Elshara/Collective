@@ -3,7 +3,7 @@ namespace Collective;
 
 return ['title' => 'Ideas', 'inner' => true, 'keep' => 60, 'view' => static function (Page $page): ?View {
     $kind = Kinds::get($page->rest[0]);
-    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => $kind->called('Section'), 'about' => t('{ideas} on {network}', ['ideas' => $kind->called('Section'), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
+    return isset($page->rest[1]) || $kind->group === 'inner' && $kind->name !== 'tag' ? null : new View(['kinds' => [$kind->name], 'title' => $kind->called('Section'), 'about' => t('{ideas} on {network}', ['ideas' => $kind->called('Section'), 'network' => (string) Setting::get('name')]), 'icon' => $kind->icon, 'where' => (array) $kind->lists, 'sort' => $kind->sort ?? 'newest', 'display' => $kind->display ?? 'cards', 'size' => 24], $page->query, "/$kind->address");
 }, 'show' => static function (Page $page): ?Html {
     $kind = Kinds::get($page->rest[0]);
     $person = Person::current();

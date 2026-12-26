@@ -57,7 +57,7 @@ return function (Import $import, array $record): string {
     if ($place) { $idea->place = $place->id; }
     elseif (! $parent && ! empty($record['place']) && ($options['spaces'] ?? 'tags') === 'tags') { $idea->tags = array_values(array_unique([...(array) $idea->tags, mb_substr(Input::clean((string) (is_array($record['place']) ? $record['place']['title'] ?? '' : $record['place'])), 0, 100)])); }
     $idea->came = $import->id;
-    if (! empty($record['more'])) { $import->more($idea, array_diff_key((array) $record['more'], ['solution' => 0])); }
+    if (! empty($record['more'])) { $import->more($idea, array_diff_key((array) $record['more'], ['solution' => 0, 'fills' => 0])); }
     $was = array_filter([(string) $record['id'] === '' ? '' : $import->key((string) $record['id']), $kind === 'space' ? $import->key('place ' . $idea->title) : '']);
     foreach (array_filter([(string) $record['url'], ...(array) ($record['was'] ?? [])]) as $address) {
         $was[] = Import::was($address);

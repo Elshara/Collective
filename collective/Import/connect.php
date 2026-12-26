@@ -23,7 +23,7 @@ return function (Import $import, float $end): bool {
                 if (! $found) { return $isInside ? $match[5] : $match[0]; }
                 return '<a' . preg_replace('/ (rel|target)="[^"]*"/', '', $match[1] . ' href="' . htmlspecialchars($found->url() . $mark) . '"' . $match[4]) . ">$match[5]</a>";
             }, $idea->text);
-            if ($text !== null && $text !== $idea->text) { Idea::keep($idea, 'text', $text); }
+            if ($text !== null && $text !== $idea->text) { Idea::keep($idea, 'text', $text); if ($idea->said) { Idea::keep($idea, 'said', Sentence::said($text)); } }
             $import->at = (int) $id;
         }
         if (microtime(true) > $end) { return false; }
