@@ -1,0 +1,17 @@
+// Makes a text box an editor in which people see what they write. Small ones begin when somebody goes to them, so that a page
+// with many of them stays light. Without this script, the text box itself takes Markdown, BBCode and HTML.
+export default function editor(box) {
+  const area = box.querySelector('textarea');
+  let isStarted = false;
+  const start = async wantsFocus => {
+    if (isStarted) return;
+    isStarted = true;
+    const made = await (await import('./Editor/start.js')).default(box, area);
+    if (wantsFocus) made.focus();
+  };
+  if (box.dataset.size === 'small' || !box.offsetParent) {
+    box.classList.add('is-asleep');
+    box.addEventListener('focusin', () => start(true), { once: true });
+    area.addEventListener('written', () => { if (area.value) start(false); });
+  } else start(document.activeElement === area);
+}

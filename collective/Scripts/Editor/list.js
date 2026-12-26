@@ -8,6 +8,7 @@
 //     list('ul'): <ul class="checklist"><li><input type="checkbox"> a[]</li></ul>  →  <ul><li>a[]</li></ul>
 import around from './around.js';
 import blocks from './blocks.js';
+import isEmpty from './isEmpty.js';
 import keep from './keep.js';
 import make from '../make.js';
 import release from './release.js';
@@ -20,7 +21,7 @@ export default function list(editor, what) {
   // Boxes to tick come and go with the kind of the list
   const dress = item => {
     const box = item.querySelector(':scope > input[type=checkbox]');
-    if (isTicked && !box) item.prepend(make('input', { type: 'checkbox' }), ' ');
+    if (isTicked && !box) { if (isEmpty(item)) item.querySelector(':scope > br')?.remove(); item.prepend(make('input', { type: 'checkbox' }), ' '); }
     if (!isTicked && box) { if (box.nextSibling?.nodeType === 3) box.nextSibling.data = box.nextSibling.data.replace(/^ /, ''); box.remove(); }
   };
   keep(editor, () => {

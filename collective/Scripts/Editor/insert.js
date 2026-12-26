@@ -53,7 +53,11 @@ export default function insert(editor, html) {
   } else now.insertNode(part);
   const last = nodes.at(-1);
   if (slot) {
+    // The next words are an example: they are marked, so that one writes over them
+    let next = null;
+    if (inner) { const seek = document.createTreeWalker(editor.page, NodeFilter.SHOW_TEXT); seek.currentNode = slot; while (!next && seek.nextNode() && nodes.some(one => one.contains(seek.currentNode))) if (seek.currentNode.data.trim()) next = seek.currentNode; }
     if (inner) { const text = [...inner.childNodes].some(isBlock) ? [...inner.childNodes].flatMap((node, n) => [n ? make('br') : null, ...(isBlock(node) ? node.childNodes : [node])]).filter(Boolean) : [...inner.childNodes]; slot.after(...text); if (text.length) slot = text.at(-1); }
+    if (next) { choose(editor, next, 0, next); return nodes; }
     const place = document.createRange();
     if (slot.nodeType === 3) place.setStart(slot, slot.length); else place.selectNodeContents(slot);
     if (isEmpty(slot.parentElement) && !slot.parentElement.querySelector('br')) slot.after(make('br'));
@@ -62,7 +66,7 @@ export default function insert(editor, html) {
     return nodes;
   }
   const place = document.createRange();
-  if (last.nodeType === 1 && isBlock(last) && (last.matches('hr, figure, table, .object, .gallery, .columns, aside, details') || !last.isContentEditable)) {
+  if (last.nodeType === 1 && isBlock(last) && (last.matches('hr, figure, table, .object, .gallery, .columns, .contents, aside, details') || !last.isContentEditable)) {
     // Something that is no text needs a line after it, so that one can go on writing
     let next = last.nextElementSibling;
     if (!next && (last.parentNode === editor.page || !around(editor, last, 'td, th, li'))) { next = make('p', {}, make('br')); last.after(next); }
