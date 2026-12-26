@@ -278,6 +278,12 @@ builder is a sentence with blanks, and whoever fills in a blank has built someth
 templates are still there, underneath, where the sentence stands on them. It is the surface of everything in this plan:
 of the builder, the queries, the automations, the permissions, the settings, the guides and the assistant (47).
 
+**Why a language.** A blank stays exactly where somebody has put it, and everybody who fills it in grows a branch of
+their own from it, without changing the first one. So the same thing holds still and moves in every direction at once,
+and nobody has to build beforehand what somebody else is about to answer. It is the simplest form in which an idea goes
+from one person to the next while it is live: as clear to hear as it is to see, and at home wherever there is room for a
+line of text.
+
 | | |
 |---|---|
 | ✅ | Every text can have blanks: `___`, or with a question, answers to choose from, a unit: `{{how much: km}}`. The editor has a tool for it |
