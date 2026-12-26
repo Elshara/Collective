@@ -12,7 +12,7 @@ final class Collective_Errors {
      *
      * The application was written when reading a missing array key or property was not worth a warning,
      * and does so on every page. Those warnings are switched off; real errors are logged to
-     * xn_private/xn_volatile/error.log and are never shown to visitors.
+     * error.log in the private folder and are never shown to visitors.
      */
     public static function start(): void {
         ini_set('display_errors', '0');
@@ -30,7 +30,7 @@ final class Collective_Errors {
     }
 
     public static function logPath(): string {
-        return Collective_Config::volatilePath('error.log');
+        return Collective_Config::privatePath('error.log');
     }
 
     /** Logs an unhandled problem and ends the request with the error page. */

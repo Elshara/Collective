@@ -24,11 +24,11 @@ function make(string $kind, array $values = [], ?Person $person = null): Idea {
     return Idea::make($kind, $values + (isset($values['parent']) ? [] : ['title' => ucfirst($kind)]) + ['text' => '<p>Text</p>'], $person ?? ada())->save();
 }
 
-/** Returns the path of a small picture, or of an empty file. */
+/** Returns the path of a small picture, written by hand because PHP may lack the part for pictures, or of an empty file. */
 function picture(int $width = 80, int $height = 60): string {
-    $image = imagecreatetruecolor($width, $height);
-    imagefilledrectangle($image, 0, 0, $width, $height, imagecolorallocate($image, 200, 30, 60));
-    imagepng($image, $path = tempnam($GLOBALS['directory'], 'picture'));
+    $part = static fn (string $name, string $data) => pack('N', strlen($data)) . $name . $data . pack('N', crc32($name . $data));
+    $rows = str_repeat("\0" . str_repeat("\xC8\x1E\x3C", $width), $height);
+    file_put_contents($path = tempnam($GLOBALS['directory'], 'picture'), "\x89PNG\r\n\x1A\n" . $part('IHDR', pack('NNCCCCC', $width, $height, 8, 2, 0, 0, 0)) . $part('IDAT', gzcompress($rows)) . $part('IEND', ''));
     return $path;
 }
 function empty_file(): string { return tempnam($GLOBALS['directory'], 'empty'); }

@@ -4,6 +4,26 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Four answers, and the network is there.** Upload the files, open the address, and enter the name of the network, your
+  name, your e-mail address and a password. A picture of the network next to the form changes with what is typed and with
+  the colours that are chosen. No database has to be prepared: the data goes into a file, or into the database that the
+  host has set up already. Everything else has a good answer and can be changed under "More options" or later. The steps
+  are shown while they happen, and at the end the owner is signed in. An installation that was interrupted is finished by
+  opening the page again. The new edition is what is set up now; it does not need any file of the edition of 2008.
+* **The same in a terminal**: `php install.php` asks the same questions, or takes all answers behind the command or from
+  variables of the environment, for hosts and containers that set up networks by themselves.
+* **What this host can do, and what to do about the rest.** Fifteen checks say in plain words what works, what does not
+  work yet, and where exactly to switch it on, for cPanel, Plesk, DirectAdmin, hPanel, Docker, Debian and Red Hat. They
+  look again every day and tell the owner when something gets worse or works again. A missing part of PHP switches off only
+  what needs it: all pages have been opened with nothing but the four parts that are needed.
+* **First steps** on the front page of the owner: post something, choose the look, see whether e-mails arrive, make the
+  first space, invite somebody. Steps that have been done are recognised by themselves.
+* **E-mail from an address and its password**: the network finds the mail server, tries it, and sends a letter to see
+  whether it arrives. **Https** is switched on with one button, as soon as the host has a certificate.
+* **Rules for each web server** are written by the network itself, into a part of its own of the file `.htaccess`. What
+  the host has written there stays as it is.
+* **A package** with only what a network needs: `php build/package.php` makes a ZIP file of 1.6 MB, always the same one
+  from the same source code.
 * **Every page has been listened to.** A test goes through the whole network as a visitor, a member, an administrator and
   the owner, about 1,800 pages, and reads each one the way a screen reader does: as lists of headings, regions, links,
   buttons and fields. Every entry now says by itself what it is and what it is about ("Share: How to cut roses", "Photos in

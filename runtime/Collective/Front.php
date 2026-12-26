@@ -14,15 +14,22 @@ final class Collective_Front {
             echo 'rewriting works';
             return;
         }
-        if (! Collective_Config::installed()) { self::notInstalled(); return; }
         Collective_Request::prepare();
         $path = $_SERVER['PATH_INFO'];
+        if (PHP_SAPI === 'cli-server' && ($path === '/install.php' || $path === '/cron.php')) {
+            // PHP's own web server knows no rules, so it hands everything to this one: php -S localhost:8000 index.php
+            if ($path === '/cron.php') { self::cron(); return; }
+            require_once NF_APP_BASE . '/collective/start.php';
+            Collective\Install::page();
+            return;
+        }
+        if (! Collective_Config::installed()) { self::notInstalled($path); return; }
         if (strncmp($path, '/files/', 7) === 0) { Collective_Files::serve($path); return; }
         Collective_Request::redirectToCanonicalHost();
         Collective_Request::rejectForeignForms();
         self::sendSecurityHeaders();
         self::upgrade();
-        $isNew = Collective_Settings::get('edition') === 'new';
+        $isNew = ! Collective_Settings::isClassic();
         Collective_Output::start($isNew);
         register_shutdown_function(array('Collective_Jobs', 'afterPage'));
         if (Collective_Styles::serve($path) || Collective_Uploads::serve($path)) { return; }
@@ -34,9 +41,17 @@ final class Collective_Front {
         require NF_APP_BASE . '/lib/index.php'; // the edition of 2008
     }
 
-    private static function notInstalled(): void {
+    private static function notInstalled(string $path): void {
+        // The page for setting up the network needs its styles, also on servers that do not know the rules in .htaccess
+        require_once NF_APP_BASE . '/collective/start.php';
+        if (Collective\Look::serve($path)) { return; }
+        if (Collective\Install::alone()) {
+            header('Location: /' . ltrim((string) ($_SERVER['REQUEST_URI'] ?? ''), '/'), true, 302);
+            header('Cache-Control: no-store');
+            return;
+        }
         if (is_file(NF_APP_BASE . '/install.php')) {
-            header('Location: ' . Collective_Installer::directory() . '/install.php', true, 302);
+            header('Location: ' . Collective_Request::directory() . '/install.php', true, 302);
             header('Cache-Control: no-store');
             return;
         }
@@ -61,8 +76,11 @@ final class Collective_Front {
         Collective_Settings::forget();
         if (Collective_Settings::get('code.version') !== $version) {
             Collective_Schema::upgrade();
-            XN_Cache::remove(XN_Cache::ALL);
-            foreach (glob(Collective_Config::volatilePath('cache/*')) ?: array() as $path) { @unlink($path); }
+            if (Collective_Settings::isClassic()) { XN_Cache::remove(XN_Cache::ALL); }
+            foreach (glob(Collective_Config::privatePath('cache/*')) ?: array() as $path) { @unlink($path); }
+            if (function_exists('opcache_reset')) { @opcache_reset(); } // files of the same date would stay as they were
+            require_once NF_APP_BASE . '/collective/start.php';
+            Collective\Server::prepare(); // new rules for the web server
             Collective_Settings::set('code.version', $version);
         }
         Collective_Db::unlock('upgrade');

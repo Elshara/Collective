@@ -17,7 +17,7 @@ return function (Export $export, Page $page): Html {
     Notice::seen($person, $export);
     $format = Formats::find((string) $export->format);
     $address = $export->url() . '/' . rawurlencode((string) $export->called);
-    $isThere = $export->stage === 'finished' && is_dir(Config::volatilePath("work/$export->id"));
+    $isThere = $export->stage === 'finished' && is_dir(Config::privatePath("work/$export->id"));
     if ($export->stage !== 'finished') { $page->about = $export->total ? Text::count((int) $export->total, 'One entry', '{n} entries') : ''; }
     else { $page->about = Time::date((int) $export->finished); }
     // The download begins by itself, the first time

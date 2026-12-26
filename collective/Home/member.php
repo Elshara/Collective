@@ -9,6 +9,8 @@ namespace Collective;
  *     str_contains(Home::member(new Page(Pages::get('home'), '/', [], ['tab' => 'following'])), 'Slugs again')  →  false
  *     Link::add(ada()->id, 'follows', ben()->id);
  *     str_contains(Home::member(new Page(Pages::get('home'), '/', [], ['tab' => 'following'])), 'Slugs again')  →  true
+ *     Person::current(olivia());
+ *     str_contains(Home::member(new Page(Pages::get('home'), '/', [], [])), 'First steps')  →  true
  */
 return function (Page $page): Html {
     $person = Person::current();
@@ -22,6 +24,7 @@ return function (Page $page): Html {
     $page->tabs = []; // they belong below the field for something new
     $stories = $view->page === 1 && isset(Kind::used()['story']) ? Find::kind('story', ['sort' => 'newest'])->ideas(60) : [];
     return Html::join([
+        $view->page === 1 && $tab === 'you' ? array_map(static fn ($guide) => Guide::card($guide), array_values(Guide::open($person))) : null,
         $view->page === 1 ? Idea::composer() : null,
         $stories ? Displays::get('stories')->show(Idea::warm($stories), $view) : null,
         $tabs,

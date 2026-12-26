@@ -11,7 +11,7 @@ namespace Collective;
  *     [$before, is_dir($folder)]  →  [true, false]
  */
 return function (Work $work): void {
-    $folder = Config::volatilePath("work/$work->id");
+    $folder = Config::privatePath("work/$work->id");
     if (! $work->id || ! is_dir($folder)) { return; }
     foreach (scandir($folder) as $name) { if ($name !== '.' && $name !== '..') { @unlink("$folder/$name"); } }
     @rmdir($folder);

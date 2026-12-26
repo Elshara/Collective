@@ -9,6 +9,11 @@ final class Collective_Settings {
     /** @var array|null */
     private static $values = null;
 
+    /** Whether this is a network of the edition of 2008, which lives in lib/ and widgets/. */
+    public static function isClassic(): bool {
+        return self::get('edition') !== 'new' && Collective_Config::installed() && is_file(NF_APP_BASE . '/lib/index.php');
+    }
+
     public static function get(string $name, $default = null) {
         self::load();
         return self::$values[$name] ?? $default;
@@ -38,6 +43,7 @@ final class Collective_Settings {
 
     /** Returns a long text, such as a style sheet, which is read from the database only when it is needed. */
     public static function text(string $name): ?string {
+        if (! Collective_Config::get('db')) { return null; }
         $value = Collective_Db::value('SELECT value FROM {setting} WHERE name = ?', array('text.' . $name));
         return $value === null || $value === false ? null : (string) $value;
     }
@@ -54,6 +60,7 @@ final class Collective_Settings {
 
     private static function load(): void {
         if (self::$values !== null) { return; }
+        if (! Collective_Config::get('db')) { self::$values = array(); return; } // there is no network yet
         self::$values = Collective_Db::pairs("SELECT name, value FROM {setting} WHERE name NOT LIKE 'text.%'");
     }
 }

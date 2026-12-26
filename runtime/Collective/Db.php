@@ -12,6 +12,8 @@ final class Collective_Db {
     private static $driver = '';
     private static $prefix = '';
     private static $depth = 0;
+    /** @var array  files that stand for locks, by name, with how often this request holds them */
+    private static $locks = array();
 
     /** Number of statements sent during this request, for diagnostics. */
     public static $count = 0;
@@ -32,6 +34,8 @@ final class Collective_Db {
     public static function connect(array $settings): void {
         if (empty($settings['dsn'])) { throw new Exception('No database has been set up; run install.php'); }
         self::$driver = strstr($settings['dsn'], ':', true);
+        // A file is named without its folder, so that the network can move to another place on the disk
+        if (preg_match('@^sqlite:([\w.-]+)$@', $settings['dsn'], $match)) { $settings['dsn'] = 'sqlite:' . Collective_Config::privatePath($match[1]); }
         self::$prefix = $settings['prefix'] ?? '';
         $options = array(
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -59,6 +63,17 @@ final class Collective_Db {
     public static function disconnect(): void {
         self::$pdo = null;
         self::$depth = 0;
+    }
+
+    /** Does something with another database, and goes back to the present one afterwards. */
+    public static function with(array $settings, callable $do) {
+        $before = array(self::$pdo, self::$driver, self::$prefix, self::$depth);
+        try {
+            self::connect($settings);
+            return $do();
+        } finally {
+            list(self::$pdo, self::$driver, self::$prefix, self::$depth) = $before;
+        }
     }
 
     public static function driver(): string {
@@ -237,14 +252,34 @@ final class Collective_Db {
         } catch (PDOException $e) { } // the database has done so by itself
     }
 
-    /** Waits for a named lock shared by all requests; returns whether it was obtained in time. */
+    /**
+     * Waits for a named lock shared by all requests; returns whether it was obtained in time.
+     *
+     * A request can take the same lock several times, and has to give it back as often. All locks end with
+     * the request.
+     */
     public static function lock(string $name, int $seconds): bool {
-        if (! self::isMysql()) { return true; } // SQLite serialises writers by itself
-        return (int) self::value('SELECT GET_LOCK(?, ?)', array(self::lockName($name), $seconds)) === 1;
+        if (self::isMysql()) { return (int) self::value('SELECT GET_LOCK(?, ?)', array(self::lockName($name), $seconds)) === 1; }
+        if (isset(self::$locks[$name])) { self::$locks[$name][1]++; return true; }
+        // SQLite has no locks with names, so a file stands for each of them
+        $path = Collective_Config::privatePath('locks/' . self::lockName($name));
+        Collective_Files::makeDirectory(dirname($path));
+        $file = fopen($path, 'c');
+        if (! $file) { throw new Exception('Could not write ' . $path); }
+        for ($end = microtime(true) + $seconds; ! flock($file, LOCK_EX | LOCK_NB); usleep(50000)) {
+            if (microtime(true) >= $end) { fclose($file); return false; }
+        }
+        touch($path);
+        self::$locks[$name] = array($file, 1);
+        return true;
     }
 
     public static function unlock(string $name): void {
-        if (self::isMysql()) { self::value('SELECT RELEASE_LOCK(?)', array(self::lockName($name))); }
+        if (self::isMysql()) { self::value('SELECT RELEASE_LOCK(?)', array(self::lockName($name))); return; }
+        if (! isset(self::$locks[$name]) || --self::$locks[$name][1] > 0) { return; }
+        flock(self::$locks[$name][0], LOCK_UN);
+        fclose(self::$locks[$name][0]);
+        unset(self::$locks[$name]);
     }
 
     /** MySQL locks are shared by the whole server and limited to 64 characters. */

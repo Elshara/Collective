@@ -9,6 +9,6 @@ namespace Collective;
  */
 return function (Work $work): string {
     if (! $work->id) { $work->save(); }
-    Files::makeDirectory($folder = Config::volatilePath("work/$work->id"));
+    Files::makeDirectory($folder = Config::privatePath("work/$work->id"));
     return $folder;
 };

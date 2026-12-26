@@ -25,7 +25,7 @@ final class Collective_Mailer {
         $address = self::normalizeAddress($address);
         if ($address === null) { return false; }
         list($headers, $body) = self::compose($text, $options['html'] ?? '', $options['images'] ?? array());
-        $headers += array('From' => self::format((string) ($options['fromName'] ?? XN_Application::load()->name), self::sender()),
+        $headers += array('From' => self::format((string) ($options['fromName'] ?? Collective_Settings::get('app.name')), self::sender()),
                 'Date' => date(DATE_RFC2822), 'Message-ID' => '<' . Collective_Crypto::token(18) . '@' . self::domain() . '>', 'Auto-Submitted' => 'auto-generated', 'X-Auto-Response-Suppress' => 'All');
         if (! empty($options['replyTo'])) {
             list($replyName, $replyAddress) = self::parse($options['replyTo']);
@@ -76,7 +76,7 @@ final class Collective_Mailer {
         list($name, $address) = self::parse($mail['recipient']);
         $transport = Collective_Config::get('mail.transport', 'mail');
         if ($transport === 'log') { // for tests and local development
-            file_put_contents(Collective_Config::get('mail.path', Collective_Config::volatilePath('mail.log')), json_encode(array('to' => $mail['recipient'], 'subject' => $mail['subject'], 'headers' => $headers, 'body' => $mail['body']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(Collective_Config::get('mail.path', Collective_Config::privatePath('mail.log')), json_encode(array('to' => $mail['recipient'], 'subject' => $mail['subject'], 'headers' => $headers, 'body' => $mail['body']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
             return;
         }
         if ($transport === 'smtp') {

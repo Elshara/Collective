@@ -11,7 +11,7 @@ namespace Collective;
  *     Cache::of('test', -1, $make)  →  'made 2'
  */
 return function (string $name, int $seconds, \Closure $make): string {
-    $path = Config::volatilePath('cache/' . preg_replace('/[^\w.-]+/', '-', $name));
+    $path = Config::privatePath('cache/' . preg_replace('/[^\w.-]+/', '-', $name));
     clearstatcache(true, $path);
     if (is_file($path) && filemtime($path) > time() - $seconds) { return (string) file_get_contents($path); }
     if (is_file($path)) { @touch($path); }

@@ -7,6 +7,7 @@ namespace Collective;
  *     Network::tasks(ada())  →  []
  *     $post = make('post', ['title' => 'Spam'], ada()); Link::add(ben()->id, 'reports', $post->id, 'spam'); make('photo', ['state' => 'waiting']);
  *     array_slice(array_column(Network::tasks(cora()), 0), 0, 2)  →  ['One idea has been reported', 'One idea is waiting for approval']
+ *     in_array(['Invite somebody', '/do/invite_friends', 'user-plus', 3], Network::tasks(olivia()), true)  →  false
  */
 return function (?Person $person = null): array {
     $person ??= Person::current();
@@ -19,16 +20,11 @@ return function (?Person $person = null): array {
     $people = (int) Db::value('SELECT COUNT(*) FROM {idea} WHERE state = \'waiting\' AND kind = \'person\'');
     if ($people) { $tasks[] = [Text::count($people, 'One person would like to join', '{n} people would like to join'), '/manage/reports/people', 'user-plus', 1]; }
     if (! in_array('administrator', $person->rank(), true)) { return $tasks; }
-    foreach (Checkups::all() as $word) {
-        [$state, $text] = $word->do() + ['good', ''];
-        if ($state !== 'good') { $tasks[] = [$text, '/manage/system', $word->icon, $state === 'bad' ? 1 : 2]; }
+    foreach (Checkup::all() as $name => [$state, $text]) {
+        if ($state !== 'good') { $tasks[] = [$text, '/manage/system', Checkups::get($name)->icon, $state === 'bad' ? 1 : 2]; }
     }
-    // The first steps of a new network
-    if (! Setting::isSet('description') || (string) Setting::get('description') === '') { $tasks[] = [t('Say in one sentence what the network is about'), '/manage/settings', 'pencil', 3]; }
-    if ((string) Setting::get('icon') === '') { $tasks[] = [t('Choose an icon for the network'), '/manage/settings', 'image', 3]; }
-    if (! Setting::isSet('look')) { $tasks[] = [t('Choose how the network looks'), '/manage/look', 'palette', 3]; }
-    if (! Db::value('SELECT id FROM {idea} WHERE kind = \'space\' LIMIT 1')) { $tasks[] = [t('Make the first space'), '/do/publish?kind=space', 'users', 3]; }
-    if ((int) Db::value('SELECT COUNT(*) FROM {idea} WHERE kind = \'person\'') < 2) { $tasks[] = [t('Invite somebody'), '/do/invite_friends', 'mail-plus', 3]; }
+    // What is left of the first steps
+    foreach (Guide::steps(Guides::get('start')) as $step) { if (! $step['isDone']) { $tasks[] = [$step['title'], $step['address'], $step['icon'], 3]; } }
     usort($tasks, static fn ($a, $b) => $a[3] <=> $b[3]);
     return $tasks;
 };

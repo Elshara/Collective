@@ -5,19 +5,17 @@ namespace Collective;
  * Starts a new network: its name, the account of the owner, and the pages that every network needs.
  *
  *     clear(); foreach (['idea', 'account'] as $table) { Db::exec("DELETE FROM {{$table}}"); } Idea::forget();
- *     $owner = Network::found(['name' => 'Gardeners', 'owner' => 'Olivia Owner', 'email' => 'olivia@example.com', 'password' => 'violets and roses', 'timezone' => 'Europe/Rome', 'locale' => 'de_DE']);
+ *     $owner = Network::found(['name' => 'Gardeners', 'owner' => 'Olivia Owner', 'email' => 'olivia@example.com', 'password' => 'violets and roses', 'time_zone' => 'Europe/Rome', 'language' => 'de', 'look' => 'berry']);
  *     [$owner->name, Setting::get('owner'), Setting::get('name'), Setting::get('language'), in_array('owner', $owner->rank(), true)]  →  ['oliviaowner', 'oliviaowner', 'Gardeners', 'de', true]
+ *     [Setting::get('time_zone'), Look::of()['accent'] === Looks::get('berry')->accent]  →  ['Europe/Rome', true]
  *     array_values(array_map(fn ($page) => $page->name, Find::kind('page', ['sort' => 'oldest'], Person::guest())->ideas(9)))  →  ['about', 'guidelines', 'privacy']
  */
 return function (array $input): Person {
     Setting::set('edition', 'new');
     Setting::set('name', Input::clean((string) $input['name']));
     if (! empty($input['description'])) { Setting::set('description', Input::clean((string) $input['description'])); }
-    $zone = (string) ($input['timezone'] ?? 'UTC');
-    if (in_array($zone, \DateTimeZone::listIdentifiers(), true)) { Setting::set('time_zone', $zone); }
-    $language = strtr((string) ($input['locale'] ?? 'en'), '_', '-');
-    $languages = (new Field('language', ['type' => 'language']))->options();
-    Setting::set('language', isset($languages[$language]) ? $language : (isset($languages[strtok($language, '-')]) ? strtok($language, '-') : 'en'));
+    foreach (['time_zone', 'language'] as $name) { if (! empty($input[$name])) { Setting::set($name, (string) $input[$name]); } }
+    if (! in_array($input['look'] ?? '', ['', Setting::get('look')['theme'] ?? 'garden'], true)) { Setting::set('look', ['theme' => (string) $input['look']]); }
     $owner = Account::make(['title' => (string) $input['owner'], 'email' => (string) $input['email'], 'password' => (string) $input['password']]);
     Db::update('account', ['verified' => 1], ['screen_name' => $owner->name]);
     Setting::set('owner', $owner->name);

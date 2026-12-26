@@ -1,7 +1,8 @@
 # Collective
 
 **Your own social network, on ordinary web space.** People post, talk, meet in spaces of their own, and take their ideas
-with them whenever they like. It needs PHP and MySQL, nothing else: no command line, no build step, no service in between.
+with them whenever they like. It needs PHP, nothing else: no command line, no build step, no service in between, not even
+a database.
 
 It is on its way to being a platform of questions, answers and purpose: a blank is a question, what somebody puts into it
 is the answer, and the sentence around it is the purpose. [The plan](docs/ROADMAP.md) says what that means.
@@ -17,14 +18,15 @@ is the answer, and the sentence around it is the purpose. [The plan](docs/ROADMA
 There are two editions in this repository:
 
 * **The edition of 2008, repaired.** The original application, which needed a hosting platform that no longer exists. It
-  runs again on any web space with PHP 8.1 or newer. The installer sets it up today.
+  runs again on any web space with PHP 8.1 or newer. Networks that use it go on as they are.
 * **The new edition**, in the folder [`collective/`](collective). It is written from scratch and grows with every step
-  below. It works and is tested, but the installer does not offer it yet. When it can do everything that matters, it
-  becomes the standard, and existing networks can move over.
+  below. New networks are set up with it, and it does not need any file of the other one.
 
 ### Done
 
-* Runs on shared hosting: installer in the browser, work in the background with or without a cron job, large uploads
+* Installed with four answers, in the browser or in a terminal, without preparing a database; the network finds out what
+  the host can do and says where to switch on the rest
+* Runs on shared hosting: work in the background with or without a cron job, large uploads, e-mail from any account
 * One editor with 150 tools for rich text, HTML, Markdown and BBCode
 * 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and buttons without code
 * One manager for contents and people: filter, sort, group, change many ideas at once, undo
@@ -39,7 +41,7 @@ There are two editions in this repository:
 ### Now
 
 * Albums, folders and projects of its own for every piece of content and every profile
-* Choosing the new edition in the installer
+* Moving from the file with the data to a database of the host, with one form
 
 ### Next
 
@@ -58,10 +60,18 @@ far is in [CHANGELOG.md](CHANGELOG.md).
 ## Start
 
 1. Put the files into the main folder of a domain or subdomain.
-2. Create an empty MySQL or MariaDB database in the control panel of your host.
-3. Open `https://your-domain.example/install.php` and follow the page. It checks the host and says what is missing.
+2. Open its address. Enter the name of the network, your name, your e-mail address and a password.
 
-You need PHP 8.1 or newer with the usual extensions, MySQL 5.7 or MariaDB 10.3 or newer, and Apache or LiteSpeed.
+That is all. The network keeps its data in a file on the server; if you have a MySQL (5.7 or newer) or MariaDB (10.3 or
+newer) database, choose it under "More options". You need PHP 8.1 or newer, and Apache, LiteSpeed or nginx. The page says
+what is missing, and what to do about it.
+
+In a terminal, the same questions are asked by
+
+    php install.php
+
+To try it out on your own computer, without a web server, start `php -S localhost:8000 index.php` and open
+http://localhost:8000.
 
 ## For people who build
 
@@ -72,9 +82,10 @@ You need PHP 8.1 or newer with the usual extensions, MySQL 5.7 or MariaDB 10.3 o
 | Folder | What is in it |
 |---|---|
 | `collective/` | the new edition |
-| `runtime/` | the foundation for both editions: database, files, mail, sessions, jobs, installer |
+| `runtime/` | the foundation for both editions: database, files, mail, sessions, jobs |
+| `private/`, `files/` | what belongs to one network: settings and data, which nobody can open from outside; uploads |
 | `lib/`, `widgets/`, `instances/`, `xn_resources/` | the edition of 2008 |
-| `test/` | checks for both editions |
+| `build/`, `test/` | the package for hosts; checks for both editions |
 
 ### Checks
 
@@ -86,6 +97,7 @@ here, for each version of PHP and on both databases:
     php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
     php test/rights.php              builds networks by chance and compares every list with every single permission
     php test/listen.php              goes through all pages and reads them the way a screen reader does
+    php test/needs.php               whether each part of PHP that is used has a check that names it
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)
 

@@ -13,7 +13,7 @@ return ['title' => 'Take along', 'about' => 'Everything that you have made belon
         $export = $page->idea;
         if ($export->person !== $person->id) { throw new Problem(t('This page does not exist.'), '', 404); }
         if (! $page->rest) { return $export->shown($page); }
-        if ($page->rest !== [$export->called] || $export->stage !== 'finished' || ! is_dir(Config::volatilePath("work/$export->id"))) { throw new Problem(t('The file is not there any more.'), '', 404); }
+        if ($page->rest !== [$export->called] || $export->stage !== 'finished' || ! is_dir(Config::privatePath("work/$export->id"))) { throw new Problem(t('The file is not there any more.'), '', 404); }
         $export->send();
         return null;
     }

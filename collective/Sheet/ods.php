@@ -10,6 +10,7 @@ namespace Collective;
  *     iterator_to_array(Sheet::ods($files, 0), false)  →  [['Name', '', '', 'When'], ['Rose', '1.5', '1.5', '2027-05-01 14:30']]
  */
 return function (Archive $files, int $sheet = 0): \Generator {
+    Host::needs('xmlreader', 'dom', 'SimpleXML');
     [$office, $table, $texts] = array_map(static fn ($name) => "urn:oasis:names:tc:opendocument:xmlns:$name:1.0", ['office', 'table', 'text']);
     $reader = new \XMLReader();
     $reader->open($files->take('content.xml'), null, LIBXML_NONET | LIBXML_PARSEHUGE);

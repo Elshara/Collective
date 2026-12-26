@@ -7,6 +7,10 @@ a page, a whole network.
 A blank can stand anywhere, and a sentence can be made of anything. Every blank shows all the sentences that it is part
 of, so that one can step from one into the next and meet whoever is there.
 
+**Underneath is a store of equal values.** A single word, a person, a picture, a whole space: each is kept in the same way,
+and none of them starts out worth more than another. Each can stand on its own, or be led to the people who care about it.
+What they make from it is the next equal value, and finds its own people in turn.
+
 ---
 
 What Collective is meant to become, what works already and what comes next. The list follows the wishes of the owner of
@@ -57,6 +61,27 @@ it comes before the features further down, because each of those is made of modu
   page: what people have entered stays wherever the new one can hold it, and what it cannot hold is shown before one agrees
   and kept with the version before. Nothing is so small that it has no room for a module: a comment, a photo, a tag, a
   setting can each hold at least one. A whole idea is then nothing but the modules inside it, all the way down.
+* **Built in this order.** First the idea itself, made of fields. Then how it connects: a subject is where a connection
+  starts, an object is where it arrives, and the same idea is one or the other depending on the side from which one looks.
+  Then what can be done with it, and what it does with everything around it. Last the settings, because they follow from
+  what the idea has become and what has happened to it. Each step lights up when the one before it holds something, and
+  one can go back to any of them.
+* **Every part is an idea as well.** A field, a module, a connection, an action, a setting: each can be subject or object,
+  has connections, actions and settings of its own, and answers the same questions as everything else. So each of them can
+  be found, filtered, sorted, grouped, counted, shown and built upon.
+* **There when it holds something.** A field or module is loaded when there is something in it, or when somebody who may
+  fill it is about to. What can be done with it and what can be set stands inside its own zone, not in a menu far away.
+  That includes what still has to wait: "opens when Ben has answered", "after three have agreed". Everybody sees what it
+  is waiting for, and whoever it waits for is told.
+* **With or without a condition.** Every field and every module is always there, or only when something is true: an answer,
+  a state, a role, a time, a number, something another person has done. Conditions can stand on a single field or on a
+  group, and groups can be in groups. There is one rule only: a module stands in a field.
+* **Beautiful from the start.** A module is finished when it looks good in every look, light and dark, in every width, empty
+  and full, with a single word and with a thousand. Spacing, sizes, colours and movement come from one scale, so what
+  people put together themselves looks as if it had been designed together. What is beautiful has to be readable too:
+  contrast is measured, not guessed. Pictures of all modules in all these states are compared with every change.
+* **The host decides about options, never about ideas.** Where a module could do more with something the host does not have,
+  only that option is off, and it says there what would switch it on.
 * **Areas.** Modules live in areas: above, below, beside and inside of everything. A module can have areas of its own, so
   they nest as deep as somebody likes. An area can repeat: the look of one entry is drawn once, and the area shows it for
   every entry of a list. An area can be left open for others: what may go there, who may put it there, how much of it.

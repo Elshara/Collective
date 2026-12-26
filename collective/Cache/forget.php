@@ -8,5 +8,5 @@ namespace Collective;
  *     Cache::of('test-a', 60, fn () => 'new')  →  'new'
  */
 return function (string $name): void {
-    foreach (glob(Config::volatilePath('cache/' . preg_replace('/[^\w.*-]+/', '-', $name))) ?: [] as $path) { @unlink($path); }
+    foreach (glob(Config::privatePath('cache/' . preg_replace('/[^\w.*-]+/', '-', $name))) ?: [] as $path) { @unlink($path); }
 };

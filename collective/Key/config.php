@@ -8,7 +8,7 @@ namespace Collective;
  *     is_file(Key::config())  →  true
  */
 return function (): string {
-    $path = Config::volatilePath('openssl.cnf');
+    $path = Config::privatePath('openssl.cnf');
     $text = "[req]\ndefault_bits = 2048\ndefault_md = sha256\ndistinguished_name = name\n[name]\n";
     if (! is_file($path) || filesize($path) !== strlen($text)) { @mkdir(dirname($path), 0775, true); file_put_contents($path, $text); }
     return $path;

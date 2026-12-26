@@ -2,8 +2,8 @@
 /**
  * The settings of this installation: database, address, secrets, mail.
  *
- * They live in xn_private/collective-config.php, which the installer writes. It is a PHP file that
- * returns an array, so that a server that ignores .htaccess still cannot show its contents.
+ * They live in private/config.php, which the installer writes. It is a PHP file that returns an array,
+ * so that a server that ignores .htaccess still cannot show its contents.
  */
 final class Collective_Config {
 
@@ -13,12 +13,20 @@ final class Collective_Config {
     /** Where the settings are stored. COLLECTIVE_CONFIG lets the tests use a separate installation. */
     public static function path(): string {
         $override = getenv('COLLECTIVE_CONFIG');
-        return $override ? $override : NF_APP_BASE . '/xn_private/collective-config.php';
+        if ($override) { return $override; }
+        // Networks that were set up before there was a folder "private" keep their settings where they are
+        $old = NF_APP_BASE . '/xn_private/collective-config.php';
+        return is_file($old) ? $old : NF_APP_BASE . '/private/config.php';
     }
 
-    /** Returns the path of a file or directory that the program writes for itself, next to the settings, where no browser can get it. */
-    public static function volatilePath(string $name): string {
-        return dirname(self::path()) . '/xn_volatile/' . $name;
+    /**
+     * Returns the path of a file or folder that the program keeps for itself, where no browser can get it.
+     *
+     * The installer gives the folder a name that nobody can guess: a server that ignores .htaccess then
+     * still does not show what is in it.
+     */
+    public static function privatePath(string $name): string {
+        return dirname(self::path()) . '/' . (self::get('folder') ?: (self::installed() ? 'xn_volatile' : 'setup')) . '/' . $name;
     }
 
     /** Whether the installer has finished. */

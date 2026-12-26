@@ -66,11 +66,13 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 | `Templates`, `Placeholders` | texts to begin with, and what is filled in | news, recipe; date, author |
 | `Formats` | files for import, export and feeds | csv, markdown, rss, mastodon, wordpress |
 | `Outlets`, `Connections` | where things can be shared, and how others connect | mastodon, email; feeds, calendar |
-| `Checks`, `Checkups` | tests of uploaded files, and of the network itself | empty; mail, storage, secure |
+| `Checks`, `Checkups` | tests of uploaded files, and of the host and the network | empty; mail, storage, secure |
+| `Hosts`, `Servers`, `Databases` | where a network runs, and what to do there | cpanel, plesk; apache, nginx; file, mysql |
+| `Guides` | steps that somebody is led through | start |
 
 Planned are `Relations` (what links mean, in both directions), `Traits` (what can be attached
 to an idea), `Blocks` (parts of a page), `Triggers`, `Bridges` (other networks), `Types` (files), `Modes`
-(languages of code), `Helpers` (tools on the server) and `Guides`.
+(languages of code) and `Helpers` (tools on the server).
 
 A word is a list of facts: its name, its icon, what it can do. If these are all, it is one file. A word with functions of
 its own is a folder with one file for each, next to the facts in `about.php`: `Fields/date/input.php`,
@@ -125,6 +127,21 @@ lists. So these rules hold for everything that is shown, and `php test/listen.ph
 * **Text that only listeners get** has the class `only-heard`. Use it to complete what is seen, never to say something else.
 
     php test/listen.php --as=ada /photos     reads one page aloud, as lists
+
+## What a host can do
+
+A network has to run on hosts that nobody has seen before. So nothing takes a part of PHP, a database or a web server for
+granted that can be missing:
+
+* A word in `Checkups/` finds out one thing, and says what works, what does not, and what to do. `parts` names the parts of
+  PHP it is about; `php test/needs.php` finds parts that are used without being named anywhere.
+* `Host::needs('dom')` at the beginning of a function throws a `Problem` that says how to add the part, instead of an error.
+  `Host::lacks('openssl')` asks quietly, for pages that leave something out.
+* `Hosts/` knows the words of each control panel, `Servers/` the rules for each web server, `Databases/` where the data can be.
+* `Host::$without = ['openssl']` pretends in a test that a part is missing.
+
+`Install::fields()` has the questions of the installation, once for the form in the browser and for the terminal;
+`Install::run()` does the work and says each step.
 
 ## Extensions
 

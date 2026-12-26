@@ -12,9 +12,9 @@ final class Collective_Smtp {
     /** @var string[] */
     private $features = array();
 
-    /** @param array $settings  host, port, secure (ssl, tls or none), user, password */
+    /** @param array $settings  host, port, secure (ssl, tls or none), user, password, timeout (seconds) */
     public function __construct(array $settings) {
-        $this->settings = $settings + array('host' => 'localhost', 'port' => 587, 'secure' => 'tls', 'user' => '', 'password' => '');
+        $this->settings = $settings + array('host' => 'localhost', 'port' => 587, 'secure' => 'tls', 'user' => '', 'password' => '', 'timeout' => 10);
         $this->connect();
     }
 
@@ -22,9 +22,9 @@ final class Collective_Smtp {
         $secure = $this->settings['secure'];
         $host = $this->settings['host'];
         $context = stream_context_create(array('ssl' => array('peer_name' => $host, 'SNI_enabled' => true, 'verify_peer' => ! in_array($host, array('localhost', '127.0.0.1'), true), 'verify_peer_name' => ! in_array($host, array('localhost', '127.0.0.1'), true))));
-        $this->connection = @stream_socket_client(($secure === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . (int) $this->settings['port'], $number, $message, 10, STREAM_CLIENT_CONNECT, $context);
+        $this->connection = @stream_socket_client(($secure === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . (int) $this->settings['port'], $number, $message, (float) $this->settings['timeout'], STREAM_CLIENT_CONNECT, $context);
         if (! $this->connection) { throw new Exception("No connection to the mail server $host:{$this->settings['port']}: " . ($message ?: 'no reason given'), self::NO_CONNECTION); }
-        stream_set_timeout($this->connection, 20);
+        stream_set_timeout($this->connection, 2 * (int) $this->settings['timeout']);
         $this->expect(220);
         $this->greet();
         if ($secure === 'tls') {

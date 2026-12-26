@@ -8,6 +8,11 @@
  *     php test/listen.php                          all pages
  *     php test/listen.php --as=ada                 all pages of one person: guest, ada, cora or olivia
  *     php test/listen.php --as=ada /photos         reads one page aloud, as lists
+ *
+ * Where PHP has only the parts that a network cannot do without, the pages are opened but not read. This shows that a missing
+ * part switches off only what needs it:
+ *
+ *     php -n -d extension=mbstring -d extension=pdo -d extension=pdo_sqlite -d extension=ctype test/listen.php
  */
 namespace Collective;
 
@@ -277,6 +282,7 @@ foreach (isset($options['as']) ? [$options['as']] : ['guest', 'ada', 'cora', 'ol
         if ($goes !== '') { if ($goes[0] === '/') { $open += [strstr("$goes#", '#', true) => $address]; } continue; }
         if (! is_page($text)) { continue; }
         foreach (ways($text) as $way) { if (! isset($open[$way])) { $open[$way] = $address; } }
+        if (! class_exists('DOMDocument')) { continue; }
         foreach ([false, true] as $isNarrow) { foreach (array_keys((new Heard($text, $address, $isNarrow))->problems) as $problem) { $found[$problem][] = "$name $address"; } }
     }
 }

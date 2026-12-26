@@ -8,6 +8,7 @@ namespace Collective;
  *     [$page->evaluate('string(//h1)'), $page->query('//p/br')->length]  →  ['Größe', 1]
  */
 return function (string $html): \DOMXPath {
+    Host::needs('dom');
     $document = new \DOMDocument();
     $before = libxml_use_internal_errors(true);
     $document->loadHTML('<?xml encoding="utf-8"?>' . ($html === '' ? ' ' : $html), LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);

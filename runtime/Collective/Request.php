@@ -73,6 +73,11 @@ final class Collective_Request {
         return self::sentHost();
     }
 
+    /** Returns the path from the root of the website to this installation; "" if it is the root itself. */
+    public static function directory(): string {
+        return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    }
+
     /** Returns the host name the browser asked for. */
     public static function sentHost(): string {
         $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost'));

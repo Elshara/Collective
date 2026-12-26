@@ -118,7 +118,7 @@ final class Collective_Files {
     }
 
     public static function temporaryDirectory(): string {
-        $directory = Collective_Config::volatilePath('tmp');
+        $directory = Collective_Config::privatePath('tmp');
         self::makeDirectory($directory);
         return $directory;
     }
@@ -189,7 +189,8 @@ final class Collective_Files {
             $file = self::path($match[2], $match[3]);
         } else {
             $file = (string) realpath(NF_APP_BASE . $path);
-            if (strncmp($file, realpath(NF_APP_BASE . '/xn_resources') . '/', strlen(realpath(NF_APP_BASE . '/xn_resources')) + 1) !== 0) { return null; }
+            $folder = (string) realpath(NF_APP_BASE . '/xn_resources'); // pictures of the edition of 2008
+            if ($folder === '' || strncmp($file, "$folder/", strlen($folder) + 1) !== 0) { return null; }
         }
         if (! is_file($file)) { return null; }
         $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));

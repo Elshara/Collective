@@ -107,7 +107,7 @@ final class Collective_Jobs {
         @set_time_limit((int) $seconds + 60);
         $end = microtime(true) + $seconds;
         Collective_Settings::set('jobs.last_run', time());
-        if (self::isNew()) { require_once NF_APP_BASE . '/collective/start.php'; Collective\Job::plan(); }
+        if (! Collective_Settings::isClassic()) { require_once NF_APP_BASE . '/collective/start.php'; Collective\Job::plan(); }
         $canReachItself = Collective_Settings::get('jobs.loopback', '1') !== '0' || (random_int(1, 12) === 1 && self::testLoopback());
         Collective_Mailer::deliver($end); // e-mails come first, because people are waiting for them
         while (microtime(true) < $end && ($job = self::claim())) {
@@ -129,11 +129,6 @@ final class Collective_Jobs {
         Collective_Mailer::deliver($end); // those that the jobs have written
         self::maintain($end);
         Collective_Db::unlock('jobs');
-    }
-
-    /** Whether the network uses the part of the program in collective/. */
-    private static function isNew(): bool {
-        return Collective_Settings::get('edition') === 'new';
     }
 
     /** Takes the next job, so that no other process does. */
@@ -218,18 +213,18 @@ final class Collective_Jobs {
     // Clean-up -------------------------------------------------------------------------------------
 
     private static function maintain(float $end): void {
-        if (! self::isNew()) { Collective_Search::continueReindexing($end); }
+        if (Collective_Settings::isClassic()) { Collective_Search::continueReindexing($end); }
         if ((int) Collective_Settings::get('jobs.last_cleaning', 0) > time() - 3600) { return; }
         Collective_Settings::set('jobs.last_cleaning', time());
         $now = time();
         Collective_Db::exec('DELETE FROM {account_session} WHERE expires < ?', array($now));
         Collective_Db::exec('DELETE FROM {attempt} WHERE happened < ?', array($now - 86400));
         Collective_Tokens::deleteExpired();
-        if (! self::isNew()) { XN_Cache::_clean(); }
+        if (Collective_Settings::isClassic()) { XN_Cache::_clean(); }
         Collective_Mailer::clean();
-        foreach (glob(Collective_Config::volatilePath('tmp/*')) ?: array() as $file) {
+        foreach (array_merge(glob(Collective_Config::privatePath('tmp/*')) ?: array(), glob(Collective_Config::privatePath('locks/*')) ?: array()) as $file) {
             if (is_file($file) && @filemtime($file) < $now - 86400) { @unlink($file); }
         }
-        if (! self::isNew()) { XN_Event::fire('collective/maintenance', array($end)); }
+        if (Collective_Settings::isClassic()) { XN_Event::fire('collective/maintenance', array($end)); }
     }
 }

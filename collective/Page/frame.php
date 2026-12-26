@@ -23,6 +23,6 @@ return function (Page $page, Html $content): string {
         $isFull ? Page::bottom($page) : null,
         Html::div(['class' => 'toasts', 'id' => 'toasts', 'role' => 'status', 'aria-live' => 'polite']),
     ];
-    return '<!DOCTYPE html>' . Html::html(['lang' => $language, 'dir' => in_array(strtok($language, '-'), ['ar', 'fa', 'he', 'ur', 'yi', 'ps', 'dv', 'ckb'], true) ? 'rtl' : 'ltr', 'data-tone' => $look['tone'] === 'auto' ? null : $look['tone']],
+    return '<!DOCTYPE html>' . Html::html(['lang' => $language, 'dir' => Text::direction($language), 'data-tone' => $look['tone'] === 'auto' ? null : $look['tone']],
         Html::head(Page::head($page, $look)), Html::body(['class' => 'page-' . strtr($page->word->name, '_', '-'), 'data-person' => Person::current()->id ?: null, 'data-shortcuts' => (Person::current()->reading['shortcuts'] ?? true) ? null : 'off'] + (Person::current()->id ? Pulse::listen(Person::current(), 'counts') : []), Html::raw(Page::outline((string) Html::join($body)))));
 };

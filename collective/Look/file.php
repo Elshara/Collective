@@ -9,5 +9,7 @@ namespace Collective;
  *     (bool) preg_match('@^/collective/[0-9a-f]{8}/Scripts/start\.js$@', Look::file('start.js'))  →  true
  */
 return function (string $name): string {
-    return '/collective/' . Look::version() . (str_ends_with($name, '.js') ? '/Scripts/' : '/Look/') . $name;
+    $folder = str_ends_with($name, '.js') ? 'Scripts' : 'Look';
+    // Before there is a network, nobody knows whether the server follows the rules for such addresses
+    return Config::installed() ? '/collective/' . Look::version() . "/$folder/$name" : Request::directory() . "/collective/$folder/$name";
 };

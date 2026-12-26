@@ -1,4 +1,8 @@
 # Made by an installation: settings with secrets, uploads, logs
+/build/*.zip
+/private/*
+!/private/.htaccess
+!/private/index.html
 /xn_private/collective-config.php
 /xn_private/xn_volatile/*
 !/xn_private/xn_volatile/.gitkeep

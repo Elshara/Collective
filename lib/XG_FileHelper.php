@@ -116,11 +116,11 @@ class XG_FileHelper {
      */
     public static function filePutContentsWithBackup($filename, $data, $rollingBackupCount = 5) {
         file_put_contents($filename, $data);
-        @mkdir(Collective_Config::volatilePath('backups'), 0755, true);
+        @mkdir(Collective_Config::privatePath('backups'), 0755, true);
         $oldestFile = '';
         $oldestFileTime = null;
         for ($i = 1; $i <= $rollingBackupCount; $i++) {
-            $backupFilename = Collective_Config::volatilePath('backups/') . basename($filename) . '.' . $i;
+            $backupFilename = Collective_Config::privatePath('backups/') . basename($filename) . '.' . $i;
             if (file_exists($backupFilename)) {
                 if (is_null($oldestFileTime) || filemtime($backupFilename) < $oldestFileTime) {
                     $oldestFile = $backupFilename;

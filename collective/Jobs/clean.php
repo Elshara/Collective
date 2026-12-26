@@ -10,11 +10,11 @@ return ['title' => 'Removes what was deleted long ago', 'every' => 86400, 'do' =
     // Devices on which nobody is signed in any more, and programs whose time is over
     Db::exec('DELETE FROM {pass} WHERE type = \'device\' AND session NOT IN (SELECT id FROM {account_session}) OR expires > 0 AND expires < ?', [$now]);
     // Archives that somebody has imported and copies to take along are kept for a week, pieces of interrupted work for a day
-    foreach (glob(Config::volatilePath('work') . '/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [] as $folder) {
+    foreach (glob(Config::privatePath('work') . '/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [] as $folder) {
         $work = Idea::get((int) basename($folder));
         if (! $work instanceof Work) { $work = Idea::make('import'); $work->id = (int) basename($folder); $work->clear(); }
         elseif ($work->state === 'deleted' || $work->stage !== 'running' && ! $work->every && $work->changed < $now - 7 * 86400) { $work->clear(); if ($work instanceof Export) { $work->erase(); } }
     }
-    foreach (glob(Files::temporaryDirectory() . '/{open,out}-*', GLOB_BRACE | GLOB_NOSORT) ?: [] as $path) { if (filemtime($path) < $now - 86400) { @unlink($path); } }
+    foreach (array_merge(glob(Files::temporaryDirectory() . '/open-*') ?: [], glob(Files::temporaryDirectory() . '/out-*') ?: []) as $path) { if (filemtime($path) < $now - 86400) { @unlink($path); } }
     if (count($ids) === 200) { Job::add('clean', $data, 60); }
 }];

@@ -695,7 +695,7 @@ class XG_Cache {
     }
 
    protected static function baseCachePath() {
-       return Collective_Config::volatilePath('xg-cache');
+       return Collective_Config::privatePath('xg-cache');
    }
 
    protected static function getCreationTimeFromCacheFilename($filename) {
@@ -879,7 +879,7 @@ class XG_Cache {
      }
 
      protected static function baseStatisticsPath() {
-         return Collective_Config::volatilePath('xg-cache-stats');
+         return Collective_Config::privatePath('xg-cache-stats');
      }
 
      protected static function getStatisticsFilePath($numberOrStar) {

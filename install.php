@@ -1,6 +1,6 @@
 <?php
 /**
- * Sets up the network: open this file in a browser after uploading all files.
+ * Sets up the network: open this file in a browser after uploading all files, or enter "php install.php" in a terminal.
  *
  * This file must stay readable for old versions of PHP, so that it can say what is wrong with them.
  */
@@ -18,4 +18,6 @@ if (!is_file(NF_APP_BASE . '/runtime/bootstrap.php')) {
     exit;
 }
 require NF_APP_BASE . '/runtime/bootstrap.php';
-Collective_InstallPage::run();
+require NF_APP_BASE . '/collective/start.php';
+if (PHP_SAPI === 'cli') { exit(Collective\Install::terminal(array_slice($argv, 1))); }
+Collective\Install::page();

@@ -18,7 +18,7 @@ return function (int $wanted, bool $isWhole = false): string {
     return Cache::of('icon-' . substr(md5("$own|$colour|" . mb_substr($name, 0, 1)), 0, 12) . "-$size" . ($isWhole ? '-whole' : ''), 30 * 86400, static function () use ($own, $colour, $name, $size, $isWhole): string {
         $found = preg_match('@^/files/\w\w/([\w-]+)/([^/?]+)$@', rawurldecode($own), $match) ? Files::path($match[1], $match[2]) : '';
         $is = $found !== '' && is_file($found) ? @getimagesize($found) : false;
-        $picture = $is && $is[0] * $is[1] <= 16000000 ? @imagecreatefromstring((string) file_get_contents($found)) : false;
+        $picture = $is && $is[0] * $is[1] <= 16000000 && function_exists('imagecreatefromstring') ? @imagecreatefromstring((string) file_get_contents($found)) : false;
         if (! $picture) { return Picture::mark($name, $size, $colour, $isWhole); }
         $side = min($is[0], $is[1]);
         $inside = $isWhole ? (int) round($size * .8) : $size; // phones cut away the corners

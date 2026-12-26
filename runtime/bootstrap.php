@@ -1,15 +1,12 @@
 <?php
 /**
- * Starts the platform the application runs on.
+ * Starts what everything stands on: configuration, database, sessions, mail and files, in runtime/Collective/.
  *
- * The application in lib/ and widgets/ was written for Ning's hosted platform, which supplied the
- * content store, accounts, sessions, messaging, file storage and page dispatching. This directory
- * replaces that platform with plain PHP and one MySQL/MariaDB database, so that the application runs
- * on ordinary shared hosting:
+ * The edition of 2008, in lib/ and widgets/, was written for Ning's hosted platform. Where that edition is present, two
+ * more folders take the place of the platform:
  *
  *   runtime/WWF/         page dispatching: W_* and NF_* classes
- *   runtime/XN/          content, profiles, messages, cache, jobs...: XN_* and XNC_* classes
- *   runtime/Collective/  what those are built on: configuration, database, sessions, mail, files, SEO
+ *   runtime/XN/, XNC/    content, profiles, messages, cache, jobs...: XN_* and XNC_* classes
  */
 if (defined('COLLECTIVE_VERSION')) { return; }
 define('COLLECTIVE_VERSION', '4.0.0');
@@ -40,10 +37,10 @@ spl_autoload_register(static function ($class) {
     if (is_file($file)) { require_once $file; }
 });
 
-require_once __DIR__ . '/functions.php';
+if (is_file(__DIR__ . '/functions.php')) { require_once __DIR__ . '/functions.php'; } // only the edition of 2008 needs them
 Collective_Errors::start();
 
-mb_internal_encoding('UTF-8');
+if (function_exists('mb_internal_encoding')) { mb_internal_encoding('UTF-8'); }
 // The application stores and compares times in UTC and applies the network's own time zone when displaying them
 date_default_timezone_set('UTC');
 ini_set('arg_separator.output', '&');

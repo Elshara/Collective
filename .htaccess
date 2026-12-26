@@ -1,5 +1,6 @@
-# Settings for Apache and LiteSpeed. The network must be installed in the root of a domain or subdomain.
-# For nginx, see docs/DEPLOY.md.
+# BEGIN Collective
+# The network writes what is between these two lines. Rules of your own belong above or below.
+# It must be in the root of a domain or subdomain. For other web servers, see docs/DEPLOY.md.
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
@@ -11,8 +12,8 @@ RewriteRule ^collective/[0-9a-f]{8}/((?:Look|Scripts)/[\w/-]+\.(?:css|js|svg|png
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^\.well-known/ - [L]
 RewriteRule (?:^|/)\. index.php [L]
-RewriteRule \.(?:php\d?|phtml|phar|inc|cgi|pl|py|sh|sql|log|ini|lock|md)(?:$|/) index.php [L,NC]
-RewriteRule ^(?:lib|runtime|widgets|instances|xn_private|xn|test|tests|tmp|docs|OpenSocial)(?:/|$) index.php [L,NC]
+RewriteRule \.(?:php\d?|phtml|phar|inc|cgi|pl|py|sh|sql|sqlite|log|ini|lock|md)(?:$|/) index.php [L,NC]
+RewriteRule ^(?:private|runtime|lib|widgets|instances|xn_private|xn|test|tests|build|tmp|docs|OpenSocial)(?:/|$) index.php [L,NC]
 
 # A picture in another size is made on request
 RewriteCond %{QUERY_STRING} (?:^|&)(?:width|height|size|crop)=
@@ -48,3 +49,4 @@ Header set X-Content-Type-Options "nosniff"
 <IfModule mod_deflate.c>
 AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript application/javascript application/json application/xml application/rss+xml application/atom+xml application/manifest+json image/svg+xml
 </IfModule>
+# END Collective

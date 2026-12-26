@@ -11,6 +11,7 @@ namespace Collective;
  *     array_map('strval', iterator_to_array(Xml::items($bad, ['item']), false))  →  ["A\u{A0}B", 'C']
  */
 return function (string $path, array $names): \Generator {
+    Host::needs('xmlreader', 'dom', 'SimpleXML');
     // Signs that are not allowed in XML, and names that only HTML knows (&nbsp;), make readers stop, but many programs write them
     $wrong = '/[\x00-\x08\x0B\x0C\x0E-\x1F]|&(?!amp;|lt;|gt;|quot;|apos;)[A-Za-z][A-Za-z0-9]{1,30};/';
     $file = fopen($path, 'rb');

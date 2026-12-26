@@ -9,7 +9,7 @@ namespace Collective;
  *     $import->work(5);
  *     [$import->stage, $import->counts, $import->error]  →  ['finished', ['made' => 2], null]
  *     Idea::written('A')->text === '<p>See <a href="' . Idea::written('B')->url() . '">B</a></p>'  →  true
- *     [(int) Db::value('SELECT COUNT(*) FROM {notice}'), is_dir(Config::volatilePath("work/$import->id"))]  →  [1, true]
+ *     [(int) Db::value('SELECT COUNT(*) FROM {notice}'), is_dir(Config::privatePath("work/$import->id"))]  →  [1, true]
  */
 return function (Work $work, float $seconds = 15): Work {
     if (! Db::lock("work $work->id", 0)) { return $work->refresh(); }
@@ -34,7 +34,7 @@ return function (Work $work, float $seconds = 15): Work {
     } finally {
         $work->rest();
         // Somebody may have asked to pause while this slice was at work
-        if (is_file($stop = Config::volatilePath("work/$work->id/stop"))) { @unlink($stop); if ($work->stage === 'running') { $work->stage = 'paused'; } }
+        if (is_file($stop = Config::privatePath("work/$work->id/stop"))) { @unlink($stop); if ($work->stage === 'running') { $work->stage = 'paused'; } }
         $work->worked = time();
         foreach (['next', 'stage'] as $name) { Idea::keep($work, $name, $work->$name); }
         Person::current($before);
