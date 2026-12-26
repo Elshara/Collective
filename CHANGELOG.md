@@ -1,0 +1,29 @@
+# What has changed
+
+The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## 26 December 2026
+
+* **Notices on phones and computers**, encrypted for each device. The last pages can be read without a connection, and
+  other apps can share pictures and addresses with the network.
+* **Sharing page**: here, with about 25 other networks, as address, QR code, embed code or copy.
+* **Open to other programs**: feeds of every list as Atom, RSS, JSON, calendar, map and OPML; copies of everything as
+  Markdown, text, JSON; contacts; embedding in other websites; sitemap, `llms.txt`, IndexNow; installable as an app.
+* **Polls, events, albums, collections, courses and quizzes** have views of their own.
+* **The editor**: 150 tools, four ways of writing, pasting from Word and web pages, files, drafts, outline, own programs
+  in a sealed frame.
+* **The plan** and a comparison with other platforms.
+
+## 25 December 2026
+
+* **The new edition begins**: things, people, links, fields, permissions, search, pages, lists, accounts, looks, the
+  manager, history with undo, notices, settings, live updates.
+* **The edition of 2008 runs again**: ported to PHP 8, without the platform it was made for. Flash and Java have been
+  replaced by what browsers can do today; every form works without JavaScript; e-mail, invitations, search, feeds,
+  addresses for search engines and the pages for owners have been rebuilt.
+* **Installer** in the browser, with checks of the host.
+* Many security problems of the original have been closed.
+
+## 14 June 2026
+
+* The original files of the application of 2008.

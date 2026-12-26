@@ -1,0 +1,70 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    name: Examples, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4']
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_DATABASE: site
+          MARIADB_USER: site
+          MARIADB_PASSWORD: sitepw
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, pdo_mysql, pdo_sqlite, mbstring, intl, zip, dom, simplexml, xmlreader, openssl, curl, fileinfo
+          coverage: none
+      - name: Every file can be read by PHP
+        run: "! git ls-files 'collective/*.php' 'runtime/*.php' 'lib/*.php' 'widgets/*.php' index.php install.php cron.php | xargs -P 4 -n 1 php -d short_open_tag=1 -l | grep -v '^No syntax errors'"
+      - name: Foundation
+        run: php test/runtime/run.php
+      - name: Examples on SQLite
+        run: php test/words.php
+      - name: Examples on MariaDB
+        run: php test/words.php
+        env:
+          TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=site;charset=utf8mb4
+          TEST_USER: site
+          TEST_PASSWORD: sitepw
+
+  editor:
+    name: Editor in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_sqlite, mbstring, intl, dom, simplexml
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser
+        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Editor
+        run: node test/editor.js

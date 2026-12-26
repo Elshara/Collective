@@ -39,6 +39,15 @@ it comes before the features further down, because each of those is made of modu
 * **Found everywhere.** Every place that search engines, directories, previews, feeds, other networks and assistants read
   is filled from the contents: title, description, picture, structured data, tags, categories, language, author, licence,
   place, time. All of them can be seen in one panel, changed there, and checked for what is missing.
+* **The right size everywhere.** A module measures the space it stands in, not the screen: the same calendar is a month in
+  a wide area, a list in a narrow one, and both offer the same functions. That holds on phones, tablets, large screens, in
+  a side column, in a dialog, in the installed app and embedded in another website. Nothing is left out on small screens.
+* **Settings where they are used.** Every module, old or new, says itself what can be set. The gear on the module opens it:
+  look, contents, behaviour, who may do what. Each setting can apply to this one place, to all of its kind, to a space or
+  to the network, and at every level the answer can be all, some or none.
+* **Working together suggests itself.** What people write, collect and look for tells the network who could do something
+  together: "three of you collect old roses – a shared album?" Such suggestions are automations that owners and members can
+  change or switch off. Nothing is shared and nobody is told anything until the people concerned agree.
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
 
@@ -52,8 +61,27 @@ it comes before the features further down, because each of those is made of modu
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |
 | 🔨 | The new edition can be chosen during the installation |
 | 🧭 | Updates with one click: signed packages, backup before, way back afterwards |
+| 🧭 | **A main network that updates the others** (27): it passes signed versions, extensions, looks, templates and settings on to every connected network as soon as that one can be reached; each keeps a backup, checks itself afterwards and goes back if something fails; each owner decides whether all, some or none of it arrive by themselves |
 | 🧭 | Several networks in one installation, each with its own address, people and look, or sharing them |
 | 🧭 | Taking over the contents of a network that runs the edition of 2008 |
+
+### Every device (42)
+
+The network is meant for everything that has a browser, whatever its size, age or way of being used.
+
+| | |
+|---|---|
+| ✅ | Every page and every form works as plain HTML, without scripts |
+| ✅ | Keyboard and screen reader for everything, large targets for fingers, dark mode, own font size |
+| ✅ | Other programs instead of a browser: feeds, calendars, e-mail, contacts, plain text and Markdown of every page |
+| 🧭 | A simple look for browsers that do not know today's styles: old phones, game consoles, older televisions and cars |
+| 🧭 | Light pages for slow or expensive connections, without scripts and with small pictures |
+| 🧭 | Televisions and consoles: moving around with the arrows of the remote control or a game pad |
+| 🧭 | E-readers and other slow displays: no movement, strong contrast; watches: from a width of 160 pixels |
+| 🧭 | Text browsers: checked with several of them |
+
+Not everything can look the same everywhere. What counts is that everybody can do the same. One limit is not in our hands:
+very old devices do not know today's secure connections, and not every host still offers older ones.
 
 ## 2. Writing
 

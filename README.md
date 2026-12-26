@@ -1,0 +1,80 @@
+# Collective
+
+**Your own social network, on ordinary web space.** People post, talk, meet in spaces of their own, and take their things
+with them whenever they like. It needs PHP and MySQL, nothing else: no command line, no build step, no service in between.
+
+![The front page of a network](docs/pictures/home.webp)
+
+| Writing | Managing | On the phone |
+|---|---|---|
+| ![The editor](docs/pictures/writing.webp) | ![The manager](docs/pictures/manage.webp) | ![The front page on a phone](docs/pictures/phone.webp) |
+
+## Where things stand
+
+There are two editions in this repository:
+
+* **The edition of 2008, repaired.** The original application, which needed a hosting platform that no longer exists. It
+  runs again on any web space with PHP 8.1 or newer. The installer sets it up today.
+* **The new edition**, in the folder [`collective/`](collective). It is written from scratch and grows with every step
+  below. It works and is tested, but the installer does not offer it yet. When it can do everything that matters, it
+  becomes the standard, and existing networks can move over.
+
+### Done
+
+* Runs on shared hosting: installer in the browser, work in the background with or without a cron job, large uploads
+* One editor with 150 tools for rich text, HTML, Markdown and BBCode
+* 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and buttons without code
+* One manager for contents and people: filter, sort, group, change many things at once, undo
+* Permissions for each action, role and kind of content, for the network and for each space
+* Search, suggestions, trends, notices here, by e-mail and on phones, installable as an app
+* Sitemap, structured data, feeds in every format, embedding, sharing with about 25 other networks
+
+### Now
+
+* Taking everything along and bringing it in: export and import from other networks and programs
+* Choosing the new edition in the installer
+
+### Next
+
+* **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted
+* Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money, an
+  assistant, updates that a main network passes on, and every device that has a browser
+
+The whole plan, with what works and what is only designed, is in [docs/ROADMAP.md](docs/ROADMAP.md). What has changed so
+far is in [CHANGELOG.md](CHANGELOG.md).
+
+## Start
+
+1. Put the files into the main folder of a domain or subdomain.
+2. Create an empty MySQL or MariaDB database in the control panel of your host.
+3. Open `https://your-domain.example/install.php` and follow the page. It checks the host and says what is missing.
+
+You need PHP 8.1 or newer with the usual extensions, MySQL 5.7 or MariaDB 10.3 or newer, and Apache or LiteSpeed.
+
+## For people who build
+
+* [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the new edition is built. One function per file; names read like
+  sentences: `collective/Thing/save.php` is `$thing->save()`, `collective/Actions/like/` is the button "Like".
+* [docs/COMPARISON.md](docs/COMPARISON.md): what other platforms offer, and where it is planned here.
+
+| Folder | What is in it |
+|---|---|
+| `collective/` | the new edition |
+| `runtime/` | the foundation for both editions: database, files, mail, sessions, jobs, installer |
+| `lib/`, `widgets/`, `instances/`, `xn_resources/` | the edition of 2008 |
+| `test/` | checks for both editions |
+
+### Checks
+
+Every function has examples in its comment, and these examples are the tests. They run with each change that is saved
+here, for each version of PHP and on both databases:
+
+    php test/words.php               all examples of the new edition
+    php test/words.php Text Thing    only those of some folders
+    php test/runtime/run.php         the foundation
+    node test/editor.js              the editor, in a real browser (needs Playwright)
+
+## Licence
+
+The owner of the project has not chosen a licence yet, so all rights are reserved for now. The folders of the edition of
+2008 contain the work of its original authors; the new edition does not use any of it.
