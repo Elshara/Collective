@@ -12,5 +12,5 @@ namespace Collective;
 return function (Idea $question, bool $isWhole = false): Html {
     $answer = $question->solution ? Idea::get((int) $question->solution) : null;
     if (! $answer || $answer->state !== 'public') { return $question->replies ? Html::raw('') : Html::p(['class' => 'muted small'], t('Nobody has answered yet.')); }
-    return Html::aside(['class' => 'solution'], Html::p(['class' => 'small'], Icon::show('circle-check'), ' ', Html::b(t('Solution by {name}', ['name' => $answer->author()->title]))), Html::p(Text::excerpt($answer->text, $isWhole ? 500 : 200)), Html::a(t('Read the whole answer'), ['href' => $question->url() . "#idea-$answer->id", 'class' => 'small']));
+    return Html::div(['class' => 'solution'], Html::p(['class' => 'small'], Icon::show('circle-check'), ' ', Html::b(t('Solution by {name}', ['name' => $answer->author()->title]))), Html::p(Text::excerpt($answer->text, $isWhole ? 500 : 200)), Html::a(t('Read the whole answer'), ['href' => $question->url() . "#idea-$answer->id", 'class' => 'small', 'aria-label' => $question->label(t('Read the whole answer'))]));
 };

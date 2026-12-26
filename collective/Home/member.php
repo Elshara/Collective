@@ -15,8 +15,8 @@ return function (Page $page): Html {
     $tab = in_array($page->query['tab'] ?? '', ['following', 'new'], true) ? $page->query['tab'] : 'you';
     $follows = ['any', [['person', 'followed'], ['place', 'joined'], ['id', 'followed'], ['tags', 'liked'], ['person', 'is', $person->id]]];
     $views = ['you' => ['sort' => 'chosen'], 'following' => ['sort' => 'newest', 'where' => [$follows]], 'new' => ['sort' => 'newest']];
-    $page->tabs = ['/' => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('New'), 'clock']];
-    $view = new View($views[$tab] + ['display' => 'feed', 'loose' => true, 'size' => 15, 'bar' => false, 'empty' => $tab === 'following' ? 'You do not follow anybody yet. Look around for people and spaces that you like.' : 'There is nothing here yet. Post something!', 'start' => Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button main-button'])], ['page' => $page->query['page'] ?? 1], $page->address(['page' => null]));
+    $page->tabs = ['/' => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('Newest'), 'clock']];
+    $view = new View($views[$tab] + ['title' => ['you' => t('For you'), 'following' => t('From those whom you follow'), 'new' => t('Newest')][$tab], 'display' => 'feed', 'loose' => true, 'size' => 15, 'bar' => false, 'empty' => $tab === 'following' ? 'You do not follow anybody yet. Look around for people and spaces that you like.' : 'There is nothing here yet. Post something!', 'start' => Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button main-button'])], ['page' => $page->query['page'] ?? 1], $page->address(['page' => null]));
     $page->beside = Suggest::beside($person);
     $tabs = Page::tabs($page);
     $page->tabs = []; // they belong below the field for something new

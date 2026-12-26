@@ -18,5 +18,5 @@ return function (string $words): Html {
     $said = Sentence::crossing($tag, 1)[0][2] ?? 0;
     $count = max($people, $said);
     return Html::p(['class' => 'message'], Html::span($count ? Text::count($count, 'One person here is interested in “{words}”.', '{n} people here are interested in “{words}”.', ['words' => $words]) : t('Be the first here who is interested in “{words}”.', ['words' => $words]), ['class' => 'grow']),
-        Html::a($count ? t('Join and meet them') : t('Join'), ['href' => '/sign-up?go=' . rawurlencode('/welcome?tags=' . rawurlencode($words)), 'class' => 'button main-button small-button']));
+        Html::a($count ? t('Join and meet them') : t('Join and be the first'), ['href' => '/sign-up?go=' . rawurlencode('/welcome?tags=' . rawurlencode($words)), 'class' => 'button main-button small-button']));
 };

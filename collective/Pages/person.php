@@ -26,13 +26,13 @@ return ['title' => 'Person', 'inner' => true, 'keep' => 60, 'view' => static fun
     $tab = (string) ($page->rest[0] ?? '');
     $url = $idea->url();
     $counts = Find::kind(array_keys(Kind::used()), ['person' => $idea->id], $person)->groups('kind', 50);
-    $page->tabs = [$url => [t('Posts'), 'rows-2']];
-    foreach (Kind::used() as $name => $kind) { if (! empty($counts[$name]) && $name !== 'post') { $page->tabs["$url/$kind->address"] = [$kind->called('Section'), $kind->icon, $counts[$name]]; } }
-    $page->tabs["$url/replies"] = [t('Answers'), 'message-circle'];
+    $page->tabs = [$url => [t('Posts'), 'rows-2', null, Kinds::get('post')->called('Of', ['name' => $idea->title])]];
+    foreach (Kind::used() as $name => $kind) { if (! empty($counts[$name]) && $name !== 'post') { $page->tabs["$url/$kind->address"] = [$kind->called('Section'), $kind->icon, $counts[$name], $kind->called('Of', ['name' => $idea->title])]; } }
+    $page->tabs["$url/replies"] = [t('Answers'), 'message-circle', null, t('Answers by {name}', ['name' => $idea->title])];
     $view = $page->view() ?? throw new Problem(t('This page does not exist.'), '', 404);
-    if (in_array($tab, ['followers', 'following', 'spaces'], true)) { $page->tabs["$url/$tab"] = [t(['followers' => 'Followers', 'following' => 'Following', 'spaces' => 'Spaces'][$tab]), 'users']; $page->isIndexed = false; }
+    if (in_array($tab, ['followers', 'following', 'spaces'], true)) { $page->tabs["$url/$tab"] = [t(['followers' => 'Followers', 'following' => 'Following', 'spaces' => 'Spaces'][$tab]), 'users', null, $view->facts['title']]; $page->isIndexed = false; }
     elseif ($tab !== '' && $tab !== 'replies') { $page->title = $view->facts['title']; $page->address = "$url/$tab"; }
-    $interests = $idea->tags ? Html::ul(['class' => 'tags'], array_map(static fn ($tag) => Html::li(Html::a("#$tag", ['href' => '/people?' . http_build_query(['where' => [['tags', 'is', $tag]]])])), (array) $idea->tags)) : null;
+    $interests = $idea->tags ? Html::ul(['class' => 'tags'], array_map(static fn ($tag) => Html::li(Html::a("#$tag", ['href' => '/tag/' . rawurlencode($tag)])), (array) $idea->tags)) : null;
     $page->beside = array_values(array_filter([
         ($facts = $idea->contents('facts')) && ! $facts->isEmpty() || $interests ? Html::section(['class' => 'card'], Html::h2(t('About {name}', ['name' => $idea->title])), $facts, $interests) : null,
         $person->id === $idea->id ? Html::section(['class' => 'card'], Html::h2(t('Your page')), Html::p(t('Say something about yourself and choose how others may get in touch with you.'), ['class' => 'small']), Html::a(t('Change your page'), ['href' => "/do/edit?about=$idea->id", 'class' => 'button small-button', 'data-does' => 'ask'])) : null,

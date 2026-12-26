@@ -15,7 +15,7 @@ return ['title' => 'History', 'about' => 'Everything that has been done, by whom
     return Html::join([
         Html::form(['class' => 'view-bar', 'action' => '/manage/history', 'data-does' => 'sift'], Html::label(['class' => 'view-words'], Html::span(t('Name of a person'), ['class' => 'only-heard']), Icon::show('user'), Html::input(['name' => 'name', 'value' => $given['name'] ?? '', 'placeholder' => t('Name of a person')])),
             Html::label(Html::span(t('What'), ['class' => 'only-heard']), Html::select(['name' => 'action'], Html::option(t('Everything'), ['value' => '']), array_map(static fn ($name, $title) => Html::option($title, ['value' => $name, 'selected' => $name === ($given['action'] ?? '')]), array_keys($actions), $actions))),
-            Html::label(['class' => 'choice'], Html::input(['type' => 'checkbox', 'name' => 'changes', 'value' => '1', 'checked' => ! empty($given['changes'])]), Html::span(t('Only changes'))), Html::button(t('Show'), ['class' => 'small-button'])),
+            Html::label(['class' => 'choice'], Html::input(['type' => 'checkbox', 'name' => 'changes', 'value' => '1', 'checked' => ! empty($given['changes'])]), Html::span(t('Only changes'))), Html::button(t('Show this'), ['class' => 'small-button'])),
         Html::section(['class' => 'card'], History::show(array_slice($rows, 0, 50), true, true)),
         Html::nav(['class' => 'pages', 'aria-label' => t('Pages')], $number > 1 ? Html::a(t('Newer'), ['href' => $page->address(['page' => $number - 1]), 'class' => 'button', 'rel' => 'prev']) : null, count($rows) > 50 ? Html::a(t('Older'), ['href' => $page->address(['page' => $number + 1]), 'class' => 'button', 'rel' => 'next']) : null),
     ]);

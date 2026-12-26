@@ -9,7 +9,7 @@ return function (Page $page, mixed $content): int {
     if ($page->goes !== '') { if (! headers_sent()) { header("Location: $page->goes", true, $page->status); header('Cache-Control: private, no-store'); } return $page->status; }
     if ($content === null) { return $page->status; } // the page has sent everything itself
     if ($content instanceof Html) {
-        $text = $page->frame === 'bare' ? (string) $content : Page::frame($page, $content);
+        $text = $page->frame === 'bare' ? Page::outline((string) $content) : Page::frame($page, $content);
         $type = 'text/html; charset=utf-8';
     } elseif (is_string($content)) { $text = $content; $type = $page->type ?: ($page->word->type ?? 'text/plain; charset=utf-8'); }
     else { $text = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); $type = $page->type ?: ($page->word->type ?? 'application/json; charset=utf-8'); }

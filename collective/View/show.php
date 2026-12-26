@@ -17,5 +17,5 @@ return function (View $view): Html {
             $isChosen ? Html::p(Html::a(t('Show everything'), ['href' => $view->path])) : ($view->facts['start'] ?? null));
     }
     $id = 'list' . ($view->facts['id'] ?? '');
-    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $view->facts['title'] ?? t('List')], ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents);
+    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $view->facts['title'] ?? t('Everything')], ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents);
 };

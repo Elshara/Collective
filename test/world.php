@@ -13,7 +13,7 @@ function world(): array {
         Person::current($person);
         $kept = File::add(picture($width, $height), $name, $person);
         Person::current(null);
-        return $kept + ['alt' => "About $name"];
+        return $kept + ['alt' => 'A picture of ' . pathinfo($name, PATHINFO_FILENAME)];
     };
     $ada->set(['title' => 'Ada Lovewell', 'text' => '<p>I grow <b>roses</b>.</p>', 'pronouns' => 'she/her', 'country' => 'IT', 'web' => 'https://ada.example/', 'tags' => ['roses', 'bees'], 'avatar' => $file($ada, 'ada.png', 90, 90)]);
     $ada->quiet = true;
@@ -35,7 +35,7 @@ function world(): array {
     $question = make('question', ['title' => 'Why do they wither?', 'text' => '<p>Mine do.</p>'], $ben);
     $solution = make('comment', ['parent' => $question->id, 'text' => '<p>Water them.</p>'], $ada);
     $note = make('note', ['title' => 'Tools', 'text' => '<p>Knife</p>'], $cora);
-    $under = make('note', ['title' => 'Knives', 'text' => '<p>Sharp ones. Back to <a href="' . $note->url() . '">Tools</a>.</p>', 'parent_note' => $note->id], $cora);
+    $under = make('note', ['title' => 'Knives', 'text' => '<p>Sharp ones. Back to <a href="' . $note->url() . '">Tools</a>.</p>', 'place' => $note->id], $cora);
     $collection = make('collection', ['title' => 'Best of', 'text' => ''], $ben);
     foreach ([$article, $photos[2], $event] as $n => $one) { Link::add($collection->id, 'holds', $one->id, '', $n + 1); }
     $course = make('course', ['title' => 'First steps', 'text' => '<p>Four lessons.</p>'], $ada);

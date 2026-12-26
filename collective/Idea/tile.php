@@ -16,6 +16,6 @@ return function (Idea $idea): Html {
     $hasPicture = $idea->picture !== '';
     $text = Text::excerpt($idea->summary !== '' ? htmlspecialchars($idea->summary, ENT_NOQUOTES) : $idea->text, $hasPicture ? 160 : 400);
     return Html::article(['class' => ['tile', $hasPicture ? null : 'is-text'], 'data-idea' => $idea->id], $hasPicture ? Html::div(['class' => 'tile-picture', 'aria-hidden' => 'true'], Html::img(['src' => File::resized($idea->picture, 480, '16:10'), 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async'])) : null,
-        Html::div(['class' => 'tile-body'], $hasPicture ? null : Icon::show($kind->icon), Html::h3(Html::a($idea->headline($hasPicture ? 90 : 220), ['href' => $idea->url()])), $facts->isEmpty() ? null : Html::p($facts), $text === '' || $idea->title === '' ? null : Html::p($text),
+        Html::div(['class' => 'tile-body'], $hasPicture ? null : Icon::show($kind->icon), Html::h3(Html::a($idea->headline($hasPicture ? 90 : 220), ['href' => $idea->url(), 'rel' => 'bookmark'])), $facts->isEmpty() ? null : Html::p($facts), $text === '' || $idea->title === '' ? null : Html::p($text),
             Html::p(['class' => 'small'], $idea->author()->title, ' · ', Time::show($idea->published ?: $idea->created), $idea->rating ? [' · ', t('{n} of 5 stars', ['n' => Text::number($idea->rating, 1)])] : null)));
 };

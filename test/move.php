@@ -94,7 +94,7 @@ function everything(): array {
         unset($record['id'], $record['created'], $record['changed'], $record['url'], $record['more']['sources']);
         if (isset($record['holds'])) { $record['holds'] = array_map(static fn ($id) => $names[$id] ?? '?', $record['holds']); }
         foreach (['solution'] as $name) { if (isset($record['more'][$name])) { $record['more'][$name] = $names[$record['more'][$name]] ?? '?'; } }
-        foreach (['parent_note', 'about_idea'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
+        foreach (['about_idea'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
         if ($idea->kind === 'person') { unset($record['published']); }
         $record['links'] = [];
         foreach (Db::all('SELECT relation, target, value, number, created FROM {link} WHERE source = ? AND relation <> \'reports\' AND relation <> \'reads\' ORDER BY relation, target', [$id]) as $link) { $record['links'][] = "$link[relation] " . ($names[$link['target']] ?? '?') . " $link[value] " . ($link['number'] === null ? '' : $link['number'] + 0); }

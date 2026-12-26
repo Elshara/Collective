@@ -26,7 +26,7 @@ return function (Idea $sentence, Page $page): Html {
         $most = max(1, $here['people']);
         $inside = $blank['asks'] === 'how_much' && $here['numbers'] ? Html::p(t('Together: {sum}', ['sum' => trim(Text::number(round($here['sum'], 2)) . " $blank[unit]")]), ' · ', t('On average: {number}', ['number' => trim(Text::number(round($here['average'], 2)) . " $blank[unit]")]))
             : ($blank['options'] ? Html::ol(['class' => 'bars'], array_map(static fn ($value) => Html::li(['class' => "$name=$value[text]" === $said ? 'bar mine' : 'bar', 'style' => '--part:' . round(100 * $value['people'] / $most) . '%'], Html::a($value['text'], ['href' => $address((string) $name, $value['text'])]), Html::b(Text::number($value['people']))), $here['values']))
-            : Html::ul(['class' => 'tags'], array_map(static fn ($value) => Html::li(Html::a(['href' => $address((string) $name, $value['text']), 'aria-current' => "$name=$value[text]" === $said ? 'true' : null], $value['text'], $value['people'] > 1 ? Html::small(' ', Text::number($value['people'])) : null)), $here['values'])));
+            : Html::ul(['class' => 'tags'], array_map(static fn ($value) => Html::li(Html::a(['href' => $address((string) $name, $value['text']), 'aria-current' => "$name=$value[text]" === $said ? 'true' : null, 'aria-label' => Text::count($value['people'], 'One person says “{word}”', '{n} people say “{word}”', ['word' => $value['text']])], $value['text'], $value['people'] > 1 ? Html::small(' ', Text::number($value['people'])) : null)), $here['values'])));
         $rows[] = Html::div(['class' => 'said-of'], count($blanks) > 1 || $blank['isNamed'] ? Html::h3($blank['title']) : null, $inside);
     }
     $where = [['fills', 'is', $sentence->id]];

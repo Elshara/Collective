@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Kind of content', 'plural' => 'Kinds of content', 'about' => 'What people can post, with fields that you choose', 'icon' => 'shapes', 'address' => 'kinds', 'order' => 60, 'group' => 'building', 'inner' => true, 'replies' => false, 'reactions' => false, 'who' => ['publish' => ['administrator', 'host']],
+return ['title' => 'Kind of content', 'plural' => 'Kinds of content', 'about' => 'What people can post, with fields that you choose', 'icon' => 'shapes', 'address' => 'kinds', 'page' => 'idea', 'order' => 60, 'group' => 'building', 'inner' => true, 'replies' => false, 'reactions' => false, 'who' => ['publish' => ['administrator', 'host']],
     'fields' => [
         'title' => ['title' => 'Name of one', 'help' => 'For example "Recipe"', 'required' => true],
         'plural' => ['type' => 'line', 'title' => 'Name of several', 'help' => 'For example "Recipes"', 'required' => true, 'order' => 2],

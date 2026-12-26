@@ -23,11 +23,11 @@ return function (Idea $idea): Html {
         }
         if ($idea instanceof Space) {
             $role = $idea->roleOf($person);
-            if ($role !== null) { return $idea->person === $person->id ? Html::a(t('Manage'), ['href' => $idea->url() . '/manage', 'class' => 'button small-button']) : Html::a(t('Leave'), ['href' => "/do/leave?about=$idea->id", 'class' => 'button small-button', 'data-does' => 'ask']); }
+            if ($role !== null) { return $idea->person === $person->id ? Html::a(t('Manage'), ['href' => $idea->url() . '/manage', 'class' => 'button small-button', 'aria-label' => t('Manage {place}', ['place' => $idea->title])]) : Html::a(t('Leave'), ['href' => "/do/leave?about=$idea->id", 'class' => 'button small-button', 'data-does' => 'ask', 'aria-label' => $idea->label(t('Leave'))]); }
             if (Link::exists($person->id, 'asks', $idea->id)) { return Html::span(t('You have asked to join'), ['class' => 'badge']); }
             if (! Action::fits(Actions::get('join'), $idea, $person)) { return null; }
             $title = ['ask' => t('Ask to join'), 'pay' => t('Join for {price}', ['price' => is_array($idea->price) ? Money::text($idea->price['amount'], $idea->price['currency']) : ''])][$idea->joining] ?? t('Join');
-            return $idea->joining === 'open' ? Action::button('join', $idea, ['inside' => $title, 'class' => 'main-button small-button', 'now' => true]) : Html::a($title, ['href' => "/do/join?about=$idea->id", 'class' => 'button main-button small-button', 'data-does' => 'ask']);
+            return $idea->joining === 'open' ? Action::button('join', $idea, ['inside' => $title, 'class' => 'main-button small-button', 'now' => true]) : Html::a($title, ['href' => "/do/join?about=$idea->id", 'class' => 'button main-button small-button', 'data-does' => 'ask', 'aria-label' => $idea->label($title)]);
         }
         if (! Action::fits(Actions::get('follow'), $idea, $person)) { return null; }
         $follows = Link::exists($person->id, 'follows', $idea->id);

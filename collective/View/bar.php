@@ -20,9 +20,9 @@ return function (View $view): Html {
     $kept = array_diff_key(array_filter($view->chosen, 'is_string'), ['words' => 0, 'sort' => 0, 'display' => 0, 'page' => 0, 'group' => 0, 'turn' => 0]);
     parse_str((string) parse_url($view->path, PHP_URL_QUERY), $more);
     return Html::join([
-        Html::form(['class' => 'view-bar', 'action' => strtok($view->path, '?'), 'role' => 'search', 'data-does' => 'sift'], array_map(static fn ($name, $value) => is_string($value) ? Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]) : null, array_keys($more + $kept), $more + $kept),
+        Html::form(['class' => 'view-bar', 'action' => strtok($view->path, '?'), 'role' => 'search', 'aria-label' => isset($view->facts['title']) ? t('Search and sort: {title}', ['title' => (string) $view->facts['title']]) : t('Search and sort'), 'data-does' => 'sift'], array_map(static fn ($name, $value) => is_string($value) ? Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]) : null, array_keys($more + $kept), $more + $kept),
             $words, $filter, $choose('sort', $sorts, t('Order'), (string) ($chosen['sort'] ?? 'newest')), $choose('display', $displays, t('How it looks'), (string) ($chosen['display'] ?? 'cards')),
-            Html::button(t('Show'), ['class' => 'small-button', 'data-only' => 'without-script'])),
+            Html::button(t('Show this'), ['class' => 'small-button', 'data-only' => 'without-script'])),
         $view->chips(),
     ]);
 };

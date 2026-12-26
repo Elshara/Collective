@@ -7,15 +7,16 @@ namespace Collective;
  *
  *     $post = make('post', ['title' => 'Roses', 'text' => '<p>Red</p>'], ada());
  *     $html = (string) Idea::card($post);
- *     [str_contains($html, '<h2><a href="' . $post->url() . '">Roses</a></h2>'), str_contains($html, '<p>Red</p>')]  →  [true, true]
+ *     [str_contains($html, '<h2><a href="' . $post->url() . '" rel="bookmark">Roses</a></h2>'), str_contains($html, '<p>Red</p>')]  →  [true, true]
  *     str_contains(Idea::card($post, true), '<h1>Roses</h1>')  →  true
+ *     str_contains(Idea::card(make('post', ['title' => '', 'text' => 'Look here'], ada())), '<span class="only-heard">: Look here</span></h2>')  →  true
  *     str_contains(Idea::card(make('post', ['warning' => 'Spoiler', 'text' => '<p>He did it</p>'])), '<summary><svg')  →  true
  */
 return function (Idea $idea, bool $isWhole = false): Html {
-    $title = $idea->title === '' ? null : ($isWhole ? Html::h1($idea->title) : Html::h2(Html::a($idea->title, ['href' => $idea->url()])));
+    $title = $idea->title === '' ? null : ($isWhole ? Html::h1($idea->title) : Html::h2(Html::a($idea->title, ['href' => $idea->url(), 'rel' => 'bookmark'])));
     $isLong = ! $isWhole && (strlen($idea->text) > 1800 || $idea->word()->feature && $idea->text !== '');
     $body = $isLong
-        ? Html::p(Text::excerpt($idea->summary !== '' ? htmlspecialchars($idea->summary, ENT_NOQUOTES) : $idea->text, $idea->word()->feature ? 280 : 600), ' ', Html::a(t('Read on'), ['href' => $idea->url(), 'aria-label' => t('Read on: {title}', ['title' => $idea->headline()])]))
+        ? Html::p(Text::excerpt($idea->summary !== '' ? htmlspecialchars($idea->summary, ENT_NOQUOTES) : $idea->text, $idea->word()->feature ? 280 : 600), ' ', Html::a(t('Read on'), ['href' => $idea->url(), 'aria-hidden' => 'true', 'tabindex' => '-1'])) // the title leads there as well
         : $idea->contents('body');
     $original = $idea->shared ? Idea::get((int) $idea->shared) : null;
     $shared = ! $original ? ($idea->shared ? Html::p(t('What was shared does not exist any more.'), ['class' => 'shared muted']) : null)
@@ -25,7 +26,7 @@ return function (Idea $idea, bool $isWhole = false): Html {
     if ($closed) { $inside = Html::p(['class' => 'note'], Icon::show('lock'), $closed); }
     if ($idea->warning && ! $closed) { $inside = Html::details(['class' => 'warning-box'], Html::summary(Icon::show('eye-off'), $idea->warning), $inside); }
     $extra = $isWhole && ! $closed && $idea->word()->can('more') ? $idea->word()->more($idea) : null;
-    return Html::article(['class' => ['idea', "kind-$idea->kind"], 'id' => "idea-$idea->id", 'data-idea' => $idea->id, 'aria-label' => $title ? null : $idea->word()->called('By', ['name' => $idea->author()->title])],
+    return Html::article(['class' => ['idea', "kind-$idea->kind"], 'id' => "idea-$idea->id", 'data-idea' => $idea->id],
         $idea->why && $idea->state === 'hidden' ? Html::p(['class' => 'note'], Icon::show('eye-off'), t('Hidden: {why}', ['why' => (string) $idea->why])) : null,
-        $idea->by(), $title, $inside, $extra, $idea->doings());
+        $idea->by(true, $isWhole ? 1 : 2), $title, $inside, $extra, $idea->doings());
 };

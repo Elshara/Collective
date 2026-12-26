@@ -10,6 +10,6 @@ return function (Idea $idea): Html {
     $isPerson = in_array($idea->kind, ['person', 'space'], true);
     return Html::li(['class' => 'line', 'data-idea' => $idea->id],
         $isPerson ? $idea->avatar() : ($idea->picture !== '' ? Html::img(['src' => File::resized($idea->picture, 120, '1:1'), 'alt' => '', 'class' => 'thumbnail', 'loading' => 'lazy']) : Html::span(['class' => 'thumbnail', 'aria-hidden' => 'true'], Icon::show($idea->word()->icon))),
-        Html::div(['class' => 'grow'], Html::a($idea->headline(120), ['href' => $idea->url(), 'class' => 'title']),
-            Html::div(['class' => 'muted'], $isPerson ? ($idea->kind === 'person' ? "@$idea->name" : ($idea->summary ?: Text::count($idea->members, 'One member', '{n} members'))) : [$idea->author()->title, ' · ', Time::show($idea->active ?: $idea->published ?: $idea->created), $idea->replies ? ' · ' . Text::count($idea->replies, 'One comment', '{n} comments') : null])));
+        Html::div(['class' => 'grow'], Html::a($idea->headline(120), ['href' => $idea->url(), 'class' => 'title', 'rel' => 'bookmark']),
+            Html::div(['class' => 'muted'], $isPerson ? ($idea->kind === 'person' ? "@$idea->name" : ($idea->summary ?: Text::count($idea->members, 'One member', '{n} members'))) : [$idea->author()->title, ' · ', Time::show($idea->active ?: $idea->published ?: $idea->created), $idea->replies ? ' · ' . Actions::get('reply')->called('count', ['n' => $idea->replies], $idea) : null])));
 };

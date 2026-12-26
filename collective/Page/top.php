@@ -31,6 +31,6 @@ return function (Page $page): Html {
     }
     return Html::header(['class' => 'top'], Html::div(['class' => 'top-inner'],
         Html::a(['href' => '/', 'class' => 'brand', 'rel' => 'home'], Html::span(['class' => 'brand-mark', 'aria-hidden' => 'true'], $icon !== '' ? Html::img(['src' => File::resized($icon, 96, '1:1'), 'alt' => '', 'width' => 38, 'height' => 38]) : mb_strtoupper(mb_substr((string) Setting::get('name'), 0, 1))), Html::span((string) Setting::get('name'))),
-        $isClosed ? Html::span() : Html::form(['class' => 'top-search', 'action' => '/search', 'role' => 'search'], Icon::show('search'), Html::input(['type' => 'search', 'name' => 'words', 'aria-label' => t('Search the network'), 'placeholder' => t('Search'), 'value' => $page->word->name === 'search' ? (string) ($page->query['words'] ?? '') : null, 'data-does' => 'search', 'autocomplete' => 'off']), Html::kbd('/', ['aria-hidden' => 'true'])),
+        $isClosed ? Html::span() : Html::form(['class' => 'top-search', 'action' => '/search', 'role' => 'search', 'aria-label' => t('Whole network')], Icon::show('search'), Html::input(['type' => 'search', 'name' => 'words', 'aria-label' => t('Search the network'), 'placeholder' => t('Search'), 'value' => $page->word->name === 'search' ? (string) ($page->query['words'] ?? '') : null, 'data-does' => 'search', 'autocomplete' => 'off']), Html::kbd('/', ['aria-hidden' => 'true'])),
         Html::div(['class' => 'top-ways'], $search, $ways)));
 };

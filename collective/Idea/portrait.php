@@ -10,7 +10,7 @@ namespace Collective;
  */
 return function (Idea $idea): Html {
     $isSpace = $idea->kind === 'space';
-    return Html::article(['class' => 'tile person-card', 'data-idea' => $idea->id], Idea::avatar($idea), Html::h3(Html::a($idea->headline(60), ['href' => $idea->url()])),
+    return Html::article(['class' => 'tile person-card', 'data-idea' => $idea->id], Idea::avatar($idea), Html::h3(Html::a($idea->headline(60), ['href' => $idea->url(), 'rel' => 'bookmark'])),
         Html::p(['class' => 'muted small'], $isSpace ? Text::count($idea->members, 'One member', '{n} members') : "@$idea->name"),
         ($about = Text::excerpt($idea->summary !== '' ? htmlspecialchars($idea->summary, ENT_NOQUOTES) : $idea->text, 90)) !== '' ? Html::p($about, ['class' => 'small']) : null,
         Html::div(['class' => 'tile-more'], $idea->together()));

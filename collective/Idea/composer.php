@@ -19,10 +19,10 @@ return function (?Idea $place = null): Html {
     $more = $place ? "&place=$place->id" : '';
     $first = isset($kinds['post']) ? 'post' : null;
     $links = [];
-    foreach ($kinds as $name => $kind) { if ($name !== $first) { $links[] = Html::a(['href' => "/do/publish?kind=$name$more", 'data-does' => 'ask'], Icon::show($kind->icon), $kind->called('One')); } }
-    if (! $first) { return Html::section(['class' => 'card composer'], Html::h2(t('Something new'), ['class' => 'only-heard']), Html::div(['class' => 'kind-row'], $links)); }
+    foreach ($kinds as $name => $kind) { if ($name !== $first) { $links[] = Html::li(Html::a(['href' => "/do/publish?kind=$name$more", 'data-does' => 'ask', 'aria-label' => $kind->called('New')], Icon::show($kind->icon), $kind->called('One'))); } }
+    if (! $first) { return Html::section(['class' => 'card composer'], Html::h2(t('Something new'), ['class' => 'only-heard']), Html::ul(['class' => 'kind-row'], $links)); }
     return Html::section(['class' => 'card', 'aria-label' => t('Something new')], Html::details(['class' => 'composer', 'data-does' => 'composer'],
         Html::summary(Idea::avatar($person, '', false), Html::span(t('What is on your mind?'), ['class' => 'composer-hint'])),
         Action::form(Actions::get('publish'), [], ['kind' => 'post', 'place' => (int) $place?->id ?: null], [], ['class' => '', 'puts' => '[data-items]', 'button' => 'Post'])),
-        $links ? Html::div(['class' => 'kind-row'], $links) : null);
+        $links ? Html::ul(['class' => 'kind-row'], $links) : null);
 };

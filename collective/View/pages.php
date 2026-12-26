@@ -17,5 +17,5 @@ return function (View $view, bool $hasMore): Html {
     return Html::nav(['aria-label' => t('Pages'), 'data-does' => 'more'], Html::ul(['class' => 'pages'],
         $view->page > 1 ? $link($view->page - 1, t('Back'), ['rel' => 'prev']) : null,
         array_map(static fn ($n) => $n === $view->page ? Html::li(Html::span(Text::number($n), ['aria-current' => 'page'])) : $link($n, Text::number($n), ['aria-label' => t('Page {n}', ['n' => $n])]), $numbers),
-        $hasMore ? $link($view->page + 1, t('More'), ['rel' => 'next']) : null));
+        $hasMore ? $link($view->page + 1, t('Show more'), ['rel' => 'next']) : null));
 };

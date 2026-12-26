@@ -6,7 +6,7 @@ return ['title' => 'Idea', 'plural' => 'Ideas', 'icon' => 'box', 'address' => 'i
         'text' => ['type' => 'rich', 'title' => 'Text', 'column' => true, 'show' => 'body', 'order' => 20],
         'tags' => ['type' => 'tags', 'title' => 'Tags', 'show' => 'tags', 'help' => 'Words by which others find it, separated by commas', 'order' => 80],
         'audience' => ['type' => 'audience', 'title' => 'Who can see it?', 'column' => true, 'show' => 'none', 'order' => 90],
-        'place' => ['type' => 'place', 'title' => 'Where?', 'column' => true, 'show' => 'none', 'order' => 91, 'group' => 'More'],
+        'place' => ['type' => 'place', 'title' => 'Post it in', 'column' => true, 'show' => 'none', 'order' => 91, 'group' => 'More'],
         'pinned' => ['type' => 'yes', 'title' => 'Pinned', 'auto' => true, 'filter' => true],
         'locked' => ['type' => 'yes', 'title' => 'Closed', 'auto' => true, 'filter' => true],
         'position' => ['type' => 'number', 'title' => 'Position', 'auto' => true],

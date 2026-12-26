@@ -24,8 +24,8 @@ return function (Idea $event, bool $isWhole = false): Html {
     $text = $coming ? ($event->ends && $event->ends < time() ? Text::count($coming, 'One person was there', '{n} people were there') : Text::count($coming, 'One person comes', '{n} people come')) : '';
     $isListed = $kind->showsGuests($event, $person);
     return Html::join([$form,
-        $mine === 'yes' && $form ? Html::p(['class' => 'small'], $number ? Text::count($number, 'You bring one person along.', 'You bring {n} people along.') . ' ' : null, Html::a($number ? t('Change') : t('Do you bring somebody along?'), ['href' => "/do/attend?about=$event->id&value=yes", 'data-does' => 'ask', 'rel' => 'nofollow'])) : null,
+        $mine === 'yes' && $form ? Html::p(['class' => 'small'], $number ? Text::count($number, 'You bring one person along.', 'You bring {n} people along.') . ' ' : null, Html::a($number ? t('Change the number') : t('Do you bring somebody along?'), ['href' => "/do/attend?about=$event->id&value=yes", 'data-does' => 'ask', 'rel' => 'nofollow'])) : null,
         Html::div(['class' => 'row small'], $isListed && $coming ? Idea::faces(Link::sources($event->id, 'attends', 8, 'yes'), $text, $event->url() . '#guests') : ($text !== '' ? Html::span($text) : null),
             $free !== null && (! $event->ends || $event->ends > time()) ? Html::span($free ? Text::count($free, 'One place is free', '{n} places are free') : t('All places are taken'), ['class' => 'muted']) : null,
-            $event->time ? Html::a(['href' => $event->url() . '.ics', 'class' => 'button plain small-button', 'download' => true], Icon::show('calendar-plus'), t('Into my calendar')) : null)]);
+            $event->time ? Html::a(['href' => $event->url() . '.ics', 'class' => 'button plain small-button', 'download' => true], Icon::show('calendar-plus'), Html::span(t('Into my calendar')), Html::span(': ' . $event->headline(50), ['class' => 'only-heard'])) : null)]);
 };

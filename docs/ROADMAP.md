@@ -14,7 +14,7 @@ the project; it is updated with every larger step.
 
 **Legend:** ✅ works and is tested · 🔨 begun, usable in part · 🧭 designed, not built yet
 
-Five rules hold for everything below:
+Nine rules hold for everything below:
 
 * **Simple first, everything underneath.** Each page shows what most people need. "More" opens the rest in the same
   place, with the same lists, menus and forms everywhere.
@@ -23,8 +23,23 @@ Five rules hold for everything below:
 * **Described once.** The least to look after, the most to make of it. Whatever exists is described in one place, and its
   sentence, form, button, menu, permission, help, search, import, export and API come from this one description. If
   something has to be changed in two places, the foundation is wrong, not the feature.
+* **One of each, and a template for every way of using it.** When two features do the same, they become one. What was
+  special about each lives on as a template: ready to start with, to change, or to put aside for one's own. The same holds
+  underneath: no new field, table or file as long as one that exists can do the job, and one function for each job, in one
+  file, used by all. The first pair to go through: albums, folders, collections and projects, which all hold things together.
+* **Nothing is cast in stone.** Whatever comes with the program (a post, a photo, an event, a space, a forum, a shop) is a
+  description made of the same parts that everybody builds with: fields, modules, connections and actions. It can be opened,
+  changed, copied and replaced like something of one's own, and so can the way in which these parts are connected. Whoever
+  starts a network decides which roles are possible there, and holds nothing else. What people make stays theirs: to host
+  where they like, to share as they like, and to take along.
+* **Nobody is sorted.** There are no editions for beginners, for professionals or for businesses, and no kinds of users.
+  People come together around an idea, however small or large it is, and everybody gets all that their role allows.
+* **Open while it is needed.** From the smallest function to the server, a need is a blank as well. Whatever fills it is
+  brought in the moment somebody asks for it, gets more room while it is used, and is let go when nothing needs it any more:
+  code, modules, work in the background, stored copies, connections, helpers. That is only about the machinery, never about
+  what people have made.
 * **It runs by itself.** Updates, cleaning up, checks and repairs happen on their own, with a copy of what was before and
-  a way back. The owner is asked only where there is a real decision to make.
+  a way back. The owner is asked only where there is a real decision to make. (See "Regular audits".)
 * **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
   somebody came for. What is new shows itself where it is needed, once, and stays out of the way until then.
 
@@ -38,6 +53,10 @@ it comes before the features further down, because each of those is made of modu
   comment thread, a player, an HTML element, a whole page. What exists already becomes a module by itself, without being
   written a second time: each display, kind, field, action, page and connection. Modules can be joined, taken apart,
   moved with everything inside them, copied, and used in any number of places.
+* **Swapped while everything runs.** A single field is the smallest module. One can take the place of another on a living
+  page: what people have entered stays wherever the new one can hold it, and what it cannot hold is shown before one agrees
+  and kept with the version before. Nothing is so small that it has no room for a module: a comment, a photo, a tag, a
+  setting can each hold at least one. A whole idea is then nothing but the modules inside it, all the way down.
 * **Areas.** Modules live in areas: above, below, beside and inside of everything. A module can have areas of its own, so
   they nest as deep as somebody likes. An area can repeat: the look of one entry is drawn once, and the area shows it for
   every entry of a list. An area can be left open for others: what may go there, who may put it there, how much of it.
@@ -220,9 +239,16 @@ More is asked than anybody notices. It is answered by what people do, and can be
 | Dimension: how large, how long, how many? | the space that it stands in, and what is in it |
 | Containment: in what is it, and what is in it? | the place where somebody makes it or puts it |
 | Capability: who can do that? | roles, spaces, and what the maker allows |
+| Tense: has it been, is it, or is it still to come? | when it was said, when it began, and whether it has ended |
 | Potential: what could come next? | the blanks that are still open, and what others did here |
 | Definite or indefinite? | *this* photo · *a* photo that fits · *every* photo · ___, still open for whoever comes by |
 
+* **Every tense, both ways.** The same two can be joined by many sentences at once: *I grew roses. I grow roses. I want to
+  grow roses.* Each of them can be read from the other side: *roses are grown by me, by Ben, and soon by Cora.* Some
+  actions belong to all of them: ask, answer, share, follow. Others come with the tense: what is past can be remembered,
+  told and thanked for; what is present can be joined, watched and helped with; what is to come can be planned, wished
+  for and prepared together. When the day has come, *I want to* becomes *I do*, and later *I did*, and nobody has to
+  write it anew.
 * **Stillness, movement, and what holds them together.** An idea rests: it is there, and one can look at it. A happening
   moves: somebody shares it, answers it, brings it somewhere else. A connection holds two of them together, whether they
   rest or move: *is in, belongs to, whenever, because of*. Everything can be seen as each of the three: a photo, all that
@@ -290,6 +316,17 @@ that they have to do with.
   same person. Then both can read it. If that never happens, nobody ever knows.
 * **A sentence that travels.** Each person fills in one blank and hands it on to somebody else, until it comes home as a
   small story by people who had not met before.
+* **A list that is handed on.** Whoever takes somebody's list adds what they care about themselves, and has a list of
+  their own. The first one shows every version that has grown out of it, so people meet through what they have changed: a
+  hall of mirrors in which every angle is another exchange. Where two versions touch, that point becomes a place of its
+  own, and others can build on it. An idea can be one of a kind, one of many kinds, or many of one kind; most of all, it
+  stays its own kind.
+* **Quiet is not over.** An idea that nobody has touched for a while is waiting for the right person. It comes round again,
+  to people who share a word, a place or an answer with it, and says why it does. They can go on with it, use it for
+  something else, question it or answer it. Whoever began it stays named and hears of it, and can let it rest for good.
+* **Any part can become a place of its own.** Nobody has to read a wall of text or scroll past pictures at random. One stays
+  with what resonates, a sentence, a line of a poem, a corner of a photo, and lifts it out. It then has its own page, its
+  own talk and its own branches, leads back to where it came from, and is found by others through what one does with it.
 * **Differences count as much.** Those who give the same answer have something in common. So have those who answer the
   same question differently, and they often have more to tell each other. Both are shown, and neither is ranked above
   the other. A connection may be meant for an evening, a season or for good, or nobody says: it is worth the same.
@@ -335,7 +372,8 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 * **The porch light.** Instead of a green dot that says when somebody is online: "I am around until eight, come by."
 * **Let it rest.** An answer written in anger can wait an hour before it is sent. Until then nobody has seen it.
 * **Numbers for oneself.** Whether others see how many people liked something is a choice, of the author and of the space.
-* **It comes back.** What one has saved, promised or written long ago turns up again at a good moment.
+* **It comes back.** What one has saved, promised or written long ago turns up again at a good moment. (What others have left
+  behind does so too, see "Quiet is not over".)
 * **A garden.** Every person and space has a small drawing that grows out of what they have shared. It never withers.
 
 **For groups with an ideal in common**
@@ -358,10 +396,16 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 | | |
 |---|---|
 | ✅ | PHP 8.1 or newer and MySQL/MariaDB are enough. No Composer, no command line, no build step |
+| 🔨 | **As few steps as possible:** upload the files, open the address, give the network a name and yourself a sign-in. That is all. Everything else is set already and can be changed later, in the network itself |
+| 🔨 | No database has to be created first: a network can begin with one that is a file on the server, and move to MySQL or MariaDB with one form when it has grown |
 | ✅ | Installation in the browser, with a check of the host and clear messages about what is missing |
+| 🔨 | **Two ways in that do the same:** the form in the browser, and a single command for those who prefer a terminal. Each step is announced in plain words; after the first answers there is nothing to do but watch |
+| 🔨 | **It says what a host can do.** The network looks at what is there and uses the best of it. For everything else it says in plain words what works now, what does not work yet, and exactly what to add. What is missing switches off one feature instead of breaking everything, and the network keeps looking: as soon as the host has it, the feature is there |
+| 🧭 | More to choose from: PostgreSQL and other databases beside MySQL, MariaDB and the file; nginx and other web servers beside Apache and LiteSpeed; containers. Each is one description in one place, with what it can do and what it cannot |
 | ✅ | Tasks in the background with a cron job, or without one while visitors use the site |
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |
-| 🔨 | The new edition can be chosen during the installation |
+| 🔨 | A fresh installation gets the new edition. The one of 2008 can still be chosen |
+| 🧭 | **Each job in the language that does it best, on every host.** PHP is the base, because nearly every host runs it. In the browser it is JavaScript, and WebAssembly where a picture, a sound or a database is worked on. Heavy work on the server, such as videos, can go to helper programs written in Rust, Go, Python or anything else, wherever a host allows them. Each has a plain PHP way beside it, so that nothing depends on them |
 | 🧭 | Updates with one click: signed packages, backup before, way back afterwards |
 | 🧭 | **A main network that updates the others** (27): it passes signed versions, extensions, looks, templates and settings on to every connected network as soon as that one can be reached; each keeps a backup, checks itself afterwards and goes back if something fails; each owner decides whether all, some or none of it arrive by themselves |
 | 🧭 | Several networks in one installation, each with its own address, people and look, or sharing them |
@@ -374,7 +418,7 @@ The network is meant for everything that has a browser, whatever its size, age o
 | | |
 |---|---|
 | ✅ | Every page and every form works as plain HTML, without scripts |
-| ✅ | Keyboard and screen reader for everything, large targets for fingers, dark mode, own font size |
+| ✅ | Keyboard and screen reader for everything, large targets for fingers, dark mode, own font size. A test listens to every page after each change (50) |
 | ✅ | Other programs instead of a browser: feeds, calendars, e-mail, contacts, plain text and Markdown of every page |
 | 🧭 | A simple look for browsers that do not know today's styles: old phones, game consoles, older televisions and cars |
 | 🧭 | Light pages for slow or expensive connections, without scripts and with small pictures |
@@ -409,6 +453,7 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | Own kinds of content, reactions, roles, actions and views without code |
 | ✅ | Import and export of everything, as table, as data, as web page, as folders of texts and as e-book |
 | ✅ | A whole network can move: people, spaces, contents, memberships, likes, settings, own kinds; addresses stay the same |
+| 🧭 | **One way of holding things together** (45): album, folder, collection and project become templates of the same thing, which can hold copies as well as references, in any order, with or without steps |
 | 🧭 | **Everything can hold something** (45): every piece of content, every answer and every profile can have albums, folders and projects of its own attached, and those can hold others again, without limit. Whoever made an idea says who may attach something to it |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |
@@ -518,6 +563,22 @@ Card payments always need a company that is licensed for them. Points and paymen
 |---|---|
 | 🧭 | Chat with your network: the assistant uses the same actions as you, with your permissions, and asks before it changes something (28) |
 | 🧭 | Own key for the service of your choice, or a model on your own server; other assistants can connect (MCP) |
+| 🧭 | The command line of the server, where a host allows it: the assistant can propose what is missing there and carry it out, but only after the owner has approved each single command |
+
+### Regular audits
+
+Looking after a network should become a formality. So the network looks at itself, at times that people choose:
+
+* **A snapshot of whatever one likes:** the whole network, a space, one kind of content, a page, a list, the look, the
+  permissions, the host. It is compared with the last one, and with what fits elsewhere.
+* **What comes out of it are suggestions**, each with its reason and a button: what fits, what could be merged because two
+  parts do the same, what is no longer used, what needs care. Dead links, pictures without a description, pages that are
+  hard to listen to or to find, questions that nobody has answered, tags that mean the same, rules that contradict each
+  other, files that nothing uses, a page that has become slow, something that the host now offers or no longer has.
+* **Whoever is in charge of a part decides** how often it is looked at, how much of it is kept, and whether the audit only
+  suggests or may also put small things right by itself. There is a way back from everything.
+* **Two sorts of eyes.** Simple checks follow plain rules and run on every host. The deeper ones are the assistant's, with the
+  same rights as the person who has asked for them.
 
 ## What will not come
 
@@ -527,19 +588,19 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Sentences with blanks for making, asking, setting and managing, also for visitors without an account; every page
-   read as a screen reader reads it; names that everybody can change
-2. Connections with both directions; albums, folders and projects attached to everything; the clipboard and the drive;
+1. ✅ Every page read as a screen reader reads it
+2. A fresh installation gets the new edition, in one short form and without creating a database first
+3. Sentences with blanks for making, asking, setting and managing; names that everybody can change; the first icebreakers
+4. Connections with both directions; albums, folders and projects attached to everything; the clipboard and the drive;
    the map; every script
-3. Choosing the new edition in the installer
-4. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
+5. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
    builder as its source of data
-5. Files of any kind, and modes for code
-6. Queue, automations, API and webhooks
-7. Fediverse and other networks
-8. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
-9. Money, updates, several networks, assistant, tools on demand
-10. Documentation for members, owners and builders; translations
-11. The last test: four living networks move in
+6. Files of any kind, and modes for code
+7. Queue, automations, API and webhooks
+8. Fediverse and other networks
+9. Versions, working together, forums, wikis, stages, guides; undertakings, rounds, deciding together, neighbours
+10. Money, updates, several networks, assistant, regular audits, tools on demand
+11. Documentation for members, owners and builders; translations
+12. The last test: four living networks move in
 
 The numbers in brackets are those of the list of tasks used while building.

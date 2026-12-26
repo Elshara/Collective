@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     $fields = Field::list(['title' => ['title' => 'Title'], 'note' => ['title' => 'Note', 'group' => 'More']]);
  *     $html = Form::fields($fields, ['title' => 'Roses']);
- *     [str_contains($html, 'value="Roses"'), str_contains($html, '<summary>More</summary>'), str_contains($html, '<details open')]  →  [true, true, false]
+ *     [str_contains($html, 'value="Roses"'), str_contains($html, '<summary>More options</summary>'), str_contains($html, '<details open')]  →  [true, true, false]
  *     str_contains(Form::fields($fields, ['note' => 'x']), '<details class="more" open>')  →  true
  *     str_contains(Form::fields($fields, [], [], 'stops[0]'), 'name="stops[0][title]"')  →  true
  */
@@ -19,6 +19,6 @@ return function (array $fields, array $values = [], array $problems = [], string
         $groups[$field->group][] = $row;
         if (isset($problems[$name]) || isset($values[$name]) && ! in_array($values[$name], ['', [], 0, false, $field->default], true)) { $open[$field->group] = true; }
     }
-    foreach ($groups as $title => $of) { $rows[] = Html::details(['class' => 'more', 'open' => isset($open[$title])], Html::summary(t($title)), $of); }
+    foreach ($groups as $title => $of) { $rows[] = Html::details(['class' => 'more', 'open' => isset($open[$title])], Html::summary($title === 'More' ? t('More options') : t($title)), $of); }
     return Html::join($rows);
 };

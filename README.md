@@ -85,6 +85,7 @@ here, for each version of PHP and on both databases:
     php test/words.php Text Idea     only those of some folders
     php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
     php test/rights.php              builds networks by chance and compares every list with every single permission
+    php test/listen.php              goes through all pages and reads them the way a screen reader does
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)
 

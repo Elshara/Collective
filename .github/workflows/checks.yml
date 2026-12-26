@@ -47,6 +47,8 @@ jobs:
         run: php test/move.php
       - name: Who sees what, on SQLite
         run: php test/rights.php && php test/rights.php --seed=${{ github.run_number }}
+      - name: Listening to every page
+        run: php test/listen.php
       - name: Examples on MariaDB
         run: php test/words.php
         env:

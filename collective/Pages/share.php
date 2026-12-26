@@ -21,7 +21,8 @@ return ['title' => 'Share', 'icon' => 'share-2', 'show' => static function (Page
     foreach (Outlet::offered($idea) as $name => $outlet) {
         $to = Outlet::address($outlet, $idea, (string) ($servers[$name] ?? ''));
         $inside = [Icon::show((string) $outlet->icon), Html::span((string) $outlet->title)];
-        $links[] = Html::li($to !== '' ? Html::raw('<a href="' . htmlspecialchars($to) . '" target="_blank" rel="noopener noreferrer nofollow">' . implode('', $inside) . '</a>') : Html::a(['href' => "/do/share_to?about=$idea->id&outlet=$name", 'data-does' => 'ask', 'rel' => 'nofollow'], $inside));
+        $label = t('Share on {name}', ['name' => (string) $outlet->title]);
+        $links[] = Html::li($to !== '' ? Html::raw('<a href="' . htmlspecialchars($to) . '" target="_blank" rel="noopener noreferrer nofollow" aria-label="' . htmlspecialchars($label) . '">' . implode('', $inside) . '</a>') : Html::a(['href' => "/do/share_to?about=$idea->id&outlet=$name", 'data-does' => 'ask', 'rel' => 'nofollow', 'aria-label' => $label], $inside));
     }
     $formats = array_filter(Formats::all(), static fn ($format) => in_array('idea', (array) $format->for, true) && (! $format->kinds || in_array($idea->kind, (array) $format->kinds, true)));
     uasort($formats, static fn ($a, $b) => $a->order <=> $b->order);

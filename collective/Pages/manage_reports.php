@@ -19,7 +19,7 @@ return ['title' => 'Reports and approvals', 'about' => 'What has been reported, 
     $from = max(0, ((int) ($page->query['page'] ?? 1) - 1)) * 20;
     $ids = array_map('intval', Db::column("SELECT l.target $open GROUP BY l.target ORDER BY COUNT(*) DESC, MAX(l.created) DESC LIMIT 20 OFFSET $from"));
     if (! $ids) { return Html::section(['class' => 'card empty'], Icon::show('circle-check'), Html::p(t('Nothing has been reported. All is well!'))); }
-    $why = array_map('t', (array) Actions::get('report')->fields['why']['options']);
+    $why = array_map(static fn ($text) => t((string) $text), (array) Actions::get('report')->fields['why']['options']);
     $reports = [];
     foreach (Db::all('SELECT source, target, value, data, created FROM {link} WHERE relation = \'reports\' AND value <> \'settled\' AND target IN (' . Db::marks($ids) . ') ORDER BY created', $ids) as $row) { $reports[(int) $row['target']][] = $row; }
     return Html::join(array_map(static function ($id) use ($reports, $why, $button) {

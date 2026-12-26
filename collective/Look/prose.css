@@ -3,7 +3,7 @@
 .prose > :first-child, .own-look > :first-child:not(style), .own-look > style + * { margin-block-start: 0; }
 .prose > :last-child { margin-block-end: 0; }
 .prose :is(h1, h2, h3, h4, h5, h6) { margin-block: 1.6em .5em; line-height: 1.25; text-wrap: balance; }
-.prose h1 { font-size: 1.8em; } .prose h2 { font-size: 1.5em; } .prose h3 { font-size: 1.25em; } .prose h4 { font-size: 1.1em; } .prose :is(h5, h6) { font-size: 1em; } .prose h6 { color: var(--soft); }
+.prose h1, .prose [data-as="1"] { font-size: 1.8em; } .prose h2, .prose [data-as="2"] { font-size: 1.5em; } .prose h3, .prose [data-as="3"] { font-size: 1.25em; } .prose h4, .prose [data-as="4"] { font-size: 1.1em; } .prose :is(h5, h6, [data-as="5"], [data-as="6"]) { font-size: 1em; } .prose h6:not([data-as]), .prose [data-as="6"] { color: var(--soft); }
 .prose :is(p, ul, ol, dl, blockquote, figure, table, pre, details, aside, address, .columns, .gallery) { margin-block: 0 1em; }
 .prose :is(li, dd) > :is(ul, ol, p:last-child) { margin-block-end: .25em; }
 .prose .lead { font-size: 1.2em; line-height: 1.5; color: var(--soft); }

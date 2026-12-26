@@ -108,6 +108,24 @@ Rules:
 5. Texts for people go through `t('…')`, so that they can be translated and changed.
 6. Nothing is fetched from another server while somebody waits for a page, unless that person asked for exactly that.
 
+## What a page says
+
+People who listen to a page move through it by lists: headings, regions, links, buttons, fields. Search engines read the same
+lists. So these rules hold for everything that is shown, and `php test/listen.php` checks them on every page.
+
+* **A name says what it is and what it is about.** Ten buttons called "Share" on a page help nobody. `$idea->label('Share')`
+  gives "Share: How to cut roses", and `Action::button()` does so by itself. What everybody can see stays at the beginning
+  of the name, so that people who speak to their device can use it. Numbers get words: "3 answers", not "3".
+* **Nothing is there twice.** The title of an idea is the one link that leads to it (`rel="bookmark"`). Pictures and "Read
+  on" lead there as well, for eyes and fingers only: `aria-hidden` and `tabindex="-1"`.
+* **Headings have the level that fits the place.** A part does not know where it will be used, so it writes the level that
+  fits itself: the title of a card is an `h2`. `Page::outline()` puts the headings of the whole page into one order before
+  it is sent. Styles therefore never depend on the level; use `:is(h1, h2, h3, h4, h5, h6)` or a class.
+* **An idea without a title** has its author as heading, followed by its first words for those who listen.
+* **Text that only listeners get** has the class `only-heard`. Use it to complete what is seen, never to say something else.
+
+    php test/listen.php --as=ada /photos     reads one page aloud, as lists
+
 ## Extensions
 
 An extension is a folder with the same structure, in `extensions/<name>/`. Its files are found like those in

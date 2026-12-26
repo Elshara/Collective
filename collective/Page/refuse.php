@@ -19,6 +19,6 @@ return function (Page $page, Problem $problem): mixed {
     if ($page->frame === 'bare') { return Html::join([Html::h2($page->title), Html::p($problem->getMessage(), ['role' => 'status'])]); }
     if ($page->status === 401) { return Html::join([Html::p($problem->getMessage(), ['class' => 'message', 'role' => 'status']), Action::form(Actions::get('sign_in'), [], ['go' => $page->path === '/sign-in' ? '/' : $page->address()])]); }
     return Html::section(['class' => 'card empty'], Icon::show($page->status === 404 ? 'compass' : 'circle-alert'), Html::h1($page->title), Html::p($problem->getMessage()),
-        $page->status === 404 ? Html::form(['action' => '/search', 'role' => 'search', 'class' => 'row'], Html::input(['name' => 'words', 'type' => 'search', 'class' => 'grow', 'aria-label' => t('Search'), 'placeholder' => t('Search'), 'value' => trim(preg_replace('@[^\p{L}\p{N}]+|\d{3,}@u', ' ', $page->path))]), Html::button(t('Search'), ['class' => 'main-button'])) : null,
+        $page->status === 404 ? Html::form(['action' => '/search', 'role' => 'search', 'class' => 'row', 'aria-label' => t('What are you looking for?')], Html::input(['name' => 'words', 'type' => 'search', 'class' => 'grow', 'aria-label' => t('What are you looking for?'), 'placeholder' => t('Search'), 'value' => trim(preg_replace('@[^\p{L}\p{N}]+|\d{3,}@u', ' ', $page->path))]), Html::button(t('Search'), ['class' => 'main-button'])) : null,
         Html::p(Html::a(t('Go to the main page'), ['href' => '/']), ['class' => 'small']));
 };

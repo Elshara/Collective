@@ -15,5 +15,5 @@ return function (): Html {
         Html::p(['class' => 'sentence'], Text::html('I am interested in {blank}.', ['blank' => Html::input(['name' => 'words', 'class' => 'blank', 'required' => true, 'maxlength' => 100, 'size' => 14, 'aria-label' => t('What interests you?'), 'list' => $tags ? 'opening-tags' : null, 'autocomplete' => 'off'])])),
         $tags ? Html::datalist(['id' => 'opening-tags'], array_map(static fn ($tag) => Html::option(['value' => $tag]), $tags)) : null,
         Html::button(t('Show me'), ['class' => 'main-button'])),
-        $tags ? Html::ul(['class' => 'tags', 'aria-label' => t('What people talk about')], array_map(static fn ($tag) => Html::li(Html::a($tag, ['href' => '/tag/' . rawurlencode($tag)])), $tags)) : null]);
+        $tags ? Html::ul(['class' => 'tags', 'aria-label' => t('What people talk about')], array_map(static fn ($tag) => Html::li(Html::a("#$tag", ['href' => '/tag/' . rawurlencode($tag)])), $tags)) : null]);
 };

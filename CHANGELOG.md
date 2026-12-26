@@ -4,6 +4,12 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Every page has been listened to.** A test goes through the whole network as a visitor, a member, an administrator and
+  the owner, about 1,800 pages, and reads each one the way a screen reader does: as lists of headings, regions, links,
+  buttons and fields. Every entry now says by itself what it is and what it is about ("Share: How to cut roses", "Photos in
+  Rose growers"), nothing is there twice, and the headings of a page are one table of contents without gaps, wherever its
+  parts are used. Search engines read the same lists. Three pages that did not open at all were found and repaired.
+* **Notes are in notes** the way a photo is in an album. The field that did the same in another way is gone.
 * **Sentences with blanks**: "I grow ___ in {{how much: pots}} and give them ___." Everybody can write one, in any text.
   Whoever fills it in has made an idea of their own. The answers are counted and added up, every word leads to those who
   have said it and to the other sentences in which it stands, and whoever has answered sees who said the same and who said

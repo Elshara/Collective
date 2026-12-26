@@ -12,7 +12,7 @@ export default function shortcuts() {
     const all = ideas();
     if (!all.length) return;
     at = Math.max(0, Math.min(all.length - 1, at + by));
-    const link = all[at].querySelector('h2 a, h3 a, .title, a[href]') ?? all[at];
+    const link = all[at].querySelector('[rel~=bookmark], a[href]') ?? all[at];
     link.focus({ preventScroll: true });
     all[at].scrollIntoView({ block: 'center', behavior: 'smooth' });
   };

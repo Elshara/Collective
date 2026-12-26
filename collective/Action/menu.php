@@ -24,7 +24,7 @@ return function (Page $page, array $ids): Html {
     $html = [];
     foreach ($groups as $group => $actions) {
         if ($html) { $html[] = Html::hr(); }
-        foreach ($actions as $action) { $html[] = Action::button($action, $idea, ['class' => $action->isDangerous ? 'danger' : '', 'title' => $action->about ? t((string) $action->about) : null]); }
+        foreach ($actions as $action) { $html[] = Action::button($action, $idea, ['isAlone' => true, 'class' => $action->isDangerous ? 'danger' : '', 'title' => $action->about ? t((string) $action->about) : null]); }
     }
     $html[] = Html::hr();
     $html[] = Html::a(['href' => $idea->url(), 'data-does' => 'copy', 'data-text' => $idea->url(true)], Icon::show('link'), t('Copy the address'));

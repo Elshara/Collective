@@ -16,7 +16,7 @@ return ['title' => 'Notices', 'icon' => 'bell', 'who' => ['member'], 'show' => s
     if (($page->rest[0] ?? '') === 'open') {
         $row = Db::row('SELECT * FROM {notice} WHERE id = ? AND person = ?', [(int) ($page->rest[1] ?? 0), $person->id]);
         if (! $row) { throw new Problem(t('This page does not exist.'), '', 404); }
-        Notice::seen($person, [(int) $row['id']]);
+        Notice::seen($person, null, (int) $row['id']);
         $row['data'] = (array) json_decode((string) $row['data'], true);
         foreach (['idea', 'actor', 'others', 'person'] as $name) { $row[$name] = (int) $row[$name]; }
         return $page->go(Notice::url($row));

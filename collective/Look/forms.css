@@ -49,7 +49,7 @@
 .choose-kind { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block-end: var(--gap); } .choose-kind select { inline-size: auto; }
 
 /* Dialogs */
-dialog { overscroll-behavior: contain; } dialog :is(h1, h2):focus { outline: none; } .dialog-inside { padding-inline-end: 0; } .dialog-inside > :is(h1, h2):first-child { padding-inline-end: 3rem; } .dialog-inside > form.card { padding: 0; border: 0; box-shadow: none; } .dialog-inside .kind-row { margin-block: 0 1rem; } dialog:has(.editor-large) { inline-size: min(60rem, 96vw); }
+dialog { overscroll-behavior: contain; } dialog :is(h1, h2, h3, h4, h5, h6):focus { outline: none; } .dialog-inside { padding-inline-end: 0; } .dialog-inside > :is(h1, h2, h3, h4, h5, h6):first-child { padding-inline-end: 3rem; } .dialog-inside > form.card { padding: 0; border: 0; box-shadow: none; } .dialog-inside .kind-row { margin-block: 0 1rem; } dialog:has(.editor-large) { inline-size: min(60rem, 96vw); }
 .dialog-inside form > .grow > .buttons { position: sticky; bottom: -1.5rem; margin: 1.25rem -1.5rem -1.5rem; padding: .8rem 1.5rem; background: var(--card); border-block-start: 1px solid var(--line); z-index: 3; }
 @media (max-width: 40rem) { dialog:not(.large-dialog, .story-dialog) { inline-size: 100vw; max-inline-size: none; max-block-size: 94dvh; margin: auto 0 0; border-radius: calc(var(--round) * 1.4) calc(var(--round) * 1.4) 0 0; padding: 1.25rem; } .dialog-inside form > .grow > .buttons { bottom: -1.25rem; margin: 1rem -1.25rem -1.25rem; padding: .7rem 1.25rem calc(.7rem + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: rise .18s ease-out; } @keyframes rise { from { opacity: 0; transform: translateY(1rem); } } }
