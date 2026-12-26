@@ -353,7 +353,34 @@ life.
 | **how much** | a number, an amount, a share, a rating | adds up |
 
 Small words are the joints between the blanks. Each knows what it can join, and what usually follows it: *with, for, to,
-and, or, but not, of, by, as, in, into, out of, from, until, since, during, near, beside, through, than.*
+and, or, but not, of, by, as, in, into, out of, from, until, since, during, near, beside, through, than.* They also say
+where something stands, a module on a page as well as an idea on a board or a map: *left, right, above, below, across,
+behind, around, in the middle*; and in which shape several stand together: *in a row, in a ring, as a tree, a star, a
+net, in layers, as a spiral*.
+
+**Beginnings of words** do the same to every word. So an action needs no second one to take it back, no third one to do it
+again and no fourth one to do it together. It has them from the day on which it is added:
+
+| Beginning | What it makes of any word | Already there |
+|---|---|---|
+| **re-** | once more, or back to what it was: repost, revisit, restore, remix | share, bring back, copy |
+| **un-** | takes it back: unfollow, unlock, unmark | "Undo" after an action |
+| **co-** | with others: write, own, decide, look after together | co-authors, helpers |
+| **pre-**, **post-** | before it counts, and after it has happened: preview, order ahead; look back, thank | drafts, previews, planned posts |
+| **inter-**, **intra-** | between two or more; only inside of one | lists and search within a space |
+| **trans-** | across to somewhere else, or into another form: transfer, translate, transcribe | move, change the kind, import, export |
+| **multi-**, **mono-** | several at once; exactly one | many at a time, polls with one answer |
+| **omni-**, **semi-** | everywhere and for everybody; only partly, or up to half | |
+| **auto-** | by itself, whenever it is time | reminders, feeds that are looked at |
+| **micro-**, **macro-** | the smallest part of it; the whole that it belongs to | |
+| **sub-**, **super-** | below it and above it | albums in albums, notes under notes |
+| **cross-**, **tele-** | here and there at the same time; from far away | |
+| **counter-** | an answer to it that stands beside it: another proposal, the other side | |
+| **meta-** | about itself: a list of lists, a rule for rules, a question about questions | |
+
+Each joint and each beginning is one small function, like everything else here. Nobody has to announce a new connection:
+with ten actions, ten beginnings and ten joints there are a thousand sentences, made of thirty pieces. Which of them make
+sense for a word is known to the word, and only those are offered, where they are needed.
 
 More is asked than anybody notices. It is answered by what people do, and can be changed at any time:
 
