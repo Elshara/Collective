@@ -9,8 +9,5 @@ namespace Collective;
  */
 return function (Idea $video, \Closure $full): array {
     $file = $video->from === 'web' ? null : (File::list($video->video)[0] ?? null);
-    $length = (int) ($file['duration'] ?? 0);
-    $picture = $video->picture ?: ($file['poster'] ?? '');
-    $embed = is_array($video->embed) ? $video->embed : null;
-    return ['uploadDate' => Time::iso($video->published), 'thumbnailUrl' => $picture !== '' ? [$full($picture)] : null, 'contentUrl' => $file ? $full((string) $file['url']) : null, 'embedUrl' => $embed['source'] ?? null, 'duration' => $length ? 'PT' . ($length >= 60 ? intdiv($length, 60) . 'M' : '') . ($length % 60) . 'S' : null];
+    return ['uploadDate' => Time::iso($video->published), 'thumbnailUrl' => $video->picture !== '' ? [$full($video->picture)] : null, 'contentUrl' => $file ? $full((string) $file['url']) : null, 'embedUrl' => $video->player()?->source, 'duration' => Time::period($video->length())];
 };

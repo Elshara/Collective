@@ -23,8 +23,8 @@ return function (string $kind, int $part): string {
         $more = '';
         if ($idea->word()->is('video')) {
             $file = Idea::files($idea)[0] ?? null;
-            $embed = is_string($idea->embed) ? Embed::fromUrl($idea->embed) : null;
-            $picture = $idea->picture !== '' ? $full($idea->picture) : ($embed && $embed->picture ? $embed->picture : '');
+            $embed = $idea->player();
+            $picture = $idea->picture !== '' ? $full($idea->picture) : (string) $embed?->picture;
             if ($picture !== '' && ($file || $embed)) {
                 $more = $x('video:video', [$x('video:thumbnail_loc', $picture), $x('video:title', $idea->headline(100)), $x('video:description', Text::excerpt($idea->text, 2000) ?: $idea->headline(100)), $file ? $x('video:content_loc', $file['url']) : $x('video:player_loc', $embed->source), ! empty($file['duration']) ? $x('video:duration', (string) max(1, min(28800, (int) $file['duration']))) : '', $x('video:publication_date', Time::iso($idea->published))]);
             }

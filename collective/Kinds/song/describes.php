@@ -8,6 +8,5 @@ namespace Collective;
  */
 return function (Idea $song, \Closure $full): array {
     $file = File::list($song->sound)[0] ?? [];
-    $length = (int) ($file['duration'] ?? 0);
-    return ['contentUrl' => isset($file['url']) ? $full((string) $file['url']) : null, 'encodingFormat' => $file['type'] ?? null, 'duration' => $length ? 'PT' . intdiv($length, 60) . 'M' . ($length % 60) . 'S' : null, 'genre' => $song->genre ?: null, 'creator' => $song->artist ? ['@type' => 'MusicGroup', 'name' => $song->artist] : null];
+    return ['contentUrl' => isset($file['url']) ? $full((string) $file['url']) : null, 'encodingFormat' => $file['type'] ?? null, 'duration' => Time::period($song->length()), 'genre' => $song->genre ?: null, 'creator' => $song->artist ? ['@type' => 'MusicGroup', 'name' => $song->artist] : null];
 };

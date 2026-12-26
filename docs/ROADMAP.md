@@ -521,6 +521,7 @@ Nobody can promise a place in the results of a search engine. Collective takes c
 | | |
 |---|---|
 | ✅ | Pictures in several sizes, sounds and videos with an own player, descriptions for people who cannot see them |
+| ✅ | The length, the size and a picture of every video, found by the browser that sends it; pictures of videos from other websites, fetched by our server |
 | 🧭 | **Recognising** (26) about 1600 endings and the usual types by their contents, not by their name |
 | 🧭 | **Checking**: damaged files, wrong types, macros, scripts in PDFs, archives that explode, viruses where the host has a scanner |
 | 🧭 | **Showing**: tables, documents, slides, books, code, archives, 3D models, maps, notes, fonts, calendars, contacts … in the page |

@@ -4,6 +4,12 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Videos show what they are before they start.** While a video is sent, the browser looks into it: how long it is, how large,
+  and a picture that is not all black. Lists, players, feeds, previews on other websites and search engines use them, and
+  they come along when a network moves. Videos from other websites have their picture in lists as well; our server fetches
+  it, so that nobody is watched while looking at a list.
+* **Several ideas at once, on the phone.** The bar for them stays at the end of the list until something is marked, and fits on
+  every screen.
 * **The network knows its own files.** The package has a list of them with check sums. Whoever opens a page while the upload
   is still going on reads which files are missing, instead of an error. A new version begins when all of it has arrived;
   what the old one leaves behind is removed, except for files that the owner has changed. Every day, the network looks

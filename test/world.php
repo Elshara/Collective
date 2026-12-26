@@ -1,7 +1,7 @@
 <?php
 /**
  * A small network with something of everything, for tests that need more than one idea: people who follow each other,
- * spaces, posts with pictures, comments, an event, a poll with votes, an album, a course, a question with its solution,
+ * spaces, posts with pictures, comments, an event, a poll with votes, an album, a video, a course, a question with its solution,
  * a kind of its own, and ideas that only some may see.
  */
 namespace Collective;
@@ -30,6 +30,11 @@ function world(): array {
     $post = make('post', ['title' => '', 'text' => '<p>The first #roses are out! 🌹 Ünïcödé &amp; &lt;signs&gt;</p>', 'files' => [$file($ada, 'one.png'), $file($ada, 'two.png')], 'place' => $space->id, 'tags' => ['roses'], 'pinned' => true, 'published' => 1700100000], $ada);
     $comment = make('comment', ['parent' => $post->id, 'text' => '<p>Lovely!</p>', 'published' => 1700100100], $ben);
     $answer = make('comment', ['parent' => $comment->id, 'text' => '<p>Thank you, Ben.</p>', 'published' => 1700100200], $ada);
+    $film = $file($ada, 'Sowing.png', 400, 225);
+    Person::current($ada);
+    $film = File::note(File::add(file_called("\0\0\0\x18ftypisom\0\0\0\0isommp42A film about sowing", 'Sowing.mp4')->path, 'Sowing.mp4', $ada), ['duration' => 75.4, 'width' => 1920, 'height' => 1080, 'poster' => $film['url']]);
+    Person::current(null);
+    $video = make('video', ['title' => 'Sowing', 'from' => 'file', 'video' => $film, 'text' => ''], $ada);
     $event = make('event', ['title' => 'Open garden', 'text' => '<p>Cake.</p>', 'time' => ['from' => 1800000000, 'to' => 1800010000], 'where' => 'spot', 'spot' => ['address' => 'Via dei Fiori 12, Rome', 'latitude' => 41.9, 'longitude' => 12.5], 'seats' => 30], $ada);
     $poll = make('poll', ['title' => 'Which colour?', 'text' => '', 'options' => ['Red', 'White', 'Yellow'], 'many' => true], $ben);
     $question = make('question', ['title' => 'Why do they wither?', 'text' => '<p>Mine do.</p>'], $ben);
@@ -59,7 +64,7 @@ function world(): array {
     Idea::keep($question, 'solution', $solution->id);
     Idea::keep($solution, 'accepted', true);
     foreach ([$article, $post] as $idea) { $idea->text = Markup::clean($idea->text); $idea->save(); }
-    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
+    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
     foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $idea) { $idea->recount(); }
     return $all;
 }

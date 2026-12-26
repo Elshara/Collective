@@ -142,7 +142,7 @@ same('Everything is as before', array_keys(everything()), array_keys($after));
 // 3. A member takes along what is theirs, and brings it into another network. Some formats cannot hold everything: a comment
 // on what somebody else has written has nothing to stand under, WordPress has no spaces, a calendar knows events only, a
 // page or a text for reading comes back as one article, and a list of feeds as bookmarks.
-$holds = ['folders' => 17, 'markdown' => 17, 'csv' => 17, 'workbook' => 17, 'wordpress' => 16, 'atom' => 18, 'rss' => 18, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
+$holds = ['folders' => 18, 'markdown' => 18, 'csv' => 18, 'workbook' => 18, 'wordpress' => 17, 'atom' => 19, 'rss' => 19, 'html' => 1, 'text' => 1, 'ics' => 1, 'opml' => 2];
 $files = [];
 empty_network();
 Db::exec('DELETE FROM {idea}'); Db::exec('DELETE FROM {account}');

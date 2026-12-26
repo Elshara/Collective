@@ -125,6 +125,13 @@ $ask = static function (Place $place): void {
     $olivia->open($file['url'] . '?width=200');
     is(getimagesizefromstring($olivia->body)[0], 200, 'another size is made on request');
 
+    // A video: the browser sends a picture of it along, and says how long it is
+    $send = static function (string $bytes) use ($olivia): string { $olivia->request('POST', '/xn/upload?upload=&offset=0&total=' . strlen($bytes), $bytes, 200, ['Content-Type: application/octet-stream']); return $olivia->json()['upload']; };
+    $olivia->post('/do/add_file', ['upload' => $send("\0\0\0\x18ftypisom\0\0\0\0isommp42 A film"), 'name' => 'Sowing.mp4', 'picture' => $send($olivia->open($file['url'] . '?width=400')->body), 'seconds' => '75.4', 'width' => '1920', 'height' => '1080'], 200, ['Accept: application/json']);
+    $film = $olivia->json()['result'];
+    is([$film['type'], $film['duration'], $film['width'], str_starts_with($film['small'], $film['poster'])], ['video/mp4', 75.4, 1920, true], 'a video has a length and a picture');
+    is(getimagesizefromstring($olivia->open($film['poster'])->body)[0], 400, 'the picture of the video is there');
+
     // What the web server must not touch
     $folder = $place->config()['folder'];
     foreach (['files/evil.php', 'files/evil.phtml', 'files/evil.php.jpg', 'files/a.jpg', '.well-known/acme-challenge/token', '.secret', '.git/config'] as $name) { @mkdir(dirname("$place->folder/$name"), 0777, true); file_put_contents("$place->folder/$name", "<?php echo 'EXE', 'CUTED ', 'HIDDEN';"); }

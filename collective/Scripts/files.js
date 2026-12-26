@@ -36,7 +36,7 @@ export default function files(box) {
       const work = upload(file, { largest: Number(largest), part: Number(part), progress: value => { bar.value = value; }, isWanted: () => !item.isGone }).then(known => {
         if (item.isGone) return;
         bar.replaceWith(make('input', { type: 'hidden', name: `${name}[${n}][id]`, value: known.id }), /^(image|video)\//.test(known.type) && !box.dataset.plain ? make('label', {}, make('span', {}, t('Description for people who cannot see it')), make('input', { type: 'text', name: `${name}[${n}][alt]`, maxlength: 1500 })) : '');
-        if (address && !file.type.startsWith('video/') && known.small) item.querySelector('img.thumbnail').src = known.small;
+        if (known.small) item.querySelector('.thumbnail')?.replaceWith(make('img', { src: known.small, alt: '', class: 'thumbnail' }));
         box.dispatchEvent(new Event('input', { bubbles: true }));
       }).catch(error => { if (item.isGone) return; item.classList.add('has-problem'); bar.replaceWith(make('p', { class: 'problem', role: 'alert' }, error.message)); }).finally(() => uploads.delete(work));
       uploads.add(work);

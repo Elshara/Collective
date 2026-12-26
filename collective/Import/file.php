@@ -39,6 +39,11 @@ return function (Import $import, array $file, string $base = '', string $from = 
         $row = Db::row('SELECT id FROM {file} WHERE hash = ? AND person = ? AND state <> \'refused\' ORDER BY id LIMIT 1', [hash_file('sha256', $path), $person->id]);
         if ($row) { $before = Person::current(); Person::current($person); $kept = File::own((int) $row['id']); Person::current($before); }
         $kept ??= File::add($path, $name !== '' ? $name : 'file', $person);
+        // What was known about a video or a sound comes along: how long it is, how large, and its picture
+        if (preg_match('~^(audio|video)/~', $kept['type'])) {
+            $still = ! empty($file['poster']) && empty($kept['poster']) ? $import->file(['source' => (string) $file['poster']], $base, $from) : null;
+            $kept = File::note($kept, ['poster' => $still['url'] ?? ''] + array_intersect_key($file, ['duration' => 0, 'width' => 0, 'height' => 0]));
+        }
         $import->count('files');
     } catch (Problem $problem) {
         $import->remark($name !== '' ? $name : (string) ($file['source'] ?? ''), $problem->getMessage());

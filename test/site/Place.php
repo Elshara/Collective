@@ -79,11 +79,13 @@ final class Place {
         $this->servers = [];
     }
 
+    /** Stops everything and clears the folder. A page that has just been shown may still have work to do, and files come and go meanwhile. */
     public function end(): void {
         $this->stop();
-        if (! is_dir($this->folder)) { return; }
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->folder, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) { $file->isDir() ? rmdir((string) $file) : unlink((string) $file); }
-        rmdir($this->folder);
-        foreach (glob("$this->folder.*") as $file) { if (! is_dir($file)) { unlink($file); } else { exec('rm -r ' . escapeshellarg($file)); } }
+        for ($i = 0; $i < 60 && ($left = array_filter([$this->folder, ...glob("$this->folder.*")], 'file_exists')); $i++) {
+            if ($i) { usleep(50000); }
+            exec('rm -rf -- ' . implode(' ', array_map('escapeshellarg', $left)) . ' 2>&1');
+            clearstatcache();
+        }
     }
 }

@@ -19,7 +19,10 @@ return function (Page $page, array $look): array {
     $picture = $page->picture ?: (string) Setting::get('picture');
     $isIndexed = $page->isIndexed && $page->status === 200 && Setting::get('privacy') !== 'members';
     $type = $page->idea ? ($page->idea->kind === 'person' ? 'profile' : ($page->idea->word()->is('article') ? 'article' : 'website')) : 'website';
-    $meta = static fn (string $name, ?string $content) => $content === null || $content === '' ? null : Html::meta([str_starts_with($name, 'og:') || str_starts_with($name, 'article:') ? 'property' : 'name' => $name, 'content' => $content]);
+    $meta = static fn (string $name, ?string $content) => $content === null || $content === '' ? null : Html::meta([preg_match('/^(og|article|video):/', $name) ? 'property' : 'name' => $name, 'content' => $content]);
+    $film = $page->idea && ! $page->rest && $page->idea->word()->is('video') ? array_values(array_filter($page->idea->files(), static fn ($file) => str_starts_with($file['type'], 'video/')))[0] ?? null : null;
+    $embed = $film || ! $page->idea || $page->rest || ! $page->idea->word()->is('video') ? null : $page->idea->player();
+    if ($film || $embed) { $type = 'video.other'; }
     $facts = $page->facts;
     if ($page->trail) { $facts[] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(static fn ($n, $link, $title) => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => (string) (((array) $title)[0]), 'item' => $origin . $link], range(0, count($page->trail) - 1), array_keys($page->trail), $page->trail)]; }
     return [
@@ -29,6 +32,8 @@ return function (Page $page, array $look): array {
         $isIndexed ? Html::link(['rel' => 'canonical', 'href' => $address]) : null,
         $meta('og:site_name', $network), $meta('og:type', $type), $meta('og:title', $page->title ?: $network), $meta('og:description', $description), $meta('og:url', $address), $meta('og:locale', strtr(Text::language(), '-', '_')),
         $picture !== '' ? $meta('og:image', str_starts_with($picture, '/') ? $origin . $picture . (str_contains($picture, '?') || str_ends_with($picture, '.svg') ? '' : '?width=1200') : $picture) : null,
+        $film ? [$meta('og:video', $film['url']), $meta('og:video:type', $film['type']), $film['width'] ? [$meta('og:video:width', (string) $film['width']), $meta('og:video:height', (string) $film['height'])] : null, $film['duration'] ? $meta('video:duration', (string) $film['duration']) : null] : null,
+        $embed ? [$meta('og:video', $embed->source), $meta('og:video:type', 'text/html'), $meta('og:video:width', (string) $embed->width), $meta('og:video:height', (string) $embed->height)] : null,
         $page->idea && $type === 'article' ? [$meta('article:published_time', Time::iso($page->idea->published)), $meta('article:modified_time', Time::iso(max($page->idea->changed, $page->idea->published)))] : null,
         $meta('twitter:card', $picture !== '' ? 'summary_large_image' : 'summary'),
         array_map(static fn ($link, $title) => Html::link(['rel' => 'alternate', 'type' => 'application/atom+xml', 'title' => $title, 'href' => $link]), array_keys($page->feeds), $page->feeds),

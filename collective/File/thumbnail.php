@@ -9,6 +9,7 @@ namespace Collective;
  */
 return function (array $file, int $size = 80): Html {
     $type = (string) ($file['type'] ?? '');
+    if (! empty($file['poster'])) { return File::picture(['alt' => '', 'url' => $file['poster']], $size, '1:1', ['class' => 'thumbnail']); }
     if (str_starts_with($type, 'image/')) { return File::picture(['alt' => ''] + $file, $size, '1:1', ['class' => 'thumbnail']); }
     return Html::span(['class' => 'thumbnail'], Icon::show(File::icon($type)));
 };

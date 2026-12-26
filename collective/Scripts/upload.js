@@ -1,6 +1,7 @@
 // Sends a file in parts, goes on after a break of the connection, and has it checked. Returns what the server knows about it.
 //
 //     const file = await upload(picker.files[0], { largest: 5e8, part: 4e6, progress: part => bar.value = part })
+import glance from './glance.js';
 import load from './load.js';
 import t from './t.js';
 
@@ -14,8 +15,8 @@ const send = (address, part, progress) => new Promise((resolve, reject) => {
   request.send(part);
 });
 
-export default async function upload(file, { largest = Infinity, part = 1048576, progress = () => {}, isWanted = () => true } = {}) {
-  if (file.size > largest) throw new Error(t('“{name}” is too large. {most} MB are possible.', { name: file.name, most: Math.floor(largest / 1048576) }));
+// Sends all parts of a file. Returns the key under which the server keeps them.
+async function deliver(file, { part, progress = () => {}, isWanted }) {
   let key = '';
   let at = 0;
   let failures = 0;
@@ -37,9 +38,19 @@ export default async function upload(file, { largest = Infinity, part = 1048576,
     if (!file.size) break;
   }
   progress(1);
+  return key;
+}
+
+export default async function upload(file, { largest = Infinity, part = 1048576, progress = () => {}, isWanted = () => true } = {}) {
+  if (file.size > largest) throw new Error(t('“{name}” is too large. {most} MB are possible.', { name: file.name, most: Math.floor(largest / 1048576) }));
+  const seen = glance(file);
   const body = new FormData();
-  body.append('upload', key);
+  body.append('upload', await deliver(file, { part, progress, isWanted }));
   body.append('name', file.name);
+  const { picture, ...facts } = await seen;
+  for (const [name, value] of Object.entries(facts)) body.append(name, value);
+  // The video is fine without its picture
+  if (picture) try { body.append('picture', await deliver(picture, { part, isWanted })); } catch { /* it is only a preview */ }
   const answer = await load('/do/add_file', { body });
   if (!answer.ok || !answer.result) throw new Error(answer.error ?? answer.message ?? t('The server does not accept this file.'));
   return answer.result;
