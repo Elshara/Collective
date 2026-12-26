@@ -9,8 +9,13 @@ namespace Collective;
  *     [Action::fits(Actions::get('edit'), $post, ada()), Action::fits(Actions::get('edit'), $post, ben())]  →  [true, false]
  *     Action::fits(Actions::get('restore'), $post, ada())  →  false
  *     Action::fits(Actions::get('join'), $post, ben())  →  false
+ *
+ * Some actions depend on what they are given, such as the collection out of which something is to be taken.
+ *
+ *     $list = make('collection', [], ada()); $list->add($post);
+ *     [Action::fits(Actions::get('take_out'), $post, ada(), ['in' => $list->id]), Action::fits(Actions::get('take_out'), $post, ada())]  →  [true, false]
  */
-return function (Word $action, ?Idea $idea = null, ?Person $person = null): bool {
+return function (Word $action, ?Idea $idea = null, ?Person $person = null, array $values = []): bool {
     $person ??= Person::current();
     if (! $idea) { return $person->may($action->name); }
     $kinds = (array) $action->kinds;
@@ -22,6 +27,6 @@ return function (Word $action, ?Idea $idea = null, ?Person $person = null): bool
         $maker = Idea::get((int) $action->person);
         if (! $maker instanceof Person || ! in_array('administrator', $maker->rank(), true) && $maker->id !== $idea->person && (! $action->place || $action->place !== $idea->place)) { return false; }
     }
-    if ($action->can('fits') && ! $action->fits($idea, $person)) { return false; }
+    if ($action->can('fits') && ! $action->fits($idea, $person, $values)) { return false; }
     return $person->may($action->name, $idea);
 };

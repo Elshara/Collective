@@ -18,12 +18,12 @@ namespace Collective;
  * What an idea only points to has its place there, whatever place it has where it is.
  *
  *     $list = make('collection', [], ada()); Link::add($list->id, 'holds', $a->id, '', 1); Link::add($list->id, 'holds', $b->id, '', 2);
- *     $_POST['in'] = (string) $list->id; Action::run('arrange', $b, ['in' => $list->id, 'before' => $a->id], ada());
+ *     Action::run('arrange', $b, ['in' => $list->id, 'before' => $a->id], ada());
  *     [$order($list), $order($album)]  →  ['BA', 'BCA']
  *
  * A step earlier means: among those that stand together with it on the page.
  *
- *     $_POST = []; $folder = make('folder', [], ada()); foreach (['A' => 'post', 'B' => 'album', 'C' => 'post'] as $title => $kind) { $all[$title] = make($kind, ['title' => $title, 'place' => $folder->id], ada()); }
+ *     $folder = make('folder', [], ada()); foreach (['A' => 'post', 'B' => 'album', 'C' => 'post'] as $title => $kind) { $all[$title] = make($kind, ['title' => $title, 'place' => $folder->id], ada()); }
  *     Action::run('arrange', $all['C'], ['turn' => 'earlier'], ada());
  *     $order($folder)  →  'CAB'
  */

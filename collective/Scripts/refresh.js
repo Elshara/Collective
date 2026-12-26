@@ -1,7 +1,9 @@
-// Fetches the page once more and shows what is new, without moving the page and without touching what somebody is writing.
+// Fetches the page once more and shows what is new, without moving the page or the keyboard, and without touching what
+// somebody is writing.
 //
 //     await refresh()    await refresh('/photos?sort=best', '[data-list=list]')
 import load from './load.js';
+import stay from './stay.js';
 import wake from './wake.js';
 
 export default async function refresh(address = location.href, part = '#main') {
@@ -15,8 +17,10 @@ export default async function refresh(address = location.href, part = '#main') {
     if (!old || old.matches(':popover-open')) continue;
     if (!fresh) { if (where === part) location.assign(address); continue; }
     if (fresh.outerHTML === old.outerHTML) continue;
+    const back = stay(old);
     old.replaceWith(document.adoptNode(fresh));
     wake(fresh);
+    back(fresh);
   }
   document.title = page.title;
 }

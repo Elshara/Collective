@@ -7,14 +7,21 @@ namespace Collective;
  *     (new Field('size', ['type' => 'choice', 'options' => ['s' => 'Small', 'l' => 'Large']]))->options()  →  ['s' => 'Small', 'l' => 'Large']
  *     (new Field('size', ['type' => 'choice', 'options' => ['Small', 'Large']]))->options()  →  ['Small' => 'Small', 'Large' => 'Large']
  *     (new Field('size', ['type' => 'choice', 'options' => "s = Small\nl = Large"]))->options()  →  ['s' => 'Small', 'l' => 'Large']
+ *
+ * Titles that people have written, such as those of their albums, are "literal": they are not translated.
+ *
+ *     (new Field('where', ['type' => 'choice', 'options' => [25 => 'Plan = B'], 'literal' => true]))->options()  →  [25 => 'Plan = B']
  */
 return function (Field $field): array {
-    $options = [];
     $given = $field->options ?? [];
     if ($given instanceof \Closure) { $given = $given(); }
-    foreach (is_string($given) ? Text::lines($given) : $given as $value => $title) {
-        if (is_int($value) && preg_match('/^([\w-]+)\s*=\s*(.+)$/u', (string) $title, $part)) { [, $value, $title] = $part; }
-        $options[is_int($value) && array_is_list((array) $given) ? $title : $value] = t((string) $title);
+    if (is_string($given)) { $given = Text::lines($given); }
+    $isList = array_is_list($given);
+    $options = [];
+    foreach ($given as $value => $title) {
+        // In a list, each entry says both: "s = Small", or the title alone
+        if ($isList) { [$value, $title] = preg_match('/^([\w-]+)\s*=\s*(.+)$/u', (string) $title, $part) ? [$part[1], $part[2]] : [(string) $title, $title]; }
+        $options[$value] = $field->literal ? (string) $title : t((string) $title);
     }
     return $options;
 };

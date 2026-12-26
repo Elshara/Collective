@@ -11,6 +11,7 @@ namespace Collective;
  */
 return function (int $source, string $relation, int $target): bool {
     Person::forgetRoles();
+    Link::note($source, $relation, $target);
     Link::learn($source, $relation, $target, null);
     $isGone = Db::exec('DELETE FROM {link} WHERE source = ? AND relation = ? AND target = ?', [$source, $relation, $target]) > 0;
     if ($isGone && $relation === 'holds') { Idea::$tallies = []; Idea::get($source)?->repaint(); }

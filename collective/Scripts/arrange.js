@@ -7,8 +7,6 @@ import tell from './tell.js';
 
 export default function arrange(box) {
   const items = () => [...box.querySelectorAll('[data-idea]')].filter(one => { const outer = one.parentElement.closest('[data-idea]'); return !outer || !box.contains(outer); });
-  // In a gallery the pictures themselves are the items
-  for (const link of box.querySelectorAll('.pictures > a[data-id]')) link.dataset.idea = link.dataset.id;
   const list = items()[0]?.parentElement;
   if (!list || items().length < 2) return;
   const isRow = getComputedStyle(list).display === 'grid' || getComputedStyle(list).display === 'flex';
@@ -22,10 +20,10 @@ export default function arrange(box) {
     // The last one here is not always the last of all: there may be more on the next page
     const near = next ? { before: next.dataset.idea } : { after: all[all.length - 2]?.dataset.idea ?? 0 };
     for (const [key, value] of Object.entries({ about: one.dataset.idea, in: box.dataset.in, ...near })) body.append(key, value);
-    try { await load('/do/arrange', { body }); tell(t('The order has changed'), { place: true }); } catch { list.append(...was); }
+    try { await load('/do/arrange', { body }); tell(t('The order has changed')); } catch { list.append(...was); }
   };
   for (const one of items()) {
-    const handle = make('button', { type: 'button', class: 'arrange-handle', 'aria-label': t('Move “{title}”: use the arrow keys, or drag it', { title: one.textContent.trim().slice(0, 60) }), draggable: 'true' }, icon('grip'));
+    const handle = make('button', { type: 'button', class: 'arrange-handle', 'aria-label': t('Move “{title}”: use the arrow keys, or drag it', { title: (one.querySelector('[rel~=bookmark]')?.textContent ?? one.querySelector('[aria-label]')?.getAttribute('aria-label') ?? one.textContent).trim().slice(0, 60) }), draggable: 'true' }, icon('grip'));
     handle.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); });
     handle.addEventListener('keydown', event => {
       const by = { ArrowUp: -1, ArrowLeft: isRow && document.dir === 'rtl' ? 1 : -1, ArrowDown: 1, ArrowRight: isRow && document.dir === 'rtl' ? -1 : 1 }[event.key];
@@ -40,9 +38,10 @@ export default function arrange(box) {
       handle.clock = setTimeout(() => { was = []; keep(one); }, 700);
     });
     one.classList.add('is-arranged');
-    if (one.localName === 'a') { one.draggable = true; one.append(handle); } else one.prepend(handle);
+    (one.querySelector(':scope > .tile-body > .tile-foot') ?? one).prepend(handle);
     const start = event => { dragged = one; was = items(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', one.textContent.trim().slice(0, 100)); event.dataTransfer.setDragImage(one, 12, 12); setTimeout(() => one.classList.add('is-dragged')); };
-    (one.localName === 'a' ? one : handle).addEventListener('dragstart', start);
+    // A picture can be taken hold of anywhere
+    (one.matches('.picture') ? one : handle).addEventListener('dragstart', start);
     one.addEventListener('dragend', () => { one.classList.remove('is-dragged'); if (dragged) keep(one); dragged = null; });
   }
   list.addEventListener('dragover', event => {

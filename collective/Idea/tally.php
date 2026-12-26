@@ -11,8 +11,10 @@ namespace Collective;
  *     make('post')->tally()  →  []
  *     $folder = make('folder', [], ada()); make('post', ['place' => $folder->id, 'audience' => 'me'], ada()); Link::add($folder->id, 'holds', make('photo', [], ben())->id);
  *     $folder->tally()  →  ['photo' => 1]
+ *     $folder->add(make('comment', ['parent' => make('post', ['place' => $folder->id])->id]));
+ *     $folder->tally()  →  ['post' => 1, 'photo' => 1, 'comment' => 1]
  *     Person::current(ada());
- *     $folder->tally()  →  ['post' => 1, 'photo' => 1]
+ *     $folder->tally()  →  ['post' => 2, 'photo' => 1, 'comment' => 1]
  */
 return function (Idea $idea, array $ids = []): array {
     $person = Person::current();
@@ -29,7 +31,7 @@ return function (Idea $idea, array $ids = []): array {
         foreach (array_chunk($all, 500) as $part) {
             $marks = Db::marks($part);
             $rows = [...Db::all("SELECT t.place AS holder, t.kind, COUNT(*) AS number FROM {idea} t WHERE t.place IN ($marks) AND t.parent = 0 AND $visible GROUP BY t.place, t.kind", [...$part, ...$values]),
-                ...Db::all("SELECT l.source AS holder, t.kind, COUNT(*) AS number FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.source IN ($marks) AND l.relation = 'holds' AND t.place <> l.source AND t.parent = 0 AND $visible GROUP BY l.source, t.kind", [...$part, ...$values])];
+                ...Db::all("SELECT l.source AS holder, t.kind, COUNT(*) AS number FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.source IN ($marks) AND l.relation = 'holds' AND (t.place <> l.source OR t.parent > 0) AND $visible GROUP BY l.source, t.kind", [...$part, ...$values])];
             foreach ($rows as $row) { $known[(int) $row['holder']][$row['kind']] = ($known[(int) $row['holder']][$row['kind']] ?? 0) + (int) $row['number']; }
         }
     }

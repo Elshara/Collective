@@ -16,6 +16,12 @@ namespace Collective;
  *     $trail()  →  ['Albums', 'Summer']
  *     Person::current(ada());
  *     $trail()  →  ['Folders', 'Plans', 'Summer']
+ *
+ * What only points to it is named beside it.
+ *
+ *     make('collection', ['title' => 'Best of'], ben())->add($article);
+ *     $page = Page::find($article->url()); Page::about($page, $article);
+ *     [str_contains(Html::join($page->beside), '<h2>Also in</h2>'), str_contains(Html::join($page->beside), '>Best of</a>')]  →  [true, true]
  */
 return function (Page $page, Idea $idea): void {
     $kind = $idea->word();
@@ -38,5 +44,8 @@ return function (Page $page, Idea $idea): void {
     $page->facts[] = Idea::described($idea);
     $author = $idea->author();
     if ($author->id && $idea->kind !== 'person') { $page->beside[] = Html::section(['class' => 'card'], Html::div(['class' => 'by'], Idea::avatar($author), Html::div(['class' => 'grow'], Html::a($author->title, ['href' => $author->url(), 'class' => 'name']), Html::div("@$author->name", ['class' => 'muted']))), $author->text !== '' ? Html::p(Text::excerpt($author->text, 160), ['class' => 'small']) : null, $author->together()); }
+    // Where it is stands above; here are the albums, projects and collections that point to it
+    $others = array_slice(array_filter($idea->homes(), static fn ($one) => $one->id !== $idea->place || $idea->parent), 0, 5);
+    if ($others) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('Also in')), Html::ul(['class' => 'lines'], array_map(static fn ($one) => Idea::line($one), $others))); }
     foreach (Suggest::like($idea) as $part) { $page->beside[] = $part; }
 };

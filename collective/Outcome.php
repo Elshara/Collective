@@ -16,6 +16,8 @@ final class Outcome {
     public int $later = 0;
     /** The idea that has been made, if one has */
     public ?Idea $made = null;
+    /** An idea at which people can look now, without being led there */
+    public ?Idea $see = null;
     /** Where to go next */
     public ?string $go = null;
     /** Anything else that the action has found out */

@@ -1,2 +1,3 @@
 <?php
-return ['title' => 'Add to a collection', 'said' => 'Added', 'icon' => 'folder-plus', 'order' => 10, 'group' => 'use', 'who' => ['member'], 'states' => ['public'], 'kinds' => ['content', 'person', 'space']];
+return ['title' => 'Add to …', 'said' => 'Added', 'about' => 'Choose the albums, folders, projects and collections in which it is to be found', 'button' => 'Done', 'icon' => 'folder-plus', 'order' => 10, 'group' => 'use', 'who' => ['member'], 'states' => ['public', 'draft', 'waiting', 'scheduled', 'away'],
+    'kinds' => ['content', 'moment', 'people', 'comment'], 'takes' => ['was'], 'links' => true, 'limit' => [300, 3600]];

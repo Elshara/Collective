@@ -32,15 +32,14 @@ export default function act(form) {
     // With many ideas, some can have worked and others not
     if (answer.error || !answer.ok && !answer.done?.length) { tell(answer.error ?? answer.message, { bad: true }); return; }
     form.classList.remove('is-touched');
+    form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
     // What has been made appears where the form says; everything else has a page of its own
     if (answer.moves && !(answer.shown && form.dataset.puts && document.querySelector(form.dataset.puts))) { location.href = answer.go; return; }
-    const dialog = form.closest('dialog');
     form.closest('.menu-list[popover]')?.hidePopover();
-    if (dialog) dialog.close();
-    form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
+    form.closest('dialog')?.close();
     const hasChanged = put(answer, form);
     if (answer.shown && form.dataset.puts && form.isConnected) form.reset();
-    tell(answer.message, { bad: !answer.ok, undo: answer.undo, address: answer.made && !form.dataset.puts ? answer.address : '' });
-    if (!hasChanged) refresh();
+    tell(answer.message, { bad: !answer.ok, undo: answer.undo, ways: answer.made && form.dataset.puts ? [] : answer.ways });
+    if (!hasChanged || answer.renews) refresh();
   });
 }

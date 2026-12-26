@@ -20,7 +20,7 @@
 /* One to four pictures; the last part is always the one that says how much there is */
 .album-pictures:has(> :nth-child(2):last-child) { grid-template-columns: 1fr; } .album-pictures:has(> :nth-child(2):last-child) > :first-child { aspect-ratio: 16/10; } .album-pictures:is(:has(> :nth-child(3):last-child), :has(> :nth-child(5):last-child)) { grid-template-columns: 1fr 1fr; } .album-pictures:is(:has(> :nth-child(3):last-child), :has(> :nth-child(5):last-child)) > :first-child { grid-row: auto; } .album-pictures:has(> :nth-child(4):last-child) { grid-template-columns: 2fr 1fr; }
 .album-count { position: absolute; inset: auto .6rem .6rem auto; display: inline-flex; align-items: center; gap: .4rem; background: rgb(0 0 0 / .72); color: #fff; padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 600; } .album-count .icon { inline-size: 1rem; block-size: 1rem; }
-.idea > .album-pictures { margin-block: .6rem .75rem; } .shelf { margin-block: var(--gap); } .view-title { font-size: 1.15rem; margin-block: 0 .7rem; } .attached { margin-block-start: .6rem; }
+.idea > .album-pictures { margin-block: .6rem .75rem; } .shelf { margin-block: var(--gap); } .view-title { font-size: 1.15rem; margin-block: 0 .7rem; } .attached { margin-block-start: .6rem; } .attaching { margin-block: .35rem; }
 
 /* The solution of a question */
 .solution { border-inline-start: 4px solid var(--good); background: var(--sunken); border-radius: var(--round-small); padding: .8rem 1rem; } .solution p { margin-block-end: .35rem; } .solution .icon { color: var(--good); vertical-align: -.25em; }
@@ -37,7 +37,6 @@
 
 /* Ideas that can be put into another order */
 .arrange-handle { flex: none; inline-size: 2rem; min-block-size: 2rem; padding: 0; border: 0; background: none; color: var(--soft); cursor: grab; border-radius: 8px; } .arrange-handle:active { cursor: grabbing; }
-:is(.pictures, .cards) button.arrange-handle { position: absolute; inset: .4rem .4rem auto auto; z-index: 2; background: rgb(0 0 0 / .55); color: #fff; opacity: 0; transition: opacity .15s; } :is(.pictures, .cards) .is-arranged:is(:hover, :focus-within) button.arrange-handle, button.arrange-handle:focus-visible { opacity: 1; } @media (hover: none) { :is(.pictures, .cards) button.arrange-handle { opacity: 1; } }
 
 /* Import */
 .import-ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .75rem; align-items: start; }

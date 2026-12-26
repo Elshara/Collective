@@ -1,6 +1,7 @@
 // Shows the answer to an action in the page. Returns whether there was anything to change.
 //
 //     put({ parts: { '[data-doings="25"]': '<div …>' }, gone: [26], shown: '<article …>' }, form)
+import stay from './stay.js';
 import wake from './wake.js';
 
 export default function put(answer, form = null) {
@@ -20,7 +21,7 @@ export default function put(answer, form = null) {
     for (const old of document.querySelectorAll(`[data-idea="${id}"]`)) {
       const whole = old.parentElement.matches('li') ? old.parentElement : old;
       whole.classList.add('is-leaving');
-      setTimeout(() => whole.remove(), 220);
+      setTimeout(() => { const list = whole.parentElement; if (!list) return; const back = stay(list); whole.remove(); back(list); }, 220);
       hasChanged = true;
     }
   }

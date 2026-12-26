@@ -2,9 +2,7 @@
 namespace Collective;
 
 /**
- * Moves an idea, together with everything that is in it and what was said about it. In an album, a folder or another idea,
- * it is seen by those who see that. In a space, nobody sees it who could not see it before, nor more people than the space
- * allows.
+ * Moves an idea, together with everything that is in it and what was said about it. See Idea/putInto.php.
  *
  *     $space = make('space', ['title' => 'Gardeners', 'contents' => 'insiders'], ada());
  *     $post = make('post', [], ada()); $reply = Action::run('reply', $post, ['text' => 'x'], ada())->made;
@@ -19,12 +17,7 @@ namespace Collective;
  *     Action::run('move', make('post', [], ada()), ['place' => $album->id], ada())->problems['place']  →  '“Summer” does not take this.'
  */
 return function (Idea $idea, array $values, Person $person, Outcome $outcome): void {
-    $before = $idea->audience;
-    $idea->place = (int) ($values['place'] ?? 0);
-    $holder = Idea::get($idea->place);
-    if ($holder && ! $holder->takes($idea->kind)) { throw new Problem(t('“{place}” does not take this.', ['place' => $holder->headline(60)]), 'place'); }
-    if ($holder && ! $holder instanceof Space && $before !== 'me') { $idea->audience = ''; }
-    $idea->save();
-    if ($idea->audience === 'me' && $before !== 'me') { $outcome->message = t('Moved. Now only you can see it; you can change that when you edit it.'); }
+    $note = $idea->putInto(Idea::get((int) ($values['place'] ?? 0)));
+    if ($note !== '') { $outcome->message = t('Moved.') . ' ' . $note; }
     $outcome->go = $idea->url();
 };

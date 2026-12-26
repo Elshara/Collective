@@ -12,7 +12,8 @@ namespace Collective;
  *     make('post', ['place' => $secret->id, 'audience' => 'me'])->audience  →  'me'
  *     $folder = make('folder', ['place' => $post->id]); $inner = make('folder', ['place' => $folder->id]);
  *     [$inner->audience, $inner->gate === $post->id, $inner->around === $secret->id]  →  ['place', true, true]
- *     $folder->place = $inner->id; $folder->save()  →  throws
+ *     $folder->place = $inner->id;
+ *     $folder->save()  →  throws
  */
 return function (Idea $idea): void {
     if ($idea->parent && ($parent = Idea::get($idea->parent))) {

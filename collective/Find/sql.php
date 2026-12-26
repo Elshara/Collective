@@ -14,6 +14,8 @@ namespace Collective;
  *     Find::kind(['post', 'project'], ['loose' => true])->ids()  →  [$news->id, $project->id]
  *     $list = make('collection'); Link::add($list->id, 'holds', $c->id, '', 1); $own = make('photo', ['place' => $list->id]);
  *     Find::kind('photo', ['in' => $list->id, 'sort' => 'placed'])->ids()  →  [$c->id, $own->id]
+ *     $answer = make('comment', ['parent' => $own->id]); $other = make('comment', ['parent' => $own->id]); $list->add($answer);
+ *     Find::kind(['photo', 'comment'], ['in' => $list->id, 'sort' => 'placed'])->ids()  →  [$c->id, $own->id, $answer->id]
  */
 return function (Find $find): array {
     $view = $find->view;
@@ -28,11 +30,12 @@ return function (Find $find): array {
     if (! empty($view['in'])) {
         // These numbers are asked for first: databases take long for a question inside another one that has an "or" in front of it
         $far = array_map('intval', Db::column('SELECT target FROM {link} WHERE source = ? AND relation = \'holds\' LIMIT 20000', [(int) $view['in']]));
-        $add($far ? '(t.place = ? OR t.id IN (' . implode(',', $far) . '))' : 't.place = ?', [(int) $view['in']]);
+        // An answer is where the idea is that it answers: it does not count, unless somebody has put it there
+        $add($far ? '(t.place = ? AND t.parent = 0 OR t.id IN (' . implode(',', $far) . '))' : 't.place = ? AND t.parent = 0', [(int) $view['in']]);
     }
     if (isset($view['parent'])) { $add('t.parent = ?', [(int) $view['parent']]); }
     elseif (isset($view['root'])) { $add('t.root = ?', [(int) $view['root']]); }
-    elseif (empty($view['answers']) && ! array_intersect(['comment', 'message'], $kinds)) { $add('t.parent = 0'); }
+    elseif (empty($view['answers']) && empty($view['in']) && ! array_intersect(['comment', 'message'], $kinds)) { $add('t.parent = 0'); }
     if (! empty($view['person'])) { $people = array_map('intval', (array) $view['person']); $add('t.person IN (' . Db::marks($people) . ')', $people); }
     if (! empty($view['place'])) {
         $place = (int) $view['place'];

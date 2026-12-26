@@ -71,7 +71,7 @@ return function (Import $import, string $kind, array $record): array {
         if (isset($fields['summary'])) { $values['summary'] = mb_substr(Text::plain((string) $record['summary']), 0, (int) ($fields['summary']->most ?: 500)); }
         elseif ($text === '') { $text = (string) Html::p(Text::plain((string) $record['summary'])); }
     }
-    if ($text . $rest !== '' && isset($fields['text'])) { $values['text'] = Markup::clean($text . $rest); }
+    if (! Markup::isEmpty($text . $rest) && isset($fields['text'])) { $values['text'] = Markup::clean($text . $rest); }
     // A picture that has a field of its own may stand in the text; and pictures at the end of a post are its gallery
     foreach ($fields as $name => $field) {
         if (! $field->required || ! $field->type()->is('files') || ! $isEmpty($values[$name] ?? null) || $isEmpty($values['text'] ?? null) || ! $field->applies($values + ['from' => 'file'])) { continue; }

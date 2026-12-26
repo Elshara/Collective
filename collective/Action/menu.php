@@ -7,6 +7,11 @@ namespace Collective;
  *     $post = make('post', ['title' => 'Roses'], ada()); Person::current(ada());
  *     $html = (string) Action::menu(Page::find('/do'), [$post->id]);
  *     [str_contains($html, "/do/edit?about=$post->id"), str_contains($html, "/do/delete?about=$post->id"), str_contains($html, '/do/hide')]  →  [true, true, false]
+ *
+ * In the list of an album or a collection ("in" in the address), it can be taken out of there.
+ *
+ *     $list = make('collection', ['title' => 'Best of'], ada()); $list->add($post);
+ *     str_contains(Action::menu(Page::find('/do', ['in' => "$list->id"]), [$post->id]), 'Take it out of “Best of”')  →  true
  */
 return function (Page $page, array $ids): Html {
     $ideas = Idea::many(array_slice($ids, 0, 20));
@@ -15,7 +20,8 @@ return function (Page $page, array $ids): Html {
     $idea = reset($ideas) ?: null;
     if (! $idea || ! $person->sees($idea)) { throw new Problem(t('It does not exist any more.'), '', 404); }
     $page->title = count($ideas) === 1 ? $idea->headline() : Text::count(count($ideas), 'One idea', '{n} ideas');
-    $offers = Action::offers($idea, $person);
+    $values = array_filter(['in' => (int) ($page->query['in'] ?? 0)]);
+    $offers = Action::offers($idea, $person, null, $values);
     unset($offers['like'], $offers['reply'], $offers['fill'], $offers['vote'], $offers['attend']);
     $groups = [];
     foreach ($offers as $name => $action) { if (! $action->many || $action->fits && false) { $groups[$action->group][$name] = $action; } }
@@ -24,7 +30,7 @@ return function (Page $page, array $ids): Html {
     $html = [];
     foreach ($groups as $group => $actions) {
         if ($html) { $html[] = Html::hr(); }
-        foreach ($actions as $action) { $html[] = Action::button($action, $idea, ['isAlone' => true, 'class' => $action->isDangerous ? 'danger' : '', 'title' => $action->about ? t((string) $action->about) : null]); }
+        foreach ($actions as $action) { $html[] = Action::button($action, $idea, ['isAlone' => true, 'class' => $action->isDangerous ? 'danger' : '', 'title' => $action->about ? t((string) $action->about) : null, 'values' => array_intersect_key($values, array_flip((array) $action->takes))]); }
     }
     $html[] = Html::hr();
     $html[] = Html::a(['href' => $idea->url(), 'data-does' => 'copy', 'data-text' => $idea->url(true)], Icon::show('link'), t('Copy the address'));

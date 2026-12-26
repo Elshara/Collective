@@ -13,10 +13,12 @@ namespace Collective;
  *     $html = (string) $album->shelf();
  *     [str_contains($html, "/do/publish?kind=photo&amp;place=$album->id"), str_contains($html, 'data-does="arrange"')]  →  [true, true]
  *
- * An empty album says so; a post with nothing in it shows nothing.
+ * An empty album says so. A post with nothing in it shows nothing, except to those who can attach something.
  *
- *     str_contains(make('album')->shelf(), 'This album is still empty.')  →  true
- *     make('post')->shelf()->isEmpty()  →  true
+ *     $post = make('post', [], ada());
+ *     [str_contains(make('album')->shelf(), 'This album is still empty.'), str_contains($post->shelf(), "/do/attach?about=$post->id")]  →  [true, true]
+ *     Person::current(ben());
+ *     $post->shelf()->isEmpty()  →  true
  */
 return function (Idea $idea): Html {
     $kind = $idea->word();
@@ -40,5 +42,6 @@ return function (Idea $idea): Html {
         $shown[] = Html::div(['class' => 'card empty'], Icon::show($kind->icon), Html::p(t('{this} is still empty.', ['this' => $kind->called('This')])),
             $mayFill && $kind->refers ? Html::p(t('Everything on this network can be added to it: open the menu of an idea and choose “{action}”.', ['action' => Actions::get('collect')->called('Do')]), ['class' => 'muted']) : null);
     }
+    if (! $kind->attaches && Action::fits(Actions::get('attach'), $idea, $person)) { $shown[] = Html::div(['class' => 'attaching'], Action::button('attach', $idea, ['class' => 'plain small-button'])); }
     return Html::join($shown);
 };

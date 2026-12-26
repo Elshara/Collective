@@ -28,7 +28,9 @@ There are two editions in this repository:
   the host can do and says where to switch on the rest
 * Runs on shared hosting: work in the background with or without a cron job, large uploads, e-mail from any account
 * One editor with 150 tools for rich text, HTML, Markdown and BBCode
-* 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and buttons without code
+* 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and ways of
+  sorting without code
+* Albums, folders, projects and collections that hold everything and can be attached to everything
 * One manager for contents and people: filter, sort, group, change many ideas at once, undo
 * Permissions for each action, role and kind of content, for the network and for each space
 * Sentences with blanks that others fill in, and that bring together those who say the same, or something different
@@ -40,7 +42,7 @@ There are two editions in this repository:
 
 ### Now
 
-* Albums, folders and projects of its own for every piece of content and every profile
+* Albums and folders in sight on every profile and space, and steps of a project that can be ticked off
 * Moving from the file with the data to a database of the host, with one form
 
 ### Next

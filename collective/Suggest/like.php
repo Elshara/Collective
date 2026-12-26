@@ -21,7 +21,7 @@ return function (Idea $idea): array {
         $ideas = array_slice(array_diff_key($ideas, array_flip($seen)), 0, 4, true);
         if (! $ideas) { continue; }
         array_push($seen, ...array_keys($ideas));
-        $boxes[] = Html::section(['class' => 'card'], Html::h2($title), $idea->word()->display === 'gallery' ? Displays::get('gallery')->show($ideas, new View([])) : Html::ul(['class' => 'lines'], array_map(static fn ($one) => Idea::line($one), $ideas)));
+        $boxes[] = Html::section(['class' => 'card'], Html::h2($title), $idea->word()->display === 'gallery' ? Displays::get('gallery')->show($ideas, new View(['menus' => false])) : Html::ul(['class' => 'lines'], array_map(static fn ($one) => Idea::line($one), $ideas)));
     }
     return $boxes;
 };

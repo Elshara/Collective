@@ -30,7 +30,7 @@ final class Heard {
     private string $address;
 
     /** Some parts are only there on wide or on narrow screens. */
-    const ONLY = [['bottom', 'only-narrow'], ['side', 'top-search', 'in-bottom']];
+    const ONLY = [['bottom', 'only-narrow'], ['side', 'top-search', 'in-bottom', 'only-wide']];
     /** Names that say nothing without the text around them. */
     const EMPTY_NAMES = ['here', 'click here', 'click', 'more', 'read more', 'link', 'button', 'details', 'open', 'show', 'go', 'ok', 'image', 'photo', 'picture', 'icon', '…', '×', 'x', '>', '<', '+', '-'];
 

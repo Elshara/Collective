@@ -10,17 +10,17 @@ namespace Collective;
  *     Kind::holds(Kinds::get('tag'))  →  []
  *     in_array('step', Kind::holds(Kinds::get('project')), true)  →  true
  *
- * An idea can also be somewhere else, and only be pointed to. Whatever takes everything can point to people and spaces,
- * too.
+ * An idea can also be somewhere else, and only be pointed to. Whatever takes everything can point to people, spaces and
+ * answers, too.
  *
- *     [in_array('person', Kind::holds(Kinds::get('collection')), true), in_array('person', Kind::holds(Kinds::get('collection'), true), true)]  →  [false, true]
+ *     [in_array('person', Kind::holds(Kinds::get('collection')), true), in_array('person', Kind::holds(Kinds::get('collection'), true), true), in_array('comment', Kind::holds(Kinds::get('collection'), true), true)]  →  [false, true, true]
  *     in_array('person', Kind::holds(Kinds::get('album'), true), true)  →  false
  *     Setting::set('kinds', ['folder' => false]);
  *     Kind::holds(Kinds::get('post'))  →  ['album', 'project', 'collection']
  */
 return function (Word $kind, bool $isPointedTo = false): array {
     $switches = (array) Setting::get('kinds', []);
-    $on = array_filter(Kinds::all(), static fn ($one) => $one->group !== 'inner' && ($switches[$one->name] ?? $one->on));
+    $on = array_filter(Kinds::all(), static fn ($one) => ($one->group !== 'inner' || $one->carries) && ($switches[$one->name] ?? $one->on));
     uasort($on, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
     $held = (array) $kind->holds;
     $takesAll = in_array('*', $held, true);

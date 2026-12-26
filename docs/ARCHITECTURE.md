@@ -119,6 +119,8 @@ finds another one by itself (`Field/taken.php`).
 
 The examples in the comment are tests: `php test/words.php` runs every one of them and reports functions that have
 none. So the documentation cannot be out of date. The reference in `docs/REFERENCE.md` is made from the same comments.
+Lines that end with a semicolon prepare something for the next ones. `→  throws` stands for a refusal in plain words (a
+`Problem` and the like); any other error counts as a mistake.
 
 Rules:
 
@@ -176,6 +178,23 @@ return ['title' => 'Playlist', 'plural' => 'Playlists', 'like' => 'folder', 'hol
 `$idea->tally()` counts what somebody finds in it, `within()` lists it, `ranks()` knows its order, `order()` changes it,
 `shelf()` shows it on its page, `peek()` in a list, and `enclosed()` in feeds and letters. The picture of an album is the
 first one in it; it is renewed by itself whenever something in it changes (`repaint()`).
+
+People put things together from either side, with the same kind of question, a list with ticks:
+
+| Action | The question | What it does |
+|---|---|---|
+| `collect`, "Add to …" | In which albums, folders, projects and collections shall this be? | points to it from there; it stays where it lives |
+| `attach`, "Attach something" | What belongs to this? | an album, a folder and the like comes to live there; a collection points to it |
+| `take_out` | | takes it out of the one in whose list it was chosen |
+| `move` | Where shall this live? | changes its place |
+
+`Person::shelves()` finds everything into which somebody may put something, `$idea->homes()` everything in which something
+is. `add()` points, `putInto()` moves, `takeOut()` does the opposite of both. Something that is taken out of the place in
+which it lives goes one level up; it is never deleted by that.
+
+An action with the fact `links` changes such connections. What was there before is written into the history, so that
+"Undo" can bring it back, and the lists on the page are renewed. The fact `next` names what is offered afterwards: whoever
+saves something may want to put it into a list. `says` is the text on the button when it depends on the idea.
 
 ## What a host can do
 

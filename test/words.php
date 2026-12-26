@@ -8,7 +8,8 @@
  *
  * In a comment, a line with an arrow is a check, "Text::slug('Ä b')  →  'a-b'": what is on the left must return what is on
  * the right. Html is compared as text. Lines that end with a semicolon prepare something. "→  throws" expects an
- * exception. Longer tests are in test/words/<folder>/<name>.php and look the same, without the asterisks.
+ * exception with which the program refuses something. Longer tests are in test/words/<folder>/<name>.php and look the same,
+ * without the asterisks.
  */
 if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);
@@ -48,7 +49,7 @@ foreach ($names as $name) {
     foreach ($lines as $line) {
         if (preg_match('/^(.*\S)\s+→\s+(.*\S)\s*$/u', $line, $part)) {
             $count++;
-            $code .= $part[2] === 'throws' ? "\\words_throws(function () use (&\$v) { {$part[1]}; }, " . var_export($part[1], true) . ");\n"
+            $code .= $part[2] === 'throws' ? "\\words_throws(static fn () => {$part[1]}, " . var_export($part[1], true) . ");\n"
                     : "\\words_same({$part[2]}, {$part[1]}, " . var_export($part[1], true) . ");\n";
         } elseif (preg_match('/[;{}]\s*$/', $line)) { $code .= "$line\n"; }
     }
@@ -88,7 +89,9 @@ function words_same($expected, $actual, string $what): void {
 function words_throws(callable $function, string $what): void {
     global $checks, $failures, $name;
     $checks++;
-    try { $function(); } catch (Throwable $e) { return; }
+    $why = 'should have thrown an exception';
+    // Mistakes in the example itself, or in the program, are no refusal
+    try { $function(); } catch (PDOException $e) { $why = 'broke: ' . $e->getMessage(); } catch (Collective\Problem | InvalidArgumentException | LengthException | RuntimeException | ValueError $e) { return; } catch (Throwable $e) { $why = 'broke: ' . get_class($e) . ': ' . $e->getMessage(); }
     $failures++;
-    echo "FAILED $name: $what should have thrown an exception\n";
+    echo "FAILED $name: $what $why\n";
 }

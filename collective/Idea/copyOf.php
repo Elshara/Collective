@@ -12,7 +12,7 @@ namespace Collective;
  *     Idea::copyOf(make('photo', ['place' => $album->id]))['audience']  →  ''
  */
 return function (Idea $idea): array {
-    $copy = array_diff_key($idea->row() + $idea->data, array_flip(['id', 'changed', 'revision', 'replies', 'reactions', 'shares', 'saves', 'views', 'followers', 'members', 'score', 'rating', 'active', 'root', 'circle', 'around', 'gate', 'edited']));
+    $copy = array_diff_key($idea->row() + $idea->data, array_flip(['id', 'picture', 'changed', 'revision', 'replies', 'reactions', 'shares', 'saves', 'views', 'followers', 'members', 'score', 'rating', 'active', 'root', 'circle', 'around', 'gate', 'edited']));
     if ($idea->gate) { $copy['audience'] = ''; }
     if ($idea->state === 'away') { $copy['state'] = 'public'; }
     return $copy;

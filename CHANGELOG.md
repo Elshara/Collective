@@ -4,6 +4,22 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Anything can be put together with anything, from both sides.** "Add to …" at every idea shows all albums, folders,
+  projects and collections somebody may put it into, with a tick where it is already; "Attach something" at every post,
+  answer, profile and space shows what could belong to it. Both can make something new on the way: a name is enough. Who
+  saves something is asked right there whether it shall go into a list. Nothing disappears from where it was, unless its
+  tick is taken away.
+* **Taking out, and taking back.** Every idea in an album or a folder can be taken out there, by whoever posted it or looks
+  after the album. "Undo" brings back every connection as it was, with its place in the order.
+* **Every idea in a list has its button** for all that can be done with it, photos in a gallery included.
+* **What has been written comes along** when somebody finds out that it is an article rather than a post: another kind of
+  content can be chosen at any time, and fields with the same name are filled in already.
+* **One row for all kinds of content.** The first ones are in sight, the others in a menu, instead of a row that had to be
+  pushed sideways.
+* **The keyboard stays where it was** when a list renews itself; if the idea is gone, it goes on with its neighbour.
+* **Long lists to tick can be searched.** What is ticked stays in sight, and the number of hits is read out.
+* **An empty comment is not taken over any more** when posts move in from elsewhere. It came to light because the tests now
+  look more closely: where an example expects a refusal, only a real refusal counts, and not any mistake.
 * **Albums, folders, collections and projects are one thing now.** They have the same functions and differ only in what they
   take and how they show it. So each of them can do what one of them could: take what lives there and what lives somewhere
   else, be put in order by hand, open itself to friends, followers or everybody, say in every list how much is in it, and

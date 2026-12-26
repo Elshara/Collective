@@ -10,7 +10,7 @@ namespace Collective;
  *     $post = make('post', [], ada()); $folder = make('folder', ['place' => $post->id], ada());
  *     [Action::fits(Actions::get('arrange'), $folder, ada()), Action::fits(Actions::get('arrange'), make('post', ['place' => make('space', [], ada())->id], ada()), ada())]  →  [true, false]
  */
-return function (Idea $idea, Person $person): bool {
-    $holder = Idea::get((int) Input::text('in') ?: $idea->place);
+return function (Idea $idea, Person $person, array $values = []): bool {
+    $holder = Idea::get((int) ($values['in'] ?? 0) ?: $idea->place);
     return $holder && ! $holder instanceof Space && ! $holder instanceof Person && $person->id && $person->may('edit', $holder);
 };

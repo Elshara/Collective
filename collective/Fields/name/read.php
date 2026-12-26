@@ -11,7 +11,7 @@ namespace Collective;
  *     $space = make('space', ['name' => 'orchard']);
  *     $field->read('orchard')  →  throws
  *     $field->read('orchard', 'orchard')  →  'orchard'
- *     Kinds::get('any'); (new Field('name', ['type' => 'name', 'isTaken' => fn ($name) => $name === 'photo']))->read('Photo')  →  throws
+ *     (new Field('name', ['type' => 'name', 'isTaken' => fn ($name) => $name === 'photo']))->read('Photo')  →  throws
  */
 return function (Field $field, mixed $sent, mixed $before = null): ?string {
     $text = is_scalar($sent) ? trim((string) $sent, " \t\n/@") : '';

@@ -20,6 +20,6 @@ return function (Field $field, mixed $sent, mixed $before = null): string|array|
     if ($format === 'auto') { $format = Markup::guess($source); }
     if (strlen($source) > (int) $field->most * 2) { throw new Problem(t('This text is too long.'), $field->name); }
     $html = trim(Markup::clean(Markup::html($source, $format)));
-    if (Text::plain($html) === '' && ! preg_match('/<(img|video|audio|iframe|hr|picture|math|svg|input|meter|progress)\b/i', $html)) { return null; }
+    if (Markup::isEmpty($html)) { return null; }
     return in_array($format, ['markdown', 'bbcode'], true) ? ['html' => $html, 'format' => $format, 'source' => $source] : $html;
 };
