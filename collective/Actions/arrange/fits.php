@@ -2,13 +2,15 @@
 namespace Collective;
 
 /**
- * Only ideas in an album, a course or a collection have an order made by hand.
+ * Whatever is in an album, a folder, a course or another idea has an order that its keeper can change. A space and the page
+ * of a person have none.
  *
  *     $album = make('album', [], ada()); $photo = make('photo', ['place' => $album->id], ben());
  *     [Action::fits(Actions::get('arrange'), $photo, ada()), Action::fits(Actions::get('arrange'), $photo, ben()), Action::fits(Actions::get('arrange'), make('photo'), ada())]  →  [true, false, false]
+ *     $post = make('post', [], ada()); $folder = make('folder', ['place' => $post->id], ada());
+ *     [Action::fits(Actions::get('arrange'), $folder, ada()), Action::fits(Actions::get('arrange'), make('post', ['place' => make('space', [], ada())->id], ada()), ada())]  →  [true, false]
  */
 return function (Idea $idea, Person $person): bool {
-    $in = (int) Input::text('in');
-    $holder = $in || $idea->place ? Idea::get($in ?: $idea->place) : null;
-    return $holder && ($holder->word()->holds || $holder->word()->collects_links || $in) && $person->id && $person->may('edit', $holder);
+    $holder = Idea::get((int) Input::text('in') ?: $idea->place);
+    return $holder && ! $holder instanceof Space && ! $holder instanceof Person && $person->id && $person->may('edit', $holder);
 };

@@ -8,6 +8,9 @@ namespace Collective;
  */
 final class Field extends Folder {
 
+    /** The form that is being made: several can be on a page, and a dialog above it. Part of the IDs of its fields */
+    public static string $form = '';
+
     public function __construct(public readonly string $name, public readonly array $facts) { }
 
     public function __get(string $fact): mixed {

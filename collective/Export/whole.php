@@ -9,6 +9,8 @@ namespace Collective;
  *     $photo = make('photo', ['title' => 'Red', 'place' => $album->id], ada());
  *     $whole = Export::whole($album);
  *     [$whole['title'], $whole['more'], $whole['holds'] === [$photo->id]]  →  ['Roses', ['pinned' => true], true]
+ *     Link::add($album->id, 'holds', $far = make('photo', [], ben())->id);
+ *     [count(Export::whole($album)['holds']), Export::whole($album)['refers'] === [$far]]  →  [2, true]
  *     cora();
  *     [Export::whole(cora())['more'], Export::whole(cora(), true)['email']]  →  [['role' => 'administrator'], 'cora@example.com']
  */
@@ -20,6 +22,7 @@ return static function (Idea $idea, bool $hasMails = false): array {
     if ($more) { $record['more'] = $more; }
     if ($isPerson && $idea->origin !== '') { $record['origin'] = $idea->origin; }
     elseif ($isPerson && $hasMails && ($mail = (string) Db::value('SELECT email FROM {account} WHERE screen_name = ?', [$idea->name])) !== '') { $record['email'] = $mail; }
-    if ($held = $idea->held()) { $record['holds'] = $held; }
+    if ($ranks = $idea->ranks()) { $record['holds'] = array_keys($ranks); }
+    if ($far = array_keys(array_filter($ranks, static fn ($rank) => $rank[2]))) { $record['refers'] = $far; }
     return $record;
 };

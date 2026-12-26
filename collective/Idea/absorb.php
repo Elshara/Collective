@@ -19,6 +19,7 @@ return function (Idea $into, Idea $other, bool $withText = false): void {
         elseif (! $field->column && $into->$name === null && $other->$name !== null) { $into->$name = $other->$name; }
     }
     $into->save();
+    $order = [...$into->held(), ...$other->held()];
     Db::transaction(static function () use ($into, $other) {
         foreach (['parent', 'root', 'place'] as $column) { Db::exec("UPDATE {idea} SET $column = ? WHERE $column = ?", [$into->id, $other->id]); }
         // A connection that both have stays only once
@@ -34,6 +35,7 @@ return function (Idea $into, Idea $other, bool $withText = false): void {
     Idea::known($other->id, $other);
     Person::forgetRoles();
     $into->spread();
+    $into->order($order);
     $other->state = 'deleted';
     $other->deleted = time();
     $other->moved = $into->id;

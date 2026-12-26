@@ -10,7 +10,7 @@ namespace Collective;
  *     View::opened('{"kinds":["person"]}.wrong')  →  null
  */
 return function (View $view): string {
-    $facts = array_intersect_key($view->find->view, array_flip(['kinds', 'words', 'where', 'place', 'deep', 'person', 'parent', 'root', 'answers', 'states', 'ids']));
+    $facts = array_intersect_key($view->find->view, array_flip(['kinds', 'words', 'where', 'place', 'deep', 'in', 'person', 'parent', 'root', 'answers', 'states', 'ids']));
     $text = Crypto::encode(json_encode($facts, JSON_UNESCAPED_UNICODE));
     return $text . '.' . Crypto::sign($text, 'view ' . $view->person->id);
 };

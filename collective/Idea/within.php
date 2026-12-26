@@ -2,8 +2,8 @@
 namespace Collective;
 
 /**
- * Returns the facts for a view of what is in an idea. What is in something that is not public yet is shown to those who may
- * see it.
+ * Returns the facts for a view of what is in an idea, and of what it points to. What is in something that is not public yet
+ * is shown to those who may see it.
  *
  *     $album = make('album', ['state' => 'draft'], ada()); $photo = make('photo', ['place' => $album->id], ada());
  *     $photo->state  →  'away'
@@ -12,5 +12,5 @@ namespace Collective;
  *     $album->within(['size' => 5])['size']  →  5
  */
 return function (Idea $idea, array $facts = []): array {
-    return $facts + ['kinds' => $idea->holds() ?: ['any'], 'place' => $idea->id, 'sort' => 'placed'] + ($idea->state === 'public' ? [] : ['states' => ['public', 'away']]);
+    return $facts + ['kinds' => $idea->holds(true) ?: ['any'], 'in' => $idea->id, 'sort' => 'placed'] + ($idea->state === 'public' ? [] : ['states' => ['public', 'away']]);
 };

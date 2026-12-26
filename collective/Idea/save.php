@@ -14,6 +14,13 @@ namespace Collective;
  *     make('post', ['published' => time() + 9999])->state  →  'scheduled'
  *     $space = make('space');
  *     $space->around === $space->id  →  true
+ *
+ * An album shows the first picture that is in it:
+ *
+ *     $album = make('album', [], ada()); $photo = make('photo', ['place' => $album->id, 'image' => ['url' => '/files/a/b.png', 'type' => 'image/png']], ada());
+ *     $album->picture  →  '/files/a/b.png'
+ *     $photo->place = 0; $photo->save();
+ *     $album->picture  →  ''
  */
 return function (Idea $idea): Idea {
     $now = time();
@@ -31,7 +38,7 @@ return function (Idea $idea): Idea {
     if ($idea->score === null) { $idea->score = Idea::score($idea); }
     // What depends on it, to see whether that has changed
     $ruling = $idea instanceof Space ? 'data' : '\'\' AS data';
-    $was = $isNew ? null : Db::row("SELECT person, place, circle, around, gate, audience, state, $ruling FROM {idea} WHERE id = ?", [$idea->id]);
+    $was = $isNew ? null : Db::row("SELECT person, place, circle, around, gate, audience, state, picture, $ruling FROM {idea} WHERE id = ?", [$idea->id]);
     Db::transaction(static function () use ($idea, $isNew) {
         $row = $idea->row();
         unset($row['id']);
@@ -46,12 +53,17 @@ return function (Idea $idea): Idea {
     Idea::known($idea->id, $idea);
     Idea::$tallies = [];
     if (in_array($idea->kind, Words::KINDS, true)) { Words::forget(); }
-    if ($idea->kind === 'person') { Person::forgetRoles(); }
+    if ($idea->kind === 'person' || $idea->word()->attaches) { Person::forgetRoles(); } // it may be open to others now
+    $is = $idea->row();
     if ($was) {
-        $is = $idea->row();
         $hasChanged = $idea instanceof Space && (json_decode((string) $was['data'], true)['contents'] ?? null) !== $idea->contents;
         foreach (['person', 'place', 'circle', 'around', 'gate', 'audience', 'state'] as $name) { $hasChanged = $hasChanged || (string) $was[$name] !== (string) $is[$name]; }
         if ($hasChanged) { Idea::spread($idea); }
+    }
+    // What shows the first picture in it may have another one now
+    $looks = array_flip(['place', 'state', 'picture', 'audience', 'gate']);
+    if (! $idea->parent && ($isNew ? $idea->place && $idea->picture !== '' : array_diff_assoc(array_map('strval', array_intersect_key($is, $looks)), array_map('strval', array_intersect_key($was, $looks))))) {
+        foreach (array_unique([(int) ($was['place'] ?? 0), $idea->place, ...($isNew ? [] : Link::sources($idea->id, 'holds'))]) as $id) { if ($id) { Idea::get($id)?->repaint(); } }
     }
     return $idea;
 };

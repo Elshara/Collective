@@ -27,6 +27,6 @@ return function (Archive $files): \Generator {
         $isInSpace = ($one['place']['kind'] ?? 'space') === 'space';
         yield ['id' => (string) ($one['id'] ?? ''), 'kind' => $isPerson && $isMine ? 'profile' : $one['kind'], 'about' => $id('about'), 'shared' => $id('shared'), 'place' => $isInSpace ? ($one['place'] ?? null) : null, 'inside' => $isInSpace ? null : $id('place'),
             'person' => $isPerson ? null : ($isMine ? ['isMe' => true] : []) + (array) ($one['person'] ?? [])] + $times
-            + array_intersect_key($one, array_flip(['name', 'url', 'title', 'summary', 'text', 'tags', 'language', 'state', 'audience', 'values', 'email', 'origin', 'holds', 'more']));
+            + array_intersect_key($one, array_flip(['name', 'url', 'title', 'summary', 'text', 'tags', 'language', 'state', 'audience', 'values', 'email', 'origin', 'holds', 'refers', 'more']));
     }
 };

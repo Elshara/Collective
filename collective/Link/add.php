@@ -14,7 +14,8 @@ return function (int $source, string $relation, int $target, string $value = '',
     $key = ['source' => $source, 'relation' => $relation, 'target' => $target];
     Person::forgetRoles();
     Link::learn($source, $relation, $target, $row['value']);
-    if (Db::insertIgnore('link', $key + $row + ['created' => time()])) { return true; }
-    Db::update('link', $row, $key);
-    return false;
+    $isNew = Db::insertIgnore('link', $key + $row + ['created' => time()]);
+    if (! $isNew) { Db::update('link', $row, $key); }
+    if ($relation === 'holds') { Idea::$tallies = []; Idea::get($source)?->repaint(); }
+    return (bool) $isNew;
 };

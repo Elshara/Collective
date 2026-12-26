@@ -4,8 +4,8 @@ namespace Collective;
 /**
  * Returns the whole idea as HTML that stands on its own, for people who read it somewhere else: feeds, mails, search
  * engines, other networks, exports. With complete addresses, and without anything that needs this network's styles.
- * $without leaves something out: "cover", "values" (what is in the other fields) or "contents" (what the kind adds, such as
- * the pictures of an album).
+ * $without leaves something out: "cover", "values" (what is in the other fields) or "contents" (what the kind adds and what
+ * is in it, such as the pictures of an album).
  *
  *     $photo = make('photo', ['title' => 'Roses', 'image' => ['url' => '/files/a/roses.jpg', 'type' => 'image/jpeg', 'alt' => 'Red roses'], 'text' => '<p>For <a href="/@ada">Ada</a></p>']);
  *     $photo->abroad()  →  '<figure><img src="https://network.example/files/a/roses.jpg?width=1200" alt="Red roses"></figure><p>For <a href="https://network.example/@ada">Ada</a></p>'
@@ -38,7 +38,7 @@ return function (Idea $idea, array $without = []): string {
         elseif (($text = Text::plain($field->show($value, $idea))) !== '') { $title = t((string) $field->title); $lines[] = Html::li(Html::b($title . (preg_match('/\pP$/u', $title) ? '' : ':')), " $text"); }
     }
     if ($lines) { $parts[] = Html::ul($lines); }
-    if (! in_array('contents', $without, true) && $idea->word()->can('abroad')) { $parts[] = $idea->word()->abroad($idea); }
+    if (! in_array('contents', $without, true)) { $parts[] = $idea->enclosed(); }
     if ($idea->shared && ($shared = Idea::get((int) $idea->shared)) && Person::current()->sees($shared)) {
         $author = $shared->author();
         $parts[] = Html::blockquote(['cite' => $shared->anchor()], Html::p(Html::a($author->title, ['href' => $author->url()]), ': ', Html::a($shared->headline(), ['href' => $shared->url()])), Html::raw($shared->shared ? '' : $shared->abroad()));

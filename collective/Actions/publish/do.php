@@ -14,6 +14,7 @@ namespace Collective;
  *     $folder = make('folder', ['title' => 'Links', 'audience' => 'friends'], ada());
  *     [Action::run('publish', null, ['place' => $folder->id] + $bookmark, ada())->made->audience, Action::run('publish', null, ['place' => $folder->id, 'audience' => 'everyone'] + $bookmark, ada())->made->audience]  →  ['friends', 'everyone']
  *     Action::run('publish', null, ['audience' => 'place'] + $bookmark, ada())->problems  →  ['audience' => 'It is not in a space.']
+ *     [Action::run('publish', null, ['place' => $folder->id] + $bookmark, ada())->go, Action::run('publish', null, ['kind' => 'album', 'title' => 'New', 'place' => $folder->id], ada())->go === $folder->url()]  →  [$folder->url(), false]
  *     Rule::set('member', 'publish_directly', 'post', 'never');
  *     Action::run('publish', null, ['kind' => 'post', 'text' => 'Hello'], ada())->made->state  →  'waiting'
  */
@@ -23,6 +24,8 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $when = (int) ($values['published'] ?? 0);
     unset($values['state'], $values['published']);
     Idea::publish($idea->set($values), $person, $outcome, false, $state, $when);
-    $outcome->go = $idea->state === 'public' && $idea->word()->can('goes') ? $idea->word()->goes($idea) : $idea->url();
+    // Whoever adds something to an album wants to see it there; a new album wants to be filled
+    $holder = $idea->place && ! $idea->word()->holds ? Idea::get($idea->place) : null;
+    $outcome->go = $idea->state === 'public' && $idea->word()->can('goes') ? $idea->word()->goes($idea) : ($holder && ! $holder instanceof Space && ! $holder instanceof Person ? $holder : $idea)->url();
     return $idea;
 };

@@ -20,7 +20,7 @@ return ['title' => 'Markdown', 'about' => 'For writing programs, wikis and AI as
         foreach (Format::values($idea) as $name => $value) { $text .= $line($name, $value); }
         $text .= $line('holds', array_values(array_filter(array_map(static fn ($one) => Person::current()->sees($one) ? $one->url(true) : null, Idea::many($idea->held())))));
         $text .= "---\n\n" . ($idea->title === '' ? '' : '# ' . trim(preg_replace('/\s+/', ' ', $idea->title)) . "\n\n") . Markup::written($plain($idea->abroad(['cover', 'values', 'contents', 'summary'])), 'markdown') . "\n";
-        $contents = $idea->word()->can('abroad') ? trim(Markup::written($plain(Text::absolute((string) $idea->word()->abroad($idea))), 'markdown')) : '';
+        $contents = trim(Markup::written($plain(Text::absolute((string) $idea->enclosed())), 'markdown'));
         if ($contents !== '') { $text .= "\n<!-- contents -->\n\n$contents\n"; }
         // A question is worth little without its answers
         if (! empty($about['single']) && $idea->replies) {

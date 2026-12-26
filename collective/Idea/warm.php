@@ -18,5 +18,8 @@ return function (array $ideas): array {
     $others = array_values(array_unique(array_filter($others)));
     Idea::many($others);
     Link::warm(Person::current()->id, array_values(array_unique(array_merge($ids, $others))));
+    // How much is in each of them
+    $holders = array_filter($ideas, static fn ($idea) => ! $idea instanceof Space && ! $idea instanceof Person);
+    if ($holders) { reset($holders)->tally(array_column(array_map(static fn ($idea) => ['id' => $idea->id], $holders), 'id')); }
     return $ideas;
 };

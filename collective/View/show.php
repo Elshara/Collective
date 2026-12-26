@@ -8,6 +8,7 @@ namespace Collective;
  *     $html = (string) View::show(new View(['kinds' => ['photo']], ['words' => 'ros'], '/photos'));
  *     [str_contains($html, 'Roses'), str_contains($html, 'Tulips'), str_contains($html, 'role="search"')]  →  [true, false, true]
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'empty' => 'No photos yet.'], ['words' => 'nothing'], '/photos')), 'Nothing fits')  →  true
+ *     str_contains(View::show(new View(['kinds' => ['photo'], 'title' => '2 photos', 'heading' => true], [], '/photos')), 'aria-labelledby="list-title"><h2 id="list-title"')  →  true
  */
 return function (View $view): Html {
     $contents = $view->contents();
@@ -17,5 +18,7 @@ return function (View $view): Html {
             $isChosen ? Html::p(Html::a(t('Show everything'), ['href' => $view->path])) : ($view->facts['start'] ?? null));
     }
     $id = 'list' . ($view->facts['id'] ?? '');
-    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $view->facts['title'] ?? t('Everything')], ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents);
+    $title = $view->facts['title'] ?? t('Everything');
+    $hasHeading = ! empty($view->facts['heading']);
+    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading ? null : $title, 'aria-labelledby' => $hasHeading ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents);
 };

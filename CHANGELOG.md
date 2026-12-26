@@ -4,6 +4,15 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Albums, folders, collections and projects are one thing now.** They have the same functions and differ only in what they
+  take and how they show it. So each of them can do what one of them could: take what lives there and what lives somewhere
+  else, be put in order by hand, open itself to friends, followers or everybody, say in every list how much is in it, and
+  show the first picture in it as its own. A project shows its steps first, then what is attached to it, then its diary.
+* **What is attached to something is shown there:** the album at a post, the folder in a folder, the pages below a page.
+* **The way back leads through everything around it:** Folders, Plans, Summer, and not only through the last one.
+* **Every form has fields of its own.** If a dialog and a form below it asked for the same, a click on the name of a field
+  could lead into the wrong one, and screen readers read the wrong hint.
+* **An album and the conversation about it turn their pages separately.**
 * **Work in the background notices changed settings.** Something that had begun before the owner entered an e-mail account
   went on with the settings of before, so that one letter could be tried in the wrong way first. It reads them anew now.
 * **Videos show what they are before they start.** While a video is sent, the browser looks into it: how long it is, how large,

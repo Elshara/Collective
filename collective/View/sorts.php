@@ -6,6 +6,7 @@ namespace Collective;
  *
  *     array_keys((new View(['sorts' => ['newest', 'best']]))->sorts())  →  ['newest', 'best']
  *     isset((new View(['kinds' => ['product']]))->sorts()['field:price'])  →  true
+ *     [isset((new View(['kinds' => ['photo']]))->sorts()['placed']), isset((new View(['kinds' => ['photo'], 'in' => 5]))->sorts()['placed'])]  →  [false, true]
  */
 return function (View $view): array {
     $sorts = [];
@@ -14,6 +15,7 @@ return function (View $view): array {
     $measures = Measures::all();
     uasort($measures, static fn ($a, $b) => $a->order <=> $b->order);
     foreach ($measures as $name => $measure) {
+        if ($name === 'placed' && empty($view->facts['in']) && $name !== ($view->find->view['sort'] ?? '')) { continue; } // only what is in an album or the like has an order of its own
         if ($measure->inner && $name !== ($view->find->view['sort'] ?? '') || $measure->for && ! array_intersect((array) $measure->for, $kinds)) { continue; }
         $sorts[$name] = t((string) $measure->title);
     }

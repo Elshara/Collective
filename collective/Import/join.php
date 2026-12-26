@@ -21,7 +21,7 @@ namespace Collective;
  */
 return function (Import $import, float $end): bool {
     $waits = (int) ($import->counts['waits'] ?? 0);
-    $hasAlbums = (bool) array_intersect(array_keys((array) $import->found), ['album', 'collection', 'course']);
+    $hasAlbums = (bool) array_filter(array_keys((array) $import->found), static fn ($name) => (bool) Kinds::find((string) $name)?->holds);
     $isCopy = $import->format === 'json';
     $isLast = (bool) $import->isLast;
     if (! $waits && ! $hasAlbums && ! $isCopy) { return true; }
@@ -29,13 +29,18 @@ return function (Import $import, float $end): bool {
         foreach ($import->records((int) $import->at) as $at => $record) {
             if (! empty($record['holds']) && ! $import->round) {
                 $holder = $import->earlier((string) $record['id']);
+                $order = [];
                 foreach ($holder ? array_values((array) $record['holds']) : [] as $n => $id) {
                     $idea = $import->earlier((string) $id);
                     if (! $idea || $idea->came !== $import->id) { continue; }
-                    if ($holder->word()->collects_links) { Link::add($holder->id, 'holds', $idea->id, '', $n + 1); }
-                    elseif ($holder->takes($idea->kind) && $idea->place !== $holder->id) { $idea->place = $holder->id; $idea->position = $n + 1; if ($idea->audience === $holder->audience) { $idea->audience = ''; } $idea->save(); }
+                    $order[] = $idea->id;
+                    if ($idea->place === $holder->id) { continue; }
+                    // It can be in one place only. Others point to it, such as a second album with the same photo
+                    $isElsewhere = $idea->place && ! ($at = Idea::get($idea->place)) instanceof Space && ! $at instanceof Person;
+                    if ($isElsewhere || $holder->word()->refers || in_array($id, (array) ($record['refers'] ?? []), true)) { if (in_array($idea->kind, $holder->holds(true), true)) { Link::add($holder->id, 'holds', $idea->id, '', $n + 1); } }
+                    elseif ($holder->takes($idea->kind)) { $idea->place = $holder->id; $idea->position = $n + 1; if ($idea->audience === $holder->audience) { $idea->audience = ''; } $idea->save(); }
                 }
-                if ($holder) { $import->touched[$holder->id] = true; }
+                if ($holder) { $import->touched[$holder->id] = true; if ($order && array_values(array_intersect($holder->held(), $order)) !== $order) { $holder->order($order); } }
             }
             // What points to something that came later can find it now
             if ($isCopy && ! $import->round && (isset($record['more']['solution']) || isset($record['more']['fills']) || isset($record['values']) || isset($record['shared']))) { $import->settle($record); }

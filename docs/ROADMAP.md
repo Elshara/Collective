@@ -486,7 +486,7 @@ very old devices do not know today's secure connections, and not every host stil
 | ✅ | One type for all lists of entries, on which the questions of a kind, conditions and measures are built as well |
 | ✅ | Import and export of everything, as table, as data, as web page, as folders of texts and as e-book |
 | ✅ | A whole network can move: people, spaces, contents, memberships, likes, settings, own kinds; addresses stay the same |
-| 🧭 | **One way of holding things together** (45): album, folder, collection and project become templates of the same thing, which can hold copies as well as references, in any order, with or without steps |
+| ✅ | **One way of holding things together** (45): album, folder, collection and project are templates of the same thing. What is in it can live there or somewhere else, in any order, and whoever made it says who may add something |
 | 🧭 | **Everything can hold something** (45): every piece of content, every answer and every profile can have albums, folders and projects of its own attached, and those can hold others again, without limit. Whoever made an idea says who may attach something to it |
 | 🧭 | **Query builder** (34): any question a database can answer, for each field, within what the role may see; the same question works in a page, a block, an automation and the API |
 | 🧭 | **Boards, calendars and timelines** where dragging changes the field behind it |

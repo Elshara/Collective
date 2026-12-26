@@ -7,6 +7,13 @@ namespace Collective;
  *     $facts = Idea::described(make('article', ['title' => 'Winter', 'text' => '<p>Snow</p>'], ada()));
  *     [$facts['@type'], $facts['headline'], $facts['author']['name']]  →  ['Article', 'Winter', 'Ada']
  *     Idea::described(make('event', ['title' => 'Picnic', 'time' => ['from' => 1800000000], 'spot' => ['address' => 'Park']]))['startDate']  →  '2027-01-15T08:00:00Z'
+ *
+ * What is in it belongs to it, as far as everybody may see it. Nothing but photos make a gallery.
+ *
+ *     $folder = make('folder'); make('post', ['title' => 'Bees', 'place' => $folder->id]); make('post', ['title' => 'Secret', 'place' => $folder->id, 'audience' => 'me']);
+ *     array_column(Idea::described($folder)['hasPart'], 'name')  →  ['Bees']
+ *     $album = make('album'); make('photo', ['title' => 'Our garden', 'place' => $album->id, 'image' => ['url' => '/files/a.jpg', 'type' => 'image/jpeg']]);
+ *     [Idea::described($album)['@type'], Idea::described($album)['associatedMedia'][0]['name']]  →  ['ImageGallery', 'Our garden']
  */
 return function (Idea $idea): array {
     $kind = $idea->word();
@@ -32,6 +39,13 @@ return function (Idea $idea): array {
     if (is_array($idea->spot) && ! empty($idea->spot['address'])) { $facts[$kind->schema === 'Event' ? 'location' : 'contentLocation'] = ['@type' => 'Place', 'name' => $idea->spot['address'], 'address' => $idea->spot['address']]; }
     elseif ($kind->schema === 'Event' && $idea->online) { $facts['location'] = ['@type' => 'VirtualLocation', 'url' => $idea->url(true)]; }
     if (is_array($idea->price)) { $facts['offers'] = ['@type' => 'Offer', 'price' => $idea->price['amount'], 'priceCurrency' => $idea->price['currency'], 'url' => $idea->url(true), 'availability' => 'https://schema.org/' . ($idea->stock === 0 ? 'SoldOut' : 'InStock')]; }
+    // Works can have parts; events, products, jobs and undertakings cannot, in the words of schema.org
+    $tally = in_array($kind->schema, ['Event', 'Product', 'JobPosting', 'Project', 'Organization', 'Action'], true) ? [] : array_merge(...array_values($idea->parts()));
+    if ($tally && ($parts = (new Find($idea->within(['kinds' => array_keys($tally)]), Person::guest()))->ideas(20))) {
+        $isGallery = $kind->schema === 'Collection' && ! array_filter($parts, static fn ($one) => $one->picture === '' || ! $one->word()->is('photo'));
+        if ($isGallery) { $facts['@type'] = 'ImageGallery'; }
+        $facts[$isGallery ? 'associatedMedia' : 'hasPart'] = array_values(array_map(static fn ($one) => array_filter(['@type' => (string) $one->word()->schema, 'name' => $one->headline(110), 'url' => $one->url(true), 'contentUrl' => $isGallery ? $full($one->picture) : null]), $parts));
+    }
     if ($kind->can('describes')) { $facts = array_filter($kind->describes($idea, $full) + $facts, static fn ($value) => $value !== null); }
     return $facts;
 };

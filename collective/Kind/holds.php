@@ -9,16 +9,25 @@ namespace Collective;
  *     Kind::holds(Kinds::get('comment'))  →  ['album', 'project', 'folder', 'collection']
  *     Kind::holds(Kinds::get('tag'))  →  []
  *     in_array('step', Kind::holds(Kinds::get('project')), true)  →  true
+ *
+ * An idea can also be somewhere else, and only be pointed to. Whatever takes everything can point to people and spaces,
+ * too.
+ *
+ *     [in_array('person', Kind::holds(Kinds::get('collection')), true), in_array('person', Kind::holds(Kinds::get('collection'), true), true)]  →  [false, true]
+ *     in_array('person', Kind::holds(Kinds::get('album'), true), true)  →  false
  *     Setting::set('kinds', ['folder' => false]);
  *     Kind::holds(Kinds::get('post'))  →  ['album', 'project', 'collection']
  */
-return function (Word $kind): array {
+return function (Word $kind, bool $isPointedTo = false): array {
     $switches = (array) Setting::get('kinds', []);
-    $used = array_filter(Kinds::all(), static fn ($one) => in_array($one->group, ['content', 'moment'], true) && ($switches[$one->name] ?? $one->on));
-    uasort($used, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
+    $on = array_filter(Kinds::all(), static fn ($one) => $one->group !== 'inner' && ($switches[$one->name] ?? $one->on));
+    uasort($on, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
     $held = (array) $kind->holds;
-    if (in_array('*', $held, true)) { $held = array_keys(array_filter($used, static fn ($one) => ! $one->places)); }
-    foreach ($used as $name => $one) { if (in_array($kind->name, (array) $one->places, true)) { $held[] = $name; } }
+    $takesAll = in_array('*', $held, true);
+    if ($isPointedTo && $takesAll) { return array_keys($on); }
+    $used = array_filter($on, static fn ($one) => in_array($one->group, ['content', 'moment'], true));
+    if ($takesAll) { $held = array_keys(array_filter($used, static fn ($one) => ! $one->places)); }
+    foreach ($used as $name => $one) { if (array_filter((array) $one->places, static fn ($place) => $kind->is($place))) { $held[] = $name; } }
     // Tags, imports and the like are nobody's own, or nothing to look at
     $carries = $kind->carries ?? in_array($kind->group, ['content', 'moment', 'people'], true);
     if ($carries) { foreach ($used as $name => $one) { if ($one->attaches) { $held[] = $name; } } }

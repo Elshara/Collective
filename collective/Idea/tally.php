@@ -2,18 +2,41 @@
 namespace Collective;
 
 /**
- * Returns how many ideas of each kind are in an idea: ['photo' => 12, 'folder' => 2]. Several ideas are counted at once
- * when a list is shown, see warm.php.
+ * Returns how many ideas of each kind somebody finds in an idea, the most frequent kind first: ['photo' => 12, 'album' => 2].
+ * It counts what has been put into it and what it points to, as far as the person who looks may see it. Several ideas are
+ * counted at once when a list is shown, see warm.php.
  *
- *     $post = make('post'); make('album', ['place' => $post->id]); make('folder', ['place' => $post->id]); make('folder', ['place' => $post->id, 'state' => 'deleted']);
- *     $post->tally()  →  ['album' => 1, 'folder' => 1]
+ *     $post = make('post'); make('album', ['place' => $post->id]); make('folder', ['place' => $post->id]); make('folder', ['place' => $post->id]); make('folder', ['place' => $post->id, 'state' => 'deleted']);
+ *     $post->tally()  →  ['folder' => 2, 'album' => 1]
  *     make('post')->tally()  →  []
+ *     $folder = make('folder', [], ada()); make('post', ['place' => $folder->id, 'audience' => 'me'], ada()); Link::add($folder->id, 'holds', make('photo', [], ben())->id);
+ *     $folder->tally()  →  ['photo' => 1]
+ *     Person::current(ada());
+ *     $folder->tally()  →  ['post' => 1, 'photo' => 1]
  */
 return function (Idea $idea, array $ids = []): array {
-    $missing = array_values(array_filter($ids ?: [$idea->id], static fn ($id) => ! isset(Idea::$tallies[$id])));
-    foreach (array_chunk($missing, 500) as $part) {
-        foreach ($part as $id) { Idea::$tallies[$id] = []; }
-        foreach (Db::all('SELECT place, kind, COUNT(*) AS number FROM {idea} WHERE place IN (' . Db::marks($part) . ') AND parent = 0 AND state = \'public\' GROUP BY place, kind ORDER BY kind', $part) as $row) { Idea::$tallies[(int) $row['place']][$row['kind']] = (int) $row['number']; }
+    $person = Person::current();
+    $known = Idea::$tallies[$person->id] ?? [];
+    $missing = [];
+    foreach ($ids ?: [$idea->id] as $id) {
+        if (! $id || isset($known[$id])) { continue; }
+        $known[$id] = [];
+        // What is in something that is not public yet is "away" itself, for those who may see it
+        $missing[($id === $idea->id ? $idea : Idea::known($id))?->state === 'public' ? 'open' : 'closed'][] = $id;
     }
-    return Idea::$tallies[$idea->id] ?? [];
+    foreach ($missing as $way => $all) {
+        [$visible, $values] = (new Find(['states' => $way === 'open' ? ['public'] : ['public', 'away']], $person))->visible();
+        foreach (array_chunk($all, 500) as $part) {
+            $marks = Db::marks($part);
+            $rows = [...Db::all("SELECT t.place AS holder, t.kind, COUNT(*) AS number FROM {idea} t WHERE t.place IN ($marks) AND t.parent = 0 AND $visible GROUP BY t.place, t.kind", [...$part, ...$values]),
+                ...Db::all("SELECT l.source AS holder, t.kind, COUNT(*) AS number FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.source IN ($marks) AND l.relation = 'holds' AND t.place <> l.source AND t.parent = 0 AND $visible GROUP BY l.source, t.kind", [...$part, ...$values])];
+            foreach ($rows as $row) { $known[(int) $row['holder']][$row['kind']] = ($known[(int) $row['holder']][$row['kind']] ?? 0) + (int) $row['number']; }
+        }
+    }
+    Idea::$tallies[$person->id] = $known;
+    if (empty($known[$idea->id])) { return []; }
+    // Kinds that have been switched off are not shown either
+    $tally = array_intersect_key($known[$idea->id], array_flip($idea->holds(true)));
+    uksort($tally, static fn ($a, $b) => [$tally[$b], Kinds::get($a)->order] <=> [$tally[$a], Kinds::get($b)->order]);
+    return $tally;
 };

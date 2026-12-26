@@ -91,6 +91,7 @@ A kind can have these functions, each in a file of its folder:
 | `inside($idea, $isWhole)` | what stands inside the card, below the text |
 | `more($idea)` | what stands on the page of the idea, below the card |
 | `describes($idea, $full)` | what search engines are told |
+| `abroad($idea)` | what belongs to it for people who read it somewhere else: in feeds, letters and copies |
 | `closed($idea, $person)` | whether nobody can take part any more |
 | `values($idea, $values)` | what the form begins with |
 | `derive($idea)` | what follows from the answers, before they are kept |
@@ -146,6 +147,35 @@ lists. So these rules hold for everything that is shown, and `php test/listen.ph
 * **Text that only listeners get** has the class `only-heard`. Use it to complete what is seen, never to say something else.
 
     php test/listen.php --as=ada /photos     reads one page aloud, as lists
+
+## What is in what
+
+Everything can hold something, and there is only one way in which it does. An idea is **in** another one (`place`), or
+another one **points to** it (the link `holds`) while it stays where it is: a photo is in one album, but any number of
+collections can point to it. A post, an answer and a profile hold what is attached to them in the same way.
+
+What a kind takes, and how its page shows it, is said by facts. There is no code for albums:
+
+| Fact | What it says |
+|---|---|
+| `holds` | the kinds that it takes: `['photo', 'video', 'song']`, or `['*']` for everything |
+| `places` | the kinds for which it is made: a step belongs into a project, a lesson into a course |
+| `attaches` | it can be attached to everything: an album, a folder, a project, a collection |
+| `refers` | it only points to what is in it, as long as nobody says otherwise |
+| `shows` | the parts of its page, in their order. The key says what is in a part: the name of a kind, `attached`, or `*` for the rest; the value says how it is shown, with the facts of a view |
+
+The folder has all of these and a few questions of its own: how it is shown, in which order, who may add something. An
+album, a collection and a project are `like` it and say only in what they differ. Whoever wants a fifth one, a playlist
+or a reading list, does the same:
+
+```php
+return ['title' => 'Playlist', 'plural' => 'Playlists', 'like' => 'folder', 'holds' => ['song'], 'refers' => true,
+    'shows' => ['*' => ['display' => 'playlist']]];
+```
+
+`$idea->tally()` counts what somebody finds in it, `within()` lists it, `ranks()` knows its order, `order()` changes it,
+`shelf()` shows it on its page, `peek()` in a list, and `enclosed()` in feeds and letters. The picture of an album is the
+first one in it; it is renewed by itself whenever something in it changes (`repaint()`).
 
 ## What a host can do
 

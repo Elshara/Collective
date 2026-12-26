@@ -8,6 +8,14 @@ namespace Collective;
  *     $article = make('article', ['title' => 'Winter', 'text' => '<p>Snow</p>'], ada());
  *     $page = Page::find($article->url()); Page::about($page, $article);
  *     [$page->title, $page->trail, $page->hasHeading]  →  ['Winter', ['/articles' => 'Articles'], false]
+ *
+ * The way back leads through everything it is in, as far as one may see it.
+ *
+ *     $folder = make('folder', ['title' => 'Plans', 'audience' => 'me'], ada()); $album = make('album', ['title' => 'Summer', 'place' => $folder->id, 'audience' => 'everyone'], ada()); $photo = make('photo', ['place' => $album->id], ada());
+ *     $trail = static function () use ($photo) { $page = Page::find($photo->url()); Page::about($page, $photo); return array_values($page->trail); };
+ *     $trail()  →  ['Albums', 'Summer']
+ *     Person::current(ada());
+ *     $trail()  →  ['Folders', 'Plans', 'Summer']
  */
 return function (Page $page, Idea $idea): void {
     $kind = $idea->word();
@@ -18,11 +26,15 @@ return function (Page $page, Idea $idea): void {
     $page->hasHeading = false;
     // Ideas from other networks, short remarks and what not everyone can see stay out of search engines
     $page->isIndexed = Idea::isFindable($idea);
+    // The way back: the space, the section, and everything around it from the outside in
+    $person = Person::current();
+    $around = array_filter(array_reverse($idea->above()), static fn ($one) => ! $one instanceof Space && ! $one->parent && $person->sees($one));
     $space = Space::around($idea);
-    if ($space && $space->id !== $idea->id) { $page->trail = [$space->url() => $space->title, $space->url() . "/$kind->address" => $kind->called('Section')]; }
-    else { $page->trail = ["/$kind->address" => $kind->called('Section')]; }
-    $place = $idea->place ? Idea::get($idea->place) : null;
-    if ($place && $place->kind !== 'space') { $page->trail[$place->url()] = $place->headline(60); }
+    $first = $around ? $around[array_key_first($around)] : $idea;
+    $home = $space && $space->id !== $idea->id && $person->sees($space) ? $space->url() : '';
+    $page->trail = $home === '' ? [] : [$home => $space->title];
+    if (! $first instanceof Person) { $page->trail["$home/" . $first->word()->address] = $first->word()->called('Section'); }
+    foreach ($around as $one) { $page->trail[$one->url()] = $one->headline(60); }
     $page->facts[] = Idea::described($idea);
     $author = $idea->author();
     if ($author->id && $idea->kind !== 'person') { $page->beside[] = Html::section(['class' => 'card'], Html::div(['class' => 'by'], Idea::avatar($author), Html::div(['class' => 'grow'], Html::a($author->title, ['href' => $author->url(), 'class' => 'name']), Html::div("@$author->name", ['class' => 'muted']))), $author->text !== '' ? Html::p(Text::excerpt($author->text, 160), ['class' => 'small']) : null, $author->together()); }

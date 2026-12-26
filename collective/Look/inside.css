@@ -16,9 +16,11 @@
 .idea > [data-list], .idea > [data-in], .idea > .row, .guests, .lessons-part { margin-block-end: 1rem; }
 
 /* Albums */
-.album-pictures { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3px; border-radius: var(--round-small); overflow: hidden; color: #fff; } .album-pictures > span:not(.album-count) { position: relative; aspect-ratio: 1; background: var(--tint); display: grid; place-items: center; color: var(--main); } .album-pictures > :first-child:not(:only-child) { grid-row: span 2; }
-.album-pictures img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; } .album-pictures b { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .5); color: #fff; font-size: 1.4rem; }
-.album-pictures:has(> span:nth-child(1):last-child) { grid-template-columns: 1fr; } .album-pictures:has(> span:nth-child(2):last-child) { grid-template-columns: 1fr 1fr; } .album-pictures:has(> span:nth-child(2):last-child) > :first-child { grid-row: auto; } .album-count { position: absolute; inset: auto .6rem .6rem auto; background: rgb(0 0 0 / .72); padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.album-pictures { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3px; border-radius: var(--round-small); overflow: hidden; } .album-pictures > span:not(.album-count) { aspect-ratio: 1; background: var(--tint); } .album-pictures > :first-child { grid-row: span 2; } .album-pictures img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+/* One to four pictures; the last part is always the one that says how much there is */
+.album-pictures:has(> :nth-child(2):last-child) { grid-template-columns: 1fr; } .album-pictures:has(> :nth-child(2):last-child) > :first-child { aspect-ratio: 16/10; } .album-pictures:is(:has(> :nth-child(3):last-child), :has(> :nth-child(5):last-child)) { grid-template-columns: 1fr 1fr; } .album-pictures:is(:has(> :nth-child(3):last-child), :has(> :nth-child(5):last-child)) > :first-child { grid-row: auto; } .album-pictures:has(> :nth-child(4):last-child) { grid-template-columns: 2fr 1fr; }
+.album-count { position: absolute; inset: auto .6rem .6rem auto; display: inline-flex; align-items: center; gap: .4rem; background: rgb(0 0 0 / .72); color: #fff; padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 600; } .album-count .icon { inline-size: 1rem; block-size: 1rem; }
+.idea > .album-pictures { margin-block: .6rem .75rem; } .shelf { margin-block: var(--gap); } .view-title { font-size: 1.15rem; margin-block: 0 .7rem; } .attached { margin-block-start: .6rem; }
 
 /* The solution of a question */
 .solution { border-inline-start: 4px solid var(--good); background: var(--sunken); border-radius: var(--round-small); padding: .8rem 1rem; } .solution p { margin-block-end: .35rem; } .solution .icon { color: var(--good); vertical-align: -.25em; }

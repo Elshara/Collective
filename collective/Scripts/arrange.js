@@ -19,7 +19,9 @@ export default function arrange(box) {
     if (all.every((other, n) => other === was[n])) return;
     const next = all[all.indexOf(one) + 1];
     const body = new FormData();
-    for (const [key, value] of Object.entries({ about: one.dataset.idea, in: box.dataset.in, before: next?.dataset.idea ?? 0 })) body.append(key, value);
+    // The last one here is not always the last of all: there may be more on the next page
+    const near = next ? { before: next.dataset.idea } : { after: all[all.length - 2]?.dataset.idea ?? 0 };
+    for (const [key, value] of Object.entries({ about: one.dataset.idea, in: box.dataset.in, ...near })) body.append(key, value);
     try { await load('/do/arrange', { body }); tell(t('The order has changed'), { place: true }); } catch { list.append(...was); }
   };
   for (const one of items()) {

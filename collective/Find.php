@@ -10,6 +10,7 @@ namespace Collective;
  *     words     search words
  *     where     conditions, see Condition
  *     place     number of the idea in which they are; with "deep", also what is in its albums, folders and so on
+ *     in        number of an idea: what is in it, and what it only points to, such as the ideas in a collection
  *     loose     leaves out what is only a part of something: photos in an album, an album attached to a post
  *     wall      number of a person: what this person has made, and what others have put on their page
  *     person    number of the author

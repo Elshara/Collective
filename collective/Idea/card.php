@@ -20,8 +20,8 @@ return function (Idea $idea, bool $isWhole = false): Html {
         : $idea->contents('body');
     $original = $idea->shared ? Idea::get((int) $idea->shared) : null;
     $shared = ! $original ? ($idea->shared ? Html::p(t('What was shared does not exist any more.'), ['class' => 'shared muted']) : null)
-        : (Person::current()->sees($original) ? Html::div(['class' => 'shared'], $original->by(false), $original->title !== '' ? Html::h3(Html::a($original->title, ['href' => $original->url()])) : null, $original->contents('head'), strlen($original->text) > 1800 ? Html::p(Text::excerpt($original->text, 400)) : $original->contents('body')) : Html::p(t('You are not allowed to see what was shared.'), ['class' => 'shared muted']));
-    $inside = Html::join([$idea->contents('head'), $isWhole && $idea->summary !== '' && $idea->word()->feature ? Html::p($idea->summary, ['class' => 'summary']) : null, $body, $shared, $isWhole || ! $isLong ? $idea->contents('facts') : null, $idea->inside($isWhole), $idea->contents('tags')]);
+        : (Person::current()->sees($original) ? Html::div(['class' => 'shared'], $original->by(false), $original->title !== '' ? Html::h3(Html::a($original->title, ['href' => $original->url()])) : null, $original->contents('head'), strlen($original->text) > 1800 ? Html::p(Text::excerpt($original->text, 400)) : $original->contents('body'), $original->peek()) : Html::p(t('You are not allowed to see what was shared.'), ['class' => 'shared muted']));
+    $inside = Html::join([$idea->contents('head'), $isWhole && $idea->summary !== '' && $idea->word()->feature ? Html::p($idea->summary, ['class' => 'summary']) : null, $body, $shared, $isWhole || ! $isLong ? $idea->contents('facts') : null, $idea->inside($isWhole), $isWhole ? null : $idea->peek(), $idea->contents('tags')]);
     $closed = $idea->word()->can('closed') ? $idea->word()->closed($idea, Person::current()) : null;
     if ($closed) { $inside = Html::p(['class' => 'note'], Icon::show('lock'), $closed); }
     if ($idea->warning && ! $closed) { $inside = Html::details(['class' => 'warning-box'], Html::summary(Icon::show('eye-off'), $idea->warning), $inside); }

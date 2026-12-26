@@ -35,7 +35,7 @@ class Idea extends Folder {
     /** The number that a new idea would like to have, if it is free: when a network moves */
     public ?int $wish = null;
 
-    /** How much is in the ideas of a list, see tally.php: id => [kind => number] */
+    /** How much somebody finds in the ideas of a list, see tally.php: number of the person => [id => [kind => number]] */
     public static array $tallies = [];
 
     /** Ideas that this request has read already: id => Idea */
@@ -55,6 +55,8 @@ class Idea extends Folder {
     public function __set(string $name, mixed $value): void {
         // Somebody has chosen who may see it: from now on it follows nothing else. An empty value takes the choice back
         if ($name === 'audience') { $this->row['gate'] = 0; }
+        // Its turn among others was made for the place that it leaves
+        if ($name === 'place' && $this->row['place'] && $this->row['place'] !== (int) $value) { unset($this->data['position']); }
         if (array_key_exists($name, self::COLUMNS)) { $this->put($name, $value); }
         elseif ($value === null || $value === '' || $value === []) { unset($this->data[$name]); }
         else { $this->data[$name] = $value; }
