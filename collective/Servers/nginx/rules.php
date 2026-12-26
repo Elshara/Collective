@@ -6,6 +6,8 @@ namespace Collective;
  *
  *     $rules = Servers::get('nginx')->rules();
  *     [str_contains($rules, '(?:private|'), str_contains($rules, 'location @network')]  →  [true, true]
+ *
+ * test/servers.php tries them, like those of all other web servers.
  */
 return function (): string {
     $private = implode('|', Server::privateFolders());
@@ -28,8 +30,8 @@ return function (): string {
         location ~* \.(?:php\d?|phtml|phar|inc|cgi|pl|py|sh|sql|sqlite|log|ini|lock|md)(?:$|/) { rewrite ^ /index.php last; }
 
         # A picture in another size is made on request
-        location ^~ /files/ {
-            if (\$arg_width\$arg_height\$arg_size\$arg_crop) { rewrite ^ /index.php last; }
+        location ~ ^/files/ {
+            if (\$args ~ "(?:^|&)(?:width|height|size|crop)=") { rewrite ^ /index.php last; }
             expires 1y;
             add_header X-Content-Type-Options nosniff;
             try_files \$uri @network;

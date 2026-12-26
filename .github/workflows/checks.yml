@@ -51,6 +51,8 @@ jobs:
         run: php test/listen.php
       - name: Every part of PHP that is used has a check
         run: php test/needs.php
+      - name: The documents say what the program says
+        run: php build/docs.php --check
       - name: Installing the package in every way
         run: php test/install.php
         env:
@@ -79,6 +81,25 @@ jobs:
           TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=site;charset=utf8mb4
           TEST_USER: site
           TEST_PASSWORD: sitepw
+
+  servers:
+    name: Every web server, and the container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Web servers
+        run: |
+          printf '#!/bin/sh\nexit 101\n' | sudo tee /usr/sbin/policy-rc.d > /dev/null
+          sudo chmod +x /usr/sbin/policy-rc.d
+          sudo apt-get update -q
+          sudo apt-get install -yq php8.3-cli php8.3-fpm php8.3-gd php8.3-sqlite3 php8.3-mbstring php8.3-intl php8.3-xml php8.3-curl apache2 nginx caddy lighttpd
+      - name: The same questions to each of them
+        run: sudo php8.3 test/servers.php
+      - name: Container
+        run: docker build -t collective .
+      - name: The same questions to the container
+        run: sudo php8.3 test/servers.php --part=container
 
   editor:
     name: Editor in a browser

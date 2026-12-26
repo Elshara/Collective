@@ -22,5 +22,7 @@ return function (array $fields): string {
     $lines[] = $say('cron', t('This server wakes the network every five minutes'));
     $lines[] = '';
     $lines[] = t('Each can also be a variable of the environment, such as COLLECTIVE_NAME. A database is recognised in DATABASE_URL.');
+    $lines[] = '';
+    $lines[] = t('Later, “php install.php repair” helps if the network has moved, if nobody can sign in, or if the database has changed.');
     return implode("\n", $lines);
 };

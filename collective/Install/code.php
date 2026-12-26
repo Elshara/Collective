@@ -12,6 +12,6 @@ return function (): string {
     $path = Install::codePath();
     if (is_file($path) && preg_match('/Code: (\w{10})/', (string) file_get_contents($path), $match)) { return $match[1]; }
     $code = bin2hex(random_bytes(5));
-    file_put_contents($path, "<?php // Code: $code\n// Enter this code on the page with which you set up the network. This file is removed when the network is there.\n");
+    file_put_contents($path, "<?php // Code: $code\n// Enter this code on the page “install.php” of your website. It can be used once.\n");
     return $code;
 };

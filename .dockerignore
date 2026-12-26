@@ -1,0 +1,13 @@
+*
+!build/*.php
+!collective
+!cron.php
+!docs
+!files/.gitkeep
+!index.php
+!install.php
+!private/.htaccess
+!private/index.html
+!runtime
+!README.md
+!CHANGELOG.md

@@ -71,7 +71,10 @@ In a terminal, the same questions are asked by
     php install.php
 
 To try it out on your own computer, without a web server, start `php -S localhost:8000 index.php` and open
-http://localhost:8000.
+http://localhost:8000. With Docker, `docker compose up -d` does the same with everything the network can use.
+
+[docs/DEPLOY.md](docs/DEPLOY.md) is the guide for hosts: where to click in the panels of hosts, the rules for each web server,
+e-mail, https, new versions, safe copies, moving, and getting back in.
 
 ## For people who build
 
@@ -98,7 +101,9 @@ here, for each version of PHP and on both databases:
     php test/rights.php              builds networks by chance and compares every list with every single permission
     php test/listen.php              goes through all pages and reads them the way a screen reader does
     php test/needs.php               whether each part of PHP that is used has a check that names it
-    php test/install.php             installs the package in every way, and uses it
+    php test/install.php             installs the package in every way, moves it, repairs it, and uses it
+    php test/servers.php             asks Apache, nginx, Caddy, lighttpd, PHP and the container the same questions
+    php build/docs.php --check       whether the documents still say what the program says
     php test/forms.php               fills in every form there is, sends it, and looks whether everything arrives
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)

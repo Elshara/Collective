@@ -1,0 +1,26 @@
+# docker compose up -d
+#     a network at http://localhost:8000
+#
+# DOMAIN=garden.example docker compose --profile web up -d
+#     the same at https://garden.example, with a certificate that is fetched and renewed by itself. The domain has to lead to
+#     this server.
+
+services:
+  network:
+    build: .
+    image: collective
+    restart: unless-stopped
+    ports: ["${PORT:-8000}:80"]
+    volumes: ["network:/data"]
+
+  web:
+    image: caddy:2
+    profiles: [web]
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["web:/data"]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to network:80
+
+volumes:
+  network:
+  web:

@@ -12,7 +12,7 @@ register_shutdown_function(static function () use ($directory) {
 });
 putenv('COLLECTIVE_CONFIG=' . $directory . '/config.php');
 putenv('COLLECTIVE_FILES=' . $directory . '/files');
-$_SERVER = array('HTTP_HOST' => 'network.example', 'REQUEST_URI' => '/', 'REMOTE_ADDR' => '192.0.2.1', 'REQUEST_METHOD' => 'GET') + $_SERVER;
+$_SERVER = array('HTTP_HOST' => 'network.example', 'REQUEST_URI' => '/', 'REMOTE_ADDR' => '192.0.2.1', 'REQUEST_METHOD' => 'GET', 'HTTPS' => 'on') + $_SERVER;
 require_once dirname(__DIR__) . '/runtime/bootstrap.php';
 
 /** Starts with an empty database and a fresh configuration. */

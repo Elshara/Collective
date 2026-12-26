@@ -18,7 +18,7 @@ return function (array $sent): void {
         while (ob_get_level()) { ob_end_flush(); }
     }
     try {
-        $isTheirs = Install::isFree() || hash_equals(Install::code(), strtolower(trim((string) ($sent['code'] ?? ''))));
+        $isTheirs = Install::isFree() || Install::isTheirs($sent['code'] ?? '');
         $problems = $isTheirs ? Install::run($sent + Install::given(), Install::address(), $isWatched ? static fn (string $step) => $say(['step' => $step]) : null) : ['code' => t('This is not the code in the file.')];
     } catch (\Throwable $e) {
         Errors::log($e);

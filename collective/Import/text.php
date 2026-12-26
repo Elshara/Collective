@@ -9,6 +9,7 @@ namespace Collective;
  *     $text = $import->text(['text' => 'See ![rose](img/red.png) and [this](b.md), [that](https://x.example/)', 'format' => 'markdown']);
  *     preg_match('~<img src="/files/[^"]+/red\.png" alt="rose" width="80" height="60"~', $text)  →  1
  *     [str_contains($text, '<a href="https://was.invalid/b.md" rel="nofollow ugc">this</a>'), str_contains($text, 'href="https://x.example/"')]  →  [true, true]
+ *     $import->text(['text' => '<a href="https://network.example/photos/5-red#top">Red</a>'])  →  '<a href="https://was.invalid/~https%3A%2F%2Fnetwork.example%2Fphotos%2F5-red%23top" rel="nofollow ugc">Red</a>'
  *     $import->text(['text' => '<img src="data:x" data-src="img/gone.png" srcset="a 1x"><script>x</script><!-- a -->1 < 2'])  →  '1 &lt; 2'
  */
 return function (Import $import, array $record): string {
@@ -34,7 +35,8 @@ return function (Import $import, array $record): string {
                 && preg_match('~\.(jpe?g|png|gif|webp|avif|pdf|mp3|m4a|ogg|wav|flac|mp4|webm|mov|zip|docx?|xlsx?|pptx?|odt|ods|odp|epub)$~i', (string) parse_url($where['web'], PHP_URL_PATH));
             if ($isFile && ($file = $import->file($parts[$address] ?? ['source' => $address], $base, $from))) { $has['href'] = $file['url']; $import->shown[$address] = true; }
             elseif (isset($where['was']) || isset($where['file'])) { $has['href'] = Import::WAS . implode('/', array_map('rawurlencode', explode('/', (string) reset($where)))); }
-            elseif (isset($where['web'])) { $has['href'] = $where['web']; }
+            // The network itself, where everything had other numbers: connect.php looks for the new ones
+            elseif (isset($where['web'])) { $has['href'] = Text::own($where['web']) === $where['web'] ? $where['web'] : Import::WAS . '~' . rawurlencode($where['web']); }
         } else {
             $address = $has['src'] ?? $has['data'] ?? '';
             if ($address === '' || str_starts_with($address, 'data:')) { $address = $has['data-src'] ?? $has['data-lazy-src'] ?? $has['data-original'] ?? ''; }

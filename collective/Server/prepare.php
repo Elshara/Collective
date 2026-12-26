@@ -3,7 +3,8 @@ namespace Collective;
 
 /**
  * Writes the rules into the file that the web server reads by itself. What others have written there, such as the choice of
- * the PHP version by the panel of the host, stays as it is. Returns whether they are there now.
+ * the PHP version by the panel of the host, stays as it is. If the server refuses them, they are taken back. Returns
+ * whether they are there now.
  *
  *     $folder = $GLOBALS['directory'] . '/rules'; mkdir($folder);
  *     Server::prepare($folder, Servers::get('nginx'))  →  false
@@ -26,5 +27,11 @@ return function (string $folder = NF_APP_BASE, ?Word $server = null): bool {
     $new = preg_replace_callback('/^# BEGIN Collective$.*?^# END Collective$/ms', static fn () => $rules, $text, 1, $count);
     if (! $count) { $new = ($text === '' || str_starts_with($text, '# Settings for Apache and LiteSpeed. The network must be') ? '' : rtrim($text) . "\n\n") . "$rules\n"; }
     if (@file_put_contents("$path.new", $new) === false) { return false; }
-    return @rename("$path.new", $path) || (@unlink("$path.new") && false);
+    if (! @rename("$path.new", $path)) { @unlink("$path.new"); return false; }
+    if ($folder !== NF_APP_BASE || PHP_SAPI === 'cli') { return true; }
+    // Some hosts refuse single lines, and then every address is answered with an error: better no rules than no website
+    if (Http::self('/collective-rewrite-test', ['timeout' => 5])['status'] < 500) { return true; }
+    if ($text === '') { @unlink($path); } else { @file_put_contents($path, $text); }
+    error_log("The web server refuses the rules in $server->file. The reason is in its own list of errors.");
+    return false;
 };

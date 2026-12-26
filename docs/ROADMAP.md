@@ -427,7 +427,12 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 | ✅ | Installation in the browser, with a check of the host and clear messages about what is missing |
 | ✅ | **Two ways in that do the same:** the form in the browser, and a single command for those who prefer a terminal. Each step is announced in plain words; after the first answers there is nothing to do but watch |
 | ✅ | **It says what a host can do.** The network looks at what is there and uses the best of it. For everything else it says in plain words what works now, what does not work yet, and exactly what to add. What is missing switches off one feature instead of breaking everything, and the network keeps looking: as soon as the host has it, the feature is there |
-| 🧭 | More to choose from: PostgreSQL and other databases beside MySQL, MariaDB and the file; nginx and other web servers beside Apache and LiteSpeed; containers. Each is one description in one place, with what it can do and what it cannot |
+| ✅ | **Web servers and containers to choose from:** Apache, LiteSpeed, nginx, Caddy, lighttpd, PHP's own, and Docker, each tried with the same questions. If a host refuses a rule, the network does without it instead of showing errors |
+| ✅ | **Owners get back in by themselves:** after moving to another address, after losing the password, after a change of the database. The installation page puts it right, for whoever can open the files of the website |
+| ✅ | A button that switches to https, and makes sure first that nobody is locked out |
+| ✅ | [A guide for hosts](DEPLOY.md), whose parts about panels, web servers and commands are written by the program itself |
+| 🧭 | Every file has arrived whole, and nothing is left over from an older version: the network checks itself after each upload |
+| 🧭 | More databases to choose from, such as PostgreSQL. Each is one description in one place, with what it can do and what it cannot |
 | ✅ | Tasks in the background with a cron job, or without one while visitors use the site |
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |
 | ✅ | A fresh installation gets the new edition. The one of 2008 can still be chosen |

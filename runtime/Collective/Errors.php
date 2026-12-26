@@ -37,6 +37,10 @@ final class Collective_Errors {
     public static function fail(Throwable $e): void {
         self::log($e);
         self::$failed = true;
+        if ($e instanceof PDOException && ! Collective_Db::isConnected()) {
+            self::page(503, 'The network cannot reach its data at the moment', 'Please try again in a few minutes.', '<a href="/install.php">Is it your network? This page helps.</a>');
+            exit(1);
+        }
         self::page(500);
         exit(1);
     }

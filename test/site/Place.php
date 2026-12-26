@@ -2,8 +2,8 @@
 /** A folder of a web space with the program in it, and the server that shows it. */
 final class Place {
     public string $folder, $url;
-    private int $port;
-    private $server = null;
+    public int $port;
+    private array $servers = [];
 
     public function __construct(private array $environment = [], private string $inside = '') {
         $this->folder = sys_get_temp_dir() . '/collective-place-' . bin2hex(random_bytes(6));
@@ -26,7 +26,17 @@ final class Place {
             file_put_contents("$this->folder.later.php", "<?php\nnamespace Collective;\nfunction time(): int { return \\time() + $later; }\nreturn require '$this->folder/index.php';\n");
             $command[array_key_last($command)] = "$this->folder.later.php";
         }
-        $this->server = proc_open($command, [['file', '/dev/null', 'r'], ['file', "$this->folder.log", 'a'], ['file', "$this->folder.log", 'a']], $pipes, $this->folder, ['PHP_CLI_SERVER_WORKERS' => '6'] + $this->environment + $this->plain());
+        return $this->runs($command, ['PHP_CLI_SERVER_WORKERS' => '6'])->waits();
+    }
+
+    /** Starts a program that goes on until the end of the test, such as another web server. */
+    public function runs(array $command, array $environment = []): self {
+        $this->servers[] = proc_open($command, [['file', '/dev/null', 'r'], ['file', "$this->folder.log", 'a'], ['file', "$this->folder.log", 'a']], $pipes, $this->folder, $environment + $this->environment + $this->plain());
+        return $this;
+    }
+
+    /** Waits until a web server answers. */
+    public function waits(): self {
         for ($i = 0; $i < 200; $i++) {
             usleep(25000);
             if ($connection = @fsockopen('127.0.0.1', $this->port, $code, $message, 1)) { fclose($connection); return $this; }
@@ -60,11 +70,17 @@ final class Place {
     /** Errors that the network has written down. */
     public function errors(): string { return is_file($this->hidden('error.log')) ? file_get_contents($this->hidden('error.log')) : ''; }
 
+    /** Stops the web server. */
+    public function stop(): void {
+        foreach (array_reverse($this->servers) as $server) { proc_terminate($server); for ($i = 0; $i < 40 && proc_get_status($server)['running']; $i++) { usleep(25000); } proc_terminate($server, 9); proc_close($server); }
+        $this->servers = [];
+    }
+
     public function end(): void {
-        if ($this->server) { proc_terminate($this->server); for ($i = 0; $i < 40 && proc_get_status($this->server)['running']; $i++) { usleep(25000); } proc_terminate($this->server, 9); proc_close($this->server); $this->server = null; }
+        $this->stop();
         if (! is_dir($this->folder)) { return; }
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->folder, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) { $file->isDir() ? rmdir((string) $file) : unlink((string) $file); }
         rmdir($this->folder);
-        foreach (["$this->folder.log", "$this->folder.later.php"] as $file) { if (is_file($file)) { unlink($file); } }
+        foreach (glob("$this->folder.*") as $file) { if (! is_dir($file)) { unlink($file); } else { exec('rm -r ' . escapeshellarg($file)); } }
     }
 }

@@ -7,6 +7,7 @@ namespace Collective;
  *
  *     $of = fn ($name, $has) => Markup::attributes(Elements::get($name), $has, false);
  *     $of('a', ['href' => 'https://other.example/', 'onclick' => 'x()', 'target' => '_blank'])  →  ' href="https://other.example/" target="_blank" rel="nofollow ugc noopener"'
+ *     $of('a', ['href' => 'https://network.example/photos'])  →  ' href="/photos"'
  *     $of('a', ['href' => '#top', 'rel' => 'license evil'])  →  ' href="#t-top" rel="license"'
  *     $of('p', ['id' => 'top', 'class' => 'lead password-form', 'style' => 'color:red;position:fixed'])  →  ' id="t-top" class="lead t-password-form" style="color:red"'
  *     $of('img', ['alt' => 'x'])  →  null
@@ -35,8 +36,8 @@ return function (Word $element, array $given, bool $isTrusted = false, string $p
         }
         $name = $names[$name];
         $type = $isDrawing && ! in_array($name, ['href', 'id', 'aria-describedby', 'aria-labelledby'], true) ? null : ($types[$name] ?? null);
-        if ($type === 'address') { $value = $name === 'href' && ($value[0] ?? '') === '#' ? (strlen($value) > 1 ? '#' . $mark(substr($value, 1)) : '#') : \Collective_Html::address($value, $name === 'href' ? ['http', 'https', 'mailto', 'tel', 'sms', 'ftp', 'webcal', 'geo', 'xmpp', 'matrix', 'magnet'] : ['http', 'https']); }
-        elseif ($type === 'addresses') { $value = implode(', ', array_filter(array_map(static fn ($one) => preg_match('/^(\S+)(\s+[\d.]+[wx])?$/', trim($one), $match) && ($address = \Collective_Html::address($match[1], ['http', 'https'])) !== '' ? $address . ($match[2] ?? '') : '', preg_split('/,\s+/', $value)))); }
+        if ($type === 'address') { $value = $name === 'href' && ($value[0] ?? '') === '#' ? (strlen($value) > 1 ? '#' . $mark(substr($value, 1)) : '#') : Text::own(\Collective_Html::address($value, $name === 'href' ? ['http', 'https', 'mailto', 'tel', 'sms', 'ftp', 'webcal', 'geo', 'xmpp', 'matrix', 'magnet'] : ['http', 'https'])); }
+        elseif ($type === 'addresses') { $value = implode(', ', array_filter(array_map(static fn ($one) => preg_match('/^(\S+)(\s+[\d.]+[wx])?$/', trim($one), $match) && ($address = Text::own(\Collective_Html::address($match[1], ['http', 'https']))) !== '' ? $address . ($match[2] ?? '') : '', preg_split('/,\s+/', $value)))); }
         elseif ($type === 'number') { $value = preg_match('/^\s*(-?\d{1,6}(?:\.\d+)?%?)/', $value, $match) ? $match[1] : ''; }
         elseif ($type === 'yes') { $value = true; }
         elseif ($type === 'name') { $value = implode(' ', array_map(static fn ($one) => ($name === 'usemap' ? '#' : '') . $mark(ltrim($one, '#')), preg_split('/\s+/', preg_match('/^[#\w:.\s-]{1,200}$/u', trim($value)) ? trim($value) : '', -1, PREG_SPLIT_NO_EMPTY))); }

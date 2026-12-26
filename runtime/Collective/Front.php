@@ -23,6 +23,12 @@ final class Collective_Front {
             Collective\Install::page();
             return;
         }
+        if (strncmp($path, '/.well-known/', 13) === 0 && strpos($path, '/..') === false && is_file(NF_APP_BASE . $path)) {
+            // The host proves with such a file that the address belongs to it, to get a certificate. Not every web server finds it
+            header('Content-Type: text/plain');
+            readfile(NF_APP_BASE . $path);
+            return;
+        }
         if (! Collective_Config::installed()) { self::notInstalled($path); return; }
         if (strncmp($path, '/files/', 7) === 0) { Collective_Files::serve($path); return; }
         Collective_Request::redirectToCanonicalHost();
@@ -90,7 +96,12 @@ final class Collective_Front {
 
     /** Answers a request for cron.php. */
     public static function cron(): void {
-        if (! Collective_Config::installed()) { http_response_code(503); echo 'Not installed'; return; }
+        if (! Collective_Config::installed()) {
+            http_response_code(503);
+            echo 'Not installed';
+            if (PHP_SAPI === 'cli') { exit(1); }
+            return;
+        }
         if (PHP_SAPI === 'cli') {
             $_SERVER['REMOTE_ADDR'] = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
             Collective_Request::prepare();

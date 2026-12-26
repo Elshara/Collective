@@ -123,3 +123,25 @@ test('other addresses are not embedded', function () {
     $embed = Collective_Embed::fromCode('<iframe width="640" height="360" src="//www.youtube.com/embed/dQw4w9WgXcQ"></iframe>');
     same(array(640, 360), array($embed->width, $embed->height));
 });
+
+test('visitors behind a proxy of the same server are told apart, and nobody can pretend to be somebody else', function () {
+    $before = $_SERVER;
+    $address = static function (string $from, string $passed = ''): string {
+        $_SERVER['REMOTE_ADDR'] = $from;
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = $passed;
+        return Collective_Request::address();
+    };
+    same('9.9.9.9', $address('9.9.9.9'), 'without a proxy');
+    same('9.9.9.9', $address('9.9.9.9', '8.8.8.8'), 'whoever comes directly cannot choose an address');
+    same('9.9.9.9', $address('172.18.0.3', '9.9.9.9'), 'a proxy in the next container');
+    same('9.9.9.9', $address('127.0.0.1', '8.8.8.8, 9.9.9.9'), 'the proxy adds the true address at the end');
+    same('9.9.9.9', $address('10.0.0.2', '9.9.9.9, 10.0.0.7'), 'several proxies in a row');
+    same('192.168.1.20', $address('192.168.1.20'), 'somebody in the same house');
+    same('192.168.1.20', $address('192.168.1.20', 'nonsense'), 'what is no address does not count');
+    same('2606:4700:1:2::/64', $address('::1', '2606:4700:1:2:3:4:5:6'), 'a household has a whole range of addresses');
+    Collective_Config::override(array('client_address_header' => 'CF-Connecting-IP'));
+    $_SERVER['HTTP_CF_CONNECTING_IP'] = '9.9.9.9';
+    same('9.9.9.9', $address('1.1.1.1', '8.8.8.8'), 'a proxy elsewhere has to be named');
+    Collective_Config::override(array('client_address_header' => null));
+    $_SERVER = $before;
+});

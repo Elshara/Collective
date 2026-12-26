@@ -18,6 +18,8 @@ final class Collective_Request {
         // Scripts of the application write the name of this file before the path
         $_SERVER['PATH_INFO'] = preg_replace('@^/index\.php(?=/|$)@', '', rawurldecode(strtok($uri, '?'))) ?: '/';
         $_SERVER['DOCUMENT_ROOT'] = NF_APP_BASE;
+        // What the visitor has asked for, before the network's own address takes its place
+        if (! isset($_SERVER['SENT'])) { $_SERVER['SENT'] = array(self::sentHost(), self::sentSecurely()); }
         $host = self::host();
         $_SERVER['HTTP_HOST'] = $host;
         $_SERVER['SERVER_NAME'] = preg_replace('/:\d+$/', '', $host);
@@ -80,12 +82,14 @@ final class Collective_Request {
 
     /** Returns the host name the browser asked for. */
     public static function sentHost(): string {
+        if (isset($_SERVER['SENT'])) { return $_SERVER['SENT'][0]; }
         $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost'));
         return preg_match('/^(\[[0-9a-f:.]+\]|[a-z0-9_.-]+)(:\d{1,5})?$/', $host) ? $host : 'localhost';
     }
 
     /** Whether the visitor's browser is using HTTPS, also when a proxy such as Cloudflare is in between. */
     public static function sentSecurely(): bool {
+        if (isset($_SERVER['SENT'])) { return $_SERVER['SENT'][1]; }
         if (! empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') { return true; }
         if (($_SERVER['SERVER_PORT'] ?? '') == 443) { return true; }
         $protocol = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
@@ -111,8 +115,11 @@ final class Collective_Request {
      */
     public static function redirectToCanonicalHost(): void {
         if (! Collective_Config::get('url') || PHP_SAPI === 'cli' || ! empty($_SERVER['HTTP_X_COLLECTIVE_JOB'])) { return; }
-        $sameHost = self::sentHost() === self::host();
-        if ($sameHost && (self::sentSecurely() || ! self::isSecure())) { return; }
+        $sameHost = preg_replace('/:(?:80|443)$/D', '', self::sentHost()) === preg_replace('/:(?:80|443)$/D', '', self::host());
+        // Some proxies do not say that the visitor uses https. Where nobody has been seen to use it since yesterday, leading
+        // everybody from http to https would go round in circles
+        if (self::isSecure() && self::sentSecurely() && (int) Collective_Settings::get('https.seen') < time() - 3600) { Collective_Settings::set('https.seen', (string) time()); }
+        if ($sameHost && (self::sentSecurely() || ! self::isSecure() || (int) Collective_Settings::get('https.seen') < time() - 86400)) { return; }
         if (! in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD'), true)) {
             // A redirected form would lose its fields, so accept it as it is if the host is right
             if ($sameHost) { return; }
@@ -148,13 +155,24 @@ final class Collective_Request {
         exit;
     }
 
-    /** The visitor's address, as far as it can be trusted. Used to limit attempts. */
+    /**
+     * The visitor's address, as far as it can be trusted. Used to limit attempts.
+     *
+     * A request that comes from this server or its own local network has been passed on by a proxy, such as the one in front
+     * of a container. The proxy adds the address of the visitor at the end of X-Forwarded-For; what stands before that may
+     * have been made up by the visitor. Proxies elsewhere, such as Cloudflare, have to be named: client_address_header.
+     */
     public static function address(): string {
         $address = $_SERVER['REMOTE_ADDR'] ?? '';
+        $isPublic = static fn (string $one): bool => (bool) filter_var($one, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
         $header = (string) Collective_Config::get('client_address_header', '');
         if ($header !== '') {
             $sent = trim(explode(',', $_SERVER['HTTP_' . strtoupper(str_replace('-', '_', $header))] ?? '')[0]);
             if (filter_var($sent, FILTER_VALIDATE_IP)) { $address = $sent; }
+        } elseif ($address !== '' && ! $isPublic($address)) {
+            foreach (array_reverse(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')) as $sent) {
+                if ($isPublic($sent = trim($sent))) { $address = $sent; break; }
+            }
         }
         // A household or server normally controls a whole /64 of IPv6 addresses
         if (strpos($address, ':') !== false && ($packed = @inet_pton($address)) !== false) {

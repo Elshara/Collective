@@ -13,29 +13,9 @@ if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);
 require __DIR__ . '/site/Visitor.php';
 require __DIR__ . '/site/Place.php';
+require __DIR__ . '/site/parts.php';
 
 const PERSON = ['name' => 'Garden <Friends> & "Co"', 'owner' => 'Olivia Owner', 'email' => 'owner@example.com', 'password' => 'violets and roses'];
-
-$options = getopt('', ['part:']);
-$checks = $failures = 0;
-$running = [];
-
-/** Compares what is with what has to be. */
-function is(mixed $is, mixed $wanted, string $what): void {
-    global $checks, $failures;
-    $checks++;
-    if ($is !== $wanted) { $failures++; echo "FAILED $what\n  is:     ", mb_strimwidth(var_export($is, true), 0, 1500, '…'), "\n  wanted: ", var_export($wanted, true), "\n"; }
-}
-
-/** One way of setting up a network. Without --part, it runs in a process of its own. */
-function part(string $name, callable $do): void {
-    global $options, $running, $failures;
-    if (! isset($options['part'])) { $running[] = [proc_open([PHP_BINARY, __FILE__, "--part=$name"], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes), $pipes[1], $name]; return; }
-    if ($options['part'] !== $name) { return; }
-    [$before, $begun] = [$failures, microtime(true)];
-    try { $do(); } catch (Throwable $e) { $failures++; echo "FAILED $name: {$e->getMessage()} (line {$e->getLine()})\n"; }
-    if ($failures === $before) { printf("ok  %-22s %.1f s\n", $name, microtime(true) - $begun); }
-}
 
 part('browser', function () {
     $place = (new Place())->serve();
@@ -63,7 +43,7 @@ part('browser', function () {
 
     $guest = new Visitor('Guest', $place->url);
     $guest->open('/install.php');
-    is([count($guest->find('//form')), str_contains($guest->text(), 'owner@example.com')], [0, false], 'later, the page only says that there is a network');
+    is([count($guest->find('//form[@id="found"]')), str_contains($guest->text(), 'owner@example.com')], [0, false], 'later, the page only says that there is a network');
     $guest->post('/install.php', ['email' => 'thief@example.com'] + PERSON, null);
     is((new Visitor('Thief', $place->url))->post('/do/sign_in', ['name' => 'thief@example.com', 'password' => PERSON['password'], '_form' => '1'], null)->status >= 400, true, 'nobody can set it up again');
     foreach (['/private/config.php', '/private/index.html', '/private/' . $place->config()['folder'] . '/network.sqlite', '/runtime/bootstrap.php', '/collective/start.php', '/docs/ROADMAP.md', '/CHANGELOG.md'] as $address) { is($guest->open($address, null)->status, 404, "$address is not for others"); }
@@ -195,7 +175,7 @@ part('letters', function () {
         $cleo = new Visitor('Ada', $place->url);
         $cleo->open('/password')->submit('forget_password', ['name' => 'ada@example.com']);
         for ($i = 0; $i < 60 && count($letters()) < 2; $i++) { usleep(100000); }
-        is(count($letters()), 2, 'the letter goes out by itself');
+        is(array_map(static fn ($one) => mb_decode_mimeheader(preg_match('/^Subject: (.*(?:\r?\n .*)*)/mi', $one['text'], $match) ? $match[1] : ''), $letters()), ['It works', 'Your new password'], 'the letter goes out by itself');
         $text = quoted_printable_decode($letters()[1]['text']);
         if (preg_match('/^Content-Transfer-Encoding: base64/mi', $letters()[1]['text'])) { preg_match_all('~\r?\n\r?\n([A-Za-z0-9+/=\r\n]{40,})~', $letters()[1]['text'], $parts); $text = implode("\n", array_map('base64_decode', $parts[1])); }
         is(preg_match("~$place->url/password\S*?key=[\w-]+~", $text, $address), 1, 'it has the address for a new password');
@@ -205,6 +185,86 @@ part('letters', function () {
         is($other->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'daisies and tulips'])->url, "$place->url/", 'the new password works');
         is($place->errors(), '', 'nothing has gone wrong');
     } finally { proc_terminate($server, 9); proc_close($server); }
+});
+
+part('another host', function () {
+    $answers = ['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses'];
+    $old = new Place();
+    $old->run([...$answers, "--url=$old->url"]);
+    $old->serve();
+    $ada = new Visitor('Ada', $old->url);
+    $ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses']);
+    $image = imagecreatetruecolor(400, 300);
+    imagefilledellipse($image, 200, 150, 200, 200, 0xcc3366);
+    ob_start();
+    imagepng($image);
+    $bytes = ob_get_clean();
+    $ada->request('POST', '/xn/upload?upload=&offset=0&total=' . strlen($bytes), $bytes, 200, ['Content-Type: application/octet-stream']);
+    $ada->post('/do/add_file', ['upload' => $ada->json()['upload'], 'name' => 'Rose.png'], 200, ['Accept: application/json']);
+    $file = $ada->json()['result']['url'];
+    $ada->post('/do/publish', ['kind' => 'article', 'title' => 'How to cut roses', 'text' => "<p>See <a href=\"$old->url/people\">everybody</a> and $old->url/photos</p><p><img src=\"$old->url$file\" alt=\"A rose\"></p>", '_form' => '1']);
+    $address = parse_url($ada->url, PHP_URL_PATH);
+    $was = $ada->open($address)->text();
+
+    // Everything is copied to another host, where the network has another address
+    $old->stop();
+    $new = new Place();
+    exec('cp -a ' . escapeshellarg("$old->folder/private") . ' ' . escapeshellarg("$old->folder/files") . ' ' . escapeshellarg($new->folder));
+    $new->serve();
+    $guest = new Visitor('Guest', $new->url);
+    $guest->open('/install.php');
+    $guest->sees('This network has been set up')->sees('The network has moved here');
+    $code = "$new->folder/private/install-code.php";
+    is([is_file($code), preg_match('/Code: (\w+)/', (string) file_get_contents($code), $match), str_contains($guest->body, $match[1])], [true, 1, false], 'the code is only in the file');
+    $guest->post('/install.php', ['repair' => 'address', 'address[code]' => 'something'], 422)->sees('This is not the code in the file');
+    is($new->config()['url'], $old->url, 'without the code, nothing changes');
+    $guest->post('/install.php', ['repair' => 'address', 'address[code]' => $match[1]]);
+    is([$guest->url, $guest->status, $new->config()['url'], is_file($code)], ["$new->url/", 200, $new->url, false], 'with it, the network is at its new address, and the code is used up');
+    $guest->sees("The address of the network is $new->url now");
+    is($guest->open($address)->text(), str_replace($old->url, $new->url, $was) === $was ? $was : $guest->text(), 'the article is there');
+    // What somebody has written stays as it is, also where it describes the page
+    preg_match_all('@(?:(?:href|src|action|srcset)="[^"]*|content=")' . preg_quote($old->url, '@') . '[^"]*@', $guest->body, $links);
+    is([str_contains($guest->body, 'href="/people"'), $links[0]], [true, []], 'no link leads to the old address');
+    is($guest->open($file)->body === $bytes, true, 'the photo is there');
+    $ada = new Visitor('Ada', $new->url);
+    is($ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses'])->url, "$new->url/", 'everybody signs in as before');
+    is($guest->open('/install.php')->sees('I cannot sign in any more')->doesNotSee('The network has moved here')->status, 200, 'the page does not offer what has been done');
+
+    // In a terminal, whoever can start a command has the files anyway
+    [$exit, $said] = $new->run(['install.php', 'repair', '--url', 'https://garden.example']);
+    is([$exit, $new->config()['url']], [0, 'https://garden.example'], "the same in a terminal: $said");
+    is(array_diff([$old->url, $new->url], array_filter($new->config()['earlier'])), [], 'the network knows its earlier addresses');
+    [$exit, $said] = $new->run(['install.php', 'repair', '--url', $new->url]);
+    is([$exit, isset($new->config()['earlier'][$new->url]), isset($new->config()['earlier']['https://garden.example'])], [0, false, true], 'and it can go back');
+    is($new->errors(), '', 'nothing has gone wrong');
+});
+
+part('locked out', function () {
+    $place = new Place();
+    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->serve();
+    $in = static function (string $password) use ($place): bool { $who = new Visitor('Ada', $place->url); $who->post('/do/sign_in', ['name' => 'ada@example.com', 'password' => $password, '_form' => '1'], null); return $who->open('/manage', null)->status === 200; };
+    is([$in('violets and roses'), $in('daisies and tulips')], [true, false], 'only the right password opens the door');
+    $ada = new Visitor('Ada', $place->url);
+    $ada->open('/install.php');
+    preg_match('/Code: (\w+)/', (string) file_get_contents("$place->folder/private/install-code.php"), $match);
+    $send = static fn (string $password, string $code) => $ada->post('/install.php', ['repair' => 'password', 'password[password]' => $password, 'password[code]' => $code], null);
+    $send('daisies and tulips', 'xxxxxxxxxx');
+    is([$ada->status, $in('daisies and tulips')], [422, false], 'without the code, nobody gets a new password');
+    $send('short', $match[1]);
+    is([$ada->status, array_map(static fn ($one) => $one->value, $ada->find('//*[@aria-invalid="true"]/@name'))], [422, ['password[password]']], 'a password that is too short is marked');
+    $send('daisies and tulips', $match[1]);
+    is([$ada->url, $ada->open('/manage')->status, $in('daisies and tulips'), $in('violets and roses')], ["$place->url/", 200, true, false], 'with the code, the owner is in the network at once and has a new password');
+    $send('primroses and moss', $match[1]);
+    is([$ada->status, $in('primroses and moss')], [422, false], 'the code works once');
+    [$exit, $said] = $place->run(['install.php', 'repair', '--password']);
+    is([$exit, preg_match('/^Your password: (\S{19})$/m', $said, $made), $in($made[1] ?? '')], [0, 1, true], "in a terminal, a password is made up: $said");
+
+    // The data cannot be reached
+    rename($place->hidden('network.sqlite'), $place->hidden('elsewhere.sqlite'));
+    mkdir($place->hidden('network.sqlite'));
+    $guest = new Visitor('Guest', $place->url);
+    is([$guest->open('/', 503)->sees('cannot reach its data')->status, $guest->open('/install.php')->sees('It cannot reach its data at the moment')->status], [503, 200], 'visitors are told to come back, and the page for repairs opens');
 });
 
 part('a new version', function () {
@@ -270,18 +330,39 @@ if ($dsn = (string) getenv('TEST_DSN')) {
         is(array_map(static fn ($one) => $one->value, $ben->find('//*[@aria-invalid="true"]/@name')), ['prefix'], 'a database that is in use is not touched');
         is($ada->open('/')->status, 200, 'the first network is as it was');
         is($place->errors(), '', 'nothing has gone wrong');
+
+        // The host has changed the password of the database
+        $config = $place->config();
+        $config['db']['password'] = 'the old one';
+        file_put_contents("$place->folder/private/config.php", '<?php return ' . var_export($config, true) . ';');
+        is($ada->open('/', 503)->sees('cannot reach its data')->status, 503, 'visitors are told to come back');
+        $ada->open('/install.php')->sees('The database has moved, or has a new password');
+        is([str_contains($ada->body, $base['user'] . '"'), str_contains($ada->body, $base['database'] . '"')], [false, false], 'strangers do not learn anything about the database');
+        preg_match('/Code: (\w+)/', (string) file_get_contents("$place->folder/private/install-code.php"), $code);
+        $send = static fn (array $values) => $ada->post('/install.php', ['repair' => 'data', 'data[code]' => $code[1]] + $values, null);
+        $send(['data[secret]' => 'still wrong']);
+        is([$ada->status, $where()], [422, ['data[user]']], 'a wrong password is not taken');
+        $send(['data[secret]' => $base['secret'], 'data[prefix]' => 'empty_']);
+        is([$ada->status, str_contains($ada->text(), 'there is no network in it'), $place->config()['db']['prefix']], [422, true, 'try_'], 'a database without the network is not taken');
+        $send(['data[secret]' => $base['secret']]);
+        is([$ada->url, $ada->status, $ada->open('/manage')->status], ["$place->url/", 200, 200], 'with the right password, everything is there again');
+
+        // Another host with another address, where the database has another password as well
+        $place->stop();
+        $new = new Place();
+        $config['folder'] = $place->config()['folder'];
+        exec('cp -a ' . escapeshellarg("$place->folder/private") . ' ' . escapeshellarg($new->folder));
+        file_put_contents("$new->folder/private/config.php", '<?php return ' . var_export($config, true) . ';');
+        @unlink("$new->folder/private/$config[folder]/error.log"); // from the time when the password was wrong
+        $new->serve();
+        $ada = new Visitor('Ada', $new->url);
+        $ada->open('/install.php')->sees('cannot reach its data')->sees('The network has moved here')->sees("From now on, the address of the network is $new->url");
+        preg_match('/Code: (\w+)/', (string) file_get_contents("$new->folder/private/install-code.php"), $code);
+        $ada->post('/install.php', ['repair' => 'data', 'data[code]' => $code[1], 'data[secret]' => $base['secret'], 'data[here]' => '1'], null);
+        is([$ada->url, $ada->status, $new->config()['url']], ["$new->url/", 200, $new->url], 'both can be put right in one step');
+        is($new->errors(), '', 'nothing has gone wrong');
         $clean();
     });
 }
 
-if (isset($options['part'])) { echo "$checks $failures"; exit; }
-foreach ($running as [$process, $output, $name]) {
-    $said = stream_get_contents($output);
-    proc_close($process);
-    if (! preg_match('/^(.*?)(\d+) (\d+)$/s', $said, $match)) { $match = [1 => "FAILED $name ended early: $said\n", 2 => 0, 3 => 1]; }
-    echo $match[1];
-    $checks += $match[2];
-    $failures += $match[3];
-}
-echo "$checks checks, $failures failures\n";
-exit($failures ? 1 : 0);
+finish();

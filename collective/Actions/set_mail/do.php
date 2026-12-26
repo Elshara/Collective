@@ -24,6 +24,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         throw new Problem(t('It could not be sent: {reason}', ['reason' => $problem]), $values['way'] === 'account' ? 'from' : 'way');
     }
     \Collective_Settings::set('mail.tested', time());
+    Checkup::note('mail');
     $outcome->message = t('A letter is on its way to {address}. If it does not arrive, please also look among the unwanted e-mails.', ['address' => $email]);
     $outcome->go = '/manage/system';
 };

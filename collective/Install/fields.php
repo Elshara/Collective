@@ -29,6 +29,6 @@ return function (?array $places = null, bool $asksCode = false): array {
     foreach (Databases::all() as $kind) {
         foreach ((array) $kind->fields as $name => $of) { $facts[$name] = $of + ['when' => [['data', 'is', $kind->name]], 'group' => $group, 'order' => 21 + count($facts) / 100]; }
     }
-    if ($asksCode) { $facts['code'] = ['title' => 'Code from the file', 'help' => t('These files were uploaded a while ago. To show that the website is yours, open “{file}” in the file manager of your host, and copy the code.', ['file' => basename(dirname(Install::codePath())) . '/' . basename(Install::codePath())]), 'required' => true, 'most' => 20, 'fills' => 'off', 'order' => 30]; }
+    if ($asksCode) { $facts['code'] = Install::proof('These files were uploaded a while ago.'); }
     return Field::list($facts);
 };

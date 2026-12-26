@@ -19,15 +19,11 @@ return function (array $arguments, $in = null, $out = null): int {
     $say = static fn (string $text = '') => fwrite($out, "$text\n");
     $isAsked = stream_isatty($in);
     $fields = Install::fields();
-    $sent = [];
-    for ($n = 0; $n < count($arguments); $n++) {
-        if (! preg_match('/^--([a-z_-]+)(?:=(.*))?$/s', $arguments[$n], $match)) { $say(t('This is not understood: {word}', ['word' => $arguments[$n]])); return 1; }
-        $name = strtr($match[1], '-', '_');
-        if ($name === 'help') { $say(Install::help($fields)); return 0; }
-        if (! isset($fields[$name]) && ! in_array($name, ['url', 'cron'], true)) { $say(t('There is no “{name}”. “php install.php --help” shows what there is.', ['name' => "--$match[1]"])); return 1; }
-        $sent[$name] = $match[2] ?? ($name === 'cron' ? 'yes' : (isset($arguments[$n + 1]) && ! str_starts_with($arguments[$n + 1], '--') ? $arguments[++$n] : ''));
-    }
-    if (Config::installed()) { $say(t('This network has been set up: {address}', ['address' => (string) Config::get('url')])); return 1; }
+    if (($arguments[0] ?? '') === 'repair') { return Install::repair(array_slice($arguments, 1), $out); }
+    try { $sent = Install::options($arguments, [...array_keys($fields), 'url', 'cron', 'help']); } catch (Problem $problem) { $say($problem->getMessage()); return 1; }
+    if (array_key_exists('help', $sent)) { $say(Install::help($fields)); return 0; }
+    foreach ($sent as $name => $value) { $sent[$name] = $value ?? ($name === 'cron' ? 'yes' : ''); }
+    if (Config::installed()) { $say(t('This network has been set up: {address}', ['address' => (string) Config::get('url')])); $say(t('If something is wrong with it: php install.php repair')); return 1; }
 
     // What this server can do
     Server::prepare();
@@ -64,7 +60,7 @@ return function (array $arguments, $in = null, $out = null): int {
             return 1;
         }
         // Nobody is there to think of a password
-        if (($values['password'] ?? '') === '') { $values['password'] = implode('-', str_split(bin2hex(random_bytes(8)), 4)); $hasMade = true; }
+        if (($values['password'] ?? '') === '') { $values['password'] = Account::invent(); $hasMade = true; }
     }
     if (! str_contains($address, '://') && $address !== '') { $address = 'https://' . $address; }
 

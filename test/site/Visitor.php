@@ -64,6 +64,7 @@ class Visitor {
             CURLOPT_COOKIEFILE => $this->cookies,
             CURLOPT_TIMEOUT => 60,
             CURLOPT_PROXY => '',
+            CURLOPT_PATH_AS_IS => true,
             CURLOPT_ENCODING => '',
             CURLOPT_USERAGENT => 'Mozilla/5.0 (test visitor)',
             CURLOPT_HTTPHEADER => array_merge(preg_grep('/^Accept:/i', $headers) ? array() : array('Accept: text/html,*/*'), array('Accept-Language: en-US'), $method === 'GET' ? array() : array('Origin: ' . $this->origin), $headers),

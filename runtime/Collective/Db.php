@@ -65,6 +65,11 @@ final class Collective_Db {
         self::$depth = 0;
     }
 
+    /** Whether there is a connection already; without one, an error has to do with the way to the data. */
+    public static function isConnected(): bool {
+        return self::$pdo !== null;
+    }
+
     /** Does something with another database, and goes back to the present one afterwards. */
     public static function with(array $settings, callable $do) {
         $before = array(self::$pdo, self::$driver, self::$prefix, self::$depth);

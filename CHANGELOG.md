@@ -4,6 +4,21 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **The same network behind every web server.** Apache, nginx, Caddy, lighttpd, PHP's own server and a container get the same
+  66 questions: does every address work, can nobody read the settings, is nothing executed that somebody has uploaded? The
+  rules for nginx had two mistakes, and those for the others are new. If a host refuses a rule, the network takes its rules
+  back instead of answering everything with an error.
+* **A container** with everything the network can use: `docker compose up -d`. With one more word, it gets a certificate.
+* **From http to https with one button.** It looks at the certificate first, so that nobody is locked out, and leads old
+  addresses to the new ones only once https has been seen to work, also behind proxies that do not tell about it.
+* **Owners get back in by themselves.** When a network has moved to another address, when nobody can sign in any more, or when
+  the host has changed the database, the installation page puts it right. It asks for a code from a file that only the
+  owner of the website can open. In a terminal: `php install.php repair`.
+* **Links stay right after a move.** Whatever leads to the network itself is kept without the beginning of its address, and
+  the network knows its earlier addresses.
+* **When the data cannot be reached**, visitors are told to come back in a few minutes, instead of seeing an error.
+* **A guide for hosts**, [docs/DEPLOY.md](docs/DEPLOY.md). Its parts about panels, web servers and commands are written by the
+  program itself, and a check makes sure that both say the same.
 * **Kinds of content of one's own, with a form instead of code.** A new kind, such as "Recipe", asks what it is called and
   what is asked: each question is one line that opens when it is needed. It can be a text, a choice, a number, a date,
   files, people, a formula, or a list with several fields, such as ingredients with their amounts, and it can depend on
