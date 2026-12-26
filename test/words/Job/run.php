@@ -34,6 +34,15 @@ Letters go out, too, those that have been written by a job as well.
     str_contains((string) file_get_contents(Config::privatePath('mail.log')), 'ada@example.com')  →  true
     unlink(Config::privatePath('mail.log'));
 
+Somebody may change the settings while it goes on, and enter an account for e-mail, for example. From then on they count.
+
+    $was = is_file(Config::path()) ? file_get_contents(Config::path()) : null;
+    file_put_contents(Config::path(), '<?php return ' . var_export(['mail' => ['path' => Config::privatePath('other.log')]], true) . ';');
+    Mailer::send('ben@example.com', 'Hello', 'Hello Ben'); $do();
+    array_map(fn ($name) => is_file(Config::privatePath($name)), ['mail.log', 'other.log'])  →  [false, true]
+    unlink(Config::privatePath('other.log')); $was === null ? unlink(Config::path()) : file_put_contents(Config::path(), $was); Config::refresh();
+    [Config::get('mail.path'), Config::get('url')]  →  [null, 'https://network.example']
+
 If somebody is at work already, nobody else is called: the one who is there looks again before going home. In a terminal
 there is no other process, so this looks at the lock only.
 

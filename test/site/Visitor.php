@@ -83,7 +83,7 @@ class Visitor {
         if ($body === false) { throw new RuntimeException("$this->name: no answer from $url: " . curl_error($curl)); }
         $this->body = $body;
         $this->status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-        curl_close($curl); // writes the cookies
+        unset($curl); // writes the cookies
     }
 
     /** Encodes data whose keys are complete field names such as "tags[]", with several values if the value is an array. */

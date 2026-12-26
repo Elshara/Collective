@@ -9,6 +9,10 @@ final class Collective_Config {
 
     /** @var array|null  the settings, or null if they have not been read yet */
     private static $values = null;
+    /** @var string  which version of the file has been read */
+    private static $version = '';
+    /** @var array  what counts for this request only */
+    private static $overrides = array();
 
     /** Where the settings are stored. COLLECTIVE_CONFIG lets the tests use a separate installation. */
     public static function path(): string {
@@ -53,6 +57,8 @@ final class Collective_Config {
     public static function reload(): void {
         $path = self::path();
         $line = null;
+        self::$version = self::version();
+        self::$overrides = array();
         try { $values = is_file($path) ? include $path : array(); } catch (ParseError $e) { $values = null; $line = $e->getLine(); }
         self::$values = is_array($values) ? $values : array();
         if (! is_array($values)) {
@@ -63,10 +69,27 @@ final class Collective_Config {
         }
     }
 
+    /** Reads the settings again if somebody has changed them since: work in the background can go on for a while. */
+    public static function refresh(): void {
+        if (self::$values === null || self::version() === self::$version) { return; }
+        $overrides = self::$overrides;
+        if (function_exists('opcache_invalidate')) { @opcache_invalidate(self::path(), true); }
+        self::reload();
+        if ($overrides) { self::override($overrides); }
+    }
+
+    /** Returns by what one can tell whether the file is still the same. */
+    private static function version(): string {
+        clearstatcache(true, self::path());
+        $facts = @stat(self::path());
+        return $facts ? "{$facts['ino']} {$facts['mtime']} {$facts['size']}" : '';
+    }
+
     /** Replaces the settings for this request only. */
     public static function override(array $values): void {
         if (self::$values === null) { self::reload(); }
         self::$values = array_replace_recursive(self::$values, $values);
+        self::$overrides = array_replace_recursive(self::$overrides, $values);
     }
 
     /**
@@ -93,6 +116,7 @@ final class Collective_Config {
         }
         if (function_exists('opcache_invalidate')) { @opcache_invalidate($path, true); }
         self::$values = $values;
+        self::$version = self::version();
     }
 
     /**

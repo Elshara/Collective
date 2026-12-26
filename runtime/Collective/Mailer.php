@@ -48,6 +48,7 @@ final class Collective_Mailer {
      * with more time.
      */
     public static function deliver(float $end): bool {
+        Collective_Config::refresh(); // somebody may have entered another account for e-mail in the meantime
         $limit = (int) Collective_Config::get('mail.per_hour', 200);
         $sent = (int) Collective_Db::value('SELECT COUNT(*) FROM {mail_queue} WHERE sent > ?', array(time() - 3600));
         $smtp = null;

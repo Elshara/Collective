@@ -4,6 +4,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Work in the background notices changed settings.** Something that had begun before the owner entered an e-mail account
+  went on with the settings of before, so that one letter could be tried in the wrong way first. It reads them anew now.
 * **Videos show what they are before they start.** While a video is sent, the browser looks into it: how long it is, how large,
   and a picture that is not all black. Lists, players, feeds, previews on other websites and search engines use them, and
   they come along when a network moves. Videos from other websites have their picture in lists as well; our server fetches

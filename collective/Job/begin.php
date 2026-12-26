@@ -13,6 +13,7 @@ namespace Collective;
  *     Person::current()->id  →  0
  */
 return function (?string $person): void {
+    Config::refresh();
     \Collective_Settings::forget();
     Settings::forget();
     Idea::forget();
