@@ -4,6 +4,11 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 26 December 2026
 
+* **Everything can be in anything**: a photo in an album, the album on a comment, a folder in a folder, a post on somebody's
+  page. What is inside follows the outside, however deep: who may see it, in which space it is, and whether it can be seen
+  at all. When a space becomes private, everything in it does; when a post is deleted, so are its answers and albums, until
+  it is restored. A test puts networks together by chance, changes them hundreds of times and compares every list with
+  every single permission.
 * **A whole network can move**: people with their profiles, spaces with their members and rules, contents, answers, likes,
   votes, subscriptions, own kinds with their fields, settings. Numbers and addresses stay as they were where they are
   free; other old addresses lead to the new pages. A test moves a network with something of everything and compares each

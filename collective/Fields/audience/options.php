@@ -2,13 +2,22 @@
 namespace Collective;
 
 /**
- * Returns who can be chosen to see something.
+ * Returns who can be chosen to see something. In a space it is nobody whom the space keeps out.
  *
  *     array_keys((new Field('audience', ['type' => 'audience']))->options())  →  ['everyone', 'members', 'followers', 'friends', 'place', 'people', 'buyers', 'me']
+ *     $secret = make('space', ['title' => 'Secret', 'contents' => 'insiders']);
+ *     (new Field('audience', ['type' => 'audience', 'space' => $secret->id]))->options()  →  ['place' => 'Members of “Secret”', 'people' => 'People whom I mention', 'buyers' => 'People who pay for it', 'me' => 'Only me']
  */
 return function (Field $field): array {
     $all = ['everyone' => t('Everyone'), 'members' => t('Everyone who has signed in'), 'followers' => t('My followers'), 'friends' => t('My friends'), 'place' => t('Members of the space'), 'people' => t('People whom I mention'), 'buyers' => t('People who pay for it'), 'me' => t('Only me')];
     if (! Setting::get('money')) { unset($all['buyers']); }
     if (Setting::get('privacy') === 'members') { unset($all['everyone']); }
-    return $field->options ? array_intersect_key($all, array_flip((array) $field->options)) : $all;
+    if ($field->options) { return array_intersect_key($all, array_flip((array) $field->options)); }
+    $space = $field->space ? Thing::get((int) $field->space) : null;
+    if ($space instanceof Space) {
+        $all['place'] = t('Members of “{title}”', ['title' => $space->headline(50)]);
+        if ($space->limit() !== 'everyone') { unset($all['everyone']); }
+        if ($space->limit() === 'place') { unset($all['members'], $all['followers'], $all['friends']); }
+    }
+    return $all;
 };

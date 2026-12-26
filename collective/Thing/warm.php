@@ -14,7 +14,7 @@ namespace Collective;
 return function (array $things): array {
     if (! $things) { return $things; }
     $ids = $others = [];
-    foreach ($things as $thing) { $ids[] = $thing->id; array_push($others, $thing->person, $thing->place, $thing->circle, $thing->root, (int) $thing->shared); }
+    foreach ($things as $thing) { $ids[] = $thing->id; array_push($others, $thing->person, $thing->place, $thing->around, $thing->gate, $thing->circle, $thing->root, (int) $thing->shared); }
     $others = array_values(array_unique(array_filter($others)));
     Thing::many($others);
     Link::warm(Person::current()->id, array_values(array_unique(array_merge($ids, $others))));

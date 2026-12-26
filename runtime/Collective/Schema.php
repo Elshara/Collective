@@ -5,7 +5,7 @@
 final class Collective_Schema {
 
     /** Raise this whenever tables() changes, and describe the change in migrate(). */
-    const VERSION = 3;
+    const VERSION = 4;
 
     /**
      * Column types: id = automatic number, big = 64-bit integer, tiny = small integer, num = decimal number,
@@ -26,7 +26,9 @@ final class Collective_Schema {
             'thing' => array(
                 'columns' => array('id' => 'id', 'kind' => 'key(40)',
                         'person' => 'big', // who has made it
-                        'place' => 'big', // the space, album or collection it is in
+                        'place' => 'big', // the space, album, folder, person or other thing it is in
+                        'around' => 'big', // the space in which it is, however deep
+                        'gate' => 'big', // the thing that decides who may see this one; 0 if it decides itself
                         'parent' => 'big', 'root' => 'big', // what it answers, and where that conversation started
                         'circle' => 'big', // whose friends or followers may see it: the author of the root
                         'name' => 'name(190)', // its own address, such as "ada", "gardening" or "ada@other.example"
@@ -38,6 +40,7 @@ final class Collective_Schema {
                         'origin' => 'key(250)', // address of the original if it comes from another network
                         'data' => 'text', 'revision' => 'big'),
                 'indexes' => array('by_kind' => 'kind, state, published', 'by_person' => 'person, state, published', 'by_place' => 'place, state, published',
+                        'by_space' => 'around, state, published', 'by_gate' => 'gate',
                         'by_parent' => 'parent, state, published', 'by_root' => 'root', 'by_name' => 'name, kind', 'by_origin' => 'origin',
                         'by_date' => 'state, published', 'by_activity' => 'state, active', 'by_score' => 'state, score')),
             // A copy of the values by which things can be filtered and sorted

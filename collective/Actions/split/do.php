@@ -22,7 +22,9 @@ return function (array $things, array $values, Person $person, Outcome $outcome)
         $thing->parent = $first->id;
         $thing->save();
         Db::exec('UPDATE {thing} SET root = ? WHERE root = ?', [$first->id, $thing->id]);
+        foreach (Db::column('SELECT id FROM {thing} WHERE root = ?', [$first->id]) as $id) { Thing::known((int) $id)?->id && Thing::known((int) $id)->root = $first->id; }
     }
+    $first->spread();
     $first->liven();
     $old?->recount();
     $outcome->made = $first;

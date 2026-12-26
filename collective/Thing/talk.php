@@ -14,7 +14,7 @@ return function (Thing $thing): Html {
     $person = Person::current();
     if (! $thing->word()->replies || $thing->state === 'draft') { return Html::raw(''); }
     $sort = Input::text('sort') === 'best' || $thing->kind === 'question' && Input::text('sort') === '' ? 'best' : (Input::text('sort') === 'newest' ? 'newest' : 'oldest');
-    $view = new View(['kinds' => ['comment'], 'root' => $thing->id, 'answers' => true, 'sort' => $sort, 'display' => 'talk', 'size' => 100, 'bar' => false, 'id' => 'talk', 'title' => t('Comments'), 'states' => $person->may('approve', $thing) ? ['public', 'waiting'] : ['public']], ['page' => Input::number('page', 1)], $thing->url());
+    $view = new View(['kinds' => ['comment'], 'root' => $thing->id, 'answers' => true, 'sort' => $sort, 'display' => 'talk', 'size' => 100, 'bar' => false, 'id' => 'talk', 'title' => t('Comments'), 'states' => ['public', ...($person->may('approve', $thing) ? ['waiting'] : []), ...($thing->state === 'public' ? [] : ['away'])]], ['page' => Input::number('page', 1)], $thing->url());
     $mayAnswer = Action::fits(Actions::get('reply'), $thing, $person);
     return Html::section(['class' => 'card', 'id' => 'talk', 'aria-labelledby' => 'talk-title'],
         Html::div(['class' => 'row'], Html::h2($thing->replies ? Text::count($thing->replies, 'One comment', '{n} comments') : t('Comments'), ['id' => 'talk-title', 'class' => 'grow']),

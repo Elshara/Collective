@@ -2,30 +2,28 @@
 namespace Collective;
 
 /**
- * Adapts who may see a thing to where it is: an answer is seen by those who see what it answers, and what is in a closed
- * space is seen by its members only.
+ * Adapts a thing to where it is: who may see it, in which space it is, and whether it can be seen at all. See inherit.php.
  *
  *     $secret = make('space', ['title' => 'Secret', 'contents' => 'insiders']);
  *     $post = make('post', ['place' => $secret->id, 'audience' => 'everyone']);
- *     $post->audience  →  'place'
+ *     [$post->audience, $post->around === $secret->id]  →  ['place', true]
  *     $reply = make('comment', ['parent' => $post->id]);
  *     [$reply->audience, $reply->place === $secret->id, $reply->root === $post->id]  →  ['place', true, true]
  *     make('post', ['place' => $secret->id, 'audience' => 'me'])->audience  →  'me'
+ *     $folder = make('folder', ['place' => $post->id]); $inner = make('folder', ['place' => $folder->id]);
+ *     [$inner->audience, $inner->gate === $post->id, $inner->around === $secret->id]  →  ['place', true, true]
+ *     $folder->place = $inner->id; $folder->save()  →  throws
  */
 return function (Thing $thing): void {
-    $parent = $thing->parent ? Thing::get($thing->parent) : null;
-    if ($parent) {
-        $root = Thing::get($parent->root ?: $parent->id) ?? $parent;
-        $thing->root = $root->id;
-        $thing->place = $root->place;
-        $thing->circle = $root->circle ?: $root->person;
-        // A person's page can be seen by everyone who may see the person
-        if ($thing->audience !== 'me' || $thing->person !== $root->person) { $thing->audience = $root->audience; }
-        return;
+    if ($thing->parent && ($parent = Thing::get($thing->parent))) {
+        $above = Thing::get($parent->root ?: $parent->id) ?? $parent;
+        $thing->root = $above->id;
+        $thing->place = $above->place;
+    } else {
+        $above = $thing->place ? Thing::get($thing->place) : null;
+        // What is in nothing else is on the page of its author
+        if ($thing->place && ! $above || $above instanceof Person && $above->id === $thing->person) { $thing->place = 0; $above = null; }
+        if ($above && $thing->id && ($above->id === $thing->id || isset($above->above()[$thing->id]))) { throw new Problem(t('Something cannot be in itself.'), 'place'); }
     }
-    $thing->circle = $thing->person;
-    $place = $thing->place ? Thing::get($thing->place) : null;
-    if ($place && $place->contents === 'insiders' && in_array($thing->audience, ['everyone', 'members', 'followers', 'friends'], true)) { $thing->audience = 'place'; }
-    if ($place && $place->contents === 'members' && $thing->audience === 'everyone') { $thing->audience = 'members'; }
-    if (! $place && $thing->audience === 'place') { $thing->audience = 'members'; }
+    foreach (Thing::inherit($thing->row(), $above?->row()) as $name => $value) { $thing->$name = $value; }
 };

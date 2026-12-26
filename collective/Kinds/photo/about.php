@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Photo', 'plural' => 'Photos', 'icon' => 'image', 'address' => 'photos', 'order' => 3, 'display' => 'gallery', 'schema' => 'ImageObject', 'activity' => 'Image', 'many' => 'image',
+return ['title' => 'Photo', 'plural' => 'Photos', 'icon' => 'image', 'address' => 'photos', 'order' => 3, 'display' => 'gallery', 'isPart' => true, 'schema' => 'ImageObject', 'activity' => 'Image', 'many' => 'image',
     'fields' => [
         'image' => ['type' => 'picture', 'title' => 'Photo', 'required' => true, 'show' => 'head', 'order' => 0, 'main' => true],
         'text' => ['title' => 'Description', 'size' => 'small'],

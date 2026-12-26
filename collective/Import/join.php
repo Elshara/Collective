@@ -33,7 +33,7 @@ return function (Import $import, float $end): bool {
                     $thing = $import->earlier((string) $id);
                     if (! $thing || $thing->came !== $import->id) { continue; }
                     if ($holder->word()->collects_links) { Link::add($holder->id, 'holds', $thing->id, '', $n + 1); }
-                    elseif (in_array($thing->kind, (array) $holder->word()->holds, true) && $thing->place !== $holder->id) { $thing->place = $holder->id; $thing->position = $n + 1; $thing->save(); }
+                    elseif ($holder->takes($thing->kind) && $thing->place !== $holder->id) { $thing->place = $holder->id; $thing->position = $n + 1; if ($thing->audience === $holder->audience) { $thing->audience = ''; } $thing->save(); }
                 }
                 if ($holder) { $import->touched[$holder->id] = true; }
             }

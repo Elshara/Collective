@@ -15,7 +15,7 @@ return function (Word $action, ?Thing $thing = null, ?Person $person = null): bo
     if (! $thing) { return $person->may($action->name); }
     $kinds = (array) $action->kinds;
     if (! in_array($thing->kind, $kinds, true) && ! in_array($thing->word()->group, $kinds, true) && ! in_array('*', $kinds, true)) { return false; }
-    if (! in_array($thing->state, (array) ($action->states ?? ['public', 'draft', 'waiting', 'scheduled', 'hidden']), true)) { return false; }
+    if (! in_array($thing->state, (array) ($action->states ?? ['public', 'draft', 'waiting', 'scheduled', 'hidden', 'away']), true)) { return false; }
     if ($action->where && ! Condition::all((array) $action->where, Thing::reader($thing))) { return false; }
     // A button that somebody has made is for the things of this person, or for the space in which it is
     if ($action->thing && ! $action->isShared) {

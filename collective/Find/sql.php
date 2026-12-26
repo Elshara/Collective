@@ -6,8 +6,12 @@ namespace Collective;
  *
  *     [$joins, $where, $values] = Find::kind('photo', ['where' => [['taken', 'after', '2026-01-01']]], Person::guest())->sql();
  *     [str_contains($where, 't.kind = ?'), in_array('photo', $values), str_contains($where, 'v.number > ?')]  →  [true, true, true]
- *     $album = make('album'); $a = make('photo', ['place' => $album->id]); $b = make('photo');
+ *     $album = make('album'); $a = make('photo', ['place' => $album->id]); $b = make('photo'); $inner = make('album', ['place' => $album->id]); $c = make('photo', ['place' => $inner->id]);
  *     array_keys(Find::kind(['photo', 'album'], ['loose' => true])->things())  →  [$b->id, $album->id]
+ *     Find::kind('photo', ['place' => $album->id])->ids()  →  [$a->id]
+ *     Find::kind('photo', ['place' => $album->id, 'deep' => true])->ids()  →  [$c->id, $a->id]
+ *     $project = make('project'); $news = make('post', ['place' => $project->id]);
+ *     Find::kind(['post', 'project'], ['loose' => true])->ids()  →  [$news->id, $project->id]
  */
 return function (Find $find): array {
     $view = $find->view;
@@ -26,9 +30,17 @@ return function (Find $find): array {
     if (! empty($view['place'])) {
         $place = (int) $view['place'];
         if (empty($view['deep'])) { $add('t.place = ?', [$place]); }
-        else { $add('(t.place = ? OR t.place IN (SELECT id FROM {thing} WHERE place = ?))', [$place, $place]); }
+        elseif (($holder = Thing::get($place)) instanceof Space) { in_array('space', $kinds, true) ? $add('(t.around = ? AND t.id <> ? OR t.place = ?)', [$place, $place, $place]) : $add('t.around = ?', [$place]); }
+        else { $holders = [$place, ...($holder ? $holder->holders() : [])]; $add('t.place IN (' . Db::marks($holders) . ')', $holders); }
     }
-    if (! empty($view['loose']) && ($holders = array_keys(array_filter(Kinds::all(), static fn ($kind) => (bool) $kind->holds)))) { $add('(t.place = 0 OR NOT EXISTS (SELECT 1 FROM {thing} h WHERE h.id = t.place AND h.kind IN (' . Db::marks($holders) . ')))', $holders); }
+    // The page of a person: what this person has made, and what others have put there
+    $wall = (int) ($view['wall'] ?? 0);
+    if ($wall) { $add('(t.person = ? OR t.place = ?)', [$wall, $wall]); }
+    // What stands on its own: not the photos in an album, nor the album that is attached to a post
+    if (! empty($view['loose'])) {
+        $parts = array_keys(array_filter(Kinds::all(), static fn ($kind) => $kind->isPart || $kind->attaches || $kind->places)) ?: [''];
+        $add('(t.place = 0 OR t.place = t.around OR t.kind NOT IN (' . Db::marks($parts) . ')' . ($wall ? ' OR t.place = ?' : '') . ')', $wall ? [...$parts, $wall] : $parts);
+    }
     if (trim((string) ($view['words'] ?? '')) !== '') { [$sql, $more] = Find::words((string) $view['words']); $add($sql, $more); }
     foreach ((array) ($view['where'] ?? []) as $condition) { if ([$sql, $more] = $find->condition((array) $condition)) { $add($sql, $more); } }
     return [! empty($view['words']) ? 'LEFT JOIN {thing_search} s ON s.thing = t.id' : '', implode(' AND ', $where), $values];

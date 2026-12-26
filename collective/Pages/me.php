@@ -9,7 +9,7 @@ return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'who' => 
     $path = '/me' . ($tab === '' ? '' : "?tab=$tab");
     $chosen = array_diff_key($page->query, ['tab' => 0]);
     if ($tab === 'history') { return Html::section(['class' => 'card'], History::show(History::of(['person' => $person->id], 100, 100 * (max(1, (int) ($page->query['page'] ?? 1)) - 1)), true, true)); }
-    $all = ['public', 'draft', 'scheduled', 'waiting', 'hidden', 'deleted'];
+    $all = ['public', 'draft', 'scheduled', 'waiting', 'hidden', 'away', 'deleted'];
     $views = [
         '' => ['person' => $person->id, 'states' => $all, 'display' => 'table', 'bulk' => true, 'columns' => ['title', 'state', 'published', 'views', 'reactions', 'replies', 'menu']],
         'saved' => ['where' => [['id', 'have', 'saves']], 'display' => 'list', 'bulk' => false, 'empty' => 'You have not saved anything yet.'], 'liked' => ['where' => [['id', 'have', 'likes']], 'display' => 'list', 'empty' => 'You have not liked anything yet.'],

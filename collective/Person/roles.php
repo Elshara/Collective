@@ -13,7 +13,7 @@ namespace Collective;
  *     in_array('friend', ben()->roles($post))  →  false
  */
 return function (Person $person, ?Thing $about = null): array {
-    $key = $person->id . '/' . ($about ? "$about->person $about->place $about->circle " . ($about->id ?: 'new ' . spl_object_id($about)) : '');
+    $key = $person->id . '/' . ($about ? "$about->person $about->place $about->circle $about->gate $about->parent " . ($about->id ?: 'new ' . spl_object_id($about)) : '');
     if ($known = Person::rememberedRoles($key)) { return $known; }
     $roles = $person->rank();
     foreach ((array) $person->groups as $name) { if (Roles::exists($name)) { $roles[] = $name; } }

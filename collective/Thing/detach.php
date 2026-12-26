@@ -11,13 +11,13 @@ namespace Collective;
 return function (Thing $thing): Thing {
     $root = Thing::get($thing->root);
     $thing->parent = $thing->root = 0;
-    $thing->save();
     // Everything below it, level by level
     for ($ids = [$thing->id], $n = 0; $ids && $n < 50; $n++) {
         $ids = array_map('intval', Db::column('SELECT id FROM {thing} WHERE parent IN (' . Db::marks($ids) . ')', $ids));
-        if ($ids) { Db::exec('UPDATE {thing} SET root = ?, circle = ? WHERE id IN (' . Db::marks($ids) . ')', array_merge([$thing->id, $thing->circle], $ids)); }
-        foreach ($ids as $id) { Thing::known($id, false); }
+        if ($ids) { Db::exec('UPDATE {thing} SET root = ? WHERE id IN (' . Db::marks($ids) . ')', array_merge([$thing->id], $ids)); }
+        foreach ($ids as $id) { if ($known = Thing::known($id)) { $known->root = $thing->id; } }
     }
+    $thing->save()->spread();
     $root?->recount();
     return $thing->recount();
 };

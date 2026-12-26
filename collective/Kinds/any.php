@@ -5,7 +5,7 @@ return ['title' => 'Thing', 'plural' => 'Things', 'icon' => 'box', 'address' => 
         'title' => ['type' => 'line', 'title' => 'Title', 'most' => 250, 'column' => true, 'show' => 'none', 'order' => 1],
         'text' => ['type' => 'rich', 'title' => 'Text', 'column' => true, 'show' => 'body', 'order' => 20],
         'tags' => ['type' => 'tags', 'title' => 'Tags', 'show' => 'tags', 'help' => 'Words by which others find it, separated by commas', 'order' => 80],
-        'audience' => ['type' => 'audience', 'title' => 'Who can see it?', 'column' => true, 'show' => 'none', 'order' => 90, 'default' => 'everyone'],
+        'audience' => ['type' => 'audience', 'title' => 'Who can see it?', 'column' => true, 'show' => 'none', 'order' => 90],
         'place' => ['type' => 'place', 'title' => 'Where?', 'column' => true, 'show' => 'none', 'order' => 91, 'group' => 'More'],
         'pinned' => ['type' => 'yes', 'title' => 'Pinned', 'auto' => true, 'filter' => true],
         'locked' => ['type' => 'yes', 'title' => 'Closed', 'auto' => true, 'filter' => true],

@@ -45,6 +45,8 @@ jobs:
         run: php test/words.php
       - name: Moving a network, on SQLite
         run: php test/move.php
+      - name: Who sees what, on SQLite
+        run: php test/rights.php && php test/rights.php --seed=${{ github.run_number }}
       - name: Examples on MariaDB
         run: php test/words.php
         env:
@@ -53,6 +55,12 @@ jobs:
           TEST_PASSWORD: sitepw
       - name: Moving a network, on MariaDB
         run: php test/move.php
+        env:
+          TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=site;charset=utf8mb4
+          TEST_USER: site
+          TEST_PASSWORD: sitepw
+      - name: Who sees what, on MariaDB
+        run: php test/rights.php --rounds=4
         env:
           TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=site;charset=utf8mb4
           TEST_USER: site

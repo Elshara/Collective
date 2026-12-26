@@ -17,7 +17,7 @@ return function (Find $find): array {
     $me = $person->id;
     $rank = $person->rank();
     $isModerator = in_array('moderator', $rank, true);
-    $states = array_values(array_intersect((array) ($find->view['states'] ?? ['public']), ['public', 'draft', 'waiting', 'scheduled', 'hidden', 'deleted']));
+    $states = array_values(array_intersect((array) ($find->view['states'] ?? ['public']), Thing::STATES));
     if (! $states) { $states = ['public']; }
     if ($states !== ['public'] && ! $me) { $states = ['public']; }
     $now = time();
@@ -26,45 +26,58 @@ return function (Find $find): array {
     $guided = static fn () => array_map('intval', array_merge(Db::column('SELECT target FROM {link} WHERE source = ? AND relation = \'member\' AND value IN (\'guide\', \'host\')', [$me]), Db::column('SELECT id FROM {thing} WHERE person = ? AND kind = \'space\'', [$me])));
     // What is not public is seen by its author, and by those who look after the network or the space
     $guide = $me && ! $isModerator ? $guided() : [];
-    // Spaces that the person looks after, with everything that is in them or in their albums
-    $within = $guide ? '(t.place IN (' . Db::marks($guide) . ') OR t.id IN (' . Db::marks($guide) . ') OR t.place IN (SELECT id FROM {thing} WHERE place IN (' . Db::marks($guide) . ')))' : '';
-    $withinValues = array_merge($guide, $guide, $guide);
+    // Spaces that the person looks after, with everything that is in them, however deep
+    $within = $guide ? 't.around IN (' . Db::marks($guide) . ')' : '';
     if ($states !== ['public']) {
-        $keepers = ['t.person = ?', '(t.state = \'public\' AND t.published <= ?)'];
-        array_push($values, $me, $now);
-        if ($isModerator) { $keepers[] = 't.state IN (\'waiting\', \'hidden\', \'scheduled\', \'deleted\')'; }
-        elseif ($guide) { $keepers[] = "(t.state IN ('waiting', 'hidden', 'scheduled', 'deleted') AND $within)"; array_push($values, ...$withinValues); }
+        $written = '(SELECT target FROM {link} WHERE source = ? AND relation = \'writes\')';
+        $keepers = ['t.person = ?', '(t.state = \'public\' AND t.published <= ?)', "(t.state IN ('draft', 'waiting', 'scheduled', 'away') AND t.id IN $written)"];
+        array_push($values, $me, $now, $me);
+        if (in_array('away', $states, true)) { $keepers[] = "(t.state = 'away' AND (t.gate IN (SELECT id FROM {thing} WHERE person = ?) OR t.gate IN $written))"; array_push($values, $me, $me); }
+        if ($isModerator) { $keepers[] = 't.state IN (\'waiting\', \'hidden\', \'scheduled\', \'deleted\', \'away\')'; }
+        elseif ($guide) { $keepers[] = "(t.state IN ('waiting', 'hidden', 'scheduled', 'deleted', 'away') AND $within)"; array_push($values, ...$guide); }
         $where[] = '(' . implode(' OR ', $keepers) . ')';
     } else { $where[] = $me ? '(t.published <= ? OR t.person = ?)' : 't.published <= ?'; $values[] = $now; if ($me) { $values[] = $me; } }
     $audience = ['t.audience = \'everyone\''];
     if ($me) {
-        $audience[] = 't.person = ?'; $values[] = $me;
-        if ($person->origin === '') { $audience[] = 't.audience = \'members\''; }
-        if ($isModerator) { $audience[] = 't.audience IN (\'followers\', \'friends\', \'place\', \'buyers\')'; }
+        $add = static function (string $sql, array $more) use (&$audience, &$values): void { $audience[] = $sql; array_push($values, ...$more); };
+        $linked = static fn (string $relation) => "(SELECT target FROM {link} WHERE source = ? AND relation = '$relation')";
+        $add('t.person = ?', [$me]);
+        if ($person->origin === '') { $add('t.audience = \'members\'', []); }
+        if ($isModerator) { $add('t.audience IN (\'followers\', \'friends\', \'place\', \'buyers\')', []); }
         else {
-            if ($guide) { $audience[] = "(t.audience IN ('followers', 'friends', 'place', 'buyers') AND $within)"; array_push($values, ...$withinValues); }
-            $audience[] = '(t.audience IN (\'followers\', \'friends\') AND t.circle = ?)'; $values[] = $me;
-            $audience[] = '(t.audience IN (\'followers\', \'friends\') AND t.circle IN (SELECT a.target FROM {link} a JOIN {link} b ON b.source = a.target AND b.target = a.source AND b.relation = \'follows\' WHERE a.source = ? AND a.relation = \'follows\'))'; $values[] = $me;
-            $audience[] = '(t.audience = \'followers\' AND t.circle IN (SELECT target FROM {link} WHERE source = ? AND relation = \'follows\'))'; $values[] = $me;
-            $inside = '(SELECT target FROM {link} WHERE source = ? AND relation = \'member\')';
-            $audience[] = "(t.audience = 'place' AND (t.place IN $inside OR t.id IN $inside OR t.place IN (SELECT id FROM {thing} WHERE place IN $inside OR person = ?)))"; array_push($values, $me, $me, $me, $me);
-            $audience[] = '(t.audience = \'buyers\' AND (CASE WHEN t.root = 0 THEN t.id ELSE t.root END IN (SELECT target FROM {link} WHERE source = ? AND relation = \'bought\') OR t.place IN (SELECT target FROM {link} WHERE source = ? AND relation = \'bought\') OR t.circle IN (SELECT target FROM {link} WHERE source = ? AND relation = \'supports\')))'; array_push($values, $me, $me, $me);
+            if ($guide) { $add("(t.audience IN ('followers', 'friends', 'place', 'buyers') AND $within)", $guide); }
+            $add('(t.audience IN (\'followers\', \'friends\') AND t.circle = ?)', [$me]);
+            $add('(t.audience IN (\'followers\', \'friends\') AND t.circle IN (SELECT a.target FROM {link} a JOIN {link} b ON b.source = a.target AND b.target = a.source AND b.relation = \'follows\' WHERE a.source = ? AND a.relation = \'follows\'))', [$me]);
+            $add('(t.audience = \'followers\' AND t.circle IN ' . $linked('follows') . ')', [$me]);
+            // A space in a space can be found by the members of both
+            $add('(t.audience = \'place\' AND (t.around IN ' . $linked('member') . ' OR t.around = t.id AND t.place IN ' . $linked('member') . '))', [$me, $me]);
+            // Bought is the thing itself, what decides about it, or what one of these is in: a course, for the files of a lesson
+            $bought = $linked('bought');
+            $add("(t.audience = 'buyers' AND (t.id IN $bought OR t.place IN $bought OR t.gate IN $bought OR t.gate IN (SELECT id FROM {thing} WHERE place IN $bought) OR t.circle IN " . $linked('supports') . '))', [$me, $me, $me, $me, $me]);
         }
-        $audience[] = '(t.audience IN (\'people\', \'me\') AND CASE WHEN t.root = 0 THEN t.id ELSE t.root END IN (SELECT source FROM {link} WHERE target = ? AND relation = \'invites\'))'; $values[] = $me;
+        $invited = '(SELECT source FROM {link} WHERE target = ? AND relation = \'invites\')';
+        $add("(t.audience IN ('people', 'me') AND (t.id IN $invited OR t.gate IN $invited))", [$me, $me]);
+        $add('t.id IN ' . $linked('writes'), [$me]);
     }
     $where[] = '(' . implode(' OR ', $audience) . ')';
     if ($me && ! $isModerator) {
-        $where[] = 't.person NOT IN (SELECT source FROM {link} WHERE target = ? AND relation = \'blocks\')'; $values[] = $me;
-        $where[] = 't.person NOT IN (SELECT target FROM {link} WHERE source = ? AND relation = \'blocks\')'; $values[] = $me;
+        // Neither what they have made, nor what others have said about it or put into it. Guides see everything in their spaces
+        $enemies = array_values(array_unique(array_map('intval', array_merge(Db::column('SELECT source FROM {link} WHERE target = ? AND relation = \'blocks\'', [$me]), Db::column('SELECT target FROM {link} WHERE source = ? AND relation = \'blocks\'', [$me])))));
+        if ($enemies) {
+            $marks = Db::marks($enemies);
+            $where[] = "(t.person = ? OR t.person NOT IN ($marks) AND t.circle NOT IN ($marks)" . ($guide ? " OR $within" : '') . ')';
+            array_push($values, $me, ...$enemies, ...$enemies, ...$guide);
+        }
     }
     if ($me && empty($find->view['muted'])) { $where[] = 't.person NOT IN (SELECT target FROM {link} WHERE source = ? AND relation = \'mutes\')'; $values[] = $me; }
     if (! $isModerator) {
         $role = end($rank);
         foreach (Rule::all()[$role]['see'] ?? [] as $kind => $verdict) {
             if ($verdict !== 'never') { continue; }
-            $where[] = '(' . ($kind === '*' ? '' : 't.kind <> ? OR ') . 't.person = ?' . ($guide ? " OR $within" : '') . ')';
-            if ($kind !== '*') { $values[] = $kind; }
-            array_push($values, $me ?: -1, ...$withinValues);
+            // Whoever may not see articles does not see what others say about one, or what is in it
+            $where[] = '(' . ($kind === '*' ? '' : 't.kind <> ? AND NOT EXISTS (SELECT 1 FROM {thing} h WHERE h.id IN (t.gate, t.root, t.place) AND h.kind = ?) OR ') . 't.person = ?' . ($guide ? " OR $within" : '') . ')';
+            if ($kind !== '*') { array_push($values, $kind, $kind); }
+            array_push($values, $me ?: -1, ...$guide);
         }
     }
     return [implode(' AND ', $where), $values];

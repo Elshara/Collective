@@ -9,25 +9,48 @@ namespace Collective;
  *     Link::add(ada()->id, 'follows', ben()->id); Link::add(ben()->id, 'follows', ada()->id);
  *     ben()->sees($post)  →  true
  *     $draft = make('post', ['state' => 'draft'], ada());
- *     [ada()->sees($draft), olivia()->sees($draft)]  →  [true, false]
+ *     [ada()->sees($draft), ben()->sees($draft), olivia()->sees($draft)]  →  [true, false, false]
+ *     Link::add(ben()->id, 'writes', $draft->id);
+ *     ben()->sees($draft)  →  true
  *     $waiting = make('post', ['state' => 'waiting'], ada());
  *     [ben()->sees($waiting), cora()->sees($waiting)]  →  [false, true]
+ *     $album = make('album', ['state' => 'draft'], ada()); $photo = make('photo', ['place' => $album->id], ben());
+ *     [$photo->state, ada()->sees($photo), ben()->sees($photo), Person::guest()->sees($photo)]  →  ['away', true, true, false]
  */
 return function (Person $person, Thing $thing): bool {
     if ($person->id && $thing->person === $person->id) { return true; }
     $roles = $person->roles($thing);
     $isKeeper = (bool) array_intersect(['moderator', 'guide', 'host'], $roles);
-    if (in_array($thing->audience, ['me', 'people'], true) && ! in_array('invited', $roles, true)) { return false; }
-    if ($thing->state === 'public' ? $thing->published > time() : ! in_array($thing->state, ['waiting', 'hidden', 'deleted', 'scheduled'], true)) { return false; }
-    if ($thing->state !== 'public' && ! $isKeeper) { return false; }
-    if (! $isKeeper && Rule::says('never', array_diff($roles, array_slice($person->rank(), 0, -1)), 'see', $thing->kind)) { return false; }
-    if ($person->id && (Link::exists($thing->person, 'blocks', $person->id) || Link::exists($person->id, 'blocks', $thing->person)) && ! $isKeeper) { return false; }
+    $isCoauthor = in_array('coauthor', $roles, true);
+    if (in_array($thing->audience, ['me', 'people'], true) && ! $isCoauthor && ! in_array('invited', $roles, true)) { return false; }
+    if ($thing->state === 'public' && $thing->published > time()) { return false; }
+    if ($thing->state !== 'public') {
+        $isKnown = match ($thing->state) {
+            'hidden', 'deleted' => $isKeeper,
+            'waiting', 'scheduled' => $isKeeper || $isCoauthor,
+            'draft' => $isCoauthor,
+            // What it is in cannot be seen at the moment: those who write that see it all the same
+            'away' => $isKeeper || $isCoauthor || $person->id && $thing->gate && (Thing::get($thing->gate)?->person === $person->id || Link::exists($person->id, 'writes', $thing->gate)),
+            default => false,
+        };
+        if (! $isKnown) { return false; }
+    }
+    if (! $isKeeper && Rule::all()) {
+        // Whoever may not see articles does not see what others say about one, or what is in it
+        $strict = array_diff($roles, array_slice($person->rank(), 0, -1));
+        $kinds = [$thing->kind, ...array_map(static fn ($id) => (string) Thing::get($id)?->kind, array_unique(array_filter([$thing->gate, $thing->root, $thing->place])))];
+        foreach (array_unique($kinds) as $kind) { if (Rule::says('never', $strict, 'see', $kind)) { return false; } }
+    }
+    // Neither what somebody has made who blocks them, nor what others have said about it or put into it
+    foreach ($person->id && ! $isKeeper ? array_unique([$thing->person, $thing->circle ?: $thing->person]) : [] as $other) { if ($other !== $person->id && (Link::exists($other, 'blocks', $person->id) || Link::exists($person->id, 'blocks', $other))) { return false; } }
+    if ($isCoauthor) { return true; }
     return match ($thing->audience) {
-        'everyone', 'people', 'me' => true,
+        '', 'everyone', 'people', 'me' => true,
         'members' => $person->id > 0 && $person->origin === '',
         'followers' => $isKeeper || (bool) array_intersect(['circle_follower', 'circle_friend'], $roles),
         'friends' => $isKeeper || in_array('circle_friend', $roles, true),
-        'place' => $isKeeper || in_array('insider', $roles, true),
+        // A space in a space can be found by the members of both
+        'place' => $isKeeper || in_array('insider', $roles, true) || $thing instanceof Space && $thing->place && $person->id && Link::exists($person->id, 'member', $thing->place),
         'buyers' => $isKeeper || in_array('buyer', $roles, true),
         default => false,
     };

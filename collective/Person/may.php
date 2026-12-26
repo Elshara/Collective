@@ -31,7 +31,7 @@ return function (Person $person, string $action, Thing|string|null $about = null
     // A rule against "members" does not bind moderators: what counts is the highest of the general roles
     $strict = array_diff($roles, array_slice($person->rank(), 0, -1));
     if (Rule::says('never', $strict, $action, $kind)) { return false; }
-    $place = $thing ? ($thing instanceof Space ? $thing : ($thing->place ? Thing::get($thing->place) : null)) : null;
+    $place = Space::around($thing);
     if ($place && ! in_array('administrator', $roles, true) && Rule::says('never', $strict, $action, $kind, (array) $place->rules)) { return false; }
     if ($word->choice && $thing && ! $person->allowed($action, $thing, $roles)) { return false; }
     if ($place && ! $word->isNetwork && Rule::says('allow', $roles, $action, $kind, (array) $place->rules)) { return true; }

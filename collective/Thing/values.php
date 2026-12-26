@@ -15,5 +15,6 @@ return function (Thing $thing): array {
         if (isset($thing->sources[$name])) { $value = ['html' => (string) $value, 'format' => $thing->sources[$name][0], 'source' => $thing->sources[$name][1]]; }
         $values[$name] = $value;
     }
+    if ($thing->gate && isset($values['audience'])) { $values['audience'] = ''; } // nobody has chosen it for this one
     return $values;
 };

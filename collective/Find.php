@@ -9,8 +9,9 @@ namespace Collective;
  *     kinds     kinds of things, or empty for all kinds of content
  *     words     search words
  *     where     conditions, see Condition
- *     place     number of a space or album; with "deep", also what is in its albums
- *     loose     leaves out what is in an album or a course; the album itself is found
+ *     place     number of the thing in which they are; with "deep", also what is in its albums, folders and so on
+ *     loose     leaves out what is only a part of something: photos in an album, an album attached to a post
+ *     wall      number of a person: what this person has made, and what others have put on their page
  *     person    number of the author
  *     parent    number of what is answered; without it, answers are left out unless "answers" is set
  *     states    states of the things, only for those who look after them

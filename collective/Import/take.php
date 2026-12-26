@@ -52,7 +52,7 @@ return function (Import $import, array $record): string {
         return 'left';
     }
     $holder = ! empty($record['inside']) ? $import->earlier((string) $record['inside']) : null;
-    if ($holder && ! in_array($kind, (array) $holder->word()->holds, true)) { $holder = null; }
+    if ($holder && ! $holder->takes($kind)) { $holder = null; }
     $place = $holder ?? ($parent || $kind === 'space' ? null : $import->where($record));
     if ($place) { $thing->place = $place->id; }
     elseif (! $parent && ! empty($record['place']) && ($options['spaces'] ?? 'tags') === 'tags') { $thing->tags = array_values(array_unique([...(array) $thing->tags, mb_substr(Input::clean((string) (is_array($record['place']) ? $record['place']['title'] ?? '' : $record['place'])), 0, 100)])); }
@@ -71,7 +71,8 @@ return function (Import $import, array $record): string {
     $wish = ($options['audience'] ?? '') ?: 'everyone';
     // What only some could see before does not become public by accident
     if ($wish === 'everyone' && ($was = (string) ($record['audience'] ?? 'everyone')) !== 'everyone') { $wish = in_array($was, ['members', 'followers', 'friends', 'people', 'buyers', 'me'], true) || $was === 'place' && $thing->place ? $was : 'me'; }
-    $thing->audience = $wish;
+    // What the same people can see as the album around it follows that album from now on
+    $thing->audience = $holder && $holder->audience === $wish ? '' : $wish;
     $state = (string) ($record['state'] ?? 'public');
     $thing->state = $state === 'draft' || ! empty($options['drafts']) ? 'draft' : ($thing->published > time() ? 'scheduled' : 'public');
     // What moderators have hidden, or have not looked at yet, stays with them; for others it is a draft
