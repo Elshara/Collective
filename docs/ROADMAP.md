@@ -547,7 +547,8 @@ What holds for all of them:
 
 ### Numbers that explain themselves (56)
 
-A figure is an idea like any other. It can be attached to whatever it is about: a post, a person, a space, a list, a
+A figure is an idea like any other, and it never hangs in the air: it belongs to a subject, an object, an action, an
+interaction or a list of them, or it is one of these itself. It can be attached to whatever it is about: a post, a person, a space, a list, a
 field, an action, a setting, a live room, another figure. Or it stands on its own and is where something begins:
 somebody puts up one number, and others build a question, a goal, a comparison or a whole project around it. The
 measures, formulas and filters that lists use already are the ground for it; the rest is 🧭.
