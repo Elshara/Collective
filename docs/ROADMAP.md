@@ -545,6 +545,49 @@ What holds for all of them:
 * **People make their own.** A display is a template as well: fields in an arrangement, repeated for each idea. It gets a
   name, can be passed on, and others build on it.
 
+### Numbers that explain themselves (56)
+
+A figure is an idea like any other. It can be attached to whatever it is about: a post, a person, a space, a list, a
+field, an action, a setting, a live room, another figure. Or it stands on its own and is where something begins:
+somebody puts up one number, and others build a question, a goal, a comparison or a whole project around it. The
+measures, formulas and filters that lists use already are the ground for it; the rest is 🧭.
+
+**What can be counted:** everything that is here and everything that happens: ideas, people, answers, fields, words,
+connections, actions, time. What people enter themselves: rain, pages read, kilometres. What comes from a form, a table,
+a file, a feed, an instrument, another network. And what follows from other figures. As a number, sum, average, middle,
+share, growth, rank, spread, the most frequent, the first and the last, a row without a gap, an outlook.
+
+**Every figure says more than its number:**
+
+| | |
+|---|---|
+| **A sentence** | "42 people have filled in this blank since Monday, 12 more than in the week before." It is made of the same blanks from which the figure is built: how many ___ have ___ since ___, divided by ___. Whoever changes a blank has changed the figure |
+| **What it counts** | what is in and what is left out, since when, from how many cases, how fresh it is, where it comes from, and the list of everything behind it, as far as one may see it |
+| **Why it is where it is** | which part has added how much: kinds, tags, places, days, ways by which people have come; and what else happened at that time. What has been counted is told apart from what is only likely, and from what nobody knows. With too few cases it says that they are too few |
+| **What would move it** | the actions that change it, right there as buttons; and for goals and formulas a try: "what if" |
+| **How to change what it means** | what is counted, how much each part weighs, the period, the limits, the name. The old meaning stays beside the new one, with the day of the change, so that nobody compares what cannot be compared |
+
+**What one can do with it:** set a goal, a limit or a day; be told when it gets there; let it start an automation (22);
+show something only above a number; sort by it; put several next to each other; pass it on, embed it, take it along.
+
+**How it appears:** inside a sentence, as a tile, as one of the displays above, or as a page of figures that everybody
+arranges as they like. Each one can be read as a table and as text ("rises until Thursday, highest there with 42, then
+falls"), and a line can be listened to as a melody.
+
+**What can be set**, for the network, a role, a space, a kind, one figure or a part of it:
+
+| | |
+|---|---|
+| **Who may** | see the number, the list behind it, the reasons; attach it, change it, copy it, record it, embed it, export it; make new ones, and about what |
+| **Who is counted** | everybody decides whether they are, and how exactly. No figure says something about a single person by accident: where there are only a few, it says "a few" |
+| **How exact** | to the last one, rounded, in words, or only the direction |
+| **How often and how long** | at once, every hour, every day; how long single steps are kept before only the sums remain |
+| **How loud** | shown to all, to oneself, only when asked for, or not at all: everybody can switch off numbers for themselves |
+
+There are ready ones to begin with: my month, how our space is doing, which questions still wait for an answer, what
+people look for and do not find, where visitors come from. What will not come: figures about people of which they do not
+know, rankings of people who have not agreed to them, and counting services from outside.
+
 ## 4. Finding contents and people
 
 | | |
@@ -781,7 +824,7 @@ Looking after a network should become a formality. So the network looks at itsel
 5. The builder: modules, areas, parts, the same questions for everything new, the panel "how it is found", and the query
    builder as its source of data
 6. Files of any kind, and modes for code
-7. Queue, automations, API and webhooks
+7. Queue, automations, API and webhooks; numbers that explain themselves
 8. Fediverse and other networks
 9. Versions, working together, going live, forums, wikis, stages, guides; undertakings, rounds, deciding together,
    neighbours

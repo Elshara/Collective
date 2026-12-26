@@ -56,6 +56,8 @@ There are two editions in this repository:
 * **The builder:** every feature is a module, and one editor changes them all, by hand or by saying what is wanted
 * **Many more ways to show a list:** magazine pages, maps, mind maps, project plans, shelves, charts and others, each of
   which can be heard as well as seen
+* **Numbers that explain themselves:** attached to anything, or the beginning of something new; each says what it counts,
+  why it is where it is, and how to change it
 * **Going live:** picture, sound, screens, files and words at the same time, as far as the host can do it. Everybody has a
   say in what others see, what is recorded and what is kept; how something came about can be played back, step by step
 * Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money, an
