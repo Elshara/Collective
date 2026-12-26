@@ -20,6 +20,6 @@ return function (Outcome $outcome): array {
         if (in_array($thing->kind, ['person', 'space'], true)) { $answer['parts']["[data-together=\"$id\"]"] = (string) $thing->together(); }
     }
     $answer['parts'] = array_filter($answer['parts'], static fn ($html) => $html !== '');
-    if ($outcome->made && $outcome->made->id && $person->sees($outcome->made)) { $answer['shown'] = (string) ($outcome->made->kind === 'comment' ? Html::li(Thing::comment($outcome->made)) : ($outcome->made->kind === 'message' ? Html::li(Chat::bubble($outcome->made)) : (in_array($outcome->made->word()->group, ['content', 'moment'], true) ? $outcome->made->card() : ''))); }
+    if ($outcome->made && $outcome->made->id && in_array($outcome->made->state, ['public', 'waiting'], true) && $person->sees($outcome->made)) { $answer['shown'] = (string) ($outcome->made->kind === 'comment' ? Html::li(Thing::comment($outcome->made)) : ($outcome->made->kind === 'message' ? Html::li(Chat::bubble($outcome->made)) : (in_array($outcome->made->word()->group, ['content', 'moment'], true) ? $outcome->made->card() : ''))); }
     return $answer;
 };

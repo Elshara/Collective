@@ -8,12 +8,13 @@ namespace Collective;
  *     Markup::pasted('<b style="font-weight:normal" id="docs-internal-guid-1"><p style="color:#000"><span style="font-weight:700;font-family:Arial">Hello</span> you</p></b>')  →  '<p><strong>Hello</strong> you</p>'
  *     Markup::pasted('<p class=MsoListParagraph style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">·<span> </span></span>one</p><p class=MsoListParagraph style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">·</span>two</p>')  →  '<ul><li>one</li><li>two</li></ul>'
  *     Markup::pasted('<div>one</div><div><br></div><div style="text-align:center">two</div>')  →  '<p>one</p><p style="text-align:center">two</p>'
+ *     Markup::pasted('<style>p{}</style><p>a</p><script>alert(1)</script>')  →  '<p>a</p>'
  *     Markup::pasted('<p style="color:red">x</p>', true)  →  '<p style="color:red">x</p>'
  */
 return function (string $html, bool $isExact = false): string {
     // Only the part that was marked, without the remarks and the parts for Office alone
     if (preg_match('/<!--StartFragment-->(.*)<!--EndFragment-->/s', $html, $match)) { $html = $match[1]; }
-    $html = preg_replace(['/<!--\[if[^\]]*\]>.*?<!\[endif\]-->/s', '/<!--.*?-->/s', '/<!\[(if|endif)[^>]*>/', '@</?(o|w|m|v|st1):[^>]*>@i', '@<(style|script|title|xml|meta|link)\b.*?(</\1>|/?>)@is'], '', $html);
+    $html = preg_replace(['/<!--\[if[^\]]*\]>.*?<!\[endif\]-->/s', '/<!--.*?-->/s', '/<!\[(if|endif)[^>]*>/', '@</?(o|w|m|v|st1):[^>]*>@i', '@<(style|script|title|xml|template|noscript)\b[^>]*>.*?</\1\s*>@is', '@</?(?:style|script|title|xml|meta|link|template|noscript)\b[^>]*>@i'], '', $html);
     // Lists of Word are paragraphs with a sign in front of them
     $level = 0;
     $close = static function (int $to) use (&$level, &$open): string { $made = ''; while ($level > $to) { $made .= '</li></' . $open[$level] . '>'; $level--; } return $made; };

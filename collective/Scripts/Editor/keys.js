@@ -22,18 +22,26 @@ const isMac = /Mac|iP(hone|ad)/.test(navigator.platform);
 export default function keys(editor) {
   const { area, box, page, tools } = editor;
   const byKeys = new Map(Object.entries(tools).filter(([, tool]) => tool.keys).map(([name, tool]) => [tool.keys.toLowerCase(), name]));
-  const native = ['cut', 'copy', 'paste', 'select_all'];
+  const native = ['cut', 'copy', 'paste', 'paste_plain', 'select_all'];
   const pressed = event => [event.ctrlKey || (isMac && event.metaKey) ? 'ctrl' : '', event.altKey ? 'alt' : '', event.shiftKey ? 'shift' : '', (event.code.match(/^(?:Key|Digit)(.)$/)?.[1] ?? event.key).toLowerCase()].filter(Boolean).join('+');
   box.addEventListener('keydown', event => {
-    if (event.isComposing || event.defaultPrevented || event.target.closest('.editor-bar, dialog, [popover]')) return;
+    // Tools and panels inside of the editor have keys of their own; the editor itself may stand in a dialog
+    const inside = event.target.closest('.editor-bar, dialog, [popover]');
+    if (event.isComposing || event.defaultPrevented || (inside && !inside.contains(box))) return;
+    // Ctrl+Enter sends everywhere; in a conversation Enter alone does, where there is a real keyboard
+    if (event.key === 'Enter' && !event.shiftKey && !event.altKey && editor.form) {
+      const isDirect = box.closest('[data-sends=enter]') && matchMedia('(hover: hover)').matches && !around(editor, range(editor).startContainer, 'li, pre, table, blockquote');
+      if (event.ctrlKey || event.metaKey || isDirect) { event.preventDefault(); event.stopPropagation(); if (editor.page.textContent.trim() || editor.page.querySelector('img, video, audio, iframe, [data-keeps]') || editor.mode !== 'rich' || !isDirect) editor.form.requestSubmit(); return; }
+    }
     if (event.altKey && event.key === 'F10') { event.preventDefault(); [...editor.bar.querySelectorAll('button[tabindex="0"]')].find(one => one.offsetParent)?.focus(); return; }
     // AltGr writes letters on many keyboards
     if (event.getModifierState?.('AltGraph')) return;
     const name = (event.ctrlKey || event.metaKey || event.altKey) && (byKeys.get(pressed(event)) ?? (pressed(event) === 'ctrl+shift+z' ? 'redo' : null));
+    if (name === 'paste_plain') { editor.nextPaste = 'plain'; setTimeout(() => { editor.nextPaste = null; }, 1000); }
     if (!name || native.includes(name) || (editor.mode !== 'rich' && ['undo', 'redo'].includes(name))) return;
     event.preventDefault();
     event.stopPropagation();
-    use(editor, name);
+    if (name === 'undo' || name === 'redo') step(editor, name === 'undo' ? -1 : 1); else use(editor, name);
   });
   page.addEventListener('keydown', event => {
     if (event.isComposing || event.defaultPrevented) return;

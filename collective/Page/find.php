@@ -14,6 +14,8 @@ namespace Collective;
  *     Page::find('/@ada')->thing->id === ada()->id  →  true
  *     $space = make('space', ['title' => 'Gardeners', 'name' => 'gardeners']);
  *     [Page::find('/gardeners/members')->word->name, Page::find('/gardeners/members')->rest]  →  ['space', ['members']]
+ *     $chat = Chat::between([ada(), ben()]);
+ *     [Page::find('/messages')->word->name, Page::find($chat->url())->word->name]  →  ['messages', 'chat']
  *     Page::find('/nothing/like/this')  →  null
  */
 return function (string $path, array $query = []): ?Page {
@@ -21,8 +23,10 @@ return function (string $path, array $query = []): ?Page {
     $path = '/' . implode('/', $parts);
     if (count($parts) > 8) { return null; }
     if (! $parts) { return new Page(Pages::get('home'), '/', [], $query); }
-    // The longest name wins: /manage/people is a page of its own, /manage/anything belongs to /manage
-    for ($n = min(4, count($parts)); $n > 0; $n--) {
+    // The longest name wins: /manage/people is a page of its own, /manage/anything belongs to /manage. But /messages is a page,
+    // and /messages/47 is a conversation
+    $isNumbered = ctype_digit($parts[1][0] ?? '') && array_filter(Kinds::all(), static fn ($kind) => $kind->address === $parts[0]);
+    for ($n = min(4, count($parts)); $n > ($isNumbered ? 1 : 0); $n--) {
         $name = strtr(implode('/', array_slice($parts, 0, $n)), ['-' => '_', '/' => '_', '_' => '?']);
         if (preg_match('/^[a-z][a-z0-9_]*$/D', $name) && ($word = Pages::find($name)) && ! $word->inner) { return new Page($word, $path, array_slice($parts, $n), $query); }
     }

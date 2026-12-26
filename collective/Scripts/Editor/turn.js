@@ -25,7 +25,8 @@ export default async function turn(editor, to, isStart = false) {
   }
   editor.mode = to;
   // HTML is easier to read with every block on a line of its own
-  if (to === 'html') text = text.replace(/(<\/(?:p|h[1-6]|ul|ol|li|dl|dt|dd|table|thead|tbody|tr|td|th|blockquote|pre|figure|figcaption|aside|section|article|details|summary|div)>|<hr[^>]*>|<(?:ul|ol|dl|table|thead|tbody|tr|figure|details)(?: [^>]*)?>)(?=<)/g, '$1\n');
+  // What the server adds by itself does not stand in the way
+  if (to === 'html') text = text.replace(/ (?:rel="nofollow ugc"|loading="lazy"|decoding="async")/g, '').replace(/(<\/(?:p|h[1-6]|ul|ol|li|dl|dt|dd|table|thead|tbody|tr|td|th|blockquote|pre|figure|figcaption|aside|section|article|details|summary|div)>|<hr[^>]*>|<(?:ul|ol|dl|table|thead|tbody|tr|figure|details)(?: [^>]*)?>)(?=<)/g, '$1\n');
   editor.box.dataset.mode = to;
   if (to === 'rich') {
     area.hidden = true;

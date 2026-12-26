@@ -28,12 +28,14 @@ export default function act(form) {
     mark(form, answer.problems ?? (answer.field ? { [answer.field]: answer.error } : {}));
     if (answer.error || !answer.ok) { tell(answer.error ?? answer.message, { bad: true }); return; }
     form.classList.remove('is-touched');
-    if (answer.moves) { location.href = answer.go; return; }
+    // What has been made appears where the form says; everything else has a page of its own
+    if (answer.moves && !(answer.shown && form.dataset.puts && document.querySelector(form.dataset.puts))) { location.href = answer.go; return; }
     const dialog = form.closest('dialog');
     form.closest('.menu-list[popover]')?.hidePopover();
     if (dialog) dialog.close();
     form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
     const hasChanged = put(answer, form);
+    if (answer.shown && form.dataset.puts && form.isConnected) form.reset();
     tell(answer.message, { undo: answer.undo, address: answer.made && !form.dataset.puts ? answer.address : '' });
     if (!hasChanged) refresh();
   });

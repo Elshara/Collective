@@ -19,6 +19,9 @@ export default async function ask(editor, name, element = null, given = {}) {
   const tool = editor.tools[name];
   const isRich = editor.mode === 'rich';
   const { area } = editor;
+  // A picture with a place or a caption stands in a figure, and that is what the dialog is about
+  const figure = element?.parentElement?.closest('figure');
+  if (figure && editor.page.contains(figure) && tool.is && figure.matches(tool.is)) element = figure;
   const now = isRich ? range(editor) : null;
   const place = isRich ? null : [area.selectionStart, area.selectionEnd];
   const about = {};
@@ -32,6 +35,7 @@ export default async function ask(editor, name, element = null, given = {}) {
   for (const [key, value] of Object.entries({ ...about, ...given })) body.append(key, value);
   const dialog = open('', { title: tool.title, look: 'dialog-tool', ended: () => { if (!isDone) back(); } });
   let isDone = false;
+  dialog.editor = editor;
   const back = () => { if (isRich) choose(editor, now); else { area.focus(); area.setSelectionRange(...place); } };
   try { dialog.fill(await load(`/api/tool/${name}`, { body, as: 'text' })); } catch (error) { if (error.html) dialog.fill(error.html); else dialog.close(); return; }
   const form = dialog.querySelector('form');
@@ -77,9 +81,8 @@ export default async function ask(editor, name, element = null, given = {}) {
         template.innerHTML = answer.html.replace('{}', '');
         dress(editor, template.content);
         const made = [...template.content.childNodes];
-        const figure = element.localName !== 'figure' && made[0]?.localName === 'figure' ? around(editor, element, 'figure') : null;
         // A paragraph around a single link is only for new ones
-        if (made.length === 1 && made[0].localName === 'p' && element.localName === 'a') (element).replaceWith(...made[0].childNodes); else (figure ?? element).replaceWith(...made);
+        if (made.length === 1 && made[0].localName === 'p' && element.localName === 'a') (element).replaceWith(...made[0].childNodes); else element.replaceWith(...made);
         editor.chosen = null;
         const last = made.at(-1);
         const after = document.createRange();

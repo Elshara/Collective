@@ -20,7 +20,7 @@ return function (Thing $thing, bool $isWhole = false): Html {
     $original = $thing->shared ? Thing::get((int) $thing->shared) : null;
     $shared = ! $original ? ($thing->shared ? Html::p(t('What was shared does not exist any more.'), ['class' => 'shared muted']) : null)
         : (Person::current()->sees($original) ? Html::div(['class' => 'shared'], $original->by(false), $original->title !== '' ? Html::h3(Html::a($original->title, ['href' => $original->url()])) : null, $original->contents('head'), strlen($original->text) > 1800 ? Html::p(Text::excerpt($original->text, 400)) : $original->contents('body')) : Html::p(t('You are not allowed to see what was shared.'), ['class' => 'shared muted']));
-    $inside = Html::join([$thing->contents('head'), $isWhole && $thing->summary !== '' && $thing->word()->feature ? Html::p($thing->summary, ['class' => 'summary']) : null, $body, $shared, $isWhole || ! $isLong ? $thing->contents('facts') : null]);
+    $inside = Html::join([$thing->contents('head'), $isWhole && $thing->summary !== '' && $thing->word()->feature ? Html::p($thing->summary, ['class' => 'summary']) : null, $body, $shared, $isWhole || ! $isLong ? $thing->contents('facts') : null, $thing->contents('tags')]);
     if ($thing->warning) { $inside = Html::details(['class' => 'warning-box'], Html::summary(Icon::show('eye-off'), $thing->warning), $inside); }
     $extra = $isWhole && $thing->word()->can('more') ? $thing->word()->more($thing) : null;
     return Html::article(['class' => ['thing', "kind-$thing->kind"], 'id' => "thing-$thing->id", 'data-thing' => $thing->id, 'aria-label' => $title ? null : t('{kind} by {name}', ['kind' => t((string) $thing->word()->title), 'name' => $thing->author()->title])],

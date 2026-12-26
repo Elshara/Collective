@@ -64,6 +64,7 @@ const examples = folder => fs.readdirSync(path.join(root, 'collective/Scripts', 
       const text = answers.get(key);
       return route.fulfill({ contentType: text.startsWith('{') || text.startsWith('[') ? 'application/json' : 'text/html', body: text });
     }
+    if (/\.(png|jpg)$/.test(address.pathname)) return route.fulfill({ contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64') });
     if (fs.existsSync(file) && address.pathname.startsWith('/collective/')) return route.fulfill({ contentType: types[path.extname(file)] ?? 'text/plain', body: fs.readFileSync(file) });
     return route.fulfill({ status: 404, body: '' });
   });

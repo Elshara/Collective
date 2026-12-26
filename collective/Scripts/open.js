@@ -16,7 +16,10 @@ export default function open(contents, { title = '', look = '', ended = null } =
     if (heading) heading.id ||= 'dialog-title';
     dialog.setAttribute(heading ? 'aria-labelledby' : 'aria-label', heading?.id ?? title);
     wake(inside);
-    inside.querySelector('[autofocus], .field :is(input:not([type=hidden]), textarea, select), button.main-button')?.focus({ preventScroll: true });
+    // Without a field, the title is read first
+    const first = inside.querySelector('[autofocus], .field :is(input:not([type=hidden]), textarea, select), button.main-button') ?? heading;
+    if (first === heading && heading) heading.tabIndex = -1;
+    first?.focus({ preventScroll: true });
   };
   dialog.fill = fill;
   dialog.firstElementChild.addEventListener('click', () => { if (!isTouched()) dialog.close(); });

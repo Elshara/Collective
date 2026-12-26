@@ -8,6 +8,8 @@ return ['title' => 'Table', 'icon' => 'table', 'group' => 'insert', 'order' => 1
     'make' => static function (array $values): Html {
         $rows = trim((string) $values['data'], "\r\n") === '' ? array_fill(0, (int) $values['rows'], array_fill(0, (int) $values['columns'], '')) : iterator_to_array(Table::read($values['data']), false);
         $most = max(array_map('count', $rows));
+        // The caret goes into the first cell
+        if (trim(implode('', array_map('implode', $rows))) === '') { $rows[0][0] = '{}'; }
         $line = static fn (array $cells, bool $isHead) => Html::tr(array_map(static fn ($n) => $isHead ? Html::th(['scope' => 'col'], (string) ($cells[$n] ?? '')) : ($n === 0 && $values['side'] ? Html::th(['scope' => 'row'], (string) ($cells[$n] ?? '')) : Html::td((string) ($cells[$n] ?? ''))), range(0, $most - 1)));
         $head = $values['head'] ? array_shift($rows) : null;
         return Html::table($values['caption'] ? Html::caption($values['caption']) : null, $head === null ? null : Html::thead($line($head, true)), Html::tbody(array_map(static fn ($cells) => $line($cells, false), $rows ?: [array_fill(0, $most, '')])));

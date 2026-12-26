@@ -26,7 +26,7 @@ export default function tidy(editor) {
   for (const list of page.querySelectorAll('ul > ul, ul > ol, ol > ul, ol > ol')) { const before = list.previousElementSibling; if (before?.localName === 'li') before.append(list); else { const item = make('li'); list.before(item); item.append(list); } hasMoved = true; }
   for (const empty of page.querySelectorAll('ul:empty, ol:empty, dl:empty, tbody:empty, tr:empty, details > summary:empty')) { if (empty.localName === 'summary') empty.append(make('br')); else empty.remove(); }
   for (const text of page.querySelectorAll('figure')) for (const node of [...text.childNodes]) if (node.nodeType === 3 && node.data.trim()) { const made = make('p', {}, node.data); text.after(made); node.remove(); hasMoved = true; }
-  for (const mark of page.querySelectorAll('strong:empty, em:empty, u:empty, s:empty, code:empty, span:empty:not([id]), a:empty')) if (!mark.closest('[data-keeps]')) mark.remove();
+  for (const mark of page.querySelectorAll('strong:empty, em:empty, u:empty, s:empty, code:empty, span:empty:not([id]), a:empty')) if (!mark.closest('[data-keeps], .object')) mark.remove();
   // What holds a place without any width is no longer needed when there is something else
   if (!place || place[0].nodeType !== 3 || place[0].data !== '\u200b') {
     const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);

@@ -10,6 +10,7 @@ import isEmpty from './isEmpty.js';
 import load from '../load.js';
 import mark from './mark.js';
 import range from './range.js';
+import sendPictures from './sendPictures.js';
 import { sign } from './copyOut.js';
 import t from '../t.js';
 import tell from '../tell.js';
@@ -41,7 +42,11 @@ export default async function receive(editor, { html = '', text = '', way = null
     return;
   }
   try {
-    if (html) { put((await ask('/api/markup', { from: way === 'exact' || html.includes(sign) ? 'exact' : 'pasted', text: html })).text || lines()); return; }
+    if (html) {
+      const whole = editor.takesFiles && /src=["']data:image\//i.test(html) ? await sendPictures(editor, html) : html;
+      put((await ask('/api/markup', { from: way === 'exact' || html.includes(sign) ? 'exact' : 'pasted', text: whole })).text || lines());
+      return;
+    }
     if (/\t.*\n.*\t/s.test(text) && editor.tools.table) { const { html: made } = await ask('/api/tool/table', { _form: 1, _make: 1, columns: 1, rows: 1, head: 1, data: text }); if (made) { put(made); return; } }
     // Signs of Markdown or BBCode in a plain text: read them, and let people take that back
     if (/^(#{1,6} \S|[-*] \S|\d+\. \S|> \S|```)|\*\*\S.*\S\*\*|\[[^\]]+\]\(\S+\)|\[(b|i|url|img|quote|code|list)[=\]]/im.test(text)) {

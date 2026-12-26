@@ -17,5 +17,5 @@ return ['title' => 'Conversation', 'inner' => true, 'who' => ['member'], 'show' 
     if (count($people) > 2) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('In this conversation')), Html::ul(['class' => 'lines'], array_map(static fn ($one) => Thing::line($one), $people))); }
     return Html::section(['class' => 'card chat'], $hasMore ? Html::p(Html::a(t('Earlier messages'), ['href' => $chat->url() . '?page=' . ($number + 1)]), ['class' => 'small']) : null,
         Html::ol(['class' => 'bubbles', 'id' => "chat-$chat->id"] + Pulse::listen($chat, 'chat'), array_map(static fn ($message) => Html::li(Chat::bubble($message)), $messages)),
-        Action::form(Actions::get('write_message'), [$chat], [], [], ['class' => 'reply-form', 'avatar' => $person, 'puts' => "#chat-$chat->id", 'button' => 'Send']));
+        Action::form(Actions::get('write_message'), [$chat], [], [], ['class' => 'reply-form', 'avatar' => $person, 'puts' => "#chat-$chat->id", 'button' => 'Send', 'sends' => 'enter']));
 }];

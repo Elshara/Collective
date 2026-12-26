@@ -12,6 +12,7 @@ return ['title' => 'From another website', 'icon' => 'globe', 'group' => 'media'
             throw new Problem(t('This code cannot be shown here.'), 'address');
         }
         $address = Tool::address($given);
+        if ($media = Tool::media($address, $values['title'])) { return $media; }
         // Moderators may show any website; from others, a link is what remains
         if (Person::current()->may('embed_anything') && str_starts_with($address, 'https://')) { return Html::iframe(['class' => 'embed', 'src' => $address, 'title' => $values['title'] ?: (string) parse_url($address, PHP_URL_HOST), 'width' => 800, 'height' => 500, 'loading' => 'lazy']); }
         return Html::p(Html::a(['class' => 'card', 'href' => $address], $values['title'] ?: preg_replace('@^https?://(www\.)?|/$@', '', $address)));

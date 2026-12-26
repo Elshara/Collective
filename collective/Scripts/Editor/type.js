@@ -5,6 +5,8 @@
 //     type(' '): <p>[ ] []</p>  →  <ul class="checklist"><li><input type="checkbox"> []</li></ul>
 //     type('*'): <p>a **b**[]</p>  →  <p>a <strong>b</strong>[]</p>
 //     type('`'): <p>`b`[] c</p>  →  <p><code>b</code>[] c</p>
+//     type(' '): <p>[x](/y) []</p>  →  <p><a href="/y">x</a> []</p>
+//     type(' '): <p>![a rose](/a.png) []</p>  →  <p><img src="/a.png" alt="a rose"> []</p>
 //     type(' '): <p>https://a.example []</p>  →  <p><a href="https://a.example">https://a.example</a> []</p>
 import block from './block.js';
 import blocks from './blocks.js';
@@ -35,6 +37,17 @@ export default function type(editor, key) {
         before.deleteContents();
         if (isEmpty(line)) { line.replaceChildren(document.createElement('br')); choose(editor, line, 0); }
         work(editor, sign);
+      });
+      return true;
+    }
+    // A link or a picture in Markdown
+    const written = text.match(/(!?)\[([^\]\n]*)\]\((https?:\/\/[^\s()]+|mailto:[^\s()]+|[/#][^\s()]*)\) $/);
+    if (written && !node.parentElement.closest('a') && (written[1] || written[2])) {
+      change(editor, () => {
+        const old = node.splitText(written.index);
+        const rest = old.splitText(written[0].length - 1);
+        old.replaceWith(written[1] ? make('img', { src: written[3], alt: written[2] }) : make('a', { href: written[3] }, written[2]));
+        choose(editor, rest, 1);
       });
       return true;
     }

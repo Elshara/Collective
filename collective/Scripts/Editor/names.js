@@ -7,6 +7,7 @@ import choose from './choose.js';
 import load from '../load.js';
 import offer from './offer.js';
 import range from './range.js';
+import rank from './rank.js';
 import use from './use.js';
 import write from './write.js';
 
@@ -41,10 +42,8 @@ export default function names(editor) {
     if (sign === '@') return (await load(`/api/suggest/people?words=${encodeURIComponent(words)}`, { isQuiet: true })).map(one => ({ ...one, puts: `${one.id} ` }));
     if (sign === '#') return (await load(`/api/suggest/tags?words=${encodeURIComponent(words)}`, { isQuiet: true })).map(one => ({ ...one, title: `#${one.title}`, icon: null, puts: `#${one.title.replace(/\s+/g, '_')} ` }));
     if (sign === ':') return (await import('./emoji.js')).default(words, 8).map(one => ({ sign: one.sign, title: `:${one.names[0]}:`, about: one.about, puts: one.sign }));
-    const wanted = words.toLowerCase();
     const isRich = editor.mode === 'rich';
-    return Object.keys(tools).filter(name => (isRich ? !tools[name].needs : tools[name].signs || tools[name].asks || tools[name].everywhere) && `${tools[name].title} ${tools[name].words}`.toLowerCase().split(/\s+/).some(word => word.startsWith(wanted)))
-      .sort((a, b) => tools[b].title.toLowerCase().startsWith(wanted) - tools[a].title.toLowerCase().startsWith(wanted) || tools[a].bar - tools[b].bar).slice(0, 9).map(name => ({ tool: name, title: tools[name].title, about: tools[name].about, icon: tools[name].icon }));
+    return rank(tools, Object.keys(tools).filter(name => (isRich ? !tools[name].needs : tools[name].signs || tools[name].asks || tools[name].everywhere)), words ? [words.toLowerCase()] : []).slice(0, 9).map(name => ({ tool: name, title: tools[name].title, about: tools[name].about, icon: tools[name].icon }));
   };
   const look = () => {
     clearTimeout(clock);

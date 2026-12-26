@@ -2,8 +2,8 @@
 namespace Collective;
 return ['title' => 'Picture', 'icon' => 'image', 'group' => 'media', 'order' => 1, 'bar' => 1, 'keys' => 'Ctrl+Alt+P', 'about' => 'Choose it, drop it into the text or paste it', 'words' => 'image photo gif graphic', 'is' => 'figure:has(> img, > a > img, > picture), img',
     'fields' => [
-        'file' => ['title' => 'Picture', 'type' => 'picture'],
-        'address' => ['title' => 'Or its address', 'type' => 'web', 'when' => [['file', 'empty']]],
+        'file' => ['title' => 'Picture', 'type' => 'picture', 'describes' => false],
+        'address' => ['title' => 'Or its address', 'keys' => 'url', 'most' => 2000, 'example' => 'https://', 'when' => [['file', 'empty']]],
         'alt' => ['title' => 'What does it show?', 'type' => 'plain', 'size' => 'small', 'most' => 1500, 'help' => 'For people who cannot see it, and for search engines. Leave it empty if it is only there to look nice.'],
         'caption' => ['title' => 'Caption', 'most' => 1000],
         'place' => ['title' => 'Place', 'type' => 'choice', 'options' => ['left' => 'On the left, with text beside it', 'right' => 'On the right, with text beside it', 'center' => 'In the middle', 'wide' => 'As wide as possible', 'inline' => 'Inside the line']],
@@ -13,7 +13,7 @@ return ['title' => 'Picture', 'icon' => 'image', 'group' => 'media', 'order' => 
     ],
     'make' => static function (array $values): Html {
         $file = $values['file'];
-        $address = $file['url'] ?? (string) $values['address'];
+        $address = $file['url'] ?? Tool::address((string) $values['address']);
         if ($address === '') { throw new Problem(t('Please choose a picture.'), 'file'); }
         $width = preg_match('/^\d+(\.\d+)?(%|px|em|rem)$/', $given = str_replace(' ', '', (string) $values['width'])) ? $given : (ctype_digit($given) && $given !== '' ? "{$given}px" : null);
         $alt = trim((string) ($values['alt'] ?: ($file['alt'] ?? '')));

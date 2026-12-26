@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** The dialog of a tool; with "_make", what it puts into the text; with "_show", how that will look. */
-return ['title' => 'Tool', 'inner' => true, 'frame' => 'bare', 'show' => static function (Page $page): mixed {
+return ['title' => 'Tool', 'frame' => 'bare', 'show' => static function (Page $page): mixed {
     $name = strtr((string) ($page->rest[0] ?? ''), '-', '_');
     $tool = Tools::find($name);
     if (! $tool || ! $tool->fields) { throw new Problem(t('This page does not exist.'), '', 404); }

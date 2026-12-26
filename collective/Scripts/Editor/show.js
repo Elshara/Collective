@@ -21,7 +21,7 @@ export default function show(editor) {
       button.hidden = !canBe;
       if (button.dataset.tool === 'undo') button.disabled = isRich && past.at < 1 && !editor.typing;
       if (button.dataset.tool === 'redo') button.disabled = isRich && past.at >= past.states.length - 1;
-      if (!isRich || !(tool.mark || tool.list || tool.block || tool.around || tool.style || tool.line || tool.is)) { button.removeAttribute('aria-pressed'); continue; }
+      if (!isRich || (tool.needs && tool.asks) || !(tool.mark || tool.list || tool.block || tool.around || tool.style || tool.line || tool.is)) { button.removeAttribute('aria-pressed'); continue; }
       const is = isOn(editor, tool, node);
       button.setAttribute('aria-pressed', is ? 'true' : 'false');
       if (tool.pick === 'colour') button.style.setProperty('--picked', typeof is === 'string' ? is : 'transparent');

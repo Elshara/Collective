@@ -25,7 +25,7 @@ const meets = {
 export default function when(form) {
   if (form.followsConditions) return;
   form.followsConditions = true;
-  const values = name => [...new FormData(form)].filter(([key]) => key === name || key.startsWith(`${name}[`)).map(([, value]) => (value instanceof File ? value.name : value)).filter(value => value !== '');
+  const values = name => [...new FormData(form)].filter(([key]) => key === name || (key.startsWith(`${name}[`) && key !== `${name}[sent]`)).map(([, value]) => (value instanceof File ? value.name : value)).filter(value => value !== '');
   const isMet = conditions => conditions.every(condition => {
     if (condition[0] === 'any' || condition[0] === 'all') return condition[0] === 'any' ? condition[1].some(one => isMet([one])) : isMet(condition[1]);
     const [name, how, wants] = condition;

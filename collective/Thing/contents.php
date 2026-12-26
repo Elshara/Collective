@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Shows the fields of a thing in one part of its page: "head", "body", "facts" or "about". Fields that this person may not
+ * Shows the fields of a thing in one part of its page: "head", "body", "facts", "tags" or "about". Fields that this person may not
  * see, that are empty or that do not apply are left out.
  *
  *     $thing = make('product', ['title' => 'Spade', 'deal' => 'give', 'text' => '<p>Used</p>']);

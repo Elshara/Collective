@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** A picture of a video from another website. Our server fetches it once, so that the other website does not see who looks at it. */
-return ['title' => 'Picture of a video', 'inner' => true, 'isData' => true, 'starts' => false, 'keep' => 604800, 'show' => static function (Page $page): mixed {
+return ['title' => 'Picture of a video', 'isData' => true, 'starts' => false, 'keep' => 604800, 'show' => static function (Page $page): mixed {
     $embed = Embed::fromUrl((string) ($page->query['of'] ?? ''));
     if (! $embed || ! $embed->picture) { throw new Problem(t('This page does not exist.'), '', 404); }
     $name = 'embed/' . substr(hash('sha256', $embed->picture), 0, 32);

@@ -33,7 +33,7 @@ export default function listen(editor) {
     show(editor);
   });
   page.addEventListener('click', event => {
-    const piece = event.target.closest(pieces);
+    const piece = event.target.closest('[data-sends]') ? null : event.target.closest(pieces);
     if (event.target.matches('input[type=checkbox]')) { const box = event.target; setTimeout(() => change(editor, () => box.toggleAttribute('checked', box.checked))); return; }
     if (event.target.closest('summary')) event.preventDefault();
     if (piece && page.contains(piece)) {
@@ -63,5 +63,13 @@ export default function listen(editor) {
     show(editor);
   });
   page.addEventListener('blur', () => { save(editor); });
+  // When the text gets the focus back, a browser puts the caret at its beginning; here it goes where it was
+  page.addEventListener('focus', () => {
+    const { last } = editor;
+    if (!last || !page.contains(last.startContainer) || !page.contains(last.endContainer)) return;
+    const chosen = getSelection();
+    chosen.removeAllRanges();
+    chosen.addRange(last.cloneRange());
+  });
   room.addEventListener('scroll', () => size(editor, editor.chosen), { passive: true, capture: true });
 }

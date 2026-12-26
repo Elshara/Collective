@@ -12,6 +12,6 @@ return function (Word $tool, array $values = [], array $problems = [], bool $isT
         Html::h2(t($tool->title)), $about === '' ? null : Html::p(t($about), ['class' => 'quiet']),
         Html::input(['type' => 'hidden', 'name' => '_form', 'value' => '1']),
         Form::fields(Field::list($tool->fields), $values, $problems),
-        Html::output(['class' => 'tool-preview text', 'aria-live' => 'polite', 'hidden' => true]),
+        Html::output(['class' => 'tool-preview prose', 'aria-live' => 'polite', 'hidden' => true]),
         Html::div(['class' => 'buttons'], Html::button($isThere ? t('Change') : t($tool->button ?: 'Insert'), ['class' => 'main-button']), Html::button(['type' => 'button', 'data-closes' => true], t('Cancel'))));
 };

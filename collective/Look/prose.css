@@ -41,9 +41,10 @@
 .prose .timeline { list-style: none; padding: 0; margin-inline-start: .5em; border-inline-start: 2px solid var(--line); } .prose .timeline > li { position: relative; padding: 0 0 1em 1.4em; margin: 0; }
 .prose .timeline > li::before { content: ""; position: absolute; inset-inline-start: calc(-.4em - 1px); inset-block-start: .45em; inline-size: .8em; block-size: .8em; border-radius: 50%; background: var(--main); }
 .prose dt { font-weight: 600; } .prose dd { margin-inline-start: 1.5em; margin-block-end: .6em; }
-.prose table { inline-size: 100%; border-collapse: collapse; display: block; overflow-x: auto; } .prose table.narrow { inline-size: max-content; max-inline-size: 100%; }
+/* Tables with many columns can be scrolled, all others are as wide as the text */
+.prose table { inline-size: 100%; border-collapse: collapse; } .prose table:has(tr > :nth-child(8)) { display: block; overflow-x: auto; } @media (max-width: 40rem) { .prose table:has(tr > :nth-child(4)) { display: block; overflow-x: auto; } } .prose table.narrow { inline-size: max-content; max-inline-size: 100%; }
 .prose caption { caption-side: bottom; color: var(--soft); font-size: .9em; padding-block: .5em; text-align: start; }
-.prose :is(td, th) { border: 1px solid var(--line); padding: .5em .75em; text-align: start; vertical-align: top; min-inline-size: 3em; } .prose th { background: var(--sunken); }
+.prose :is(td, th) { border: 1px solid var(--line); padding: .5em .75em; text-align: start; vertical-align: top; min-inline-size: 3em; } .prose th { position: static; background: var(--sunken); color: inherit; font-size: inherit; font-weight: 600; }
 .prose .striped tbody tr:nth-child(even) > td { background: color-mix(in srgb, var(--sunken) 60%, transparent); }
 .prose .sortable thead th { cursor: pointer; } .prose .sortable th[aria-sort]::after { content: " ▲"; font-size: .7em; } .prose .sortable th[aria-sort=descending]::after { content: " ▼"; }
 .prose figure { margin-inline: 0; } .prose figcaption { color: var(--soft); font-size: .9em; margin-block-start: .4em; }

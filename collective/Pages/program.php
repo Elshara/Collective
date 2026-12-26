@@ -6,7 +6,7 @@ namespace Collective;
  * the browser gives it an origin of its own, so that it can see neither cookies nor anything else of the network. While
  * writing, the editor sends the program that is to be tried.
  */
-return ['title' => 'Program', 'inner' => true, 'frame' => 'bare', 'type' => 'text/html; charset=utf-8', 'policy' => "sandbox allow-scripts allow-forms allow-pointer-lock allow-downloads; default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'self'", 'show' => static function (Page $page): string {
+return ['title' => 'Program', 'frame' => 'bare', 'type' => 'text/html; charset=utf-8', 'policy' => "sandbox allow-scripts allow-forms allow-pointer-lock allow-downloads; default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'self'", 'show' => static function (Page $page): string {
     $page->isIndexed = false;
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (! Person::current()->may('run_programs')) { throw new Problem(t('You are not allowed to do this.'), '', 403); }

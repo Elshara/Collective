@@ -33,6 +33,10 @@ kbd { background: var(--sunken); padding: .1em .35em; border-radius: .3em; font-
 .comment-body { background: var(--sunken); border-radius: var(--round); padding: .6rem .9rem; justify-self: start; max-inline-size: 100%; } .comment-body .prose { margin: 0; } .comment-body .prose p { margin-block-end: .4em; }
 .comment .doings { grid-column: 2; border: 0; margin: 0 0 0 -.3rem; padding: 0; } .comment .doings :is(button, .button) { min-block-size: 2rem; padding: .1rem .55rem; font-size: .84rem; } .comment.is-new .comment-body { outline: 2px solid var(--main); }
 .reply-form { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; padding-block: .75rem; } .reply-form .field { margin: 0; }
+.reply-form .field-rich > label, .reply-form .field-files > :is(legend, .legend) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.reply-form .files-input { border: 0; padding: 0; } .reply-form .files-choose { justify-content: start; inline-size: fit-content; font-size: .92rem; font-weight: 500; }
+/* A field for an answer takes little room until somebody writes in it */
+.reply-form:has(.editor.is-asleep) :is(.editor-format, .field-files, .buttons) { display: none; } .reply-form .editor.is-asleep textarea { block-size: 2.75rem; min-block-size: 0; resize: none; border-radius: 1.4rem; padding: .6rem 1.1rem; overflow: hidden; background: var(--sunken); border-color: transparent; }
 
 /* Lists */
 .cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); } .cards > .thing + .thing { margin: 0; }
