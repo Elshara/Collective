@@ -17,6 +17,7 @@ return function (Thing $thing, array $values, Person $person): void {
         if ($n === false) { $options[] = $values['other']; $n = count($options) - 1; $thing->options = $options; $thing->save(); }
         $chosen = $thing->many ? array_merge($chosen, [$n + 1]) : [$n + 1];
     }
+    if (! $chosen) { throw new Problem(t('Please choose an answer.'), 'choice'); }
     Link::add($person->id, 'voted', $thing->id, implode(',', $chosen));
     $thing->liven();
 };

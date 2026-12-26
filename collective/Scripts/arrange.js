@@ -1,0 +1,56 @@
+// Puts things into another order: by dragging them, or with the arrow keys on their handle.
+import icon from './icon.js';
+import load from './load.js';
+import make from './make.js';
+import t from './t.js';
+import tell from './tell.js';
+
+export default function arrange(box) {
+  const items = () => [...box.querySelectorAll('[data-thing]')].filter(one => { const outer = one.parentElement.closest('[data-thing]'); return !outer || !box.contains(outer); });
+  // In a gallery the pictures themselves are the items
+  for (const link of box.querySelectorAll('.pictures > a[data-id]')) link.dataset.thing = link.dataset.id;
+  const list = items()[0]?.parentElement;
+  if (!list || items().length < 2) return;
+  const isRow = getComputedStyle(list).display === 'grid' || getComputedStyle(list).display === 'flex';
+  let dragged = null;
+  let was = [];
+  const keep = async one => {
+    const all = items();
+    if (all.every((other, n) => other === was[n])) return;
+    const next = all[all.indexOf(one) + 1];
+    const body = new FormData();
+    for (const [key, value] of Object.entries({ about: one.dataset.thing, in: box.dataset.in, before: next?.dataset.thing ?? 0 })) body.append(key, value);
+    try { await load('/do/arrange', { body }); tell(t('The order has changed'), { place: true }); } catch { list.append(...was); }
+  };
+  for (const one of items()) {
+    const handle = make('button', { type: 'button', class: 'arrange-handle', 'aria-label': t('Move “{title}”: use the arrow keys, or drag it', { title: one.textContent.trim().slice(0, 60) }), draggable: 'true' }, icon('grip'));
+    handle.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); });
+    handle.addEventListener('keydown', event => {
+      const by = { ArrowUp: -1, ArrowLeft: isRow && document.dir === 'rtl' ? 1 : -1, ArrowDown: 1, ArrowRight: isRow && document.dir === 'rtl' ? -1 : 1 }[event.key];
+      if (!by) return;
+      event.preventDefault();
+      was = items();
+      const other = was[was.indexOf(one) + by];
+      if (!other) return;
+      if (by < 0) other.before(one); else other.after(one);
+      handle.focus();
+      clearTimeout(handle.clock);
+      handle.clock = setTimeout(() => { was = []; keep(one); }, 700);
+    });
+    one.classList.add('is-arranged');
+    if (one.localName === 'a') { one.draggable = true; one.append(handle); } else one.prepend(handle);
+    const start = event => { dragged = one; was = items(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', one.textContent.trim().slice(0, 100)); event.dataTransfer.setDragImage(one, 12, 12); setTimeout(() => one.classList.add('is-dragged')); };
+    (one.localName === 'a' ? one : handle).addEventListener('dragstart', start);
+    one.addEventListener('dragend', () => { one.classList.remove('is-dragged'); if (dragged) keep(one); dragged = null; });
+  }
+  list.addEventListener('dragover', event => {
+    if (!dragged) return;
+    event.preventDefault();
+    const over = event.target.closest('.is-arranged');
+    if (!over || over === dragged || over.parentElement !== dragged.parentElement) return;
+    const { left, top, width, height } = over.getBoundingClientRect();
+    const isAfter = isRow && width < list.clientWidth * .8 ? (event.clientX > left + width / 2) !== (document.dir === 'rtl') : event.clientY > top + height / 2;
+    if (isAfter) over.after(dragged); else over.before(dragged);
+  });
+  list.addEventListener('drop', event => { if (dragged) event.preventDefault(); });
+}

@@ -19,6 +19,7 @@ return function (array $row, bool $isHtml = false): string|Html {
     if (isset($data['title'])) { $values['title'] = t((string) $data['title']); }
     if (isset($data['action'])) { $values['title'] = t((string) (Actions::find((string) $data['action'])?->title ?? $data['action'])); }
     foreach (['done', 'message'] as $name) { if (isset($data[$name])) { $values[$name] = is_int($data[$name]) ? Text::number($data[$name]) : (string) $data[$name]; } }
+    if ($notice->can('values')) { $values = $notice->values($row, $thing) + $values; }
     $text = $row['others'] > 0 && $notice->many ? $notice->many : $notice->text;
     $others = Text::count((int) $row['others'], 'one other person', '{n} others');
     if ($isHtml) { return Text::html((string) $text, array_map(static fn ($value) => Html::b($value), $values) + ['others' => $others]); }

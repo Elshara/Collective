@@ -10,6 +10,7 @@ return function (array $things, array $values): array {
     $poll = $things[0] ?? null;
     $options = [];
     foreach ((array) $poll?->options as $n => $option) { $options[$n + 1] = $option; }
-    return Field::list(['choice' => ['type' => $poll?->many ? 'choices' : 'choice', 'title' => $poll?->title ?: 'Your answer', 'options' => $options, 'required' => true, 'widget' => 'buttons', 'literal' => true]]
+    $mine = $poll && Person::current()->id ? array_filter(explode(',', (string) Link::value(Person::current()->id, 'voted', $poll->id))) : [];
+    return Field::list(['choice' => ['type' => $poll?->many ? 'choices' : 'pick', 'title' => $poll?->title ?: 'Your answer', 'options' => $options, 'required' => ! $poll?->own, 'default' => $poll?->many ? $mine : ($mine[0] ?? null), 'literal' => true]]
         + ($poll?->own ? ['other' => ['type' => 'line', 'title' => 'Another answer', 'most' => 200]] : []));
 };

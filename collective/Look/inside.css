@@ -1,0 +1,38 @@
+/* What only some kinds of content have: answers of polls, guests of events, pictures of albums, lessons, questions. */
+
+.inside { display: grid; gap: .75rem; margin-block: .35rem 1rem; } .inside > * { margin-block: 0; min-inline-size: 0; } .inside .row, .inside > nav.row { gap: .6rem 1rem; }
+
+/* Polls */
+.poll { display: grid; gap: .5rem; } .poll-answer { display: flex; align-items: center; justify-content: flex-start; gap: .7rem; min-block-size: 2.9rem; padding: .5rem 1rem; border: 1px solid var(--edge); border-radius: var(--round-small); background: var(--card); font-weight: 550; text-align: start; cursor: pointer; }
+.poll-answer:hover, .poll-answer:has(:checked) { background: var(--tint); border-color: var(--main); } .poll-other { flex-wrap: nowrap; } .poll > .main-button { justify-self: start; } .bar .icon { inline-size: 1.05em; block-size: 1.05em; color: var(--main); vertical-align: -.15em; } .bar b { font-variant-numeric: tabular-nums; }
+
+/* One choice out of a few, as buttons in one row */
+.switch-row { display: flex; flex-wrap: wrap; gap: .5rem; } .switch-row button { flex: 1 1 8rem; } .switch-row [aria-pressed=true] { background: var(--main); border-color: var(--main); color: var(--on-main); }
+
+/* People as small pictures that overlap */
+.faces { display: flex; align-items: center; gap: .6rem; } .faces-row { display: inline-flex; } .faces-row .avatar { border: 2px solid var(--card); box-sizing: content-box; } .faces-row .avatar + .avatar { margin-inline-start: -.7rem; }
+.names { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; } .names li { display: flex; align-items: center; gap: .5rem; } .names a { color: var(--ink); font-weight: 600; text-decoration: none; } .names a:hover { text-decoration: underline; }
+
+.thing > [data-list], .thing > [data-in], .thing > .row, .guests, .lessons-part { margin-block-end: 1rem; }
+
+/* Albums */
+.album-pictures { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3px; border-radius: var(--round-small); overflow: hidden; color: #fff; } .album-pictures > span:not(.album-count) { position: relative; aspect-ratio: 1; background: var(--tint); display: grid; place-items: center; color: var(--main); } .album-pictures > :first-child:not(:only-child) { grid-row: span 2; }
+.album-pictures img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; } .album-pictures b { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .5); color: #fff; font-size: 1.4rem; }
+.album-pictures:has(> span:nth-child(1):last-child) { grid-template-columns: 1fr; } .album-pictures:has(> span:nth-child(2):last-child) { grid-template-columns: 1fr 1fr; } .album-pictures:has(> span:nth-child(2):last-child) > :first-child { grid-row: auto; } .album-count { position: absolute; inset: auto .6rem .6rem auto; background: rgb(0 0 0 / .72); padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+
+/* The solution of a question */
+.solution { border-inline-start: 4px solid var(--good); background: var(--sunken); border-radius: var(--round-small); padding: .8rem 1rem; } .solution p { margin-block-end: .35rem; } .solution .icon { color: var(--good); vertical-align: -.25em; }
+
+/* How far something has come */
+.goal progress { display: block; inline-size: 100%; block-size: .8rem; margin-block: .3rem .75rem; accent-color: var(--main); } .goal p { margin-block-end: .4rem; }
+
+/* Lessons */
+.lessons { list-style: none; counter-reset: lesson; padding: 0; margin: 0 0 1rem; } .lessons > li { display: flex; align-items: center; gap: .8rem; padding: .8rem .25rem; border-block-end: 1px solid var(--line); background: var(--card); } .lessons > li:last-child { border: 0; } .lessons a { color: var(--ink); font-weight: 600; text-decoration: none; flex: 1; } .lessons a:hover { text-decoration: underline; } .lessons .is-done > .icon { color: var(--good); }
+
+/* Questions with right and wrong answers */
+.quiz .field { border-block-end: 1px solid var(--line); padding-block-end: 1rem; } .quiz-answers ol { padding-inline-start: 1.4rem; } .quiz-answers ol > li { margin-block-end: 1rem; } .quiz-answers ul { list-style: none; padding: 0; margin: .4rem 0 0; } .quiz-answers ul li { display: flex; align-items: center; gap: .6rem; padding: .35rem .6rem; border-radius: var(--round-small); } .quiz-answers ul .icon { inline-size: 1.15rem; block-size: 1.15rem; color: var(--edge); }
+.quiz-answers .is-right { background: color-mix(in oklab, var(--good) 12%, transparent); } .quiz-answers .is-right .icon { color: var(--good); } .quiz-answers .is-wrong { background: color-mix(in oklab, var(--bad) 10%, transparent); } .quiz-answers .is-wrong .icon { color: var(--bad); }
+
+/* Things that can be put into another order */
+.arrange-handle { flex: none; inline-size: 2rem; min-block-size: 2rem; padding: 0; border: 0; background: none; color: var(--soft); cursor: grab; border-radius: 8px; } .arrange-handle:active { cursor: grabbing; }
+:is(.pictures, .cards) button.arrange-handle { position: absolute; inset: .4rem .4rem auto auto; z-index: 2; background: rgb(0 0 0 / .55); color: #fff; opacity: 0; transition: opacity .15s; } :is(.pictures, .cards) .is-arranged:is(:hover, :focus-within) button.arrange-handle, button.arrange-handle:focus-visible { opacity: 1; } @media (hover: none) { :is(.pictures, .cards) button.arrange-handle { opacity: 1; } }

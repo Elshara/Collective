@@ -17,6 +17,7 @@ return function (Outcome $outcome): array {
         if (! $thing || in_array($thing->state, ['deleted', 'hidden'], true) || ! $person->sees($thing)) { $answer['gone'][] = $id; continue; }
         if (count($outcome->done) > 5) { continue; }
         if ($outcome->action->group === 'react') { $answer['parts']["[data-doings=\"$id\"]"] = (string) ($thing->kind === 'comment' ? Html::raw(preg_match('@<div class="doings".*?</div>\s*$|<div class="doings".*(?=</article>)@s', (string) Thing::comment($thing), $match) ? $match[0] : '') : $thing->doings()); }
+        if ($thing->word()->can('inside')) { $answer['parts']["[data-inside=\"$id\"]"] = (string) $thing->inside(Page::back($_SERVER['HTTP_REFERER'] ?? '', '') === $thing->url()); }
         if (in_array($thing->kind, ['person', 'space'], true)) { $answer['parts']["[data-together=\"$id\"]"] = (string) $thing->together(); }
     }
     $answer['parts'] = array_filter($answer['parts'], static fn ($html) => $html !== '');

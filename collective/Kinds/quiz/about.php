@@ -4,7 +4,7 @@ return ['title' => 'Quiz', 'plural' => 'Quizzes', 'icon' => 'check-square', 'add
         'title' => ['required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],
         'text' => ['title' => 'Introduction', 'size' => 'small'],
-        'quiz' => ['type' => 'list', 'title' => 'Questions', 'required' => true, 'order' => 40, 'show' => 'body', 'display' => 'quiz', 'fields' => [
+        'quiz' => ['type' => 'list', 'title' => 'Questions', 'required' => true, 'order' => 40, 'show' => 'none', 'who' => ['author', 'coauthor', 'guide', 'moderator'], 'fields' => [
             'question' => ['type' => 'line', 'title' => 'Question', 'required' => true],
             'answers' => ['type' => 'lines', 'title' => 'Answers', 'help' => 'One in each line; put * before the right ones', 'required' => true],
         ]],

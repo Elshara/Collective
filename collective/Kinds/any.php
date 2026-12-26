@@ -9,6 +9,7 @@ return ['title' => 'Thing', 'plural' => 'Things', 'icon' => 'box', 'address' => 
         'place' => ['type' => 'place', 'title' => 'Where?', 'column' => true, 'show' => 'none', 'order' => 91, 'group' => 'More'],
         'pinned' => ['type' => 'yes', 'title' => 'Pinned', 'auto' => true, 'filter' => true],
         'locked' => ['type' => 'yes', 'title' => 'Closed', 'auto' => true, 'filter' => true],
+        'position' => ['type' => 'number', 'title' => 'Position', 'auto' => true],
         'featured' => ['type' => 'moment', 'title' => 'Recommended', 'auto' => true, 'filter' => true],
         'language' => ['type' => 'language', 'title' => 'Language', 'column' => true, 'show' => 'none', 'order' => 95, 'group' => 'More'],
     ]];

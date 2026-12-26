@@ -25,6 +25,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     if ($thing->state !== 'draft' && ! $person->may('publish_directly', $thing)) { $thing->state = 'waiting'; $outcome->message = t('Thank you. It appears as soon as somebody has looked at it.'); }
     $thing->save();
     if ($thing->state !== 'draft') { $thing->mentions(); }
+    if ($thing->state === 'public' && $thing->place && ($holder = Thing::get($thing->place))?->word()->holds) { $holder->liven(); }
     $outcome->go = $thing->url();
     return $thing;
 };

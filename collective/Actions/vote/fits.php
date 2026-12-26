@@ -2,10 +2,8 @@
 namespace Collective;
 
 /**
- * Voting is possible until the poll ends.
+ * People can vote until the poll ends.
  *
- *     [Action::fits(Actions::get('vote'), make('poll', ['options' => ['a', 'b']]), ben()), Action::fits(Actions::get('vote'), make('poll', ['options' => ['a', 'b'], 'ends' => 5]), ben())]  →  [true, false]
+ *     [Action::fits(Actions::get('vote'), make('poll', ['ends' => time() + 60]), ben()), Action::fits(Actions::get('vote'), make('poll', ['ends' => time() - 60]), ben())]  →  [true, false]
  */
-return function (Thing $thing, Person $person): bool {
-    return ! $thing->ends || $thing->ends > time();
-};
+return fn (Thing $poll, Person $person): bool => ! $poll->ends || $poll->ends > time();

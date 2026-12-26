@@ -2,7 +2,7 @@
 return ['title' => 'Poll', 'plural' => 'Polls', 'about' => 'A question with answers to choose from', 'icon' => 'bar-chart', 'address' => 'polls', 'order' => 8, 'schema' => 'Question', 'activity' => 'Question',
     'fields' => [
         'title' => ['title' => 'Question', 'required' => true],
-        'options' => ['type' => 'lines', 'title' => 'Answers', 'help' => 'One in each line', 'required' => true, 'least' => 2, 'most' => 50, 'show' => 'head', 'display' => 'vote', 'order' => 5],
+        'options' => ['type' => 'lines', 'title' => 'Answers', 'help' => 'One in each line', 'required' => true, 'least' => 2, 'most' => 50, 'show' => 'none', 'order' => 5],
         'many' => ['type' => 'yes', 'title' => 'People may choose several answers', 'show' => 'none', 'order' => 6],
         'own' => ['type' => 'yes', 'title' => 'People may add answers', 'show' => 'none', 'order' => 7],
         'secret' => ['type' => 'yes', 'title' => 'Nobody sees who has chosen what', 'default' => true, 'show' => 'none', 'order' => 8],

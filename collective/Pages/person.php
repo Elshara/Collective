@@ -17,7 +17,7 @@ return ['title' => 'Person', 'inner' => true, 'keep' => 60, 'show' => static fun
     $page->tabs["$url/replies"] = [t('Answers'), 'message-circle'];
     $lists = ['followers' => [t('Followers'), 'follows', true], 'following' => [t('Following'), 'follows', false], 'spaces' => [t('Spaces'), 'member', false]];
     $view = null;
-    if ($tab === '') { $view = new View(['person' => $thing->id, 'sort' => 'newest', 'display' => 'feed', 'size' => 15, 'bar' => false, 'empty' => 'Nothing has been posted here yet.', 'pinned' => true], $page->query, $url); }
+    if ($tab === '') { $view = new View(['person' => $thing->id, 'sort' => 'newest', 'display' => 'feed', 'loose' => true, 'size' => 15, 'bar' => false, 'empty' => 'Nothing has been posted here yet.', 'pinned' => true], $page->query, $url); }
     elseif ($tab === 'replies') { $view = new View(['kinds' => ['comment'], 'answers' => true, 'person' => $thing->id, 'sort' => 'newest', 'display' => 'list', 'bar' => false], $page->query, "$url/replies"); }
     elseif (isset($lists[$tab])) {
         [$title, $relation, $isTarget] = $lists[$tab];

@@ -10,6 +10,7 @@ namespace Collective;
  *     words     search words
  *     where     conditions, see Condition
  *     place     number of a space or album; with "deep", also what is in its albums
+ *     loose     leaves out what is in an album or a course; the album itself is found
  *     person    number of the author
  *     parent    number of what is answered; without it, answers are left out unless "answers" is set
  *     states    states of the things, only for those who look after them
