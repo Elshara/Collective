@@ -12,6 +12,36 @@ Two rules hold for everything below:
 * **One way for all.** What a person can do with a button can also be done to many things at once, by an automation, by a
   program over the API and by the assistant. All of them ask the same permissions and leave the same traces in the history.
 
+## The heart: everything is a module, and one builder changes them all
+
+The builder is not a tool for a few pages, but the ground on which every page stands. It grows out of the text field: who
+types one character has posted one character; who wants more finds the builder in the same place. All of it is 🧭 (32), and
+it comes before the features further down, because each of those is made of modules from then on.
+
+* **Modules.** Every feature is a part that stands on its own: a list, a form, a single field, a button, a calendar, a
+  comment thread, a player, an HTML element, a whole page. What exists already becomes a module by itself, without being
+  written a second time: each display, kind, field, action, page and connection. Modules can be joined, taken apart,
+  moved with everything inside them, copied, and used in any number of places.
+* **Areas.** Modules live in areas: above, below, beside and inside of everything. A module can have areas of its own, so
+  they nest as deep as somebody likes. An area can repeat: the look of one entry is drawn once, and the area shows it for
+  every entry of a list. An area can be left open for others: what may go there, who may put it there, how much of it.
+* **Everywhere.** For the whole network, a sort of page, all things of a kind, one space, one person, or this single page.
+  What is closer wins, and "back to what it was" is always one click away.
+* **One editor with six sides:** contents, structure (HTML and attributes), look (CSS, for each size of screen), behaviour
+  (what happens on a click, on a condition, at a time), settings (who, when, how often), and how it is found. By hand with
+  mouse or keyboard, as code, or by saying what is wanted. All ways change the same data, so one can switch at any time.
+* **Parts belong to people.** Any module can become an entry of its own in its maker's profile, with versions, rights,
+  co-authors, reactions and comments. Elsewhere it is placed as a reference that changes along, or as a copy that names the
+  original. The profile is the place where all of somebody's things live; the main page shows what has been published.
+* **By itself.** While somebody writes, the builder puts things into place: an address becomes a preview, several pictures
+  become a gallery, a date with a place becomes an event if one agrees. Sections, order and spacing follow rules for good
+  reading, which every look and every person can change.
+* **Found everywhere.** Every place that search engines, directories, previews, feeds, other networks and assistants read
+  is filled from the contents: title, description, picture, structured data, tags, categories, language, author, licence,
+  place, time. All of them can be seen in one panel, changed there, and checked for what is missing.
+* **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
+  another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
+
 ## 1. Runs on ordinary web space
 
 | | |
@@ -60,7 +90,9 @@ Two rules hold for everything below:
 | ✅ | Search with suggestions; feeds "for you", "following" and "new"; what is trending, discussed, quiet, coming up |
 | ✅ | Suggestions of people, spaces, tags and similar contents, and the reasons for them |
 | ✅ | Eighteen measures by which every list can be sorted, and own formulas |
-| 🔨 | Notices about everything that concerns you, by page and by mail; push notices are planned |
+| ✅ | Notices about everything that concerns you: here, by e-mail (at once or once a day), and on phones and computers, encrypted, without any service in between except the browser's own |
+| ✅ | Can be installed as an app, shows the last pages without a connection, takes pictures and addresses that other apps share |
+| ✅ | Sharing with about 25 other networks by plain links, and own ones added on the screen |
 | 🧭 | Directory of directories: spaces, networks, feeds and accounts elsewhere, in the same lists |
 
 ## 5. Being found
@@ -68,8 +100,9 @@ Two rules hold for everything below:
 | | |
 |---|---|
 | ✅ | Readable addresses, titles, descriptions, preview pictures and structured data for every kind of content |
-| 🔨 | Sitemaps, feeds and IndexNow for the new edition (the edition of 2008 has them) |
-| 🧭 | Pages for tags and places, `llms.txt`, translations with `hreflang`, a check that says what to improve |
+| ✅ | Sitemap with pictures, videos and news, feeds of every list, person, space and tag, IndexNow, `llms.txt`, a setting for AI crawlers |
+| ✅ | Pages for tags, an overview of everything, embedding in other websites (oEmbed), copies as Markdown, text, JSON, calendar file or contact |
+| 🧭 | Pages for places, translations with `hreflang`, a check that says what to improve |
 
 Nobody can promise a place in the results of a search engine. Collective takes care of everything on the site's side.
 
@@ -93,7 +126,7 @@ facts, a preview if the file contains one, and new versions by upload.
 | ✅ | Spaces made by members, with their own contents, roles, rules, questions for newcomers and look |
 | 🧭 | **Forum features** (30): boards in boards, sticky and closed topics, prefixes, quoting several answers, ranks, reputation, warnings with points, unread marks, who is online, word filter … |
 | 🧭 | **Wiki pages** (31): change every part, compare, suggest, discuss; guests may contribute with an account from elsewhere |
-| 🧭 | **Free layouts** (32): grid, columns, layers and shapes by dragging or by keyboard, for each size of screen |
+| 🧭 | **Free layouts** (32): grid, columns, layers and shapes by dragging or by keyboard, for each size of screen (see "The heart") |
 | 🧭 | **Stages** (35): every thing, file, button or answer can be a place where somebody sets what happens, alone or making room for others |
 | 🧭 | **Guides** (33) that show the way on the page itself, notice what is done, and can be left at any time |
 
@@ -102,7 +135,8 @@ facts, a preview if the file contains one, and new versions by upload.
 | | |
 |---|---|
 | 🧭 | **Automations** (22): when something happens, if conditions hold, do something; also at a time, by webhook, by own buttons |
-| 🧭 | **API** for everything, webhooks in both directions, Webmention, WebSub, Micropub, MetaWeblog, RSS and Atom |
+| 🧭 | **API** for everything, webhooks in both directions, Webmention, WebSub, Micropub, MetaWeblog |
+| ✅ | Feeds (Atom, RSS, JSON, calendar, map, OPML) of every list, with private addresses for members |
 | 🧭 | **Fediverse** (23): ActivityPub in both directions, usable with the apps that exist for Mastodon |
 | 🧭 | Bluesky (AT Protocol), Matrix, Telegram, Discord, Slack; posting in several places at once |
 | 🧭 | Import of archives from Mastodon, X, Facebook, Instagram, WordPress, Tumblr, Reddit, Blogger, phpBB and others; chains of migrations |
@@ -132,12 +166,12 @@ Card payments always need a company that is licensed for them. Points and paymen
 
 ## Order of the next steps
 
-1. Pages the new edition still lacks: tags, feeds, sitemap, installable app, import and export; choosing it in the installer
-2. Files of any kind, and modes for code
-3. Queue, automations, API and webhooks
-4. Fediverse and other networks
-5. Query builder, versions, working together
-6. Forums, wikis, layouts, stages, guides
+1. Pages the new edition still lacks: installable app with notices, import and export; choosing it in the installer
+2. The builder: modules, areas, parts, the panel "how it is found", and the query builder as its source of data
+3. Files of any kind, and modes for code
+4. Queue, automations, API and webhooks
+5. Fediverse and other networks
+6. Versions, working together, forums, wikis, stages, guides
 7. Money, updates, several networks, assistant, tools on demand
 8. Documentation for members, owners and builders; translations
 

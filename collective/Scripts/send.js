@@ -2,7 +2,9 @@
 import copy from './copy.js';
 
 export default function send(button) {
+  if (navigator.share) { button.hidden = false; button.addEventListener('click', () => navigator.share({ title: button.dataset.title, url: button.dataset.address }).catch(() => {})); return; }
+  if (button.dataset.onlyWith) return; // there is a button for copying beside it
   button.hidden = false;
-  if (!navigator.share) { button.dataset.text = button.dataset.address; copy(button); return; }
-  button.addEventListener('click', () => navigator.share({ title: button.dataset.title, url: button.dataset.address }).catch(() => {}));
+  button.dataset.text = button.dataset.address;
+  copy(button);
 }

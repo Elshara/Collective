@@ -1,0 +1,2 @@
+<?php
+return ['title' => 'Do not offer for sharing', 'type' => 'choices', 'page' => 'connections', 'order' => 25, 'default' => [], 'options' => static fn (): array => array_map(static fn ($word) => (string) $word->title, \Collective\Outlets::all()), 'help' => 'All others are offered below everything that is public. They are only links: none of these networks learns who reads here. Under “Buttons, automations, views” you can add more.'];

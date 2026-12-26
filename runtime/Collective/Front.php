@@ -55,13 +55,15 @@ final class Collective_Front {
 
     /** Adapts the database after a new version of the program has been uploaded. */
     private static function upgrade(): void {
-        if (Collective_Settings::get('code.version') === COLLECTIVE_VERSION) { return; }
+        $version = COLLECTIVE_VERSION . '/' . Collective_Schema::VERSION;
+        if (Collective_Settings::get('code.version') === $version) { return; }
         if (! Collective_Db::lock('upgrade', 30)) { Collective_Errors::page(503, 'We are updating', 'Please try again in a minute.'); exit; }
         Collective_Settings::forget();
-        if (Collective_Settings::get('code.version') !== COLLECTIVE_VERSION) {
+        if (Collective_Settings::get('code.version') !== $version) {
             Collective_Schema::upgrade();
             XN_Cache::remove(XN_Cache::ALL);
-            Collective_Settings::set('code.version', COLLECTIVE_VERSION);
+            foreach (glob(Collective_Config::volatilePath('cache/*')) ?: array() as $path) { @unlink($path); }
+            Collective_Settings::set('code.version', $version);
         }
         Collective_Db::unlock('upgrade');
     }

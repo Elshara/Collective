@@ -139,7 +139,7 @@ final class Collective_Installer {
         Collective_Schema::install();
         Collective_Db::exec('DELETE FROM {account}'); // of an attempt that was interrupted
         Collective_Settings::forget();
-        foreach (array('app.id' => 'n' . bin2hex(random_bytes(6)), 'app.name' => trim($input['name']), 'app.created' => time(), 'app.online' => 'Y', 'code.version' => COLLECTIVE_VERSION) as $name => $value) {
+        foreach (array('app.id' => 'n' . bin2hex(random_bytes(6)), 'app.name' => trim($input['name']), 'app.created' => time(), 'app.online' => 'Y', 'code.version' => COLLECTIVE_VERSION . '/' . Collective_Schema::VERSION) as $name => $value) {
             Collective_Settings::set($name, $value);
         }
 

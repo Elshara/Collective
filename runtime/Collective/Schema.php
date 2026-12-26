@@ -5,7 +5,7 @@
 final class Collective_Schema {
 
     /** Raise this whenever tables() changes, and describe the change in migrate(). */
-    const VERSION = 2;
+    const VERSION = 3;
 
     /**
      * Column types: id = automatic number, big = 64-bit integer, tiny = small integer, num = decimal number,
@@ -13,6 +13,9 @@ final class Collective_Schema {
      * text = up to 16 MB, blob = up to 16 MB of binary data.
      *
      * Version 2 added the tables of the newer part in collective/: thing, thing_value, thing_search, link, history, notice.
+     * Version 3 added pass: devices that show notices, programs that may act for somebody, and other things that let something in.
+     *
+     * Tables and columns that are missing are added by themselves. Nothing is ever removed.
      *
      * title_key and text_key ignore case because the application searches them both ways; a second,
      * case-sensitive comparison is added where case matters (see Collective_ContentQuery).
@@ -59,6 +62,10 @@ final class Collective_Schema {
             'notice' => array(
                 'columns' => array('id' => 'id', 'person' => 'big', 'type' => 'key(40)', 'thing' => 'big', 'actor' => 'big', 'others' => 'big', 'data' => 'text', 'created' => 'big', 'seen' => 'big', 'sent' => 'big'),
                 'indexes' => array('by_person' => 'person, created', 'unseen' => 'person, seen', 'unsent' => 'sent, created')),
+            // What lets a device or a program in: "code" is the hash of what it shows, "session" the sign-in it belongs to
+            'pass' => array(
+                'columns' => array('id' => 'id', 'person' => 'big', 'type' => 'key(20)', 'code' => 'key(64)', 'session' => 'key(64)', 'title' => 'text', 'data' => 'text', 'created' => 'big', 'used' => 'big', 'expires' => 'big'),
+                'indexes' => array('by_code' => 'code, type', 'by_person' => 'person, type', 'by_session' => 'session')),
             // Files that people have uploaded, and what the checks have found
             'file' => array(
                 'columns' => array('id' => 'id', 'token' => 'key(64)', 'name' => 'text', 'type' => 'key(100)', 'size' => 'big', 'hash' => 'key(64)', 'width' => 'big', 'height' => 'big', 'duration' => 'num',
@@ -211,6 +218,12 @@ final class Collective_Schema {
         $sql = "CREATE TABLE IF NOT EXISTS {{$name}} (\n  " . implode(",\n  ", $lines) . "\n)"
                 . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC' : '');
         Collective_Db::pdo()->exec(Collective_Db::expand($sql));
+        // An older version of the table may lack columns that have been added since
+        $has = array_map('strtolower', $mysql ? Collective_Db::pdo()->query(Collective_Db::expand("SHOW COLUMNS FROM {{$name}}"))->fetchAll(PDO::FETCH_COLUMN)
+                : array_column(Collective_Db::pdo()->query(Collective_Db::expand("PRAGMA table_info({{$name}})"))->fetchAll(PDO::FETCH_ASSOC), 'name'));
+        foreach ($table['columns'] as $column => $type) {
+            if (! in_array(strtolower($column), $has, true)) { Collective_Db::pdo()->exec(Collective_Db::expand("ALTER TABLE {{$name}} ADD COLUMN ") . Collective_Db::quote($column) . ' ' . self::type($type, $mysql)); }
+        }
         foreach ($indexes as $index) { Collective_Db::pdo()->exec(Collective_Db::expand($index)); }
     }
 

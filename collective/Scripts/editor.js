@@ -13,5 +13,7 @@ export default function editor(box) {
     box.classList.add('is-asleep');
     box.addEventListener('focusin', () => start(true), { once: true });
     area.addEventListener('written', () => { if (area.value) start(false); });
+    if (box.contains(document.activeElement)) start(true); // a dialog has put the cursor here already
+    else if (box.offsetParent && area.value.trim()) start(false); // there is something in it already
   } else start(document.activeElement === area);
 }

@@ -50,6 +50,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
 .skip:focus { top: 0; }
 .only-heard { position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wide { overflow-x: auto; }
+.note { display: flex; gap: .6rem; align-items: center; } .note > .icon { flex: none; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .row > .grow, .grow { flex: 1 1 0; min-inline-size: 0; }
 .stack > * + * { margin-block-start: var(--gap); }

@@ -37,6 +37,12 @@ final class Collective_Session {
         return self::$screenName = $session['found'];
     }
 
+    /** Returns the ID under which the database knows this sign-in, or '' if nobody is signed in. */
+    public static function current(): string {
+        $token = $_COOKIE[self::cookieName()] ?? '';
+        return self::screenName() !== null && is_string($token) && $token !== '' ? self::id($token) : '';
+    }
+
     /** Signs in the given member and remembers it in this browser. */
     public static function start(string $screenName): void {
         self::end();

@@ -24,11 +24,11 @@ return function (Page $page, Word $action, array $ids, array $values): mixed {
     if ($back === '' || str_starts_with($back, '/do')) { $back = $first && $first->state !== 'deleted' ? $first->url() : '/'; }
     if (! $outcome->isGood() && ! $outcome->done) { $page->status = $outcome->problems ? 422 : (Person::current()->id ? 403 : 401); }
     if ($wantsData) {
-        if ($outcome->isGood() && $outcome->go && ! $outcome->made) { Page::say($outcome->message, $step ?: null); }
+        if ($outcome->isGood() && str_starts_with((string) $outcome->go, '/') && ! $outcome->made) { Page::say($outcome->message, $step ?: null); }
         return $outcome->toArray() + ['undo' => $step ?: null, 'go' => $back, 'moves' => (bool) $outcome->go] + Action::parts($outcome);
     }
     if ($outcome->problems) { return Action::ask($page, $action, $ids, $values, $outcome->problems); }
     if (! $outcome->done && $outcome->refused) { throw new Problem($outcome->message, '', $page->status); }
-    Page::say($outcome->message, $step ?: null, ! $outcome->refused);
+    if (str_starts_with($back, '/')) { Page::say($outcome->message, $step ?: null, ! $outcome->refused); }
     return $page->go($back);
 };

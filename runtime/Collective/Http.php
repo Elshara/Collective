@@ -6,6 +6,9 @@ final class Collective_Http {
 
     const AGENT = 'Mozilla/5.0 (compatible; Collective/' . COLLECTIVE_VERSION . ')';
 
+    /** @var \Closure|null  tests: answers instead of the other servers; gets the address and the options and returns what differs from an empty reply */
+    public static ?\Closure $instead = null;
+
     /**
      * Sends a request to an address that a member may have supplied.
      *
@@ -17,6 +20,7 @@ final class Collective_Http {
      */
     public static function fetch(string $url, array $options = array()): array {
         $options += array('method' => 'GET', 'headers' => array(), 'body' => null, 'timeout' => 10, 'maxSize' => 5000000, 'maxRedirects' => 4);
+        if (self::$instead) { return (array) (self::$instead)($url, $options) + array('status' => 200, 'headers' => array(), 'body' => '', 'url' => $url, 'error' => null); }
         for ($i = 0; ; $i++) {
             $address = self::publicAddress($url, $problem);
             if (! $address) { return self::failure($url, $problem); }

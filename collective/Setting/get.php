@@ -15,6 +15,6 @@ return function (string $name, mixed $default = null): mixed {
     if ($value === null) { return $default ?? $word?->default; }
     if ($word?->type === 'yes') { return (bool) $value; }
     if ($word?->type === 'number') { return is_numeric($value) ? 0 + $value : $word->default; }
-    if ($value !== '' && ($value[0] === '[' || $value[0] === '{') && (! $word || $word->isList)) { return json_decode($value, true) ?? $value; }
+    if ($value !== '' && ($value[0] === '[' || $value[0] === '{') && (! $word || $word->isList || is_array($word->default))) { return json_decode($value, true) ?? $value; }
     return $value;
 };

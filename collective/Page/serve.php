@@ -9,6 +9,7 @@ namespace Collective;
  */
 return function (string $path): int {
     $page = Page::find($path, $_GET) ?? new Page(Pages::get('any'), $path);
+    $page = $page->wanted();
     Page::current($page);
     if ($page->word->starts !== false) { Page::begin(); }
     try {
