@@ -45,6 +45,9 @@ piece in a new session instead of going on in a long one.
 * Nothing is offered on the screen that does not work yet. Every "no" says why.
 * Everything works without scripts, by keyboard and by ear; each page has one outline of headings and each idea one link.
 * Every action asks the permissions (`$person->may()`), leaves a trace in the history and can be taken back.
+* Every new way in (a page, an address, a command, an interface) is tried by somebody who may not: as a guest, in a
+  network that is only for members (`test/words/Page/closed.php`), and with ideas that the person cannot see. A refusal
+  must not tell that something exists.
 * Texts go through `t('…', ['name' => $value])`, HTML through `Html::…`, so nothing has to be escaped by hand.
 * Never copy code from the edition of 2008 (it has no licence) or from other platforms. Ask the owner before deleting
   original files of 2008.
