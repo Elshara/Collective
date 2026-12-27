@@ -29,14 +29,24 @@ function get_the_program() {
                 } else {
                     list($name, $branch) = explode('@', COLLECTIVE_FROM, 2);
                     $url = "https://raw.githubusercontent.com/$name/refs/heads/$branch/runtime/Collective/Fetch.php";
-                    if (function_exists('curl_init')) {
-                        $curl = curl_init($url);
+                    // What a host forbids one way, it often allows another way
+                    $code = '';
+                    $curl = function_exists('curl_init') ? @curl_init($url) : null;
+                    if (is_object($curl)) {
                         curl_setopt_array($curl, array(CURLOPT_RETURNTRANSFER => true, CURLOPT_FAILONERROR => true, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 60, CURLOPT_USERAGENT => 'Collective'));
                         $code = curl_exec($curl);
-                        if (!$code) { return 'GitHub could not be reached: ' . curl_error($curl); }
-                    } else { $code = @file_get_contents($url); }
+                    }
+                    if (!$code) { $code = @file_get_contents($url); }
+                    if (!$code && function_exists('stream_socket_client')) {
+                        $parts = parse_url($url);
+                        $in = @stream_socket_client('tls://' . $parts['host'] . ':443', $number, $problem, 15);
+                        if (is_resource($in)) {
+                            fwrite($in, 'GET ' . $parts['path'] . " HTTP/1.0\r\nHost: " . $parts['host'] . "\r\nUser-Agent: Collective\r\nConnection: close\r\n\r\n");
+                            $code = (string) strstr((string) stream_get_contents($in), '<?php');
+                        }
+                    }
                 }
-                if (!$code || strpos($code, 'class Collective_Fetch') === false) { return 'GitHub could not be reached. Some hosts do not allow connections to others; then upload the complete program.'; }
+                if (!$code || strpos($code, 'class Collective_Fetch') === false) { return 'This host does not let PHP connect to GitHub. Please upload the complete program instead: the ZIP file, unpacked in this folder.'; }
                 file_put_contents($path, $code);
             }
             require_once $path;

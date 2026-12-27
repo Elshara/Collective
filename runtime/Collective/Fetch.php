@@ -62,23 +62,54 @@ final class Collective_Fetch {
 
     private static function isArchive(string $source): bool { return substr($source, -7) === '.tar.gz'; }
 
-    /** Returns what an address answers, or keeps it in a file. */
+    /** Returns what an address answers, or keeps it in a file. What a host forbids one way, it often allows another way. */
     public static function get(string $url, ?string $path = null): string {
-        $out = $path === null ? fopen('php://temp', 'w+') : fopen($path, 'w+');
-        $why = '';
-        if (function_exists('curl_init')) {
-            $curl = curl_init($url);
-            curl_setopt_array($curl, array(CURLOPT_FILE => $out, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 240, CURLOPT_FAILONERROR => true, CURLOPT_USERAGENT => 'Collective'));
-            if (! curl_exec($curl)) { $why = curl_error($curl) ?: 'no answer'; }
-        } elseif (ini_get('allow_url_fopen') && extension_loaded('openssl')) {
-            $in = @fopen($url, 'r', false, stream_context_create(array('http' => array('timeout' => 60, 'user_agent' => 'Collective'))));
-            if (! $in || ! stream_copy_to_stream($in, $out)) { $why = error_get_last()['message'] ?? 'no answer'; }
-        } else { $why = 'this server allows no connections to others'; }
-        if ($why !== '') { fclose($out); throw new RuntimeException(parse_url($url, PHP_URL_HOST) . " could not be reached: $why"); }
-        rewind($out);
-        $said = $path === null ? (string) stream_get_contents($out) : '';
-        fclose($out);
-        return $said;
+        $why = array();
+        foreach (array('byCurl', 'byStream', 'bySocket') as $way) {
+            $out = $path === null ? fopen('php://temp', 'w+') : fopen($path, 'w+');
+            try { $problem = self::$way($url, $out); } catch (Throwable $e) { $problem = $e->getMessage(); }
+            if ($problem === '' && ftell($out) > 0) {
+                rewind($out);
+                $said = $path === null ? (string) stream_get_contents($out) : '';
+                fclose($out);
+                return $said;
+            }
+            fclose($out);
+            $why[] = substr($way, 2) . ': ' . ($problem ?: 'nothing came');
+        }
+        throw new RuntimeException(parse_url($url, PHP_URL_HOST) . ' could not be reached. ' . implode('; ', $why) . '.');
+    }
+
+    private static function byCurl(string $url, $out): string {
+        $curl = function_exists('curl_init') ? @curl_init($url) : null;
+        if (! $curl instanceof CurlHandle) { return 'the host does not allow it'; }
+        curl_setopt_array($curl, array(CURLOPT_FILE => $out, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 240, CURLOPT_FAILONERROR => true, CURLOPT_USERAGENT => 'Collective'));
+        return curl_exec($curl) ? '' : (curl_error($curl) ?: 'no answer');
+    }
+
+    private static function byStream(string $url, $out): string {
+        if (! ini_get('allow_url_fopen') || ! extension_loaded('openssl')) { return 'the host does not allow it'; }
+        $in = @fopen($url, 'r', false, stream_context_create(array('http' => array('timeout' => 60, 'user_agent' => 'Collective'))));
+        if (! is_resource($in)) { return error_get_last()['message'] ?? 'no answer'; }
+        return stream_copy_to_stream($in, $out) ? '' : 'nothing came';
+    }
+
+    private static function bySocket(string $url, $out, int $turns = 5): string {
+        $parts = parse_url($url);
+        if (! function_exists('stream_socket_client') || ! extension_loaded('openssl') || ($parts['scheme'] ?? '') !== 'https' || $turns < 1) { return 'the host does not allow it'; }
+        $in = @stream_socket_client('tls://' . $parts['host'] . ':' . ($parts['port'] ?? 443), $code, $problem, 15);
+        if (! is_resource($in)) { return $problem ?: 'no connection'; }
+        stream_set_timeout($in, 60);
+        fwrite($in, 'GET ' . ($parts['path'] ?? '/') . (isset($parts['query']) ? "?$parts[query]" : '') . " HTTP/1.0\r\nHost: $parts[host]\r\nUser-Agent: Collective\r\nAccept: */*\r\nConnection: close\r\n\r\n");
+        $status = trim((string) fgets($in));
+        $next = '';
+        while (($line = trim((string) fgets($in))) !== '') {
+            if (stripos($line, 'location:') === 0) { $next = trim(substr($line, 9)); }
+            if (preg_match('/^transfer-encoding:.*chunked/i', $line)) { stream_filter_append($in, 'dechunk', STREAM_FILTER_READ); }
+        }
+        if ($next !== '' && preg_match('~^HTTP/\S+ 30~', $status)) { return self::bySocket($next, $out, $turns - 1); }
+        if (! preg_match('~^HTTP/\S+ 200~', $status)) { return $status ?: 'no answer'; }
+        return stream_copy_to_stream($in, $out) ? '' : 'nothing came';
     }
 
     /** Unpacks what is wanted. Returns the sign of the state if the archive names it. */

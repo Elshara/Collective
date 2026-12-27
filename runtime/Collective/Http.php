@@ -113,11 +113,12 @@ final class Collective_Http {
     private static function send(string $url, array $options, ?string $address): array {
         $lines = array();
         foreach ($options['headers'] as $name => $value) { $lines[] = $name . ': ' . str_replace(array("\r", "\n"), ' ', $value); }
-        return function_exists('curl_init') ? self::sendWithCurl($url, $options, $lines, $address) : self::sendWithStream($url, $options, $lines, $address);
+        // Some hosts offer cURL and then give nothing: they have forbidden it
+        $curl = function_exists('curl_init') ? @curl_init($url) : null;
+        return $curl instanceof CurlHandle ? self::sendWithCurl($curl, $url, $options, $lines, $address) : self::sendWithStream($url, $options, $lines, $address);
     }
 
-    private static function sendWithCurl(string $url, array $options, array $lines, ?string $address): array {
-        $curl = curl_init($url);
+    private static function sendWithCurl(CurlHandle $curl, string $url, array $options, array $lines, ?string $address): array {
         $body = '';
         $headers = array();
         $settings = array(

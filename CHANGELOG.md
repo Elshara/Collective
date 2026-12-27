@@ -4,6 +4,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **Hosts that forbid one way of connecting are no obstacle.** Some offer it and then give nothing, which stopped the
+  setup on a first real host. The network now tries three ways, one after the other, and says which host allows what.
 * **What is in a space stays in it.** If a space with other spaces in it was closed, something deep inside, such as a post
   in an album of an inner space, could stay visible to all members. A test with networks made by chance found it.
 * **A quiet network wakes up by itself.** After five minutes without work in the background, the next page that somebody
