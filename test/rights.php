@@ -106,7 +106,8 @@ function compare(string $when): void {
             $sees = $person->sees($idea) && ($person->id || $idea->state === 'public');
             right($sees === isset($found[$id]), "$when: " . ($person->name ?: 'a guest') . ($sees ? ' sees ' : ' does not see ') . told($idea) . ', but the list says otherwise');
             if (! $sees || $idea->person === $person->id) { continue; }
-            if ($idea->state === 'public' && $idea->gate && ! Link::exists($person->id, 'writes', $id) && ! Link::exists($id, 'invites', $person->id) && ! Link::exists($person->id, 'bought', $id)) { right($person->sees($all[$idea->gate]), "$when: $person->name sees a part without the whole: " . told($idea)); }
+            // Whoever has bought an album sees what is in it
+            if ($idea->state === 'public' && $idea->gate && ! Link::exists($person->id, 'writes', $id) && ! Link::exists($id, 'invites', $person->id) && ! array_filter([$id, ...array_keys($idea->above())], static fn ($one) => Link::exists($person->id, 'bought', $one))) { right($person->sees($all[$idea->gate]), "$when: $person->name sees a part without the whole: " . told($idea)); }
             if ($isInside($idea) && ! array_intersect(['insider', 'moderator', 'coauthor', 'invited', 'buyer', 'guide', 'host'], $person->roles($idea))) { right(false, "$when: $person->name sees into a closed space: " . told($idea)); }
         }
     }
