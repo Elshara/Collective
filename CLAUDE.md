@@ -15,7 +15,12 @@ needs.
   are the edition of 2008.
 * `CHANGELOG.md` says in plain words what has been done, `docs/DEPLOY.md` is the guide for hosts.
 
-## One session, one piece
+## Piece by piece, in one session, on a live stage
+
+The owner wants one session for everything, and to see each change live. There is a stage: a network on a real host that
+was set up with `install.php` alone. It follows this branch and gets every push within a few minutes. So push only what
+has passed the whole check, and never something half done. The owner has about an hour a day: a piece should fit into it,
+begin with what the owner has found on the stage, and end with two or three things to try there.
 
 1. `bash test/bench/start.sh` installs what is missing and shows a network with example contents at
    http://localhost:8084 (people and passwords stand in the file). Run it again to see changes there.
@@ -28,12 +33,12 @@ needs.
 5. Write it down: `CHANGELOG.md` (what people notice, in their words), the plan (the piece moves to "Done"), the front
    page if it is a new ability, `docs/ARCHITECTURE.md` if others have to know it. Then `php build/docs.php`, and
    `python3 test/bench/wrap.py FILE` for lines that are too long.
-6. `bash test/bench/check.sh` (a minute). Commit and push only when all is well. Then stop, and say what is different
-   now and what comes next.
+6. `bash test/bench/check.sh` (a minute). Commit and push only when all is well: it is live a few minutes later. Say
+   what is different now, and what to try on the stage.
 
 **Keep it small.** What costs is reading and writing, not the tests. Send independent commands at the same time, cut long
-answers (`| cut -c1-300 | head -40`), look at pictures only when the eye is needed, and several in one. Begin the next
-piece in a new session instead of going on in a long one.
+answers (`| cut -c1-300 | head -40`), look at pictures only when the eye is needed, and several in one. Everything that
+has to be remembered stands in the project, so that the conversation can be shortened at any time.
 
 ## What always holds
 
