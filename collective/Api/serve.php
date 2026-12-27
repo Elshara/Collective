@@ -38,6 +38,8 @@ return function (string $path, ?string $body = null): int {
             Person::current(Idea::get($pass->person));
             Pass::current($pass);
         }
+        // A closed network tells nothing to somebody without a key, not even what there is
+        elseif (Setting::get('privacy') === 'members') { throw new Problem(t('Only members can see this network.') . ' ' . t('Members make a key here: {address}', ['address' => Request::origin() . '/settings/keys']), '', 401); }
         Page::begin();
         $parts = array_values(array_filter(explode('/', $path), static fn ($part) => $part !== ''));
         $isDoing = in_array($parts[0] ?? '', ['do', 'files'], true);

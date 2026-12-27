@@ -86,3 +86,18 @@ $answer = $ask('/do/pin', $roses, ['about' => $many]);
 for ($n = 0; $n < 5 && ($row = Db::row('SELECT * FROM {job} WHERE url = \'collective:act\' ORDER BY id LIMIT 1')); $n++) { Db::exec('DELETE FROM {job} WHERE id = ?', [$row['id']]); Idea::forget(); Job::work(substr($row['url'], 11), (array) json_decode((string) $row['body'], true)); }
 $pinned = array_filter(Idea::many($many), fn ($idea) => (bool) $idea->pinned);
 [$n, count($pinned), array_values(array_unique(array_map(fn ($idea) => $idea->place === $space->id, $pinned))), Pass::current()]  →  [1, 65, [true], null]
+
+// A closed network answers nobody without a key, whatever is asked, and members as always
+Setting::set('privacy', 'members');
+$free();
+foreach (['/', '/posts', "/$post->id", $post->url(), '/' . ada()->id, '/@ada', "/$post->id?as=markdown", '/do/like', '/files', '/search?words=a', '/feed'] as $path) { if (($answer = $ask($path))['status'] !== 401 || isset($answer['idea']) || isset($answer['openapi'])) { $bad[] = $path; } }
+$bad  →  []
+[$ask("/$post->id", $key(ben()))['status'], $ask('/posts', $key(ben()))['status']]  →  [200, 200]
+Setting::set('privacy', 'everyone');
+$ask("/$post->id")['status']  →  200
+
+// Whether something exists that somebody may not see cannot be found out, neither by its title nor by its number
+$diary = make('post', ['title' => 'A diary of my own', 'audience' => 'me'], ada());
+$bens = $key(ben());
+$says = static fn (mixed $about) => str_replace([$diary->url(), (string) $diary->id, 'A diary of my own'], ['/posts/99999', '99999', 'No such title'], json_encode($ask('/do/like', $bens, ['about' => $about]), JSON_UNESCAPED_SLASHES));
+[$says('A diary of my own') === $says('No such title'), $says($diary->id) === $says(99999), $says($diary->url()) === $says('/posts/99999')]  →  [true, true, true]
