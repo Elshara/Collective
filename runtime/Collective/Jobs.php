@@ -43,8 +43,8 @@ final class Collective_Jobs {
     /** Called when a page has been sent. Sees to it that new or forgotten work gets done. */
     public static function afterPage(): void {
         try {
-            // Now and then check for work that an earlier request has left behind
-            $isDue = self::$hasWork || (random_int(1, 20) === 1 && (int) Collective_Settings::get('jobs.last_run', 0) < time() - 300);
+            // After five quiet minutes, the next page wakes the work that comes round regularly: letters, planned posts, new versions
+            $isDue = self::$hasWork || (int) Collective_Settings::get('jobs.last_run', 0) < time() - 300;
             if (! $isDue || self::$current || self::call()) { return; }
             if (! self::releaseVisitor()) { return; } // the visitor would have to wait; leave the work to cron.php
             self::run(20, false);

@@ -4,6 +4,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **A quiet network wakes up by itself.** After five minutes without work in the background, the next page that somebody
+  opens starts it: letters, planned posts, reminders, new versions. Before, that was left to chance.
 * **One file is enough.** Upload `install.php`, open it, and it gets the whole program by itself; then come the four
   questions. In a terminal, it is one line. If a file of the program is damaged one day, the same page puts it right.
 * **New versions come by themselves,** if you like: at once, after asking you, or only with a click. "What is new" lists
