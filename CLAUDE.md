@@ -1,0 +1,79 @@
+# Going on with Collective
+
+For whoever works on this next, person or assistant. Read this page, and of everything else only what the next piece
+needs.
+
+## Where things are
+
+* `collective/` is the new edition; everything new goes there. `docs/ARCHITECTURE.md` says how it is built: read it once
+  before writing code (22 KB).
+* `docs/ROADMAP.md` is the plan. It is long: read "Order of the next steps" at its end, then only the parts whose
+  number stands in brackets behind the piece (`grep -n "(58)" docs/ROADMAP.md`).
+* `docs/REFERENCE.md` lists every function and word with one sentence. Search it before writing something new:
+  `grep -i "permission" docs/REFERENCE.md`. The examples in the file of a function show how to use it.
+* `runtime/` is the base (data base, files, mail, requests). `lib/`, `widgets/`, `instances/` and most of `xn_resources/`
+  are the edition of 2008.
+* `CHANGELOG.md` says in plain words what has been done, `docs/DEPLOY.md` is the guide for hosts.
+
+## One session, one piece
+
+1. `bash test/bench/start.sh` installs what is missing and shows a network with example contents at
+   http://localhost:8084 (people and passwords stand in the file). Run it again to see changes there.
+2. Take the first open piece of the plan. If it is too large for one session, cut it, and write the rest into the plan.
+3. Build it. After each part: `php test/words.php Folder Folder/name` (seconds), `bash test/bench/check.sh quick`
+   (five seconds). `php test/bench/try.php 'code'` runs a piece of code in an empty network.
+4. Use it as people do: `node test/bench/use.js --as=ada 'go:/' 'click:…' 'text:.toast'` (before that:
+   `export NODE_PATH=$(npm root -g)`). `see.js` takes pictures, `wide.js` finds what sticks out on phones, `listen.js`
+   prints what a screen reader gets. On the phone, in the dark, by keyboard, without scripts.
+5. Write it down: `CHANGELOG.md` (what people notice, in their words), the plan (the piece moves to "Done"), the front
+   page if it is a new ability, `docs/ARCHITECTURE.md` if others have to know it. Then `php build/docs.php`, and
+   `python3 test/bench/wrap.py FILE` for lines that are too long.
+6. `bash test/bench/check.sh` (a minute). Commit and push only when all is well. Then stop, and say what is different
+   now and what comes next.
+
+**Keep it small.** What costs is reading and writing, not the tests. Send independent commands at the same time, cut long
+answers (`| cut -c1-300 | head -40`), look at pictures only when the eye is needed, and several in one. Begin the next
+piece in a new session instead of going on in a long one.
+
+## What always holds
+
+* One function per file; names of folders and files read as a sentence. Every function says in one sentence what it does
+  and has examples that run as tests (`left  →  right`).
+* Described once: form, button, menu, permission, help, search, import, export, terminal and API come from the same
+  facts. If something has to be changed in two places, the foundation is wrong.
+* One of each, and templates for every way of using it. No new field, table or file as long as one that exists can do it.
+* Nothing is offered on the screen that does not work yet. Every "no" says why.
+* Everything works without scripts, by keyboard and by ear; each page has one outline of headings and each idea one link.
+* Every action asks the permissions (`$person->may()`), leaves a trace in the history and can be taken back.
+* Texts go through `t('…', ['name' => $value])`, HTML through `Html::…`, so nothing has to be escaped by hand.
+* Never copy code from the edition of 2008 (it has no licence) or from other platforms. Ask the owner before deleting
+  original files of 2008.
+* Never write secrets, passwords or anything about people into the repository. It is public.
+
+## What has cost time before
+
+* `t` is a function of the namespace: `array_map('t', …)` fails, a closure works. `Html::of('b')` makes an element; a
+  plain text is just a string; in an array with names as keys, a string is an attribute.
+* In `collective/` write `\Collective_Settings` and `\Collective_Jobs`: `Settings` and `Jobs` are folders with words.
+* A folder that extends another has its functions as well (Import → Work → Idea; Person, Space, Chat → Idea), so a new
+  name must not mean something else there. No function may be called `named`. Inside of a class, call
+  `Reader::find('Folder', 'name')(…)`. Properties of an idea that are not to be saved must be declared `public`.
+* Examples: each line stands alone, and a line that ends in `;`, `{` or `}` prepares. Left of `→` stands one expression.
+  They must not depend on the time of day, on the order of numbers, or on who is signed in, unless
+  `Person::current(ada());` stands before. `make('post')` has the title "Post". In the example network ada blocks cora,
+  and the space "Rose growers" takes only some kinds.
+* What the program keeps in an idea for itself is listed in `Idea::INNER` or begins with `_`. No field may be called like
+  something that is counted (`Idea::COUNTS`). `test/needs.php` checks both.
+* `Link::add()` again without a number loses the place in the order. After changing what a role depends on:
+  `Person::forgetRoles()`. A changed place, parent or audience does the rest in `Idea::save()`.
+* `Config::save()` merges: use names as keys, and `null` to remove something.
+* The address of a visitor is `Request::address()`, never `REMOTE_ADDR`.
+* Styles never depend on the level of a heading. Whatever scrolls sideways needs `position: relative`.
+* The tests run as root on some computers: "cannot be written" has to be tried with a path below a file.
+* A new icon: name it in the program, then `python3 build/icons.py`.
+* PHP notices changed files within two seconds: wait after `start.sh`.
+
+## Talking with the owner
+
+Plain sentences that read well by ear: no tables, no code, pictures described in words. Say what is different for people,
+what is not done yet, and which decision is needed, if there is one. Ideas of one's own are welcome and need no question.

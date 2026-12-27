@@ -66,6 +66,7 @@ $parts = [
         }
         return implode("\n", $text);
     },
+    'reference' => require __DIR__ . '/reference.php',
     'terminal' => static fn (): string => "```\n" . Install::help(Install::fields()) . "\n```\n",
     // What can be put right from outside
     'repairs' => static function () use ($lines, $sorted): string {

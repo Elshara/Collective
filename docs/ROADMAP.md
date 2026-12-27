@@ -130,6 +130,85 @@ it comes before the features further down, because each of those is made of modu
 * **Sources.** What a module shows can come from here, from another network, a feed, a table, a folder of files, an API or
   another database. Access is set up once by trusted people, sealed, and offered to those who may use it.
 
+### Three ways to do the same (61)
+
+Whatever can be done, can be done in three ways, with the same names, the same rights, the same messages and the same
+"Undo":
+
+| Way | Example |
+|---|---|
+| **On the page** | the button "Publish", a form, a sentence with blanks, a menu, the mouse, the keyboard |
+| **In a terminal** | `php collective.php publish --kind=post --text="Hello"`; without the values it asks for them one by one, as the installation does already |
+| **By a program** | `POST /api/do/publish` with a key that its owner has made, and that can do only what it was made for |
+
+None of them is written for a feature. An action, a list, a page and a setting are described once, and all three ways
+read that description. So whatever anybody adds has all three from the first moment, templates and own kinds included.
+Each page can say how the same is done in the other two: "Copy as a command", "Copy as an address". What answers to a
+program says exactly what the page says, only as data.
+
+### Everything is a template (62)
+
+There is no part of the program that only the program may have. A page, a menu, a column, a form, a list, a message, the
+page for signing in, the management itself: each is a template, made of smaller templates, down to a single value and
+the place where it stands.
+
+* **A template holds places for values, never values of its own.** Whatever stands in it belongs to somebody: the
+  network, a space, a person. What comes with the program is a first set of answers, and each of them can be changed,
+  exchanged or taken out.
+* **What, where and how are three separate answers.** What is shown (values, and what they are connected with); where it
+  stands (area, order, weight, in what, beside what, dragged there or put there by number); how it looks and behaves.
+  Changing one leaves the other two as they are.
+* **Used, not copied.** A template is used in as many places as somebody likes, each with settings of its own. If it is
+  changed, all places follow, or only those that one chooses. Whoever wants a real copy gets one, and it names what it
+  was made from.
+* **Kept for later.** Any configuration can be put aside under a name, even if nothing uses it yet: a menu, a page, a
+  set of rights, a whole space. Like a look, it can be put on something that exists, tried without anybody else seeing
+  it, and taken off again.
+* **"How is this made?"** stands at every part: its smaller parts, its values, its conditions, what it is connected with
+  and what not, which function does the work, with its examples. One can go through it step by step and build the same
+  oneself. (The list of all functions is in [REFERENCE.md](REFERENCE.md) and writes itself.)
+* **Guided if one likes.** Each template brings its questions along, so there is a guide for each without writing one:
+  first the whole in one sentence, then one blank at a time, with or without an assistant. The same template asks
+  different things in a side column and on a page of its own, because it knows where it stands.
+
+### How something appears, and how it goes on (63)
+
+For every view and every list, on every level, each with "as usual" already chosen:
+
+| Question | Choices |
+|---|---|
+| When is it there? | always, on a condition, at a time, when one scrolls to it, when one asks for it |
+| Where does it open? | in its place, instead of something else, beside it, in a dialog, on a page of its own |
+| How is it divided? | not at all, tabs, tabs in tabs, parts that fold, steps, columns |
+| How does a long list go on? | page numbers, before and next, a button "More", by itself while scrolling (with an end, and a foot that can be reached), a page for each day or letter, not at all |
+| What renews itself? | only what has changed; the place where somebody reads, writes or listens stays where it is |
+
+Whatever is chosen, every view keeps an address of its own, works without scripts, and can be reached by keyboard and by
+ear.
+
+### Only what is used is there (64)
+
+A page already loads only the functions that it calls. The same goes for what is stored: a part that nobody uses does
+not have to lie on the server. A network can begin with the bare frame, and bring in the functions, words and templates
+of a feature when somebody switches it on, checked against their signatures. Switching a feature off lets its files go;
+what people have made with it stays, and works again as soon as the feature is back. Folders come and go with what is in
+them.
+
+### The older parts move in (65)
+
+Two parts of the program are older than this structure:
+
+* **The base** (`runtime/`, 34 classes: data base, files, mail, requests, uploads …) becomes folders with one function
+  per file, like everything else. What does the same as a function that exists goes into that one.
+* **The edition of 2008** (`lib/`, `widgets/`, `xn_resources/`, `instances/`). Its code cannot move, because it has no
+  licence that would allow it. What it could do moves: each of its features is compared with the new edition, what is
+  missing is built from the parts that exist, as a template, and its data can be brought in. When the list is empty, its
+  folders can go, after the owner has said yes.
+
+Every file is read once on the way, against the same questions: Does something else do this already? Is anything fixed
+that somebody might want to change? Can it be loaded alone? Does it say what it does, with an example? What happens
+without it?
+
 ### One picker for every way in and every way out (60)
 
 Whatever somebody wants others to enter, or wants to show, is chosen in one place, and chosen by looking at it: the
@@ -897,6 +976,7 @@ beginning. Then direct conversations and handing over files. Then piece by piece
 | ✅ | Feeds (Atom, RSS, JSON, calendar, map, OPML) of every list, with private addresses for members |
 | 🧭 | **Fediverse** (23): ActivityPub in both directions, usable with the apps that exist for Mastodon |
 | 🧭 | Bluesky (AT Protocol), Matrix, Telegram, Discord, Slack; posting in several places at once |
+| 🧭 | **Connected accounts and places:** whatever somebody owns elsewhere (a profile, a channel, a website, a calendar, a shop) can be connected once. New posts go there by themselves or after a look, what is posted there comes here, and answers, likes and changes go both ways as far as the other side allows it. What goes where is a sentence: "What I post in *Photos* also goes to *my Mastodon account*, without the place" |
 | ✅ | Import of archives from Mastodon, Misskey, X, Facebook, Instagram, Threads, Bluesky, Tumblr, Telegram, Reddit, LinkedIn, Flickr, Slack, WordPress, Ghost, Medium, Substack, Blogger; of feeds, calendars, contacts, notes, tables and folders of texts |
 | 🧭 | Import of forums (phpBB, MyBB, vBulletin, XenForo, SMF) and wikis (MediaWiki); reading by address and with keys; chains of migrations |
 | 🧭 | **Tools on demand** (41): tools in the browser, on the server and from outside, each described once, switched on per role and project, used by people and by the assistant |
@@ -1034,22 +1114,48 @@ Looking after a network should become a formality. So the network looks at itsel
 
 ## Order of the next steps
 
-1. ✅ Every page read as a screen reader reads it
-2. ✅ A fresh installation gets the new edition, in one short form and without creating a database first
-3. Sentences with blanks for making, asking, setting and managing; names that everybody can change; the first icebreakers
-4. Connections with both directions; albums, folders and projects attached to everything; what one can do with something
-   and what not; what hangs on it; the clipboard and the drive; the map; every script
-5. The builder: modules, areas, parts, one picker for every way in and out, the same questions for everything new, one
-   sentence at a time, the panel "how it is found", and the query builder as its source of data
-6. Files of any kind, and modes for code
-7. Queue, automations, API and webhooks; numbers that explain themselves, and data that meet
-8. Fediverse and other networks
-9. Versions, working together, going live, forums, wikis, stages, guides; undertakings, rounds, deciding together,
-   neighbours
-10. Money, updates, several networks, assistant, regular audits, tools on demand
-11. Documentation for members, owners and builders; translations
-12. The last test: four living networks move in
+Each line is one piece that can be finished, tested and saved in one go. The first open one is next; ways of showing a
+list, words of the language and corrections come along with every piece.
 
-More ways of showing a list come along with every step.
+**Done:** every page read as a screen reader reads it · a fresh installation in one short form, without creating a data
+base · albums, folders, projects and collections for everything · steps to tick off · "Undo" for everything
+
+**1. One description, three ways**
+
+1. The terminal: every action, list and setting as a command (61)
+2. The API: the same with keys, and "Copy as …" on the page (61)
+3. What hangs on it: deleting something with contents, with a choice for each part (58)
+4. What one can do with something and what not, and who has decided it (59)
+
+**2. The older parts move in** (65)
+
+5. The base, first half: data base, settings, texts, requests
+6. The base, second half: files, pictures, mail, work in the background
+7. The edition of 2008: the list of what it could do, and what is missing
+8. What is missing, as templates; then the question whether its folders can go
+
+**3. Everything is a template** (32, 62)
+
+9. Parts and areas: a page is a list of parts, and every existing feature is one
+10. The editor for pages: add, move, nest, set, by mouse, by keyboard and as a form
+11. How something appears and goes on (63), for every view
+12. Configurations put aside, used in many places, changed in one
+13. One picker for every way in and out (60)
+14. "How is this made?", and a guide for every template, one sentence at a time (33)
+15. Names and texts that everybody can change, in every language (46)
+
+**4. It acts by itself, and with others**
+
+16. Automations, own buttons, webhooks (22)
+17. Connected accounts: feeds and the fediverse first, then the others (23)
+18. An assistant at every step, with one's own key (28)
+19. The queue that one can see (36); only what is used is there (64)
+
+**5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
+· numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages
+(30, 31, 35) · money (25) · updates and several networks (27) · every device (42) · meeting (53) · translations and
+guides for members and owners (29)
+
+**Last:** four living networks move in (44)
 
 The numbers in brackets are those of the list of tasks used while building.

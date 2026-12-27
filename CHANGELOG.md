@@ -25,6 +25,10 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   kind is kept now; it said "Kept" without doing so.
 * **"Copy" works again.** It led to an error page.
 * **Counting is safe** when many people do something at the same moment: nobody writes an old number over a new one.
+* **Every function on one page.** [docs/REFERENCE.md](docs/REFERENCE.md) lists each function with what it takes, what it
+  returns and one sentence, and every word of the program. It is made from the files themselves.
+* **Ready to work on in one step.** `bash test/bench/start.sh` starts a network with example contents, `bash
+  test/bench/check.sh` runs all tests side by side, and [CLAUDE.md](CLAUDE.md) says how the work goes on.
 
 ## 26 December 2026
 
