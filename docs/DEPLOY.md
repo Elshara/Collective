@@ -28,15 +28,23 @@ on the screen. So the guide and the program always say the same.
 
 ## In short
 
-1. **Get the files.** On the page of the project on GitHub, choose "Code", then "Download ZIP". Whoever has PHP on their
-   own computer can make a much smaller ZIP file, with only what a network needs: `php build/package.php
-   collective.zip`.
-2. **Upload them.** Open the file manager of your host, go to the main folder of your domain or subdomain, upload the
-   ZIP file there and unpack it ("Extract" or "Unzip"). The file `index.php` has to be directly in that folder. If
-   everything has landed in a folder of its own, move its contents one level up.
-3. **Open your address.** A page asks for the name of the network, your name, your e-mail address and a new password.
-   More can be chosen, but nothing else has to be.
+1. **Upload one file.** It is called `install.php` and is on the page of the project on GitHub. Open the file manager of
+   your host, go to the main folder of your domain or subdomain, and upload it there.
+2. **Open it**, for example https://garden.example/install.php. One click gets the rest of the program, which takes a
+   few seconds.
+3. **Answer four questions.** The page asks for the name of the network, your name, your e-mail address and a new
+   password. More can be chosen, but nothing else has to be.
 4. **That is all.** You are in your network, and it suggests what to do first.
+
+In a terminal, one line does the same, in the folder of your domain:
+
+curl -LO https://raw.githubusercontent.com/Elshara/Collective/refs/heads/claude/sleepy-brown-290l4w/install.php && php
+install.php
+
+Some hosts do not let PHP connect to others. Then get the whole program on GitHub ("Code", "Download ZIP"), upload the
+ZIP file and unpack it ("Extract" or "Unzip"). The file `index.php` has to be directly in the folder of your domain.
+Whoever has PHP on their own computer can make a much smaller ZIP file, with only what a network needs: `php
+build/package.php collective.zip`.
 
 The page also says what your host offers, and what is missing. A missing part only switches off what needs it. Later,
 you find the same under "Manage", "System", with the clicks that put it right.
@@ -497,6 +505,16 @@ limits `upload_max_filesize` and `post_max_size` of PHP count.
 Large pictures need memory: 256 MB as `memory_limit` are enough for photos from any phone.
 
 ## A new version
+
+A network that was set up with the file `install.php` alone knows where the program is developed, and can get new
+versions itself: under "Manage", "System", with one click. The setting "New versions of the program" says whether it
+does so at once and by itself, only tells you, or does not look. What is new stands under "Manage", "What is new". In a
+terminal, `php collective.php update` does the same.
+
+Nothing changes before all of the new version has arrived and PHP can read every file of it. If a file is damaged one
+day, open `install.php` on your network: it offers to get the program anew. Contents and settings stay as they are.
+
+If you have uploaded the program yourself, you upload new versions as well:
 
 1. Make [a safe copy](#safe-copies).
 2. Upload the files of the new version over the old ones. The folders `private` and `files` keep what is yours; no file

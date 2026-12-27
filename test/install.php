@@ -135,6 +135,72 @@ part('commands', function () {
     is($place->errors(), '', 'nothing has gone wrong');
 });
 
+part('one file', function () {
+    // An archive as GitHub makes it, of the files as they are now
+    $root = dirname(__DIR__);
+    $pack = sys_get_temp_dir() . '/collective-' . bin2hex(random_bytes(6)) . '.tar.gz';
+    $source = substr($pack, 0, -7);
+    $packed = static function (?callable $change = null) use ($root, $pack, $source): void {
+        exec('rm -rf ' . escapeshellarg($source) . ' && mkdir -p ' . escapeshellarg("$source/Collective") . ' && cd ' . escapeshellarg($root) . ' && git ls-files -z --cached --others --exclude-standard collective runtime docs build private files index.php install.php cron.php collective.php README.md CHANGELOG.md | xargs -0 -I{} sh -c \'test -f "$1" && echo "$1"\' _ {} | tar --create --files-from=- | tar --extract --directory=' . escapeshellarg("$source/Collective"));
+        if ($change) { $change("$source/Collective"); }
+        exec('tar --create --gzip --file=' . escapeshellarg($pack) . ' --directory=' . escapeshellarg($source) . ' Collective');
+    };
+    register_shutdown_function(static function () use ($pack, $source) { exec('rm -rf ' . escapeshellarg($pack) . ' ' . escapeshellarg($source)); });
+    $packed();
+    $place = (new Place(['COLLECTIVE_SOURCE' => $pack]))->onlyWith(['install.php']);
+    $place->serve(0, true);
+    $ada = new Visitor('Ada', $place->url);
+    $ada->open('/install.php', 503)->sees('Set up your network');
+    is(is_dir("$place->folder/collective"), false, 'nothing happens before somebody agrees');
+    $ada->submit('install.php', [], null);
+    is([$ada->status, count($ada->find('//input[@name="email"]'))], [200, 1], 'one click gets the whole program, and the questions come up');
+    $place->stop();
+    $place->serve();
+    $ada->open('/install.php')->submit('install.php', ['name' => 'Stage', 'owner' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'violets and roses']);
+    is([$ada->status, $place->config()['installed'] ?? false], [200, true], 'four answers, and the network is there');
+    is($place->run(['collective.php', 'post', 'Before the update'])[0], 0, 'something is posted');
+    is(str_contains($place->run(['collective.php', 'update'])[1], 'This is the newest version already.'), true, 'there is nothing newer yet');
+
+    // Something new
+    $packed(static function (string $folder) { file_put_contents("$folder/CHANGELOG.md", preg_replace('/^\\* /m', "* **Roses can fly.** At last.\n* ", file_get_contents("$folder/CHANGELOG.md"), 1)); unlink("$folder/collective/Looks/arcade.php"); });
+    $isThere = is_file("$place->folder/collective/Looks/arcade.php");
+    [$code, $said] = $place->run(['collective.php', 'update']);
+    is([$code, str_contains($said, 'Roses can fly.')], [0, true], "a new version is fetched, and says what is new: $said");
+    for ($n = 0; $n < 40 && $ada->request('GET', '/', null, null)->status !== 200; $n++) { usleep(250000); }
+    is([$ada->status, str_contains($ada->body, 'Before the update')], [200, true], 'the network goes on with it, and everything is still there');
+    clearstatcache(); // PHP remembers what was there
+    is([$isThere, is_file("$place->folder/collective/Looks/arcade.php")], [true, false], 'what is not part of the new version is gone');
+    $ada->open('/manage/news')->sees('Roses can fly.');
+    is($place->errors(), '', 'nothing has gone wrong');
+
+    // A mistake in the newest version
+    $packed(static function (string $folder) { file_put_contents("$folder/collective/Text/slug.php", '<?php return function ( {'); });
+    [$code, $said] = $place->run(['collective.php', 'update']);
+    is([$code, str_contains($said, 'mistake in collective/Text/slug.php')], [1, true], 'a version with a mistake is not taken');
+    is($ada->request('GET', '/', null, null)->status, 200, 'and the network stays as it is');
+
+    // A damaged file: the installation page gets the program anew
+    $packed();
+    file_put_contents("$place->folder/collective/start.php", '<?php this is not PHP');
+    touch("$place->folder/private/source.txt", time() - 60);
+    $place->stop();
+    $place->serve(0, true); // other web servers open install.php itself
+    $ada->open('/install.php', 503)->sees('The program does not start');
+    $ada->submit('install.php', [], null);
+    $place->stop();
+    $place->serve();
+    for ($n = 0; $n < 40 && $ada->request('GET', '/', null, null)->status !== 200; $n++) { usleep(250000); }
+    is([$ada->status, str_contains($ada->body, 'Before the update')], [200, true], 'one click repairs it, with everything that was there');
+
+    // In a terminal
+    $place = (new Place(['COLLECTIVE_SOURCE' => $pack]))->onlyWith(['install.php']);
+    [$code, $said] = $place->run(['install.php', '--name=Stage', '--owner=Ada Lovelace', '--email=ada@example.com', '--password=violets and roses', '--url', $place->url]);
+    is([$code, str_contains($said, 'The program is there.'), $place->config()['installed'] ?? false], [0, true, true], 'the same in a terminal, with one command');
+    preg_match("/COLLECTIVE_SOURCE'\\) : '([^']+)'/", file_get_contents("$root/install.php"), $match);
+    require_once "$root/runtime/Collective/Fetch.php";
+    is($match[1] ?? '', Collective_Fetch::SOURCE, 'both name the same place from which the program comes');
+});
+
 part('unattended', function () {
     $place = new Place(['COLLECTIVE_NAME' => 'Garden Friends', 'COLLECTIVE_OWNER' => 'Ada Lovelace', 'COLLECTIVE_EMAIL' => 'ada@example.com', 'COLLECTIVE_PASSWORD' => 'violets and roses', 'COLLECTIVE_LOOK' => 'moss']);
     $place->serve();
@@ -353,7 +419,7 @@ part('a new version', function () {
 });
 
 part('opened too early', function () {
-    $place = (new Place())->serve(0, true);
+    $place = (new Place(['COLLECTIVE_SOURCE' => '/nowhere.tar.gz']))->serve(0, true); // nothing is fetched from anywhere here
     $folder = $place->folder;
     $olivia = new Visitor('Olivia', $place->url);
     $olivia->open('/install.php')->sees('Four answers, and it is there');
@@ -362,7 +428,7 @@ part('opened too early', function () {
         'runtime/bootstrap.php' => ['/' => 'Not all files of this website are there yet', '/install.php' => 'The first missing file is runtime/bootstrap.php'],
         'runtime/Collective/Errors.php' => ['/' => 'Not all files of this website are there yet', '/install.php' => 'The first missing file is runtime/Collective/Errors.php'],
         'runtime/Collective/Config.php' => ['/install.php' => 'One file has not arrived yet: runtime/Collective/Config.php'],
-        'collective/start.php' => ['/install.php' => 'One file has not arrived yet: collective/start.php', '/' => 'One file has not arrived yet: collective/start.php'],
+        'collective/start.php' => ['/install.php' => 'The first missing file is collective/start.php', '/' => 'One file has not arrived yet: collective/start.php'],
         'collective/Install/form.php' => ['/install.php' => 'One file has not arrived yet: collective/Install/form.php'],
         'collective/files.txt' => ['/install.php' => 'One file has not arrived yet: collective/files.txt'],
     ] as $name => $pages) {

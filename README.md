@@ -84,8 +84,9 @@ far is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Start
 
-1. Put the files into the main folder of a domain or subdomain.
-2. Open its address. Enter the name of the network, your name, your e-mail address and a password.
+1. Upload one file, [`install.php`](install.php), into the main folder of a domain or subdomain, and open it. It gets
+   the rest by itself.
+2. Enter the name of the network, your name, your e-mail address and a password.
 
 That is all. The network keeps its data in a file on the server; if you have a MySQL (5.7 or newer) or MariaDB (10.3 or
 newer) database, choose it under "More options". You need PHP 8.1 or newer, and Apache, LiteSpeed or nginx. The page says

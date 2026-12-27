@@ -54,7 +54,7 @@ final class Collective_Errors {
         $count = count($waiting);
         $names = implode(', ', array_slice($waiting, 0, 8)) . ($count > 8 ? ' …' : '');
         $what = $waiting ? ($count === 1 ? 'One file has' : "$count files have") . " not arrived yet: $names." : 'Not all files have arrived yet.';
-        $then = 'If nothing is being uploaded any more, upload the program once more.';
+        $then = 'If nothing is being uploaded any more, upload the program once more, or open the page install.php here: it can get the program by itself.';
         if (PHP_SAPI === 'cli') { self::page(503, 'Not all files are there yet', "$what $then"); return; }
         if (! class_exists('Collective_Config') || ! Collective_Config::installed()) {
             self::page(503, 'Not all files are there yet', htmlspecialchars($what) . ' When the upload has finished, open this page again. ' . $then, '<a href="">Look again</a>');

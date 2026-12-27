@@ -33,6 +33,13 @@ final class Place {
         return $this->runs($command, ['PHP_CLI_SERVER_WORKERS' => '6'])->waits();
     }
 
+    /** Takes everything away except for what is named, as if somebody had uploaded only that. */
+    public function onlyWith(array $files): self {
+        exec('rm -rf ' . escapeshellarg($this->folder) . ' && mkdir -p ' . escapeshellarg($this->folder));
+        foreach ($files as $name) { copy(dirname(__DIR__, 2) . "/$name", "$this->folder/$name"); }
+        return $this;
+    }
+
     /** Starts a program that goes on until the end of the test, such as another web server. */
     public function runs(array $command, array $environment = []): self {
         if ($this->held) { fclose($this->held); $this->held = null; }

@@ -1099,6 +1099,15 @@ Traps for programs that fill in forms: people do not notice them.
 * `fields(): Html` Makes the hidden parts of a form that catch programs.
 * `stamp(?int $time = null): string` Returns when a form has been made, signed so that nobody can change it.
 
+### Version
+
+The state of the program itself: where it has come from, whether there is a newer one, and what is new in it.
+
+* `look(?int $now = null): bool` Looks for a new version, and gets it or tells the owner, as the setting "updates" says.
+* `news(?string $path = null): array` Returns the titles of what has changed, the newest first, from the list of changes that comes with the program.
+* `shown(): Html` Shows the version of the program, what is new in it, and a button for getting the newest one.
+* `update(): ?array` Gets the newest state of the program from where this one has come, and puts it in place.
+
 ### View
 
 A list as people see it: with a bar for searching, filtering, sorting and grouping, in the form that they like, page by page.
@@ -1187,8 +1196,8 @@ Nothing is wrong · `share` Share · `share_to` Share there · `sign_in` Sign in
 `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a new
 topic · `start_chat` New conversation · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag ·
 `take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done ·
-`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `verify` Verify · `vote` Vote · `work_now`
-Do the work now · `write` Write a message · `write_message` Send
+`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify`
+Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message · `write_message` Send
 
 ### Channels
 
@@ -1348,7 +1357,8 @@ Work for the background.
 e-mail a day with what is new · `due` Reminds people of what they want to do · `expire` Ends what was only for a
 while · `happened` What follows from something that has happened · `indexnow` Tells search engines about new pages
 · `pulse` Regular work · `repeat` Moves repeating events on to their next date · `soon` Reminds people of events ·
-`undo` Taking back what was done with many ideas · `work` Imports, exports and other long work
+`undo` Taking back what was done with many ideas · `update` Looks for a new version of the program · `work` Imports,
+exports and other long work
 
 ### Kinds
 
@@ -1414,8 +1424,8 @@ something of mine · `mention` Somebody mentions me · `news` News from people, 
 Messages from automations · `rate` Somebody rates something of mine · `refuse` A space does not let me in · `reply`
 Somebody answers me · `report` Somebody reports something · `role` My role changes · `same` Somebody says the same
 as I do · `share` Somebody shares something of mine · `soon` An event begins soon · `talk` New comments in
-conversations that I follow · `tick` Something I look after gets done · `vote` Somebody votes in my poll ·
-`waiting` Something waits for approval
+conversations that I follow · `tick` Something I look after gets done · `updated` The network has a new version ·
+`vote` Somebody votes in my poll · `waiting` Something waits for approval
 
 ### Outlets
 
@@ -1437,20 +1447,21 @@ something · `embed` Part of another website · `embed_picture` Picture of a vid
 · `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation · `kind` Ideas · `llms_txt`
 Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, views · `manage_content` Content ·
 `manage_history` History · `manage_kinds` Kinds of content · `manage_look` Look · `manage_menu` Menu ·
-`manage_people` People · `manage_reports` Reports and approvals · `manage_roles` Roles · `manage_rules` Permissions
-· `manage_settings` Settings · `manage_spaces` Spaces · `manage_system` System · `manifest` App · `me` Everything
-of mine · `messages` Messages · `notices` Notices · `oembed` Embedding · `offline` No connection · `opensearch`
-Search in the browser · `page` Page · `part_counts` New for me · `part_formula` Result of a formula · `part_look`
-Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions · `part_suggest_ideas`
-Suggestions: ideas · `part_suggest_people` Suggestions: people · `part_suggest_search` Suggestions for browsers ·
-`part_suggest_tags` Suggestions: tags · `part_texts` Texts for scripts · `part_tool` Tool · `part_tools` Tools of
-the editor · `password` New password · `person` Person · `program` Program · `reactions` Reactions · `robots_txt`
-Rules for robots · `same` The same in a terminal or a program · `search` Search · `settings` Settings ·
-`settings_account` Account and safety · `settings_blocked` Muted and blocked · `settings_keys` Keys for programs ·
-`settings_notices` Notices · `settings_privacy` How others can interact with me · `settings_reading` Reading and
-language · `settings_second` Second step · `share` Share · `sign_in` Sign in · `sign_up` Join · `sitemap`
-Overview · `sitemap_xml` Sitemap · `space` Space · `tag` Tag · `take` Share here · `unsubscribe` No more e-mails
-like this · `welcome` Welcome · `worker_js` Worker · `written` Copy
+`manage_news` What is new · `manage_people` People · `manage_reports` Reports and approvals · `manage_roles` Roles
+· `manage_rules` Permissions · `manage_settings` Settings · `manage_spaces` Spaces · `manage_system` System ·
+`manifest` App · `me` Everything of mine · `messages` Messages · `notices` Notices · `oembed` Embedding ·
+`offline` No connection · `opensearch` Search in the browser · `page` Page · `part_counts` New for me ·
+`part_formula` Result of a formula · `part_look` Preview of a look · `part_markup` Formatted text ·
+`part_suggest_all` Suggestions · `part_suggest_ideas` Suggestions: ideas · `part_suggest_people` Suggestions: people
+· `part_suggest_search` Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for
+scripts · `part_tool` Tool · `part_tools` Tools of the editor · `password` New password · `person` Person ·
+`program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a terminal or a
+program · `search` Search · `settings` Settings · `settings_account` Account and safety · `settings_blocked` Muted
+and blocked · `settings_keys` Keys for programs · `settings_notices` Notices · `settings_privacy` How others can
+interact with me · `settings_reading` Reading and language · `settings_second` Second step · `share` Share ·
+`sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap · `space` Space · `tag` Tag ·
+`take` Share here · `unsubscribe` No more e-mails like this · `welcome` Welcome · `worker_js` Worker · `written`
+Copy
 
 ### Placeholders
 
@@ -1503,7 +1514,7 @@ charge and pay · `name` Name of the network · `names` What it is called here �
 sharing · `owner` Owner · `picture` Picture for other networks · `points` Name of the points · `privacy` Who can
 see the network · `rates` Exchange rates · `reactions` Reactions · `reports_hide` Hide something after how many
 reports? · `rules` Permissions · `time_zone` Time zone · `tools_off` Tools that the editor does not show ·
-`verification` Codes from search engines · `ways` Menu
+`updates` New versions of the program · `verification` Codes from search engines · `ways` Menu
 
 ### Templates
 

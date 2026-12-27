@@ -13,22 +13,7 @@
  */
 $root = dirname(__DIR__);
 $target = $argv[1] ?? "$root/build/collective.zip";
-$files = require __DIR__ . '/files.php';
-
-$contents = [];
-foreach ($files as $file) { $contents[$file] = file_get_contents("$root/$file"); }
-$sums = array_map(static fn ($data) => hash('sha256', $data), $contents);
-$start = 'runtime/bootstrap.php';
-$contents[$start] = preg_replace_callback("/(define\('COLLECTIVE_VERSION', ')([^']+)/", static function ($match) use ($sums, &$version) {
-    $version = $match[2] . '+' . substr(hash('sha256', implode($sums)), 0, 8);
-    return $match[1] . $version;
-}, $contents[$start], 1);
-$sums[$start] = hash('sha256', $contents[$start]);
-$listed = "# Collective $version\n";
-// What belongs to the owner may be changed
-foreach ($sums as $file => $sum) { if (! preg_match('~^(?:files|private)/~', $file)) { $listed .= "$sum  $file\n"; } }
-$contents['collective/files.txt'] = $listed;
-ksort($contents, SORT_STRING);
+[$version, $contents] = (require __DIR__ . '/contents.php')();
 
 if (! str_ends_with($target, '.zip')) {
     foreach ($contents as $file => $data) {

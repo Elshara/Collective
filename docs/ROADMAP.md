@@ -662,7 +662,8 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 | ✅ | A button that switches to https, and makes sure first that nobody is locked out |
 | ✅ | [A guide for hosts](DEPLOY.md), whose parts about panels, web servers and commands are written by the program itself |
 | ✅ | **It knows its own files.** While they are being uploaded, each page says which are still missing. A new version begins when all of it is there, and what the old one leaves behind is removed. Every day, the network looks whether a file is missing, was changed, or does not belong there |
-| 🧭 | One file is enough: `install.php` fetches everything else by itself |
+| ✅ | One file is enough: `install.php` fetches everything else by itself, and repairs what is damaged |
+| ✅ | New versions from the place where the program is developed: at once, after asking, or with a click; a version with a mistake is refused. 🧭 Signatures, a copy of the version before |
 | 🧭 | More databases to choose from, such as PostgreSQL. Each is one description in one place, with what it can do and what it cannot |
 | ✅ | Tasks in the background with a cron job, or without one while visitors use the site |
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |
@@ -1119,8 +1120,8 @@ list, words of the language and corrections come along with every piece.
 
 **Done:** every page read as a screen reader reads it · a fresh installation in one short form, without creating a data
 base · albums, folders, projects and collections for everything · steps to tick off · "Undo" for everything · the
-terminal: every action, list, page and setting as a command (61) · the API with keys, and "The same in a terminal or a
-program" (61)
+terminal: every action, list, page and setting as a command (61) · one file that fetches the rest, and networks that
+keep up with the newest version (27, 52) · the API with keys, and "The same in a terminal or a program" (61)
 
 **1. One description, three ways**
 

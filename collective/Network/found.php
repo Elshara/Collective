@@ -12,6 +12,8 @@ namespace Collective;
  */
 return function (array $input): Person {
     Setting::set('edition', 'new');
+    // Set up from the branch on which the program is developed: this is a network for trying things out, and keeps up with it
+    if (! in_array(substr((string) strrchr(Fetch::origin(NF_APP_BASE)[0], '@'), 1), ['', 'main'], true)) { Setting::set('updates', 'soon'); }
     Setting::set('name', Input::clean((string) $input['name']));
     if (! empty($input['description'])) { Setting::set('description', Input::clean((string) $input['description'])); }
     foreach (['time_zone', 'language'] as $name) { if (! empty($input[$name])) { Setting::set($name, (string) $input[$name]); } }

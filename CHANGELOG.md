@@ -4,6 +4,12 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **One file is enough.** Upload `install.php`, open it, and it gets the whole program by itself; then come the four
+  questions. In a terminal, it is one line. If a file of the program is damaged one day, the same page puts it right.
+* **New versions come by themselves,** if you like: at once, after asking you, or only with a click. "What is new" lists
+  what has changed. A version with a mistake in it is refused, and what is not needed any more goes.
+
+
 * **Programs can use the network, too.** Put `/api` in front of any address and a program gets the same list or the same
   idea as data, in 18 forms if it likes. Whatever has a button can be done with `POST /api/do/…`, with the same
   messages, the same permissions and the same "Undo". `GET /api` explains all of it, in plain words and as OpenAPI, for

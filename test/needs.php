@@ -20,7 +20,7 @@ use Collective\{Checkups, Databases, Idea, Kinds, Person};
 // These belong to PHP itself
 $always = ['core', 'standard', 'date', 'pcre', 'spl', 'json', 'hash', 'random', 'reflection', 'session', 'pdo'];
 // These are used where they are there; without them, the same is done another way
-$extra = ['zend opcache' => 'forgets old files after an update', 'posix' => 'whom files belong to, for the installation in a terminal'];
+$extra = ['tokenizer' => 'finds a mistake in a new version before it counts', 'zend opcache' => 'forgets old files after an update', 'posix' => 'whom files belong to, for the installation in a terminal'];
 $named = [];
 foreach (Checkups::all() as $word) { foreach ((array) $word->parts as $part) { $named[strtolower($part)] = $word->title; } }
 foreach (Databases::all() as $word) { if ($word->part) { $named[strtolower($word->part)] = $word->title; } }
