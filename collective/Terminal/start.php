@@ -5,7 +5,7 @@ namespace Collective;
  * Does what stands behind "php collective.php", and returns 0 if it has worked. Without anything, somebody who is there can
  * talk with the network.
  *
- *     Setting::set('owner', olivia()->name); $out = fopen('php://memory', 'r+'); $in = fopen('php://memory', 'r+');
+ *     Setting::set('owner', olivia()->name); Setting::set('edition', 'new'); $out = fopen('php://memory', 'r+'); $in = fopen('php://memory', 'r+');
  *     [Terminal::start(['post', 'Hello'], $in, $out), Terminal::start(['nonsense'], $in, $out), Terminal::start([], $in, $out)]  →  [0, 1, 0]
  *     Find::kind('post')->count()  →  1
  */
