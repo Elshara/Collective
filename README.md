@@ -50,6 +50,8 @@ There are two editions in this repository:
 
 ### Now
 
+* **A conversation as the front door:** one field on the home page. You write, the network offers what can be made of it,
+  and it grows part by part; whatever has been built can be kept as a template
 * The same for programs: an API made from the same description as the pages and the commands
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form

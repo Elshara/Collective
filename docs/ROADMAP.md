@@ -49,6 +49,32 @@ Nine rules hold for everything below:
 * **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
   somebody came for. What is new shows itself where it is needed, once, and stays out of the way until then.
 
+## The front door: a conversation (66)
+
+The network begins with one field on the home page, as in a chat. Whoever comes writes what is on their mind, and the
+network answers with what can be made of it. Everything else in this plan is reached from there; the pages with menus,
+lists and forms stay for those who like them, and for looking things up.
+
+* **You write, it offers.** A thought, a question, a date, a link, a list, a wish ("make it blue", "show me photos of
+  roses", "who was here this week"). The answer is a few choices, the most likely one first: a post, an event with this
+  date, a poll with these answers, an album of this name, the setting that is meant, the ideas that fit. One can be
+  chosen by its number, its name, or a click.
+* **Part by part.** What somebody chooses begins at once as a draft that only they see, and grows with each message: one
+  question at a time, only those that are needed; whatever else is written is added as the next part. Each part is saved
+  on its own, can be changed, moved, taken out and taken back. Nobody has to finish in one go: the conversation knows
+  what is being built.
+* **What is being built stands beside it** and changes with every part, as others will see it.
+* **Everything can be built like this,** with the same few steps: a post, a page, a menu, a list, a form, a kind of
+  content, a role, a rule, a look, an automation, a space, a whole network. (See "Everything is a template".)
+* **"Keep this as a template."** At every moment, what has been built can be put aside under a name, whole or a single
+  part of it, whether it is used now or not. Its name in the conversation brings it back, and asks for the blanks.
+* **The same on every page.** The field is on hand everywhere, and knows where one is: on a post it is about that post,
+  in a space about that space.
+* **With an assistant or without.** The program understands by plain rules, in every language that it knows, without
+  asking anybody outside. With an assistant (28), it understands more, and drafts what fits.
+* **By ear and by keyboard.** Each answer is short and is read out, the field keeps the focus, and everything can be
+  chosen by typing.
+
 ## The heart: everything is a module, and one builder changes them all
 
 The builder is not a tool for a few pages, but the ground on which every page stands. It grows out of the text field: who
@@ -1123,33 +1149,37 @@ base · albums, folders, projects and collections for everything · steps to tic
 terminal: every action, list, page and setting as a command (61) · one file that fetches the rest, and networks that
 keep up with the newest version (27, 52) · the API with keys, and "The same in a terminal or a program" (61)
 
-**1. One description, three ways**
+**1. The conversation is the front door** (66)
 
-2. What hangs on it: deleting something with contents, with a choice for each part (58)
-3. What one can do with something and what not, and who has decided it (59)
+1. On the home page: write, choose what it becomes, answer one question at a time, publish or keep; lists, pages and
+   settings by asking for them
+2. Part by part: what is being built stands beside it; each part can be changed, moved and taken out; a configuration is
+   kept as a template and brought back by its name (62)
+3. The same field on every page, about what is there; what one can do with something and what not, and who has decided
+   it (59)
 
-**2. The older parts move in** (65)
+**2. Everything is a template** (32, 62)
 
-4. The base, first half: data base, settings, texts, requests
-5. The base, second half: files, pictures, mail, work in the background
-6. The edition of 2008: the list of what it could do, and what is missing
-7. What is missing, as templates; then the question whether its folders can go
+4. Parts and areas: a page is a list of parts, and every existing feature is one
+5. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
+6. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
+7. One picker for every way in and out (60)
+8. "How is this made?", and a guide for every template, one sentence at a time (33)
+9. What hangs on it: deleting something with contents, with a choice for each part (58)
+10. Names and texts that everybody can change, in every language (46)
 
-**3. Everything is a template** (32, 62)
+**3. The older parts move in** (65)
 
-8. Parts and areas: a page is a list of parts, and every existing feature is one
-9. The editor for pages: add, move, nest, set, by mouse, by keyboard and as a form
-10. How something appears and goes on (63), for every view
-11. Configurations put aside, used in many places, changed in one
-12. One picker for every way in and out (60)
-13. "How is this made?", and a guide for every template, one sentence at a time (33)
-14. Names and texts that everybody can change, in every language (46)
+11. The base, first half: data base, settings, texts, requests
+12. The base, second half: files, pictures, mail, work in the background
+13. The edition of 2008: the list of what it could do, and what is missing
+14. What is missing, as templates; then the question whether its folders can go
 
 **4. It acts by itself, and with others**
 
 15. Automations, own buttons, webhooks (22)
-16. Connected accounts: feeds and the fediverse first, then the others (23)
-17. An assistant at every step, with one's own key (28)
+16. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+17. An assistant in the conversation and at every step, with one's own key (28)
 18. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
