@@ -7,5 +7,7 @@ return ['title' => 'Begin with a blank slate', 'button' => 'Take them away', 'sa
         $switches = Kind::blank();
         Setting::set('kinds', $was);
         Setting::change(['kinds' => $switches], $outcome);
+        $gone = count(array_filter($switches, static fn ($isOn) => ! $isOn)) - count(array_filter((array) $was, static fn ($isOn) => ! $isOn));
+        $outcome->message = $gone > 0 ? Text::count($gone, 'One ready-made format has gone back to the shelf.', '{n} ready-made formats have gone back to the shelf.') : t('There was nothing left to take away.');
         $outcome->go = '/';
     }];

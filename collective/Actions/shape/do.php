@@ -74,7 +74,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $idea->state = 'public';
     $idea->save();
     Words::forget();
-    if (! $isNew) { $outcome->go = '/customize'; $outcome->message = t('Kept.'); return $idea; }
+    if (! $isNew) { $outcome->go = '/' . Kinds::get($kind->name)->address; $outcome->message = t('Kept.'); return $idea; }
     $draft = Talk::begin(Kinds::get($idea->name), trim((string) ($values['words'] ?? '')), null, null, array_filter(explode(',', (string) ($values['sent'] ?? ''))));
     $outcome->message = t('“{name}” is there. You are making the first one.', ['name' => $title]);
     $outcome->go = "/say?draft=$draft->id";

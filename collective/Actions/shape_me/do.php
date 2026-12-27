@@ -19,5 +19,6 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     }, [$person]);
     [$old, $new] = Idea::diff($step->ideas[$person->id], Idea::copyOf($person));
     $outcome->step = History::add($person, 'shape_me', $person, $old ?: null, $new ?: null);
-    $outcome->go = '/customize';
+    $outcome->message = $new || $old ? t('Kept.') : t('Nothing has changed.');
+    $outcome->go = '/';
 };

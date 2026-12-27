@@ -11,5 +11,6 @@ namespace Collective;
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
     Setting::change(['look' => ['theme' => (string) $values['theme']] + (array) Setting::get('look')] + array_map(static fn ($value) => (string) $value, array_diff_key($values, ['theme' => 0])), $outcome);
-    $outcome->go = '/customize';
+    $outcome->message = $outcome->became ? t('Kept.') : t('Nothing has changed.');
+    $outcome->go = '/';
 };
