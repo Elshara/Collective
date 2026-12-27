@@ -96,6 +96,9 @@ final class Collective_Mailer {
             return;
         }
         if (! function_exists('mail')) { throw new Exception('The host has switched off mail(); enter an SMTP account in the settings', Collective_Smtp::NO_CONNECTION); }
+        // PHP would try to start a program that is not there, and the shell would complain about it every time
+        require_once NF_APP_BASE . '/collective/start.php';
+        if (Collective\Mail::isMissing()) { throw new Exception('This host has no program for e-mail; enter an SMTP account in the settings', Collective_Smtp::NO_CONNECTION); }
         $arguments = array($mail['recipient'], self::encodeText($mail['subject']), $mail['body'], self::lines($headers));
         error_clear_last(); // or an older one would be given as the reason
         // With the network's own address as the sender, replies about undeliverable mail go there; some hosts forbid setting it

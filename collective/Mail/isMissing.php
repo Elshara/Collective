@@ -7,6 +7,11 @@ namespace Collective;
  *     Mail::isMissing('/usr/sbin/nobody-has-this -t -i')  →  true
  *     Mail::isMissing(PHP_BINARY . ' -t -i')  →  ! function_exists('mail')
  *     Mail::isMissing('')  →  true
+ *
+ * Then nothing is even tried, and the owner can read why.
+ *
+ *     Config::override(['mail' => ['transport' => 'mail']]); $why = Mailer::sendNow('ada@example.com', 'Hello', 'Hello'); Config::override(['mail' => ['transport' => 'none']]);
+ *     Mail::isMissing() === str_contains((string) $why, 'no program for e-mail')  →  true
  */
 return function (?string $program = null): bool {
     if (! function_exists('mail')) { return true; }

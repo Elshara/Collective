@@ -17,6 +17,8 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 * **The history says so** when something was done by a program, and tells its person with which key. A key can always
   take back what it has done itself, and only a key for everything can take back more.
 * **"help actions" in the terminal** also names what one can do only with ideas of one's own, such as editing.
+* **A host without a program for e-mail,** such as the container, no longer tries to start it for each letter, with an
+  error message every time. Letters are tried again for a while, and the checks of the network say what to do.
 * **A lesson whose turn has not come** can no longer be read through the terminal.
 * **Everything can be done in a terminal, too.** `php collective.php post "The roses are out"`, `photos --sort=popular`,
   `tag 17 18 --add=roses`, `undo`. Every action, every list, every page and every setting is a command, without a line
