@@ -13,11 +13,14 @@ namespace Collective;
  */
 return function (array $row): void {
     $words = static fn (mixed $value) => is_scalar($value) ? (string) $value : (string) json_encode($value);
+    $became = (array) ($row['became'] ?? []);
     foreach ((array) $row['was'] as $name => $value) {
-        if (array_key_exists($name, (array) ($row['became'] ?? [])) && $words(Setting::get((string) $name)) !== $words($row['became'][$name])) { throw new Problem(t('It has been changed since.')); }
+        if (! array_key_exists($name, $became) || $words(Setting::get((string) $name)) === $words($became[$name]) || $became[$name] === null && ! Setting::isSet((string) $name)) { continue; }
+        throw new Problem(t('It has been changed since.'));
     }
     foreach ((array) $row['was'] as $name => $value) {
         Setting::set((string) $name, null);
-        if ($words(Setting::get((string) $name)) !== $words($value)) { Setting::set((string) $name, $value); }
+        // What had not been decided is open again, and the other way round
+        if ($value !== null && (array_key_exists($name, $became) && $became[$name] === null || $words(Setting::get((string) $name)) !== $words($value))) { Setting::set((string) $name, $value); }
     }
 };

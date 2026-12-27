@@ -18,7 +18,7 @@ return function (View $view): Html {
         $hasMore = count($ideas) > $size;
         if (! $ideas) { return Html::raw(''); }
         $shown = $display->show(array_slice($ideas, 0, $size, true), $view);
-        return Html::join([! empty($view->facts['bulk']) ? $view->bulk($shown) : $shown, $view->pages($hasMore)]);
+        return Html::join([$shown, $view->pages($hasMore)]);
     }
     $html = [];
     foreach (array_slice($view->find->groups($group), 0, 30, true) as $value => $count) {

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Columns next to each other, one for each value of a field, as for planning. */
-return ['title' => 'Board', 'icon' => 'kanban', 'order' => 12, 'arranges' => true,
+return ['title' => 'Board', 'icon' => 'kanban', 'isRegion' => true, 'about' => 'Columns next to each other, as for planning', 'order' => 12, 'arranges' => true,
     'show' => static function (array $ideas, View $view): Html {
         $fields = $view->fields();
         $group = (string) ($view->find->view['group'] ?? '');

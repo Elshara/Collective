@@ -9,5 +9,5 @@ namespace Collective;
 return function (array $ideas = [], array $values = []): array {
     $asked = Field::asked('person');
     return ['what' => t('I am called {title}.') . (isset($asked['city']) ? ' ' . t('I live in {city}.') : '') . (isset($asked['tags']) ? ' ' . t('I like {tags}.') : ''),
-        'how' => t('I see the network {tone}, with {scale} letters, in {language}. I move around {home}.'), 'who' => t('{audience} can see my page.')];
+        'how' => t('I see the network {tone}, with {scale} letters, in {language}.'), 'who' => t('{audience} can see my page.')];
 };

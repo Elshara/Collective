@@ -20,9 +20,12 @@ namespace Collective;
  *     $_POST['_shows'] = '1'; $answer = Action::answer($page, Actions::get('reply'), [$post->id], ['text' => 'No']);
  *     [$answer['moves'], str_contains($answer['shown'], '<p>No</p>'), array_column($answer['ways'], 'title')]  →  [false, true, ['Undo']]
  */
-return function (Page $page, Word $action, array $ids, array $values): mixed {
-    if (! Person::current()->id && Action::begins($action, $action->on === 'kind' ? (string) ($values['kind'] ?? 'post') : ($ids ? Idea::get((int) $ids[0]) : null)) && ($ids || $action->on === 'kind')) { return Action::begin($page, $action, $ids, $values); }
+return function (Page $page, Word $action, array $ids, array $values, ?Wizard $wizard = null): mixed {
+    if (! Person::current()->id && Action::begins($action, $action->on === 'kind' ? (string) ($values['kind'] ?? 'post') : ($ids ? Idea::get((int) $ids[0]) : null)) && ($ids || $action->on === 'kind')) { return Action::begin($page, $action, $ids, $values, $wizard); }
     $outcome = Action::run($action->name, $ids, $values);
+    // What is wrong is asked again; what is done is forgotten
+    if ($wizard && $outcome->problems) { $wizard->problems = $outcome->problems; return $wizard->respond($page); }
+    if ($wizard && $outcome->isGood()) { $wizard->end(); }
     $given = Page::back((string) ($values['go'] ?? ''), '');
     $first = $outcome->done ? Idea::get($outcome->done[0]) : null;
     $back = $given !== '' && ! $outcome->go ? $given : ($outcome->go ?? Page::back($_SERVER['HTTP_REFERER'] ?? '', ''));

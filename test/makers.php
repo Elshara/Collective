@@ -45,6 +45,7 @@ function clear(): void {
     unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['HTTP_X_API_KEY'], $_SERVER['HTTP_ACCEPT'], $_SERVER['HTTP_USER_AGENT'], $_SERVER['HTTP_REFERER']);
     $_SERVER['REQUEST_METHOD'] = 'GET';
     Pass::current(false);
+    [Wizard::$isAsking, Talk::$draft, Talk::$ask] = [false, null, ''];
     Session::impersonate(null);
     Text::language('');
     Idea::forget();

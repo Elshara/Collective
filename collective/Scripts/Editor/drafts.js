@@ -13,7 +13,7 @@ const days = 30;
 
 export default function drafts(editor) {
   const { area, box, form, line } = editor;
-  if (box.closest('[data-does~=composer]') || !form) return;
+  if (!form) return;
   const key = `text ${location.pathname}${location.search} ${area.name}`;
   const read = () => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const forget = () => { try { localStorage.removeItem(key); } catch { /* private window */ } };

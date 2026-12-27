@@ -29,9 +29,11 @@ Action::run('publish', null, ['kind' => 'post', 'text' => 'Hello'], ada())->isGo
 [visit('/do/publish?kind=post', ada())[0] === 200, Find::kind('post')->count()]  →  [false, 0]
 
 // The first thing is the network itself, then comes a format of one's own, and then something in it
-[str_contains(visit('/', olivia())[1], 'is a blank slate'), str_contains(visit('/', ada())[1], 'is still being built')]  →  [true, true]
+[str_contains(visit('/', olivia())[1], 'action="/do/shape_network"'), str_contains(visit('/', ada())[1], 'is still being built')]  →  [true, true]
 Person::current(olivia());
 Action::run('shape_network', null, ['_form' => '1', 'name' => 'Seeds', 'theme' => 'moss', 'language' => 'en', 'description' => 'people who swap seeds', 'privacy' => 'everyone', 'joining' => 'everyone'], olivia())->isGood()  →  true
+str_contains(visit('/', olivia())[1], 'action="/do/shape"')  →  true
+Person::current(olivia());
 $outcome = Action::run('shape', null, ['_form' => '1', 'title' => 'Swap', 'parts' => ['text', 'new_picture', 'new_spot'], 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'does' => ['talk'], 'who' => 'member', 'text' => 'giving seeds away', 'words' => 'Ten bags of borage'], olivia());
 array_keys(Kind::used())  →  ['swap']
 $draft = Idea::get((int) substr(strstr((string) $outcome->go, 'draft='), 6));

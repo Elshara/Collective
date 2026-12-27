@@ -18,6 +18,7 @@ What somebody needs to sign in: a name, an e-mail address and a password.
 * `browser(string $text): string` Says in words which browser somebody uses.
 * `check(string $password, string $email = ''): void` Checks whether a password is good enough: long rather than strange, and not one of those that everybody tries first.
 * `confirm(Person $person, string $email): void` Notes that an e-mail address belongs to a person, and uses it from now on.
+* `door(string $way = '', array $values = []): Html` Shows the way in: the first question of joining, or of signing in where nobody can join without an invitation; and beside it the way to the other one.
 * `enter(array $account, Outcome $outcome, string $go = '', string $begun = ''): Person` Lets somebody in whose account has been checked, unless the person has been suspended, or still has to enter a code from the phone.
 * `erase(Person $person, bool $withPosts = true): void` Removes a person and the account from the network, with everything that the person has made or without a name on it.
 * `find(string $name): ?array` Finds an account by its e-mail address or its name, or returns null.
@@ -34,16 +35,17 @@ What somebody needs to sign in: a name, an e-mail address and a password.
 
 Does what the words in Actions/ describe: checks permissions, reads the answers, keeps the history, tells others.
 
-* `answer(Page $page, Word $action, array $ids, array $values): mixed` Does what a form has asked for, and leads on: to what has been made, or back to where the person came from.
+* `allow(Word $action, array $ids, array $values = []): array` Returns the ideas with which somebody may do something now, or says why not.
+* `answer(Page $page, Word $action, array $ids, array $values, ?Wizard $wizard = null): mixed` Does what a form has asked for, and leads on: to what has been made, or back to where the person came from.
 * `apply(Word $action, Idea|array|null $about, array $values, Outcome $outcome, string $via): void` Does an action with one idea (or, for some actions, with several together or none), after everything has been checked.
-* `ask(Page $page, Word $action, array $ids, array $values, array $problems = []): Html` Makes the page on which an action asks what it needs to know, or whether one is sure.
-* `begin(Page $page, Word $action, array $ids, array $values): mixed` Asks a visitor who has begun something to join, or to sign in.
+* `ask(Page $page, Word $action, array $ids, array $values, array $problems = [], ?Wizard $wizard = null): Html` Makes the page on which an action asks what it needs to know, one question at a time, or whether one is sure.
+* `begin(Page $page, Word $action, array $ids, array $values, ?Wizard $wizard = null): mixed` Asks a visitor who has begun something who they are.
 * `begins(Word $action, Idea|string|null $about = null, ?Person $person = null): bool` Returns whether somebody without an account may begin something here and join on the way: everybody can see it, every member may do it, and anybody can become a member.
-* `begun(mixed $sealed): ?array` Opens what a visitor has begun, as sealed by Action/begin.php: ['action' => …, 'ideas' => […], 'values' => […]], or null if it is too old or not from here.
+* `begun(mixed $code): ?array` Returns what a visitor has begun, from the code under which it waits: ['action' => …, 'ideas' => […], 'values' => […]], or null if it is too old or not from here.
 * `button(Word|string $action, Idea $idea, array $look = []): Html` Makes a button for doing something with an idea.
 * `fields(Word $action, array $ideas = [], array $values = []): array` Returns the questions that an action asks, as fields.
 * `fits(Word $action, ?Idea $idea = null, ?Person $person = null, array $values = []): bool` Returns whether an action can be offered to a person: it is made for this kind of idea, it makes sense now, and the person may do it.
-* `form(Word $action, array $ideas = [], array $values = [], array $problems = [], array $look = []): Html` Makes the form for an action: its questions, what it is about, and the button.
+* `form(Word $action, array $ideas = [], array $values = [], array $problems = [], array $look = []): Html` Makes the form for an action: one question at a time, see Wizard; or a line in a page that asks for one thing and stays there; or only the button, if there is nothing to ask.
 * `ideas(array $sent, int $most = 10000): array` Returns the numbers of the ideas that somebody has chosen for an action
 * `isOn(Word $action, Idea $idea, ?Person $person = null): bool` Returns whether something is "on" that can be switched on and off: liked, followed, pinned.
 * `isPrivate(Word $action): bool` Returns whether it is nobody else's business that somebody has done this: whom they block, what they report, save or vote for.
@@ -260,7 +262,7 @@ Uploaded files.
 * `own(int $id): ?array` Returns a file that the current person has uploaded, or null.
 * `picture(array $file, int $width = 800, string $shape = '', array $attributes = []): Html` Shows a picture in the size that the screen needs.
 * `resized(string $url, int $width, string $shape = ''): string` Returns the address of a smaller copy of a picture.
-* `sent(string $name): array` Returns the files that a form without JavaScript has sent for a field: list of name and tmp_name. (With JavaScript, files are uploaded as soon as they are chosen, and the form contains only their numbers.)
+* `sent(string $name, bool $isOver = false): array` Returns the files that a form without JavaScript has sent for a field: list of name and tmp_name. (With JavaScript, files are uploaded as soon as they are chosen, and the form contains only their numbers.) With $isOver they are taken for good: nothing else gets them again.
 * `size(int $bytes): string` Writes the size of a file for people.
 * `take(array $entry, Person $person): array` Keeps a file that has just been uploaded.
 * `thumbnail(array $file, int $size = 80): Html` Shows a small picture of a file, or an icon for its type.
@@ -286,11 +288,9 @@ Forms made of fields: shows them, and checks what has been filled in.
 
 * `blank(Field $field, mixed $value, string $problem = ''): Html` Makes one blank of a sentence from a field: a list to choose from, a word to write, or, where several answers are possible, small ones that can be ticked.
 * `fields(array $fields, array $values = [], array $problems = [], string $prefix = '', string $says = ''): Html` Shows fields.
-* `questions(array $fields, array $values = [], array $problems = [], array $more = []): Html` Divides the fields of a form among the same four questions that every pop-up asks: what goes where, how is it seen and when, what is it for, who can do it.
 * `read(array $fields, array $sent, array $before = [], string $prefix = ''): array` Checks what has been filled in.
 * `says(array $fields, array $values): string` Says in a few words how some questions of a form are answered at the moment.
 * `schema(array $fields): array` Describes fields for programs, as JSON Schema.
-* `sentences(array $sentences, array $fields, array $values = [], array $problems = []): Html` Asks in sentences with blanks
 * `told(array $sentences, array $fields, array $values): string` Says sentences with their blanks filled in, for people who only want to read how something is made.
 
 ### Format
@@ -313,14 +313,6 @@ Calculates with the values of fields
 
 * `result(string $formula, array $values): ?float` Calculates a formula.
 
-### Guide
-
-Leads people through something step by step.
-
-* `card(Word $guide): Html` Shows a guide: how far somebody is, the next three steps, and on demand the later ones and what has been done.
-* `open(Person $person): array` Returns the guides that somebody should see: meant for them, not put away, not finished.
-* `steps(Word $guide): array` Returns the steps of a guide, and whether each has been done: name => [title, about, icon, address, isDone].
-
 ### Happening
 
 Something that has just happened: tells the people, automations, programs and other networks that want to know.
@@ -336,6 +328,7 @@ Who did what and when, how ideas were before, and how to get back there.
 
 * `add(Person $person, string $action, ?Idea $idea = null, ?array $was = null, ?array $became = null, string $via = 'page'): int` Writes down that something has been done.
 * `changes(array $row): Html` Says what is different since an entry of the history, one line for each change: the old value, struck through, and the new one.
+* `differs(mixed $was, mixed $became): array` Says in words what is different between two lists that the program keeps, such as formats that are switched on, or permissions: what it was, and what it is now.
 * `entry(array $rows, bool $mayUndo = false, bool $showsIdea = false): Html` Shows one entry of the history: who has done what, when, and what is different since.
 * `last(Person $person): int|string|null` Returns what somebody has done last and could take back now: the number of its entry, or the name of everything that was done at once.
 * `mayTakeBack(array $row, ?Person $person = null): bool` Returns whether somebody may take back what an entry of the history says.
@@ -352,10 +345,10 @@ Who did what and when, how ideas were before, and how to get back there.
 
 The first page of the network.
 
-* `guest(Page $page): Html` What guests see first: what the network is about, how to join, and what is going on.
+* `door(string $more = ''): Html` Says to visitors where they are: the name of the network and what it is for.
+* `guest(Page $page): Html` What visitors see first: what the network is, the first question of joining it (or of signing in, if nobody can join by themselves), and what has been made here, just as members see it.
 * `meet(string $words): Html` Tells a visitor who is looking for something how many people here care about it, and how to meet them.
-* `member(Page $page): Html` What members see first: the conversation, or the news with a field for posting something, stories, and the feed.
-* `opening(): Html` Makes the first thing that a visitor can do here: say what they are interested in, and see at once what there is and who is interested in it as well.
+* `member(Page $page): Html` What members see first: the conversation.
 
 ### Host
 
@@ -393,7 +386,6 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `called(string $kind, string $name): ?Idea` Returns the idea of the given kind that has an address of its own: a person, a space, a tag, a kind of content.
 * `card(Idea $idea, bool $isWhole = false): Html` Shows a whole idea: who has made it, its contents, and buttons.
 * `comment(Idea $idea): Html` Shows a comment, with buttons for reacting and answering.
-* `composer(?Idea $place = null): Html` Makes the field for posting something new, with one button for each kind of content.
 * `contents(Idea $idea, string $part): Html` Shows the fields of an idea in one part of its page
 * `context(Idea $idea): string` Returns what an idea is, and where or by whom, to tell apart what has the same title.
 * `copyOf(Idea $idea): array` Returns all values of an idea as an array, so that they can be compared later.
@@ -466,7 +458,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `tags(Idea $idea): array` Returns the tags of an idea: those that have been entered, and the words with # in its text.
 * `takeOut(Idea $idea, Idea $other): ?string` Takes an idea out of another one.
 * `takes(Idea $idea, string $kind): bool` Returns whether ideas of a certain kind can be put into this one.
-* `talk(Idea $idea): Html` Shows the conversation about an idea: the comments, and a form for writing one.
+* `talk(Idea $idea): Html` Shows the conversation about an idea.
 * `tally(Idea $idea, array $ids = []): array` Returns how many ideas of each kind somebody finds in an idea, the most frequent kind first: ['photo' => 12, 'album' => 2].
 * `tile(Idea $idea, ?Html $menu = null): Html` Shows an idea as a small card with a picture, a title and a few words.
 * `together(Idea $idea): Html` Makes the button with which somebody follows a person, or joins a space and leaves it again.
@@ -625,12 +617,10 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `library(): array` Returns the ready-made formats that are not in use here: name => Word.
 * `parts(?Word $kind): array` Returns everything that a format can hold besides its name: [options, chosen].
 * `plural(string $title): string` Guesses the name of several from the name of one, as English does it.
-* `quick(Word $kind, ?Idea $place, string $list = '', array $values = []): Html` Makes a small form for one more of a kind, right below their list: only what cannot be left out, and the way to all questions.
 * `shelves(array $kinds = []): array` Returns the kinds in which other ideas can be put together, and that can be attached to everything: name => Word.
 * `take(Word $kind, ?Person $person = null): bool` Takes a ready-made format from the shelf, if somebody may do that.
 * `tick(Word $kind): ?Field` Returns the field that says of the ideas of a kind whether they are done, or null.
 * `used(?Idea $place = null): array` Returns the kinds of content that are switched on, in their order: name => Word.
-* `ways(?Idea $place = null, string $current = '', string $without = ''): Html` Shows the kinds of content as ways to something new: the first ones in a row, all others in a menu.
 
 ### Link
 
@@ -737,10 +727,12 @@ Everything about how kinds, actions, roles and all other words are called: in ev
 The network as a whole: its numbers, what is to be done, and whether the server is well.
 
 * `findable(): array` Returns the kinds of ideas that search engines should find.
-* `found(array $input): Person` Starts a new network: its name, the account of the owner, and the pages that every network needs.
+* `found(array $input): Person` Starts a new network: its name, and the account of the owner.
 * `indexKey(): string` Returns the key with which search engines recognise messages from this network.
 * `isPublic(?string $host = null): bool` Returns whether the network has a real address, unlike one that is being tried out on somebody's own computer.
 * `numbers(): array` Returns the most important numbers of the network: name => [title, number, how many new ones in seven days, address, icon].
+* `privacy(): string` Suggests a text about privacy: what this program does with what people enter.
+* `renew(): array` Does what a network has to catch up on after a new version has come, each thing once.
 * `sitemap(): string` Lists the parts of the sitemap.
 * `sitemapPart(string $kind, int $part): string` Lists the ideas of a kind whose numbers lie in the same 5000, with their pictures and videos; articles of the last two days as news.
 * `sitemapWays(): string` Lists the pages that lead to the ideas: the main page and the lists.
@@ -781,11 +773,10 @@ A page that somebody looks at.
 * `allow(Page $page): void` Stops whoever may not see a page.
 * `back(?string $address, string $default = '/'): string` Returns an address within the network to which somebody can be sent, or the default if it leads somewhere else.
 * `begin(): void` Prepares what all pages need: the extensions, and the language of the person who looks at them.
-* `bottom(Page $page): Html` Makes the bar at the bottom of phones, where the thumb reaches.
-* `choices(Page $page, string $name): Html` Shows a page of the settings: a form with the choices that belong to it.
+* `choices(Page $page, string $name): Html` Shows a page of the settings: the choices that belong to it, each of which leads to its question.
 * `embedding(string $address, string $title, int $width = 600, int $height = 420): Html` Returns the code with which another website shows something from here.
 * `find(string $path, array $query = []): ?Page` Finds the page that belongs to an address, or returns null.
-* `foot(Page $page): Html` Makes the foot of every page, with the pages that every network needs.
+* `foot(Page $page): Html` Makes the foot of every page: the pages for which the owner has chosen this place, and whose network it is.
 * `frame(Page $page, Html $content): string` Puts the frame around the contents of a page: the bar at the top, the ways on the left, more on the right.
 * `go(Page $page, string $address, int $status = 303): mixed` Sends the person on to another page.
 * `head(Page $page, array $look): array` Makes what is in the head of a page: styles, scripts, and all that search engines and other networks read.
@@ -799,10 +790,8 @@ A page that somebody looks at.
 * `say(string $message, bool $isGood = true, array $ways = []): void` Keeps a message for the next page that the person opens
 * `send(Page $page, mixed $content): int` Sends a page
 * `serve(string $path): int` Answers a request: finds the page, lets it make its contents, and sends them.
-* `side(Page $page): Html` Makes the ways on the left.
 * `tabs(Page $page): Html` Makes the tabs of a page: address => title, or [title, icon, count, whole title].
 * `taken(string $name): bool` Returns whether an address cannot be chosen for a space or a page, because something is there already.
-* `top(Page $page): Html` Makes the bar at the top of every page: name of the network, search, something new, notices, one's own page.
 * `view(Page $page, array $changes = []): ?View` Returns the list that a page is about, or null.
 * `wanted(Page $page): Page` Returns the page in the form that a program asks for with its header "Accept": an idea as JSON or Markdown, a list as a feed.
 * `wantsData(Page $page): bool` Returns whether a program has asked for the page, and not a person.
@@ -892,14 +881,15 @@ Rules about who may do what
 * `actions(string $kind = '*', bool $isSpace = false): array` Returns the actions for which there can be rules, for one kind of content or for all ("*"): name => Word.
 * `all(): array` Returns all rules of the network: role => action => kind => "allow" or "never".
 * `group(string $group): string` Returns the title of a group of actions.
+* `kinds(?Idea $space = null): array` Returns what a permission can be about: everything ("*"), or one kind of content; name => title.
 * `matrix(array $rules, string $kind, string $address, bool $isSpace = false): Html` Shows who may do what at a glance: actions below each other, roles next to each other.
-* `page(Page $page, string $address, string $role = '', ?Space $space = null): Html` Makes the pages with permissions, for the network or for a space: an overview, and one page for each role.
+* `page(Page $page, string $address, string $role = '', ?Space $space = null): Html` Makes the pages with permissions, for the network or for a space: an overview, and one page for each role, on which every permission is a value that leads to its question.
 * `roles(bool $isSpace = false): array` Returns the roles to which permissions can be given: name => title.
 * `says(string $verdict, array $roles, string $action, string $kind, ?array $rules = null): bool` Returns whether there is a rule with the given verdict for one of the roles.
 * `set(string $role, string $action, string $kind, string $verdict): void` Sets a rule of the network, or removes it if the verdict is empty.
 * `tidy(array $rules): array` Removes rules that say nothing.
 * `usual(string $role, string $action, string $kind = '*'): bool` Returns whether a role may do something as long as there is no rule about it.
-* `with(array $rules, string $role, string $kind, array $verdicts): array` Returns rules in which those of one role for one kind of content have been replaced.
+* `with(array $rules, string $role, string $action, string $kind, string $verdict): array` Returns rules in which one has been set; an empty verdict removes it.
 
 ### Second
 
@@ -1033,26 +1023,27 @@ Words by which ideas are found.
 The conversation with the network: somebody writes whatever is on their mind, and the network offers what can be made of it.
 
 * `begin(Word $kind, string $words, ?Idea $place = null, ?array $template = null, array $files = []): Idea` Begins something with the words that somebody has written: a draft that only they see.
-* `built(Idea $draft): Html` Shows what is being built, with all its parts, each of which can be changed or taken out.
-* `buttons(string $of = ''): array` Returns the four buttons beside the field: address, title, icon, what it does.
-* `dock(Page $page): Html` What stands below every page, always in the same place: the field for writing and the four buttons.
-* `field(?Page $page = null): Html` Makes the field in which one writes anything.
+* `besides(array $ways): Html` Makes the small links below something: what else leads on from here.
+* `buttons(string $of = '', string $from = ''): array` Returns the four buttons below every page: address, title, icon, what it does, and whether it opens above the page.
+* `dock(Page $page): Html` What stands below every page, always in the same place: the field for writing and the buttons.
+* `field(?Page $page = null): Html` Makes the one line in which one writes at the bottom of a page: an answer, a message, or anything to the network.
 * `found(string $words): array` Finds pages and settings that are meant by a few words, such as "change the colours" or "who can join".
-* `greet(Person $person): Html` Says hello, and names what could come next: a draft that is waiting, what is new, the first steps of a new network.
+* `greet(Person $person): Html` Says hello, and names what could come next: a draft that is waiting, what is new.
 * `help(): Html` Explains the conversation with examples that can be tried at once.
-* `isOn(?Person $person = null): bool` Returns whether somebody moves around in the conversation, without menus.
 * `looks(string $words): ?string` Returns the address of what somebody wants to see
 * `meant(string $words): ?array` Returns what somebody asks for by name
 * `missing(Idea $idea): array` Returns the questions that a draft still needs before others can see it: name => Field.
 * `offers(string $words, int $most = 5): array` Returns what can be made of a text, the most likely first.
 * `pop(Page $page, mixed ...$content): Html` Puts together what one of the four buttons opens: with a heading of its own in a dialog, without one on a page.
+* `purpose(?Page $page = null): string` Says what the one line at the bottom of a page is for: below something that people talk about, it answers; in a conversation between people, it sends a message; everywhere else, one talks with the network.
 * `reply(string $words): Html` Answers what somebody has written, without changing anything: shows what they want to see, or offers what can be made of it.
 * `said(mixed $content, bool $isMine = false, array $look = []): Html` Shows one turn of the conversation: what somebody has written, or what the network says.
 * `shapes(): Html` Shows everything of which a network consists as cards: the network itself, oneself, the profiles, each format, and an empty one.
-* `show(Html $said, ?Idea $draft = null, string $ask = '', ?Html $first = null): Html` Shows the conversation: what has been said, and beside it what is being built.
+* `show(Html $said, ?Idea $draft = null, string $ask = '', ?Html $first = null): Html` Shows the conversation: what has been said.
 * `shown(string $address): Html` Shows a list in the conversation, with its beginning and a link to all of it; any other page is offered as a link.
 * `signs(string $words): array` Returns what can be seen in a text without understanding it: is it a question, a name, a web address, a list, has it a time or a blank?
-* `step(Idea $draft, string $ask = ''): Html` Says what comes next for a draft: the question that is asked now, or, if nothing is missing any more, how it can be finished and what could be added.
+* `step(Idea $draft, string $ask = ''): Html` Says what comes next for a draft: the question that is asked now, or, if nothing is missing any more, what it consists of and how it can be finished.
+* `templates(): Html` Shows the templates with which somebody can begin, or says how one comes about.
 * `tiles(array $ways, string $title = '', mixed $more = null): Html` Shows ways to go as tiles: each is [address, title, icon, what it says, whether it opens as a dialog].
 * `top(Page $page): Html` What stands above every page in the conversation: the name of the network, which leads back to its beginning, and what is new for somebody.
 * `ways(array $offers, string $label = ''): Html` Shows what can be chosen, as a numbered list: with a click, or by writing the number or the name.
@@ -1062,7 +1053,7 @@ The conversation with the network: somebody writes whatever is on their mind, an
 
 Something that has been built once and is kept under a name: the whole of it or a single part.
 
-* `all(?Person $person = null): array` Returns the templates that somebody can use, by name: their own first, then those that others let them use, then those that came with the program.
+* `all(?Person $person = null): array` Returns the templates that somebody can use, by name: their own first, then those that others let them use.
 * `keep(Idea $idea, string $title, array $asks = [], string $only = ''): Idea` Keeps what somebody has built as a template, for themselves at first: all of its parts, or only one.
 * `meant(string $words): ?array` Returns the template whose name somebody has written, and the words that follow it; or null.
 * `of(Idea $idea): array` Returns the template that is kept in an idea.
@@ -1166,27 +1157,57 @@ A list as people see it: with a bar for searching, filtering, sorting and groupi
 
 * `address(View $view, array $changes = []): string` Returns the address of a list with other choices; null takes one back.
 * `at(string $address): ?View` Opens the list at an address as somebody sees it, or returns null if there is none for them.
-* `bar(View $view): Html` Makes the bar above a list: search, filter, sort, and how the list looks.
-* `bulk(View $view, Html $list): Html` Puts a list into a form for doing something with many ideas: mark some, or take all that have been found, choose what to do.
 * `chips(View $view): Html` Shows what a list is filtered by.
 * `columns(View $view): array` Returns the columns of a table: name => [title, sort, class, show].
-* `conditions(View $view): Html` Makes the rows for filtering a list: field, comparison and value, all of which must be true.
 * `contents(View $view): Html` Shows the ideas of a list, in groups if somebody wants them, with ways to the next pages.
+* `deeds(View $view): array` Returns what can be done with many of the ideas in a list at once: ['Change' => ['move' => Move, …], …].
 * `displays(View $view): array` Returns the forms in which a list can be shown: name => Word.
 * `fields(View $view): array` Returns the fields by which a list can be filtered: name => Field.
-* `filter(View $view): Html` Makes the menu for filtering: rows of field, comparison and value, all of which must be true.
-* `filterRow(array $fields, array $row, string $name): Html` Makes one row of a filter: a field, how it is compared, and with what.
+* `line(View $view): Html` Says in one line how a list is shown: every value in it leads to its question.
+* `looks(array $displays): array` Returns what a question about the display offers, for the facts of a field: the names of these displays, their icons, and what each is like.
 * `menu(View $view, Idea $idea): ?Html` Returns the button for everything that can be done with an idea in a list.
 * `merged(array $facts, array $chosen): array` Puts together what a list is about and what somebody has chosen.
 * `nameOf(string $field, string $value, array $kinds = []): string` Returns how the value of a field is shown as a title: the name of a person, of a kind, of a choice.
 * `opened(string $sealed, ?Person $person = null): ?array` Reads what View::sealed() has written, or returns null if it has been changed or belongs to somebody else.
+* `own(Person $person): array` Returns how somebody sees things: what comes first, the shortcuts, and lists that are shown in another way than usual.
 * `pages(View $view, bool $hasMore): Html` Makes the ways to the other pages of a list.
+* `places(): array` Returns what there is to see for somebody, as [address, title, icon, how many]: their shortcuts, kept views, what is new, each format of which there is something, people and spaces.
 * `same(View $view): Html` Says how a program or a terminal gets the list as it is now: with the same words, filters and order.
 * `sealed(View $view): string` Returns what a list is about as a text that can be sent through a form, and cannot be changed on the way.
 * `show(View $view): Html` Shows a list, with everything around it.
 * `sorts(View $view): array` Returns the ways in which a list can be sorted: name => title.
 * `usual(string $path): array` Returns what somebody has chosen as the usual way of a list, or else what the network has: ['sort' => 'best', ...].
 * `without(View $view, array $kinds): View` Returns the same list without some kinds, because they stand somewhere else on the page.
+
+### Wizard
+
+The way through an action: one question at a time.
+
+* `address(Wizard $wizard, string $step = ''): string` Returns the address of a question, or of what has been said so far.
+* `answer(Page $page, Word $action, array $ids, array $sent): mixed` Takes the answer to one question.
+* `ask(Wizard $wizard, Field $field, mixed $value = null, string $problem = ''): Html` Asks one question: what has been said before, how many there are, the question itself, its answer, and "Next" and "Previous".
+* `besides(Wizard $wizard, array $fields, array $values, array $problems = []): array` Returns what can be said as well when the last question is asked, as buttons: the answer that has been written is kept, and that question comes next.
+* `end(Wizard $wizard): void` Forgets what has been answered: it is done, or somebody does not want it any more.
+* `finish(Wizard $wizard): ?array` Returns the last button: what it says, where it leads, and what goes along.
+* `fits(array $fields, array $look = []): bool` Returns whether these fields are asked one by one: always, unless there is nothing to ask, or a line in a page asks for one thing and stays there.
+* `isLast(Wizard $wizard, string $name): bool` Returns whether the answer to a question finishes everything.
+* `keep(Wizard $wizard): Wizard` Keeps what has been answered so far, before the next question comes: thirty days for members, one day for guests.
+* `kept(string $code): ?array` Returns what has been answered so far under a code, or null if it is not there any more, or belongs to somebody else.
+* `known(Wizard $wizard): array` Returns what goes along from question to question: where the answers wait or, as long as there are none, what it is about and what was given.
+* `next(Wizard $wizard): string` Returns the next question that needs an answer, or nothing if everything needed has been said.
+* `of(Word $action, array $ideas = [], array $given = [], array $look = []): Wizard` Begins the way through an action, or goes on with it: with the ideas that it is about, what is known already, and how it looks.
+* `read(Wizard $wizard): array` Returns the questions that make sense after what has been answered, all values as they are now, and what is wrong with them.
+* `respond(Wizard $wizard, Page $page, string $message = '', array $ways = []): mixed` Answers with what comes next: a script gets it as a part of the page that is open, everybody else a page of its own.
+* `seal(Wizard $wizard): Html` Returns the entry with what is never kept, such as a password: it goes along with the form, so that only this server can read it, for half an hour.
+* `show(Wizard $wizard): Html` Shows what comes now: the question whose turn it is, or what has been said so far, with the button that finishes it.
+* `steps(Wizard $wizard): array` Returns the questions that need an answer, in their order, and whether each has one: what is needed and does not stand there by itself, and what says about itself that it is asked.
+* `sum(Wizard $wizard, array $fields, array $values): Html` Shows what has been said so far, each value leading to its question, and the button that finishes it.
+* `text(Field $field, mixed $value): string` Returns a value in a few words, for the list of what has been said.
+* `title(Wizard $wizard): string` Returns what is being done, as the title of a page says it.
+* `told(Wizard $wizard, array $sentences, array $fields, array $values): Html` Says sentences with blanks: every value stands in its place and leads to its question, and what is missing is a blank to fill in.
+* `values(Wizard $wizard, array $fields, array $values): array` Returns the values as a list, each leading to its question: first what has been said, or can be set, then what can be added.
+* `waiting(Person $person, string $action = ''): array` Returns what somebody has begun to answer and not finished yet, the newest first: ['code', 'title', 'action'].
+* `ways(Field $field, mixed $value = null, array $look = [], bool $isInSentence = false, string $now = 'as it is now'): ?Html` Returns the answers of a question as buttons, if there are only a few of them: pressing one is enough.
 
 ### Work
 
@@ -1241,20 +1262,21 @@ Change a kind of content · `change_password` Change the password · `check` Che
 `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce yourself ·
 `invite` Invite · `invite_friends` Invite others · `join` Join · `keep_template` Keep as a template · `leave`
 Leave · `like` Like · `lock` Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge ·
-`move` Move · `mute` Mute · `new_password` Choose a new password · `pause` Pause · `pin` Pin · `publish` Publish
-· `publish_directly` Publish without approval · `put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse`
-Refuse · `release` Publish now · `remove_device` No longer on this device · `renew_addresses` Make new private
-addresses · `replace` Find and replace · `reply` Comment · `report` Report · `restore` Restore · `role` Change
-the role · `run_programs` Put own programs into a text · `save` Save · `secure` Switch to https · `see` See ·
-`see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail` Settings
-for e-mail · `set_own_look` Change the look · `set_rules` Set permissions · `set_space_rules` Permissions in the
-space · `set_view` View · `set_ways` Menu · `settle` Nothing is wrong · `shape` Fill in the blanks · `shape_me`
-You · `shape_network` The network · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign
-out · `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a
-new topic · `start_chat` New conversation · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag ·
-`take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done ·
-`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify`
-Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message · `write_message` Send
+`move` Move · `mute` Mute · `new_password` Choose a new password · `only` Only some of them · `pause` Pause ·
+`pin` Pin · `publish` Publish · `publish_directly` Publish without approval · `rate` Rate · `readmit` Readmit ·
+`refuse` Refuse · `release` Publish now · `remove_device` No longer on this device · `renew_addresses` Make new
+private addresses · `replace` Find and replace · `reply` Comment · `report` Report · `restore` Restore · `role`
+Change the role · `run_programs` Put own programs into a text · `save` Save · `secure` Switch to https · `see` See
+· `see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail`
+Settings for e-mail · `set_own_look` Change the look · `set_rules` Decide who may do what · `set_space_rules`
+Permissions in the space · `set_view` This list · `set_ways` Menu · `settle` Nothing is wrong · `several` Several
+at once · `shape` Fill in the blanks · `shape_me` You · `shape_network` The network · `share` Share · `share_to`
+Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else · `sign_up`
+Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation · `suspend`
+Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out ·
+`test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo` Undo · `undo_import` Take
+it back · `update` Get the newest version · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write`
+Write a message · `write_message` Send
 
 ### Channels
 
@@ -1273,9 +1295,9 @@ Checks for uploaded files.
 What is checked about the host and the network.
 
 `closed` Private files · `connections` Connections · `data` Data · `encryption` Encryption · `errors` Errors ·
-`files` Files of the program · `letters` Letters · `mail` E-mail · `names` Names in other scripts · `php` PHP ·
-`pictures` Pictures · `place` Place for the data · `pulse` Work in the background · `reading` Feeds and archives ·
-`secure` Secure connection · `storage` Files
+`files` Files of the program · `letters` Letters · `mail` E-mail · `names` Names in other scripts · `pages`
+Privacy · `php` PHP · `pictures` Pictures · `place` Place for the data · `pulse` Work in the background ·
+`reading` Feeds and archives · `secure` Secure connection · `storage` Files
 
 ### Choices
 
@@ -1283,9 +1305,9 @@ What people choose for themselves: language, size of letters, who may write to t
 
 `allows` Who may do what? · `alone` Do not suggest me to others · `audience` Who can see your page? · `calm`
 Nothing moves by itself · `currency` Show prices in this currency as well · `font` Letters · `hidden` Keep my page
-out of search engines · `home` How you move around · `language` Language · `notices` What do you want to hear
-about? · `quiet` Do not show others when I was last here · `scale` Size of the letters · `shortcuts` Keys for quick
-ways · `time_zone` Time zone · `tone` Light or dark
+out of search engines · `language` Language · `notices` What do you want to hear about? · `quiet` Do not show
+others when I was last here · `scale` Size of the letters · `shortcuts` Keys for quick ways · `time_zone` Time zone
+· `tone` Light or dark
 
 ### Conditions
 
@@ -1376,8 +1398,8 @@ Space, album or folder · `plain` Text without formatting · `rating` Stars · `
 · `rows` List with several fields · `said` What has been filled in · `secret` Secret · `sentence` Sentence with
 blanks · `slider` Slider · `sound` Recording · `span` From – to · `spot` Location · `steps` Steps ·
 `structure` Structured value · `tags` Tags · `theme` Look · `time` Time of day · `tools` Tools of the editor ·
-`trigger` Trigger · `verdicts` Permissions · `video` Video · `view` List · `web` Web address · `weights` What
-counts how much · `yes` Yes or no · `zone` Time zone
+`trigger` Trigger · `video` Video · `view` List · `web` Web address · `weights` What counts how much · `yes` Yes
+or no · `zone` Time zone
 
 ### Formats
 
@@ -1391,12 +1413,6 @@ Instagram and Threads · `json` Everything (JSON) · `json_feed` JSON Feed · `k
 List of feeds (OPML) · `reddit` Reddit · `rss` RSS · `slack` Slack · `substack` Substack · `table` Table ·
 `telegram` Telegram · `text` Plain text · `tumblr` Tumblr · `vcf` Contact · `wordpress` WordPress · `workbook`
 Workbook (Excel) · `x` X (Twitter)
-
-### Guides
-
-Ways that lead through something step by step.
-
-`start` First steps
 
 ### Hosts
 
@@ -1535,6 +1551,12 @@ What a blank in a sentence can ask: who, what, which, when, where, why, how, how
 `how` How? · `how_much` How much? · `what` What? · `when` When? · `where` Where? · `which` Which? · `who` Who?
 · `why` Why?
 
+### Renewals
+
+What has to be done once in networks that exist already when a new version comes.
+
+`blank` Nothing ready-made
+
 ### Repairs
 
 What the owner of a network can put right without getting into it: after moving to another address, when nobody can sign in any more, or when the host has changed the database.
@@ -1574,13 +1596,6 @@ see the network · `rates` Exchange rates · `reactions` Reactions · `reports_h
 reports? · `rules` Permissions · `start` What everybody sees first · `time_zone` Time zone · `tools_off` Tools
 that the editor does not show · `updates` New versions of the program · `usual` How lists look at first ·
 `verification` Codes from search engines · `ways` Menu
-
-### Templates
-
-Texts to begin with that come with the program.
-
-`comparison` Comparison · `guide` Guide · `meeting` Minutes of a meeting · `news` News for the press · `profile`
-Introduce yourself · `questions` Questions and answers · `recipe` Recipe · `review` Review · `story` Report
 
 ### Tools
 

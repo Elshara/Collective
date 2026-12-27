@@ -96,7 +96,7 @@ part('terminal', function () {
     is($ada->open($link[1])->submit('come_in')->url, "$place->url/", 'the address works');
     is(count($ada->find('//section[contains(@class, "talk")]')), 1, 'the owner is there');
     $other = new Visitor('Ada', $place->url);
-    $other->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => $password[1]]);
+    $other->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => $password[1]]);
     is($other->url, "$place->url/", 'the password works');
     [$code, $said] = $place->run(['install.php', '--name', 'Another']);
     is([$code, str_contains($said, $place->url)], [1, true], 'a network that is there stays as it is');
@@ -251,7 +251,7 @@ part('interrupted', function () {
         if (! $was) { is($place->run(['install.php', ...$answers, "--url=$place->url"])[0], 0, "stopped at “{$step}”, the same answers finish it"); }
         $place->serve();
         $ada = new Visitor('Ada', $place->url);
-        $ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses']);
+        $ada->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => 'violets and roses']);
         is([$ada->url, count($ada->find('//section[contains(@class, "talk")]'))], ["$place->url/", 1], "stopped at “{$step}”, the network is whole");
         $data = new PDO('sqlite:' . $place->hidden('network.sqlite'));
         is((int) $data->query("SELECT COUNT(*) FROM idea WHERE kind = 'person'")->fetchColumn(), 1, 'nothing is there twice');
@@ -275,28 +275,28 @@ part('letters', function () {
         $ada = new Visitor('Ada', $place->url);
         $ada->open($link[1])->submit('come_in');
         $values = ['way' => 'account', 'from' => 'hello@garden.example', 'host' => '127.0.0.1', 'port' => (string) $port, 'secure' => 'none'];
-        $ada->open('/do/set_mail')->submit('set_mail', ['secret' => 'the wrong one'] + $values, 422);
+        $ada->open('/do/set_mail')->answers(['secret' => 'the wrong one'] + $values, 422);
         is(array_map(static fn ($one) => $one->value, $ada->find('//*[@aria-invalid="true"]/@name')), ['secret'], 'a wrong password is shown at the password: ' . implode(' ', array_map(static fn ($one) => $one->textContent, $ada->find('//*[contains(@class, "problem")]'))));
         is([$letters(), $place->config()['mail'] ?? []], [[], []], 'nothing has been changed');
         // The scheduler of the host comes by again and again while the letter is on its way: it goes out only once
         $place->runs(['/bin/sh', '-c', 'for i in 1 2 3 4 5 6 7 8; do "$@" cron.php; sleep .1; done', 'sh', ...$place->php()]);
-        $ada->submit('set_mail', ['secret' => 'the right one'] + $values);
+        $ada->answers(['secret' => 'the right one'] + $values);
         $ada->sees('A letter is on its way to ada@example.com');
         [$letter] = $letters();
         is([$letter['user'], $letter['from'], $letter['to']], ['hello@garden.example', 'hello@garden.example', ['ada@example.com']], 'the letter comes from the account');
 
         // Somebody who has forgotten the password gets a letter, although no scheduler is there
         $cleo = new Visitor('Ada', $place->url);
-        $cleo->open('/password')->submit('forget_password', ['name' => 'ada@example.com']);
+        $cleo->open('/password')->answers(['name' => 'ada@example.com']);
         for ($i = 0; $i < 60 && count($letters()) < 2; $i++) { usleep(100000); }
         is(array_map(static fn ($one) => mb_decode_mimeheader(preg_match('/^Subject: (.*(?:\r?\n .*)*)/mi', $one['text'], $match) ? $match[1] : ''), $letters()), ['It works', 'Your new password'], 'the letter goes out by itself');
         $text = quoted_printable_decode($letters()[1]['text']);
         if (preg_match('/^Content-Transfer-Encoding: base64/mi', $letters()[1]['text'])) { preg_match_all('~\r?\n\r?\n([A-Za-z0-9+/=\r\n]{40,})~', $letters()[1]['text'], $parts); $text = implode("\n", array_map('base64_decode', $parts[1])); }
         is(preg_match("~$place->url/password\S*?key=[\w-]+~", $text, $address), 1, 'it has the address for a new password');
-        $cleo->open($address[0])->submit('new_password', ['password' => 'daisies and tulips']);
+        $cleo->open($address[0])->answers(['password' => 'daisies and tulips']);
         $cleo->open('/sign-out', null);
         $other = new Visitor('Ada', $place->url);
-        is($other->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'daisies and tulips'])->url, "$place->url/", 'the new password works');
+        is($other->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => 'daisies and tulips'])->url, "$place->url/", 'the new password works');
         is($place->errors(), '', 'nothing has gone wrong');
     } finally { proc_terminate($server, 9); proc_close($server); }
 });
@@ -307,7 +307,7 @@ part('another host', function () {
     $old->run([...$answers, "--url=$old->url"]);
     $old->serve();
     $ada = new Visitor('Ada', $old->url);
-    $ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses']);
+    $ada->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => 'violets and roses']);
     $image = imagecreatetruecolor(400, 300);
     imagefilledellipse($image, 200, 150, 200, 200, 0xcc3366);
     ob_start();
@@ -341,7 +341,7 @@ part('another host', function () {
     is([str_contains($guest->body, 'href="/people"'), $links[0]], [true, []], 'no link leads to the old address');
     is($guest->open($file)->body === $bytes, true, 'the photo is there');
     $ada = new Visitor('Ada', $new->url);
-    is($ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses'])->url, "$new->url/", 'everybody signs in as before');
+    is($ada->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => 'violets and roses'])->url, "$new->url/", 'everybody signs in as before');
     is($guest->open('/install.php')->sees('I cannot sign in any more')->doesNotSee('The network has moved here')->status, 200, 'the page does not offer what has been done');
 
     // In a terminal, whoever can start a command has the files anyway
@@ -387,7 +387,7 @@ part('everything from the project', function () {
     $olivia = new Visitor('Olivia', $place->url);
     $olivia->open('/')->submit('found', PERSON);
     is([$olivia->url, $olivia->status], ["$place->url/", 200], 'the network is set up');
-    $olivia->sees('is a blank slate');
+    $olivia->sees('What is your network for?');
     is([$olivia->open('/people')->status, $olivia->open('/manage/system')->status, str_contains($olivia->text(), 'belong to the program')], [200, 200, false], 'it is the new edition');
     is($place->errors(), '', 'nothing has gone wrong');
 });
@@ -509,7 +509,7 @@ part('an upload that takes a while', function () {
     $data = null;
     is($guest->open('/')->status, 200, 'after half an hour, it does without the file');
     $ada = new Visitor('Ada', $place->url);
-    $ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses']);
+    $ada->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => 'violets and roses']);
     $ada->open('/manage/system')->sees('One file has not arrived: collective/Looks/lost.php');
 });
 

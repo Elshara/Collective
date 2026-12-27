@@ -15,14 +15,14 @@ return function (array $row): Html {
     $fields = $idea ? Field::all($idea->kind) : [];
     $switch = Actions::find($row['action'])?->switch; // "Pinned" says it already
     $titles = ['state' => 'State', 'kind' => 'Kind', 'person' => 'Written by', 'name' => 'Address', 'why' => 'Reason', 'until' => 'Until', 'role' => 'Role', 'published' => 'Published'];
-    $words = static fn (mixed $value) => $value === null || $value === '' || $value === [] ? '–' : (is_array($value) ? Text::excerpt(htmlspecialchars(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)), 160) : Text::excerpt((string) $value, 400));
+    $words = static fn (mixed $value) => $value === null || $value === '' ? '–' : (is_bool($value) ? t($value ? 'yes' : 'no') : Text::excerpt(htmlspecialchars((string) $value), 400));
     $heard = static fn (string $word) => Html::span(t($word) . ': ', ['class' => 'only-heard']); // what is struck through sounds like everything else
     $lines = [];
     foreach ((array) $row['became'] as $name => $value) {
         if ($name === $switch) { continue; }
         $title = $idea ? (isset($fields[$name]) && ! $fields[$name]->inner ? $fields[$name]->title : ($titles[$name] ?? null)) : (Settings::find((string) $name)?->title ?? $name);
         if ($title === null) { continue; }
-        [$old, $new] = $idea ? [History::words($idea, $name, $row['was'][$name] ?? null), History::words($idea, $name, $value)] : [$words($row['was'][$name] ?? null), $words($value)];
+        [$old, $new] = $idea ? [History::words($idea, $name, $row['was'][$name] ?? null), History::words($idea, $name, $value)] : (is_array($value) || is_array($row['was'][$name] ?? null) ? History::differs($row['was'][$name] ?? null, $value) : [$words($row['was'][$name] ?? null), $words($value)]);
         $lines[] = [Html::span(t((string) $title) . ': ', ['class' => 'muted']), $heard('before'), Html::del($old), ' ', $heard('now'), Html::ins($new)];
     }
     // What has been connected, and what no longer is

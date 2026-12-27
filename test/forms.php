@@ -11,6 +11,7 @@
  *
  *     php test/forms.php                     everything
  *     php test/forms.php video like          only some kinds or actions
+ *     php test/forms.php --part=kinds        only the kinds, or with "actions" only the actions: both can run side by side
  */
 if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);
@@ -32,6 +33,11 @@ final class Hand {
     public function fill(Visitor $visitor, DOMElement $form, array $choices = []): array {
         $sent = [];
         $page = $visitor->document();
+        // Answers that are only to be pressed
+        if ($ways = array_map('strval', array_keys($visitor->ways()))) {
+            $name = (string) $page->query('.//button[contains(@class, "way")]/@name', $form)->item(0)->nodeValue;
+            $sent[$name] = (string) ($choices[$name] ?? $this->knows[$name] ?? $ways[1] ?? $ways[0]);
+        }
         foreach ($page->query('.//input | .//select | .//textarea', $form) as $entry) {
             $name = $entry->getAttribute('name');
             if ($name === '' || $entry->hasAttribute('disabled')) { continue; }
@@ -136,9 +142,11 @@ Collective_Config::save(['mail' => ['transport' => 'log', 'per_hour' => 10000]])
 $world = Collective\world();
 Collective\Setting::set('kinds', array_map(static fn () => true, array_filter(Collective\Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true))));
 Collective\Setting::set('joining', 'everyone');
+$place->isSteady = true;
 $place->serve();
 
-$wanted = array_slice($argv, 1);
+$part = array_values(array_filter(array_map(static fn ($one) => str_starts_with($one, '--part=') ? substr($one, 7) : '', $argv)))[0] ?? '';
+$wanted = array_values(array_filter(array_slice($argv, 1), static fn ($one) => ! str_starts_with($one, '--')));
 $checks = 0;
 $problems = [];
 $hand = new Hand();
@@ -164,15 +172,12 @@ $values = static fn (Collective\Idea $idea) => array_diff_key(array_intersect_ke
 $places = ['course' => $world['course'], 'project' => Collective\make('project', ['title' => 'A pond', 'text' => ''])];
 
 // A kind that somebody has made, with one field of every type there is. It is filled in below like all the others.
-if (! $wanted || in_array('own', $wanted, true)) try {
+if ($part !== 'actions' && (! $wanted || in_array('own', $wanted, true))) try {
     $olivia = $as('olivia');
     $olivia->open('/do/publish?kind=kind');
     $hand->knows = ['title' => 'Own', 'plural' => 'Owns', 'name' => 'own'];
-    $sent = $hand->fill($olivia, $olivia->form('/do/publish'));
-    $rows = count(array_filter(array_keys($sent), static fn ($name) => preg_match('/^fields\[\d+\]\[name\]$/', $name))) - 1;
-    // The rows of the program stay as they are; the empty one at the end makes room for as many as there are types
-    $sent = array_filter($sent, static fn ($name) => ! str_starts_with($name, 'fields['), ARRAY_FILTER_USE_KEY);
-    $n = $rows;
+    $rows = [];
+    $count = 0;
     foreach (array_merge(...array_values(Collective\Field::types())) as $type => $title) {
         $row = ['title' => "$title!", 'type' => $type] + match (true) {
             in_array($type, ['choice', 'choices', 'pick'], true) => ['options' => "s = Small\nl = Large\nSomething else"],
@@ -180,72 +185,88 @@ if (! $wanted || in_array('own', $wanted, true)) try {
             in_array($type, ['rows', 'group'], true) => ['fields][0][title' => 'What', 'fields][1][title' => 'How many', 'fields][1][type' => 'number', 'fields][2][title' => 'Which', 'fields][2][type' => 'choice', 'fields][2][options' => "One\nOther"],
             default => [],
         };
-        foreach ($row as $fact => $value) { $sent["fields[$n][$fact]"] = $value; }
-        $n++;
+        foreach ($row as $fact => $value) { $rows["fields[$count][$fact]"] = $value; }
+        $count++;
     }
-    $olivia->post('/do/publish', $sent, null); // with scripts, there can be as many rows as somebody wants
+    $olivia->walk(static function (string $step) use ($olivia, $hand, $rows): ?array {
+        // With scripts, there can be as many rows as somebody wants
+        if ($step === 'fields') { return array_filter($olivia->data('_step'), static fn ($name) => $name[0] === '_' || $name === 'walk', ARRAY_FILTER_USE_KEY) + $rows; }
+        return in_array($step, ['title', 'plural', 'name'], true) ? $hand->fill($olivia, $olivia->question()) : null;
+    });
     $checks++;
     if ($olivia->status !== 200) { $wrong('own', "a kind with every type of field cannot be made: status $olivia->status: " . $told($olivia)); }
     $fresh();
     $made = Collective\Idea::called('kind', 'own');
     $checks++;
-    if (count((array) $made?->fields) !== $n - $rows) { $wrong('own', count((array) $made?->fields) . ' of ' . ($n - $rows) . ' fields have arrived'); }
+    if (count((array) $made?->fields) !== $count) { $wrong('own', count((array) $made?->fields) . " of $count fields have arrived"); }
 } catch (Throwable $e) { $wrong('own', get_class($e) . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine()); }
 
 // Every kind that somebody can post ------------------------------------------------------------------------------------------------
-foreach (Collective\Kinds::all() as $name => $kind) {
+foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
     if ($name === 'any' || $kind->group === 'building' && ! ($kind->facts['on'] ?? true) || $wanted && ! in_array($name, $wanted, true) || in_array($kind->group, ['inner', 'people'], true) && $name !== 'space') { continue; }
     $in = $kind->places ? $places[$kind->places[0]] : null;
     $address = "/do/publish?kind=$name" . ($in ? "&place=$in->id" : '');
     $olivia = $as('olivia');
     try {
-        $olivia->open($address, null);
-        if ($olivia->status !== 200) { $wrong($name, "the form has the status $olivia->status: " . $told($olivia)); continue; }
-        $form = $olivia->form('/do/publish');
-        $checks++;
-        if ($olivia->find('//*[@data-new]//*[@required]')) { $wrong($name, 'an empty row would keep a browser from sending the form'); }
         // Where one answer decides about others, every one is tried
+        Collective\Person::current(Collective\olivia());
+        $asked = Collective\Field::askedIn($name, $in);
         $steers = [];
-        foreach ($olivia->find('//*[@data-when]') as $one) { foreach (json_decode($one->getAttribute('data-when'), true) ?: [] as $condition) { if (! str_contains($condition[0], '[')) { $steers[$condition[0]] = true; } } }
+        foreach ($asked as $field) { foreach ((array) $field->when as $condition) { if (isset($asked[$condition[0] ?? ''])) { $steers[$condition[0]] = true; } } }
         $ways = [[]];
         foreach (array_keys($steers) as $steer) {
-            $options = [];
-            foreach ($olivia->document()->query('.//select[@name="' . $steer . '"]/option | .//input[@name="' . $steer . '" and (@type="radio")]', $form) as $option) { if ($option->getAttribute('value') !== '') { $options[] = $option->getAttribute('value'); } }
-            if (! $options && $olivia->document()->query('.//input[@name="' . $steer . '" and @type="checkbox"]', $form)->length) { $options = ['1', '']; }
+            $options = $asked[$steer]->type()->is('yes') ? ['1', ''] : ($asked[$steer]->type()->can('options') ? array_map('strval', array_values(array_filter(array_keys($asked[$steer]->options()), static fn ($one) => $one !== ''))) : []);
             if ($options) { $ways = array_merge(...array_map(static fn ($way) => array_map(static fn ($option) => $way + [$steer => $option], $options), $ways)); }
         }
+        // What is asked again for each of these answers: what decides, what depends on it, and what has to be there
+        $matters = array_filter($asked, static fn ($field) => isset($steers[$field->name]) || $field->when || $field->required || $field->needs);
         foreach ($ways as $n => $way) {
             $title = $name . ($way ? ' (' . implode(', ', array_map(static fn ($key, $value) => "$key $value", array_keys($way), $way)) . ')' : '');
-            $hand->knows = ['kind' => $name, 'about_idea' => $world['product']->url(), 'name' => "some-$name-$n", 'place' => (string) ($in?->id ?? '')];
-            if ($n) { $olivia->open($address); $form = $olivia->form('/do/publish'); }
-            $sent = $hand->fill($olivia, $form, $way);
-            $isMultipart = (bool) array_filter($sent, static fn ($one) => $one instanceof CURLFile || is_array($one) && $one && end($one) instanceof CURLFile);
+            $hand->knows = ['kind' => $name, 'about_idea' => $world['product']->url(), 'name' => "some-$name-$n"];
+            $olivia->open($address, null);
+            if ($olivia->status !== 200) { $wrong($title, "the wizard has the status $olivia->status: " . $told($olivia)); break; }
             $before = (int) Collective\Db::value('SELECT MAX(id) FROM {idea} WHERE kind = ?', [$name]);
-            $olivia->submit('/do/publish', $sent, null);
+            $sent = $olivia->walk(static function (string $step) use ($olivia, $hand, $way, $n, $matters, $wrong, $title): ?array {
+                if ($olivia->find('//*[@data-new]//*[@required]')) { $wrong($title, "an empty row would keep a browser from sending “{$step}”"); }
+                return $n && ! isset($matters[$step]) ? null : $hand->fill($olivia, $olivia->question(), $way);
+            });
             $checks++;
-            if (getenv('SHOW')) { echo $title, ' ', $olivia->status, "\n"; }
-            if ($olivia->status !== 200) { $wrong($title, "sending it leads to the status $olivia->status: " . $told($olivia)); continue; }
+            if (getenv('SHOW')) { echo $title, ' ', $olivia->status, ' ', implode(', ', array_keys($sent)), "\n"; }
+            if ($olivia->status !== 200) { $wrong($title, "sending “" . array_key_last($sent) . "” leads to the status $olivia->status: " . $told($olivia)); continue; }
             $fresh();
             $id = (int) Collective\Db::value('SELECT MAX(id) FROM {idea} WHERE kind = ?', [$name]);
             if ($id === $before) { $wrong($title, "nothing has been made at $olivia->url: " . $told($olivia)); continue; }
             $idea = Collective\Idea::get($id);
-            // Has everything arrived that applies?
+            if ($idea->state === 'draft') { $wrong($title, "it is still a draft at $olivia->url: " . $told($olivia)); }
+            // Has everything been asked, and arrived, that applies?
             Collective\Person::current(Collective\olivia());
-            foreach (Collective\Field::askedIn($name, $in) as $field) {
+            foreach ($n ? $matters : $asked as $field) {
                 $checks++;
-                $has = array_filter(array_keys($sent), static fn ($key) => preg_match('/^(upload_)?' . preg_quote($field->name, '/') . '($|\[|_format$)/', $key));
-                if (! $has) { $wrong($title, "there is no entry for “{$field->name}” ({$field->type()->name})"); continue; }
-                if (! $field->applies($values($idea) + $way) || in_array($field->name, ['place', 'audience'], true)) { continue; }
+                if ($field->computed || ! $field->applies($values($idea) + $way)) { continue; }
+                if (! isset($sent[$field->name])) { $wrong($title, "nothing asks for “{$field->name}” ({$field->type()->name})"); continue; }
+                if (in_array($field->name, ['place', 'audience'], true)) { continue; }
                 $value = $idea->{$field->name};
-                if (($value === null || $value === '' || $value === []) && array_filter(array_intersect_key($sent, array_flip($has)), static fn ($one) => $one !== '')) { $wrong($title, "“{$field->name}” ({$field->type()->name}) has not arrived, although it was sent: " . mb_strimwidth(json_encode(array_intersect_key($sent, array_flip($has)), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 200, '…')); }
+                $has = array_filter($sent[$field->name], static fn ($one, $key) => $one !== '' && $one !== [] && $key[0] !== '_' && ! in_array($key, ['about', 'walk', 'kind', 'go', 'here'], true) && ! str_ends_with((string) $key, '_format'), ARRAY_FILTER_USE_BOTH);
+                if (($value === null || $value === '' || $value === []) && $has) { $wrong($title, "“{$field->name}” ({$field->type()->name}) has not arrived, although it was sent: " . mb_strimwidth(json_encode($has, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 200, '…')); }
             }
-            // Only looking and saving changes nothing
+            // Only looking and saying the same again changes nothing
             $was = $values($idea);
-            $olivia->open("/do/edit?about=$id", null);
-            $checks++;
-            if ($olivia->status !== 200) { $wrong($title, "the form for changing it has the status $olivia->status: " . $told($olivia)); continue; }
-            $olivia->submit('/do/edit', [], null);
-            if ($olivia->status !== 200) { $wrong($title, "saving it without a change leads to the status $olivia->status: " . $told($olivia)); continue; }
+            foreach (array_keys($sent) as $step) {
+                $olivia->open("/do/edit?about=$id&step=$step", null);
+                $checks++;
+                if ($olivia->status !== 200) { $wrong($title, "the question “{$step}” has the status $olivia->status afterwards: " . $told($olivia)); continue; }
+                if (! ($form = $olivia->question()) || $olivia->data('_step')['_step'] !== $step) {
+                    if ($asked[$step]->applies($was + $way)) { $wrong($title, "“{$step}” cannot be changed afterwards"); }
+                    continue;
+                }
+                $ways_now = $olivia->ways();
+                if ($ways_now && ! in_array(true, $ways_now, true)) { continue; } // nothing has been chosen
+                $olivia->post($form->getAttribute('action'), Visitor::flat($olivia->data('_step') + ($ways_now ? [$step => (string) array_search(true, $ways_now, true)] : [])), null);
+                if ($olivia->status !== 200) {
+                    // An answer that is empty cannot be said again
+                    if (! in_array($was[$step] ?? null, [null, '', [], false], true)) { $wrong($title, "saying “{$step}” again leads to the status $olivia->status: " . $told($olivia)); }
+                }
+            }
             $fresh();
             $is = $values(Collective\Idea::get($id));
             foreach ($was + $is as $key => $value) { if (($was[$key] ?? null) != ($is[$key] ?? null)) { $wrong($title, "only looking has changed “{$key}” from " . mb_strimwidth(json_encode($was[$key] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 160, '…') . ' to ' . mb_strimwidth(json_encode($is[$key] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 160, '…')); } }
@@ -286,14 +307,17 @@ $cases = [
     'import' => static fn () => ['ada', 0, ['web' => '', 'upload_files[]' => new CURLFile($sheet(), 'text/csv', 'plants.csv')]],
     'begin_import' => static function () use ($people, $sheet) { $import = Collective\Idea::make('import', [], $people['ada'])->save(); $import->bring([[$sheet(), 'plants.csv']])->look(); return ['ada', $import->id, []]; },
     'undo_import' => static function () { $import = Collective\Idea::get((int) Collective\Db::value('SELECT MAX(id) FROM {idea} WHERE kind = ?', ['import'])); for ($i = 0; $i < 20 && $import->stage === 'running'; $i++) { $import->work(5); } return ['ada', $import->id, []]; },
+    'move' => static fn () => ['ada', $one('post', ['title' => 'On its way'], 'ada'), ['place' => $world['space']->url()]],
+    'only' => static fn () => ['ada', 0, [], '/do/only?of=' . rawurlencode('/discover')],
+    'several' => static fn () => ['ada', 0, ['what' => 'tag'], '/do/several?of=' . rawurlencode((string) parse_url($people['ada']->url(), PHP_URL_PATH))],
+    'set_view' => static fn () => ['ada', 0, [], '/do/set_view?of=' . rawurlencode('/discover')],
     'invite_friends' => static fn () => ['ada', 0, ['emails' => "gwen@example.com, Hugo <hugo@example.com>"]],
     'make_key' => static fn () => ['ada', 0, ['places' => (string) $world['space']->id]],
     'take_back_key' => static function () use ($people) { Collective\Pass::make($people['ada'], 'Old phone'); return ['ada', 0, [], '/do/take_back_key?key=' . Collective\Pass::of($people['ada'])[0]->id]; },
     'merge' => static fn () => ['ada', $one('note', ['title' => 'First half'], 'ada') . ',' . $one('note', ['title' => 'Second half'], 'ada'), []],
     'new_password' => static fn () => ['guest', 0, [], Collective\Account::key('new password', 'fumi', '/password', 600)],
-    'put_away' => static fn () => ['olivia', 0, [], '/do/put_away?guide=start'],
-    'set_rules' => static fn () => ['olivia', 0, [], '/manage/rules/member'],
-    'set_space_rules' => static fn () => ['ada', $world['space']->id, [], $world['space']->url() . '/rules/member'],
+    'set_rules' => static fn () => ['olivia', 0, []],
+    'set_space_rules' => static fn () => ['ada', $world['space']->id, []],
     'share_to' => static fn () => ['ada', $world['article']->id, ['server' => 'mastodon.example'], '/do/share_to?outlet=mastodon&about=' . $world['article']->id],
     'sign_in' => static fn () => ['guest', 0, ['name' => 'ben']],
     'sign_up' => static fn () => ['guest', 0, ['email' => 'iris@example.com', 'website_url' => static function () { sleep(4); return ''; }], '/sign-up'], // nobody is faster than that
@@ -306,11 +330,11 @@ $cases = [
     'delete_account' => static function () { Collective\Db::update('account', ['password' => password_hash('daisies and tulips', PASSWORD_DEFAULT)], ['screen_name' => 'fumi']); return ['fumi', 0, []]; },
 ];
 // These need a browser with notices, a file that a script has sent, a certificate or a mail server; or the test uses them itself
-$elsewhere = ['set_view', 'add_device', 'try_device', 'remove_device', 'add_file', 'secure', 'update', 'set_mail', 'come_in', 'enter_code'];
+$elsewhere = ['add_device', 'try_device', 'remove_device', 'add_file', 'secure', 'update', 'set_mail', 'come_in', 'enter_code'];
 $last = ['', 'delete', 'erase', 'suspend', 'leave', 'sign_out_others', 'sign_out', 'delete_account'];
 $actions = array_filter(Collective\Actions::all(), static fn ($action) => $action->name !== 'any' && ($action->can('do') || $action->relation));
 uasort($actions, static fn ($a, $b) => array_search($a->name, $last, true) <=> array_search($b->name, $last, true) ?: $a->order <=> $b->order);
-foreach ($actions as $name => $action) {
+foreach ($part === 'kinds' ? [] : $actions as $name => $action) {
     if ($wanted ? ! in_array($name, $wanted, true) : in_array($name, $elsewhere, true)) { continue; }
     try {
         $fresh();
@@ -331,18 +355,32 @@ foreach ($actions as $name => $action) {
         $checks++;
         if ($visitor->status !== 200) { $wrong("“{$name}” as $who about $about", "the form has the status $visitor->status: " . $told($visitor)); continue; }
         $hand->knows = array_map(static fn ($value) => $value instanceof Closure ? $value($visitor) : $value, $knows);
-        $form = $visitor->form("/do/$name");
-        // The page itself needs some words; a field with the same name would lose its value
-        $entries = [];
-        foreach ($visitor->document()->query('.//input[not(@type="radio")] | .//select | .//textarea', $form) as $entry) { if (($key = $entry->getAttribute('name')) !== '' && ! str_ends_with($key, '[]') && ! ($entry->getAttribute('type') === 'checkbox' && isset($entries[$key]))) { if (isset($entries[$key])) { $wrong("“{$name}”", "the name “{$key}” is there twice"); } $entries[$key] = true; } }
-        $sent = $hand->fill($visitor, $form);
-        $flat = [];
-        foreach ($sent as $key => $value) { foreach (is_array($value) ? $value : [$value] as $i => $item) { $flat[is_array($value) ? preg_replace('/\[\]$/', "[$i]", $key) : $key] = $item; } }
-        $visitor->post("/do/$name", $flat, null, ['Accept: application/json']);
+        $isAsked = $visitor->question() || $visitor->find('//form[contains(@class, "ask-done")]') || $visitor->steps() && ! $visitor->find('//form[@action="/do/' . $name . '"]');
+        if ($isAsked) {
+            $said = '';
+            $sent = $visitor->walk(static function (string $step) use ($visitor, $hand, &$said): ?array {
+                $said = $step;
+                $entries = $hand->fill($visitor, $visitor->question());
+                // Whoever has nothing to say to it says so
+                $isSaid = (bool) array_filter($entries, static fn ($one, $key) => preg_match('/^(upload_)?' . preg_quote($step, '/') . '($|\[)/', (string) $key) && $one !== '' && $one !== [], ARRAY_FILTER_USE_BOTH);
+                return $isSaid ? $entries : ($visitor->find('//button[@name="_empty"]') ? ['_empty' => '1'] : null);
+            }, ['Accept: application/json']);
+            $checks += count($sent);
+            if (getenv('SHOW')) { echo $name, ' ', $who, ' ', $visitor->status, ' ', $visitor->url, ' ', implode(', ', array_keys($sent)), "\n"; }
+            if ($visitor->status !== 200) { $wrong("“{$name}” as $who about $about", "saying “{$said}” leads to the status $visitor->status: " . ($visitor->body[0] === '{' ? mb_strimwidth($visitor->body, 0, 400, '…') : $told($visitor))); continue; }
+            // Where each answer counts at once, there is no last button
+            if ($visitor->body[0] !== '{') { if (! $sent || $visitor->find('//form[contains(@class, "ask-done")]')) { $wrong("“{$name}” as $who about $about", "it does not come to an end at $visitor->url: " . $told($visitor)); } continue; }
+        } else {
+            $form = $visitor->form("/do/$name");
+            // The page itself needs some words; a field with the same name would lose its value
+            $entries = [];
+            foreach ($visitor->document()->query('.//input[not(@type="radio")] | .//select | .//textarea', $form) as $entry) { if (($key = $entry->getAttribute('name')) !== '' && ! str_ends_with($key, '[]') && ! ($entry->getAttribute('type') === 'checkbox' && isset($entries[$key]))) { if (isset($entries[$key])) { $wrong("“{$name}”", "two entries of the form are called “{$key}”"); } $entries[$key] = true; } }
+            $visitor->post("/do/$name", Visitor::flat($hand->fill($visitor, $form)), null, ['Accept: application/json']);
+        }
         $checks++;
         $answer = json_decode($visitor->body, true);
         if (getenv('SHOW')) { echo $name, ' ', $who, ' ', $about, ' ', $visitor->status, ' ', mb_strimwidth($visitor->body, 0, 300, '…'), "\n"; }
-        if ($visitor->status !== 200 || empty($answer['ok'])) { $wrong("“{$name}” as $who about $about", "status $visitor->status, " . mb_strimwidth(json_encode(array_intersect_key((array) $answer, ['refused' => 0, 'problems' => 0, 'message' => 0]), JSON_UNESCAPED_UNICODE) . ($answer === null ? $visitor->body : ''), 0, 400, '…') . ' after ' . mb_strimwidth(json_encode(array_diff_key($sent, ['_form' => 0]), JSON_UNESCAPED_UNICODE), 0, 300, '…')); }
+        if ($visitor->status !== 200 || empty($answer['ok'])) { $wrong("“{$name}” as $who about $about", "status $visitor->status, " . mb_strimwidth(json_encode(array_intersect_key((array) $answer, ['refused' => 0, 'problems' => 0, 'message' => 0]), JSON_UNESCAPED_UNICODE) . ($answer === null ? $visitor->body : ''), 0, 400, '…')); }
     } catch (Throwable $e) { $wrong("“{$name}”", get_class($e) . ' ' . mb_strimwidth($e->getMessage(), 0, 500, '…') . ' @ ' . basename($e->getFile()) . ':' . $e->getLine()); }
 }
 

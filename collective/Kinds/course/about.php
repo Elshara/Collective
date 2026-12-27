@@ -1,7 +1,7 @@
 <?php
 return ['title' => 'Course', 'plural' => 'Courses', 'also' => ['class', 'training'], 'about' => 'Lessons that people take one after the other', 'icon' => 'graduation-cap', 'address' => 'courses', 'ratings' => true, 'order' => 17, 'on' => false, 'holds' => ['lesson'], 'shows' => ['attached' => []], 'schema' => 'Course', 'sells' => true,
     'fields' => [
-        'title' => ['title' => 'Name', 'required' => true],
+        'title' => ['title' => 'Name', 'ask' => 'What is it called?', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],
         'text' => ['title' => 'What will people learn?'],
         'level' => ['type' => 'choice', 'title' => 'For whom?', 'options' => ['start' => 'Beginners', 'middle' => 'Advanced', 'expert' => 'Experts', 'all' => 'Everyone'], 'filter' => true, 'show' => 'facts', 'order' => 25, 'brief' => true],

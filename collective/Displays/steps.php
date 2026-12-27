@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** What is to be done, with boxes to tick: first what is still open, and behind one click what is done. */
-return ['title' => 'Steps to tick off', 'icon' => 'list-checks', 'order' => 5, 'needs' => ['done'],
+return ['title' => 'Steps to tick off', 'icon' => 'list-checks', 'about' => 'What is to be done, with boxes to tick', 'order' => 5, 'needs' => ['done'],
     'show' => static function (array $ideas, View $view): Html {
         $done = array_filter(Idea::warm($ideas), static fn ($idea) => $idea->isDone());
         $open = array_udiff($ideas, $done, static fn ($a, $b) => $a->id <=> $b->id);

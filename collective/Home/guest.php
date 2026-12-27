@@ -2,22 +2,24 @@
 namespace Collective;
 
 /**
- * What guests see first: what the network is about, how to join, and what is going on.
+ * What visitors see first: what the network is, the first question of joining it (or of signing in, if nobody can join by themselves),
+ * and what has been made here, just as members see it.
  *
  *     make('photo', ['title' => 'Our garden']);
  *     $html = (string) Home::guest(Page::find('/'));
- *     [str_contains($html, '/discover'), str_contains($html, 'Our garden')]  →  [true, true]
+ *     [substr_count($html, '<form'), str_contains($html, 'name="_step" value="title"'), str_contains($html, 'Our garden')]  →  [1, true, true]
+ *     Setting::set('joining', 'invited');
+ *     str_contains(Home::guest(Page::find('/')), 'action="/do/sign_in"')  →  true
  */
 return function (Page $page): Html {
-    $name = (string) Setting::get('name');
-    $about = (string) Setting::get('description');
-    $new = new View(['title' => t('What people here are doing'), 'sort' => 'trending', 'display' => 'feed', 'loose' => true, 'where' => [['fills', 'empty']], 'size' => 15, 'bar' => false], ['page' => $page->query['page'] ?? 1], '/');
-    $spaces = Find::kind('space', ['sort' => 'popular'])->ideas(4);
-    $people = Find::kind('person', ['sort' => 'popular', 'where' => [['avatar', 'filled']]])->ideas(6);
-    if ($people) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('People here')), Html::div(['class' => 'row'], array_map(static fn ($one) => Html::a(['href' => $one->url(), 'title' => $one->title, 'aria-label' => $one->title], Idea::avatar($one, '', false)), $people))); }
-    if ($spaces) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('Spaces')), Html::ul(['class' => 'lines'], array_map(static fn ($one) => Idea::line($one), $spaces))); }
+    $start = (string) Setting::get('start');
+    $chosen = $start === '' ? null : View::at($start);
+    // What the owner has chosen as the beginning, or whatever goes on here
+    $view = $chosen ? new View(['bar' => false, 'heading' => true, 'size' => min(15, $chosen->size())] + $chosen->facts, $chosen->chosen + ['page' => $page->query['page'] ?? 1], '/')
+        : new View(['title' => t('What people here are doing'), 'heading' => true, 'sort' => 'trending', 'display' => 'feed', 'loose' => true, 'where' => [['fills', 'empty']], 'size' => 15, 'bar' => false], ['page' => $page->query['page'] ?? 1], '/');
+    $isFirst = $view->page === 1;
     return Html::join([
-        $new->page > 1 ? null : Html::section(['class' => 'card hero'], Html::h1($name), $about !== '' ? Html::p($about, ['class' => 'summary']) : null, Home::opening(), Html::div(['class' => 'buttons'], Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button']))),
-        $new->show(),
+        $isFirst ? [Home::door(), Account::door()] : null,
+        $view->find->ids(1) ? $view->show() : null,
     ]);
 };

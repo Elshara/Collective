@@ -1,3 +1,3 @@
 <?php
 return ['title' => 'Find and replace', 'said' => 'Searched', 'about' => 'Replace words in the title and text of many ideas', 'icon' => 'replace', 'order' => 23, 'as' => 'edit', 'many' => true, 'kinds' => ['*'],
-    'fields' => ['find' => ['type' => 'line', 'title' => 'Find', 'required' => true, 'most' => 500], 'by' => ['type' => 'line', 'title' => 'Replace by', 'most' => 500], 'case' => ['type' => 'yes', 'title' => 'Capital and small letters matter']]];
+    'fields' => ['find' => ['type' => 'line', 'title' => 'Find', 'ask' => 'What do you want to find?', 'required' => true, 'most' => 500], 'by' => ['type' => 'line', 'title' => 'Replace by', 'ask' => 'What shall stand there instead?', 'isAsked' => true, 'without' => 'Nothing, just take it out', 'most' => 500], 'case' => ['type' => 'yes', 'title' => 'Capital and small letters matter', 'ask' => 'Do capital and small letters matter?']]];

@@ -31,8 +31,13 @@ export default function act(form) {
     form.removeAttribute('aria-busy');
     button?.removeAttribute('aria-busy');
     if (!answer) { turn(); return; }
-    // A visitor has begun something: the next page asks for the name
-    if (answer.begins) { form.classList.remove('is-touched'); HTMLFormElement.prototype.submit.call(form); return; }
+    // One question of several: the next one takes its place
+    if (answer.next !== undefined) {
+      form.classList.remove('is-touched');
+      if (form.closest('.wizard')) form.dispatchEvent(new CustomEvent('walk', { detail: answer, bubbles: true }));
+      else (await import('./open.js')).default(answer.next);
+      return;
+    }
     mark(form, answer.problems ?? (answer.field ? { [answer.field]: answer.error } : {}));
     // With many ideas, some can have worked and others not
     if (answer.error || !answer.ok && !answer.done?.length) { turn(); tell(answer.error ?? answer.message, { bad: true }); return; }

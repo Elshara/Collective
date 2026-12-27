@@ -31,6 +31,6 @@ return ['title' => 'Keys for programs', 'about' => 'Let a script, an app or a de
             $works ? Html::ul(['class' => 'lines'], array_map($line, $works)) : Html::p($may ? t('You have no key yet.') : t('Those who manage the network have not allowed you to use keys.'), ['class' => 'muted']),
             $may ? Html::p(Html::a(['href' => '/do/make_key', 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('Make a key'))) : null,
             $ended ? Html::details(['class' => 'more'], Html::summary(Text::count(count($ended), 'One that does not work any more', '{n} that do not work any more')), Html::ul(['class' => 'lines'], array_map($line, $ended))) : null),
-        Html::section(['class' => 'card'], Html::h2(t('How a program uses it')), Html::p(t('Put “/api” in front of any address of the network, and a program gets the same list or the same idea as data. Whatever has a button here can be done by a program as well: the form of each action says how, under “The same in a terminal or a program”.')),
+        Html::section(['class' => 'card'], Html::h2(t('How a program uses it')), Html::p(t('Put “/api” in front of any address of the network, and a program gets the same list or the same idea as data. Whatever has a button here can be done by a program as well: as soon as you have a key, each question says how, under “The same in a terminal or a program”.')),
             Html::p(Html::a(t('Everything that programs can do here'), ['href' => '/api?as=text'])))]);
 }];

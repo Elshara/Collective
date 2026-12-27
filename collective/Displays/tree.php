@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Ideas with what is in them: spaces with albums, notes with notes below them. */
-return ['title' => 'Tree', 'icon' => 'network', 'order' => 16, 'for' => ['note', 'space', 'album', 'term'],
+return ['title' => 'Tree', 'icon' => 'network', 'about' => 'With what is in them, branch by branch', 'order' => 16, 'for' => ['note', 'space', 'album', 'term'],
     'show' => static function (array $ideas, View $view): Html {
         $below = [];
         foreach ($ideas as $idea) { $above = $idea->place; $below[isset($ideas[$above]) ? $above : 0][] = $idea; }

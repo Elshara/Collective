@@ -9,6 +9,7 @@ namespace Collective;
  *     $kind = Kinds::get('tasting');
  *     [$kind->plural, $kind->display, $kind->address, $kind->is('event'), $kind->talk, $kind->reacts]  →  ['Tastings', 'gallery', 'tastings', true, true, false]
  *     array_values(array_intersect(['title', 'time', 'text', 'web'], array_keys(Field::asked('tasting'))))  →  ['title', 'time', 'text', 'web']
+ *     array_keys(array_filter(Field::asked('tasting'), static fn ($field) => $field->isAsked))  →  ['text', 'price', 'web']
  *     $draft = Idea::get((int) substr(strstr($outcome->go, 'draft='), 6));
  *     [$draft->kind, $draft->title, $draft->state]  →  ['tasting', 'Wine from the south', 'draft']
  *     $made = Idea::make('tasting', ['title' => 'Tea', 'time' => ['from' => time() + 9000]], ada()); $made->save();
@@ -38,10 +39,16 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $address = Text::slug(Kind::plural($title));
         $there = Page::find("/$address");
         $idea->address = $there && $there->word->name !== 'any' && ! in_array($there->rest[0] ?? '', array_keys(Kind::library()), true) ? $address . '-' . bin2hex(random_bytes(2)) : $address;
-        $rows = [];
-        if ($idea->like === 'post') { $rows[] = ['name' => 'title', 'title' => t('Name'), 'required' => true, 'type' => 'line', 'group' => '', 'order' => 1]; }
+        // It holds what has been chosen, and nothing else; each of these is a question to whoever adds one
+        $rows = $idea->like === 'post' ? [['name' => 'title', 'title' => t('Name'), 'ask' => t('What is it called?'), 'required' => true, 'type' => 'line', 'group' => '', 'order' => 1]] : [];
         $has = Field::all($idea->like);
-        if (! in_array('text', (array) $values['parts'], true) && empty($has['text']?->required)) { $rows[] = ['name' => 'text', 'off' => true]; }
+        $done = [];
+        foreach (array_diff_key($has, ['title' => 0, 'tags' => 0, 'audience' => 0, 'place' => 0, 'language' => 0]) as $id => $field) {
+            if ($field->computed || $field->inner || $field->auto || $field->required || $field->when) { continue; }
+            $part = $id === 'text' ? 'text' : 'new_' . $field->type()->name;
+            if (in_array($part, (array) $values['parts'], true)) { if (! isset($done[$part])) { $rows[] = ['name' => $id, 'group' => '', 'isAsked' => true, 'order' => 10 + count($done)] + ($id === 'text' && $idea->like === 'post' ? ['title' => t('Text'), 'ask' => t('What do you want to say about it?')] : []); } $done[$part] = true; }
+            elseif ($id === 'text' || $idea->like === 'post') { $rows[] = ['name' => $id, 'off' => true]; }
+        }
     } else {
         $idea = Idea::get((int) ($kind->facts['idea'] ?? 0)) ?? Idea::called('kind', $kind->name) ?? Idea::make('kind', ['name' => $kind->name], $person);
         $has = [];
@@ -53,10 +60,11 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         }, Kind::asIdea($kind->name)['fields'])));
     }
     // What is to be added
-    $types = ['picture' => ['picture', 'Picture'], 'files' => ['files', 'Pictures and files'], 'span' => ['time', 'When?'], 'spot' => ['spot', 'Where?'], 'web' => ['web', 'Link'], 'money' => ['price', 'Price'], 'number' => ['number', 'Number'], 'lines' => ['lines', 'List'], 'person' => ['whom', 'Who?'], 'yes' => ['yes', 'Yes or no']];
+    $types = ['picture' => ['picture', 'Picture', 'Which picture belongs to it?'], 'files' => ['files', 'Pictures and files', 'Which pictures and files belong to it?'], 'span' => ['time', 'When?', 'When is it?'], 'spot' => ['spot', 'Where?', 'Where is it?'], 'web' => ['web', 'Link', 'Which link belongs to it?'],
+        'money' => ['price', 'Price', 'What does it cost?'], 'number' => ['number', 'Number', 'Which number belongs to it?'], 'lines' => ['lines', 'List', 'What is on the list?'], 'person' => ['whom', 'Who?', 'Who is it about?'], 'yes' => ['yes', 'Yes or no', 'Yes or no?']];
     foreach ((array) ($values['parts'] ?? []) as $part) {
         $type = str_starts_with((string) $part, 'new_') ? substr($part, 4) : '';
-        if (isset($types[$type]) && ! isset($has[$types[$type][0]])) { $rows[] = ['name' => $types[$type][0], 'type' => $type, 'title' => t($types[$type][1])] + ($type === 'files' ? ['many' => true] : []); }
+        if (isset($types[$type]) && ! isset($done[$part]) && ! isset($has[$types[$type][0]])) { $rows[] = ['name' => $types[$type][0], 'type' => $type, 'title' => t($types[$type][1]), 'ask' => t($types[$type][2]), 'isAsked' => true] + ($isNew ? ['order' => 20 + count($rows)] : []) + ($type === 'files' ? ['many' => true] : []); }
     }
     [$read] = Form::read(['fields' => Field::asked('kind')['fields']], ['fields' => $rows], ['fields' => $rows]);
     $idea->fields = $isNew ? $rows : $read['fields'];

@@ -32,8 +32,8 @@ return function (Idea $kind): void {
         $of = $base[$row['name'] ?? ''] ?? null;
         if (! $of) { continue; } // it does not come with the program any more
         $facts = [];
-        foreach (['title', 'help', 'group', 'required', 'off'] as $fact) {
-            if (! array_key_exists($fact, $row) || $of->required && in_array($fact, ['required', 'off'], true)) { continue; }
+        foreach (['title', 'ask', 'help', 'group', 'required', 'isAsked', 'off'] as $fact) {
+            if (! array_key_exists($fact, $row) || $of->required && in_array($fact, ['required', 'isAsked', 'off'], true)) { continue; }
             $usual = $of->facts[$fact] ?? ($fact === 'help' ? $of->help : null);
             if ($row[$fact] != $usual && $row[$fact] !== t((string) $usual) && ! ($row[$fact] === '' && $fact === 'title')) { $facts[$fact] = $row[$fact]; }
         }

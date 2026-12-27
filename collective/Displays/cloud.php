@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Names in different sizes: the larger, the more often used. */
-return ['title' => 'Cloud', 'icon' => 'cloud', 'order' => 6, 'for' => ['tag', 'term'],
+return ['title' => 'Cloud', 'icon' => 'cloud', 'about' => 'Names in different sizes: the more often used, the larger', 'order' => 6, 'for' => ['tag', 'term'],
     'show' => static function (array $ideas, View $view): Html {
         $counts = array_map(static fn ($idea) => $idea->members + $idea->followers, $ideas);
         $most = max(1, ...array_values($counts) ?: [1]);

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Stories as a row of faces: one for each person. With scripts they open one after the other and fill the screen. */
-return ['title' => 'Stories', 'icon' => 'circle-dashed', 'order' => 15, 'for' => ['story'],
+return ['title' => 'Stories', 'icon' => 'circle-dashed', 'about' => 'A row of faces that open and fill the screen', 'order' => 15, 'for' => ['story'],
     'show' => static function (array $ideas, View $view): Html {
         $people = [];
         foreach (array_reverse($ideas, true) as $idea) { $people[$idea->person][] = $idea; }

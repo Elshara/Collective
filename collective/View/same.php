@@ -4,7 +4,7 @@ namespace Collective;
 /**
  * Says how a program or a terminal gets the list as it is now: with the same words, filters and order.
  *
- *     Person::current(cora());
+ *     Person::current(cora()); Pass::make(cora(), 'Script');
  *     $html = html_entity_decode((string) View::same(new View(['kinds' => ['photo']], ['sort' => 'best', 'where' => [['tags', 'is', 'roses'], ['published', 'after', '2026-01-01']]], '/photos')));
  *     [str_contains($html, "/api/photos?sort=best&tags=roses&published=after%202026-01-01'"), str_contains($html, 'collective.php photos --sort=best --tags=roses --published="after 2026-01-01"')]  →  [true, true]
  *     View::same(new View(['kinds' => ['photo']], [], ''))->isEmpty()  →  true

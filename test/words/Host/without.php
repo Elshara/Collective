@@ -4,7 +4,7 @@
 require_once NF_APP_BASE . '/test/visit.php';
 Host::$without = ['openssl'];
 [$status, $text] = visit('/settings/notices', ada());
-[$status, str_contains($text, 'id="devices"'), str_contains($text, 'By e-mail')]  →  [200, false, true]
+[$status, str_contains($text, 'id="devices"'), str_contains($text, '/do/choose?')]  →  [200, false, true]
 Checkups::get('encryption')->do(Checkups::get('encryption'))[0]  →  'warn'
 Host::$without = [];
 [$status, $text] = visit('/settings/notices', ada());

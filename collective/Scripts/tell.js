@@ -3,6 +3,7 @@
 //     tell('Published', { ways: [{ title: 'Have a look', address: '/posts/25', asks: false }] })
 //     tell('Deleted', { ways: [{ title: 'Undo', address: '/do/undo', sends: { step: 25 } }] })
 //     tell('Changed', { offer: ['Keep it', work] })
+//     tell('Kept', { ways, of: 'walk' })    only the newest message of the same work is shown
 import icon from './icon.js';
 import make from './make.js';
 import room from './room.js';
@@ -18,11 +19,14 @@ addEventListener('keydown', event => {
 }, true);
 let number = 0;
 
-export default function tell(message, { ways = [], bad = false, offer = null } = {}) {
+export default function tell(message, { ways = [], bad = false, offer = null, of = null } = {}) {
   if (!message) return;
-  let toasts = room().querySelector(':scope > .toasts');
-  if (!toasts) room().append(toasts = make('div', { class: 'toasts', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false' }));
+  // Above the line at the bottom of the page, never on its buttons
+  const place = room() === document.body ? document.querySelector('.dock') ?? document.body : room();
+  let toasts = place.querySelector(':scope > .toasts');
+  if (!toasts) place.append(toasts = make('div', { class: 'toasts', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false' }));
   const hasWays = ways.length > 0 || !!offer;
+  if (of) toasts.querySelectorAll(`[data-of="${of}"]`).forEach(one => one.remove());
   const id = `said-${++number}`;
   let clock;
   let before = null; // what had the keyboard before it came here
@@ -33,7 +37,7 @@ export default function tell(message, { ways = [], bad = false, offer = null } =
     if (hadFocus) (before?.isConnected ? before : document.querySelector('#main'))?.focus({ preventScroll: true });
   };
   // With its name, screen readers find it in their list of the parts of a page
-  const toast = make(hasWays ? 'section' : 'div', { class: bad ? 'toast is-bad' : 'toast', role: bad ? 'alert' : null, 'aria-labelledby': hasWays ? id : null }, icon(bad ? 'circle-alert' : 'circle-check'), make('span', { class: 'grow', id }, message),
+  const toast = make(hasWays ? 'section' : 'div', { class: bad ? 'toast is-bad' : 'toast', role: bad ? 'alert' : null, 'data-of': of, 'aria-labelledby': hasWays ? id : null }, icon(bad ? 'circle-alert' : 'circle-check'), make('span', { class: 'grow', id }, message),
     offer && make('button', { type: 'button', onclick: () => { end(); offer[1](); } }, offer[0]),
     ...ways.map(way => way.sends
       ? make('form', { method: 'post', action: way.address, 'data-does': 'act' }, ...Object.entries(way.sends).map(([name, value]) => make('input', { type: 'hidden', name, value })), make('button', {}, way.title))

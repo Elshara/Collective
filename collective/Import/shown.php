@@ -8,7 +8,7 @@ namespace Collective;
  *     Person::current(ada());
  *     $import = make('import')->bring([[archive(['a.md' => '# A'])->path, 'x.zip']])->look();
  *     $page = Page::find($import->url());
- *     [str_contains((string) $import->shown($page), 'name="as_article"'), $page->title]  →  [true, 'Texts · x.zip']
+ *     [str_contains((string) $import->shown($page), 'step=as_article'), $page->title]  →  [true, 'Texts · x.zip']
  *     $import->start(['kinds' => ['article' => 'article']])->work(5);
  *     str_contains((string) $import->shown($page), Idea::written('A')->url())  →  true
  */

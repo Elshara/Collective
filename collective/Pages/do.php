@@ -16,5 +16,10 @@ return ['title' => 'Do something', 'open' => true, 'show' => static function (Pa
     if ($action->page && $_SERVER['REQUEST_METHOD'] !== 'POST') { return $page->go($action->page . '?' . http_build_query(array_diff_key($sent, ['action' => 0, 'go' => 0]))); }
     // A few words are for the page itself; everything else is for the action
     $values = array_diff_key($sent, array_flip(array_merge(array_diff(['about', 'all'], (array) $action->takes), array_diff(['part', 'action'], array_keys($_POST)))));
-    return $_SERVER['REQUEST_METHOD'] === 'POST' ? Action::answer($page, $action, $ids, $values) : Action::ask($page, $action, $ids, $values);
+    // One question of several: its answer is kept, and the next one comes
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['_step']) || isset($_POST['_done']))) { return Wizard::answer($page, $action, $ids, $values); }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') { return Action::answer($page, $action, $ids, $values); }
+    // Whoever comes back finds what has been said so far
+    if ($kept = is_string($values['walk'] ?? null) ? Wizard::kept($values['walk']) : null) { $ids = $ids ?: $kept['ideas']; $values += $kept['given']; }
+    return Action::ask($page, $action, $ids, $values);
 }];

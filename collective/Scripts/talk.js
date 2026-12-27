@@ -18,7 +18,7 @@ export default function talk(box) {
   let isBusy = false;
 
   const last = () => [...log.querySelectorAll('.said:not(.is-mine)')].pop();
-  const fit = () => { area.style.blockSize = 'auto'; area.style.blockSize = `${Math.min(area.scrollHeight + 2, innerHeight * .4)}px`; };
+  const write = words => { area.value = words; area.dispatchEvent(new Event('input')); };
   const keep = () => {
     if (!beside) return;
     try { sessionStorage.setItem(store, JSON.stringify({ version: document.body.dataset.version, log: [...log.children].slice(-30).map(one => one.outerHTML).join('').slice(-300000), beside: beside.innerHTML, draft: field.elements.draft.value, ask: field.elements.ask.value })); } catch { /* private window, or too much */ }
@@ -99,19 +99,17 @@ export default function talk(box) {
     return /^\d{1,2}$/.test(text) ? ways[text - 1] : ways.find(way => way.dataset.way?.toLowerCase().replace(/[?!.]$/, '') === text.replace(/[?!.]$/, ''));
   };
 
-  area.addEventListener('input', fit);
   area.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); field.requestSubmit(); }
     if (event.key === 'Escape' && sheet?.contains(log) && log.children.length) { event.preventDefault(); close(); }
     // The arrow up brings back what was written last, as in a terminal
-    if (event.key === 'ArrowUp' && !area.value) { const before = [...log.querySelectorAll('.is-mine p')].pop()?.textContent; if (before) { event.preventDefault(); area.value = before; fit(); } }
+    if (event.key === 'ArrowUp' && !area.value) { const before = [...log.querySelectorAll('.is-mine p')].pop()?.textContent; if (before) { event.preventDefault(); write(before); } }
   });
   sheet?.querySelector('.sheet-close').addEventListener('click', () => { close(); area.focus(); });
   // The four buttons may also be chosen by writing their names
   const button = words => [...box.querySelectorAll('.dock-way')].find(way => way.textContent.trim().toLowerCase() === words.toLowerCase());
   document.addEventListener('submit', event => {
     const form = event.target;
-    if (event.defaultPrevented || form.dataset.does || !isHere(form)) return;
+    if (event.defaultPrevented || form !== field && form.dataset.does || !isHere(form)) return;
     event.preventDefault();
     const address = form.getAttribute('action');
     if (form === field) {
@@ -119,8 +117,7 @@ export default function talk(box) {
       if (!words || isBusy) return;
       const way = field.elements.ask.value === '' ? chosen(words) ?? button(words) : null;
       const body = new FormData(field);
-      area.value = '';
-      fit();
+      write('');
       mine(words);
       if (way) { way.click(); return; }
       send(address, body);

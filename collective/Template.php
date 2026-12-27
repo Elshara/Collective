@@ -6,6 +6,6 @@ namespace Collective;
  * one likes: it brings its values along, and asks for what was left open.
  *
  * A template is an array: name, title, icon, kind (what it begins), parts (field => value), inside (what is in it), asks (what
- * is left open), and the idea in which it is kept, unless it came with the program (Templates/).
+ * is left open), and the idea in which it is kept.
  */
 final class Template extends Folder { }

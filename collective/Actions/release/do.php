@@ -11,6 +11,7 @@ namespace Collective;
 return function (Idea $idea, array $values, Person $person, Outcome $outcome): void {
     $idea->state = $person->may('publish_directly', $idea) ? 'public' : 'waiting';
     $idea->published = $idea->active = time();
+    $idea->_left = null; // the questions are over
     $idea->save();
     $idea->mentions();
     if ($idea->state === 'waiting') { $outcome->message = t('Thank you. It appears as soon as somebody has looked at it.'); }

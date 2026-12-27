@@ -2,12 +2,15 @@
 namespace Collective;
 
 /**
- * Returns rules in which those of one role for one kind of content have been replaced.
+ * Returns rules in which one has been set; an empty verdict removes it.
  *
- *     Rule::with(['member' => ['pin' => ['*' => 'allow', 'photo' => 'never']]], 'member', '*', ['like' => 'never'])  →  ['member' => ['pin' => ['photo' => 'never'], 'like' => ['*' => 'never']]]
+ *     $rules = ['member' => ['pin' => ['*' => 'allow', 'photo' => 'never']]];
+ *     Rule::with($rules, 'member', 'like', '*', 'never')  →  ['member' => ['pin' => ['*' => 'allow', 'photo' => 'never'], 'like' => ['*' => 'never']]]
+ *     Rule::with($rules, 'member', 'pin', 'photo', '')  →  ['member' => ['pin' => ['*' => 'allow']]]
+ *     Rule::with($rules, 'member', 'pin', '*', 'maybe')  →  throws
  */
-return function (array $rules, string $role, string $kind, array $verdicts): array {
-    foreach (array_keys($rules[$role] ?? []) as $action) { if (! isset($verdicts[$action])) { unset($rules[$role][$action][$kind]); } }
-    foreach ($verdicts as $action => $verdict) { $rules[$role][$action][$kind] = $verdict; }
+return function (array $rules, string $role, string $action, string $kind, string $verdict): array {
+    if (! in_array($verdict, ['allow', 'never', ''], true)) { throw new \InvalidArgumentException("There is no verdict $verdict"); }
+    $rules[$role][$action][$kind === '' ? '*' : $kind] = $verdict;
     return Rule::tidy($rules);
 };

@@ -28,8 +28,8 @@ There are two editions in this repository:
   the host can do and says where to switch on the rest
 * Runs on shared hosting: work in the background with or without a cron job, large uploads, e-mail from any account
 * One editor with 150 tools for rich text, HTML, Markdown and BBCode
-* 30 kinds of content, from posts, photos and events to polls, courses and jobs; own kinds, roles and ways of
-  sorting without code
+* Kinds of content that you make yourself, without code, or take from a shelf with 30 of them, from posts, photos and
+  events to polls, courses and jobs; own roles and ways of sorting
 * Albums, folders, projects and collections that hold everything, can be attached to everything, and stand on a shelf on
   every profile and in every space
 * Steps to tick off, alone or with others: who does it, until when, how far it has come, and one list of what is still
@@ -37,10 +37,11 @@ There are two editions in this repository:
 * One manager for contents and people: filter, sort, group, change many ideas at once
 * Everything for programs as well: `/api` in front of any address, with keys that members make themselves and that can
   do only what they were made for
-* **A blank slate:** a new network has nothing ready-made in it; the network, the profiles and every format are made by
-  filling in the blanks of a few sentences, and ready-made ones lie on a shelf
-* **Every page in one conversation:** no menus, but one field and four buttons, View, Add, Manage and Customize; every
-  larger pop-up asks the same four questions
+* **A blank slate:** a new network has nothing ready-made in it. You make it value by value: what people can add, what
+  it holds, how it is shown, what can be done with it. Everybody else, visitors too, sees exactly what you have built
+* **One question at a time:** everything works like a setup wizard, from joining to the last setting. An answer is kept
+  before the next question comes, "Previous" goes back, and at the end every value can still be changed
+* **Every page in one conversation:** no menus, but one field and four buttons, View, Add, Manage and Customize
 * **A conversation as the front door:** one field on the home page. You write, the network offers what can be made of
   it, and it grows part by part; whatever has been built can be kept as a template and begun again by its name
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
@@ -140,7 +141,7 @@ here, for each version of PHP and on both databases:
     php test/install.php             installs the package in every way, moves it, repairs it, and uses it
     php test/servers.php             asks Apache, nginx, Caddy, lighttpd, PHP and the container the same questions
     php build/docs.php --check       whether the documents still say what the program says
-    php test/forms.php               fills in every form there is, sends it, and looks whether everything arrives
+    php test/forms.php               answers every question there is, one after the other, and looks whether everything arrives
     php test/runtime/run.php         the foundation
     node test/editor.js              the editor, in a real browser (needs Playwright)
 

@@ -65,7 +65,7 @@ foreach ($found as $part => $names) {
     $problems += $says === null ? 1 : 0;
 }
 $names = count($free);
-$free = array_diff_key($free, $kept);
+$free = array_filter(array_diff_key($free, $kept), static fn ($name) => $name[0] !== '_', ARRAY_FILTER_USE_KEY); // with an underscore, a name cannot be a field
 foreach ($free as $name => $files) { echo "“{$name}” is written into ideas, but not reserved in Idea::INNER: ", implode(', ', array_keys($files)), "\n"; }
 foreach ($counted as $name) { echo "“{$name}” is a field with the name of something that is counted\n"; }
 echo count($found), " parts of PHP are used, $problems of them without a check. $names names are written into ideas, ", count($free), " of them not reserved\n";

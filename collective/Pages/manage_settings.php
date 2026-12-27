@@ -8,5 +8,5 @@ return ['title' => 'Settings', 'about' => 'Name, language, who can join, safety,
     $pages = Setting::pages();
     if (! isset($pages[$name])) { throw new Problem(t('This page does not exist.'), '', 404); }
     foreach ($pages as $one => $title) { $page->tabs['/manage/settings' . ($one === 'network' ? '' : "/$one")] = $title; }
-    return Action::form(Actions::get('configure'), [], ['page' => $name]);
+    return Action::form(Actions::get('configure'), [], ['page' => $name, 'here' => $page->address()]);
 }];

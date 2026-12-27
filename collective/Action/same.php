@@ -4,7 +4,7 @@ namespace Collective;
 /**
  * Says how a program or a terminal does an action: with what has been given already, and an ellipsis for what is asked.
  *
- *     $post = make('post', ['title' => 'Roses'], ada()); Person::current(cora());
+ *     $post = make('post', ['title' => 'Roses'], ada()); Person::current(cora()); Pass::make(cora(), 'Script');
  *     $html = html_entity_decode((string) Action::same(Actions::get('edit'), [$post->id]));
  *     [str_contains($html, "collective.php edit $post->id --title=\"…\""), str_contains($html, "{\"about\":$post->id,\"title\":\"…\"}")]  →  [true, true]
  *     str_contains(html_entity_decode((string) Action::same(Actions::get('publish'), [], ['kind' => 'event'])), 'collective.php publish event --title="…"')  →  true

@@ -47,10 +47,16 @@ has to be remembered stands in the project, so that the conversation can be shor
 * Described once: form, button, menu, permission, help, search, import, export, terminal and API come from the same
   facts. If something has to be changed in two places, the foundation is wrong.
 * One of each, and templates for every way of using it. No new field, table or file as long as one that exists can do it.
-* Every page lives in the conversation (`Talk`), and every pop-up asks the same four questions: a new field says with
-  `question` to which one it belongs if its type does not, a new page says with `level` where it stands.
+* **One question at a time.** Everything that asks for something is a `Wizard` (`Action::form()` makes it from the fields):
+  one form on a page, one question in it, "Next" keeps the answer, "Previous" goes back. Never write a form by hand; a
+  new question says with `ask` how it sounds as a whole sentence, and with `isAsked` that it is asked although it may stay
+  empty. `php test/listen.php` fails when a page asks two things at once.
+* Every page lives in the conversation (`Talk`), for visitors as well: nothing above it but the name, messages and
+  notices, below it the field and four buttons. A new page says with `level` where it stands under "Customize".
+* Nothing ready-made: no samples, no pages, no formats that nobody has asked for. What an update has to do once in
+  networks that exist is a word in `Renewals`; without it, the owner sees nothing of the change on the stage.
 * A new network is empty: no format may be taken for granted (`Kind::used()` can be `[]`, `test/words/Kind/blank.php`).
-  What can be set is asked in sentences with blanks, not in long forms; everything rare is folded.
+  Everything rare is folded.
 * Nothing is offered on the screen that does not work yet. Every "no" says why.
 * Everything works without scripts, by keyboard and by ear; each page has one outline of headings and each idea one link.
 * Every action asks the permissions (`$person->may()`), leaves a trace in the history and can be taken back.
@@ -84,6 +90,8 @@ has to be remembered stands in the project, so that the conversation can be shor
 * The tests run as root on some computers: "cannot be written" has to be tried with a path below a file.
 * A new icon: name it in the program, then `python3 build/icons.py`.
 * PHP notices changed files within two seconds: wait after `start.sh`.
+* In tests, `$visitor->answers(['title' => 'Tea'])` walks through a wizard, whatever it asks first.
+* A list with conditions belongs into `View`; its line and its questions come from `View::line()`, `set_view`, `only`.
 * A page that is still open runs with old scripts after an update (`Scripts/renew.js` looks after that). What a script
   keeps in the browser has to say from which version it is.
 

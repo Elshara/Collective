@@ -9,11 +9,11 @@ namespace Collective;
  *     $outcome = Action::run('sign_up', null, ['title' => 'Eve', 'email' => 'eve@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at]);
  *     [$outcome->isGood(), Person::of('eve')->title]  →  [true, 'Eve']
  *     Action::run('sign_up', null, ['title' => 'Bot', 'email' => 'bot@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'website_url' => 'http://spam.example'])->isGood()  →  false
- *     $post = make('post', [], ada()); $begun = Secret::seal(json_encode(['action' => 'reply', 'ideas' => [$post->id], 'values' => ['text' => 'Hello!'], 'time' => time()]));
- *     $outcome = Action::run('sign_up', null, ['title' => 'Gus', 'email' => 'gus@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'begun' => $begun], Person::guest());
+ *     $post = make('post', [], ada()); $begun = static function () use ($post) { Person::current(Person::guest()); $wizard = Wizard::of(Actions::get('reply'), [$post]); $wizard->sent = ['text' => 'Hello!']; return $wizard->keep()->code; };
+ *     $outcome = Action::run('sign_up', null, ['title' => 'Gus', 'email' => 'gus@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'begun' => $begun()], Person::guest());
  *     [str_starts_with($outcome->go, $post->url()), Person::of('gus')->id === (int) Db::value("SELECT person FROM {idea} WHERE kind = 'comment' ORDER BY id DESC LIMIT 1")]  →  [true, true]
  *     Setting::set('joining', 'ask');
- *     Action::run('sign_up', null, ['title' => 'Hal', 'email' => 'hal@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'begun' => $begun, 'hello' => 'Hi'], Person::guest());
+ *     Action::run('sign_up', null, ['title' => 'Hal', 'email' => 'hal@example.com', 'password' => 'violets and roses', 'sent_at' => $sent_at, 'begun' => $begun(), 'hello' => 'Hi'], Person::guest());
  *     Action::run('approve', Person::of('hal'), [], cora());
  *     [Person::of('hal')->begun, Person::of('hal')->id === (int) Db::value("SELECT person FROM {idea} WHERE kind = 'comment' ORDER BY id DESC LIMIT 1")]  →  [null, true]
  *     Setting::set('joining', 'nobody');

@@ -33,6 +33,7 @@ return function (string $name, Idea|array|null $about = null, array $values = []
     $before = Person::current();
     $person ??= $before;
     $outcome = new Outcome($action);
+    $outcome->said = array_keys($values);
     $ids = $about instanceof Idea ? [$about] : array_values(array_filter((array) $about));
     $most = (int) ($action->portion ?? 100);
     $rest = array_map(static fn ($one) => $one instanceof Idea ? $one->id : (int) $one, array_slice($ids, $most));

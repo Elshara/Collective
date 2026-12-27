@@ -11,8 +11,5 @@ namespace Collective;
  *     Rule::set('moderator', 'delete', 'comment', 'maybe')  →  throws
  */
 return function (string $role, string $action, string $kind, string $verdict): void {
-    if (! in_array($verdict, ['allow', 'never', ''], true)) { throw new \InvalidArgumentException("There is no verdict $verdict"); }
-    $rules = Rule::all();
-    $rules[$role][$action][$kind === '' ? '*' : $kind] = $verdict;
-    Setting::set('rules', Rule::tidy($rules));
+    Setting::set('rules', Rule::with(Rule::all(), $role, $action, $kind, $verdict));
 };

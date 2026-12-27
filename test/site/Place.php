@@ -3,6 +3,8 @@
 final class Place {
     public string $folder, $url;
     public int $port;
+    /** Whether the program stays as it is while the server runs: then PHP may remember its files, which is faster */
+    public bool $isSteady = false;
     private array $servers = [];
     /** Keeps the port free until a server begins: other tests look for one at the same time */
     private $held;
@@ -23,7 +25,7 @@ final class Place {
 
     /** Lets PHP's own web server show the folder, if wanted some seconds later than now, or without sending everything to index.php. */
     public function serve(int $later = 0, bool $isPlain = false): self {
-        $command = [...$this->php(), '-d', 'opcache.enable=0', '-S', "127.0.0.1:$this->port", '-t', $this->folder];
+        $command = [...$this->php(), '-d', 'opcache.enable=' . (int) $this->isSteady, '-d', 'opcache.max_accelerated_files=20000', '-S', "127.0.0.1:$this->port", '-t', $this->folder];
         if ($this->inside === '' && ! $isPlain) { $command[] = 'index.php'; }
         if ($later) {
             // Inside of the program, this function takes the place of the one of PHP

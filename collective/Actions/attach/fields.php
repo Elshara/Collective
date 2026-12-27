@@ -23,7 +23,7 @@ return function (array $ideas, array $values): array {
         if ($have) { $what = ['type' => 'choices', 'title' => 'Something you have', 'literal' => true, 'options' => array_map(static fn ($one) => $one->headline(60), $have), 'explains' => array_map(static fn ($one) => $one->context(), $have), 'icons' => array_map(static fn ($one) => $one->word()->icon, $have)]; }
     }
     return Field::list(($what ? ['what' => $what] : []) + [
-        'new' => ['title' => $what ? 'Or something new, with this name' : 'Something new, with this name', 'most' => 100, 'required' => ! $what],
+        'new' => ['title' => $what ? 'Or something new, with this name' : 'Something new, with this name', 'ask' => 'What is the new one called?', 'most' => 100, 'required' => ! $what],
         'as' => ['type' => 'choice', 'title' => 'What shall it be?', 'literal' => true, 'options' => $new, 'default' => array_key_first($new), 'required' => true, 'when' => [['new', 'filled']]],
     ]);
 };

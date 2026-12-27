@@ -38,5 +38,5 @@ return ['title' => 'Person', 'inner' => true, 'keep' => 60, 'view' => static fun
     // What stands on the shelf is not repeated below it
     $view = $view->without(array_keys(Kind::shelves()));
     if ($idea->parts()) { $view->facts['empty'] = 'Nothing else has been posted here yet.'; }
-    return Html::join([$head, $view->page > 1 ? null : [$person->id === $idea->id ? Idea::composer() : null, $idea->shelf()], $view->show()]);
+    return Html::join([$head, $view->page > 1 ? null : $idea->shelf(), $view->show()]);
 }];

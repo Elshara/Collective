@@ -40,7 +40,7 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
         // What stands on the shelf is not repeated below it
         $view = $page->view()->without(array_keys(Kind::shelves()));
         if ($space->parts()) { $view->facts['empty'] = 'Nothing else has been posted here yet.'; }
-        return Html::join([$head, $view->page > 1 ? null : [Idea::composer($space), Space::pinned($space), $space->shelf()], $view->show()]);
+        return Html::join([$head, $view->page > 1 ? null : [Space::pinned($space), $space->shelf()], $view->show()]);
     }
     $view = $page->view() ?? throw new Problem(t('This page does not exist.'), '', 404);
     $page->title = $view->facts['title'];

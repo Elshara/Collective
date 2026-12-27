@@ -2,43 +2,43 @@
 namespace Collective;
 
 /**
- * Shows a list as it was chosen, and keeps this way of seeing it if that is wanted: as the usual one, as the start page, or as
- * a shortcut.
+ * Keeps how somebody sees a list, and leads back to it. Members see it like this from now on; visitors have it in the address.
  *
- *     $set = fn ($values, $who) => Action::run('set_view', null, $values + ['of' => '/photos', '_form' => '1', 'display' => 'table', 'sort' => 'best', 'size' => '20', 'keep' => 'now'], $who);
- *     $set([], ada())->go  →  '/photos?sort=best&display=table'
- *     $set(['keep' => 'usual'] , ada()); $set(['keep' => 'shortcut', 'title' => 'Best photos'], ada()); $set(['keep' => 'start'], ada());
- *     $ada = Idea::get(ada()->id);
- *     [$ada->usual, $ada->shortcuts[0]['title'], $ada->starts]  →  [['/photos' => ['sort' => 'best', 'display' => 'table']], 'Best photos', '/photos?sort=best&display=table']
- *     Setting::get('usual')  →  []
+ *     $outcome = Action::run('set_view', null, ['of' => '/photos', 'display' => 'table'], ada());
+ *     [$outcome->go, ada()->usual]  →  ['/photos', ['/photos' => ['display' => 'table']]]
+ *     Action::run('set_view', null, ['of' => '/photos', 'start' => 'me'], ada());
+ *     ada()->starts  →  '/photos'
+ *     Action::run('set_view', null, ['of' => '/photos?words=rose', 'shortcut' => 'My roses'], ada());
+ *     array_column(ada()->shortcuts, 'address', 'title')  →  ['My roses' => '/photos?words=rose']
+ *     Action::run('set_view', null, ['of' => '/photos', 'display' => 'table'], Person::guest())->go  →  '/photos?display=table'
+ *     Action::run('set_view', null, ['of' => '/photos', 'display' => 'list'], olivia());
+ *     Action::run('set_view', null, ['of' => '/photos', 'everyone' => '1'], olivia());
+ *     [Setting::get('usual'), olivia()->usual ?: null]  →  [['/photos' => ['display' => 'list']], null]
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
     $view = View::at((string) ($values['of'] ?? '')) ?? throw new Problem(t('This page does not exist.'), '', 404);
-    $facts = $view->facts;
-    // Only what is different from how the list is anyway
-    $chosen = array_filter([
-        'words' => (string) ($values['words'] ?? ''), 'kinds' => array_values((array) ($values['kinds'] ?? [])),
-        'where' => array_values(array_filter((array) ($values['where'] ?? []), static fn ($row) => is_array($row) && ! empty(array_values($row)[0]) && ! empty(array_values($row)[1]))),
-        'sort' => ($values['sort'] ?? '') === ($facts['sort'] ?? 'newest') ? '' : (string) ($values['sort'] ?? ''), 'turn' => ! empty($values['turn']) ? '1' : '', 'group' => ($values['group'] ?? '') === ($facts['group'] ?? '') ? '' : (string) ($values['group'] ?? ''),
-        'display' => ($values['display'] ?? '') === ($facts['display'] ?? 'cards') ? '' : (string) ($values['display'] ?? ''), 'size' => (int) ($values['size'] ?? 20) === min(100, max(10, (int) ($facts['size'] ?? 20))) || (int) ($values['size'] ?? 20) === 20 && ! in_array((int) ($facts['size'] ?? 20), [10, 20, 50, 100], true) ? '' : (string) (int) $values['size'],
-    ], static fn ($value) => $value !== '' && $value !== []);
-    $address = (new View($facts, [], $view->path))->address($chosen);
     $path = rawurldecode((string) parse_url($view->path, PHP_URL_PATH));
-    $keep = (string) ($values['keep'] ?? 'now');
-    $outcome->go = $address;
-    $outcome->message = $keep === 'now' ? '' : t('Kept.');
-    if ($keep === 'now') { return; }
-    if (($values['whose'] ?? 'me') === 'everyone' && $keep !== 'shortcut' && $person->may('configure')) {
-        Setting::change($keep === 'usual' ? ['usual' => array_filter([$path => $chosen] + (array) Setting::get('usual', [])) ?: null] : ['start' => $address], $outcome);
-        $outcome->step = History::add($person, 'set_view', null, $outcome->was ?: null, $outcome->became ?: null);
-        return;
+    $how = Reader::find('Actions/set_view', 'how')($view, $values);
+    $only = array_diff_key($view->chosen, ['display' => 0, 'sort' => 0, 'turn' => 0, 'group' => 0, 'size' => 0, 'page' => 0]);
+    $plain = new View($view->facts, [], $view->path);
+    if (! $person->id) { $outcome->go = $plain->address($how + $only); return; }
+    $address = $outcome->go = $plain->address($only);
+    $was = (array) Setting::get('usual', []);
+    $start = (string) ($values['start'] ?? '');
+    if ($person->may('configure')) {
+        $now = array_filter([$path => empty($values['everyone']) ? [] : $how] + $was);
+        Setting::change(['usual' => $now ?: null, 'start' => $start === 'everyone' ? $address : (Setting::get('start') === $address ? null : Setting::get('start'))], $outcome);
     }
-    $step = Step::take(static function () use ($person, $keep, $path, $chosen, $address, $values, $view) {
-        if ($keep === 'usual') { $person->usual = array_filter([$path => $chosen] + (array) $person->usual); }
-        elseif ($keep === 'start') { $person->starts = $address; }
-        else { $person->shortcuts = array_slice([['title' => trim((string) ($values['title'] ?? '')) ?: (string) ($view->facts['title'] ?? $path), 'address' => $address, 'icon' => (string) ($view->facts['icon'] ?? 'list-filter')], ...array_filter((array) $person->shortcuts, static fn ($one) => $one['address'] !== $address)], 0, 40); }
+    $step = Step::take(static function () use ($person, $path, $how, $values, $address, $start, $view) {
+        $own = [$path => $how === (array) (((array) Setting::get('usual', []))[$path] ?? []) ? [] : $how] + (array) $person->usual;
+        $person->usual = array_filter($own);
+        $person->starts = $start === 'me' ? $address : ($person->starts === $address ? null : $person->starts);
+        $name = trim((string) ($values['shortcut'] ?? ''));
+        $others = array_values(array_filter((array) $person->shortcuts, static fn ($one) => $one['address'] !== $address));
+        $person->shortcuts = $name === '' ? $others : array_slice([['title' => $name, 'address' => $address, 'icon' => (string) ($view->facts['icon'] ?? 'list-filter')], ...$others], 0, 40);
         $person->save();
     }, [$person]);
     [$old, $new] = Idea::diff($step->ideas[$person->id], Idea::copyOf($person));
-    $outcome->step = History::add($person, 'set_view', $person, $old ?: null, $new ?: null);
+    $outcome->step = $outcome->became ? History::add($person, 'set_view', null, $outcome->was, $outcome->became) : ($old || $new ? History::add($person, 'set_view', $person, $old ?: null, $new ?: null) : null);
+    $outcome->message = $outcome->step ? t('Kept.') : '';
 };

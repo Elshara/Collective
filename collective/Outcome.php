@@ -4,6 +4,8 @@ namespace Collective;
 /** What an action has led to. Pages, the API, automations and the assistant all get the same answer. */
 final class Outcome {
 
+    /** The names of the values that somebody has given; everything else is as usual */
+    public array $said = [];
     /** Numbers of the ideas with which it worked */
     public array $done = [];
     /** Ideas with which it did not work, and why: number => reason */

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Ideas under the month to which they belong. */
-return ['title' => 'Timeline', 'icon' => 'timeline', 'order' => 10,
+return ['title' => 'Timeline', 'icon' => 'timeline', 'about' => 'Under the month to which they belong', 'order' => 10,
     'show' => static function (array $ideas, View $view): Html {
         $months = [];
         foreach ($ideas as $idea) { $months[Time::date($idea->published ?: $idea->created, 'Y-m')][] = $idea; }

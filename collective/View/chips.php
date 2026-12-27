@@ -20,6 +20,7 @@ return function (View $view): Html {
         $text = t((string) (($fields[$field] ?? null)?->title ?? $field)) . ' ' . mb_strtolower(t((string) $word->title)) . ($word->takes === '' ? '' : ' ' . t('“{text}”', ['text' => $value]));
         $chips[] = Html::li(Html::a(['href' => $view->address(['where' => array_values(array_diff_key($where, [$n => 0]))]), 'aria-label' => t('Remove the filter: {text}', ['text' => $text])], $text, Icon::show('close')));
     }
+    if (is_string($view->chosen['words'] ?? null) && trim($view->chosen['words']) !== '') { array_unshift($chips, Html::li(Html::a(['href' => $view->address(['words' => null]), 'aria-label' => t('Remove the filter: {text}', ['text' => $view->chosen['words']])], t('“{text}”', ['text' => $view->chosen['words']]), Icon::show('close')))); }
     if (is_string($view->chosen['group'] ?? null) && $view->chosen['group'] !== '') { $chips[] = Html::li(Html::a(['href' => $view->address(['group' => null])], t('Divided by {field}', ['field' => t((string) (($view->fields()[$view->chosen['group']] ?? null)?->title ?? $view->chosen['group']))]), Icon::show('close'))); }
     return $chips ? Html::ul(['class' => 'chips'], $chips) : Html::raw('');
 };

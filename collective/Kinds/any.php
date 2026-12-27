@@ -2,11 +2,11 @@
 return ['title' => 'Idea', 'plural' => 'Ideas', 'icon' => 'box', 'address' => 'ideas', 'prefix' => '', 'order' => 500, 'group' => 'content', 'on' => true,
     'display' => 'cards', 'sort' => 'newest', 'talk' => true, 'reacts' => true, 'schema' => 'CreativeWork', 'activity' => 'Note', 'shows' => ['attached' => [], '*' => []],
     'fields' => [
-        'title' => ['type' => 'line', 'title' => 'Title', 'most' => 250, 'column' => true, 'show' => 'none', 'order' => 1],
-        'text' => ['type' => 'rich', 'title' => 'Text', 'column' => true, 'show' => 'body', 'order' => 20],
-        'tags' => ['type' => 'tags', 'title' => 'Tags', 'show' => 'tags', 'help' => 'Words by which others find it, separated by commas', 'order' => 80],
+        'title' => ['type' => 'line', 'title' => 'Title', 'ask' => 'What is it called?', 'most' => 250, 'column' => true, 'show' => 'none', 'order' => 1],
+        'text' => ['type' => 'rich', 'title' => 'Text', 'ask' => 'What do you want to say?', 'column' => true, 'show' => 'body', 'order' => 20],
+        'tags' => ['type' => 'tags', 'title' => 'Tags', 'ask' => 'By which words do others find it?', 'show' => 'tags', 'help' => 'Words by which others find it, separated by commas', 'order' => 80],
         'audience' => ['type' => 'audience', 'title' => 'Who can see it?', 'column' => true, 'show' => 'none', 'order' => 90],
-        'place' => ['type' => 'place', 'title' => 'Post it in', 'column' => true, 'show' => 'none', 'order' => 91, 'group' => 'More'],
+        'place' => ['type' => 'place', 'title' => 'Post it in', 'ask' => 'Where do you want to post it?', 'column' => true, 'show' => 'none', 'order' => 91, 'group' => 'More'],
         'pinned' => ['type' => 'yes', 'title' => 'Pinned', 'auto' => true, 'filter' => true],
         'locked' => ['type' => 'yes', 'title' => 'Closed', 'auto' => true, 'filter' => true],
         'position' => ['type' => 'number', 'title' => 'Position', 'auto' => true],
@@ -16,5 +16,5 @@ return ['title' => 'Idea', 'plural' => 'Ideas', 'icon' => 'box', 'address' => 'i
         'fills' => ['type' => 'ideas', 'title' => 'Fills in', 'auto' => true, 'inner' => true, 'filter' => true],
         'said' => ['type' => 'said', 'title' => 'Has been filled in', 'auto' => true, 'inner' => true, 'filter' => true],
         'was' => ['type' => 'lines', 'title' => 'Earlier addresses', 'auto' => true, 'inner' => true, 'filter' => true],
-        'language' => ['type' => 'language', 'title' => 'Language', 'column' => true, 'show' => 'none', 'order' => 95, 'group' => 'More'],
+        'language' => ['type' => 'language', 'title' => 'Language', 'ask' => 'Which language is it in?', 'column' => true, 'show' => 'none', 'order' => 95, 'group' => 'More'],
     ]];

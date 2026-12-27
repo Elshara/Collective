@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** A month with its days. */
-return ['title' => 'Calendar', 'icon' => 'calendar', 'order' => 11, 'needs' => ['span'], 'arranges' => true,
+return ['title' => 'Calendar', 'icon' => 'calendar', 'about' => 'A month with its days', 'order' => 11, 'needs' => ['span'], 'arranges' => true,
     'show' => static function (array $ideas, View $view): Html {
         $month = is_string($view->chosen['month'] ?? null) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $view->chosen['month']) ? $view->chosen['month'] : Time::date(time(), 'Y-m');
         $first = new \DateTimeImmutable("$month-01", Time::zone());

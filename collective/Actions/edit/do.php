@@ -13,5 +13,6 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $idea->set($values);
     if ($idea->state !== 'draft') { $idea->mentions(); }
     if ($idea->state === 'public' && ! in_array($idea->kind, ['person', 'message'], true)) { $idea->edited = time(); }
+    if ($idea->state === 'draft') { $outcome->message = t('Kept.'); }
     $outcome->go = $idea->url();
 };

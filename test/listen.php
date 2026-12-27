@@ -50,6 +50,7 @@ final class Heard {
         $body = $this->page->query('//body')->item(0);
         if ($body) { $this->walk($body, ['region' => '', 'part' => '', 'isInside' => false, 'isClosed' => false]); }
         $this->check($title);
+        $this->asks();
     }
 
     private function problem(string $text): void { $this->problems[$text] = true; }
@@ -234,6 +235,21 @@ final class Heard {
             if ($name !== '' && isset($seen[$key]) && $seen[$key] !== $is) { $this->problem("“{$name}” is the name of two different form fields" . ($group === '' ? '' : " in “{$group}”")); }
             $seen[$key] = $is;
         }
+    }
+
+    /** One question at a time: a page has one form that asks something, and that asks one thing. Looking for something is no question. */
+    private function asks(): void {
+        $forms = [];
+        foreach ($this->page->query('//form[not(@role="search")]') as $form) {
+            $asks = [];
+            foreach ($this->page->query('.//input[not(@type="hidden" or @type="submit" or @type="button" or @type="search")][not(@hidden)] | .//select | .//textarea', $form) as $field) {
+                $name = preg_replace(['/^upload_/', '/\[.*$/', '/_format$/'], '', $field->getAttribute('name'));
+                if ($name !== '' && ! $this->page->query('ancestor-or-self::*[@hidden or @aria-hidden="true"]', $field)->length) { $asks[$name] = true; }
+            }
+            if (isset($asks['words'])) { unset($asks['files']); } // files belong to what is written
+            if ($asks) { $forms[] = $form->getAttribute('action') . ': ' . implode(', ', array_keys($asks)); if (count($asks) > 1) { $this->problem('Asks several things at once: ' . end($forms)); } }
+        }
+        if (count($forms) > 1) { $this->problem('Several forms on one page: ' . implode(' | ', $forms)); }
     }
 
     /** Reads the lists aloud. */

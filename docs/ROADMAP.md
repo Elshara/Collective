@@ -62,15 +62,21 @@ whoever clicks by the buttons; both lead to the same pages.
 | **Manage** | shows what one has saved, and changes what things of that sort are able to do |
 | **Customize** | builds everything else from values, level by level |
 
-**Four questions, in every pop-up, always the same and in the same order.** Each is one line that says how it is
-answered at the moment, and opens to change it:
+**One question at a time, like a setup wizard. For everything.** View, Add, Manage, Customize, settings, joining, signing
+in: one question on the screen, and what somebody answers is a value that is saved before the next question comes. No
+value, no next step. "Next" after each, "Previous" if something was wrong, and at the end one button that brings the whole
+thing where it belongs. Never several forms on a page. It does not matter with what one begins, it matters how things
+connect: first the values are made, later one chooses what they do.
+
+**What you build is what you get.** Nothing is there in the beginning, no samples, no ready-made pages, formats or forms.
+The owner builds the wizards and their parts, value by value; visitors see the result just as members and the owner do.
+
+**Four questions stand behind all of them.** Every field knows to which one it belongs, so nobody has to sort anything:
 
 1. **What goes where?** Contents, name, files, place.
 2. **How is it seen, and when?** Display, order, look, time.
 3. **What is it for?** What it does, which actions it has, which interactions it supports.
 4. **Who can do it, and where?** Roles, spaces, areas.
-
-A form does not have to be written for that: every field knows to which question it belongs.
 
 **Six levels, each built from the templates of the one before:** the system, the roles, the person, the actions, the
 interactions, the views. What is set on a level holds for those below until somebody answers it anew there. Each level
@@ -1164,42 +1170,47 @@ keep up with the newest version (27, 52) · the conversation on the home page: f
 part by part, and templates of it (66, 62) · every page in the conversation, with View, Add, Manage and Customize, the
 four questions, and formats of one's own (66) · new networks as a blank slate, and sentences with blanks for the
 network, oneself, the profiles and the formats (66, 62) · the API with keys, and "The same in a terminal or a program"
-(61)
+(61) · one question at a time for everything, one form per page, for visitors as well; nothing ready-made any more, in
+networks that exist either (66)
 
-**1. The conversation is the whole program** (66)
+**1. Everything is built value by value** (66)
 
-1. An assistant in the row at the top, beside messages and notices, with one's own key: it writes in the conversation,
+1. The questions of a format, one by one: how it is asked, what kind of answer, which answers there are to choose from,
+   whether it is needed, its place in the order, only if another one is answered in a certain way; a new one, and one
+   taken away. The same for the questions about people and about joining (62)
+2. What an action does, built in the same way: which button, on what, who may press it, what it changes, what it says (62)
+3. An assistant in the row at the top, beside messages and notices, with one's own key: it writes in the conversation,
    fills in blanks, and drafts formats (28)
-2. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
+4. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
    feeds, webhooks and the fediverse first (16, 22, 23)
-3. The remaining levels in sentences as well: roles, actions, interactions, limits; "used from the level above" and
+5. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
    "answered here" (59)
-4. Pages, menus and areas built in the conversation, part by part; parts can be moved and taken out there (62)
-5. Tools that appear at what is selected: text, pictures, files; text direction for each part
+6. Pages, menus and areas built in the conversation, part by part; parts can be moved and taken out there (62)
+7. Tools that appear at what is selected: text, pictures, files; text direction for each part
 
 **2. Everything is a template** (32, 62)
 
-6. Parts and areas: a page is a list of parts, and every existing feature is one
-7. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
-8. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
-9. One picker for every way in and out (60)
-10. "How is this made?", and a guide for every template, one sentence at a time (33)
-11. What hangs on it: deleting something with contents, with a choice for each part (58)
-12. Names and texts that everybody can change, in every language (46)
+8. Parts and areas: a page is a list of parts, and every existing feature is one
+9. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
+10. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
+11. One picker for every way in and out (60)
+12. "How is this made?", and a guide for every template, one sentence at a time (33)
+13. What hangs on it: deleting something with contents, with a choice for each part (58)
+14. Names and texts that everybody can change, in every language (46)
 
 **3. The older parts move in** (65)
 
-13. The base, first half: data base, settings, texts, requests
-14. The base, second half: files, pictures, mail, work in the background
-15. The edition of 2008: the list of what it could do, and what is missing
-16. What is missing, as templates; then the question whether its folders can go
+15. The base, first half: data base, settings, texts, requests
+16. The base, second half: files, pictures, mail, work in the background
+17. The edition of 2008: the list of what it could do, and what is missing
+18. What is missing, as templates; then the question whether its folders can go
 
 **4. It acts by itself, and with others**
 
-17. Automations, own buttons, webhooks (22)
-18. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-19. An assistant in the conversation and at every step, with one's own key (28)
-20. The queue that one can see (36); only what is used is there (64)
+19. Automations, own buttons, webhooks (22)
+20. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+21. An assistant in the conversation and at every step, with one's own key (28)
+22. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

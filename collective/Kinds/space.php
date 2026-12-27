@@ -3,7 +3,7 @@ return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $s
     'shows' => ['attached' => ['display' => 'tiles', 'size' => 4, 'sort' => 'active', 'all' => 'shelf']],
     'starts' => ['members' => 1, 'contents' => 'everyone', 'joining' => 'open', 'offers' => ['post', 'photo', 'event', 'topic']],
     'fields' => [
-        'title' => ['title' => 'Name', 'required' => true],
+        'title' => ['title' => 'Name', 'ask' => 'What is it called?', 'required' => true],
         'name' => ['type' => 'name', 'title' => 'Address', 'column' => true, 'show' => 'none', 'order' => 2],
         'summary' => ['type' => 'line', 'title' => 'In one sentence', 'most' => 200, 'column' => true, 'show' => 'none', 'order' => 3],
         'avatar' => ['type' => 'picture', 'title' => 'Picture', 'shape' => '1:1', 'show' => 'none', 'order' => 4, 'main' => true],
@@ -17,5 +17,5 @@ return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $s
         'questions' => ['type' => 'lines', 'title' => 'Questions to people who want to join', 'when' => [['joining', 'is', 'ask']], 'show' => 'none', 'order' => 35],
         'offers' => ['type' => 'kinds', 'title' => 'What can be posted?', 'show' => 'none', 'order' => 36],
         'guidelines' => ['type' => 'rich', 'title' => 'Rules of the space', 'show' => 'about', 'order' => 40, 'group' => 'More'],
-        'spot' => ['type' => 'spot', 'title' => 'Location', 'show' => 'facts', 'order' => 60, 'group' => 'More'],
+        'spot' => ['type' => 'spot', 'title' => 'Location', 'ask' => 'Where is it?', 'show' => 'facts', 'order' => 60, 'group' => 'More'],
     ]];

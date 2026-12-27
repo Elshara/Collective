@@ -64,12 +64,12 @@ which ones exist. `Action/run.php` runs an action; `Actions/move/` is the action
 | `Settings`, `Choices` | what the owner, and what each person can choose | look, joining, crawlers; audience, tone, language |
 | `Looks` | sets of colours, shapes and letters | garden, harbor, paper |
 | `Elements`, `Tools` | what a text can contain, and the tools of the editor | table, details, video; bold, link, outline |
-| `Templates`, `Placeholders` | texts to begin with, and what is filled in | news, recipe; date, author |
+| `Placeholders` | what is filled in by itself in a text | date, author |
 | `Formats` | files for import, export and feeds | csv, markdown, rss, mastodon, wordpress |
 | `Outlets`, `Connections` | where things can be shared, and how others connect | mastodon, email; feeds, calendar |
 | `Checks`, `Checkups` | tests of uploaded files, and of the host and the network | empty; mail, storage, secure |
 | `Hosts`, `Servers`, `Databases` | where a network runs, and what to do there | cpanel, plesk; apache, nginx; file, mysql |
-| `Guides` | steps that somebody is led through | start |
+| `Renewals` | what an update does once in networks that exist | blank |
 
 Planned are `Relations` (what links mean, in both directions), `Traits` (what can be attached
 to an idea), `Blocks` (parts of a page), `Triggers`, `Bridges` (other networks), `Types` (files), `Modes`
@@ -265,30 +265,66 @@ is: "It has been closed by those who look after it. Only they can open it again.
 **What is counted** (answers, reactions, views …, see `Idea::COUNTS`) is written by `$idea->recount()` alone. Saving an
 idea leaves it out: two people can do something at the same moment, and nobody writes an old number over a new one.
 
+## One question at a time
+
+Whatever asks for something is a `Wizard`: one question, one answer, "Next". Each answer is kept before the next question
+comes, without an answer there is no next question, and "Previous" goes back. Nobody writes one: everything that has
+fields is asked like this by `Action::form()`, on a page, in a dialog and in the conversation, with and without scripts,
+for visitors as well. There is one form on a page, with one question. `test/listen.php` fails when a page asks two
+things at once; only the field below every page and the search are always there.
+
+`steps()` says what is asked: what is needed, what says `isAsked`, and what follows from it. Everything else that can be
+said is offered at the end, where every value is a link to its question (`sum()`, `values()`, `told()`).
+
+| Fact of a field | What the wizard does with it |
+| --- | --- |
+| `ask` | the question as a whole sentence; without it, the `title` is the question |
+| `isAsked` | it is asked although it can stay empty; "Leave it out" goes on without it |
+| `without` | what this button says instead, such as "Only its name" |
+| `icons`, `explains` | for answers that are buttons: a picture, and a few words below |
+| `needs` | one of these other fields is enough |
+
+| Fact or function of an action | What it does |
+| --- | --- |
+| `keeps` | each answer is done at once: settings, editing, one's own page. Without it, the last button does everything |
+| `sums` | shows everything that has been said before the last button |
+| `sentences` | says it in sentences with blanks: "One of them is called ___. It holds ___." |
+| `open($ideas, $given)` | for `keeps`: which questions are still open, name => whether it is answered |
+| `leave($ideas, $name)` | notes that something has been left out on purpose |
+| `starts($wizard, $answer)` | the first answer makes something, and the way goes on with that: a draft |
+| `finish($ideas, $given)` | what the last button is called and where it leads, and what else can be done |
+| `then()` | the wizard that goes on after the last open question |
+| `later` | where "Not now" leads, for questions that may all wait |
+
+Answers wait in the table `pass` under a code (`keep()`, `kept()`); `waiting()` finds what somebody has begun, and the
+home page offers it again. Passwords are asked last and never kept: they go along sealed (`seal()`), for half an hour.
+A test answers with `$visitor->answers(['title' => 'Tea', …])` (`test/site/Visitor.php`), whatever is asked first.
+
+## What an update does once
+
+A word in `Renewals` is something that networks have to catch up on when a new version comes: it runs once, as the owner,
+and stands in the history as a step that can be taken back. `Renewals/blank.php` has taken away everything ready-made
+that nobody has used. A network that begins with this version has nothing to catch up on.
+
 ## The conversation
 
-For members, `Page/frame.php` puts every page into the conversation (`Talk::isOn()`): `Talk::top()` above,
-`Talk::dock()` below, with the field and the four buttons. A page does nothing for it. The buttons open the pages
-`view`, `add`, `mine` and `customize`; the fact `pops` says that such a page can also be a dialog (`?part=1`), and
-`Talk::pop()` gives it a heading there.
+`Page/frame.php` puts every page into the conversation, for members and visitors alike: above it only the name, messages
+and notices, below it `Talk::dock()` with the field and the four buttons. A page does nothing for it. The buttons open
+the pages `view`, `add`, `mine` and `customize`, each of which is a question with its answers (`Talk::tiles()`); the fact
+`pops` says that such a page can also be a dialog (`?part=1`), and `Talk::pop()` gives it a heading there. While a page
+asks something, the field below it is away: then there is one thing to do.
 
-`Form::questions()` divides every form with more than three fields among the four questions. Each field knows its
-question from its type (fact `question`: `what`, `how`, `why` or `who`), and can say another one itself. "Customize" is
-made from the fact `level` of pages and settings: `system`, `roles`, `person`, `actions`, `interactions`, `views`;
-`contents` stands under "Manage".
-
-An action that has a function `sentences` asks in sentences with blanks (`Form::sentences()`, `Form::blank()`): `shape`
-for formats and profiles, `shape_network`, `shape_me`. `Form::told()` says the same sentences with the blanks filled in,
-for the cards under "Customize" (`Talk::shapes()`).
+"Customize" is made from the fact `level` of pages and settings: `system`, `roles`, `person`, `actions`,
+`interactions`, `views`; `contents` stands under "Manage".
 
 A new network has no formats (`Kind::blank()` in `Network/found.php`). `Kind::library()` is the shelf with those that
 came with the program and are not in use, `Kind::take()` takes one from there if somebody may. Never list formats from
 `Kinds::all()`; ask `Kind::used()`, which can be empty.
 
+Above a list stands one line (`View::line()`): how it is shown, its order, only some of them, several at once. Each word
+is a value that leads to its question (`set_view`, `only`, `several`). `View::at()` makes a list again from its address.
 `View::usual()` returns how somebody wants to see a list, or else what the network has chosen; it counts when an address
 says nothing else. What somebody sees first is `$person->starts`, shortcuts are `$person->shortcuts`.
-
-
 
 `Talk` answers what somebody writes, `Actions/build` does what they choose. Nothing in it is written for a kind:
 `Talk::signs()` sees what can be seen in a text without understanding it (a question, a name, a list, an address, a
@@ -297,7 +333,7 @@ one line. `Talk::looks()` finds lists and pages, `Talk::found()` settings, `Talk
 name, `Template::meant()` templates.
 
 What is chosen is a draft from the first moment (`Talk::begin()`). `Talk::missing()` names the questions that are still
-needed, `Talk::step()` asks the next one or offers what could be added, `Talk::built()` shows all parts. `/say` only
+needed, `Talk::step()` asks the next one, or shows everything that has been said. `/say` only
 answers and changes nothing; so each answer has an address, and everything works without scripts. A draft may be
 unfinished; `Actions/release/fits.php` says what is missing before others see it.
 

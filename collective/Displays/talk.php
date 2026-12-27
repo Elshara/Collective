@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Comments, with the answers to them indented. */
-return ['title' => 'Conversation', 'icon' => 'message-circle', 'order' => 17, 'for' => ['comment', 'message'],
+return ['title' => 'Conversation', 'icon' => 'message-circle', 'about' => 'Comments with the answers to them', 'order' => 17, 'for' => ['comment', 'message'],
     'show' => static function (array $ideas, View $view): Html {
         $below = [];
         foreach (Idea::warm($ideas) as $idea) { $below[isset($ideas[$idea->parent]) ? $idea->parent : 0][] = $idea; }

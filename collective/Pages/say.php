@@ -16,10 +16,10 @@ return ['title' => 'Conversation', 'about' => 'Write, and see what can be made o
     $draft = Idea::get((int) $of('draft'));
     if ($draft && (! $person->may('edit', $draft) || $draft->state === 'deleted')) { $draft = null; }
     $ask = '';
-    if ($draft && $draft->state === 'draft') { $missing = Talk::missing($draft); $ask = $of('ask') !== '' ? $of('ask') : (string) array_key_first($missing); $said = Talk::step($draft, $of('ask')); }
+    if ($draft && $draft->state === 'draft') { $ask = $of('ask') !== '' ? $of('ask') : (string) array_key_first(Talk::missing($draft)); $said = Talk::step($draft, $of('ask')); }
     elseif ($draft) { $said = Talk::said(Html::join([Html::ul(['class' => 'lines'], $draft->line()), Talk::ways([['title' => t('Undo'), 'icon' => 'undo', 'sends' => ['words' => '/undo']], ['title' => t('Share it'), 'icon' => 'share', 'address' => "/share?about=$draft->id", 'asks' => true], ['title' => t('Change something'), 'icon' => 'pencil', 'address' => "/do/edit?about=$draft->id", 'asks' => true], ['title' => t('Keep it as a template'), 'icon' => 'layout-template', 'address' => "/do/keep_template?about=$draft->id", 'asks' => true]], t('What comes next'))])); }
     elseif ($of('look') !== '') { $said = Talk::shown($of('look')); }
     else { $said = Talk::reply($of('words')); }
-    if ($isPart) { return Html::join([$said, Html::div(['data-beside' => true], $draft && $draft->state === 'draft' ? Talk::built($draft) : null)]); }
+    if ($isPart) { return $said; }
     return Talk::show(Html::join([$of('words') !== '' ? Talk::said(Html::p(Html::raw(nl2br(htmlspecialchars($of('words'), ENT_QUOTES, 'UTF-8')))), true) : null, $said]), $draft && $draft->state === 'draft' ? $draft : null, $ask);
 }];

@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     make('photo', ['title' => 'Roses']); make('photo', ['title' => 'Tulips']);
  *     $html = (string) View::show(new View(['kinds' => ['photo']], ['words' => 'ros'], '/photos'));
- *     [str_contains($html, 'Roses'), str_contains($html, 'Tulips'), str_contains($html, 'role="search"')]  →  [true, false, true]
+ *     [str_contains($html, 'Roses'), str_contains($html, 'Tulips'), str_contains($html, '/do/only?of=')]  →  [true, false, true]
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'empty' => 'No photos yet.'], ['words' => 'nothing'], '/photos')), 'Nothing fits')  →  true
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'title' => '2 photos', 'heading' => true], [], '/photos')), 'aria-labelledby="list-title"><h2 id="list-title"')  →  true
  *     substr_count(View::show(new View(['kinds' => ['photo'], 'adds' => Html::a('New photo')], [], '/photos')), 'New photo')  →  1
@@ -27,5 +27,7 @@ return function (View $view): Html {
     $id = 'list' . ($view->facts['id'] ?? '');
     $title = $view->facts['title'] ?? t('Everything');
     $hasHeading = ! empty($view->facts['heading']);
-    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading ? null : $title, 'aria-labelledby' => $hasHeading ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? (Talk::isOn() ? $view->chips() : $view->bar()) : null, $contents, ($view->facts['bar'] ?? true) && ! Talk::isOn() && Page::current()?->path === strtok($view->path, '?') ? $view->same() : null);
+    // A table that can be scrolled is a region of its own, with the same name
+    $isRegion = (bool) Displays::find((string) ($view->find->view['display'] ?? ''))?->isRegion;
+    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading || $isRegion ? null : $title, 'aria-labelledby' => $hasHeading && ! $isRegion ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? $view->line() : null, $contents);
 };

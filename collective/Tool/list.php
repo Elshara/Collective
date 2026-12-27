@@ -14,7 +14,7 @@ return function (?Person $person = null): array {
     $off = (array) (Setting::get('tools_off') ?: []);
     $list = [];
     foreach (Tools::all() as $name => $tool) {
-        if (in_array($name, $off, true) || $tool->may && ! $person->may($tool->may)) { continue; }
+        if (in_array($name, $off, true) || $tool->may && ! $person->may($tool->may) || $tool->isThere && ! ($tool->isThere)()) { continue; }
         $one = ['title' => t($tool->title), 'about' => $tool->about ? t($tool->about) : '', 'words' => implode(' ', array_unique([(string) $tool->words, $tool->title])), 'icon' => $tool->icon, 'group' => $tool->group, 'bar' => (int) ($tool->bar ?: 3)];
         foreach (['keys', 'mark', 'also', 'style', 'line', 'block', 'around', 'list', 'html', 'script', 'needs', 'is', 'on', 'pick', 'wraps', 'sets', 'after', 'reads', 'everywhere'] as $fact) { if ($tool->$fact) { $one[$fact] = $tool->$fact; } }
         // Both are lists of [what is put in, title]

@@ -21,7 +21,7 @@ export default function shortcuts() {
   const [back, on] = document.documentElement.dir === 'rtl' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
   const go = rel => document.querySelector(`.neighbours a[rel=${rel}]`)?.click();
   const keys = {
-    '/': [t('Write or search'), () => document.querySelector('#talk-words, .top-search input, .view-words input')?.focus()],
+    '/': [t('Write or search'), () => document.querySelector('#talk-words, .top-search input')?.focus()],
     ...Object.fromEntries([...document.querySelectorAll('.dock-way')].map((way, n) => [`${n + 1}`, [way.textContent.trim(), () => way.click()]])),
     n: [t('New'), () => document.querySelector('.dock-way[href^="/add"], a[href^="/do/publish"]')?.click()],
     j: [t('Next in the list'), () => step(1)],

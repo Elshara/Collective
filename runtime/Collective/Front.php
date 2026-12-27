@@ -102,7 +102,7 @@ final class Collective_Front {
             if ($files) { Collective_Package::tidy($files, $before); }
             Collective_Package::keep();
             Collective_Settings::set('code.version', $version);
-            if (! Collective_Settings::isClassic()) { Collective\Job::add('checkup'); }
+            if (! Collective_Settings::isClassic()) { Collective\Network::renew(); Collective\Job::add('checkup'); }
         }
         Collective_Db::unlock('upgrade');
     }

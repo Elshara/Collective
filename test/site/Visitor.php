@@ -276,6 +276,98 @@ class Visitor {
         return $names;
     }
 
+    /** Returns the form with the question that the page asks, or null if it asks nothing. */
+    public function question() {
+        $forms = $this->find('//form[contains(concat(" ", @class, " "), " ask ")]');
+        return $forms ? $forms[0] : null;
+    }
+
+    /** Returns the answers that are only to be pressed, value => whether it is so already. */
+    public function ways() {
+        $ways = array();
+        foreach ($this->find('//form[contains(concat(" ", @class, " "), " ask ")]//button[contains(concat(" ", @class, " "), " way ")]') as $button) { $ways[$button->getAttribute('value')] = $button->getAttribute('aria-current') === 'true'; }
+        return $ways;
+    }
+
+    /** Returns the questions that can be opened from here, name => address. */
+    public function steps() {
+        $steps = array();
+        foreach ($this->find('//a[@data-walks="on"]') as $link) {
+            parse_str((string) parse_url($link->getAttribute('href'), PHP_URL_QUERY), $query);
+            if (isset($query['step'])) { $steps += array($query['step'] => $link->getAttribute('href')); }
+        }
+        return $steps;
+    }
+
+    /**
+     * Goes through a wizard as a browser without scripts does it: one question after the other, then everything that is not asked
+     * by itself, then the last button. It stops where an answer is refused; the status says so then.
+     *
+     * @param callable $answer  (name of the question) => what is entered, name => value; null to pass it by
+     * @param array $headers  for what is sent at the end
+     * @return array  what has been sent, name of the question => what was entered
+     */
+    public function walk(callable $answer, array $headers = array()) {
+        $sent = $done = array();
+        for ($i = 0; $i < 200; $i++) {
+            $form = $this->question();
+            $known = $form ? $this->fields($form, null) : array();
+            $step = $form ? $known['_step'] : '';
+            $open = array_diff_key($this->steps(), $done, array($step => 1));
+            if ($form && ! isset($done[$step])) {
+                // A password is never kept, so it can be asked again
+                if (! $this->find('//form[contains(concat(" ", @class, " "), " ask ")]//input[@type="password"]')) { $done[$step] = true; }
+                $entries = $answer($step);
+                if ($entries === null) {
+                    $back = $this->find('//form[contains(concat(" ", @class, " "), " ask ")]//a[contains(@class, "button")][@data-walks]');
+                    if (! $back) { return $sent; }
+                    $this->open($back[0]->getAttribute('href'), null);
+                    continue;
+                }
+                $isLast = ! empty($known['_done']);
+                // Before the last button, everything that can be said besides
+                foreach ($this->find('//form[contains(concat(" ", @class, " "), " ask ")]//button[@name="_then"]') as $button) {
+                    if (! isset($done[$button->getAttribute('value')])) { $entries['_then'] = $button->getAttribute('value'); $isLast = false; break; }
+                }
+                $this->post($form->getAttribute('action'), self::flat($entries + (isset($entries['_step']) ? array() : $known)), null, $isLast ? $headers : array());
+                $sent[$step] = $entries;
+                if ($this->status !== 200 || $isLast) { return $sent; }
+            } elseif ($open) {
+                $name = key($open);
+                $this->open($open[$name], null);
+                if (! $this->question() || $this->data('_step')['_step'] !== $name) { $done[$name] = true; } // it does not apply any more
+            } else { break; }
+        }
+        if ($this->find('//form[contains(@class, "ask-done")]')) {
+            $form = $this->form('ask-done');
+            $this->post($form->getAttribute('action'), $this->fields($form, null), null, $headers);
+        }
+        return $sent;
+    }
+
+    /**
+     * Goes through a wizard with these answers, see walk(). What is not mentioned is left out.
+     *
+     * @param array $values  name of the question => the answer, or all entries that belong to it, name => value
+     */
+    public function answers(array $values, $expectedStatus = 200) {
+        $this->walk(function ($step) use ($values) {
+            if (! array_key_exists($step, $values)) { return $this->find('//form[contains(concat(" ", @class, " "), " ask ")]//button[@name="_empty"]') ? array('_empty' => '1') : null; }
+            return is_array($values[$step]) ? $values[$step] : array($step => $values[$step]);
+        });
+        $this->check($expectedStatus, 'the wizard');
+        return $this;
+    }
+
+    /** Returns values as they are sent in several parts: name[] => [a, b] becomes name[0] => a, name[1] => b. */
+    public static function flat(array $data) {
+        $flat = array();
+        foreach ($data as $name => $value) {
+            foreach (is_array($value) ? $value : array($value) as $i => $item) { $flat[is_array($value) ? preg_replace('/\[\]$/', "[$i]", $name) : $name] = $item; }
+        }
+        return $flat;
+    }
+
     /** Returns the decoded JSON of an answer. */
     public function json() {
         $data = json_decode(preg_replace('@^/\*|\*/$@', '', trim($this->body)), true);

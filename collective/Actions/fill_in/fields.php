@@ -11,7 +11,7 @@ namespace Collective;
  */
 return function (array $ideas, array $values): array {
     $sentence = $ideas[0] ?? null;
-    $fields = Field::list(['said' => ['type' => 'sentence', 'title' => 'Your words', 'says' => (string) $sentence?->text, 'sentence' => $sentence, 'required' => true]]);
+    $fields = Field::list(['said' => ['type' => 'sentence', 'title' => 'Your words', 'ask' => 'What do you fill in?', 'says' => (string) $sentence?->text, 'sentence' => $sentence, 'required' => true]]);
     if (! $sentence || $sentence->seen_by === 'me') { return $fields; }
     $isPublic = $sentence->audience === 'everyone';
     $place = $isPublic ? Sentence::home($sentence, Person::current()) : $sentence;

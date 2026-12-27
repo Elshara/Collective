@@ -140,7 +140,6 @@ $back(ben(), 'mute', cora())  →  []
 $back(ben(), 'block', ada())  →  []
 $back(ben(), 'report', $w_article, ['why' => 'spam'])  →  []
 $back(ada(), 'set_own_look', ada(), ['theme' => 'ink'])  →  []
-$back(olivia(), 'put_away', null, ['guide' => 'start'])  →  []
 $chat = Chat::between([ada(), ben()]);
 $back(ada(), 'write_message', $chat, ['text' => 'Hello'])  →  []
 
@@ -155,9 +154,9 @@ $back(cora(), 'readmit', $dina)  →  []
 $back(olivia(), 'set_look', null, ['theme' => 'ink'])  →  []
 $back(olivia(), 'configure', null, ['page' => 'network', 'name' => 'Another name'])  →  []
 $back(olivia(), 'switch_kind', null, ['kind' => 'photo', 'state' => 'off'])  →  []
-$back(olivia(), 'set_rules', null, ['role' => 'member', 'kind' => '*', 'rules' => ['pin' => 'allow']])  →  []
+$back(olivia(), 'set_rules', null, ['role' => 'member', 'kind' => '*', 'what' => 'pin', 'verdict' => 'allow'])  →  []
 $back(olivia(), 'set_ways', null, ['ways' => [['title' => 'Our garden', 'address' => '/photos', 'icon' => 'image']]])  →  []
-$back(ada(), 'set_space_rules', $w_space, ['role' => 'insider', 'kind' => '*', 'rules' => ['pin' => 'allow']])  →  []
+$back(ada(), 'set_space_rules', $w_space, ['role' => 'insider', 'kind' => '*', 'what' => 'pin', 'verdict' => 'allow'])  →  []
 $back(cora(), 'change_kind', null, ['kind' => 'recipe', 'title' => 'Dish', 'plural' => 'Dishes'])  →  []
 
 // Nothing that can be taken back is missing here. The rest is about somebody's own account, a letter that has gone out, or a button that is just pressed again

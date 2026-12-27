@@ -13,7 +13,7 @@
 .idea + .idea { margin-block-start: var(--gap); }
 .idea > :is(h1, h2, h3, h4, h5, h6) { margin-block-end: .4rem; } .idea > :is(h1, h2, h3, h4, h5, h6) a { color: var(--ink); text-decoration: none; } .idea > :is(h1, h2, h3, h4, h5, h6) a:hover { text-decoration: underline; }
 .idea .note { display: flex; gap: .5rem; align-items: center; font-size: .875rem; color: var(--soft); margin-block-end: .6rem; }
-.idea-head { margin: -1.1rem -1.25rem 1rem; overflow: hidden; border-radius: var(--round) var(--round) 0 0; } .idea-head img { display: block; inline-size: 100%; max-block-size: 34rem; object-fit: cover; }
+
 kbd { background: var(--sunken); padding: .1em .35em; border-radius: .3em; font-size: .9em; }
 .excerpt { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0 0 .75rem; } .tags a, a.tag { color: var(--main); text-decoration: none; } .tags a { background: var(--tint); border-radius: 999px; padding: .15rem .7rem; font-size: .9rem; } .tags a:hover { text-decoration: underline; }
@@ -33,12 +33,9 @@ kbd { background: var(--sunken); padding: .1em .35em; border-radius: .3em; font-
 .comment { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; padding-block: .55rem; scroll-margin-top: 5rem; } .comment > .avatar { inline-size: 2.1rem; block-size: 2.1rem; font-size: .85rem; }
 .comment-body { background: var(--sunken); border-radius: var(--round); padding: .6rem .9rem; justify-self: start; max-inline-size: 100%; } .comment-body .prose { margin: 0; } .comment-body .prose p { margin-block-end: .4em; }
 .comment .doings { grid-column: 2; border: 0; margin: 0 0 0 -.3rem; padding: 0; } .comment .doings :is(button, .button) { min-block-size: 2rem; padding: .1rem .55rem; font-size: .84rem; } .comment.is-new .comment-body { outline: 2px solid var(--main); }
-.reply-form { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; padding-block: .75rem; } .reply-form .field { margin: 0; }
-.reply-form .field-rich > label, .reply-form .field-files > :is(legend, .legend) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.reply-form .files-input { border: 0; padding: 0; } .reply-form .files-choose { justify-content: start; inline-size: fit-content; font-size: .92rem; font-weight: 500; }
+
 /* A field for an answer takes little room until somebody writes in it */
 .editor.is-asleep .editor-format { display: none; }
-.reply-form:has(.editor.is-asleep) :is(.editor-format, .field-files, .buttons) { display: none; } .reply-form .editor.is-asleep textarea { block-size: 2.75rem; min-block-size: 0; resize: none; border-radius: 1.4rem; padding: .6rem 1.1rem; overflow: hidden; background: var(--sunken); border-color: transparent; }
 
 /* Lists */
 .cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); } .cards > .idea + .idea { margin: 0; }
@@ -71,13 +68,7 @@ span.thumbnail { display: grid; place-items: center; background: var(--tint); co
 .profile { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.1rem; } .profile > .avatar { margin-block-start: -2.6rem; border: 4px solid var(--card); position: relative; } .profile h1 { margin: 0; } .profile .buttons { margin: 0; margin-inline-start: auto; } .profile-numbers { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .8rem 0 1rem; } .profile-numbers a { color: var(--ink); text-decoration: none; } .profile-numbers a:hover { text-decoration: underline; }
 
 /* Writing something new */
-.composer > summary { display: flex; align-items: center; gap: .8rem; list-style: none; cursor: text; } .composer > summary::-webkit-details-marker { display: none; } .composer-hint { flex: 1; padding: .7rem 1.1rem; background: var(--sunken); border-radius: 999px; color: var(--soft); } .composer[open] > summary { display: none; }
 /* The first kinds stand in a row, all others in a menu; where there is little space, two more */
-.kind-row { container-type: inline-size; position: relative; display: flex; flex-wrap: wrap; gap: .1rem; margin: .75rem -.5rem -.4rem; padding: 0; list-style: none; } .kind-row:has(.menu[open]) { z-index: 5; }
-.kind-row > li > a, .kind-row summary { display: flex; gap: .5rem; align-items: center; min-block-size: 2.4rem; padding: .3rem .8rem; border-radius: 999px; color: var(--soft); font-weight: 600; font-size: .92rem; text-decoration: none; white-space: nowrap; } :is(.kind-row > li > a, .kind-row summary):hover { background: var(--sunken); color: var(--ink); } .kind-row a[aria-current] { background: var(--tint); color: var(--main); } .kind-row .menu { position: static; } .kind-row .menu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); max-inline-size: min(30rem, 100%); inline-size: 30rem; } .kind-row .menu-list .only-narrow { display: none; } .composer > .kind-row { margin-block: -.35rem; }
-@container (max-width: 34rem) { .kind-row > .only-wide { display: none; } .kind-row .menu-list .only-narrow { display: flex; } .kind-row > li > a, .kind-row summary { padding-inline: .6rem; } }
-@container (max-width: 24rem) { .kind-row { gap: 0; } .kind-row > li > a { gap: .4rem; padding-inline: .5rem; } .kind-row summary span { display: none; } }
-@container (max-width: 20rem) { .kind-row > li > a { padding-inline: .35rem; } .kind-row summary { padding-inline: .4rem; } }
 
 /* Sharing */
 .share-part details.more { margin-block: .6rem 0; padding-block: 0; } .share-part > details.more:first-child { border: 0; margin: 0; }

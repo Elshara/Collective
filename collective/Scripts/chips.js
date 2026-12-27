@@ -34,6 +34,8 @@ export default function chips(input, { from, known, write, isMany = true, isFree
   });
   words.addEventListener('blur', () => setTimeout(take, 160));
   words.addEventListener('paste', () => setTimeout(() => { if (/[,;\n]/.test(words.value)) take(); }));
+  // Whoever goes on without "Enter" means what stands there: a new tag, or a name that the server looks up
+  input.form?.addEventListener('submit', () => { if (isFree) take(); else if (words.value.trim()) input.value = [input.value, words.value.trim()].filter(Boolean).join(', '); }, true);
   input.form?.addEventListener('reset', () => { chosen.splice(0, chosen.length, ...known); show(); });
   input.type = 'hidden';
   input.removeAttribute('id');

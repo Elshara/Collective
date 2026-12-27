@@ -18,7 +18,7 @@ return function (array $ideas, array $values): array {
     $places = array_diff_key(Idea::many($before['into'] ?? []) + Person::current()->shelves($kinds, true, 60), array_flip(array_map(static fn ($idea) => $idea->id, $ideas)));
     $new = array_map(static fn ($kind) => $kind->called('One'), Kind::shelves($kinds));
     return Field::list(($places ? ['into' => ['type' => 'choices', 'title' => 'Where to?', 'literal' => true, 'options' => array_map(static fn ($one) => $one->headline(60), $places), 'explains' => array_map(static fn ($one) => $one->context(), $places), 'icons' => array_map(static fn ($one) => $one->word()->icon, $places)]] : []) + [
-        'new' => ['title' => $places ? 'Or something new, with this name' : 'Something new, with this name', 'most' => 100, 'required' => ! $places],
+        'new' => ['title' => $places ? 'Or something new, with this name' : 'Something new, with this name', 'ask' => 'What is the new one called?', 'most' => 100, 'required' => ! $places],
         'as' => ['type' => 'choice', 'title' => 'What shall it be?', 'literal' => true, 'options' => $new, 'default' => array_key_first($new), 'required' => true, 'when' => [['new', 'filled']]],
     ]);
 };

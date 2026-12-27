@@ -11,6 +11,8 @@ namespace Collective;
  */
 return function (View $view, array $changes = []): string {
     $chosen = array_filter($changes + array_diff_key($view->chosen, ['page' => 0]), static fn ($value) => $value !== null && $value !== '' && $value !== []);
+    // What is usual here does not have to stand in the address
+    foreach (View::usual((string) strtok($view->path, '?')) as $name => $usual) { if (! array_key_exists($name, $changes) && ($chosen[$name] ?? null) == $usual) { unset($chosen[$name]); } }
     $order = array_flip(['tab', 'words', 'kinds', 'where', 'states', 'sort', 'turn', 'group', 'display', 'size', 'page']);
     uksort($chosen, static fn ($a, $b) => ($order[$a] ?? 50) <=> ($order[$b] ?? 50));
     if (isset($chosen['page'], $view->facts['leaf'])) { $chosen = [$view->facts['leaf'] => $chosen['page']] + array_diff_key($chosen, ['page' => 0]); }

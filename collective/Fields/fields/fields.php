@@ -27,6 +27,8 @@ return function (Field $field, ?array $row = null): array {
         // A field in a field has no room for more until it is known to hold some; otherwise this would never end
         if ($holds || ! $field->isInside) { $facts['fields'] = ['type' => 'fields', 'title' => 'Fields in it', 'required' => true, 'isInside' => true, 'order' => 6, 'when' => [['type', 'in', ['rows', 'group']]]]; }
         $facts['required'] = ['type' => 'yes', 'title' => 'Has to be filled in', 'order' => 7];
+        if (! $field->isInside) { $facts['isAsked'] = ['type' => 'yes', 'title' => 'Is asked for each one, and can be left out', 'order' => 8, 'when' => [['required', 'no', '']]]; }
+        $facts['ask'] = ['title' => 'How is it asked?', 'help' => 'As a whole question, such as “Where is it?”', 'most' => 200, 'order' => 9] + $more;
         $facts['help'] = ['title' => 'Hint', 'help' => 'Stands below the name, like this one', 'most' => 300, 'order' => 10] + $more;
         $facts['least'] = ['type' => 'number', 'title' => 'At least', 'order' => 11, 'when' => [['type', 'in', ['number', 'slider']]]] + $more;
         $facts['most'] = ['type' => 'number', 'title' => 'At most', 'order' => 12, 'when' => [['type', 'in', ['number', 'slider']]]] + $more;
@@ -40,10 +42,12 @@ return function (Field $field, ?array $row = null): array {
             $facts['when'] = ['type' => 'conditions', 'title' => 'Only ask if', 'help' => 'For example only if “Offer” is “For sale”', 'most' => 5, 'order' => 18, 'among' => $field->among ?? []] + $more;
         }
     } else {
+        $facts['ask'] = ['title' => 'How is it asked?', 'most' => 200, 'order' => 9];
         $facts['help'] = ['title' => 'Hint', 'most' => 300, 'order' => 10];
         $facts['group'] = ['type' => 'choice', 'title' => 'Where is it asked?', 'options' => ['More' => 'Under “More options”'], 'none' => 'With the others', 'order' => 15];
         if (empty($row['isNeeded'])) {
             $facts['required'] = ['type' => 'yes', 'title' => 'Has to be filled in', 'order' => 16];
+            $facts['isAsked'] = ['type' => 'yes', 'title' => 'Is asked for each one, and can be left out', 'order' => 16];
             $facts['off'] = ['type' => 'yes', 'title' => 'Leave it out', 'order' => 17];
         }
     }
