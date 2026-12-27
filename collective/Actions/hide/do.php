@@ -11,5 +11,6 @@ namespace Collective;
 return function (Idea $idea, array $values): void {
     $idea->state = 'hidden';
     $idea->why = $values['why'] ?? null;
-    Db::update('link', ['value' => 'settled'], ['relation' => 'reports', 'target' => $idea->id]);
+    Idea::settleReports($idea);
+    Notice::withdraw($idea);
 };

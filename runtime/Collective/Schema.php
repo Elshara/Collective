@@ -5,7 +5,7 @@
 final class Collective_Schema {
 
     /** Raise this whenever tables() changes, and describe the change in migrate(). */
-    const VERSION = 4;
+    const VERSION = 5;
 
     /**
      * Column types: id = automatic number, big = 64-bit integer, tiny = small integer, num = decimal number,
@@ -64,7 +64,7 @@ final class Collective_Schema {
             // What people have been told
             'notice' => array(
                 'columns' => array('id' => 'id', 'person' => 'big', 'type' => 'key(40)', 'idea' => 'big', 'actor' => 'big', 'others' => 'big', 'data' => 'text', 'created' => 'big', 'seen' => 'big', 'sent' => 'big'),
-                'indexes' => array('by_person' => 'person, created', 'unseen' => 'person, seen', 'unsent' => 'sent, created')),
+                'indexes' => array('by_person' => 'person, created', 'by_idea' => 'idea, seen', 'unseen' => 'person, seen', 'unsent' => 'sent, created')),
             // What lets a device or a program in: "code" is the hash of what it shows, "session" the sign-in it belongs to
             'pass' => array(
                 'columns' => array('id' => 'id', 'person' => 'big', 'type' => 'key(20)', 'code' => 'key(64)', 'session' => 'key(64)', 'title' => 'text', 'data' => 'text', 'created' => 'big', 'used' => 'big', 'expires' => 'big'),
@@ -228,6 +228,12 @@ final class Collective_Schema {
             if (! in_array(strtolower($column), $has, true)) { Collective_Db::pdo()->exec(Collective_Db::expand("ALTER TABLE {{$name}} ADD COLUMN ") . Collective_Db::quote($column) . ' ' . self::type($type, $mysql)); }
         }
         foreach ($indexes as $index) { Collective_Db::pdo()->exec(Collective_Db::expand($index)); }
+        if (! $mysql) { return; }
+        // The same for its indexes; MySQL has no "if not exists" for them
+        $known = array_column(Collective_Db::pdo()->query(Collective_Db::expand("SHOW INDEX FROM {{$name}}"))->fetchAll(PDO::FETCH_ASSOC), 'Key_name');
+        foreach ($table['indexes'] ?? array() as $index => $columns) {
+            if (! in_array($index, $known, true)) { Collective_Db::pdo()->exec(Collective_Db::expand("ALTER TABLE {{$name}} ADD KEY `$index` (" . self::columns($columns) . ')')); }
+        }
     }
 
     private static function columns(string $list): string {

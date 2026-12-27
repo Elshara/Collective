@@ -17,7 +17,7 @@ return function (Idea $idea, array $ids): void {
             if (! isset($ranks[$id])) { continue; }
             [$rank, , $isPointedTo] = $ranks[$id];
             if ($rank === (float) ++$n) { continue; }
-            if ($isPointedTo) { Db::update('link', ['number' => $n], ['source' => $idea->id, 'relation' => 'holds', 'target' => $id]); }
+            if ($isPointedTo) { if (Step::$open) { Step::connects($idea->id, 'holds', $id); } Db::update('link', ['number' => $n], ['source' => $idea->id, 'relation' => 'holds', 'target' => $id]); }
             elseif ($one = Idea::get($id)) { Idea::keep($one, 'position', $n); }
         }
     });

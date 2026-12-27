@@ -9,7 +9,8 @@ export default function stay(old) {
   const opened = [...old.querySelectorAll('details[open]:not(.menu)')].map(title);
   const open = fresh => { for (const one of fresh.querySelectorAll('details:not([open], .menu)')) if (opened.includes(title(one))) one.open = true; };
   const here = document.activeElement;
-  if (!old.contains(here) || here === old) return open;
+  if (here === old) return fresh => { open(fresh); fresh.focus({ preventScroll: true }); };
+  if (!old.contains(here)) return open;
   const name = one => [one.localName, one.id, one.getAttribute('href') ?? '', one.getAttribute('aria-label') ?? one.textContent.trim()].join('|');
   const wanted = name(here);
   const box = here.closest('[data-list]');

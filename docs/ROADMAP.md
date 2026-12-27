@@ -364,7 +364,7 @@ again and no fourth one to do it together. It has them from the day on which it 
 | Beginning | What it makes of any word | Already there |
 |---|---|---|
 | **re-** | once more, or back to what it was: repost, revisit, restore, remix | share, bring back, copy |
-| **un-** | takes it back: unfollow, unlock, unmark | "Undo" after an action |
+| **un-** | takes it back: unfollow, unlock, unmark | "Undo" after every action, also for many ideas at once, and "Do it again" |
 | **co-** | with others: write, own, decide, look after together | co-authors, helpers |
 | **pre-**, **post-** | before it counts, and after it has happened: preview, order ahead; look back, thank | drafts, previews, planned posts |
 | **inter-**, **intra-** | between two or more; only inside of one | lists and search within a space |

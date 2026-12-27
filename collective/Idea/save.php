@@ -37,11 +37,13 @@ return function (Idea $idea): Idea {
     Idea::place($idea);
     if ($idea->score === null) { $idea->score = Idea::score($idea); }
     // What depends on it, to see whether that has changed
-    $ruling = $idea instanceof Space ? 'data' : '\'\' AS data';
-    $was = $isNew ? null : Db::row("SELECT person, place, circle, around, gate, audience, state, picture, $ruling FROM {idea} WHERE id = ?", [$idea->id]);
+    $ruling = Step::$open ? '*' : 'person, place, parent, root, circle, around, gate, audience, state, published, picture, ' . ($idea instanceof Space ? 'data' : '\'\' AS data');
+    $was = $isNew ? null : Db::row("SELECT $ruling FROM {idea} WHERE id = ?", [$idea->id]);
+    if ($was && Step::$open) { Step::changes($idea, $was); }
     Db::transaction(static function () use ($idea, $isNew) {
         $row = $idea->row();
         unset($row['id']);
+        if (! $isNew) { $row = array_diff_key($row, array_flip(Idea::COUNTS)); }
         $row['data'] = json_encode((object) $idea->data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($isNew) { $idea->id = (int) Db::insert('idea', ($idea->wish ? ['id' => $idea->wish] : []) + $row) ?: (int) $idea->wish; }
         else { Db::update('idea', $row, ['id' => $idea->id]); }
@@ -52,15 +54,24 @@ return function (Idea $idea): Idea {
     });
     Idea::known($idea->id, $idea);
     Idea::$tallies = [];
+    if ($isNew && Step::$open) { Step::makes($idea); }
     if (in_array($idea->kind, Words::KINDS, true)) { Words::forget(); }
     Idea::involve($idea);
     if ($idea->kind === 'person' || $idea->word()->attaches) { Person::forgetRoles(); } // it may be open to others now
     $is = $idea->row();
     if ($was) {
         $hasChanged = $idea instanceof Space && (json_decode((string) $was['data'], true)['contents'] ?? null) !== $idea->contents;
+        if ((int) $was['parent'] !== $idea->parent || (int) $was['root'] !== $idea->root) { $idea->reroot(); $hasChanged = true; }
         foreach (['person', 'place', 'circle', 'around', 'gate', 'audience', 'state'] as $name) { $hasChanged = $hasChanged || (string) $was[$name] !== (string) $is[$name]; }
         if ($hasChanged) { Idea::spread($idea); }
+        $hasMoved = (int) $was['root'] !== $idea->root;
+        if ($hasMoved && ($root = Idea::get($idea->root))) { Idea::spread($root); } // what was said about it follows that conversation now
+        // An answer or a share that can be seen, or not any more, counts there
+        if ($hasMoved || (int) $was['parent'] !== $idea->parent || $was['state'] !== $idea->state) {
+            foreach (array_unique(array_filter([(int) $was['parent'], (int) $was['root'], $idea->parent, $idea->root, (int) $idea->shared])) as $id) { Idea::get($id)?->recount(); }
+        }
     }
+    if ($was && (int) $was['published'] !== $idea->published) { $idea->recount(); } // it ranks by its date
     // What shows the first picture in it may have another one now
     $looks = array_flip(['place', 'state', 'picture', 'audience', 'gate']);
     if (! $idea->parent && ($isNew ? $idea->place && $idea->picture !== '' : array_diff_assoc(array_map('strval', array_intersect_key($is, $looks)), array_map('strval', array_intersect_key($was, $looks))))) {

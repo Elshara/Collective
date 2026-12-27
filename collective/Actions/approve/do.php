@@ -16,7 +16,6 @@ return function (Idea $idea): void {
     if ($idea->state === 'public') { $idea->published = $idea->active = time(); }
     $idea->save();
     $idea->mentions();
-    foreach (array_unique([$idea->parent, $idea->root]) as $id) { if ($id) { Idea::get($id)?->recount(); } }
     // What somebody wanted to say before they were let in
     if ($begun) { Action::resume($begun, $idea, new Outcome(Actions::get('approve'))); }
 };

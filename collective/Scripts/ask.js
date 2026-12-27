@@ -24,7 +24,7 @@ export default function ask(link) {
       if (dialog?.fill) dialog.fill(html, before);
       else open(html, { before }).addEventListener('done', () => {
         if (from?.isConnected) from.dispatchEvent(new CustomEvent('done'));
-        link.closest('.toast')?.remove();
+        link.closest('.toast, .message')?.dispatchEvent(new Event('end'));
       });
     } catch (error) { if (error.html && error.status !== 404) open(error.html); else location.href = link.href; }
     link.removeAttribute('aria-busy');

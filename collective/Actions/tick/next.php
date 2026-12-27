@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     $project = make('project', ['title' => 'Pond'], ada()); $one = make('step', ['place' => $project->id], ada()); $two = make('step', ['place' => $project->id], ada());
  *     Person::current(ada());
- *     Action::ways(Action::run('tick', $one))  →  []
+ *     array_column(Action::ways(Action::run('tick', $one)), 'title')  →  ['Undo']
  *     Action::ways(Action::run('tick', $two))[0]['title']  →  'Mark as done: Pond'
  */
 return function (Idea $idea): ?array {

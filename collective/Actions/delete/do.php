@@ -14,6 +14,6 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $idea->deleted = time();
     $idea->by = $person->id;
     $idea->save();
-    foreach (array_unique([$idea->parent, $idea->root]) as $id) { if ($id) { Idea::get($id)?->recount(); } }
+    Notice::withdraw($idea);
     $outcome->go = $idea->root ? Idea::get($idea->root)?->url() : ($idea->place ? Idea::get($idea->place)?->url() : '/' . $idea->word()->address);
 };

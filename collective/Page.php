@@ -8,7 +8,7 @@ namespace Collective;
 final class Page extends Folder {
 
     /** Names in forms that are for the page itself, not for a field: what it is about, a list that stands for many, where to go then */
-    const WORDS = ['_form', 'about', 'action', 'all', 'begun', 'go', 'kind', 'part'];
+    const WORDS = ['_form', '_shows', 'about', 'action', 'all', 'begun', 'go', 'kind', 'part'];
 
     /** Tabs that every person and every space has, or can have: no kind of content can have its list there */
     const TABS = ['about', 'feed', 'followers', 'following', 'manage', 'members', 'replies', 'rules', 'shelf', 'spaces'];

@@ -19,10 +19,11 @@ to a comment. What is inside follows the outside, however deep: who sees it, in 
 seen at the moment (`collective/Idea/inherit.php` has all of these rules, and `test/rights.php` tries them).
 
 **3. Pages show, actions change.** A page never changes anything. Everything that changes something is an *action*:
-publish, edit, move, merge, split, follow, buy … An action says who may do it, what it needs to know, what it does and
-how to undo it. It can count as another one as well (`counts_as`): whoever fills in a sentence has posted something, and
-everything that follows a post follows here, too. Because every action is described the same way, it appears by itself
-in menus, in bulk operations, in the permission table, in automations, in the API and in the assistant.
+publish, edit, move, merge, split, follow, buy … An action says who may do it, what it needs to know and what it does;
+how to take it back, the program finds out by itself. It can count as another one as well (`counts_as`): whoever fills
+in a sentence has posted something, and everything that follows a post follows here, too. Because every action is
+described the same way, it appears by itself in menus, in bulk operations, in the permission table, in automations, in
+the API and in the assistant.
 
 **4. The code reads like a language.** There are words (what exists) and sentences (what happens). The same grammar is
 used by the program, by the builders on the screen, by automations and by the API:
@@ -203,12 +204,12 @@ People put things together from either side, with the same kind of question, a l
 is. `add()` points, `putInto()` moves, `takeOut()` does the opposite of both. Something that is taken out of the place in
 which it lives goes one level up; it is never deleted by that.
 
-An action with the fact `links` changes such connections. What was there before is written into the history, so that
-"Undo" can bring it back, and the lists on the page are renewed. The fact `next` names what is offered afterwards:
-whoever saves something may want to put it into a list. It can also be a function that answers with an action and the
-idea to which it belongs: after the last step, it is time to finish the project. An action that asks nothing (`quick`)
-is done right from the message. `says` is the text on the button when it depends on the idea, and `switch` names the
-value that an action turns on and off, or is a function that says whether it is on.
+An action with the fact `renews` changes more than the idea it is about: the lists on the page are renewed. The fact
+`next` names what is offered afterwards: whoever saves something may want to put it into a list. It can also be a
+function that answers with an action and the idea to which it belongs: after the last step, it is time to finish the
+project. An action that asks nothing (`quick`) is done right from the message. `says` is the text on the button when it
+depends on the idea, and `switch` names the value that an action turns on and off, or is a function that says whether it
+is on.
 
 ### What can be ticked off
 
@@ -232,8 +233,37 @@ Every action is written into the history: who, what, when, and what it was befor
 else: whom they block, what they report, save or vote for. An action says so with the fact `isPrivate`; without it, that
 is so for everything that only connects a person with an idea (`relation`), and for all that people say about something.
 
-Who may look at earlier versions at all is a permission like any other (`look_back`). A kind can answer it differently, as
-notes do, which belong to everybody: `'who' => ['look_back' => ['member']]`.
+Who may look at earlier versions at all is a permission like any other (`look_back`). A kind can answer it differently,
+as notes do, which belong to everybody: `'who' => ['look_back' => ['member']]`.
+
+**Taking back.** While an action runs, `Step::take()` notes everything that changes: what is made (`_made`), how ideas
+were before (`_ideas`), and how they were connected (`_links`). The functions that change something tell it by
+themselves (`Idea::save()`, `Link::add()`, `Link::remove()`), so an action needs nothing for it, and
+`Action::run('undo', null, ['step' => …])` puts everything back:
+
+| Fact of an action | What it says |
+|---|---|
+| nothing | what has changed goes back to how it was, for all ideas concerned |
+| `undo` | the name of the opposite action (`delete` and `restore`), or a function that knows better how to do it; if it returns `false`, the rest goes the usual way |
+| `isFinal` | it cannot be taken back: a letter has gone out, something was erased for good |
+
+* What was done with many ideas at once has one name in the history (`Step::mark()`) and goes back as a whole, also
+  while the rest is still waiting in the background.
+* Whoever has done something can take it back for ten minutes (`History::SOON`), even if they could not do it any more.
+  Later, or if it was somebody else, it needs the same permission as the action. So nobody can take back what others
+  have decided about them: `History::mayTakeBack()` is the only place that answers it.
+* What somebody has changed since then stays, and the message says so.
+* Taking back is a step of its own. It stands in the history, and can be taken back in turn.
+* Notices about something that is gone disappear, unless somebody has seen them (`Notice::withdraw()`).
+
+`test/words/History/undo.php` does every action once, takes it back, does it again, takes it back once more, and
+compares the whole data base each time. An action that is missing there makes the test fail.
+
+**Why something is not possible.** The fact `fits` can answer with a sentence instead of `false`. People read it as it
+is: "It has been closed by those who look after it. Only they can open it again."
+
+**What is counted** (answers, reactions, views …, see `Idea::COUNTS`) is written by `$idea->recount()` alone. Saving an
+idea leaves it out: two people can do something at the same moment, and nobody writes an old number over a new one.
 
 ## What a host can do
 

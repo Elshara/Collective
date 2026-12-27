@@ -2,6 +2,30 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 27 December 2026
+
+* **Everything can be taken back, right where the message is.** "Published. Undo." The same goes for a comment, for
+  something deleted, moved, closed or put into an order by hand, and for a hundred ideas changed at once, even while the
+  rest is still being worked on in the background. "Do it again" follows. Once a second thought comes later, the history
+  has a button for each step.
+* **It goes back exactly to how it was.** The network notes everything that changes during an action: values, places,
+  connections, what was made on the way. A new test does every action that can be taken back, 60 of them, takes it back,
+  does it again, and compares the whole data base each time. It found several old mistakes on its first day, all
+  corrected: answers to answers lost their place on the way back, a photo moved into a collection that should only point
+  to it, and after deleting a conversation two people could never write to each other again.
+* **What others have decided stays decided.** Authors could take back what moderators had done with their posts: hidden
+  ones, deleted ones, closed ones. Now it needs the same permission as doing it, and what moderators have closed, only
+  they open again.
+* **By key:** `z` takes back what one has just done, `m` leads to the message. A message with a button stays until it is
+  closed, for all who need more time. Changes in the history are told as "before" and "now" to those who hear them,
+  instead of only being struck through.
+* **Notices about something that is gone disappear,** as long as nobody has seen them: the post published by mistake,
+  the like that was none.
+* **"People can comment" works for kinds of your own.** The choice was there, but had no effect. And changing such a
+  kind is kept now; it said "Kept" without doing so.
+* **"Copy" works again.** It led to an error page.
+* **Counting is safe** when many people do something at the same moment: nobody writes an old number over a new one.
+
 ## 26 December 2026
 
 * **Steps can be ticked off.** The steps of a project have a box in every list, by mouse, by finger and with the space

@@ -28,6 +28,7 @@ return function (Idea $idea): int {
     if ($idea instanceof Space && ($limit = $idea->limit()) !== 'everyone') {
         $wide = $limit === 'place' ? ['everyone', 'members', 'followers', 'friends'] : ['everyone'];
         $ids = array_map('intval', Db::column('SELECT id FROM {idea} WHERE around = ? AND gate = 0 AND kind <> ? AND audience IN (' . Db::marks($wide) . ')', [$idea->id, $idea->kind, ...$wide]));
+        if (Step::$open) { foreach (Idea::many(array_slice($ids, 0, Step::MOST + 1)) as $one) { Step::changes($one); } } // what they have chosen comes back as well
         foreach (array_chunk($ids, 500) as $part) {
             $marks = Db::marks($part);
             array_push($part, ...$part);

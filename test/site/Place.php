@@ -62,7 +62,10 @@ final class Place {
     }
 
     /** PHP, with a mail program that puts letters into a file: no test ever sends one to somebody. */
-    public function php(): array { return [PHP_BINARY, '-d', "sendmail_path=/bin/sh -c 'cat >> $0' $this->folder.mail"]; }
+    public function php(): array { return [PHP_BINARY, '-d', 'sendmail_path=' . $this->mailer()]; }
+
+    /** The command that takes the letters. */
+    public function mailer(): string { return "/bin/sh -c 'cat >> $0' $this->folder.mail"; }
 
     /** The environment without what belongs to the tests. */
     private function plain(): array { return ['NO_PROXY' => '*', 'no_proxy' => '*'] + array_filter(getenv(), static fn ($name) => ! preg_match('/^(COLLECTIVE|TEST|DB|DATABASE|MYSQL|MARIADB)_/', $name), ARRAY_FILTER_USE_KEY); }

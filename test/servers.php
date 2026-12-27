@@ -184,7 +184,7 @@ foreach ($programs as $name => $program) {
     $begin = static function (string $find = '', string $put = '') use ($starts, $name, $program, $fpm): Place {
         $place = new Place();
         $socket = "$place->folder.sock";
-        file_put_contents("$place->folder.fpm", "[global]\nerror_log = $place->folder.log\n[www]\n" . (posix_getuid() === 0 ? "user = www-data\ngroup = www-data\n" : '') . "listen = $socket\nlisten.mode = 0666\npm = static\npm.max_children = 6\nphp_admin_value[opcache.enable] = 0\nenv[NO_PROXY] = *\n");
+        file_put_contents("$place->folder.fpm", "[global]\nerror_log = $place->folder.log\n[www]\n" . (posix_getuid() === 0 ? "user = www-data\ngroup = www-data\n" : '') . "listen = $socket\nlisten.mode = 0666\npm = static\npm.max_children = 6\nphp_admin_value[opcache.enable] = 0\nenv[NO_PROXY] = *\nphp_admin_value[sendmail_path] = \"" . $place->mailer() . "\"\n");
         if (posix_getuid() === 0) { exec('chown -R www-data ' . escapeshellarg($place->folder)); }
         [$configuration, $command] = $starts[$name]($place, $program, $socket);
         file_put_contents("$place->folder.conf", $find === '' ? $configuration : str_replace($find, $put, $configuration));

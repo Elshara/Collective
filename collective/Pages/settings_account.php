@@ -9,7 +9,7 @@ return ['title' => 'Account and safety', 'about' => 'E-mail address, password, s
         // The link from the letter with which an address is confirmed
         $found = Account::opened('confirm address', $page->query['key'], true);
         if ($found && $found['subject'] === $person->name) { Account::confirm($person, (string) $found['data']); Page::say(t('Thank you. Your address has been confirmed.')); }
-        else { Page::say(t('This link does not work any more.'), null, false); }
+        else { Page::say(t('This link does not work any more.'), false); }
         return $page->go('/settings/account');
     }
     $account = $person->account();

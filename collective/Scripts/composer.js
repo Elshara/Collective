@@ -18,6 +18,8 @@ export default function composer(details) {
     form.reset();
     write('');
     form.classList.remove('is-touched');
+    const hadFocus = details.contains(document.activeElement);
     details.open = false;
+    if (hadFocus) details.querySelector('summary').focus({ preventScroll: true });
   });
 }

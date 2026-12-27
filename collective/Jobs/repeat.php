@@ -16,8 +16,7 @@ return ['title' => 'Moves repeating events on to their next date', 'every' => 18
         $event->first = $first;
         $event->held = array_slice([...(array) $event->held, ['from' => (int) $time['from'], 'came' => $event->members]], -200);
         $event->time = ['from' => $next] + (empty($time['to']) ? [] : ['to' => $next + $length]) + $time;
-        $event->members = 0;
         Db::exec('DELETE FROM {link} WHERE target = ? AND relation = \'attends\'', [$event->id]);
-        $event->save();
+        $event->save()->recount();
     }
 }];

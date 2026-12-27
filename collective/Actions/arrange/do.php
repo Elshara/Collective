@@ -54,6 +54,6 @@ return function (Idea $idea, array $values, Person $person): void {
     array_splice($ids, $to, 0, [$idea->id]);
     if ($before !== null && $rank <= $before || $after !== null && $rank >= $after) { $holder->order($ids); return; }
     if ($rank == floor($rank)) { $rank = (int) $rank; }
-    if ($ranks[$idea->id][2]) { Db::update('link', ['number' => $rank], ['source' => $holder->id, 'relation' => 'holds', 'target' => $idea->id]); } else { Idea::keep($idea, 'position', $rank); }
+    if ($ranks[$idea->id][2]) { if (Step::$open) { Step::connects($holder->id, 'holds', $idea->id); } Db::update('link', ['number' => $rank], ['source' => $holder->id, 'relation' => 'holds', 'target' => $idea->id]); } else { Idea::keep($idea, 'position', $rank); }
     $holder->repaint();
 };

@@ -14,8 +14,8 @@ return function (Outcome $outcome): string {
     $action = $outcome->action;
     // What can be switched on and off says which of the two has happened
     $isOff = $done && ($action->relation || $action->switch) && ($first = Idea::get($outcome->done[0])) && ! Action::isOn($action, $first);
-    $said = $isOff ? ($action->undone ?? 'Taken back') : ($action->after ?? $action->said);
-    $text = $done === 0 ? '' : ($done === 1 ? t($said ? (string) $said : 'Done') . '.' : t($said ? (string) $said : 'Done') . ': ' . Text::count($done, 'one idea', '{n} ideas') . '.');
+    $said = (string) ($isOff ? ($action->undone ?? 'Taken back') : ($action->after ?? $action->said ?? 'Done'));
+    $text = $done === 0 || $said === '' ? '' : ($done === 1 ? t($said) . '.' : t($said) . ': ' . Text::count($done, 'one idea', '{n} ideas') . '.');
     if ($outcome->later) { $text .= ' ' . Text::count($outcome->later, 'One more follows in the background.', '{n} more follow in the background.'); }
     if ($outcome->refused) {
         $reasons = implode(' ', array_slice(array_unique($outcome->refused), 0, 3));

@@ -27,7 +27,7 @@ return ['title' => 'Atom', 'about' => 'For feed readers and other networks', 'ic
             ...array_map(static fn ($file) => $x('link', null, ['rel' => 'enclosure', 'type' => $file['type'], 'length' => $file['size'] ?: null, 'title' => $file['name'], 'href' => $file['url']]), $files),
             $picture === '' ? '' : $x('media:thumbnail', null, ['url' => $picture]),
             $parent ? $x('thr:in-reply-to', null, ['ref' => $parent->anchor(), 'href' => $parent->url(true), 'type' => 'text/html']) : '',
-            $idea->word()->replies && ! $idea->parent ? $x('link', null, ['rel' => 'replies', 'type' => 'application/atom+xml', 'href' => $idea->url(true) . '/feed', 'thr:count' => $idea->replies]) : '',
+            $idea->word()->talk && ! $idea->parent ? $x('link', null, ['rel' => 'replies', 'type' => 'application/atom+xml', 'href' => $idea->url(true) . '/feed', 'thr:count' => $idea->replies]) : '',
             isset($idea->spot['latitude']) ? $x('georss:point', $idea->spot['latitude'] . ' ' . $idea->spot['longitude']) : '',
         ]) . "\n";
     },

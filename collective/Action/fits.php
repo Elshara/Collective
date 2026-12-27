@@ -27,6 +27,7 @@ return function (Word $action, ?Idea $idea = null, ?Person $person = null, array
         $maker = Idea::get((int) $action->person);
         if (! $maker instanceof Person || ! in_array('administrator', $maker->rank(), true) && $maker->id !== $idea->person && (! $action->place || $action->place !== $idea->place)) { return false; }
     }
-    if ($action->can('fits') && ! $action->fits($idea, $person, $values)) { return false; }
+    // It may say why not: see Actions/lock/fits.php
+    if ($action->can('fits') && (! ($fits = $action->fits($idea, $person, $values)) || is_string($fits))) { return false; }
     return $person->may($action->name, $idea);
 };

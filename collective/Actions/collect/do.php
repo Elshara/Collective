@@ -37,7 +37,8 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $added = $gone = [];
     foreach (Idea::many(array_diff($chosen, $was)) as $one) {
         if (! $person->may('fill', $one)) { throw new Problem(t('You cannot post in “{place}”.', ['place' => $one->headline(60)]), 'into'); }
-        if (isset($leaves[$idea->place]) && $one->takes($idea->kind)) { $gone[] = $leaves[$idea->place]; unset($leaves[$idea->place]); $idea->putInto($one); }
+        // It moves from one album to another; a collection only points to it
+        if (isset($leaves[$idea->place]) && $one->takes($idea->kind) && ! $one->word()->refers) { $gone[] = $leaves[$idea->place]; unset($leaves[$idea->place]); $idea->putInto($one); }
         elseif (! $one->add($idea)) { continue; }
         $added[] = $one->liven();
     }

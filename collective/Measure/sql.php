@@ -13,7 +13,7 @@ return function (Word $measure): string {
     if (! $measure->weights) { return (string) $measure->sql; }
     $parts = [];
     foreach ((array) $measure->weights as $name => $weight) {
-        if (in_array($name, ['replies', 'reactions', 'shares', 'saves', 'views', 'followers', 'members', 'rating'], true) && is_numeric($weight) && (float) $weight !== 0.0) { $parts[] = (0 + $weight) . ' * ' . ($name === 'rating' ? 'COALESCE(t.rating, 0)' : "t.$name"); }
+        if ($name !== 'score' && in_array($name, Idea::COUNTS, true) && is_numeric($weight) && (float) $weight !== 0.0) { $parts[] = (0 + $weight) . ' * ' . ($name === 'rating' ? 'COALESCE(t.rating, 0)' : "t.$name"); }
     }
     $sum = '(' . (implode(' + ', $parts) ?: '0') . ')';
     return is_numeric($measure->fades) && $measure->fades > 0 ? "$sum / (1 + ({now} - t.published) / " . number_format(3600 * $measure->fades, 1, '.', '') . ')' : $sum;

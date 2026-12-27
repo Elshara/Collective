@@ -16,6 +16,9 @@ class Idea extends Folder {
         'replies' => 0, 'reactions' => 0, 'shares' => 0, 'saves' => 0, 'views' => 0, 'followers' => 0, 'members' => 0,
         'rating' => null, 'score' => null, 'latitude' => null, 'longitude' => null, 'origin' => '', 'revision' => 0];
 
+    /** What is counted by recount.php and nowhere else: several people can add to it at the same moment, so save.php leaves it alone */
+    const COUNTS = ['replies', 'reactions', 'shares', 'saves', 'views', 'followers', 'members', 'rating', 'score'];
+
     /**
      * Names under which the program keeps something for itself in $data. They are no fields, and no field of somebody's own
      * can have one of them (see Field/taken.php). Any further name of this sort begins with an underscore.

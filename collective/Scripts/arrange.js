@@ -3,6 +3,7 @@
 import icon from './icon.js';
 import load from './load.js';
 import make from './make.js';
+import refresh from './refresh.js';
 import t from './t.js';
 import tell from './tell.js';
 
@@ -25,7 +26,10 @@ function sort(list, holder) {
     // The last one here is not always the last of all: there may be more on the next page
     const near = next ? { before: next.dataset.idea } : { after: all[all.length - 2]?.dataset.idea ?? 0 };
     for (const [key, value] of Object.entries({ about: one.dataset.idea, in: holder, ...near })) body.append(key, value);
-    try { await load('/do/arrange', { body }); tell(t('The order has changed')); } catch { list.append(...was); }
+    let answer;
+    try { answer = await load('/do/arrange', { body }); } catch { list.append(...was); return; }
+    tell(answer.ok ? t('The order has changed') : answer.message ?? answer.error, { bad: !answer.ok, ways: answer.ways });
+    if (!answer.ok) refresh();
   };
   for (const one of items()) {
     const handle = make('button', { type: 'button', class: 'arrange-handle', 'aria-label': t('Move “{title}”: use the arrow keys, or drag it', { title: (one.querySelector('[rel~=bookmark]')?.textContent ?? one.querySelector('[aria-label]')?.getAttribute('aria-label') ?? one.textContent).trim().slice(0, 60) }), draggable: 'true' }, icon('grip'));

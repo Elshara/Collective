@@ -14,6 +14,6 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): I
     if ($idea->title !== '') { $copy->title = t('Copy of {title}', ['title' => $idea->title]); }
     $copy->state = 'draft';
     $copy->save();
-    $outcome->go = "/do/edit?idea=$copy->id";
+    $outcome->go = "/do/edit?about=$copy->id";
     return $copy;
 };

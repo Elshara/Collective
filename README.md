@@ -34,7 +34,8 @@ There are two editions in this repository:
   every profile and in every space
 * Steps to tick off, alone or with others: who does it, until when, how far it has come, and one list of what is still
   to do
-* One manager for contents and people: filter, sort, group, change many ideas at once, undo
+* One manager for contents and people: filter, sort, group, change many ideas at once
+* "Undo" after everything: a post, a comment, an order moved by hand, a hundred ideas changed at once; and "Do it again"
 * Permissions for each action, role and kind of content, for the network and for each space
 * Sentences with blanks that others fill in, and that bring together those who say the same, or something different
 * Visitors begin at once, with an answer, a comment or a vote, and join on the way
@@ -46,7 +47,7 @@ There are two editions in this repository:
 ### Now
 
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
-* "Undo" for everything that has just been posted, and for many at once
+
 * Moving from the file with the data to a database of the host, with one form
 
 ### Next

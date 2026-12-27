@@ -12,5 +12,4 @@ return function (Idea $idea): void {
     $idea->state = in_array($idea->before, ['draft', 'waiting', 'scheduled'], true) ? $idea->before : 'public';
     $idea->before = $idea->deleted = $idea->by = $idea->why = null;
     $idea->save();
-    foreach (array_unique([$idea->parent, $idea->root]) as $id) { if ($id) { Idea::get($id)?->recount(); } }
 };

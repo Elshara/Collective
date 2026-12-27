@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Space', 'plural' => 'Spaces', 'also' => ['group', 'community', 'circle', 'club', 'room'], 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'class' => 'Space', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'replies' => false, 'reactions' => false, 'schema' => 'Organization', 'activity' => 'Group', 'who' => ['fill' => ['author', 'insider', 'guide', 'moderator']],
+return ['title' => 'Space', 'plural' => 'Spaces', 'also' => ['group', 'community', 'circle', 'club', 'room'], 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'class' => 'Space', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'talk' => false, 'reactions' => false, 'schema' => 'Organization', 'activity' => 'Group', 'who' => ['fill' => ['author', 'insider', 'guide', 'moderator']],
     'shows' => ['attached' => ['display' => 'tiles', 'size' => 4, 'sort' => 'active', 'all' => 'shelf']],
     'starts' => ['members' => 1, 'contents' => 'everyone', 'joining' => 'open', 'offers' => ['post', 'photo', 'event', 'topic']],
     'fields' => [

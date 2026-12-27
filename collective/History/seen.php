@@ -13,6 +13,12 @@ namespace Collective;
  *     [$seen(ada(), $post), $seen(cora(), $post), $seen(ben(), $post)]  →  [['edit'], ['edit'], ['save', 'collect', 'edit']]
  *     [$seen(ada(), ada()), $seen(cora(), ada()), $seen(ben(), ada())]  →  [[], [], ['mute']]
  *
+ * Whoever has reported something stays unknown when it is hidden:
+ *
+ *     Action::run('report', $post, ['why' => 'spam'], ben()); Action::run('hide', $post, [], cora());
+ *     $hidden = History::of(['idea' => $post->id])[0];
+ *     [count($hidden['was']['_links']), History::seen($hidden, ada())['was']['_links'], count(History::seen($hidden, cora())['was']['_links'])]  →  [1, [], 1]
+ *
  * What only friends may see in a profile, only friends see in its history.
  *
  *     $row = ['person' => ada()->id, 'action' => 'edit', 'idea' => ada()->id, 'was' => ['city' => 'Rome', 'birthday' => '1990-01-01'], 'became' => ['city' => 'Milan', 'birthday' => '1991-01-01']];
@@ -30,11 +36,9 @@ return function (array $row, ?Person $person = null): ?array {
     foreach (['was', 'became'] as $side) {
         foreach (array_keys((array) $row[$side]) as $name) { if (isset($fields[$name]) && ! $fields[$name]->visible($idea, $person)) { unset($row[$side][$name]); } }
     }
-    if (isset($row['was']['_links'])) {
-        $row['was']['_links'] = array_values(array_filter($row['was']['_links'], static function ($link) use ($row, $person) {
-            $other = Idea::get((int) ($link[0] === (int) $row['idea'] ? $link[2] : $link[0]));
-            return $other && $person->sees($other);
-        }));
-    }
+    // Who comes, or who has reported something, is not for everybody who may look back
+    $sees = static fn (int $id): bool => ($one = Idea::get($id)) && $person->sees($one);
+    if (isset($row['was']['_links'])) { $row['was']['_links'] = array_values(array_filter($row['was']['_links'], static fn ($link) => in_array($link[1], ['holds', 'member', 'writes'], true) && $sees((int) ($link[0] === (int) $row['idea'] ? $link[2] : $link[0])))); }
+    if (isset($row['was']['_ideas'])) { $row['was']['_ideas'] = array_filter($row['was']['_ideas'], $sees, ARRAY_FILTER_USE_KEY); }
     return $row;
 };

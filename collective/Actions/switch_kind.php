@@ -12,5 +12,4 @@ return ['title' => 'Switch on or off', 'said' => 'Kept', 'icon' => 'power', 'gro
         Setting::change(['kinds' => $switches], $outcome);
         $outcome->message = $isOn ? t('Switched on: {title}', ['title' => $kind->called('Many')]) : t('Switched off: {title}', ['title' => $kind->called('Many')]);
         $outcome->go = '/manage/kinds';
-    },
-    'undo' => static function (?Idea $idea, array $row, Person $person): void { Setting::restore($row); }];
+    }];

@@ -20,6 +20,15 @@ return function (Idea $into, Idea $other, bool $withText = false): void {
     }
     $into->save();
     $order = [...$into->held(), ...$other->held()];
+    if (Step::$open) {
+        // The way back for everything that was in it or said about it, and for its connections
+        foreach (Idea::many(Db::column('SELECT id FROM {idea} WHERE parent = ? OR place = ? AND parent = 0 LIMIT ' . (Step::MOST + 1), [$other->id, $other->id])) as $one) { Step::changes($one); }
+        foreach (Db::all('SELECT source, relation, target FROM {link} WHERE source = ? OR target = ? LIMIT ' . (Step::MOST + 1), [$other->id, $other->id]) as $link) {
+            [$source, $target] = [(int) $link['source'], (int) $link['target']];
+            Step::connects($source, $link['relation'], $target);
+            Step::connects($source === $other->id ? $into->id : $source, $link['relation'], $target === $other->id ? $into->id : $target);
+        }
+    }
     Db::transaction(static function () use ($into, $other) {
         foreach (['parent', 'root', 'place'] as $column) { Db::exec("UPDATE {idea} SET $column = ? WHERE $column = ?", [$into->id, $other->id]); }
         // A connection that both have stays only once

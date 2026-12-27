@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Send me an e-mail', 'said' => 'Sent', 'icon' => 'mail', 'group' => 'network', 'on' => 'nothing', 'who' => ['administrator'], 'inner' => true, 'isNetwork' => true, 'limit' => [10, 3600],
+return ['title' => 'Send me an e-mail', 'said' => 'Sent', 'icon' => 'mail', 'isFinal' => true, 'group' => 'network', 'on' => 'nothing', 'who' => ['administrator'], 'inner' => true, 'isNetwork' => true, 'limit' => [10, 3600],
     'do' => static function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
         $email = (string) ($person->account()['email'] ?? '');
         $problem = \Collective_Mailer::sendNow($email, t('It works'), t('This is a test from {network}. If you can read it, e-mail works.', ['network' => (string) Setting::get('name')]));

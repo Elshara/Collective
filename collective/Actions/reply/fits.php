@@ -9,5 +9,5 @@ namespace Collective;
  */
 return function (Idea $idea, Person $person): bool {
     $root = $idea->root ? Idea::get($idea->root) : $idea;
-    return $root && $root->word()->replies && ! $root->locked;
+    return $root && $root->word()->talk && ! $root->locked;
 };

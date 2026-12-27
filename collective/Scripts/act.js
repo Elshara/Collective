@@ -24,6 +24,8 @@ export default function act(form) {
       if (form.uploads?.size) { tell(t('Sent as soon as the files have arrived.')); await Promise.allSettled([...form.uploads]); }
       const body = new FormData(form);
       if (event.submitter?.name) body.set(event.submitter.name, event.submitter.value);
+      // What is new appears here if there is a place for it; everything else has a page of its own
+      if (form.dataset.renews || form.dataset.puts && document.querySelector(form.dataset.puts)) body.append('_shows', '1');
       answer = await load(form.getAttribute('action'), { body: pack(body) });
     } catch { /* load() has said what is wrong */ }
     form.removeAttribute('aria-busy');
@@ -36,22 +38,26 @@ export default function act(form) {
     if (answer.error || !answer.ok && !answer.done?.length) { turn(); tell(answer.error ?? answer.message, { bad: true }); return; }
     form.classList.remove('is-touched');
     form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
+    if (answer.moves) {
+      const [page, part] = new URL(answer.go, location.href).href.split('#');
+      location.href = answer.go;
+      if (part && page === location.href.split('#')[0]) location.reload(); // another part of the same page
+      return;
+    }
     // A line for the next one stays where it is, ready for one more; only its list is renewed
     if (form.dataset.renews) {
       form.reset();
       form.querySelector('.field :is(input:not([type=hidden]), textarea)')?.focus();
-      tell(answer.message, { undo: answer.undo });
+      tell(answer.message, { ways: answer.ways });
       refresh(location.href, `[data-list="${form.dataset.renews}"]`);
       return;
     }
-    // What has been made appears where the form says; everything else has a page of its own
-    if (answer.moves && !(answer.shown && form.dataset.puts && document.querySelector(form.dataset.puts))) { location.href = answer.go; return; }
     form.closest('.menu-list[popover]')?.hidePopover();
     form.closest('dialog')?.close();
-    form.closest('.toast')?.remove();
+    form.closest('.toast, .message')?.dispatchEvent(new Event('end'));
     const hasChanged = put(answer, form);
     if (answer.shown && form.dataset.puts && form.isConnected) form.reset();
-    tell(answer.message, { bad: !answer.ok, undo: answer.undo, ways: answer.made && form.dataset.puts ? [] : answer.ways });
+    tell(answer.message, { bad: !answer.ok, ways: answer.ways });
     if (!hasChanged || answer.renews) refresh();
   });
 }

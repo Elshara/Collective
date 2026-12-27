@@ -7,6 +7,6 @@ return ['title' => 'List of feeds (OPML)', 'about' => 'Follow all of them in a f
     'item' => static function (Idea $idea, array $about): string {
         $url = $idea->url(true);
         if ($idea->kind === 'bookmark' && is_string($idea->web)) { return Format::xml('outline', null, ['type' => 'link', 'text' => $idea->headline(), 'url' => $idea->web]) . "\n"; }
-        return in_array($idea->kind, ['person', 'space', 'tag', 'view'], true) || $idea->word()->replies ? Format::xml('outline', null, ['type' => 'rss', 'text' => $idea->headline(), 'title' => $idea->headline(), 'xmlUrl' => "$url/feed", 'htmlUrl' => $url]) . "\n" : '';
+        return in_array($idea->kind, ['person', 'space', 'tag', 'view'], true) || $idea->word()->talk ? Format::xml('outline', null, ['type' => 'rss', 'text' => $idea->headline(), 'title' => $idea->headline(), 'xmlUrl' => "$url/feed", 'htmlUrl' => $url]) . "\n" : '';
     },
     'end' => static fn (array $about): string => "</body></opml>\n"];

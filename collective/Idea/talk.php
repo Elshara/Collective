@@ -15,7 +15,7 @@ namespace Collective;
  */
 return function (Idea $idea): Html {
     $person = Person::current();
-    if (! $idea->word()->replies || $idea->state === 'draft') { return Html::raw(''); }
+    if (! $idea->word()->talk || $idea->state === 'draft') { return Html::raw(''); }
     $wanted = Input::text('talk');
     $sort = in_array($wanted, ['oldest', 'newest', 'best'], true) ? $wanted : ($idea->kind === 'question' ? 'best' : 'oldest');
     $view = new View(['kinds' => ['comment'], 'root' => $idea->id, 'answers' => true, 'sort' => $sort, 'display' => 'talk', 'size' => 100, 'bar' => false, 'id' => 'talk', 'leaf' => 'talk_page', 'title' => Actions::get('reply')->called('Many', [], $idea), 'states' => ['public', ...($person->may('approve', $idea) ? ['waiting'] : []), ...($idea->state === 'public' ? [] : ['away'])]], ['page' => Input::number('talk_page', 1)], $idea->url() . ($wanted === $sort ? "?talk=$sort" : ''));

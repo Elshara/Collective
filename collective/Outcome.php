@@ -22,6 +22,8 @@ final class Outcome {
     public ?string $go = null;
     /** Anything else that the action has found out */
     public mixed $result = null;
+    /** What can be taken back: the number of an entry in the history, or the name of everything that was done at once */
+    public int|string|null $step = null;
     /** For actions without an idea: values before and after, for the history */
     public ?array $was = null, $became = null;
     public string $message = '';

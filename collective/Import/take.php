@@ -40,7 +40,7 @@ return function (Import $import, array $record): string {
         // The comment that it answers may have been left out; then it stands under the idea itself
         if (! $parent && ! empty($record['isLast'])) { $parent = $import->earlier((string) ($record['root'] ?? ''), $address); }
         if (! $parent) { return 'waits'; }
-        if (! Idea::get($parent->root ?: $parent->id)?->word()->replies) { return 'left'; }
+        if (! Idea::get($parent->root ?: $parent->id)?->word()->talk) { return 'left'; }
     }
     $isForAll = in_array('administrator', $import->author()->rank(), true);
     try {

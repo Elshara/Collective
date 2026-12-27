@@ -8,5 +8,5 @@ namespace Collective;
  *     ada()->refresh()->away  →  null
  */
 return function (?Idea $idea, array $row, Person $person): void {
-    $person->keep('away', ((array) json_decode((string) $row['was'], true))['away'] ?? []);
+    $person->keep('away', $row['was']['away'] ?? []);
 };

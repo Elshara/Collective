@@ -29,7 +29,7 @@ return ['title' => 'RSS', 'about' => 'For feed readers; with recordings in it, a
             ...array_map(static fn ($file) => $x('media:content', null, ['url' => $file['url'], 'type' => $file['type'], 'fileSize' => $file['size'] ?: null, 'medium' => strtok($file['type'], '/') === 'application' ? 'document' : strtok($file['type'], '/')]), count($files) > 1 ? $files : []),
             $picture === '' ? '' : $x('media:thumbnail', null, ['url' => $picture]),
             ...($heard ? [$x('itunes:author', (string) ($idea->artist ?: $idea->author()->title)), $x('itunes:summary', Text::excerpt($idea->text, 1000)), $length ? $x('itunes:duration', gmdate($length >= 3600 ? 'G:i:s' : 'i:s', $length)) : '', $picture === '' ? '' : $x('itunes:image', null, ['href' => $picture]), $x('itunes:explicit', 'false')] : []),
-            $idea->word()->replies && ! $idea->parent ? $x('comments', $idea->url(true) . '#talk') . $x('slash:comments', (string) $idea->replies) : '',
+            $idea->word()->talk && ! $idea->parent ? $x('comments', $idea->url(true) . '#talk') . $x('slash:comments', (string) $idea->replies) : '',
         ]) . "\n";
     },
     'end' => static fn (array $about): string => "</channel></rss>\n"];

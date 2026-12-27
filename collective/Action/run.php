@@ -16,6 +16,11 @@ namespace Collective;
  *     Action::run('publish', null, ['kind' => 'event', 'title' => ''], ben())->problems['title']  →  'This is needed.'
  *     Action::run('nonsense', $a)  →  throws
  *
+ * "step" says how to take it back. What has been done with many ideas at once is taken back at once.
+ *
+ *     $outcome = Action::run('delete', [$a, $b], [], cora()); Action::run('undo', null, ['step' => $outcome->step], cora());
+ *     [$a->state, $b->state]  →  ['public', 'public']
+ *
  * What can be switched on and off is on for all afterwards, and off only if it was on for all.
  *
  *     $c = make('post', ['title' => 'C'], ada()); Action::run('pin', [$a, $c], [], ada());
@@ -23,7 +28,7 @@ namespace Collective;
  *     Action::run('pin', [$a, $c], [], ada());
  *     [$a->pinned, $c->pinned]  →  [null, null]
  */
-return function (string $name, Idea|array|null $about = null, array $values = [], ?Person $person = null, string $via = 'page'): Outcome {
+return function (string $name, Idea|array|null $about = null, array $values = [], ?Person $person = null, string $via = 'page', bool $isRead = false): Outcome {
     $action = Actions::find($name) ?? throw new Problem(t('This action does not exist.'), '', 404);
     $before = Person::current();
     $person ??= $before;
@@ -43,28 +48,29 @@ return function (string $name, Idea|array|null $about = null, array $values = []
             Session::recordAttempt("do $name", "person $person->id");
         }
         $fields = Action::fields($action, $ideas, $values);
-        if ($fields && $via !== 'bulk') { // the answers for the rest of many ideas have been read already
+        if ($fields && ! $isRead) { // the answers for the rest of many ideas have been read already
             [$read, $problems] = Form::read($fields, $values, $action->can('before') ? (array) $action->before(array_values($ideas), $values) : []);
             if ($problems) { $outcome->problems = $problems; $outcome->message = t('Please check what is marked.'); return $outcome; }
             $values = $read + array_intersect_key($values, array_flip((array) $action->takes)); // nothing that has not been checked
         }
+        if (count($ideas) + count($rest) > 1 && ! $action->silent && ! str_contains($via, ' ')) { $via = Step::mark($via); }
         if ($action->on === 'nothing' || $action->on === 'kind') {
             if ($action->on === 'nothing' && ! $person->may($name)) { throw new Problem($person->id ? t('You are not allowed to do this.') : t('Please sign in first.'), '', $person->id ? 403 : 401); }
             Action::apply($action, null, $values, $outcome, $via);
         } elseif ($action->on === 'all') {
             // Acts on all ideas together: merging, putting in order
-            foreach ($ideas as $id => $idea) { if (! Action::fits($action, $idea, $person, $values)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person); } }
+            foreach ($ideas as $id => $idea) { if (! Action::fits($action, $idea, $person, $values)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person, $values); } }
             if ($outcome->refused || ! $ideas) { return $outcome; }
             Action::apply($action, array_values($ideas), $values, $outcome, $via);
         } else {
             // Something that can be switched on and off is on for all of them afterwards, or off if it was on for all
             if (count($ideas) + count($rest) > 1 && ! $fields && ($action->relation || $action->switch) && empty($values['state'])) { $values['state'] = array_filter($ideas, static fn ($idea) => ! Action::isOn($action, $idea)) ? 'on' : 'off'; }
             foreach ($ideas as $id => $idea) {
-                if (! Action::fits($action, $idea, $person, $values)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person); continue; }
+                if (! Action::fits($action, $idea, $person, $values)) { $outcome->refused[$id] = Action::refusal($action, $idea, $person, $values); continue; }
                 try { Action::apply($action, $idea, $values, $outcome, $via); }
                 catch (Problem $problem) { if (count($ideas) === 1 && $problem->field !== '') { throw $problem; } $outcome->refused[$id] = $problem->getMessage(); }
             }
-            if ($rest) { Job::add('act', ['action' => $name, 'ideas' => $rest, 'values' => $values, 'person' => $person->id, 'done' => count($outcome->done), 'refused' => count($outcome->refused)]); $outcome->later = count($rest); }
+            if ($rest) { Job::add('act', ['action' => $name, 'ideas' => $rest, 'values' => $values, 'person' => $person->id, 'via' => $via, 'done' => count($outcome->done), 'refused' => count($outcome->refused)]); $outcome->later = count($rest); }
             // What was said about the last one is not true for all
             if (count($ideas) > 1) { $outcome->message = ''; }
         }

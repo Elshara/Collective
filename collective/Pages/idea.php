@@ -6,7 +6,7 @@ return ['title' => 'Idea', 'inner' => true, 'keep' => 60, 'view' => static funct
     $kind = $idea->word();
     // What is in an album or a course, or else what others say about it
     if ($kind->holds) { return new View($idea->within(['title' => $idea->headline(), 'sort' => 'newest', 'display' => $kind->shows['*']['display'] ?? 'list']), $page->query, $idea->url()); }
-    return $kind->replies ? new View(['kinds' => ['comment'], 'answers' => true, 'root' => $idea->id, 'title' => t('Comments on {title}', ['title' => $idea->headline(60)]), 'sort' => 'newest', 'display' => 'list', 'bar' => false], $page->query, $idea->url()) : null;
+    return $kind->talk ? new View(['kinds' => ['comment'], 'answers' => true, 'root' => $idea->id, 'title' => t('Comments on {title}', ['title' => $idea->headline(60)]), 'sort' => 'newest', 'display' => 'list', 'bar' => false], $page->query, $idea->url()) : null;
 }, 'show' => static function (Page $page): ?Html {
     $idea = $page->idea;
     $kind = $idea->word();

@@ -21,6 +21,7 @@ return function (Idea $idea): void {
         $idea->root = $above->id;
         $idea->place = $above->place;
     } else {
+        $idea->root = 0;
         $above = $idea->place ? Idea::get($idea->place) : null;
         // What is in nothing else is on the page of its author
         if ($idea->place && ! $above || $above instanceof Person && $above->id === $idea->person) { $idea->place = 0; $above = null; }

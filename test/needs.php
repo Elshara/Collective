@@ -6,7 +6,8 @@
  * break on a host where a part is missing, without anybody being told which one.
  *
  * Which names does the program use for what it keeps in an idea for itself, and are all of them reserved? Otherwise a field
- * that somebody has made could have the same name, and one would overwrite the other.
+ * that somebody has made could have the same name, and one would overwrite the other. For the same reason no field may have
+ * the name of something that is counted.
  *
  *     php test/needs.php           says what is wrong
  *     php test/needs.php --all     lists every function and class that needs a part of PHP, with the files that use it
@@ -27,6 +28,9 @@ foreach (Databases::all() as $word) { if ($word->part) { $named[strtolower($word
 // What the program may write into an idea: its columns, what is reserved, and the fields of the kinds that come with it
 $kept = array_flip(array_merge(array_keys(Idea::COLUMNS), Idea::INNER, array_keys(get_class_vars(Person::class))));
 foreach (Kinds::all() as $kind) { $kept += (array) $kind->facts['fields'] ?? []; }
+
+$counted = [];
+foreach (Kinds::all() as $kind) { foreach (array_intersect(array_keys(array_filter(Collective\Field::all($kind->name), static fn ($field) => ! $field->auto)), Idea::COUNTS) as $name) { $counted[] = "$kind->name: $name"; } }
 
 $found = $free = [];
 foreach (require NF_APP_BASE . '/build/files.php' as $file) {
@@ -63,5 +67,6 @@ foreach ($found as $part => $names) {
 $names = count($free);
 $free = array_diff_key($free, $kept);
 foreach ($free as $name => $files) { echo "“{$name}” is written into ideas, but not reserved in Idea::INNER: ", implode(', ', array_keys($files)), "\n"; }
+foreach ($counted as $name) { echo "“{$name}” is a field with the name of something that is counted\n"; }
 echo count($found), " parts of PHP are used, $problems of them without a check. $names names are written into ideas, ", count($free), " of them not reserved\n";
-exit($problems || $free ? 1 : 0);
+exit($problems || $free || $counted ? 1 : 0);

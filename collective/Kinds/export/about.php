@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Copy to take along', 'plural' => 'Copies to take along', 'about' => 'Ideas written into a file, to keep them or to take them elsewhere', 'icon' => 'download', 'address' => 'export', 'page' => 'export', 'class' => 'Export', 'order' => 47, 'group' => 'inner', 'display' => 'list', 'replies' => false, 'reactions' => false, 'starts' => ['audience' => 'me'], 'who' => ['publish' => []],
+return ['title' => 'Copy to take along', 'plural' => 'Copies to take along', 'about' => 'Ideas written into a file, to keep them or to take them elsewhere', 'icon' => 'download', 'address' => 'export', 'page' => 'export', 'class' => 'Export', 'order' => 47, 'group' => 'inner', 'display' => 'list', 'talk' => false, 'reactions' => false, 'starts' => ['audience' => 'me'], 'who' => ['publish' => []],
     'passes' => ['collect' => 'Looking for everything …', 'fill' => 'Writing one after the other …', 'tie' => 'Writing down what is connected …', 'close' => 'Packing …'], 'counted' => 'fill',
     'counts' => ['ideas' => 'Ideas', 'answers' => 'Comments by others', 'files' => 'Files'],
     'fields' => ['tags' => null, 'audience' => null, 'place' => null, 'language' => null, 'text' => null,

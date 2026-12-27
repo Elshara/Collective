@@ -9,6 +9,7 @@ namespace Collective;
  *     (int) Db::value('SELECT number FROM {idea_value} WHERE idea = ? AND field = ?', [$photo->id, 'position'])  →  3
  */
 return function (Idea $idea, string $name, mixed $value): Idea {
+    if (Step::$open) { Step::changes($idea); }
     $idea->$name = $value;
     if (array_key_exists($name, Idea::COLUMNS)) { Db::update('idea', [$name => $idea->row()[$name]], ['id' => $idea->id]); return $idea; }
     Db::update('idea', ['data' => json_encode((object) $idea->data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)], ['id' => $idea->id]);

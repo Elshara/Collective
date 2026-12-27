@@ -8,6 +8,5 @@ return ['title' => 'History', 'icon' => 'history', 'who' => ['member'], 'show' =
     if (! $idea || ! $person->sees($idea)) { throw new Problem(t('It does not exist any more.'), '', 404); }
     if (! $person->may('look_back', $idea)) { throw new Problem(t('Earlier versions are only for those who look after it.'), '', 403); }
     $page->trail = [$idea->url() => $idea->headline(60)];
-    $mayUndo = $person->may('edit', $idea);
-    return Html::section(['class' => 'card'], History::show(History::of(['idea' => $idea->id, 'for' => $person], 100), $mayUndo));
+    return Html::section(['class' => 'card'], History::show(History::of(['idea' => $idea->id, 'for' => $person], 100), true));
 }];

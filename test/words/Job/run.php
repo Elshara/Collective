@@ -21,7 +21,7 @@ A job that fails is tried again later, and the others are done.
     Db::insert('job', ['owner' => '', 'url' => 'collective:something', 'content_type' => 'application/json', 'body' => '[]', 'run_after' => 0, 'created' => time()]);
     Session::impersonate(null); $act(ada(), 'lock');
     $do();
-    [$left(), Idea::get($post->id)->locked]  →  [['collective:something'], true]
+    [$left(), Idea::get($post->id)->locked === ada()->id]  →  [['collective:something'], true]
     [$row] = Db::all('SELECT * FROM {job}');
     [(int) $row['claimed'], (int) $row['attempts'], $row['run_after'] > time() + 200, str_contains((string) $row['last_error'], 'something')]  →  [0, 1, true, true]
     Db::exec('DELETE FROM {job}');
