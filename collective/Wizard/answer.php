@@ -50,7 +50,9 @@ return function (Page $page, Word $action, array $ids, array $sent): mixed {
             Idea::forget();
             // Left out on purpose: then it is not asked again
             if (($own[$name] ?? null) === '' && $action->can('leave')) { $action->leave(Idea::many(array_map(static fn ($idea) => $idea->id, $ideas)), $name); }
-            $again = Wizard::of($action, Idea::many(array_map(static fn ($idea) => $idea->id, $ideas)), $wizard->given, $wizard->look);
+            // An action says where it goes on: what it is about may have another name in the program now
+            parse_str(str_starts_with((string) $outcome->go, "/do/$action->name?") ? (string) parse_url($outcome->go, PHP_URL_QUERY) : '', $goes);
+            $again = Wizard::of($action, Idea::many(array_map(static fn ($idea) => $idea->id, $ideas)), $goes + $wizard->given, $wizard->look);
             $again->was = $name;
             // The last thing that was open: then it goes on with what builds on it
             if ($wasOpen && $again->next() === '' && $action->can('then') && ($then = $action->then())) { $then->look = $wizard->look; return $then->respond($page, $outcome->message, Action::ways($outcome)); }

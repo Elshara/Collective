@@ -21,9 +21,9 @@ return function (array $fields, array $values = [], array $problems = [], string
     foreach ($fields as $name => $field) { $has[$name] ??= $field->default; }
     foreach ($fields as $name => $field) {
         $row = $field->row($has[$name], $problems[$name] ?? '', $prefix === '' ? $name : "{$prefix}[$name]", ! $field->applies($has));
-        if (! $field->group) { $rows[] = $row; continue; }
-        $groups[$field->group][] = $row;
-        if (isset($problems[$name]) || isset($values[$name]) && ! in_array($values[$name], ['', [], 0, false, $field->default], true)) { $open[$field->group] = true; }
+        if (! $group = $field->folds()) { $rows[] = $row; continue; }
+        $groups[$group][] = $row;
+        if (isset($problems[$name]) || isset($values[$name]) && ! in_array($values[$name], ['', [], 0, false, $field->default], true)) { $open[$group] = true; }
     }
     foreach ($groups as $title => $of) {
         $id = ($says === '' ? Field::id($prefix) : $says) . '-' . Text::slug($title);

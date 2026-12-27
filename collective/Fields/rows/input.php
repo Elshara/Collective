@@ -21,7 +21,7 @@ return function (Field $field, mixed $value, string $name, array $attributes = [
     $isWrong = ! empty($attributes['aria-invalid']);
     // All rows of a list look alike, however much there is to say in one of them
     $asked = array_filter($field->fields(), static fn ($one) => ! $one->type()->is('hidden'));
-    $isFolded = count($asked) > 3 || array_filter($asked, static fn ($one) => $one->isGroup || $one->group || $one->type()->is('rich'));
+    $isFolded = count($asked) > 3 || array_filter($asked, static fn ($one) => $one->isGroup || $one->folds() || $one->type()->is('rich'));
     $tool = static fn (array $does, string $title, string $icon) => Html::button(['type' => 'button', 'class' => 'round plain small-button', 'aria-label' => $title] + $does, Icon::show($icon));
     $show = static function (array $row, int $n, int $at) use ($field, $name, $isWrong, $tool, $filled, $room, $isFolded): Html {
         $isNew = $n === $filled;

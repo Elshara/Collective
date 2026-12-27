@@ -283,6 +283,7 @@ said is offered at the end, where every value is a link to its question (`sum()`
 | `without` | what this button says instead, such as "Only its name" |
 | `icons`, `explains` | for answers that are buttons: a picture, and a few words below |
 | `needs` | one of these other fields is enough |
+| `rare` | answers that stand folded under "More of them" |
 
 | Fact or function of an action | What it does |
 | --- | --- |
@@ -294,11 +295,40 @@ said is offered at the end, where every value is a link to its question (`sum()`
 | `starts($wizard, $answer)` | the first answer makes something, and the way goes on with that: a draft |
 | `finish($ideas, $given)` | what the last button is called and where it leads, and what else can be done |
 | `then()` | the wizard that goes on after the last open question |
-| `later` | where "Not now" leads, for questions that may all wait |
+| `later` | where "Not now" leads, for questions that may all wait; a text or a function |
+| `below($ideas, $given)` | what stands below the sentences and values: the list of questions of a format |
+| `besides($ideas, $given)` | what else can be done, below everything else: "Take this format away" |
+| `gone($given)` | where somebody is led when "Undo" has taken away what the page was about |
 
 Answers wait in the table `pass` under a code (`keep()`, `kept()`); `waiting()` finds what somebody has begun, and the
 home page offers it again. Passwords are asked last and never kept: they go along sealed (`seal()`), for half an hour.
 A test answers with `$visitor->answers(['title' => 'Tea', …])` (`test/site/Visitor.php`), whatever is asked first.
+
+`part` and `_form` mean something in every address (`?part=1`: it stands in a dialog), so no action may ask or take
+anything with these names; `test/needs.php` looks after that.
+
+## Building the questions of a format
+
+A format is a list of questions, and so are the profiles (the kind `person`). `Kind::asIdea()` returns that list as it is
+now, with everything that comes with the program; `Kind::asks()` checks a list and gives it to the format, which
+`Kind::own()` finds or begins. In between, a list is only an array: `Field::found()` finds a question in it,
+`Field::placed()` puts one somewhere, changes it or takes it away. `parts.amount` is the question `amount` in the question
+`parts`. `Kind::questions()` shows the list, the actions `shape` (a format), `shape_question` (one question) and
+`drop_question` change it.
+
+Each kind of answer (`Fields/…/about.php`) says for this how it is called in a sentence (`noun`: "a number"), how one asks
+for it if nobody has said it differently (`asks`), what it is called in short (`short`), whether it belongs to the few that
+are offered first (`usual`), and whether it is offered for formats at all (`isRare`).
+
+**Answers of different kinds never meet under one name.** If a question wants another kind of answer, `Kind::keepApart()`
+gives it another name in the program, and the job `turn` takes over what has been answered, read by `Field::turned()` like
+something that has just been written. Otherwise a few words would count as a formatted text that has been cleaned. The
+format remembers which kind of answer once had a name (`_had`), so a question that comes back finds its answers again.
+Whoever changes the fields of a format goes through `Kinds/kind/derive.php`, whatever the way: the screen, a program, an
+import.
+
+`Network::open()` says what has not been decided yet about a network, `Network::next()` returns the wizard with which
+building goes on. `Person::missing()` names what somebody still has to answer, `introduce` asks for it.
 
 ## What an update does once
 

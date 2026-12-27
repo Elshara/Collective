@@ -24,7 +24,7 @@ return function (?Person $person = null): array {
         if ($state !== 'good') { $tasks[] = [$text, '/manage/system', Checkups::get($name)->icon, $state === 'bad' ? 1 : 2]; }
     }
     // What has not been decided about the network yet
-    if ($person->may('shape_network') && ($open = count(array_filter(Actions::get('shape_network')->open([], []), static fn ($isSet) => ! $isSet)))) { $tasks[] = [Text::count($open, 'One question about the network is open', '{n} questions about the network are open'), '/do/shape_network', 'home', 3]; }
+    foreach (Network::open($person) as $open) { $tasks[] = [t('{what}: {count}', ['what' => $open['title'], 'count' => Text::count($open['count'], 'one question is open', '{n} questions are open')]), $open['address'], $open['icon'], 3]; }
     usort($tasks, static fn ($a, $b) => $a[3] <=> $b[3]);
     return $tasks;
 };

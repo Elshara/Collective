@@ -5,13 +5,14 @@ $all = world();
 extract($all, EXTR_PREFIX_ALL, 'w');
 $chosen = ['audience' => '', 'tags' => []];
 
-// Everything that is there, apart from when it has been changed last, how often, and what is only remembered for speed
+// Everything that is there, apart from when it has been changed last, how often, and what is only remembered: for speed, or which
+// questions a format has asked before, see Kind/keepApart.php
 $state = static function (): array {
     $ideas = $links = [];
     foreach (Db::all('SELECT * FROM {idea} ORDER BY id') as $row) {
         $data = (array) json_decode((string) $row['data'], true);
         ksort($data);
-        $ideas[(int) $row['id']] = array_diff_key($row, array_flip(['id', 'data', 'changed', 'revision', 'active', 'score', 'views'])) + array_diff_key($data, ['edited' => 1]);
+        $ideas[(int) $row['id']] = array_diff_key($row, array_flip(['id', 'data', 'changed', 'revision', 'active', 'score', 'views'])) + array_diff_key($data, ['edited' => 1, '_had' => 1]);
     }
     foreach (Db::all('SELECT source, relation, target, value, number, data FROM {link} WHERE relation <> \'reads\' ORDER BY source, relation, target') as $row) { $links["$row[source] $row[relation] $row[target]"] = json_encode([$row['value'], $row['number'] === null ? null : (float) $row['number'], $row['data']]); }
     return ['ideas' => $ideas, 'links' => $links, 'values' => Db::pairs('SELECT CONCAT_WS(\' \', idea, field, position), CONCAT_WS(\' \', text, number) FROM {idea_value} ORDER BY idea, field, position'), 'settings' => \Collective_Settings::startingWith('')];
@@ -157,7 +158,14 @@ $back(olivia(), 'switch_kind', null, ['kind' => 'photo', 'state' => 'off'])  →
 $back(olivia(), 'set_rules', null, ['role' => 'member', 'kind' => '*', 'what' => 'pin', 'verdict' => 'allow'])  →  []
 $back(olivia(), 'set_ways', null, ['ways' => [['title' => 'Our garden', 'address' => '/photos', 'icon' => 'image']]])  →  []
 $back(ada(), 'set_space_rules', $w_space, ['role' => 'insider', 'kind' => '*', 'what' => 'pin', 'verdict' => 'allow'])  →  []
-$back(cora(), 'change_kind', null, ['kind' => 'recipe', 'title' => 'Dish', 'plural' => 'Dishes'])  →  []
+$back(cora(), 'shape', null, ['kind' => 'recipe', 'title' => 'Dish', 'plural' => 'Dishes'])  →  []
+$back(cora(), 'shape', null, ['kind' => 'person', 'parts' => ['city', 'tags']])  →  []
+$back(cora(), 'shape_question', null, ['kind' => 'recipe', 'type' => 'number', 'ask' => 'For how many people?'])  →  []
+$back(cora(), 'shape_question', null, ['kind' => 'photo', 'question' => 'spot', 'ask' => 'Where was that?', 'needed' => 'must', 'after' => '-'])  →  []
+Action::run('shape_question', null, ['kind' => 'recipe', 'type' => 'number', 'ask' => 'For how many people?'], cora())->isGood()  →  true
+$back(cora(), 'shape_question', null, ['kind' => 'recipe', 'question' => 'for_how_many_people', 'type' => 'line'])  →  []
+$back(cora(), 'drop_question', null, ['kind' => 'recipe', 'question' => 'for_how_many_people'])  →  []
+$back(cora(), 'drop_question', null, ['kind' => 'photo', 'question' => 'spot'])  →  []
 
 // Nothing that can be taken back is missing here. The rest is about somebody's own account, a letter that has gone out, or a button that is just pressed again
 array_values(array_diff(array_keys(array_filter(Actions::all(), static fn ($action) => ! $action->silent && ! $action->isFinal && ($action->can('do') || $action->relation && $action->group !== 'react'))), array_keys($tried)))  →  []

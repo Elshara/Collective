@@ -16,7 +16,7 @@ return function (Wizard $wizard): Html {
     Wizard::$isAsking = true;
     $other = implode(' ', array_unique(array_diff_key($wizard->problems, $fields)));
     $shown = $wizard->action->can('shown') ? $wizard->action->shown($wizard->ideas, $wizard->given) : null;
-    return Html::section(['class' => ['wizard', $wizard->look['class'] ?? 'card'], 'data-does' => 'walk'],
+    return Html::section(['class' => ['wizard', $wizard->look['class'] ?? 'card'], 'data-does' => 'walk', 'data-title' => $wizard->title()],
         $shown && ! $shown->isEmpty() ? $shown : null,
         $other !== '' ? Html::p($other, ['class' => 'problem', 'role' => 'alert']) : null,
         $wizard->at === '' ? $wizard->sum($fields, $values) : $wizard->ask($fields[$wizard->at], $wizard->problems ? ($wizard->sent[$wizard->at] ?? $values[$wizard->at] ?? null) : ($values[$wizard->at] ?? null), $wizard->problems[$wizard->at] ?? ''));

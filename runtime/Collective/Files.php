@@ -211,6 +211,13 @@ final class Collective_Files {
      * @param string $path  e.g., /files/ab/abc.../photo.jpg
      */
     public static function serve(string $path): void {
+        if (preg_match('@^/files(/pulse/[0-9a-f]{32}\.txt)$@D', $path, $match) && is_file(self::root() . $match[1])) {
+            // Tells open pages that something is new (collective/Pulse), so it is always fetched anew
+            header('Content-Type: text/plain');
+            header('Cache-Control: no-store');
+            readfile(self::root() . $match[1]);
+            return;
+        }
         if (! preg_match('@^/files/([A-Za-z0-9_-]{2})/(\1[A-Za-z0-9_-]{18,62})/([^/]+)$@', $path, $match)) { self::notFound(); return; }
         $file = self::path($match[2], $match[3]);
         if (! is_file($file)) { self::notFound(); return; }

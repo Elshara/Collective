@@ -13,7 +13,7 @@ return function (Field $field, array $row): Html {
     $parts = [];
     $isEmpty = true;
     foreach ($field->fields($row) as $name => $one) {
-        if ($one->group || $one->isGroup || $one->type()->is('hidden') || $one->type()->is('yes') || count($parts) === 2) { continue; }
+        if ($one->folds() || $one->isGroup || $one->type()->is('hidden') || $one->type()->is('yes') || count($parts) === 2) { continue; }
         $value = $row[$name] ?? null;
         $text = is_scalar($value) && $value !== '' ? mb_strimwidth(trim(preg_replace('/\s+/u', ' ', $one->text($value))), 0, 60, '…') : '';
         $parts[] = Html::span($text, ['data-says' => $name]);

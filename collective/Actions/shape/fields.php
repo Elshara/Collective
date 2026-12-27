@@ -7,6 +7,15 @@ namespace Collective;
  *     $fields = Actions::get('shape')->part('fields');
  *     array_keys($fields([], []))  →  ['title', 'parts', 'display', 'sort', 'text', 'does', 'who', 'like']
  *     [isset($fields([], ['kind' => 'event'])['like']), $fields([], ['kind' => 'event'])['title']->default, array_keys($fields([], ['kind' => 'person']))]  →  [false, 'Event', ['parts', 'display', 'sort']]
+ *     array_diff(array_keys($fields([], ['kind' => 'event'])), array_keys($fields([], [])))  →  [7 => 'plural', 8 => 'icon', 9 => 'address', 10 => 'schema']
+ *
+ * What stands inside of other ideas, such as a comment, has no list of its own.
+ *
+ *     array_keys($fields([], ['kind' => 'comment']))  →  ['title', 'parts', 'plural', 'icon']
+ *
+ * What is not there is said so.
+ *
+ *     $fields([], ['kind' => 'nonsense'])  →  throws
  *
  * What has been written already is suggested.
  *
@@ -15,6 +24,7 @@ namespace Collective;
  */
 return function (array $ideas = [], array $values = []): array {
     $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : '');
+    if (! $kind && ($values['kind'] ?? '') !== '') { throw new Problem(t('There is no such format.'), '', 404); }
     [$parts, $has] = Kind::parts($kind);
     // What somebody has written or sent already says what it may hold
     $signs = Talk::signs(! $kind && is_string($values['words'] ?? null) ? $values['words'] : '');
@@ -39,5 +49,15 @@ return function (array $ideas = [], array $values = []): array {
         'who' => ['type' => 'choice', 'title' => 'Who can make one', 'ask' => 'Who can make one?', 'options' => ['member' => 'Every member', 'moderator' => 'Moderators', 'administrator' => 'Administrators'], 'default' => array_values(array_intersect(['member', 'moderator', 'administrator'], (array) ($kind?->who['publish'] ?? ['member'])))[0] ?? 'member', 'required' => true, 'question' => 'who'],
         'like' => ['type' => 'choice', 'title' => 'What it does', 'ask' => 'How does it work?', 'options' => array_filter($likes, static fn ($name) => Kinds::exists($name), ARRAY_FILTER_USE_KEY), 'default' => 'post', 'required' => true, 'question' => 'why'],
     ];
-    return Field::list($kind?->name === 'person' ? array_intersect_key($fields, ['parts' => 1, 'display' => 1, 'sort' => 1]) : array_diff_key($fields, $kind ? ['like' => 1] : []));
+    if ($kind) {
+        $asked = Field::asked('kind');
+        foreach (['plural', 'icon', 'address', 'schema'] as $name) { $fields[$name] = ['group' => 'More', 'order' => 200, 'default' => $name === 'plural' ? t((string) $kind->plural) : (string) $kind->$name] + $asked[$name]->facts; }
+        $fields['parts'] = ['group' => 'More'] + $fields['parts'];
+        unset($fields['like']);
+    }
+    if ($kind?->name === 'person') {
+        $fields['parts'] = ['title' => 'What people say about themselves', 'ask' => 'What do people say about themselves when they join?', 'help' => 'Each of these becomes a question. You can add questions of your own at any time.', 'without' => 'Only their name'] + $fields['parts'];
+        return Field::list(array_intersect_key($fields, ['parts' => 1, 'display' => 1, 'sort' => 1]));
+    }
+    return Field::list($kind?->group === 'inner' ? array_intersect_key($fields, ['title' => 1, 'parts' => 1, 'plural' => 1, 'icon' => 1]) : $fields);
 };

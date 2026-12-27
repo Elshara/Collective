@@ -15,6 +15,6 @@ return function (Wizard $wizard, array $sentences, array $fields, array $values)
         $value = $values[$part] ?? null;
         $isBlank = in_array($value, [null, '', []], true);
         $title = t((string) $fields[$part]->title);
-        return Html::a($isBlank ? '___' : Wizard::text($fields[$part], $value), ['href' => $wizard->address($part), 'data-walks' => 'on', 'class' => ['word', $isBlank ? 'is-blank' : ''], 'aria-label' => $isBlank ? t('fill in: {what}', ['what' => $title]) : null, 'title' => $title]);
+        return Html::a($isBlank ? '___' : Wizard::text($fields[$part], $value), ['href' => $wizard->address($part), 'data-walks' => 'on', 'autofocus' => $wizard->was === $part, 'class' => ['word', $isBlank ? 'is-blank' : ''], 'aria-label' => $isBlank ? t('fill in: {what}', ['what' => $title]) : null, 'title' => $title]);
     }, $parts = preg_split('/\{(\w+)\}/', (string) $text, -1, PREG_SPLIT_DELIM_CAPTURE), array_keys($parts))), array_values($sentences)));
 };

@@ -22,7 +22,7 @@ namespace Collective;
 return function (Outcome $outcome, bool $isSeen = false): array {
     $ways = [];
     $look = $outcome->made?->id ? $outcome->made : $outcome->see;
-    if ($look && ! $isSeen) { $ways[] = ['title' => t('Have a look'), 'address' => $look->url(), 'asks' => false]; }
+    if ($look && ! $isSeen) { $ways[] = ['title' => t('Have a look'), 'address' => $look->word()->can('goes') ? $look->word()->goes($look) : $look->url(), 'asks' => false]; }
     $action = $outcome->action;
     $done = $outcome->isGood() && count($outcome->done) === 1 ? Idea::get($outcome->done[0]) : null;
     // After something has been switched off, nothing follows

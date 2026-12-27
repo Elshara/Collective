@@ -11,6 +11,9 @@ return ['title' => 'Undo', 'said' => 'Taken back', 'icon' => 'undo', 'on' => 'no
         if (! $isDone) { throw new Problem(implode(' ', array_unique(array_slice($outcome->refused, 0, 3))) ?: t('This cannot be taken back any more.')); }
         if ($isAgain || ! $outcome->done) { $outcome->message = t($isAgain ? 'Done again.' : 'Taken back.'); } // settings are no ideas
         // Whoever looks at a page that is gone now is led to where it was
-        $here = (string) strtok(Page::back($_SERVER['HTTP_REFERER'] ?? '', ''), '?#');
+        $from = Page::back($_SERVER['HTTP_REFERER'] ?? '', '');
+        $here = (string) strtok($from, '?#');
+        $on = str_starts_with($here, '/do/') ? Actions::find(substr($here, 4)) : null;
+        if ($on?->can('gone')) { parse_str((string) parse_url($from, PHP_URL_QUERY), $given); $outcome->go = $on->gone($given) ?? $outcome->go; }
         foreach (Idea::many($outcome->done) as $idea) { if ($idea->state === 'deleted' && $here === $idea->url()) { $outcome->go = (Idea::get($idea->root) ?? Idea::get($idea->place))?->url() ?? '/' . $idea->word()->address; } }
     }];

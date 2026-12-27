@@ -269,7 +269,14 @@ foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
             }
             $fresh();
             $is = $values(Collective\Idea::get($id));
-            foreach ($was + $is as $key => $value) { if (($was[$key] ?? null) != ($is[$key] ?? null)) { $wrong($title, "only looking has changed “{$key}” from " . mb_strimwidth(json_encode($was[$key] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 160, '…') . ' to ' . mb_strimwidth(json_encode($is[$key] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 160, '…')); } }
+            foreach ($was + $is as $key => $value) {
+                if (($was[$key] ?? null) == ($is[$key] ?? null)) { continue; }
+                // What is the same at the beginning says nothing about what is different
+                [$one, $two] = array_map(static fn ($of) => json_encode($of[$key] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), [$was, $is]);
+                for ($same = 0; $same < min(strlen($one), strlen($two)) && $one[$same] === $two[$same]; $same++);
+                [$one, $two] = array_map(static fn ($text) => ($same > 60 ? '… ' : '') . mb_strimwidth(mb_strcut($text, max(0, $same - 60)), 0, 160, '…'), [$one, $two]);
+                $wrong($title, "only looking has changed “{$key}” from $one to $two");
+            }
         }
     } catch (Throwable $e) { $wrong($name, get_class($e) . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine()); }
 }
@@ -300,7 +307,8 @@ $cases = [
     'accept_invitation' => static fn () => ['emil', 0, [], parse_url(Collective\Invitation::make($people['ada'], $world['space']), PHP_URL_PATH)],
     'begin_second' => static fn () => ['cora', 0, ['code' => static fn (Visitor $visitor) => Collective\Second::code(preg_match('/[?&]secret=([A-Z2-7]+)/', $visitor->body, $match) ? $match[1] : '', time())], '/settings/second'],
     'change_email' => static fn () => ['ada', 0, ['email' => 'ada.lovelace@example.com']],
-    'change_kind' => static fn () => ['cora', 0, [], '/do/change_kind?kind=post'],
+    'shape_question' => static fn () => ['cora', 0, ['type' => 'number', 'ask' => 'How many are there?'], '/do/shape_question?kind=post'],
+    'drop_question' => static fn () => ['cora', 0, ['kind' => 'photo', 'question' => 'spot']],
     'check' => static fn () => ['ben', $one('quiz', ['title' => 'Plants', 'quiz' => [['question' => 'What is green?', 'answers' => ['*Moss', 'Milk']]]], 'ada'), []],
     'erase' => static fn () => ['ada', $one('post', ['title' => 'Thrown away', 'state' => 'deleted'], 'ada'), []],
     'forget_password' => static fn () => ['guest', 0, ['name' => 'ben']],

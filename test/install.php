@@ -180,7 +180,8 @@ part('one file', function () {
     $data = new PDO('sqlite:' . glob("$place->folder/private/data-*/network.sqlite")[0]);
     $data->exec('DELETE FROM ' . $data->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%setting'")->fetchColumn() . " WHERE name IN ('jobs.last_run', 'every.update')"); // as if some minutes had passed
     unset($data);
-    for ($n = 0; $n < 60 && ! str_contains($ada->request('GET', '/manage/news', null, null)->body, 'Slugs can sing.'); $n++) { usleep(250000); }
+    // A page that was on its way while the files came can show the new list, and say the old version once
+    for ($n = 0; $n < 60 && (! str_contains($ada->request('GET', '/manage/news', null, null)->body, 'Slugs can sing.') || ($ada->headers['x-version'] ?? '') === $before); $n++) { usleep(250000); }
     is(str_contains($ada->body, 'Slugs can sing.'), true, 'the new version comes by itself');
     is([strlen($before), ($ada->headers['x-version'] ?? '') !== $before, str_contains($ada->body, 'data-version="' . ($ada->headers['x-version'] ?? '-') . '"')], [8, true, true], 'and says so to the pages that are still open');
     for ($n = 0; $n < 60 && ! str_contains($ada->request('GET', '/notices', null, null)->body, 'Slugs can sing.'); $n++) { usleep(250000); } // a moment later

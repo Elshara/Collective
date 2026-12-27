@@ -171,6 +171,7 @@ Conditions decide which ideas a list shows, when an automation goes on and which
 
 * `all(array $conditions, callable $value): bool` Returns whether all conditions are met.
 * `meets(array $condition, callable $value): bool` Returns whether one condition is met.
+* `renamed(array $conditions, string $from, ?string $to): array` Returns conditions in which a field has another name, or without those that ask for it if it is gone.
 * `within(array $conditions, string $prefix): array` Writes conditions for the browser: with the names that the controls have in the form, which are longer in a row.
 * `written(array $conditions, array $fields): array` Returns conditions the way the program keeps them.
 
@@ -231,18 +232,25 @@ Ideas written into a file: to keep them, to read them elsewhere, or to move to a
 A field of a kind of ideas or of a form
 
 * `all(string $kind): array` Returns the fields of a kind of ideas in their order: name => Field.
+* `answers(string $current = '', bool $isInside = false): array` Returns what the question about the kind of answer offers, for the facts of a field: every kind of answer in a few words, its icon, what it is good for, and which of them are rare.
 * `applies(Field $field, array $values): bool` Returns whether a field is needed at all, given what has been filled in elsewhere.
 * `asked(string $kind): array` Returns the fields of a kind that people fill in: without calculated ones, and without those that belong to actions, such as "pinned".
 * `askedIn(string $kind, ?Idea $place = null): array` Returns the fields of a kind that people fill in, adapted to where the idea is to be: in a space, nobody can be chosen whom the space keeps out; what is put into another idea is seen by those who see that, if nobody chooses.
+* `begun(string $type, string $ask = '', array $names = []): array` Begins a question that asks for a kind of answer, with the words that come ready with it or with one's own.
 * `brief(string $kind): array` Returns the names of the fields that lists show besides the title: those with the fact "brief".
 * `explained(Field $field): string` Explains a question in one line, for help texts: what it asks, what can be answered, and what counts without an answer.
+* `folds(Field $field): string` Returns the heading under which a question is folded away, or nothing if it stands with the others.
+* `found(array $rows, string $path): ?array` Finds a question in a list of them by its name in the program.
 * `id(string $name): string` Returns the ID that a control has in a page.
 * `list(array $facts): array` Makes fields of facts, in their order.
 * `merge(array $fields, array $others, bool $remembers = false): array` Adds fields to others.
 * `name(string $title, string $type = 'line', ?callable $isFree = null): string` Makes the name under which the program keeps a field, of the title that somebody has given it.
+* `placed(array $rows, string $path, ?array $row, ?string $after = null): array` Puts a question into a list of them: a new one, or one that says something else now, at its place or behind another one ('' is the first place).
+* `reworded(array $was, array $titles): array` Returns the answers from which people can choose, name => title, after somebody has changed the list: an answer that is only written a little differently now stays the same answer, so that what has been chosen so far is not lost.
 * `row(Field $field, mixed $value = null, string $problem = '', ?string $name = null, bool $isOff = false): Html` Returns a field for a form: its name, a hint, the control and what is wrong with it.
 * `taken(string $name, ?string $type = null): bool` Returns whether a name means something already, so that no field of somebody's own can have it: otherwise a field called "person" could change who has written something.
 * `ticks(Field $field, array $options, array $chosen, string $name, bool $isMany, bool $isRequired = false): Html` Shows answers as boxes to tick, or as buttons of which one can be chosen.
+* `turned(Field $from, Field $to, mixed $value): mixed` Returns an answer in the form of another kind of answer, or nothing if it does not fit: an owner has changed what a question asks for.
 * `types(string $current = 'line', bool $isInside = false): array` Returns the types from which people choose when they make a field: group => [name => title].
 * `used(Field $field, int $most = 100): array` Returns the values that have been entered in a field so far, the most frequent first: value => value.
 * `visible(Field $field, Idea $idea, ?Person $person = null): bool` Returns whether a person may see what is in a field of an idea.
@@ -609,15 +617,21 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 
 * `about(Word $kind, int $most = 70): string` Says in a few words what a format is: what its maker has written about it, or else what it holds.
 * `amount(array $tally): string` Says how much there is of each kind, as tally.php counts it.
+* `answered(string $kind): array` Returns the questions of a format that somebody has answered already, by their names.
 * `asIdea(string $name): array` Describes a kind that comes with the program as if somebody had made it, so that an administrator can change it with the same form: its words, and all its fields, also those that have been left out.
-* `base(string $name): array` Returns the fields that a kind has without the changes of the owner, as people fill them in: name => Field.
+* `asks(Idea $idea, array $rows): Idea` Lets a format ask what the list says.
+* `base(string $name, string $like = ''): array` Returns the fields that a format has without the changes of the owner, as people fill them in: name => Field.
 * `blank(): array` Puts all ready-made formats back on the shelf, except for those of which there is something already.
 * `button(Word $kind, ?Idea $place = null): Html` Makes the button for something new of a kind, in a place or on the page of the person.
 * `holds(Word $kind, bool $isPointedTo = false): array` Returns the names of the kinds that ideas of a kind can hold: those for which it is made ("holds", where * means everything), those that are made for it ("places"), and those that can be attached to everything ("attaches").
 * `isOn(Word $kind): bool` Returns whether a kind of content is switched on.
+* `keepApart(Idea $kind, array $rows): array` Keeps answers of different kinds apart: a question whose kind of answer has changed gets another name in the program, and so does a new one that is called like one that was taken away.
 * `library(): array` Returns the ready-made formats that are not in use here: name => Word.
+* `numbers(array $rows): array` Returns the names of the answers with which something can be calculated.
+* `own(Word $kind, Person $person): Idea` Returns the idea in which an owner keeps what is different about a format.
 * `parts(?Word $kind): array` Returns everything that a format can hold besides its name: [options, chosen].
 * `plural(string $title): string` Guesses the name of several from the name of one, as English does it.
+* `questions(Word $kind, string $in = ''): Html` Shows what a format asks, one question after the other, each leading to everything that is set about it; then what can be said besides, and the way to one more question.
 * `shelves(array $kinds = []): array` Returns the kinds in which other ideas can be put together, and that can be attached to everything: name => Word.
 * `take(Word $kind, ?Person $person = null): bool` Takes a ready-made format from the shelf, if somebody may do that.
 * `tick(Word $kind): ?Field` Returns the field that says of the ideas of a kind whether they are done, or null.
@@ -731,7 +745,9 @@ The network as a whole: its numbers, what is to be done, and whether the server 
 * `found(array $input): Person` Starts a new network: its name, and the account of the owner.
 * `indexKey(): string` Returns the key with which search engines recognise messages from this network.
 * `isPublic(?string $host = null): bool` Returns whether the network has a real address, unlike one that is being tried out on somebody's own computer.
+* `next(array $look = []): ?Wizard` Returns the wizard with which building a network goes on: what has not been decided about it yet, then its first format.
 * `numbers(): array` Returns the most important numbers of the network: name => [title, number, how many new ones in seven days, address, icon].
+* `open(?Person $person = null, array $look = []): array` Returns what has not been decided yet about a network: what it is, and what people are asked who join it.
 * `privacy(): string` Suggests a text about privacy: what this program does with what people enter.
 * `renew(): array` Does what a network has to catch up on after a new version has come, each thing once.
 * `sitemap(): string` Lists the parts of the sitemap.
@@ -824,6 +840,7 @@ Somebody who uses the network, or somebody from another network.
 * `isGuest(Person $person): bool` Returns whether somebody is not signed in.
 * `keepers(Idea $idea): array` Returns the numbers of the people who look after an idea: the guides of its space, or the moderators of the network.
 * `may(Person $person, string $action, Idea|string|null $about = null): bool` Returns whether a person may do something, with an idea, with a kind of ideas or in general.
+* `missing(Person $person): array` Returns the questions about people that have to be answered here, and that somebody has not answered yet: name => Field.
 * `of(string $account): ?Person` Returns the person who belongs to an account.
 * `pass(Person $person, string $for): string` Returns a key with which another program may read what this person sees, for example a feed reader or a calendar, which cannot sign in.
 * `passed(string $key, string $for): ?Person` Returns the person whose key this is, or null; see Person/pass.php.
@@ -1121,6 +1138,7 @@ Times and dates.
 * `period(int $seconds): ?string` Writes how long something takes in the way that programs read it.
 * `read(string $text, ?int $now = null): ?int` Returns the time that somebody has entered, or null if it is not one.
 * `show(int $time, ?int $now = null): Html` Shows a time in words; the exact time appears when somebody points at it, and programs can read it.
+* `unit(string $word): ?int` Returns how many seconds a unit of time has, as people write it, or nothing if it is none.
 * `zone(): DateTimeZone` Returns the time zone for showing times: that of the current person, or that of the network.
 
 ### Tool
@@ -1253,15 +1271,15 @@ What can be done: publish, edit, move, follow, buy ...
 a file · `add_person` Add a person · `appoint` Give a task in the space · `appoint_member` Give somebody a task ·
 `approve` Approve · `arrange` Change the order · `attach` Attach something · `attend` Answer the invitation ·
 `begin_import` Take over · `begin_second` Switch on the second step · `bell` Tell me about news · `block` Block ·
-`build` Build · `carry` Go on · `change` Change a field · `change_email` Change the e-mail address · `change_kind`
-Change a kind of content · `change_password` Change the password · `check` Check my answers · `choose` Keep ·
-`collect` Add to … · `come_in` Come in · `configure` Settings · `convert` Turn into something else · `copy` Copy
-· `cowrite` Write together · `decline` Do not suggest again · `delete` Delete · `delete_account` Delete my account
-· `edit` Edit · `embed_anything` Show any website inside a text · `empty_log` Empty the list of errors ·
-`empty_shelf` Begin with a blank slate · `end_second` Switch off the second step · `enter_code` Enter the code ·
-`erase` Delete for good · `export` Take along · `feature` Recommend · `fill` Post in it · `fill_in` Fill in ·
-`finish` I have finished this · `follow` Follow · `forget_password` New password · `forget_view` Take it away ·
-`give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce yourself ·
+`build` Build · `carry` Go on · `change` Change a field · `change_email` Change the e-mail address ·
+`change_password` Change the password · `check` Check my answers · `choose` Keep · `collect` Add to … ·
+`come_in` Come in · `configure` Settings · `convert` Turn into something else · `copy` Copy · `cowrite` Write
+together · `decline` Do not suggest again · `delete` Delete · `delete_account` Delete my account · `drop_question`
+Take a question away · `edit` Edit · `embed_anything` Show any website inside a text · `empty_log` Empty the list
+of errors · `empty_shelf` Begin with a blank slate · `end_second` Switch off the second step · `enter_code` Enter
+the code · `erase` Delete for good · `export` Take along · `feature` Recommend · `fill` Post in it · `fill_in`
+Fill in · `finish` I have finished this · `follow` Follow · `forget_password` New password · `forget_view` Take it
+away · `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce yourself ·
 `invite` Invite · `invite_friends` Invite others · `join` Join · `keep_template` Keep as a template · `leave`
 Leave · `like` Like · `lock` Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge ·
 `move` Move · `mute` Mute · `new_password` Choose a new password · `only` Only some of them · `pause` Pause ·
@@ -1272,13 +1290,13 @@ Change the role · `run_programs` Put own programs into a text · `save` Save ·
 · `see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail`
 Settings for e-mail · `set_own_look` Change the look · `set_rules` Decide who may do what · `set_space_rules`
 Permissions in the space · `set_view` This list · `set_ways` Menu · `settle` Nothing is wrong · `several` Several
-at once · `shape` Build a format · `shape_me` You · `shape_network` The network · `share` Share · `share_to`
-Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else · `sign_up`
-Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation · `suspend`
-Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out ·
-`test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo` Undo · `undo_import` Take
-it back · `update` Get the newest version · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write`
-Write a message · `write_message` Send
+at once · `shape` Build a format · `shape_me` You · `shape_network` The network · `shape_question` Build a
+question · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others`
+Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a new topic ·
+`start_chat` New conversation · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key`
+Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try
+it out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify` Verify · `vote`
+Vote · `work_now` Do the work now · `write` Write a message · `write_message` Send
 
 ### Channels
 
@@ -1340,7 +1358,7 @@ Where a network can keep its data.
 Forms in which a list can be shown.
 
 `agenda` Agenda · `board` Board · `calendar` Calendar · `cards` Cards · `cloud` Cloud · `feed` Feed · `gallery`
-Pictures · `index` Index · `list` List · `people` People · `playlist` Playlist · `slideshow` Slides · `steps`
+Pictures · `index` Index · `list` List · `people` Portraits · `playlist` Playlist · `slideshow` Slides · `steps`
 Steps to tick off · `stories` Stories · `table` Table · `talk` Conversation · `tiles` Small tiles · `timeline`
 Timeline · `tree` Tree · `voices` Voices
 
@@ -1387,21 +1405,21 @@ long word may be broken · `xmp` Example as it was typed
 
 Types of fields.
 
-`allowances` Who may interact · `audience` Audience · `blocks` Parts of a page · `choice` Choice · `choices`
-Several choices · `code` Program code · `colour` Colour · `conditions` Conditions · `country` Country ·
-`currency` Currency · `date` Date · `display` Way of showing · `done` Done or not · `duration` Duration · `email`
-E-mail address · `embed` From another website · `emoji` Emoji · `fields` Fields · `file` File · `files` Files ·
-`formula` Calculated value · `group` Group of fields · `hearing` What somebody hears about · `hidden` Hidden value
-· `icon` Icon · `idea` Another idea · `ideas` Several ideas · `kinds` Kinds of content · `language` Language ·
-`line` Line of text · `lines` List of lines · `measure` Order · `moment` Date and time · `money` Price · `name`
-Address · `number` Number · `pairs` Names and values · `password` Password · `people` People · `person` Person ·
-`phone` Telephone number · `pick` Choice, all answers visible · `picture` Picture · `pictures` Pictures · `place`
-Space, album or folder · `plain` Text without formatting · `rating` Stars · `rich` Formatted text · `roles` Roles
-· `rows` List with several fields · `said` What has been filled in · `secret` Secret · `sentence` Sentence with
-blanks · `slider` Slider · `sound` Recording · `span` From – to · `spot` Location · `steps` Steps ·
-`structure` Structured value · `tags` Tags · `theme` Look · `time` Time of day · `tools` Tools of the editor ·
-`trigger` Trigger · `video` Video · `view` List · `web` Web address · `weights` What counts how much · `yes` Yes
-or no · `zone` Time zone
+`allowances` Who may interact · `answers` Answers to choose from · `audience` Audience · `blocks` Parts of a page
+· `choice` Choice · `choices` Several choices · `code` Program code · `colour` Colour · `conditions` Conditions
+· `country` Country · `currency` Currency · `date` Date · `display` Way of showing · `done` Done or not ·
+`duration` Duration · `email` E-mail address · `embed` From another website · `emoji` Emoji · `fields` Fields ·
+`file` File · `files` Files · `formula` Calculated value · `group` Group of fields · `hearing` What somebody hears
+about · `hidden` Hidden value · `icon` Icon · `idea` Another idea · `ideas` Several ideas · `kinds` Kinds of
+content · `language` Language · `line` Line of text · `lines` List of lines · `measure` Order · `moment` Date and
+time · `money` Price · `name` Address · `number` Number · `pairs` Names and values · `password` Password ·
+`people` People · `person` Person · `phone` Telephone number · `pick` Choice, all answers visible · `picture`
+Picture · `pictures` Pictures · `place` Space, album or folder · `plain` Text without formatting · `rating` Stars
+· `rich` Formatted text · `roles` Roles · `rows` List with several fields · `said` What has been filled in ·
+`secret` Secret · `sentence` Sentence with blanks · `slider` Slider · `sound` Recording · `span` From – to ·
+`spot` Location · `steps` Steps · `structure` Structured value · `tags` Tags · `theme` Look · `time` Time of day
+· `tools` Tools of the editor · `trigger` Trigger · `video` Video · `view` List · `web` Web address · `weights`
+What counts how much · `yes` Yes or no · `zone` Time zone
 
 ### Formats
 
@@ -1432,8 +1450,8 @@ Work for the background.
 e-mail a day with what is new · `due` Reminds people of what they want to do · `expire` Ends what was only for a
 while · `happened` What follows from something that has happened · `indexnow` Tells search engines about new pages
 · `pulse` Regular work · `repeat` Moves repeating events on to their next date · `soon` Reminds people of events ·
-`undo` Taking back what was done with many ideas · `update` Looks for a new version of the program · `work` Imports,
-exports and other long work
+`turn` Takes over answers into another form · `undo` Taking back what was done with many ideas · `update` Looks for
+a new version of the program · `work` Imports, exports and other long work
 
 ### Kinds
 

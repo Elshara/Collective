@@ -9,13 +9,16 @@
  * that somebody has made could have the same name, and one would overwrite the other. For the same reason no field may have
  * the name of something that is counted.
  *
+ * Which words in an address does an action take? With "part", a page is told that it stands in a dialog; an action that took it would
+ * never get what somebody has chosen.
+ *
  *     php test/needs.php           says what is wrong
  *     php test/needs.php --all     lists every function and class that needs a part of PHP, with the files that use it
  */
 define('NF_APP_BASE', dirname(__DIR__));
 require NF_APP_BASE . '/runtime/bootstrap.php';
 require NF_APP_BASE . '/collective/start.php';
-use Collective\{Checkups, Databases, Idea, Kinds, Person};
+use Collective\{Actions, Checkups, Databases, Idea, Kinds, Person};
 
 // These belong to PHP itself
 $always = ['core', 'standard', 'date', 'pcre', 'spl', 'json', 'hash', 'random', 'reflection', 'session', 'pdo'];
@@ -69,4 +72,6 @@ $free = array_filter(array_diff_key($free, $kept), static fn ($name) => $name[0]
 foreach ($free as $name => $files) { echo "“{$name}” is written into ideas, but not reserved in Idea::INNER: ", implode(', ', array_keys($files)), "\n"; }
 foreach ($counted as $name) { echo "“{$name}” is a field with the name of something that is counted\n"; }
 echo count($found), " parts of PHP are used, $problems of them without a check. $names names are written into ideas, ", count($free), " of them not reserved\n";
-exit($problems || $free || $counted ? 1 : 0);
+$taken = array_filter(Actions::all(), static fn ($action) => array_intersect(['part', '_form'], [...(array) $action->takes, ...array_keys(is_array($action->facts['fields'] ?? null) ? $action->facts['fields'] : [])]));
+foreach ($taken as $action) { echo "“{$action->name}” takes something that is called “part”\n"; }
+exit($problems || $free || $counted || $taken ? 1 : 0);

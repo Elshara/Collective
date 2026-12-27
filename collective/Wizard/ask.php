@@ -48,7 +48,7 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
                 $ways ? null : Html::button($isLast ? $wizard->finish()['title'] : ($wizard->keeps && $n === false ? t('Keep it') : t('Next')), ['class' => 'main-button']),
                 $back !== '' ? Html::a(t('Previous'), ['href' => $back, 'class' => 'button', 'data-walks' => $n || $n === false || $wizard->keeps ? 'on' : 'back']) : null,
                 ! $field->required && ! $field->needs && ! $field->isNeeded && ! $type->is('yes') && ! $isFree && ($isThere || $n !== false) ? Html::button(t((string) ($field->without ?? ($isThere ? 'Take it away' : 'Leave it out'))), ['name' => '_empty', 'value' => '1', 'class' => 'plain', 'formnovalidate' => true]) : null,
-                $action->later ? Html::a(t('Not now'), ['href' => $action->later, 'class' => 'button plain']) : null,
+                ($later = $action->can('later') ? $action->later() : (string) $action->later) !== '' ? Html::a(t('Not now'), ['href' => $later, 'class' => 'button plain']) : null,
                 array_map(static fn ($other) => Html::a(t('{what} instead', ['what' => t((string) $fields[$other]->title)]), ['href' => $wizard->address($other), 'class' => 'button plain', 'data-walks' => 'on']), array_values($instead))),
             $isLast ? $wizard->besides(array_diff_key($fields, $wizard->steps(), array_diff_key($wizard->given, $wizard->sent)), $values) : null, $wizard->look['more'] ?? null);
     } finally { Field::$form = $around; }

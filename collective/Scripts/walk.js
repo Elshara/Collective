@@ -10,17 +10,28 @@ let isListening = false;
 
 export default function walk(wizard) {
   const dialog = wizard.closest('dialog');
+  const step = address => new URL(address, location.href).searchParams.get('step') ?? '';
+  const at = wizard.dataset.at ?? step(location.href); // the question that is there now
   const show = (html, address) => {
     const next = make('div', {});
     next.innerHTML = html;
     const part = next.querySelector('.wizard');
     if (!part) return false;
     part.className = wizard.className;
+    part.dataset.at = address ? step(address) : '';
+    // What it is about may have another name now
+    const [was, is] = [wizard.dataset.title, part.dataset.title];
+    if (was && is && was !== is) {
+      for (const one of (dialog ?? document).querySelectorAll('h1, h2')) if (one.textContent.trim() === was) one.textContent = is;
+      if (!dialog) document.title = document.title.replace(was, () => is);
+    }
     wizard.replaceWith(part);
     wake(part);
-    // The first thing that can be answered; where buttons are the answers, the question itself is read first
+    // The first thing that can be answered; where buttons are the answers, the question itself is read first. Back among the values,
+    // it goes on where it was
     const heading = part.querySelector('.ask-title');
-    const first = part.querySelector('[autofocus], .field :is(input:not([type=hidden], [hidden]), textarea, select)') ?? heading ?? part.querySelector('a, button');
+    const first = part.querySelector('[autofocus], .field :is(input:not([type=hidden], [hidden]), textarea, select)') ?? heading
+      ?? (at && [...part.querySelectorAll('a[data-walks]')].find(one => step(one.href) === at) || part.querySelector('a, button'));
     if (first === heading && heading) heading.tabIndex = -1;
     first?.focus({ preventScroll: true });
     if (part.getBoundingClientRect().top < 0) part.scrollIntoView({ block: 'nearest' });
@@ -35,6 +46,8 @@ export default function walk(wizard) {
     const { next, address, message, ways, renews } = event.detail;
     if (!show(next, address)) return;
     if (message) tell(message, { ways, of: 'walk' });
+    // What was said about the step before does not stand above it any more: "Undo" there would mean something else than here
+    if (message && !dialog) document.querySelector('main [data-does=said]')?.remove();
     // What lies behind the dialog is shown as it is now as soon as the dialog is closed
     if (dialog && message) dialog.addEventListener('close', () => (renews ? location.reload() : refresh()), { once: true });
     else if (renews && message) refresh();

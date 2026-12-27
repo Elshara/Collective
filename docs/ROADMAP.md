@@ -1171,14 +1171,15 @@ part by part, and templates of it (66, 62) · every page in the conversation, wi
 four questions, and formats of one's own (66) · new networks as a blank slate, and sentences with blanks for the
 network, oneself, the profiles and the formats (66, 62) · the API with keys, and "The same in a terminal or a program"
 (61) · one question at a time for everything, one form per page, for visitors as well; nothing ready-made any more, in
-networks that exist either (66)
+networks that exist either (66) · the questions of a format and of the profiles, built one by one (66, 62)
 
 **1. Everything is built value by value** (66)
 
-1. The questions of a format, one by one: how it is asked, what kind of answer, which answers there are to choose from,
-   whether it is needed, its place in the order, only if another one is answered in a certain way; a new one, and one
-   taken away. The same for the questions about people and about joining (62)
-2. What an action does, built in the same way: which button, on what, who may press it, what it changes, what it says (62)
+1. What an action does, built like the questions of a format: which button, on what, who may press it, what it asks, what
+   it changes, what it says (62)
+2. "Customize" begins with what one is looking at: this format, this page, this list. "Begin again from nothing" for an
+   owner who only wanted to try. Answers to questions that are gone disappear after 30 days, like everything deleted,
+   and stand in one's own copy until then
 3. An assistant in the row at the top, beside messages and notices, with one's own key: it writes in the conversation,
    fills in blanks, and drafts formats (28)
 4. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;

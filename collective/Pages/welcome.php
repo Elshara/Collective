@@ -6,10 +6,11 @@ return ['title' => 'Welcome', 'frame' => 'alone', 'who' => ['member'], 'show' =>
     $page->isIndexed = false;
     $person = Person::current();
     $step = (int) ($page->query['step'] ?? 1);
-    if ($step < 2) {
+    // Only what whoever builds the network wants to know
+    if ($step < 2 && Actions::get('introduce')->fields([], [])) {
         $page->title = t('A little about you');
         $tags = is_string($page->query['tags'] ?? null) ? ['tags' => Text::tags($page->query['tags']) ?: [mb_substr($page->query['tags'], 0, 60)]] : [];
-        return Html::join([Html::p(t('So that the others know who is there. All of it is up to you, and you can change it at any time.')), Action::form(Actions::get('introduce'), [], $tags)]);
+        return Html::join([Html::p(t('So that the others know who is there. You can change all of it at any time.')), Action::form(Actions::get('introduce'), [], $tags)]);
     }
     foreach ([2 => ['Spaces for you', static fn () => Suggest::spaces($person, 9)], 3 => ['People you may like', static fn () => Suggest::people($person, 12)]] as $n => [$title, $suggest]) {
         if ($n < $step || ! ($found = $suggest())) { continue; }

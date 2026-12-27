@@ -125,6 +125,10 @@ $ask = static function (Place $place): void {
     $olivia->open($file['url'] . '?width=200');
     is(getimagesizefromstring($olivia->body)[0], 200, 'another size is made on request');
 
+    // The tiny file by which open pages notice that something is new
+    $beats = $olivia->open('/')->find('//*[@data-beat]/@data-beat');
+    is([count($beats) > 0, preg_match('/^[0-9a-f]+$/D', $olivia->open("/files/pulse/{$beats[0]->value}.txt")->body)], [true, 1], 'pages notice that something is new');
+
     // A video: the browser sends a picture of it along, and says how long it is
     $send = static function (string $bytes) use ($olivia): string { $olivia->request('POST', '/xn/upload?upload=&offset=0&total=' . strlen($bytes), $bytes, 200, ['Content-Type: application/octet-stream']); return $olivia->json()['upload']; };
     $olivia->post('/do/add_file', ['upload' => $send("\0\0\0\x18ftypisom\0\0\0\0isommp42 A film"), 'name' => 'Sowing.mp4', 'picture' => $send($olivia->open($file['url'] . '?width=400')->body), 'seconds' => '75.4', 'width' => '1920', 'height' => '1080'], 200, ['Accept: application/json']);

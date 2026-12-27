@@ -16,12 +16,18 @@ namespace Collective;
  *     Action::fits(Actions::get('attend'), $made, ben())  →  true
  *     [$make([])->problems, $make(['title' => 'Other'], ben())->isGood()]  →  [['title' => 'This name is taken already.'], false]
  *
- * The same sentences change it afterwards, and everything that came with the program, profiles as well.
+ * The same sentences change it afterwards, one value at a time, and everything that came with the program, profiles as well.
  *
- *     $make(['kind' => 'tasting', 'title' => 'Tasting', 'parts' => ['text', 'new_lines'], 'display' => 'table', 'does' => ['reacts'], 'who' => 'moderator'])->isGood()  →  true
- *     [Kinds::get('tasting')->display, Kinds::get('tasting')->talk, Kinds::get('tasting')->who['publish'], isset(Field::asked('tasting')['web']), isset(Field::asked('tasting')['lines'])]  →  ['table', false, ['moderator'], false, true]
+ *     $change = static fn ($values) => Action::run('shape', null, $values + ['kind' => 'tasting'], olivia())->isGood();
+ *     $change(['parts' => ['text', 'new_lines'], 'display' => 'table', 'does' => ['reacts'], 'who' => 'moderator'])  →  true
+ *     [Kinds::get('tasting')->display, Kinds::get('tasting')->talk, Kinds::get('tasting')->who['publish'], isset(Field::asked('tasting')['web']), array_filter(Field::asked('tasting'), static fn ($field) => $field->type()->name === 'lines') !== []]  →  ['table', false, ['moderator'], false, true]
+ *     [$change(['title' => 'Wine tasting']), Kinds::get('tasting')->title, Kinds::get('tasting')->plural, Kinds::get('tasting')->display]  →  [true, 'Wine tasting', 'Wine tastings', 'table']
+ *     [$change(['plural' => 'Evenings with wine', 'address' => 'evenings']), $change(['title' => 'Evening']), Kinds::get('tasting')->plural, Kinds::get('tasting')->address]  →  [true, true, 'Evenings with wine', 'evenings']
  *     Action::run('shape', null, ['_form' => '1', 'kind' => 'person', 'parts' => ['avatar', 'text', 'city'], 'display' => 'cards', 'sort' => 'newest'], olivia())->isGood()  →  true
  *     [isset(Field::asked('person')['city']), isset(Field::asked('person')['birthday']), Kinds::get('person')->display]  →  [true, false, 'cards']
+ *     [$change(['kind' => 'person', 'parts' => ['text', 'city', 'web']]), $change(['kind' => 'person', 'sort' => 'newest'])]  →  [true, true]
+ *     array_keys(array_filter(Field::asked('person'), static fn ($field) => $field->isAsked))  →  ['text', 'city', 'web']
+ *     [$change(['kind' => 'comment', 'title' => 'Answer']), Kinds::get('comment')->plural]  →  [true, 'Answers']
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
     $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : '');
@@ -39,53 +45,69 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $address = Text::slug(Kind::plural($title));
         $there = Page::find("/$address");
         $idea->address = $there && $there->word->name !== 'any' && ! in_array($there->rest[0] ?? '', array_keys(Kind::library()), true) ? $address . '-' . bin2hex(random_bytes(2)) : $address;
-        // It holds what has been chosen, and nothing else; each of these is a question to whoever adds one
-        $rows = $idea->like === 'post' ? [['name' => 'title', 'title' => t('Name'), 'ask' => t('What is it called?'), 'required' => true, 'type' => 'line', 'group' => '', 'order' => 1]] : [];
-        $has = Field::all($idea->like);
-        $done = [];
-        // They are asked in the order in which they stand in the list
+        // It holds what has been chosen, and nothing else; each of these is a question to whoever adds one. What it is like brings along what
+        // it needs. They are asked in the order in which they stand in the list, and what every idea has comes last
         $at = static fn (string $part): int => 10 + (int) array_search($part, (array) $values['parts'], true);
-        foreach (array_diff_key($has, ['title' => 0, 'tags' => 0, 'audience' => 0, 'place' => 0, 'language' => 0]) as $id => $field) {
-            if ($field->computed || $field->inner || $field->auto || $field->required || $field->when) { continue; }
+        $usual = array_flip(['tags', 'audience', 'place', 'language']);
+        [$rows, $done, $has] = [[], [], Kind::base('', $idea->like)];
+        foreach ($has as $id => $field) {
             $part = $id === 'text' ? 'text' : 'new_' . $field->type()->name;
-            if (in_array($part, (array) $values['parts'], true)) { if (! isset($done[$part])) { $rows[] = ['name' => $id, 'group' => '', 'isAsked' => true, 'order' => $at($part)] + ($id === 'text' && $idea->like === 'post' ? ['title' => t('Text'), 'ask' => t('What do you want to say about it?')] : []); } $done[$part] = true; }
-            elseif ($id === 'text' || $idea->like === 'post') { $rows[] = ['name' => $id, 'off' => true]; }
+            $row = ['name' => $id, 'base' => true, 'order' => isset($usual[$id]) ? 99 : ($field->required || $id === 'title' ? 1 : 98)];
+            if ($id === 'title' && $idea->like === 'post') { $row = ['title' => t('Name'), 'ask' => t('What is it called?'), 'required' => true, 'group' => ''] + $row; }
+            elseif (! isset($usual[$id]) && $id !== 'title' && ! $field->required && ! $field->when) {
+                $isChosen = in_array($part, (array) $values['parts'], true) && ! isset($done[$part]);
+                if ($isChosen) { $done[$part] = true; $row = ['order' => $at($part), 'group' => '', 'isAsked' => true] + ($id === 'text' && $idea->like === 'post' ? ['title' => t('Text'), 'ask' => t('What do you want to say about it?')] : []) + $row; }
+                elseif ($id === 'text' || $idea->like === 'post') { $row['off'] = true; }
+            }
+            $rows[] = $row;
         }
     } else {
-        $idea = Idea::get((int) ($kind->facts['idea'] ?? 0)) ?? Idea::called('kind', $kind->name) ?? Idea::make('kind', ['name' => $kind->name], $person);
         $has = [];
         [$known] = Kind::parts($kind);
-        $rows = array_values(array_filter(array_map(static function ($row) use ($known, $values) {
-            if (! isset($known[$row['name']])) { return $row; } // not asked here: it stays as it is
-            if (in_array($row['name'], (array) ($values['parts'] ?? []), true)) { return array_diff_key($row, ['off' => 0]); }
-            return empty($row['base']) ? null : ['off' => true] + $row;
-        }, Kind::asIdea($kind->name)['fields'])));
+        $rows = Kind::asIdea($kind->name)['fields'];
+        // What is wanted from now on is asked. The first time, that is everything that people say about themselves
+        $isFirst = $kind->name === 'person' && ! Idea::called('kind', 'person');
+        if (in_array('parts', $outcome->said, true)) {
+            $rows = array_values(array_filter(array_map(static function ($row) use ($known, $values, $isFirst) {
+                if (! isset($known[$row['name']])) { return $row; } // not asked here: it stays as it is
+                if (in_array($row['name'], (array) ($values['parts'] ?? []), true)) { return ($isFirst || ! empty($row['off']) ? ['isAsked' => true] : []) + array_diff_key($row, ['off' => 0]); }
+                return empty($row['base']) ? null : ['off' => true] + $row;
+            }, $rows)));
+        }
+        $idea = Kind::own($kind, $person);
     }
-    // What is to be added
-    $types = ['picture' => ['picture', 'Picture', 'Which picture belongs to it?'], 'files' => ['files', 'Pictures and files', 'Which pictures and files belong to it?'], 'span' => ['time', 'When?', 'When is it?'], 'spot' => ['spot', 'Where?', 'Where is it?'], 'web' => ['web', 'Link', 'Which link belongs to it?'],
-        'money' => ['price', 'Price', 'What does it cost?'], 'number' => ['number', 'Number', 'Which number belongs to it?'], 'lines' => ['lines', 'List', 'What is on the list?'], 'person' => ['whom', 'Who?', 'Who is it about?'], 'yes' => ['yes', 'Yes or no', 'Yes or no?']];
+    // What is to be added, with the question that comes ready with it
     foreach ((array) ($values['parts'] ?? []) as $part) {
         $type = str_starts_with((string) $part, 'new_') ? substr($part, 4) : '';
-        if (isset($types[$type]) && ! isset($done[$part]) && ! isset($has[$types[$type][0]])) { $rows[] = ['name' => $types[$type][0], 'type' => $type, 'title' => t($types[$type][1]), 'ask' => t($types[$type][2]), 'isAsked' => true] + ($isNew ? ['order' => $at($part)] : []) + ($type === 'files' ? ['many' => true] : []); }
+        if (! Fields::exists($type) || isset($done[$part]) || isset($has[(string) (Fields::get($type)->facts['usual'] ?? '')])) { continue; }
+        $row = Field::begun($type, '', [...array_column($rows, 'name'), ...array_keys($has)]);
+        $rows = $isNew ? [...$rows, $row + ['order' => $at($part)]] : Field::placed($rows, $row['name'] ?? '', $row);
     }
-    if ($isNew) { usort($rows, static fn ($a, $b) => ($a['order'] ?? 99) <=> ($b['order'] ?? 99)); }
-    [$read] = Form::read(['fields' => Field::asked('kind')['fields']], ['fields' => $rows], ['fields' => $rows]);
-    $idea->fields = $isNew ? $rows : $read['fields'];
-    $idea->display = (string) $values['display'];
-    $idea->sort = (string) $values['sort'];
+    if ($isNew) { usort($rows, static fn ($a, $b) => $a['order'] <=> $b['order']); }
+    Kind::asks($idea, $isNew ? array_map(static fn ($row) => array_diff_key($row, ['order' => 0]), $rows) : $rows);
+    foreach (['display', 'sort'] as $name) { if (isset($values[$name])) { $idea->$name = (string) $values[$name]; } }
     if (isset($values['title'])) {
-        if ($isNew || t((string) $kind->title) !== $title) { $idea->title = $title; $idea->plural = Kind::plural($title); }
+        if ($isNew || t((string) $kind->title) !== $title) {
+            // Several of them are called as they follow from one, unless somebody has said it differently
+            if ($isNew || (string) $kind->plural === Kind::plural((string) $kind->title) || $idea->plural === Kind::plural($idea->title)) { $idea->plural = Kind::plural($title); }
+            $idea->title = $title;
+        }
+    }
+    if (isset($values['who'])) {
         $idea->text = (string) ($values['text'] ?? '');
         $does = (array) ($values['does'] ?? []);
         $idea->talk = in_array('talk', $does, true);
         $idea->reacts = in_array('reacts', $does, true);
         $idea->who = ['publish' => [(string) $values['who']]] + (array) ($kind->who ?? []);
     }
-    if ($idea->title === '') { $idea->title = (string) $kind->title; $idea->plural = (string) $kind->plural; }
-    $idea->state = 'public';
+    // What is rare is kept only if it is different now
+    foreach ($isNew ? [] : ['plural', 'icon', 'address', 'schema'] as $name) {
+        $is = $name === 'plural' ? t((string) $kind->plural) : (string) $kind->$name;
+        if (array_key_exists($name, $values) && (string) $values[$name] !== $is) { $idea->$name = (string) $values[$name]; }
+    }
     $idea->save();
     Words::forget();
-    if (! $isNew) { $outcome->go = '/' . Kinds::get($kind->name)->address; $outcome->message = t('Kept.'); return $idea; }
+    if (! $isNew) { $outcome->go = "/do/shape?kind=$kind->name"; $outcome->message = t('Kept.'); return $idea; }
     $draft = Talk::begin(Kinds::get($idea->name), trim((string) ($values['words'] ?? '')), null, null, array_filter(explode(',', (string) ($values['sent'] ?? ''))));
     $outcome->message = t('“{name}” is there. You are making the first one.', ['name' => $title]);
     $outcome->go = "/say?draft=$draft->id";

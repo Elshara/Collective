@@ -4,6 +4,31 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **You build the questions one by one.** Open a format under "Customize": below its sentences stands a numbered list of
+  everything that is asked of whoever adds one. "One more question" wants to know what kind of answer you are looking for
+  and how the question sounds, and it is asked from then on. Press a question to change it: how it is asked, what kind of
+  answer it wants, which answers there are to choose from, whether it has to be answered, where it stands, and whether it
+  comes only after a certain answer to another one. Each value counts at once. "See how it is asked" shows it as others
+  will see it, and a question can be taken away.
+* **A question can hold others:** "Which tools do you need?" with "What is it?" and "How many of them?" for each.
+* **Profiles are built in the same way.** "What do people say about themselves when they join?" What you choose there
+  becomes the questions for whoever joins, in your order, and nothing else is asked. You can add questions of your own.
+* **What has to be answered is asked of everybody,** those who were here before as well: the next time they come, the
+  conversation asks for it.
+* The home page of an owner goes on where building has stopped: first the network, then the profiles, then what people
+  can add. In a network that is in use, it says how many questions are still open.
+* **Answers stay when a question changes.** If it wants another kind of answer, what people have said is taken over as
+  far as it fits, and the old answers are kept in case you change your mind. An answer to choose from can be corrected,
+  "Smal" into "Small", and whoever has chosen it has chosen the corrected one.
+* **A hole is closed.** If an owner turned a question for a few words into one for formatted text, what people had
+  answered before was shown as if it had been checked as formatted text. Somebody could have hidden a script in it. Now
+  every answer that is taken over is read and cleaned like one that has just been written.
+* "How long" understands "3 weeks", "90 days" and "2 years" as well as "1:30" and "45 minutes".
+* "Undo" leads back to where you were building, also when the question on the screen is the one that has gone.
+* What has to be answered never stands under "More options", and the same question cannot be asked twice.
+* The list of formats begins with what is in use here, then comes what you have taken away. Everything ready-made is
+  folded. Whoever takes a format away is led back to "Customize", with "Undo" beside the message.
+* Pages notice new messages and notices by themselves on servers without rewrite rules as well.
 * **One question at a time, for everything.** Joining, signing in, View, Add, Manage, Customize, settings, editing,
   permissions, taking your things along: all of it works like a setup wizard now. One question is on the screen, you
   answer it, "Next" keeps your answer and brings the next one. Without an answer it does not go on; what may be left out

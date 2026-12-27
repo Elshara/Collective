@@ -31,7 +31,9 @@ return function (Page $page, Word $action, array $ids, array $values, ?Wizard $w
     $back = $given !== '' && ! $outcome->go ? $given : ($outcome->go ?? Page::back($_SERVER['HTTP_REFERER'] ?? '', ''));
     // What has just been deleted has no page any more
     if ($first && in_array($first->state, ['deleted', 'hidden'], true) && ! Person::current()->may('restore', $first)) { $back = '/'; }
-    if ($back === '' || ! $outcome->go && str_starts_with($back, '/do')) { $back = $first && $first->state !== 'deleted' ? $first->url() : '/'; }
+    // A form that has been sent is not shown again. Where each value counts at once, it is a page like others
+    $of = ! $outcome->go && preg_match('~^/do/(\w+)~', $back, $match) ? Actions::find($match[1]) : null;
+    if ($back === '' || ! $outcome->go && str_starts_with($back, '/do') && ! $of?->keeps && ! $of?->can('keeps')) { $back = $first && $first->state !== 'deleted' ? $first->url() : '/'; }
     if (! $outcome->isGood() && ! $outcome->done) { $page->status = $outcome->problems ? 422 : (Person::current()->id ? 403 : 401); }
     if ($page->wantsData()) {
         $parts = Action::parts($outcome);

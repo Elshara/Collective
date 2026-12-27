@@ -14,7 +14,7 @@ return function (Wizard $wizard, array $fields, array $values, array $problems =
         $isThere = ! in_array($values[$field->name] ?? null, [null, '', [], false], true);
         return Html::li(Html::button([Icon::show($isThere ? 'check' : 'plus'), t((string) ($field->title ?? $field->name)), $isThere ? [': ', Wizard::text($field, $values[$field->name])] : null], ['name' => '_then', 'value' => $field->name, 'class' => 'plain', 'formnovalidate' => true]));
     };
-    $some = array_filter($fields, static fn ($field) => ! $field->group);
+    $some = array_filter($fields, static fn ($field) => ! $field->folds());
     $rare = array_diff_key($fields, $some);
     if (count($some) > 4) { [$some, $rare] = [array_slice($some, 0, 3, true), array_slice($some, 3, null, true) + $rare]; }
     return array_filter([

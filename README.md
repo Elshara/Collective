@@ -39,6 +39,9 @@ There are two editions in this repository:
   do only what they were made for
 * **A blank slate:** a new network has nothing ready-made in it. You make it value by value: what people can add, what
   it holds, how it is shown, what can be done with it. Everybody else, visitors too, sees exactly what you have built
+* **You build the questions:** a format is a list of questions that you write yourself, one by one: how each is asked,
+  which of more than 40 kinds of answers it wants, whether it is needed, and after which answer it comes. Profiles are
+  built the same way
 * **One question at a time:** everything works like a setup wizard, from joining to the last setting. An answer is kept
   before the next question comes, "Previous" goes back, and at the end every value can still be changed
 * **Every page in one conversation:** no menus, but one field and four buttons, View, Add, Manage and Customize
@@ -57,8 +60,8 @@ There are two editions in this repository:
 
 ### Now
 
+* What a button does, built like the questions of a format: on what, for whom, what it asks and what it changes
 * An assistant in the row at the top, and connections to other places, made by filling in blanks
-* The same for programs: an API made from the same description as the pages and the commands
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form
 
@@ -132,18 +135,16 @@ server, e-mail, https, new versions, safe copies, moving, and getting back in.
 Every function has examples in its comment, and these examples are the tests. They run with each change that is saved
 here, for each version of PHP and on both databases:
 
-    php test/words.php               all examples of the new edition
-    php test/words.php Text Idea     only those of some folders
-    php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
-    php test/rights.php              builds networks by chance and compares every list with every single permission
-    php test/listen.php              goes through all pages and reads them the way a screen reader does
-    php test/needs.php               whether each part of PHP that is used has a check that names it
-    php test/install.php             installs the package in every way, moves it, repairs it, and uses it
-    php test/servers.php             asks Apache, nginx, Caddy, lighttpd, PHP and the container the same questions
-    php build/docs.php --check       whether the documents still say what the program says
-    php test/forms.php               answers every question there is, one after the other, and looks whether everything arrives
-    php test/runtime/run.php         the foundation
-    node test/editor.js              the editor, in a real browser (needs Playwright)
+php test/words.php               all examples of the new edition php test/words.php Text Idea     only those of some
+folders php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
+php test/rights.php              builds networks by chance and compares every list with every single permission php
+test/listen.php              goes through all pages and reads them the way a screen reader does php test/needs.php
+whether each part of PHP that is used has a check that names it php test/install.php             installs the package in
+every way, moves it, repairs it, and uses it php test/servers.php             asks Apache, nginx, Caddy, lighttpd, PHP
+and the container the same questions php build/docs.php --check       whether the documents still say what the program
+says php test/forms.php               answers every question there is, one after the other, and looks whether everything
+arrives php test/runtime/run.php         the foundation node test/editor.js              the editor, in a real browser
+(needs Playwright)
 
 ## Licence
 

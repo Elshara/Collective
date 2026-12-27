@@ -14,7 +14,7 @@ namespace Collective;
  *     $photo = Idea::make('kind', ['name' => 'photo', 'title' => 'Photo', 'plural' => 'Photos', 'fields' => Kind::asIdea('photo')['fields']], olivia());
  *     $photo->fields = [['title' => 'The picture'] + $photo->fields[0], ['off' => true] + $photo->fields[1]] + $photo->fields;
  *     $photo->save();
- *     [$photo->address, array_slice($photo->fields, 0, 3)]  →  [null, [['name' => 'image', 'base' => true, 'title' => 'The picture'], ['name' => 'title', 'base' => true, 'off' => true], ['name' => 'text', 'base' => true]]]
+ *     [$photo->address, array_slice($photo->fields, 0, 3)]  →  [null, [['name' => 'image', 'base' => true, 'title' => 'The picture', 'ask' => 'Which photo is it?'], ['name' => 'title', 'base' => true, 'off' => true], ['name' => 'text', 'base' => true]]]
  *     $product = Idea::make('kind', ['name' => 'product', 'title' => 'Product', 'plural' => 'Products', 'fields' => [['name' => 'deal', 'base' => true], ['name' => 'size', 'title' => 'Size', 'when' => [['deal', 'is', 'For sale']]]]], olivia())->save();
  *     $product->fields[1]['when']  →  [['deal', 'is', 'sell']]
  */
@@ -25,7 +25,7 @@ return function (Idea $kind): void {
         $kind->address = $address;
     }
     if (! $kind->fields) { return; }
-    $base = Kind::base((string) $kind->name);
+    $base = Kind::base((string) $kind->name, (string) $kind->like);
     $rows = [];
     foreach ((array) $kind->fields as $row) {
         if (empty($row['base'])) { $rows[] = $row; continue; }
@@ -37,8 +37,11 @@ return function (Idea $kind): void {
             $usual = $of->facts[$fact] ?? ($fact === 'help' ? $of->help : null);
             if ($row[$fact] != $usual && $row[$fact] !== t((string) $usual) && ! ($row[$fact] === '' && $fact === 'title')) { $facts[$fact] = $row[$fact]; }
         }
+        // With another name, the question that comes with the old one is not asked by itself: whoever wants it says so
+        if (isset($facts['title']) && ($row['ask'] ?? '') !== '') { $facts['ask'] = $row['ask']; }
         $rows[] = ['name' => $row['name'], 'base' => true] + $facts;
     }
+    $rows = Kind::keepApart($kind, $rows);
     $fields = $base + Field::list(array_column($rows, null, 'name'));
     foreach ($rows as $n => $row) { if (! empty($row['when'])) { $rows[$n]['when'] = Condition::written($row['when'], $fields); } }
     $kind->fields = $rows;

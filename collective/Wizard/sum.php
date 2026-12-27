@@ -21,7 +21,9 @@ return function (Wizard $wizard, array $fields, array $values): Html {
         $sentences ? $wizard->told($sentences, $fields, $values) : null, $said,
         $finish ? Html::form(['method' => 'post', 'action' => $finish['to'], 'data-does' => 'act', 'class' => 'ask-done'], array_map(static fn ($name, $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => (string) $value]), array_keys($finish['sends']), $finish['sends']), $wizard->seal(),
             Html::div(['class' => 'buttons'], Html::button($finish['title'], ['class' => $wizard->action->isDangerous ? 'main-button bad-button' : 'main-button']), $previous)) : null,
-        $more, ! $finish && $previous ? Html::div(['class' => 'buttons'], $previous) : null,
+        $wizard->action->can('below') ? $wizard->action->below($wizard->ideas, $wizard->sent + $wizard->given) : null,
+        $more, $wizard->action->can('besides') ? $wizard->action->besides($wizard->ideas, $wizard->sent + $wizard->given) : null,
+        ! $finish && $previous ? Html::div(['class' => 'buttons'], $previous) : null,
         $finish && ! empty($finish['besides']) ? Talk::besides($finish['besides']) : null,
         $wizard->look['more'] ?? null,
     ]);

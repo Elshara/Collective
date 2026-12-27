@@ -91,6 +91,10 @@ has to be remembered stands in the project, so that the conversation can be shor
 * A new icon: name it in the program, then `python3 build/icons.py`.
 * PHP notices changed files within two seconds: wait after `start.sh`.
 * In tests, `$visitor->answers(['title' => 'Tea'])` walks through a wizard, whatever it asks first.
+* `part` and `_form` are taken in every address. A preparing line of an example (`;`, `{`, `}`) must have no comment
+  behind it. Each test begins with an empty data base, and with no work waiting.
+* The questions of a format are changed only through `Kind::asks()`; answers of another kind get another name by
+  themselves (`Kind::keepApart()`), so ask for the name again afterwards.
 * A list with conditions belongs into `View`; its line and its questions come from `View::line()`, `set_view`, `only`.
 * A page that is still open runs with old scripts after an update (`Scripts/renew.js` looks after that). What a script
   keeps in the browser has to say from which version it is.

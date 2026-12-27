@@ -17,3 +17,7 @@ body:has(.wizard .ask) .talk-field { display: none; }
 /* How a list is shown, in one line above it */
 .list-line { margin-block-end: var(--gap); color: var(--soft); } .list-line > p { margin: 0; line-height: 2.2; } .this-list { padding-block-start: 1rem; border-block-start: 1px solid var(--line); } .this-list .group-title { margin-block-start: 0; }
 .hero + .wizard { margin-block-end: .4rem; } .beside-door + .view { margin-block-start: 2.2rem; }
+/* What a format asks, one question after the other */
+.asked { margin-block-start: 1.5rem; padding-block-start: 1.2rem; border-block-start: 1px solid var(--line); } .asked > h2 { margin: 0 0 .5rem; font-size: 1.12rem; }
+.asked-ones { margin: 0 0 .9rem; padding-inline-start: 1.6rem; } .asked-ones > li { padding-block: .28rem; } .asked-ones a { display: inline-block; padding-block: .15rem; font-weight: 600; } ul.asked-ones { list-style: none; padding: 0; }
+.asked + form { margin-block-start: .6rem; }
