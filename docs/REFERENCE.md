@@ -978,6 +978,7 @@ A place that belongs to several people: a group, a class, a club, a forum.
 * `header(Space $space, Page $page): Html` Shows the top of a space: pictures, name, what it is about, a button for joining, and tabs.
 * `led(int $id, Person $person): Space` Returns the space with the given number if the person looks after it.
 * `limit(Space $space): string` Returns who can see at most what is in a space
+* `narrow(Space $space): int` Sees to it that nothing in a space is shown to more people than the space allows, however deep it is.
 * `pinned(Space $space): Html` Shows what has been pinned in a space, above everything else.
 * `roleOf(Space $space, Person $person): ?string` Returns the role of a person in a space: host, guide, insider, another one that the space has, or null.
 * `shows(Space $space, Person $person): bool` Returns whether a person may see what is in a space, and not only that it exists.

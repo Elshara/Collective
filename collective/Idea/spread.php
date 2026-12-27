@@ -25,19 +25,7 @@ return function (Idea $idea): int {
     $level = [$idea->id => $idea->row()];
     $count = 0;
     // A space that shows less than before: that concerns everything for which somebody has chosen more, however deep it is
-    if ($idea instanceof Space && ($limit = $idea->limit()) !== 'everyone') {
-        $wide = $limit === 'place' ? ['everyone', 'members', 'followers', 'friends'] : ['everyone'];
-        $ids = array_map('intval', Db::column('SELECT id FROM {idea} WHERE around = ? AND gate = 0 AND kind <> ? AND audience IN (' . Db::marks($wide) . ')', [$idea->id, $idea->kind, ...$wide]));
-        if (Step::$open) { foreach (Idea::many(array_slice($ids, 0, Step::MOST + 1)) as $one) { Step::changes($one); } } // what they have chosen comes back as well
-        foreach (array_chunk($ids, 500) as $part) {
-            $marks = Db::marks($part);
-            array_push($part, ...$part);
-            $all = Db::column("SELECT id FROM {idea} WHERE id IN ($marks) OR gate IN ($marks)", $part);
-            Db::exec("UPDATE {idea} SET audience = ? WHERE id IN ($marks) OR gate IN ($marks)", [$limit, ...$part]);
-            foreach ($all as $id) { if ($known = Idea::known((int) $id)) { $gate = $known->gate; $known->audience = $limit; $known->gate = $gate; } }
-            $count += count($all);
-        }
-    }
+    if ($idea instanceof Space) { $count += Space::narrow($idea); }
     for ($depth = 0; $level && $depth < 50; $depth++) {
         $next = $alike = [];
         foreach (array_chunk(array_keys($level), 300) as $ids) {
@@ -59,6 +47,8 @@ return function (Idea $idea): int {
             foreach (array_chunk($ids, 500) as $part) { Db::exec('UPDATE {idea} SET ' . implode(', ', array_map(static fn ($name) => "$name = ?", array_keys($changed))) . ' WHERE id IN (' . Db::marks($part) . ')', [...array_values($changed), ...$part]); }
             foreach ($ids as $id) { if ($known = Idea::known($id)) { foreach (array_intersect_key($next[$id], ['place' => 0, 'around' => 0, 'circle' => 0, 'audience' => 0, 'gate' => 0, 'state' => 0]) as $name => $value) { $known->$name = $value; } } }
         }
+        // A space in it may show less now, too
+        foreach ($next as $id => $row) { if (Kinds::find($row['kind'])?->class === 'Space' && ($space = Idea::get($id)) instanceof Space) { $count += Space::narrow($space); } }
         $count += count($next);
         $level = $next;
     }
