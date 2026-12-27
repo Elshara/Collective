@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Introduce yourself', 'button' => 'Go on', 'said' => 'Kept', 'icon' => 'user', 'group' => 'account', 'on' => 'nothing', 'who' => ['member'], 'inner' => true, 'silent' => true,
+return ['title' => 'Introduce yourself', 'inPerson' => true, 'button' => 'Go on', 'said' => 'Kept', 'icon' => 'user', 'group' => 'account', 'on' => 'nothing', 'who' => ['member'], 'inner' => true, 'silent' => true,
     'fields' => static function (array $ideas, array $values): array {
         $fields = array_intersect_key(Field::asked('person'), array_flip(['avatar', 'text', 'tags', 'city']));
         $popular = Suggest::tags(16, 365);

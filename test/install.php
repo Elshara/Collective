@@ -104,6 +104,37 @@ part('terminal', function () {
     is($place->errors(), '', 'nothing has gone wrong');
 });
 
+part('commands', function () {
+    $place = new Place();
+    [$code, $said] = $place->run(['collective.php', 'posts']);
+    is([$code, trim($said)], [1, 'There is no network yet. Enter: php install.php'], 'without a network, a command says what to do');
+    $place->run(['install.php', '--name=Garden Friends', '--owner=Ada Lovelace', '--email=ada@example.com', '--password=violets and roses', '--url', $place->url]);
+    [$code, $said] = $place->run(['collective.php']);
+    is([$code, str_contains($said, 'You are Ada Lovelace'), str_contains($said, 'help actions')], [0, true, true], 'without anything behind it, it explains itself');
+    [$code, $said] = $place->run(['collective.php', 'post', 'The roses are out', '--tags=roses', 'as', 'json']);
+    $made = json_decode($said, true);
+    is([$code, $made['ok'] ?? null, str_starts_with($made['address'] ?? '', "$place->url/posts/")], [0, true, true], 'something new is posted');
+    file_put_contents("$place->folder.txt", "First line\n\nSecond line");
+    [$code, $said] = $place->run(['collective.php', 'file', 'A file', "--file=$place->folder.txt", 'as', 'numbers']);
+    is($code, 0, "a file of this computer is taken over: $said");
+    $number = trim($said);
+    unlink("$place->folder.txt");
+    $place->serve();
+    $guest = new Visitor('Guest', $place->url);
+    $guest->open("/posts/$made[made]")->sees('The roses are out');
+    is(preg_match('~/files/[^"]+\.txt~', $guest->open("/documents/$number")->body, $file), 1, 'the file is on its page');
+    is($guest->open($file[0] ?? '/')->body, "First line\n\nSecond line", 'and can be had there');
+    [$code, $said] = $place->run(['collective.php', 'posts', '--tags=roses']);
+    is([$code, str_contains($said, "$made[made]  The roses are out")], [0, true], 'a list shows it with its number');
+    is($place->run(['collective.php', 'like', (string) $made['made'], '--colour=red'])[0], 1, 'a slip is noticed');
+    [$code, $said] = $place->run(['collective.php', 'delete', (string) $made['made']]);
+    is([$code, trim($said)], [1, 'Delete it? Add --yes if you are sure.'], 'nothing is deleted without a yes');
+    is([$place->run(['collective.php', 'delete', (string) $made['made'], '--yes'])[0], $place->run(['collective.php', 'undo'])[0]], [0, 0], 'it goes, and comes back');
+    $guest->open("/posts/$made[made]")->sees('The roses are out');
+    is($guest->request('GET', '/collective.php', null, null)->status, 404, 'from outside, nobody can give commands');
+    is($place->errors(), '', 'nothing has gone wrong');
+});
+
 part('unattended', function () {
     $place = new Place(['COLLECTIVE_NAME' => 'Garden Friends', 'COLLECTIVE_OWNER' => 'Ada Lovelace', 'COLLECTIVE_EMAIL' => 'ada@example.com', 'COLLECTIVE_PASSWORD' => 'violets and roses', 'COLLECTIVE_LOOK' => 'moss']);
     $place->serve();

@@ -118,6 +118,21 @@ final class Collective_Front {
 
     // Postponed work -------------------------------------------------------------------------------
 
+    /** Does what is said in a terminal, see collective.php. Returns 0 if it has worked. */
+    public static function terminal(array $arguments): int {
+        if (PHP_SAPI !== 'cli') { http_response_code(404); return 1; }
+        require_once NF_APP_BASE . '/collective/start.php';
+        Collective\Terminal::belong();
+        $_SERVER['REMOTE_ADDR'] = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        if (Collective_Config::installed()) {
+            Collective_Request::prepare();
+            self::upgrade();
+        }
+        $code = Collective\Terminal::start($arguments);
+        if (Collective_Config::installed()) { Collective_Jobs::afterCommand(); }
+        return $code;
+    }
+
     /** Answers a request for cron.php. */
     public static function cron(): void {
         if (! Collective_Config::installed()) {

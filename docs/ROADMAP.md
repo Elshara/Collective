@@ -138,7 +138,7 @@ Whatever can be done, can be done in three ways, with the same names, the same r
 | Way | Example |
 |---|---|
 | **On the page** | the button "Publish", a form, a sentence with blanks, a menu, the mouse, the keyboard |
-| **In a terminal** | `php collective.php publish --kind=post --text="Hello"`; without the values it asks for them one by one, as the installation does already |
+| **In a terminal** ✅ | `php collective.php post "Hello"`; what is missing is asked, one question at a time, or in a conversation with the whole network |
 | **By a program** | `POST /api/do/publish` with a key that its owner has made, and that can do only what it was made for |
 
 None of them is written for a feature. An action, a list, a page and a setting are described once, and all three ways
@@ -1118,38 +1118,38 @@ Each line is one piece that can be finished, tested and saved in one go. The fir
 list, words of the language and corrections come along with every piece.
 
 **Done:** every page read as a screen reader reads it · a fresh installation in one short form, without creating a data
-base · albums, folders, projects and collections for everything · steps to tick off · "Undo" for everything
+base · albums, folders, projects and collections for everything · steps to tick off · "Undo" for everything · the
+terminal: every action, list, page and setting as a command (61)
 
 **1. One description, three ways**
 
-1. The terminal: every action, list and setting as a command (61)
-2. The API: the same with keys, and "Copy as …" on the page (61)
-3. What hangs on it: deleting something with contents, with a choice for each part (58)
-4. What one can do with something and what not, and who has decided it (59)
+1. The API: the same with keys, and "Copy as …" on the page (61)
+2. What hangs on it: deleting something with contents, with a choice for each part (58)
+3. What one can do with something and what not, and who has decided it (59)
 
 **2. The older parts move in** (65)
 
-5. The base, first half: data base, settings, texts, requests
-6. The base, second half: files, pictures, mail, work in the background
-7. The edition of 2008: the list of what it could do, and what is missing
-8. What is missing, as templates; then the question whether its folders can go
+4. The base, first half: data base, settings, texts, requests
+5. The base, second half: files, pictures, mail, work in the background
+6. The edition of 2008: the list of what it could do, and what is missing
+7. What is missing, as templates; then the question whether its folders can go
 
 **3. Everything is a template** (32, 62)
 
-9. Parts and areas: a page is a list of parts, and every existing feature is one
-10. The editor for pages: add, move, nest, set, by mouse, by keyboard and as a form
-11. How something appears and goes on (63), for every view
-12. Configurations put aside, used in many places, changed in one
-13. One picker for every way in and out (60)
-14. "How is this made?", and a guide for every template, one sentence at a time (33)
-15. Names and texts that everybody can change, in every language (46)
+8. Parts and areas: a page is a list of parts, and every existing feature is one
+9. The editor for pages: add, move, nest, set, by mouse, by keyboard and as a form
+10. How something appears and goes on (63), for every view
+11. Configurations put aside, used in many places, changed in one
+12. One picker for every way in and out (60)
+13. "How is this made?", and a guide for every template, one sentence at a time (33)
+14. Names and texts that everybody can change, in every language (46)
 
 **4. It acts by itself, and with others**
 
-16. Automations, own buttons, webhooks (22)
-17. Connected accounts: feeds and the fediverse first, then the others (23)
-18. An assistant at every step, with one's own key (28)
-19. The queue that one can see (36); only what is used is there (64)
+15. Automations, own buttons, webhooks (22)
+16. Connected accounts: feeds and the fediverse first, then the others (23)
+17. An assistant at every step, with one's own key (28)
+18. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

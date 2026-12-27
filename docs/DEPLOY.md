@@ -14,6 +14,7 @@ on the screen. So the guide and the program always say the same.
 * [A web server of your own](#a-web-server-of-your-own)
 * [In a container](#in-a-container)
 * [In a terminal, or without anybody watching](#in-a-terminal-or-without-anybody-watching)
+* [Doing things in a terminal](#doing-things-in-a-terminal)
 * [Work that is due regularly](#work-that-is-due-regularly)
 * [E-mail](#e-mail)
 * [Https](#https)
@@ -364,15 +365,15 @@ What can stand behind it:
   --owner       Your name.
   --email       Your e-mail address.
   --password    A new password. Without it, one is made up and shown once.
-  --look        Colours. Usually garden.
-  --data        Where is the data kept? One of these: file, mysql.
+  --look        Colours. One of these: garden, harbor, sky, berry, clay, paper, ink, lavender, sunrise, moss, midnight, arcade. Usually garden.
+  --data        Where is the data kept? One of these: file, mysql. Usually file.
   --database    Name of the database.
   --user        User name of the database.
   --secret      Password of the database.
   --host        Address of the database server. Usually localhost.
   --prefix      How the names of the tables begin. Usually co_.
-  --language    Language. Usually en.
-  --time-zone   Time zone. Usually UTC.
+  --language    Language. One of these: en, ar, bg, bn, ca, cs, cy, da, de, el, eo, es, et, eu, fa, fi, fr, ga, gl, he, hi, hr, hu, hy, id, is, it, ja, ka, ko, lt, lv, mk, ms, nl, no, pl … Usually en.
+  --time-zone   Time zone. One of these: Africa/Abidjan, Africa/Accra, Africa/Addis_Ababa, Africa/Algiers, Africa/Asmara, Africa/Bamako, Africa/Bangui, Africa/Banjul, Africa/Bissau … Usually UTC.
   --url         Address of the website.
   --cron        This server wakes the network every five minutes.
 
@@ -386,6 +387,49 @@ Later, “php install.php repair” helps if the network has moved, if nobody ca
 On hosts that hand over everything in variables, the network sets itself up with the first visit. It needs at least
 `COLLECTIVE_NAME`, `COLLECTIVE_OWNER`, `COLLECTIVE_EMAIL`, `COLLECTIVE_PASSWORD` and `COLLECTIVE_URL`. If one of them is
 missing, the page with the questions shows the others already filled in.
+
+## Doing things in a terminal
+
+Hosts with a terminal, often called "SSH" or "Terminal" in their panel, have a second way to do everything. In the
+folder of the network:
+
+    php collective.php help
+
+<!-- made: commands -->
+
+```
+See something
+  posts  a list; “help lists” names all of them
+  posts --tags=roses --sort=popular  filtered and sorted
+  17  one idea, by its number, its address, or its title in quotation marks
+  /manage/system  any page of the network, as a text
+
+Do something
+  post "The roses are out"  something new: post, article, event, photo …
+  like 17  something with an idea; “help actions” names everything
+  tag 17 18 --add=roses  with several at once
+  undo  takes back what was done last
+
+More
+  as ada like 17  as somebody else
+  posts as csv  in another form: numbers, archive, atom, book, csv, folders, geojson, html, ics, json, json_feed, kml, markdown, opml, rss, text, vcf, wordpress, workbook
+  posts as numbers | php collective.php tag - --add=roses  “-” takes what the command before has found
+  help event  every question of something
+
+Without anything behind it, it asks what you want to do.
+```
+
+<!-- /made -->
+
+What is missing is asked, one question at a time: `php collective.php event` asks for a name and for the time. The
+commands are given as the owner of the network, with all rights; `as ada` in front does it as somebody else, with
+theirs. They stand in the history like everything that is done on a page, and "undo" takes them back.
+
+Files of the server can be used as answers: `--file=/home/ada/rose.jpg`. A hyphen stands for what the command before has
+found or written: `php collective.php posts --words=roses as numbers | php collective.php tag - --add=roses`.
+
+In a script, where nobody can be asked, a command ends with 0 if it has worked, and otherwise with 1 and the reason. `as
+json` gives the answer to programs. In a container: `docker compose exec network php collective.php help`.
 
 ## Work that is due regularly
 

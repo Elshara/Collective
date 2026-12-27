@@ -265,6 +265,29 @@ is: "It has been closed by those who look after it. Only they can open it again.
 **What is counted** (answers, reactions, views …, see `Idea::COUNTS`) is written by `$idea->recount()` alone. Saving an
 idea leaves it out: two people can do something at the same moment, and nobody writes an old number over a new one.
 
+## The same in a terminal, and for programs
+
+`php collective.php` reads words as a `Command`: as whom, what, with which ideas, with which answers, in which form.
+Nothing has to be written for it. The first word is found among what exists already (`Command::means()`): an action, the
+address of a list, a kind of which something new is to be made, a page, or an idea. The questions are the fields of the
+action, the choices are those of the list, the messages are those of the page. `Command::run()` does it and returns the
+answer, `Command::told()` says it to people, `Command::written()` gives it to programs in any format that can be
+exported.
+
+`Terminal::answer()` adds what only a person at a terminal needs: it asks for what is missing (`Command::missing()`),
+asks again what was wrong, wants a yes where the page does, and takes files of the computer. `Terminal::talk()` is the
+conversation. The installation asks its questions with the same functions.
+
+Two facts of an action are only for this:
+
+| Fact | What it says |
+|---|---|
+| `inPerson` | only the person can do it, on the page: signing in, changing the password. Commands and programs are told where |
+| `meant` | what counts if nobody has said it: `configure --description=…` is about all settings, not only about those of one page |
+
+`test/words/Command/help.php` goes through every action, list, kind and page. If something new cannot be explained or
+shown in a terminal, the test fails.
+
 ## What a host can do
 
 A network has to run on hosts that nobody has seen before. So nothing takes a part of PHP, a database or a web server for

@@ -146,6 +146,7 @@ $ask = static function (Place $place): void {
     }
     is([$guest->open('/nothing/here', 404)->status, str_contains($guest->text(), 'Garden Friends')], [404, true], 'an unknown address is answered by the network');
     is(preg_match('/EXECUTED/', $guest->request('GET', '/files/evil.php.jpg', null, null)->body), 0, 'nothing is executed because of the middle of its name');
+    is($guest->request('GET', '/collective.php', null, null)->status, 404, 'from outside, nobody can give commands');
     is($guest->request('GET', '/cron.php', null, null)->status < 500, true, 'the file for the schedule answers');
     is($guest->open('/install.php')->status, 200, 'the installation says that there is a network');
 

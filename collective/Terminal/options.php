@@ -4,9 +4,9 @@ namespace Collective;
 /**
  * Reads what stands behind a command: "--name=Roses", "--name Roses", or only "--cron".
  *
- *     Install::options(['--name=Garden Friends', '--time-zone', 'UTC', '--cron'], ['name', 'time_zone', 'cron'])  →  ['name' => 'Garden Friends', 'time_zone' => 'UTC', 'cron' => null]
- *     Install::options(['name'], ['name'])  →  throws
- *     Install::options(['--colour'], ['name'])  →  throws
+ *     Terminal::options(['--name=Garden Friends', '--time-zone', 'UTC', '--cron'], ['name', 'time_zone', 'cron'])  →  ['name' => 'Garden Friends', 'time_zone' => 'UTC', 'cron' => null]
+ *     Terminal::options(['name'], ['name'])  →  throws
+ *     Terminal::options(['--colour'], ['name'])  →  throws
  */
 return function (array $arguments, array $names): array {
     $sent = [];

@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Date', 'icon' => 'calendar', 'order' => 30, 'number' => true, 'filter' => true, 'group_of' => 'Time'];
+return ['title' => 'Date', 'example' => '2030-05-01', 'icon' => 'calendar', 'order' => 30, 'number' => true, 'filter' => true, 'group_of' => 'Time'];

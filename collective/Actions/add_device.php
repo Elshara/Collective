@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** The browser has allowed notices: from now on, they are sent to this device. */
-return ['title' => 'Tell me on this device', 'said' => 'This device tells you what is new', 'icon' => 'smartphone', 'group' => 'account', 'on' => 'nothing', 'who' => ['member'], 'inner' => true, 'silent' => true, 'takes' => ['endpoint', 'p256dh', 'auth'], 'limit' => [20, 3600],
+return ['title' => 'Tell me on this device', 'inPerson' => true, 'said' => 'This device tells you what is new', 'icon' => 'smartphone', 'group' => 'account', 'on' => 'nothing', 'who' => ['member'], 'inner' => true, 'silent' => true, 'takes' => ['endpoint', 'p256dh', 'auth'], 'limit' => [20, 3600],
     'do' => static function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
         $session = \Collective_Session::current();
         $endpoint = (string) (is_string($values['endpoint'] ?? null) ? $values['endpoint'] : '');

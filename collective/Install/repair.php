@@ -16,7 +16,7 @@ return function (array $arguments, $out): int {
     $options = array_map(static fn ($repair) => array_keys((array) $repair->fields) ?: [(string) $repair->option], $repairs);
     if (! Config::installed()) { $say(t('There is no network yet. Enter: php install.php')); return 1; }
     if (! Database::isUsed()) { Config::override(['installed' => false]); } // its settings cannot be asked
-    try { $sent = Install::options($arguments, array_merge(['help'], ...array_values($options))); } catch (Problem $problem) { $say($problem->getMessage()); return 1; }
+    try { $sent = Terminal::options($arguments, array_merge(['help'], ...array_values($options))); } catch (Problem $problem) { $say($problem->getMessage()); return 1; }
     if (! $sent || array_key_exists('help', $sent)) {
         $say(t('What can be put right:'));
         foreach ($repairs as $name => $repair) { $say(); $say('  php install.php repair ' . implode(' ', array_map(static fn ($option) => '--' . strtr($option, '_', '-') . ($option === 'password' ? '' : '=…'), $options[$name]))); $say('  ' . t((string) $repair->title) . '. ' . t((string) $repair->about)); }

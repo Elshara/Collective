@@ -6,7 +6,7 @@
  */
 return (static function (): array {
     $root = dirname(__DIR__);
-    $files = ['index.php', 'install.php', 'cron.php', 'README.md', 'CHANGELOG.md', 'runtime/bootstrap.php', 'files/.gitkeep', 'private/.htaccess', 'private/index.html'];
+    $files = ['index.php', 'install.php', 'cron.php', 'collective.php', 'README.md', 'CHANGELOG.md', 'runtime/bootstrap.php', 'files/.gitkeep', 'private/.htaccess', 'private/index.html'];
     foreach (['collective', 'docs'] as $folder) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/$folder", FilesystemIterator::SKIP_DOTS)) as $file) { if ($file->getExtension() !== 'webp') { $files[] = substr((string) $file, strlen($root) + 1); } }
     }

@@ -53,6 +53,13 @@ final class Collective_Jobs {
         }
     }
 
+    /** Called after a command in a terminal: nobody waits for a page there, so what it has caused is done at once. */
+    public static function afterCommand(): void {
+        if (! self::$hasWork) { return; }
+        self::$hasWork = false;
+        self::run(20);
+    }
+
     /** Sees to it that a process of the server does what is waiting. Returns whether there is one. */
     private static function call(): bool {
         for ($attempt = 0; $attempt < 3; $attempt++) {

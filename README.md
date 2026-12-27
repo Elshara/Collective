@@ -35,6 +35,8 @@ There are two editions in this repository:
 * Steps to tick off, alone or with others: who does it, until when, how far it has come, and one list of what is still
   to do
 * One manager for contents and people: filter, sort, group, change many ideas at once
+* Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
+  that asks what is missing
 * "Undo" after everything: a post, a comment, an order moved by hand, a hundred ideas changed at once; and "Do it again"
 * Permissions for each action, role and kind of content, for the network and for each space
 * Sentences with blanks that others fill in, and that bring together those who say the same, or something different
@@ -46,9 +48,8 @@ There are two editions in this repository:
 
 ### Now
 
-* Everything that can be done on a page, in a terminal and for programs as well, from the same description
+* The same for programs: an API made from the same description as the pages and the commands
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
-
 * Moving from the file with the data to a database of the host, with one form
 
 ### Next

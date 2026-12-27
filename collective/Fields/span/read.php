@@ -9,6 +9,8 @@ namespace Collective;
  *     $field->read(['from' => '1970-01-02T01:00', 'to' => '', 'whole' => '1'])  →  ['from' => 86400, 'to' => 172799, 'whole' => true]
  *     $field->read('1970-01-02 – 1970-01-03')  →  ['from' => 86400, 'to' => 259199, 'whole' => true]
  *     $field->read(['from' => '', 'to' => ''])  →  null
+ *     $field->read('1970-01-02 01:00 – 02:00')  →  ['from' => 90000, 'to' => 93600]
+ *     $field->read('1970-01-02 20:00 – 2 am')  →  ['from' => 158400, 'to' => 180000]
  *     $field->read(['from' => '1970-01-03T01:00', 'to' => '1970-01-02T01:00'])  →  throws
  */
 return function (Field $field, mixed $sent, mixed $before = null): ?array {
@@ -18,7 +20,10 @@ return function (Field $field, mixed $sent, mixed $before = null): ?array {
     }
     $read = Fields::get('moment')->part('read');
     $from = $read($field, $sent['from'] ?? '');
-    $to = $read($field, $sent['to'] ?? '');
+    // An end that is only a time belongs to the same day, or to the night after it
+    $isTime = $from !== null && is_string($sent['to'] ?? null) && preg_match('/^\d{1,2}(?::\d\d)?\s*(?:[ap]m)?$/iD', trim($sent['to']));
+    $to = $read($field, $isTime ? Time::date($from, 'Y-m-d') . ' ' . $sent['to'] : $sent['to'] ?? '');
+    if ($isTime && $to !== null && $to < $from) { $to = Time::read(Time::date($to + 86400, 'Y-m-d H:i')); }
     if ($from === null) {
         if ($to !== null) { throw new Problem(t('When does it start?'), $field->name); }
         return null;

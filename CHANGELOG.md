@@ -4,6 +4,12 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **Everything can be done in a terminal, too.** `php collective.php post "The roses are out"`, `photos --sort=popular`,
+  `tag 17 18 --add=roses`, `undo`. Every action, every list, every page and every setting is a command, without a line
+  of code for it, and so is whatever people add themselves. What is missing is asked, one question at a time; without a
+  command, it is a conversation. Lists can be handed to other programs in 18 forms, among them tables and JSON. Whoever
+  gives a command has the same rights as on the page, and "undo" works there as well.
+* **Times can be written as people say them:** "next Saturday 14:00 – 18:00", "2030-05-01 20:00 – 2 am".
 * **Everything can be taken back, right where the message is.** "Published. Undo." The same goes for a comment, for
   something deleted, moved, closed or put into an order by hand, and for a hundred ideas changed at once, even while the
   rest is still being worked on in the background. "Do it again" follows. Once a second thought comes later, the history

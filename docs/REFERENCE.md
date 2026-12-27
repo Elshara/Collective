@@ -124,6 +124,24 @@ What a person has chosen.
 * `set(Person $person, string $page, array $values): void` Notes what a person has chosen.
 * `values(Person $person, string $page): array` Returns what a person has chosen on one page of the settings.
 
+### Command
+
+Something that is said in words instead of being clicked
+
+* `act(Command $command, Person $person): Outcome` Does the action of a command.
+* `action(Command $command): ?Word` Finds the action of a command, and puts what was said into its place: what stands there without a name are the ideas; for something new, first its kind and then its title or text.
+* `help(array $words = [], ?Person $person = null): string` Explains the commands: all of them in a few lines, everything of one sort ("actions", "lists"), or one of them with every question that it has.
+* `ideas(array $words): array` Returns the numbers of the ideas that are meant: by number, address, name or title.
+* `line(Idea $idea): string` Says an idea in one line, with its number in front, because that is what the next command needs.
+* `look(Command $command, Page $page, Person $person): View|string` Opens the page of a command: as a list with what has been chosen, or, if it is no list, as a text to read.
+* `means(string $word): Idea|Page|Word|null` Returns what the first word of a command stands for: an action, a kind of which something new is to be made, a page, or an idea.
+* `missing(Word $action, array $ideas, array $values): array` Returns the questions of an action that still need an answer: name => Field.
+* `read(array $words): Command` Understands words as a command: as whom, what, with which ideas, with which answers, and in which form.
+* `run(Command $command, ?Person $person = null): Idea|Outcome|View|string` Does what a command says, and returns the answer: what has become of an action, a list, an idea, or a text.
+* `told(Idea|Outcome|View|string $answer): string` Says the answer to a command in plain words, for people who read it or hear it.
+* `where(View $view, array $values): array` Makes conditions for a list of the choices in a command.
+* `written(Idea|Outcome|View|string $answer, string $form): string` Writes the answer to a command in another form, for programs: json, csv, markdown, or only the numbers of the ideas, which another command can take.
+
 ### Condition
 
 Conditions decide which ideas a list shows, when an automation goes on and which fields a form needs.
@@ -194,6 +212,7 @@ A field of a kind of ideas or of a form
 * `asked(string $kind): array` Returns the fields of a kind that people fill in: without calculated ones, and without those that belong to actions, such as "pinned".
 * `askedIn(string $kind, ?Idea $place = null): array` Returns the fields of a kind that people fill in, adapted to where the idea is to be: in a space, nobody can be chosen whom the space keeps out; what is put into another idea is seen by those who see that, if nobody chooses.
 * `brief(string $kind): array` Returns the names of the fields that lists show besides the title: those with the fact "brief".
+* `explained(Field $field): string` Explains a question in one line, for help texts: what it asks, what can be answered, and what counts without an answer.
 * `id(string $name): string` Returns the ID that a control has in a page.
 * `list(array $facts): array` Makes fields of facts, in their order.
 * `merge(array $fields, array $others, bool $remembers = false): array` Adds fields to others.
@@ -506,7 +525,6 @@ Sets up a network.
 * `address(): string` Returns the address of the network as the browser knows it.
 * `alone(?array $environment = null): bool` Sets up the network without anybody watching, if the host has handed over all answers in variables of its environment.
 * `answer(array $sent): void` Sets up the network with the answers from the page.
-* `ask(Field $field, array $values, $in, $out): mixed` Asks one question in a terminal until the answer can be used.
 * `begin(): string` Prepares the private folder: keeps strangers out, gives the folder with the data a name that nobody can guess, and makes the secret from which all keys come.
 * `code(): string` Returns the code from the file, which it makes if there is none.
 * `codePath(): string` Returns where the code is that shows that a website belongs to somebody: only who can open its files can read it.
@@ -521,7 +539,6 @@ Sets up a network.
 * `isFree(?int $now = null): bool` Whether the network can be set up without a code: only soon after the files have been uploaded.
 * `isTheirs(mixed $code): bool` Whether somebody knows the code from the file, so that the website is theirs.
 * `mend(Word $repair, array $sent, string $address): array` Puts something right in a network that is there.
-* `options(array $arguments, array $names): array` Reads what stands behind a command
 * `own(?array $folders = null): void` Hands what the installation has made over to the user as whom the web server runs, if it was started by the administrator of the server: otherwise the website could not write there.
 * `page(): void` Answers a request for install.php: shows the questions, sets up the network with the answers, and later puts right what its owner cannot put right from inside.
 * `places(?array $environment = null): array` Returns where the data can be kept on this host, the best place first: name => [title, about, kind, values].
@@ -895,7 +912,7 @@ The program that receives the requests, such as Apache.
 Settings of the network
 
 * `change(array $values, Outcome $outcome): void` Changes settings and writes into the outcome what they were, so that the change is in the history and can be undone.
-* `fields(string $page): array` Returns the settings of one page as fields.
+* `fields(string $page): array` Returns the settings of one page as fields, or all of them.
 * `get(string $name, mixed $default = null): mixed` Returns a setting, or what it is as long as nobody has changed it.
 * `isSet(string $name): bool` Returns whether somebody has changed a setting.
 * `pages(): array` Returns the pages of settings with their titles: name => title.
@@ -963,6 +980,21 @@ Words by which ideas are found.
 
 * `count(array $names): void` Counts anew how many ideas have each of these tags.
 * `of(string $name, bool $isKept = true): Idea` Returns the idea for a tag.
+
+### Terminal
+
+The network in a terminal
+
+* `answer(array $words, $in, $out, bool $isAsked = false, $err = null): bool` Does one command and says what has become of it.
+* `asMyself(Closure $do): mixed` Does something as the user who gives the command, even if the network runs as another one; see belong.php.
+* `ask(Field $field, array $values, $in, $out, bool $isTyped = false): mixed` Asks one question in a terminal until the answer can be used.
+* `belong(?int $user = null, ?int $owner = null): bool` Goes on as the user to whom the network belongs, if the administrator of the server gives the command: otherwise the network could not change what has been written meanwhile.
+* `files(array $fields, array $values, Person $person): array` Takes over the files of this computer that are named in the answers
+* `options(array $arguments, array $names): array` Reads what stands behind a command
+* `owner(string $name = ''): Person` Returns the person as whom a command is given: the owner, because whoever can use the terminal has the whole network in their hands anyway, or somebody else whose name is said.
+* `split(string $line): array` Divides a typed line into words, as a terminal does: what stands in quotation marks is one word.
+* `start(array $arguments, $in = null, $out = null, $err = null): int` Does what stands behind "php collective.php", and returns 0 if it has worked.
+* `talk($in, $out): int` Talks with somebody in a terminal: one command after the other, until they say "bye".
 
 ### Text
 

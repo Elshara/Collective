@@ -66,6 +66,7 @@ $parts = [
         }
         return implode("\n", $text);
     },
+    'commands' => static fn (): string => "```\n" . preg_replace('/^.*\n\n/', '', Command::help()) . "\n```\n",
     'reference' => require __DIR__ . '/reference.php',
     'terminal' => static fn (): string => "```\n" . Install::help(Install::fields()) . "\n```\n",
     // What can be put right from outside
