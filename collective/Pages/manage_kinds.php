@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Kinds of content', 'about' => 'What people can post, with which fields. Switch kinds on and off, change them, make your own', 'icon' => 'shapes', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 30, 'show' => static function (Page $page): Html {
+return ['title' => 'Kinds of content', 'about' => 'What people can post, with which fields. Switch kinds on and off, change them, make your own', 'icon' => 'shapes', 'who' => ['administrator'], 'part' => 'manage', 'level' => 'interactions', 'group' => 'How it works', 'order' => 30, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
-    $page->trail = ['/manage' => t('Manage')];
+    $page->trail = ['/manage' => t('The network')];
     $page->buttons = [Html::a(['href' => '/do/publish?kind=kind', 'class' => 'button main-button'], Icon::show('plus'), t('New kind'))];
     $counts = Db::pairs('SELECT kind, COUNT(*) FROM {idea} WHERE state = \'public\' GROUP BY kind');
     $switches = (array) Setting::get('kinds', []);

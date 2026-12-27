@@ -23,7 +23,9 @@ return function (Word $action, array $ideas = [], array $values = [], array $pro
     $isInline = isset($look['avatar']);
     $around = Field::$form;
     Field::$form = $action->name . (ctype_digit((string) $ids) ? "-$ids" : (is_string($values['kind'] ?? null) ? "-$values[kind]" : ''));
-    try { $rows = Form::fields($fields, $values, $problems); } finally { Field::$form = $around; }
+    // Every pop-up with more than a few fields asks the same four questions
+    $isLong = ! $isInline && Person::current()->id && ! $action->inPerson && count(array_filter($fields, static fn ($field) => ! $field->type()->is('hidden'))) > 3 && empty($look['puts']) && empty($look['plain']);
+    try { $rows = $isLong || isset($look['asks']) ? Form::questions($fields, $values, $problems, $look['asks'] ?? []) : Form::fields($fields, $values, $problems); } finally { Field::$form = $around; }
     return Html::form(['method' => 'post', 'action' => '/do/' . $action->name, 'enctype' => 'multipart/form-data', 'class' => $look['class'] ?? 'card', 'id' => $look['id'] ?? null, 'data-does' => 'act', 'data-puts' => $look['puts'] ?? null, 'data-sends' => $look['sends'] ?? null, 'novalidate' => $isInline ?: null],
         $hidden('_form', '1'), $hidden('about', $ids), $hidden('go', $values['go'] ?? $look['go'] ?? null), array_map(static fn ($name) => is_scalar($values[$name] ?? null) && ! isset($fields[$name]) ? $hidden($name, $values[$name]) : null, (array) $action->takes),
         $isInline ? Idea::avatar($look['avatar'], '', false) : null,

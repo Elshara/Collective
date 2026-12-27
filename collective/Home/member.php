@@ -15,17 +15,17 @@ namespace Collective;
  */
 return function (Page $page): Html {
     $person = Person::current();
-    // The page begins with the conversation or with the news, as everybody likes
-    $isTalk = Choice::values($person, 'reading')['home'] !== 'news';
+    // The conversation is the beginning; what somebody has chosen to see first stands in it until something new comes up
+    $isTalk = Talk::isOn($person);
     $tab = in_array($page->query['tab'] ?? '', ['you', 'following', 'new', 'talk'], true) ? $page->query['tab'] : ($isTalk && ! isset($page->query['page']) ? 'talk' : 'you');
-    [$talk, $news] = $isTalk ? ['/', '/?tab=you'] : ['/?tab=talk', '/'];
-    $page->tabs = ($isTalk ? [$talk => [t('Conversation'), 'message-circle']] : []) + [$news => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('Newest'), 'clock']] + [$talk => [t('Conversation'), 'message-circle']];
     if ($tab === 'talk') {
         $page->beside = [];
-        $tabs = Page::tabs($page);
-        $page->tabs = [];
-        return Html::join([$tabs, Talk::show(Talk::greet($person))]);
+        $start = (string) ($person->starts ?? Setting::get('start'));
+        $view = $start === '' ? null : View::at($start);
+        $first = $view ? Html::join([Html::h2(Html::a((string) ($view->facts['title'] ?? t('What I see first')), ['href' => $start])), (new View(['bar' => false, 'size' => min(12, $view->size()), 'id' => 'start'] + $view->facts, $view->chosen, $view->path))->show()]) : null;
+        return Talk::show(Talk::greet($person), null, '', $first);
     }
+    $page->tabs = [$isTalk ? '/?tab=you' : '/' => [t('For you'), 'sparkles'], '/?tab=following' => [t('Following'), 'user-check'], '/?tab=new' => [t('Newest'), 'clock']] + ($isTalk ? [] : ['/?tab=talk' => [t('Conversation'), 'message-circle']]);
     $follows = ['any', [['person', 'followed'], ['place', 'joined'], ['id', 'followed'], ['tags', 'liked'], ['person', 'is', $person->id]]];
     $views = ['you' => ['sort' => 'chosen'], 'following' => ['sort' => 'newest', 'where' => [$follows]], 'new' => ['sort' => 'newest']];
     $view = new View($views[$tab] + ['title' => ['you' => t('For you'), 'following' => t('From those whom you follow'), 'new' => t('Newest')][$tab], 'display' => 'feed', 'loose' => true, 'size' => 15, 'bar' => false, 'empty' => $tab === 'following' ? 'You do not follow anybody yet. Look around for people and spaces that you like.' : 'There is nothing here yet. Post something!', 'start' => Html::a(t('Look around'), ['href' => '/discover', 'class' => 'button main-button'])], ['page' => $page->query['page'] ?? 1], $page->address(['page' => null]));

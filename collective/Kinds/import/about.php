@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Import', 'plural' => 'Imports', 'about' => 'Something that is taken over from elsewhere', 'icon' => 'upload', 'address' => 'import', 'page' => 'import', 'class' => 'Import', 'order' => 46, 'group' => 'inner', 'display' => 'list', 'talk' => false, 'reactions' => false, 'starts' => ['audience' => 'me'], 'who' => ['publish' => []],
+return ['title' => 'Import', 'plural' => 'Imports', 'about' => 'Something that is taken over from elsewhere', 'icon' => 'upload', 'address' => 'import', 'page' => 'import', 'class' => 'Import', 'order' => 46, 'group' => 'inner', 'display' => 'list', 'talk' => false, 'reacts' => false, 'starts' => ['audience' => 'me'], 'who' => ['publish' => []],
     'passes' => ['unpack' => 'Reading the files …', 'build' => 'Taking over one after the other …', 'join' => 'Putting together what belongs together …', 'connect' => 'Making the links lead to the new pages …'], 'counted' => 'build',
     'counts' => ['made' => 'New', 'replaced' => 'Replaced', 'same' => 'Here already', 'left' => 'Left out', 'links' => 'Connections', 'files' => 'Files', 'people' => 'Accounts', 'spaces' => 'Spaces'],
     'fields' => ['tags' => null, 'audience' => null, 'place' => null, 'language' => null, 'text' => null,

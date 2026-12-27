@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Look', 'like' => 'choice', 'icon' => 'palette', 'order' => 90, 'inner' => true, 'isGroup' => true];
+return ['title' => 'Look', 'question' => 'how', 'like' => 'choice', 'icon' => 'palette', 'order' => 90, 'inner' => true, 'isGroup' => true];

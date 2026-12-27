@@ -61,6 +61,26 @@ Person::current(ben());
 [Template::meant('Hidden treasure'), str_contains(Talk::reply('Hidden treasure'), "n$template->id"), str_contains(Talk::reply('templates'), 'Hidden treasure'), $draft($say(['template' => "n$template->id"], ben())) === null, visit($template->url(), ben())[0]]  →  [null, false, false, true, 404]
 str_contains(json_encode(Tools::get('template')->fields['template']['options']()), 'Hidden treasure')  →  false
 
+// What the four buttons open: for members, as a page and as a dialog; the format of one's own only for those who may make one
+foreach (['/view', '/add', '/mine', '/customize'] as $path) {
+    foreach ([ada(), olivia()] as $one) { [$status, $text] = visit($path, $one); if ($status !== 200 || ! str_contains($text, 'class="dock"')) { $bad[] = "$one->name $path $status"; } [$status, $text] = visit("$path?part=1", $one); if ($status !== 200 || ! str_contains($text, '<h2') || str_contains($text, '<html')) { $bad[] = "$one->name $path as a dialog"; } }
+    if (visit($path, Person::guest())[0] !== 401) { $bad[] = "guest $path"; }
+}
+$bad  →  []
+[str_contains(visit('/add', ada())[1], 'name="own"'), str_contains(visit('/add', olivia())[1], 'name="own"'), str_contains(visit('/customize', ada())[1], '/manage/settings'), str_contains(visit('/mine', ada())[1], 'change_kind')]  →  [false, true, false, false]
+// Every list can be seen in another way, and shows itself like this from then on
+Person::current(ada());
+foreach (Kind::used() as $kind) { if ($kind->places) { continue; } $path = "/$kind->address"; $form = visit("/view?of=$path&part=1", ada())[1]; if (! str_contains($form, 'What is it for?') || ! str_contains($form, 'name="sort"')) { $bad[] = "$path cannot be chosen"; } }
+$bad  →  []
+Person::current(ada());
+Action::run('set_view', null, ['of' => '/photos', '_form' => '1', 'display' => 'table', 'sort' => 'title', 'size' => '50', 'keep' => 'usual'], ada());
+Person::current(ada());
+View::usual('/photos')  →  ['sort' => 'title', 'display' => 'table', 'size' => '50']
+Action::run('undo', null, ['step' => 'last'], ada())->isGood()  →  true
+[View::usual('/photos'), (array) Idea::get(ada()->id)->usual]  →  [[], []]
+// Somebody else's list, or one that may not be seen, tells nothing
+[View::at('/manage/people'), str_contains(visit('/view?of=' . rawurlencode('/manage/people'), ada())[1], 'What is it for?'), Action::run('set_view', null, ['of' => 'https://example.com/', 'keep' => 'start'], ada())->isGood()]  →  [null, false, false]
+
 // Without scripts, everything has an address
 Person::current(ada());
 [visit('/say?words=' . rawurlencode('Picnic tomorrow'), ada())[0], visit('/say?look=' . rawurlencode('/manage/system'), ada())[0], visit('/say', Person::guest())[0]]  →  [200, 200, 401]

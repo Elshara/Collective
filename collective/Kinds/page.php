@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Page', 'plural' => 'Pages', 'about' => 'A page of your website, such as the rules or who you are', 'icon' => 'layout', 'address' => 'pages', 'order' => 30, 'group' => 'building', 'named' => true, 'talk' => false, 'reactions' => false, 'schema' => 'WebPage', 'who' => ['publish' => ['administrator', 'host']],
+return ['title' => 'Page', 'plural' => 'Pages', 'about' => 'A page of your website, such as the rules or who you are', 'icon' => 'layout', 'address' => 'pages', 'order' => 30, 'group' => 'building', 'named' => true, 'talk' => false, 'reacts' => false, 'schema' => 'WebPage', 'who' => ['publish' => ['administrator', 'host']],
     'fields' => [
         'title' => ['required' => true],
         'name' => ['type' => 'name', 'title' => 'Address', 'column' => true, 'show' => 'none', 'order' => 2],

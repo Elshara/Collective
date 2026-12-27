@@ -24,7 +24,7 @@ class Idea extends Folder {
      * can have one of them (see Field/taken.php). Any further name of this sort begins with an underscore.
      */
     const INNER = ['accepted', 'again', 'allows', 'alone', 'away', 'before', 'begun', 'by', 'came', 'currency', 'deleted', 'digest', 'edited', 'featured', 'fills', 'first', 'groups', 'held', 'hello', 'hidden', 'locked', 'look', 'mail', 'moved',
-        'names', 'notices', 'open', 'passes', 'pinned', 'position', 'quiet', 'reading', 'reminded', 'role', 'rules', 'said', 'second', 'second_used', 'servers', 'shared', 'solution', 'sources', 'spare', 'time_zone', 'until', 'verified', 'was',
+        'names', 'notices', 'open', 'passes', 'pinned', 'position', 'quiet', 'reading', 'reminded', 'role', 'rules', 'said', 'second', 'second_used', 'servers', 'shared', 'shortcuts', 'solution', 'sources', 'spare', 'starts', 'time_zone', 'until', 'usual', 'verified', 'was',
         'ways', 'who', 'why'];
 
     /** "away": would be public, but what it is in cannot be seen at the moment. See inherit.php */

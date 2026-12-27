@@ -25,5 +25,5 @@ return function (string $name): array {
         $usual = ['title' => t((string) $of->title), 'help' => t((string) $of->help), 'group' => (string) $of->group, 'required' => (bool) $of->required, 'off' => false];
         $rows[] = ['name' => $id, 'base' => true, 'type' => $of->type()->name] + array_filter(array_replace($usual, array_intersect_key($own[$id] ?? [], $usual)) + ['isNeeded' => (bool) $of->required]);
     }
-    return ['title' => (string) $kind->title, 'plural' => (string) $kind->plural, 'text' => (string) $kind->about, 'icon' => (string) $kind->icon, 'address' => (string) $kind->address, 'fields' => $rows, 'display' => (string) $kind->display, 'sort' => (string) $kind->sort, 'replies' => (bool) $kind->talk, 'schema' => (string) $kind->schema];
+    return ['title' => (string) $kind->title, 'plural' => (string) $kind->plural, 'text' => (string) $kind->about, 'icon' => (string) $kind->icon, 'address' => (string) $kind->address, 'fields' => $rows, 'display' => (string) $kind->display, 'sort' => (string) $kind->sort, 'talk' => (bool) $kind->talk, 'reacts' => (bool) $kind->reacts, 'like' => (string) $kind->like, 'schema' => (string) $kind->schema];
 };

@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Permissions', 'icon' => 'shield', 'order' => 91, 'inner' => true, 'isGroup' => true];
+return ['title' => 'Permissions', 'question' => 'who', 'icon' => 'shield', 'order' => 91, 'inner' => true, 'isGroup' => true];

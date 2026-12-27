@@ -12,7 +12,7 @@ namespace Collective;
 return function (string $kind = '*', bool $isSpace = false): array {
     $word = $kind === '' || $kind === '*' ? null : Kinds::find($kind);
     $actions = array_filter(Actions::all(), static fn ($action) => (! $action->inner || $action->ruled) && ! $action->as && ! $action->only && ! ($isSpace && ($action->isNetwork || in_array($action->group, ['people', 'account', 'network'], true)))
-        && (! $word || in_array($action->on, ['kind'], true) || array_intersect(['*', $word->name, $word->group], (array) $action->kinds)));
+        && (! $word || in_array($action->on, ['kind'], true) || array_intersect(['*', ...$word->names(), $word->group], (array) $action->kinds)));
     uasort($actions, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
     return $actions;
 };

@@ -306,7 +306,7 @@ $cases = [
     'delete_account' => static function () { Collective\Db::update('account', ['password' => password_hash('daisies and tulips', PASSWORD_DEFAULT)], ['screen_name' => 'fumi']); return ['fumi', 0, []]; },
 ];
 // These need a browser with notices, a file that a script has sent, a certificate or a mail server; or the test uses them itself
-$elsewhere = ['add_device', 'try_device', 'remove_device', 'add_file', 'secure', 'update', 'set_mail', 'come_in', 'enter_code'];
+$elsewhere = ['set_view', 'add_device', 'try_device', 'remove_device', 'add_file', 'secure', 'update', 'set_mail', 'come_in', 'enter_code'];
 $last = ['', 'delete', 'erase', 'suspend', 'leave', 'sign_out_others', 'sign_out', 'delete_account'];
 $actions = array_filter(Collective\Actions::all(), static fn ($action) => $action->name !== 'any' && ($action->can('do') || $action->relation));
 uasort($actions, static fn ($a, $b) => array_search($a->name, $last, true) <=> array_search($b->name, $last, true) ?: $a->order <=> $b->order);

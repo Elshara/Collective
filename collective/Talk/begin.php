@@ -17,7 +17,7 @@ namespace Collective;
  *     $project = Talk::begin(Kinds::get('project'), "- Dig\n- Fill it");
  *     array_map(static fn ($one) => $one->title, array_values(Idea::many($project->held())))  →  ['Dig', 'Fill it']
  */
-return function (Word $kind, string $words, ?Idea $place = null, ?array $template = null): Idea {
+return function (Word $kind, string $words, ?Idea $place = null, ?array $template = null, array $files = []): Idea {
     $person = Person::current();
     $signs = Talk::signs($words);
     $fields = Field::askedIn($kind->name, $place);
@@ -40,6 +40,11 @@ return function (Word $kind, string $words, ?Idea $place = null, ?array $templat
     if ($rest !== '' && isset($fields['text'])) { $values['text'] = $rest; }
     $idea = Idea::make($kind->name, $place ? ['place' => $place->id] : [], $person);
     foreach ($values as $name => $value) { try { $idea->set([$name => $fields[$name]->read($value)]); } catch (Problem $problem) { /* it is asked later */ } }
+    // Files go where the kind has room for them: many into a list, one into a picture or a file
+    foreach ($files ? $fields : [] as $name => $field) {
+        if (! $files || ! $field->type()->is('files') || $field->computed) { continue; }
+        try { $idea->$name = $field->read($field->many ? array_map(static fn ($id) => ['id' => $id], $files) : ['id' => reset($files)]); $files = $field->many ? [] : array_slice($files, 1); } catch (Problem $problem) { /* this one is for another sort of file */ }
+    }
     $idea->state = 'draft';
     $idea->save();
     if ($template) { $said = array_filter(array_map(static fn ($name) => $idea->$name, array_combine(array_keys($values), array_keys($values))), static fn ($value) => ! in_array($value, [null, '', []], true)); Template::put($template, $idea); foreach (array_diff_key($said, ['text' => 0]) as $name => $value) { $idea->$name = $value; } $idea->save(); }

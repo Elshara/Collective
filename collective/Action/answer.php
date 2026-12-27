@@ -28,7 +28,7 @@ return function (Page $page, Word $action, array $ids, array $values): mixed {
     $back = $given !== '' && ! $outcome->go ? $given : ($outcome->go ?? Page::back($_SERVER['HTTP_REFERER'] ?? '', ''));
     // What has just been deleted has no page any more
     if ($first && in_array($first->state, ['deleted', 'hidden'], true) && ! Person::current()->may('restore', $first)) { $back = '/'; }
-    if ($back === '' || str_starts_with($back, '/do')) { $back = $first && $first->state !== 'deleted' ? $first->url() : '/'; }
+    if ($back === '' || ! $outcome->go && str_starts_with($back, '/do')) { $back = $first && $first->state !== 'deleted' ? $first->url() : '/'; }
     if (! $outcome->isGood() && ! $outcome->done) { $page->status = $outcome->problems ? 422 : (Person::current()->id ? 403 : 401); }
     if ($page->wantsData()) {
         $parts = Action::parts($outcome);

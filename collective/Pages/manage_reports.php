@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Reports and approvals', 'about' => 'What has been reported, what is waiting, who would like to join', 'icon' => 'flag', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Content', 'order' => 13, 'show' => static function (Page $page): Html {
+return ['title' => 'Reports and approvals', 'about' => 'What has been reported, what is waiting, who would like to join', 'icon' => 'flag', 'who' => ['moderator'], 'part' => 'manage', 'level' => 'contents', 'group' => 'Content', 'order' => 13, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
-    $page->trail = ['/manage' => t('Manage')];
+    $page->trail = ['/manage' => t('The network')];
     $tab = (string) ($page->rest[0] ?? '');
     $counts = Db::pairs('SELECT CASE WHEN kind = \'person\' THEN \'people\' ELSE \'waiting\' END AS what, COUNT(*) FROM {idea} WHERE state = \'waiting\' GROUP BY what');
     $open = 'FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.relation = \'reports\' AND l.value <> \'settled\' AND t.state <> \'deleted\'';

@@ -12,7 +12,7 @@ namespace Collective;
  */
 return function (string $path): int {
     if (preg_match('~^/api(/|$)~D', $path)) { return Api::serve(substr($path, 4)); } // programs, with a key instead of a cookie
-    $page = Page::find($path, $_GET) ?? new Page(Pages::get('any'), $path);
+    $page = Page::find($path, $_GET ?: View::usual($path)) ?? new Page(Pages::get('any'), $path);
     $page = $page->wanted();
     Page::current($page);
     if ($page->word->starts !== false) { Page::begin(); }

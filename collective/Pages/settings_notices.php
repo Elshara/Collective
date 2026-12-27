@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Notices', 'about' => 'What I hear about: here, on the phone, by e-mail', 'icon' => 'bell', 'who' => ['member'], 'part' => 'settings', 'group' => 'People', 'order' => 21,
+return ['title' => 'Notices', 'about' => 'What I hear about: here, on the phone, by e-mail', 'icon' => 'bell', 'who' => ['member'], 'part' => 'settings', 'level' => 'person', 'group' => 'People', 'order' => 21,
     'show' => static function (Page $page): Html {
         $choices = Page::choices($page, 'notices');
         $person = Person::current();

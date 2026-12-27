@@ -11,5 +11,6 @@ namespace Collective;
  */
 return function (Page $page): mixed {
     $page->allow();
+    if (! empty($page->query['part']) && $page->word->pops) { $page->frame = 'bare'; } // it is shown in a dialog
     return $page->word->show($page);
 };

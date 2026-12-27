@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Time zone', 'like' => 'choice', 'icon' => 'clock', 'order' => 33, 'inner' => true];
+return ['title' => 'Time zone', 'question' => 'how', 'like' => 'choice', 'icon' => 'clock', 'order' => 33, 'inner' => true];

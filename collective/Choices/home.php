@@ -1,2 +1,2 @@
 <?php
-return ['title' => 'Your home page begins with', 'type' => 'choice', 'in' => 'reading', 'order' => 0, 'required' => true, 'default' => 'talk', 'options' => ['talk' => 'The conversation: write, and see what can be made of it', 'news' => 'The news: what others have posted']];
+return ['title' => 'How you move around', 'type' => 'choice', 'in' => 'reading', 'order' => 0, 'required' => true, 'default' => 'talk', 'options' => ['talk' => 'In the conversation: one field and four buttons on every page', 'news' => 'With menus at the top and at the side']];

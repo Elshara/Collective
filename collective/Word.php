@@ -49,6 +49,11 @@ final class Word {
         return $this->name === $name || $name !== 'any' && (bool) $this->base()?->is($name);
     }
 
+    /** Returns its name and those of the words that it is like: an own kind "tasting" that works like an event is both. */
+    public function names(): array {
+        return $this->name === 'any' ? [] : [$this->name, ...$this->base()?->names() ?? []];
+    }
+
     /** Returns the word that this one is based on. */
     private function base(): ?Word {
         if ($this->name === 'any') { return null; }

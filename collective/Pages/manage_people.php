@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-return ['title' => 'People', 'about' => 'Members, their roles and their state, one by one or many at once', 'icon' => 'users', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'People', 'order' => 20, 'show' => static function (Page $page): Html {
+return ['title' => 'People', 'about' => 'Members, their roles and their state, one by one or many at once', 'icon' => 'users', 'who' => ['moderator'], 'part' => 'manage', 'level' => 'roles', 'group' => 'People', 'order' => 20, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
-    $page->trail = ['/manage' => t('Manage')];
+    $page->trail = ['/manage' => t('The network')];
     $page->tabs = ['/manage/people' => [t('Everybody'), 'users'], '/manage/people?where[0][0]=role&where[0][1]=filled&where[0][2]=1' => [t('Moderators and administrators'), 'shield'], '/manage/people?states=waiting' => [t('Want to join'), 'user-plus'], '/manage/people?states=hidden' => [t('Suspended'), 'user-x'], '/manage/people?away=1' => [t('From other networks'), 'globe']];
     $where = [['origin', empty($page->query['away']) ? 'empty' : 'filled', '']];
     $view = new View(['id' => 'people', 'kinds' => ['person'], 'states' => ['public', 'waiting', 'hidden', 'deleted'], 'where' => $where, 'sort' => 'newest', 'sorts' => ['newest', 'oldest', 'title', 'active', 'popular'], 'display' => 'table', 'displays' => ['table', 'people', 'list'], 'bulk' => true, 'muted' => true, 'columns' => ['title', 'role', 'state', 'published', 'active', 'followers', 'menu'], 'size' => 50, 'icon' => 'users'], $page->query, empty($page->query['away']) ? '/manage/people' : '/manage/people?away=1');

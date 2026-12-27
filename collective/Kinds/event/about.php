@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Event', 'plural' => 'Events', 'heard' => static fn (array $signs): float => $signs['when'] ? .85 : 0, 'also' => ['activity', 'gathering', 'meeting', 'appointment'], 'icon' => 'calendar', 'address' => 'events', 'order' => 7, 'display' => 'agenda', 'sort' => 'upcoming', 'schema' => 'Event', 'activity' => 'Event', 'attend' => true,
+return ['title' => 'Event', 'plural' => 'Events', 'about' => 'Something that takes place: with a time, a place and answers', 'heard' => static fn (array $signs): float => $signs['when'] ? .85 : 0, 'also' => ['activity', 'gathering', 'meeting', 'appointment'], 'icon' => 'calendar', 'address' => 'events', 'order' => 7, 'display' => 'agenda', 'sort' => 'upcoming', 'schema' => 'Event', 'activity' => 'Event', 'attend' => true,
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],
@@ -8,8 +8,8 @@ return ['title' => 'Event', 'plural' => 'Events', 'heard' => static fn (array $s
         'spot' => ['type' => 'spot', 'title' => 'Address', 'when' => [['where', 'in', ['spot', 'both']]], 'show' => 'facts', 'order' => 8, 'brief' => true],
         'online' => ['type' => 'web', 'title' => 'Address on the web', 'when' => [['where', 'in', ['online', 'both']]], 'show' => 'facts', 'order' => 9],
         'text' => ['title' => 'Description'],
-        'seats' => ['type' => 'number', 'title' => 'Places', 'help' => 'Leave it empty if there is no limit', 'least' => 1, 'show' => 'facts', 'order' => 40, 'group' => 'Guests'],
-        'answers' => ['type' => 'choice', 'title' => 'Who sees the guests?', 'options' => ['everyone' => 'Everyone who sees the event', 'guests' => 'Guests', 'host' => 'Only me'], 'default' => 'everyone', 'show' => 'none', 'order' => 41, 'group' => 'Guests'],
+        'seats' => ['question' => 'why', 'type' => 'number', 'title' => 'Places', 'help' => 'Leave it empty if there is no limit', 'least' => 1, 'show' => 'facts', 'order' => 40, 'group' => 'Guests'],
+        'answers' => ['question' => 'who', 'type' => 'choice', 'title' => 'Who sees the guests?', 'options' => ['everyone' => 'Everyone who sees the event', 'guests' => 'Guests', 'host' => 'Only me'], 'default' => 'everyone', 'show' => 'none', 'order' => 41, 'group' => 'Guests'],
         'price' => ['type' => 'money', 'title' => 'Price', 'filter' => true, 'show' => 'facts', 'order' => 42, 'group' => 'Guests', 'brief' => true],
-        'repeats' => ['type' => 'choice', 'title' => 'Repeats', 'options' => ['' => 'Never', 'daily' => 'Every day', 'weekly' => 'Every week', 'fortnightly' => 'Every two weeks', 'monthly' => 'Every month', 'yearly' => 'Every year'], 'show' => 'facts', 'order' => 43, 'group' => 'More'],
+        'repeats' => ['question' => 'how', 'type' => 'choice', 'title' => 'Repeats', 'options' => ['' => 'Never', 'daily' => 'Every day', 'weekly' => 'Every week', 'fortnightly' => 'Every two weeks', 'monthly' => 'Every month', 'yearly' => 'Every year'], 'show' => 'facts', 'order' => 43, 'group' => 'More'],
     ]];

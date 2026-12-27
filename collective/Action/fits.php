@@ -19,7 +19,7 @@ return function (Word $action, ?Idea $idea = null, ?Person $person = null, array
     $person ??= Person::current();
     if (! $idea) { return $person->may($action->name); }
     $kinds = (array) $action->kinds;
-    if (! in_array($idea->kind, $kinds, true) && ! in_array($idea->word()->group, $kinds, true) && ! in_array('*', $kinds, true)) { return false; }
+    if (! array_intersect(['*', ...$idea->word()->names(), $idea->kind, $idea->word()->group], $kinds)) { return false; }
     if (! in_array($idea->state, (array) ($action->states ?? ['public', 'draft', 'waiting', 'scheduled', 'hidden', 'away']), true)) { return false; }
     if ($action->where && ! Condition::all((array) $action->where, Idea::reader($idea))) { return false; }
     // A button that somebody has made is for the ideas of this person, or for the space in which it is

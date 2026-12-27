@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Muted and blocked', 'about' => 'People whom I do not want to see', 'icon' => 'user-x', 'who' => ['member'], 'part' => 'settings', 'group' => 'People', 'order' => 22, 'show' => static function (Page $page): Html {
+return ['title' => 'Muted and blocked', 'about' => 'People whom I do not want to see', 'icon' => 'user-x', 'who' => ['member'], 'part' => 'settings', 'level' => 'person', 'group' => 'People', 'order' => 22, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/settings' => t('Settings')];
     $person = Person::current();

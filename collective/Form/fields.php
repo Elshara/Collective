@@ -26,7 +26,7 @@ return function (array $fields, array $values = [], array $problems = [], string
         if (isset($problems[$name]) || isset($values[$name]) && ! in_array($values[$name], ['', [], 0, false, $field->default], true)) { $open[$field->group] = true; }
     }
     foreach ($groups as $title => $of) {
-        $id = Field::id($prefix) . '-' . Text::slug($title);
+        $id = ($says === '' ? Field::id($prefix) : $says) . '-' . Text::slug($title);
         $of = [Html::summary($title === 'More' ? t('More options') : t($title), $says === '' ? [] : ['id' => $id, 'aria-labelledby' => "$id $says"]), $of];
         $rows[] = Html::details(['class' => 'more', 'open' => isset($open[$title])], $of);
     }

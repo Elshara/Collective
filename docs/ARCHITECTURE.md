@@ -267,6 +267,21 @@ idea leaves it out: two people can do something at the same moment, and nobody w
 
 ## The conversation
 
+For members, `Page/frame.php` puts every page into the conversation (`Talk::isOn()`): `Talk::top()` above,
+`Talk::dock()` below, with the field and the four buttons. A page does nothing for it. The buttons open the pages
+`view`, `add`, `mine` and `customize`; the fact `pops` says that such a page can also be a dialog (`?part=1`), and
+`Talk::pop()` gives it a heading there.
+
+`Form::questions()` divides every form with more than three fields among the four questions. Each field knows its
+question from its type (fact `question`: `what`, `how`, `why` or `who`), and can say another one itself. "Customize" is
+made from the fact `level` of pages and settings: `system`, `roles`, `person`, `actions`, `interactions`, `views`;
+`contents` stands under "Manage".
+
+`View::usual()` returns how somebody wants to see a list, or else what the network has chosen; it counts when an address
+says nothing else. What somebody sees first is `$person->starts`, shortcuts are `$person->shortcuts`.
+
+
+
 `Talk` answers what somebody writes, `Actions/build` does what they choose. Nothing in it is written for a kind:
 `Talk::signs()` sees what can be seen in a text without understanding it (a question, a name, a list, an address, a
 time, a blank), and each kind says with its fact `heard` how likely it is meant, from 0 to 1. A new kind joins in with

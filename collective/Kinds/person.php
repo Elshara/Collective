@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Person', 'plural' => 'People', 'also' => ['member', 'profile', 'user', 'contact'], 'names' => ['own_list' => 'people list', 'own_lists' => 'people lists'], 'icon' => 'user', 'class' => 'Person', 'address' => 'people', 'order' => 41, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'display' => 'people', 'talk' => false, 'reactions' => false, 'schema' => 'Person', 'activity' => 'Person', 'who' => ['publish' => []],
+return ['title' => 'Person', 'plural' => 'People', 'also' => ['member', 'profile', 'user', 'contact'], 'names' => ['own_list' => 'people list', 'own_lists' => 'people lists'], 'icon' => 'user', 'class' => 'Person', 'address' => 'people', 'order' => 41, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'display' => 'people', 'talk' => false, 'reacts' => false, 'schema' => 'Person', 'activity' => 'Person', 'who' => ['publish' => []],
     'shows' => ['attached' => ['display' => 'tiles', 'size' => 4, 'sort' => 'active', 'all' => 'shelf']],
     'fields' => [
         'title' => ['title' => 'Name', 'required' => true, 'most' => 100],

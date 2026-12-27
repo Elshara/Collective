@@ -37,6 +37,8 @@ There are two editions in this repository:
 * One manager for contents and people: filter, sort, group, change many ideas at once
 * Everything for programs as well: `/api` in front of any address, with keys that members make themselves and that can
   do only what they were made for
+* **Every page in one conversation:** no menus, but one field and four buttons, View, Add, Manage and Customize; every
+  larger pop-up asks the same four questions
 * **A conversation as the front door:** one field on the home page. You write, the network offers what can be made of
   it, and it grows part by part; whatever has been built can be kept as a template and begun again by its name
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
@@ -52,8 +54,7 @@ There are two editions in this repository:
 
 ### Now
 
-* **Every page in the conversation,** with four buttons: View, Add, Manage, Customize. Every pop-up asks the same four
-  questions: what goes where, how is it seen and when, what is it for, who can do it
+* The six levels of "Customize", each built from values: system, roles, person, actions, interactions, views
 * The same for programs: an API made from the same description as the pages and the commands
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form

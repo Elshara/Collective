@@ -18,6 +18,12 @@ namespace Collective;
  *     str_starts_with($say(['words' => 'make an album called Summer'])->go, '/say?draft=')  →  true
  *     $say(['words' => 'undo'])->message  →  'Taken back.'
  *     Idea::written('Summer')  →  null
+ *     $say(['words' => 'show me photos'])->go  →  '/photos'
+ *
+ * On the page of something, a word is about that.
+ *
+ *     $post = make('post', ['title' => 'Roses'], ben());
+ *     [$say(['words' => 'Like', 'here' => $post->id])->message, Link::exists(ada()->id, 'likes', $post->id), $say(['words' => 'share', 'here' => $post->id])->go]  →  ['Liked.', true, "/do/share?about=$post->id"]
  *
  * What is being built can be kept as a template, and begins something new when somebody writes its name.
  *
@@ -35,6 +41,20 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     if ($draft && (! $person->may('edit', $draft) || $draft->state === 'deleted')) { $draft = null; }
     $go = static fn (?Idea $draft) => $draft ? "/say?draft=$draft->id" : '/say';
     $done = static function (Outcome $done) use ($outcome): Outcome { if (! $done->isGood()) { throw new Problem($done->message ?: implode(' ', $done->refused), 'words'); } $outcome->step = $done->step; return $done; };
+    $files = array_values(array_map(static fn ($file) => (int) $file['id'], array_filter(File::list($values['files'] ?? null), static fn ($file) => isset($file['id']))));
+    // A format that does not exist yet: four questions first
+    if ($text('own') !== '') { $outcome->go = '/do/make_format?' . http_build_query(array_filter(['words' => $words, 'sent' => implode(',', $files)]), '', '&', PHP_QUERY_RFC3986); return; }
+    // On a page about something, a word such as "like" or "delete" means that
+    $here = Idea::get((int) $text('here'));
+    if ($here && ! $draft && $person->sees($here)) {
+        foreach (Action::offers($here, $person) as $name => $action) {
+            if (! in_array(mb_strtolower($words), array_unique([mb_strtolower($action->called('Do', [], $here)), mb_strtolower($action->called('Do')), strtr($name, '_', ' ')]), true)) { continue; }
+            if ($action->confirm || Action::fields($action, [$here])) { $outcome->go = "/do/$name?about=$here->id"; return; }
+            $outcome->message = $done(Action::run($name, $here, [], $person))->message;
+            $outcome->go = strtok($here->url(), '#');
+            return;
+        }
+    }
     // Something new: chosen, or asked for by its name
     $meant = $text('kind') === '' && ! $draft ? Talk::meant($words) : null;
     if ($meant) { $words = $meant['words']; }
@@ -42,7 +62,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $place = Idea::get((int) $text('place'));
         if ($place && ! ($place->takes($kind->name) && $person->may('fill', $place))) { $place = null; }
         if (! isset((Kind::used($place) + ['space' => 1, 'step' => 1])[$kind->name]) || ! $person->may('publish', $kind->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
-        $made = Talk::begin($kind, $words, $place);
+        $made = Talk::begin($kind, $words, $place, null, $files);
         $outcome->step = History::add($person, 'publish', $made, ['_made' => [$made->id, ...array_diff($made->held(), [$made->id])]]);
         $outcome->message = t('Your {kind} has begun.', ['kind' => $kind->called('one')]);
         $outcome->go = $go($made);
@@ -62,7 +82,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
             return;
         }
         if (! $person->may('publish', $kept[0]['kind']->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
-        $made = Talk::begin($kept[0]['kind'], $kept[1], null, $kept[0]);
+        $made = Talk::begin($kept[0]['kind'], $kept[1], null, $kept[0], $files);
         $outcome->step = History::add($person, 'publish', $made, ['_made' => [$made->id, ...array_diff($made->held(), [$made->id])]]);
         $outcome->message = t('Your {kind} has begun with “{name}”.', ['kind' => $kept[0]['kind']->called('one'), 'name' => $kept[0]['title']]);
         $outcome->go = $go($made);
@@ -105,5 +125,6 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
             return;
         }
     }
-    $outcome->go = '/say?words=' . rawurlencode($words);
+    // Whoever asks for a page gets it; everything else is answered
+    $outcome->go = Talk::looks($words) ?? '/say?words=' . rawurlencode($words);
 };

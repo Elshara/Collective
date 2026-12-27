@@ -4,6 +4,23 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **Every page lives in the conversation now.** No menus around it any more: above only the name, messages and notices,
+  below always the same field and four buttons. * **View** chooses what is shown and how: contents, display, order,
+  filter. It can be kept as the start page, as the usual way of a list, or as a shortcut; owners can do it for
+  everybody. * **Add** takes whatever you write or drop. "Save as" offers the formats, those that fit best first, your
+  templates, and a new format of your own. * **Manage** shows everything that you have saved, and next to each sort of
+  it "What it can do". * **Customize** has six levels: the system, the roles, you, the actions, the interactions, the
+  views.
+* **A format of your own takes four answers.** What goes in it, how it is shown, what it does, who can make one. It can
+  work like an event, a question, a poll, a project, an album: with their buttons and everything that they do by
+  themselves.
+* **Four questions in every larger pop-up, always the same:** What goes where? How is it seen, and when? What is it for?
+  Who can do it, and where? Each is one line that says how it is answered, and opens.
+* **On the page of something, a word is enough:** "like", "share", "edit", "delete".
+* The keys 1 to 4 open the buttons, the slash goes to the field. Whoever prefers menus chooses them under "Customize",
+  "Reading".
+
+
 * **The home page is a conversation.** Write whatever is on your mind, and the network says what can be made of it:
   "Picnic by the lake next Saturday at 2 pm" becomes an event with this date, a question becomes a question, a list of
   answers a poll, a link a link. Choose with a click, or write its number or its name. "Show me photos of roses",

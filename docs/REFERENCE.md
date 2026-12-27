@@ -285,7 +285,9 @@ Finds ideas.
 Forms made of fields: shows them, and checks what has been filled in.
 
 * `fields(array $fields, array $values = [], array $problems = [], string $prefix = '', string $says = ''): Html` Shows fields.
+* `questions(array $fields, array $values = [], array $problems = [], array $more = []): Html` Divides the fields of a form among the same four questions that every pop-up asks: what goes where, how is it seen and when, what is it for, who can do it.
 * `read(array $fields, array $sent, array $before = [], string $prefix = ''): array` Checks what has been filled in.
+* `says(array $fields, array $values): string` Says in a few words how some questions of a form are answered at the moment.
 * `schema(array $fields): array` Describes fields for programs, as JSON Schema.
 
 ### Format
@@ -1022,21 +1024,28 @@ Words by which ideas are found.
 
 The conversation with the network: somebody writes whatever is on their mind, and the network offers what can be made of it.
 
-* `begin(Word $kind, string $words, ?Idea $place = null, ?array $template = null): Idea` Begins something with the words that somebody has written: a draft that only they see.
+* `begin(Word $kind, string $words, ?Idea $place = null, ?array $template = null, array $files = []): Idea` Begins something with the words that somebody has written: a draft that only they see.
 * `built(Idea $draft): Html` Shows what is being built, with all its parts, each of which can be changed or taken out.
+* `buttons(string $of = ''): array` Returns the four buttons beside the field: address, title, icon, what it does.
+* `dock(Page $page): Html` What stands below every page, always in the same place: the field for writing and the four buttons.
+* `field(?Page $page = null): Html` Makes the field in which one writes anything.
 * `found(string $words): array` Finds pages and settings that are meant by a few words, such as "change the colours" or "who can join".
 * `greet(Person $person): Html` Says hello, and names what could come next: a draft that is waiting, what is new, the first steps of a new network.
 * `help(): Html` Explains the conversation with examples that can be tried at once.
+* `isOn(?Person $person = null): bool` Returns whether somebody moves around in the conversation, without menus.
 * `looks(string $words): ?string` Returns the address of what somebody wants to see
 * `meant(string $words): ?array` Returns what somebody asks for by name
 * `missing(Idea $idea): array` Returns the questions that a draft still needs before others can see it: name => Field.
 * `offers(string $words, int $most = 5): array` Returns what can be made of a text, the most likely first.
+* `pop(Page $page, mixed ...$content): Html` Puts together what one of the four buttons opens: with a heading of its own in a dialog, without one on a page.
 * `reply(string $words): Html` Answers what somebody has written, without changing anything: shows what they want to see, or offers what can be made of it.
 * `said(mixed $content, bool $isMine = false, array $look = []): Html` Shows one turn of the conversation: what somebody has written, or what the network says.
-* `show(Html $said, ?Idea $draft = null, string $ask = ''): Html` Shows the conversation: what has been said, the field for writing, and beside it what is being built.
+* `show(Html $said, ?Idea $draft = null, string $ask = '', ?Html $first = null): Html` Shows the conversation: what has been said, and beside it what is being built.
 * `shown(string $address): Html` Shows a list in the conversation, with its beginning and a link to all of it; any other page is offered as a link.
 * `signs(string $words): array` Returns what can be seen in a text without understanding it: is it a question, a name, a web address, a list, has it a time or a blank?
 * `step(Idea $draft, string $ask = ''): Html` Says what comes next for a draft: the question that is asked now, or, if nothing is missing any more, how it can be finished and what could be added.
+* `tiles(array $ways, string $title = '', mixed $more = null): Html` Shows ways to go as tiles: each is [address, title, icon, what it says, whether it opens as a dialog].
+* `top(Page $page): Html` What stands above every page in the conversation: the name of the network, which leads back to its beginning, and what is new for somebody.
 * `ways(array $offers, string $label = ''): Html` Shows what can be chosen, as a numbered list: with a click, or by writing the number or the name.
 * `when(string $words, ?int $now = null): ?array` Finds a time in a text, as people write it.
 
@@ -1147,10 +1156,12 @@ The state of the program itself: where it has come from, whether there is a newe
 A list as people see it: with a bar for searching, filtering, sorting and grouping, in the form that they like, page by page.
 
 * `address(View $view, array $changes = []): string` Returns the address of a list with other choices; null takes one back.
+* `at(string $address): ?View` Opens the list at an address as somebody sees it, or returns null if there is none for them.
 * `bar(View $view): Html` Makes the bar above a list: search, filter, sort, and how the list looks.
 * `bulk(View $view, Html $list): Html` Puts a list into a form for doing something with many ideas: mark some, or take all that have been found, choose what to do.
 * `chips(View $view): Html` Shows what a list is filtered by.
 * `columns(View $view): array` Returns the columns of a table: name => [title, sort, class, show].
+* `conditions(View $view): Html` Makes the rows for filtering a list: field, comparison and value, all of which must be true.
 * `contents(View $view): Html` Shows the ideas of a list, in groups if somebody wants them, with ways to the next pages.
 * `displays(View $view): array` Returns the forms in which a list can be shown: name => Word.
 * `fields(View $view): array` Returns the fields by which a list can be filtered: name => Field.
@@ -1165,6 +1176,7 @@ A list as people see it: with a bar for searching, filtering, sorting and groupi
 * `sealed(View $view): string` Returns what a list is about as a text that can be sent through a form, and cannot be changed on the way.
 * `show(View $view): Html` Shows a list, with everything around it.
 * `sorts(View $view): array` Returns the ways in which a list can be sorted: name => title.
+* `usual(string $path): array` Returns what somebody has chosen as the usual way of a list, or else what the network has: ['sort' => 'best', ...].
 * `without(View $view, array $kinds): View` Returns the same list without some kinds, because they stand somewhere else on the page.
 
 ### Work
@@ -1216,23 +1228,24 @@ Change a kind of content · `change_password` Change the password · `check` Che
 · `edit` Edit · `embed_anything` Show any website inside a text · `empty_log` Empty the list of errors ·
 `end_second` Switch off the second step · `enter_code` Enter the code · `erase` Delete for good · `export` Take
 along · `feature` Recommend · `fill` Post in it · `fill_in` Fill in · `finish` I have finished this · `follow`
-Follow · `forget_password` New password · `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import
-· `introduce` Introduce yourself · `invite` Invite · `invite_friends` Invite others · `join` Join ·
-`keep_template` Keep as a template · `leave` Leave · `like` Like · `lock` Close · `look_back` See earlier versions
-· `make_key` Make a key · `merge` Merge · `move` Move · `mute` Mute · `new_password` Choose a new password ·
-`pause` Pause · `pin` Pin · `publish` Publish · `publish_directly` Publish without approval · `put_away` Put away
-· `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish now · `remove_device` No longer on this
-device · `renew_addresses` Make new private addresses · `replace` Find and replace · `reply` Comment · `report`
-Report · `restore` Restore · `role` Change the role · `run_programs` Put own programs into a text · `save` Save ·
-`secure` Switch to https · `see` See · `see_all` I have seen all notices · `send_confirmation` Send the link again
-· `set_look` Look · `set_mail` Settings for e-mail · `set_own_look` Change the look · `set_rules` Set permissions
-· `set_space_rules` Permissions in the space · `set_ways` Menu · `settle` Nothing is wrong · `share` Share ·
-`share_to` Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else ·
-`sign_up` Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation ·
-`suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take
-it out · `test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo` Undo ·
-`undo_import` Take it back · `update` Get the newest version · `verify` Verify · `vote` Vote · `work_now` Do the
-work now · `write` Write a message · `write_message` Send
+Follow · `forget_password` New password · `forget_view` Take it away · `give` Hand over · `help` I’ll do it ·
+`hide` Hide · `import` Import · `introduce` Introduce yourself · `invite` Invite · `invite_friends` Invite others
+· `join` Join · `keep_template` Keep as a template · `leave` Leave · `like` Like · `lock` Close · `look_back`
+See earlier versions · `make_format` A format of my own · `make_key` Make a key · `merge` Merge · `move` Move ·
+`mute` Mute · `new_password` Choose a new password · `pause` Pause · `pin` Pin · `publish` Publish ·
+`publish_directly` Publish without approval · `put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse`
+Refuse · `release` Publish now · `remove_device` No longer on this device · `renew_addresses` Make new private
+addresses · `replace` Find and replace · `reply` Comment · `report` Report · `restore` Restore · `role` Change
+the role · `run_programs` Put own programs into a text · `save` Save · `secure` Switch to https · `see` See ·
+`see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail` Settings
+for e-mail · `set_own_look` Change the look · `set_rules` Set permissions · `set_space_rules` Permissions in the
+space · `set_view` View · `set_ways` Menu · `settle` Nothing is wrong · `share` Share · `share_to` Share there ·
+`sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved`
+This is the solution · `split` Make a new topic · `start_chat` New conversation · `suspend` Suspend ·
+`switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out ·
+`test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo` Undo · `undo_import` Take
+it back · `update` Get the newest version · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write`
+Write a message · `write_message` Send
 
 ### Channels
 
@@ -1261,9 +1274,9 @@ What people choose for themselves: language, size of letters, who may write to t
 
 `allows` Who may do what? · `alone` Do not suggest me to others · `audience` Who can see your page? · `calm`
 Nothing moves by itself · `currency` Show prices in this currency as well · `font` Letters · `hidden` Keep my page
-out of search engines · `home` Your home page begins with · `language` Language · `notices` What do you want to
-hear about? · `quiet` Do not show others when I was last here · `scale` Size of the letters · `shortcuts` Keys for
-quick ways · `time_zone` Time zone · `tone` Light or dark
+out of search engines · `home` How you move around · `language` Language · `notices` What do you want to hear
+about? · `quiet` Do not show others when I was last here · `scale` Size of the letters · `shortcuts` Keys for quick
+ways · `time_zone` Time zone · `tone` Light or dark
 
 ### Conditions
 
@@ -1476,27 +1489,28 @@ Microsoft Teams · `telegram` Telegram · `threads` Threads · `tumblr` Tumblr �
 
 Pages of the network.
 
-`api` For programs · `chat` Conversation · `connect` Feeds and connections · `discover` Discover · `do` Do
-something · `embed` Part of another website · `embed_picture` Picture of a video · `export` Take along ·
-`favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon` Icon · `icon_svg` Icon · `idea` Idea
-· `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation · `kind` Ideas · `llms_txt`
-Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, views · `manage_content` Content ·
-`manage_history` History · `manage_kinds` Kinds of content · `manage_look` Look · `manage_menu` Menu ·
-`manage_news` What is new · `manage_people` People · `manage_reports` Reports and approvals · `manage_roles` Roles
-· `manage_rules` Permissions · `manage_settings` Settings · `manage_spaces` Spaces · `manage_system` System ·
-`manifest` App · `me` Everything of mine · `messages` Messages · `notices` Notices · `oembed` Embedding ·
-`offline` No connection · `opensearch` Search in the browser · `page` Page · `part_counts` New for me ·
-`part_formula` Result of a formula · `part_look` Preview of a look · `part_markup` Formatted text ·
-`part_suggest_all` Suggestions · `part_suggest_ideas` Suggestions: ideas · `part_suggest_people` Suggestions: people
-· `part_suggest_search` Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for
-scripts · `part_tool` Tool · `part_tools` Tools of the editor · `password` New password · `person` Person ·
-`program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a terminal or a
-program · `say` Conversation · `search` Search · `settings` Settings · `settings_account` Account and safety ·
-`settings_blocked` Muted and blocked · `settings_keys` Keys for programs · `settings_notices` Notices ·
-`settings_privacy` How others can interact with me · `settings_reading` Reading and language · `settings_second`
-Second step · `share` Share · `sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap ·
-`space` Space · `tag` Tag · `take` Share here · `unsubscribe` No more e-mails like this · `welcome` Welcome ·
-`worker_js` Worker · `written` Copy
+`add` Add · `api` For programs · `chat` Conversation · `connect` Feeds and connections · `customize` Customize ·
+`discover` Discover · `do` Do something · `embed` Part of another website · `embed_picture` Picture of a video ·
+`export` Take along · `favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon` Icon ·
+`icon_svg` Icon · `idea` Idea · `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation
+· `kind` Ideas · `llms_txt` Overview for AI assistants · `manage` The network at a glance · `manage_built` Pages,
+buttons, views · `manage_content` Content · `manage_history` History · `manage_kinds` Kinds of content ·
+`manage_look` Look · `manage_menu` Menu · `manage_news` What is new · `manage_people` People · `manage_reports`
+Reports and approvals · `manage_roles` Roles · `manage_rules` Permissions · `manage_settings` Settings ·
+`manage_spaces` Spaces · `manage_system` System · `manifest` App · `me` Everything of mine · `messages` Messages
+· `mine` Manage · `notices` Notices · `oembed` Embedding · `offline` No connection · `opensearch` Search in the
+browser · `page` Page · `part_counts` New for me · `part_formats` Formats that fit · `part_formula` Result of a
+formula · `part_look` Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions ·
+`part_suggest_ideas` Suggestions: ideas · `part_suggest_people` Suggestions: people · `part_suggest_search`
+Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for scripts · `part_tool`
+Tool · `part_tools` Tools of the editor · `password` New password · `person` Person · `program` Program ·
+`reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a terminal or a program · `say`
+Conversation · `search` Search · `settings` Settings · `settings_account` Account and safety · `settings_blocked`
+Muted and blocked · `settings_keys` Keys for programs · `settings_notices` Notices · `settings_privacy` How others
+can interact with me · `settings_reading` Reading and language · `settings_second` Second step · `share` Share ·
+`sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap · `space` Space · `tag` Tag ·
+`take` Share here · `unsubscribe` No more e-mails like this · `view` View · `welcome` Welcome · `worker_js` Worker
+· `written` Copy
 
 ### Placeholders
 
@@ -1548,8 +1562,9 @@ Edition · `federation` Connect with other networks (Fediverse) · `frames` Vide
 charge and pay · `name` Name of the network · `names` What it is called here · `outlets_off` Do not offer for
 sharing · `owner` Owner · `picture` Picture for other networks · `points` Name of the points · `privacy` Who can
 see the network · `rates` Exchange rates · `reactions` Reactions · `reports_hide` Hide something after how many
-reports? · `rules` Permissions · `time_zone` Time zone · `tools_off` Tools that the editor does not show ·
-`updates` New versions of the program · `verification` Codes from search engines · `ways` Menu
+reports? · `rules` Permissions · `start` What everybody sees first · `time_zone` Time zone · `tools_off` Tools
+that the editor does not show · `updates` New versions of the program · `usual` How lists look at first ·
+`verification` Codes from search engines · `ways` Menu
 
 ### Templates
 

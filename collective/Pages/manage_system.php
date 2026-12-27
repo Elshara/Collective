@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-return ['title' => 'System', 'about' => 'Is the server well? E-mail, work in the background, errors', 'icon' => 'activity', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'Behind it', 'order' => 59, 'show' => static function (Page $page): Html {
+return ['title' => 'System', 'about' => 'Is the server well? E-mail, work in the background, errors', 'icon' => 'activity', 'who' => ['administrator'], 'part' => 'manage', 'level' => 'system', 'group' => 'Behind it', 'order' => 59, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
-    $page->trail = ['/manage' => t('Manage')];
+    $page->trail = ['/manage' => t('The network')];
     $found = Checkup::all('all');
     $of = static fn (string $group) => array_filter($found, static fn ($name) => Checkups::get($name)->group === $group, ARRAY_FILTER_USE_KEY);
     $path = Errors::logPath();

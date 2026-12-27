@@ -1,4 +1,4 @@
-// Keys for people who like them: / search, n new, j and k through a list, the arrows from one photo of an album to the next, l
+// Keys for people who like them: / the field for writing or searching, 1 to 4 the buttons beside it, n new, j and k through a list, the arrows from one photo of an album to the next, l
 // like, z take back what was done last, m to the message about it, ? the list of keys. They can be switched off under
 // "Reading", and they do nothing while somebody writes.
 import make from './make.js';
@@ -21,8 +21,9 @@ export default function shortcuts() {
   const [back, on] = document.documentElement.dir === 'rtl' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
   const go = rel => document.querySelector(`.neighbours a[rel=${rel}]`)?.click();
   const keys = {
-    '/': [t('Search'), () => document.querySelector('.top-search input, .view-words input')?.focus()],
-    n: [t('New'), () => document.querySelector('a[href^="/do/publish"]')?.click()],
+    '/': [t('Write or search'), () => document.querySelector('#talk-words, .top-search input, .view-words input')?.focus()],
+    ...Object.fromEntries([...document.querySelectorAll('.dock-way')].map((way, n) => [`${n + 1}`, [way.textContent.trim(), () => way.click()]])),
+    n: [t('New'), () => document.querySelector('.dock-way[href^="/add"], a[href^="/do/publish"]')?.click()],
     j: [t('Next in the list'), () => step(1)],
     k: [t('Previous in the list'), () => step(-1)],
     l: [t('Like'), () => (ideas()[at] ?? document).querySelector('form[action="/do/like"] button')?.click()],
