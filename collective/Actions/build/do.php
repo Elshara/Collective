@@ -1,0 +1,109 @@
+<?php
+namespace Collective;
+
+/**
+ * Takes the next step in the conversation: begins something of the kind that was chosen, keeps the answer to a question, adds
+ * what was written as the next part, does a command, or leads on to an answer.
+ *
+ *     Person::current(ada()); $say = static fn (array $values) => Action::run('build', null, $values, ada());
+ *     $outcome = $say(['kind' => 'event', 'words' => 'Picnic']); $event = Idea::get((int) substr(strstr($outcome->go, 'draft='), 6));
+ *     [$event->title, $event->state]  →  ['Picnic', 'draft']
+ *     $say(['draft' => $event->id, 'ask' => 'time', 'words' => '2030-05-01 14:00']);
+ *     Time::date(Idea::get($event->id)->time['from'], 'Y-m-d H:i')  →  '2030-05-01 14:00'
+ *     $say(['draft' => $event->id, 'words' => 'Bring cake'])->message  →  'Added.'
+ *     $say(['draft' => $event->id, 'words' => 'And tea']);
+ *     Idea::get($event->id)->text  →  '<p>Bring cake</p><p>And tea</p>'
+ *     [$say(['draft' => $event->id, 'words' => 'publish'])->isGood(), Idea::get($event->id)->state]  →  [true, 'public']
+ *     $say(['words' => 'The roses are out'])->go  →  '/say?words=The%20roses%20are%20out'
+ *     str_starts_with($say(['words' => 'make an album called Summer'])->go, '/say?draft=')  →  true
+ *     $say(['words' => 'undo'])->message  →  'Taken back.'
+ *     Idea::written('Summer')  →  null
+ *
+ * What is being built can be kept as a template, and begins something new when somebody writes its name.
+ *
+ *     $tea = Talk::begin(Kinds::get('event'), "Weekly tea tomorrow 15:00\nBring a cup");
+ *     str_starts_with($say(['draft' => $tea->id, 'words' => 'keep this as Tea time'])->message, 'Kept as “Tea time”.')  →  true
+ *     $new = Idea::get((int) substr(strstr($say(['words' => 'tea time'])->go, 'draft='), 6));
+ *     [$new->id !== $tea->id, $new->title, $new->text, $new->state]  →  [true, 'Weekly tea', '<p>Bring a cup</p>', 'draft']
+ *     $say(['draft' => $tea->id, 'words' => 'tea time'])->message  →  '“Tea time” has been put in.'
+ *     $say(['draft' => Talk::begin(Kinds::get('event'), 'Tea')->id, 'ask' => 'time', 'words' => 'some day'])->problems  →  ['words' => 'Please enter a date and a time.']
+ */
+return function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
+    $text = static fn (string $name) => trim(is_scalar($values[$name] ?? null) ? (string) $values[$name] : '');
+    [$words, $ask] = [$text('words'), $text('ask')];
+    $draft = Idea::get((int) $text('draft'));
+    if ($draft && (! $person->may('edit', $draft) || $draft->state === 'deleted')) { $draft = null; }
+    $go = static fn (?Idea $draft) => $draft ? "/say?draft=$draft->id" : '/say';
+    $done = static function (Outcome $done) use ($outcome): Outcome { if (! $done->isGood()) { throw new Problem($done->message ?: implode(' ', $done->refused), 'words'); } $outcome->step = $done->step; return $done; };
+    // Something new: chosen, or asked for by its name
+    $meant = $text('kind') === '' && ! $draft ? Talk::meant($words) : null;
+    if ($meant) { $words = $meant['words']; }
+    if ($kind = $meant['kind'] ?? Kinds::find($text('kind'))) {
+        $place = Idea::get((int) $text('place'));
+        if ($place && ! ($place->takes($kind->name) && $person->may('fill', $place))) { $place = null; }
+        if (! isset((Kind::used($place) + ['space' => 1, 'step' => 1])[$kind->name]) || ! $person->may('publish', $kind->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
+        $made = Talk::begin($kind, $words, $place);
+        $outcome->step = History::add($person, 'publish', $made, ['_made' => [$made->id, ...array_diff($made->held(), [$made->id])]]);
+        $outcome->message = t('Your {kind} has begun.', ['kind' => $kind->called('one')]);
+        $outcome->go = $go($made);
+        return;
+    }
+    // A template: chosen, or its name alone. It goes into what is being built, or begins something
+    $isBuilding = $draft && $draft->state === 'draft';
+    $kept = $text('template') !== '' ? [Template::all($person)[$text('template')] ?? null, $words] : Template::meant($words);
+    if ($kept && $kept[0] && ($text('template') !== '' || $kept[1] === '')) {
+        if ($isBuilding) {
+            $left = [];
+            $step = Step::take(static function () use ($kept, $draft, &$left) { $left = Template::put($kept[0], $draft); }, [$draft]);
+            [$old, $new] = Idea::diff($step->ideas[$draft->id], Idea::copyOf($draft));
+            $outcome->step = History::add($person, 'edit', $draft, $old ?: null, $new ?: null);
+            $outcome->message = t('“{name}” has been put in.', ['name' => $kept[0]['title']]) . ($left ? ' ' . t('There is no room here for: {list}', ['list' => implode(', ', $left)]) : '');
+            $outcome->go = $go($draft);
+            return;
+        }
+        if (! $person->may('publish', $kept[0]['kind']->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
+        $made = Talk::begin($kept[0]['kind'], $kept[1], null, $kept[0]);
+        $outcome->step = History::add($person, 'publish', $made, ['_made' => [$made->id, ...array_diff($made->held(), [$made->id])]]);
+        $outcome->message = t('Your {kind} has begun with “{name}”.', ['kind' => $kept[0]['kind']->called('one'), 'name' => $kept[0]['title']]);
+        $outcome->go = $go($made);
+        return;
+    }
+    $isSlash = str_starts_with($words, '/') && preg_match('~^/[a-z][\w-]*(\s|$)~i', $words) && ! Talk::looks($words);
+    if ($isSlash) {
+        // "/undo", "/like 17": what a command says is done at once
+        $command = Command::read(Terminal::split(substr($words, 1)));
+        $command->via = 'page';
+        $answer = Command::run($command, $person);
+        if ($answer instanceof Outcome) { $done($answer); }
+        $outcome->message = $answer instanceof Outcome ? $answer->message : '';
+        $outcome->go = $answer instanceof Outcome ? $go($answer->made ?? $draft) : '/say?words=' . rawurlencode(substr($words, 1));
+        return;
+    }
+    $says = trim(mb_strtolower($words), " .!");
+    if (in_array($says, array_map('trim', explode(',', mb_strtolower(t('undo,take it back,undo that')))), true)) { $done(Action::run('undo', null, ['step' => 'last'], $person)); $outcome->message = t('Taken back.'); $outcome->go = $go($draft && $draft->refresh()->state !== 'deleted' ? $draft : null); return; }
+    $is = static fn (string $list) => in_array($says, array_map('trim', explode(',', mb_strtolower(t($list)))), true);
+    if ($draft && $draft->state === 'draft') {
+        if ($is('publish,publish it,post it,post,send it,done,finished')) { $done(Action::run('release', $draft, [], $person)); $outcome->message = t('Published.'); $outcome->go = $go($draft); return; }
+        $verbs = implode('|', array_map(static fn ($one) => preg_quote(trim($one), '/'), explode(',', t('keep,save'))));
+        if (preg_match("/^(?:$verbs)\s+(?:this|it|that)?\s*as\s+(?:an?\s+)?(?:template\b\s*)?(?:called\s+|named\s+)?[\"“]?(.*?)[\"”]?$/iu", $words, $match)) { $kept = $done(Action::run('keep_template', $draft, ['title' => $match[1] !== '' ? $match[1] : $draft->headline(80)], $person)); $outcome->message = $kept->message; $outcome->go = $go($draft); return; }
+        if ($is('later,not now,leave it,save it,keep it')) { $outcome->message = $ask === '' ? t('It is kept for another day.') : ''; $outcome->go = $ask === '' ? '/say' : $go($draft); return; }
+        if ($is('throw it away,delete it,delete,cancel')) { $done(Action::run('delete', $draft, [], $person)); $outcome->message = t('It is gone.'); $outcome->go = '/say'; return; }
+        $field = $ask === '' ? null : Field::askedIn($draft->kind, Idea::get($draft->place))[$ask] ?? null;
+        if ($field) {
+            $value = $values[$field->name] ?? null;
+            if ($words !== '') { try { $value = $field->read($words, $draft->{$field->name}); } catch (Problem $problem) { throw new Problem($problem->getMessage(), 'words'); } }
+            $done(Action::run('edit', $draft, [$field->name => $value], $person, 'page', true));
+            $outcome->message = in_array($value, [null, '', []], true) ? t('Left open.') : t('Saved.');
+            $outcome->go = $go($draft);
+            return;
+        }
+        // Whatever is written now is the next part of it, unless it asks for something else
+        if ($words !== '' && isset(Field::askedIn($draft->kind)['text']) && ! Talk::looks($words)) {
+            $done(Action::run('edit', $draft, ['text' => $draft->text . Markup::html($words, Markup::guess($words))], $person, 'page', true));
+            $outcome->message = t('Added.');
+            $outcome->go = $go($draft);
+            return;
+        }
+    }
+    $outcome->go = '/say?words=' . rawurlencode($words);
+};

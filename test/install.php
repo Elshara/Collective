@@ -38,7 +38,7 @@ part('browser', function () {
     $olivia->submit('found', ['look' => 'berry', 'language' => 'de', 'time_zone' => 'Europe/Berlin'] + PERSON);
     is([$olivia->url, $olivia->status], ["$place->url/", 200], 'afterwards, the owner is in the network');
     $olivia->sees('Garden <Friends> & "Co"');
-    is(count($olivia->find('//section[contains(@class, "guide")]')), 1, 'the first steps are there');
+    is(count($olivia->find('//section[contains(@class, "talk")]')), 1, 'the conversation is there');
     is((fileperms("$place->folder/private/config.php") & 0077), 0, 'other users of the server cannot read the settings');
     is(preg_match('/^data-[0-9a-f]{16}$/', $place->config()['folder']), 1, 'nobody can guess the folder with the data');
     foreach (['/manage/system', '/manage/content', '/discover', '/do/publish?kind=article', '/settings/account'] as $address) { is($olivia->open($address)->status, 200, "$address opens"); }
@@ -63,7 +63,7 @@ part('live steps', function () {
     $said = $lines();
     is(array_map('key', $said), ['step', 'step', 'step', 'step', 'key'], 'each step is said, and then comes a key');
     is($ada->post('/do/come_in', ['key' => end($said)['key']])->url, "$place->url/", 'the key lets the owner in');
-    is(count($ada->find('//section[contains(@class, "guide")]')), 1, 'the owner is there');
+    is(count($ada->find('//section[contains(@class, "talk")]')), 1, 'the owner is there');
     is((new Visitor('Thief', $place->url))->post('/do/come_in', ['key' => end($said)['key']], null)->status >= 400, true, 'the key works once');
     is($place->errors(), '', 'nothing has gone wrong');
 });
@@ -94,7 +94,7 @@ part('terminal', function () {
     $place->serve();
     $ada = new Visitor('Ada', $place->url);
     is($ada->open($link[1])->submit('come_in')->url, "$place->url/", 'the address works');
-    is(count($ada->find('//section[contains(@class, "guide")]')), 1, 'the owner is there');
+    is(count($ada->find('//section[contains(@class, "talk")]')), 1, 'the owner is there');
     $other = new Visitor('Ada', $place->url);
     $other->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => $password[1]]);
     is($other->url, "$place->url/", 'the password works');
@@ -166,7 +166,7 @@ part('one file', function () {
     $isThere = is_file("$place->folder/collective/Looks/arcade.php");
     [$code, $said] = $place->run(['collective.php', 'update']);
     is([$code, str_contains($said, 'Roses can fly.')], [0, true], "a new version is fetched, and says what is new: $said");
-    for ($n = 0; $n < 40 && $ada->request('GET', '/', null, null)->status !== 200; $n++) { usleep(250000); }
+    for ($n = 0; $n < 40 && $ada->request('GET', '/posts', null, null)->status !== 200; $n++) { usleep(250000); }
     is([$ada->status, str_contains($ada->body, 'Before the update')], [200, true], 'the network goes on with it, and everything is still there');
     clearstatcache(); // PHP remembers what was there
     is([$isThere, is_file("$place->folder/collective/Looks/arcade.php")], [true, false], 'what is not part of the new version is gone');
@@ -200,7 +200,7 @@ part('one file', function () {
     $ada->submit('install.php', [], null);
     $place->stop();
     $place->serve();
-    for ($n = 0; $n < 40 && $ada->request('GET', '/', null, null)->status !== 200; $n++) { usleep(250000); }
+    for ($n = 0; $n < 40 && $ada->request('GET', '/posts', null, null)->status !== 200; $n++) { usleep(250000); }
     is([$ada->status, str_contains($ada->body, 'Before the update')], [200, true], 'one click repairs it, with everything that was there');
 
     // In a terminal
@@ -250,7 +250,7 @@ part('interrupted', function () {
         $place->serve();
         $ada = new Visitor('Ada', $place->url);
         $ada->open('/sign-in')->submit('/do/sign_in', ['name' => 'ada@example.com', 'password' => 'violets and roses']);
-        is([$ada->url, count($ada->find('//section[contains(@class, "guide")]'))], ["$place->url/", 1], "stopped at “{$step}”, the network is whole");
+        is([$ada->url, count($ada->find('//section[contains(@class, "talk")]'))], ["$place->url/", 1], "stopped at “{$step}”, the network is whole");
         $data = new PDO('sqlite:' . $place->hidden('network.sqlite'));
         is((int) $data->query("SELECT COUNT(*) FROM idea WHERE kind = 'person'")->fetchColumn(), 1, 'nothing is there twice');
         $place->end();
@@ -385,7 +385,7 @@ part('everything from the project', function () {
     $olivia = new Visitor('Olivia', $place->url);
     $olivia->open('/')->submit('found', PERSON);
     is([$olivia->url, $olivia->status], ["$place->url/", 200], 'the network is set up');
-    $olivia->sees('First steps');
+    $olivia->sees('Write whatever is on your mind');
     is([$olivia->open('/people')->status, $olivia->open('/manage/system')->status, str_contains($olivia->text(), 'belong to the program')], [200, 200, false], 'it is the new edition');
     is($place->errors(), '', 'nothing has gone wrong');
 });
@@ -561,7 +561,7 @@ if ($dsn = (string) getenv('TEST_DSN')) {
         $ben->submit('found', ['prefix' => 'try_b_', 'name' => 'Beekeepers', 'owner' => 'Ben', 'email' => 'ben@example.com'] + $base + PERSON);
         is([$ben->url, $ben->status], ["$other->url/", 200], 'the second network is there');
         $ben->post('/do/publish', ['kind' => 'post', 'title' => 'Only for beekeepers', 'text' => 'Honey', '_form' => '1']);
-        is([str_contains($ben->open('/people')->text(), 'Olivia Owner'), str_contains($ada->open('/people')->text(), 'Ben'), str_contains($ada->open('/')->text(), 'Only for beekeepers'), str_contains($ben->open('/')->text(), 'Only for beekeepers')], [false, false, false, true], 'the two networks know nothing about each other');
+        is([str_contains($ben->open('/people')->text(), 'Olivia Owner'), str_contains($ada->open('/people')->text(), 'Ben'), str_contains($ada->open('/posts')->text(), 'Only for beekeepers'), str_contains($ben->open('/posts')->text(), 'Only for beekeepers')], [false, false, false, true], 'the two networks know nothing about each other');
         is([$other->errors(), $place->errors()], ['', ''], 'nothing has gone wrong');
 
         // The host has changed the password of the database

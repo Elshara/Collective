@@ -4,6 +4,22 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **The home page is a conversation.** Write whatever is on your mind, and the network says what can be made of it:
+  "Picnic by the lake next Saturday at 2 pm" becomes an event with this date, a question becomes a question, a list of
+  answers a poll, a link a link. Choose with a click, or write its number or its name. "Show me photos of roses",
+  "change the colours" and "who can join" are understood as well. It works by plain rules, without any service from
+  outside, also without scripts.
+* **What you choose grows part by part.** It begins as a draft that only you see. Only what is needed is asked, one
+  question at a time; whatever else you write is its next part. What is being built stands beside the conversation, and
+  each part can be changed. "Publish" finishes it, "later" leaves it for another day, "undo" takes back the last step.
+* **Everything you build can be kept as a template,** whole or a single part of it: "keep this as Weekly tea". Write
+  that name later, and you begin with it; "Weekly tea tomorrow 15:00" fills in the time at once. What shall be asked
+  anew each time is your choice. A template belongs to you alone until you share it.
+* Whoever prefers the news on the home page chooses it under "Settings, Reading".
+* **Private templates stay private.** Until now, their names appeared in everybody's editor. And templates made by
+  people really insert their text there.
+
+
 * **Hosts that forbid one way of connecting are no obstacle.** Some offer it and then give nothing, which stopped the
   setup on a first real host. The network now tries three ways, one after the other, and says which host allows what.
 * **What is in a space stays in it.** If a space with other spaces in it was closed, something deep inside, such as a post

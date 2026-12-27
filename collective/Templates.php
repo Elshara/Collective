@@ -1,8 +1,5 @@
 <?php
 namespace Collective;
 
-/** Texts to begin with: each file in Templates/ is one, and people can add their own. */
-final class Templates extends Words
-{
-    const MADE = 'template';
-}
+/** Texts to begin with that come with the program. Those that people have made are ideas, see Template/all.php. */
+final class Templates extends Words { }

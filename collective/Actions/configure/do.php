@@ -11,7 +11,7 @@ namespace Collective;
  *     [$entry['was'], History::undo($entry['id'], cora()), Setting::get('currency')]  →  [['currency' => 'USD'], true, 'USD']
  */
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): void {
-    $page = (string) ($values['page'] ?? 'network');
+    $page = (string) (empty($values['only']) ? $values['page'] ?? 'network' : 'all');
     Setting::change(array_intersect_key($values, Setting::fields($page)), $outcome);
-    $outcome->go = '/manage/settings' . ($page === 'network' ? '' : "/$page");
+    $outcome->go = '/manage/settings' . (in_array($page, ['network', 'all'], true) ? '' : "/$page");
 };

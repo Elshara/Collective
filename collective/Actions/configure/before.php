@@ -8,6 +8,6 @@ namespace Collective;
  */
 return function (array $ideas, array $values = []): array {
     $now = [];
-    foreach (Setting::fields(is_string($values['page'] ?? null) ? $values['page'] : 'network') as $name => $field) { $now[$name] = Setting::get($name); }
+    foreach (Setting::fields(empty($values['only']) ? (is_string($values['page'] ?? null) ? $values['page'] : 'network') : 'all') as $name => $field) { $now[$name] = Setting::get($name); }
     return $now;
 };

@@ -349,7 +349,7 @@ The first page of the network.
 
 * `guest(Page $page): Html` What guests see first: what the network is about, how to join, and what is going on.
 * `meet(string $words): Html` Tells a visitor who is looking for something how many people here care about it, and how to meet them.
-* `member(Page $page): Html` What members see first: a field for posting something, stories, and the feed.
+* `member(Page $page): Html` What members see first: the conversation, or the news with a field for posting something, stories, and the feed.
 * `opening(): Html` Makes the first thing that a visitor can do here: say what they are interested in, and see at once what there is and who is interested in it as well.
 
 ### Host
@@ -1018,6 +1018,39 @@ Words by which ideas are found.
 * `count(array $names): void` Counts anew how many ideas have each of these tags.
 * `of(string $name, bool $isKept = true): Idea` Returns the idea for a tag.
 
+### Talk
+
+The conversation with the network: somebody writes whatever is on their mind, and the network offers what can be made of it.
+
+* `begin(Word $kind, string $words, ?Idea $place = null, ?array $template = null): Idea` Begins something with the words that somebody has written: a draft that only they see.
+* `built(Idea $draft): Html` Shows what is being built, with all its parts, each of which can be changed or taken out.
+* `found(string $words): array` Finds pages and settings that are meant by a few words, such as "change the colours" or "who can join".
+* `greet(Person $person): Html` Says hello, and names what could come next: a draft that is waiting, what is new, the first steps of a new network.
+* `help(): Html` Explains the conversation with examples that can be tried at once.
+* `looks(string $words): ?string` Returns the address of what somebody wants to see
+* `meant(string $words): ?array` Returns what somebody asks for by name
+* `missing(Idea $idea): array` Returns the questions that a draft still needs before others can see it: name => Field.
+* `offers(string $words, int $most = 5): array` Returns what can be made of a text, the most likely first.
+* `reply(string $words): Html` Answers what somebody has written, without changing anything: shows what they want to see, or offers what can be made of it.
+* `said(mixed $content, bool $isMine = false, array $look = []): Html` Shows one turn of the conversation: what somebody has written, or what the network says.
+* `show(Html $said, ?Idea $draft = null, string $ask = ''): Html` Shows the conversation: what has been said, the field for writing, and beside it what is being built.
+* `shown(string $address): Html` Shows a list in the conversation, with its beginning and a link to all of it; any other page is offered as a link.
+* `signs(string $words): array` Returns what can be seen in a text without understanding it: is it a question, a name, a web address, a list, has it a time or a blank?
+* `step(Idea $draft, string $ask = ''): Html` Says what comes next for a draft: the question that is asked now, or, if nothing is missing any more, how it can be finished and what could be added.
+* `ways(array $offers, string $label = ''): Html` Shows what can be chosen, as a numbered list: with a click, or by writing the number or the name.
+* `when(string $words, ?int $now = null): ?array` Finds a time in a text, as people write it.
+
+### Template
+
+Something that has been built once and is kept under a name: the whole of it or a single part.
+
+* `all(?Person $person = null): array` Returns the templates that somebody can use, by name: their own first, then those that others let them use, then those that came with the program.
+* `keep(Idea $idea, string $title, array $asks = [], string $only = ''): Idea` Keeps what somebody has built as a template, for themselves at first: all of its parts, or only one.
+* `meant(string $words): ?array` Returns the template whose name somebody has written, and the words that follow it; or null.
+* `of(Idea $idea): array` Returns the template that is kept in an idea.
+* `parts(Idea $idea): array` Returns the parts of an idea that somebody has filled in: name => Field.
+* `put(array $template, Idea $draft): array` Puts the parts of a template into something that is being built.
+
 ### Terminal
 
 The network in a terminal
@@ -1176,29 +1209,30 @@ What can be done: publish, edit, move, follow, buy ...
 a file · `add_person` Add a person · `appoint` Give a task in the space · `appoint_member` Give somebody a task ·
 `approve` Approve · `arrange` Change the order · `attach` Attach something · `attend` Answer the invitation ·
 `begin_import` Take over · `begin_second` Switch on the second step · `bell` Tell me about news · `block` Block ·
-`carry` Go on · `change` Change a field · `change_email` Change the e-mail address · `change_kind` Change a kind of
-content · `change_password` Change the password · `check` Check my answers · `choose` Keep · `collect` Add to …
-· `come_in` Come in · `configure` Settings · `convert` Turn into something else · `copy` Copy · `cowrite` Write
-together · `decline` Do not suggest again · `delete` Delete · `delete_account` Delete my account · `edit` Edit ·
-`embed_anything` Show any website inside a text · `empty_log` Empty the list of errors · `end_second` Switch off the
-second step · `enter_code` Enter the code · `erase` Delete for good · `export` Take along · `feature` Recommend ·
-`fill` Post in it · `fill_in` Fill in · `finish` I have finished this · `follow` Follow · `forget_password` New
-password · `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce
-yourself · `invite` Invite · `invite_friends` Invite others · `join` Join · `leave` Leave · `like` Like · `lock`
-Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge · `move` Move · `mute` Mute ·
-`new_password` Choose a new password · `pause` Pause · `pin` Pin · `publish` Publish · `publish_directly` Publish
-without approval · `put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish
-now · `remove_device` No longer on this device · `renew_addresses` Make new private addresses · `replace` Find and
-replace · `reply` Comment · `report` Report · `restore` Restore · `role` Change the role · `run_programs` Put own
-programs into a text · `save` Save · `secure` Switch to https · `see` See · `see_all` I have seen all notices ·
-`send_confirmation` Send the link again · `set_look` Look · `set_mail` Settings for e-mail · `set_own_look` Change
-the look · `set_rules` Set permissions · `set_space_rules` Permissions in the space · `set_ways` Menu · `settle`
-Nothing is wrong · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign out ·
-`sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a new
-topic · `start_chat` New conversation · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag ·
-`take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done ·
-`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify`
-Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message · `write_message` Send
+`build` Build · `carry` Go on · `change` Change a field · `change_email` Change the e-mail address · `change_kind`
+Change a kind of content · `change_password` Change the password · `check` Check my answers · `choose` Keep ·
+`collect` Add to … · `come_in` Come in · `configure` Settings · `convert` Turn into something else · `copy` Copy
+· `cowrite` Write together · `decline` Do not suggest again · `delete` Delete · `delete_account` Delete my account
+· `edit` Edit · `embed_anything` Show any website inside a text · `empty_log` Empty the list of errors ·
+`end_second` Switch off the second step · `enter_code` Enter the code · `erase` Delete for good · `export` Take
+along · `feature` Recommend · `fill` Post in it · `fill_in` Fill in · `finish` I have finished this · `follow`
+Follow · `forget_password` New password · `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import
+· `introduce` Introduce yourself · `invite` Invite · `invite_friends` Invite others · `join` Join ·
+`keep_template` Keep as a template · `leave` Leave · `like` Like · `lock` Close · `look_back` See earlier versions
+· `make_key` Make a key · `merge` Merge · `move` Move · `mute` Mute · `new_password` Choose a new password ·
+`pause` Pause · `pin` Pin · `publish` Publish · `publish_directly` Publish without approval · `put_away` Put away
+· `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish now · `remove_device` No longer on this
+device · `renew_addresses` Make new private addresses · `replace` Find and replace · `reply` Comment · `report`
+Report · `restore` Restore · `role` Change the role · `run_programs` Put own programs into a text · `save` Save ·
+`secure` Switch to https · `see` See · `see_all` I have seen all notices · `send_confirmation` Send the link again
+· `set_look` Look · `set_mail` Settings for e-mail · `set_own_look` Change the look · `set_rules` Set permissions
+· `set_space_rules` Permissions in the space · `set_ways` Menu · `settle` Nothing is wrong · `share` Share ·
+`share_to` Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else ·
+`sign_up` Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation ·
+`suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take
+it out · `test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo` Undo ·
+`undo_import` Take it back · `update` Get the newest version · `verify` Verify · `vote` Vote · `work_now` Do the
+work now · `write` Write a message · `write_message` Send
 
 ### Channels
 
@@ -1227,9 +1261,9 @@ What people choose for themselves: language, size of letters, who may write to t
 
 `allows` Who may do what? · `alone` Do not suggest me to others · `audience` Who can see your page? · `calm`
 Nothing moves by itself · `currency` Show prices in this currency as well · `font` Letters · `hidden` Keep my page
-out of search engines · `language` Language · `notices` What do you want to hear about? · `quiet` Do not show
-others when I was last here · `scale` Size of the letters · `shortcuts` Keys for quick ways · `time_zone` Time zone
-· `tone` Light or dark
+out of search engines · `home` Your home page begins with · `language` Language · `notices` What do you want to
+hear about? · `quiet` Do not show others when I was last here · `scale` Size of the letters · `shortcuts` Keys for
+quick ways · `time_zone` Time zone · `tone` Light or dark
 
 ### Conditions
 
@@ -1457,12 +1491,12 @@ Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, 
 · `part_suggest_search` Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for
 scripts · `part_tool` Tool · `part_tools` Tools of the editor · `password` New password · `person` Person ·
 `program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a terminal or a
-program · `search` Search · `settings` Settings · `settings_account` Account and safety · `settings_blocked` Muted
-and blocked · `settings_keys` Keys for programs · `settings_notices` Notices · `settings_privacy` How others can
-interact with me · `settings_reading` Reading and language · `settings_second` Second step · `share` Share ·
-`sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap · `space` Space · `tag` Tag ·
-`take` Share here · `unsubscribe` No more e-mails like this · `welcome` Welcome · `worker_js` Worker · `written`
-Copy
+program · `say` Conversation · `search` Search · `settings` Settings · `settings_account` Account and safety ·
+`settings_blocked` Muted and blocked · `settings_keys` Keys for programs · `settings_notices` Notices ·
+`settings_privacy` How others can interact with me · `settings_reading` Reading and language · `settings_second`
+Second step · `share` Share · `sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap ·
+`space` Space · `tag` Tag · `take` Share here · `unsubscribe` No more e-mails like this · `welcome` Welcome ·
+`worker_js` Worker · `written` Copy
 
 ### Placeholders
 
@@ -1519,7 +1553,7 @@ reports? · `rules` Permissions · `time_zone` Time zone · `tools_off` Tools th
 
 ### Templates
 
-Texts to begin with: each file in Templates/ is one, and people can add their own.
+Texts to begin with that come with the program.
 
 `comparison` Comparison · `guide` Guide · `meeting` Minutes of a meeting · `news` News for the press · `profile`
 Introduce yourself · `questions` Questions and answers · `recipe` Recipe · `review` Review · `story` Report

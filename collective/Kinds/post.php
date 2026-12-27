@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Post', 'plural' => 'Posts', 'also' => ['status', 'update', 'entry'], 'about' => 'A few words, with or without pictures', 'icon' => 'message-square', 'address' => 'posts', 'order' => 1, 'display' => 'feed', 'schema' => 'SocialMediaPosting',
+return ['title' => 'Post', 'plural' => 'Posts', 'heard' => static fn (array $signs): float => $signs['length'] < 800 ? .55 : .4, 'also' => ['status', 'update', 'entry'], 'about' => 'A few words, with or without pictures', 'icon' => 'message-square', 'address' => 'posts', 'order' => 1, 'display' => 'feed', 'schema' => 'SocialMediaPosting',
     'fields' => [
         'title' => ['title' => 'Title', 'group' => 'More'],
         'text' => ['title' => 'What is on your mind?', 'size' => 'small', 'needs' => ['files', 'link', 'title']],

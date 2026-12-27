@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Project', 'plural' => 'Projects', 'like' => 'folder', 'also' => ['plan', 'undertaking'], 'about' => 'Something you want to get done, alone or together: with steps, a diary, and everything that belongs to it', 'icon' => 'rocket', 'address' => 'projects', 'order' => 24, 'schema' => 'Project',
+return ['title' => 'Project', 'plural' => 'Projects', 'heard' => static fn (array $signs): float => count($signs['list']) > 1 && ! $signs['isQuestion'] ? .8 : ($signs['isName'] ? .3 : 0), 'like' => 'folder', 'also' => ['plan', 'undertaking'], 'about' => 'Something you want to get done, alone or together: with steps, a diary, and everything that belongs to it', 'icon' => 'rocket', 'address' => 'projects', 'order' => 24, 'schema' => 'Project',
     'shows' => ['step' => ['display' => 'steps', 'grows' => true], 'attached' => [], '*' => ['display' => 'feed', 'sort' => 'newest']],
     'fields' => [
         'cover' => ['title' => 'Picture'],

@@ -265,6 +265,25 @@ is: "It has been closed by those who look after it. Only they can open it again.
 **What is counted** (answers, reactions, views …, see `Idea::COUNTS`) is written by `$idea->recount()` alone. Saving an
 idea leaves it out: two people can do something at the same moment, and nobody writes an old number over a new one.
 
+## The conversation
+
+`Talk` answers what somebody writes, `Actions/build` does what they choose. Nothing in it is written for a kind:
+`Talk::signs()` sees what can be seen in a text without understanding it (a question, a name, a list, an address, a
+time, a blank), and each kind says with its fact `heard` how likely it is meant, from 0 to 1. A new kind joins in with
+one line. `Talk::looks()` finds lists and pages, `Talk::found()` settings, `Talk::meant()` what is asked for by its
+name, `Template::meant()` templates.
+
+What is chosen is a draft from the first moment (`Talk::begin()`). `Talk::missing()` names the questions that are still
+needed, `Talk::step()` asks the next one or offers what could be added, `Talk::built()` shows all parts. `/say` only
+answers and changes nothing; so each answer has an address, and everything works without scripts. A draft may be
+unfinished; `Actions/release/fits.php` says what is missing before others see it.
+
+A `Template` holds the kind, the parts with their values, what is inside, and what is asked anew. It is an idea of the
+kind `template`, private at first. `Template::keep()` makes one of the whole or of a single part, `Template::put()` puts
+one into something that is being built.
+
+`test/words/Talk/build.php` begins, asks, keeps, brings back, publishes and takes back something of every kind.
+
 ## The same in a terminal, and for programs
 
 `php collective.php` reads words as a `Command`: as whom, what, with which ideas, with which answers, in which form.

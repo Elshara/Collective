@@ -132,7 +132,7 @@ dialog > .close { position: absolute; inset-inline-end: .6rem; top: .6rem; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 1rem; max-inline-size: min(34rem, 94vw); background: var(--ink); color: var(--ground); border-radius: var(--round); padding: .75rem 1.15rem; box-shadow: var(--float); }
 .toast button { min-block-size: 0; padding: .3rem .7rem; background: transparent; color: inherit; border-color: currentColor; }
 
-@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .16s; } }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { @view-transition { navigation: auto; } ::view-transition { pointer-events: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .16s; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .button, button, .card, .badge, .menu-list { border: 1px solid; } }
 @media print { .top, .side, .beside, .bottom, .doings, .menu, .foot, .skip, form { display: none !important; } body { background: #fff; color: #000; } .card { border: 0; box-shadow: none; padding: 0; } .frame { display: block !important; } }
