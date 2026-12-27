@@ -21,6 +21,7 @@ return function (Person $person, bool $withPosts = true): void {
         if ($withPosts) { $idea->erase(); } else { $idea->person = 0; $idea->save(); }
     }
     $name = $person->name;
+    Db::exec('DELETE FROM {pass} WHERE person = ?', [$person->id]);
     $person->erase();
     Session::endOthers($name);
     foreach (['account_session', 'account'] as $table) { Db::exec("DELETE FROM {{$table}} WHERE screen_name = ?", [$name]); }

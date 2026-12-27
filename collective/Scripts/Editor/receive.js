@@ -36,7 +36,7 @@ export default async function receive(editor, { html = '', text = '', way = null
     if (!now.collapsed && !editor.chosen) { change(editor, () => mark(editor, 'a', 'a[href]', { href: address })); return; }
     const [block] = blocks(editor);
     if (block && isEmpty(block) && block.matches('p') && editor.tools.embed) {
-      try { const { html: made } = await ask('/api/tool/embed', { _make: 1, address }); if (made && !/^<p><a class="card"/.test(made)) { put(made); return; } } catch { /* it stays a link */ }
+      try { const { html: made } = await ask('/part/tool/embed', { _make: 1, address }); if (made && !/^<p><a class="card"/.test(made)) { put(made); return; } } catch { /* it stays a link */ }
     }
     put(`<a href="${escape(address).replace(/"/g, '&quot;')}">${escape(address)}</a>`);
     return;
@@ -44,13 +44,13 @@ export default async function receive(editor, { html = '', text = '', way = null
   try {
     if (html) {
       const whole = editor.takesFiles && /src=["']data:image\//i.test(html) ? await sendPictures(editor, html) : html;
-      put((await ask('/api/markup', { from: way === 'exact' || html.includes(sign) ? 'exact' : 'pasted', text: whole })).text || lines());
+      put((await ask('/part/markup', { from: way === 'exact' || html.includes(sign) ? 'exact' : 'pasted', text: whole })).text || lines());
       return;
     }
-    if (/\t.*\n.*\t/s.test(text) && editor.tools.table) { const { html: made } = await ask('/api/tool/table', { _form: 1, _make: 1, columns: 1, rows: 1, head: 1, data: text }); if (made) { put(made); return; } }
+    if (/\t.*\n.*\t/s.test(text) && editor.tools.table) { const { html: made } = await ask('/part/tool/table', { _form: 1, _make: 1, columns: 1, rows: 1, head: 1, data: text }); if (made) { put(made); return; } }
     // Signs of Markdown or BBCode in a plain text: read them, and let people take that back
     if (/^(#{1,6} \S|[-*] \S|\d+\. \S|> \S|```)|\*\*\S.*\S\*\*|\[[^\]]+\]\(\S+\)|\[(b|i|url|img|quote|code|list)[=\]]/im.test(text)) {
-      const { text: made } = await ask('/api/markup', { from: 'auto', text });
+      const { text: made } = await ask('/part/markup', { from: 'auto', text });
       if (made && made !== lines()) { put(made); tell(t('The signs in the text have become formatting.'), { offer: [t('Keep the signs'), () => { step(editor, -1); put(lines()); }] }); return; }
     }
   } catch { /* without the server, the plain text is there */ }

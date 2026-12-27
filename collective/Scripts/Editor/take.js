@@ -48,7 +48,7 @@ export default async function take(editor, files) {
       body.append('_form', 1);
       if (mode !== 'rich') body.append('as', mode);
       known.forEach((file, n) => { body.append(`${isGallery ? 'files' : 'file'}[${n}][id]`, file.id); });
-      const answer = await load(`/api/tool/${tool}`, { body });
+      const answer = await load(`/part/tool/${tool}`, { body });
       if (!answer.html && !answer.text) throw new Error(Object.values(answer.problems ?? {})[0] ?? t('The server does not accept this file.'));
       return answer;
     })();

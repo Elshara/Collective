@@ -19,7 +19,7 @@ export default editor => {
     const from = { html: 'html', htm: 'html', md: 'markdown', markdown: 'markdown', bb: 'bbcode', bbcode: 'bbcode' }[file.name.split('.').at(-1).toLowerCase()] ?? 'auto';
     const body = new FormData();
     for (const [key, value] of Object.entries({ text, from: from === 'html' ? 'pasted' : from, to: editor.mode === 'rich' ? 'html' : editor.mode })) body.append(key, value);
-    const answer = await load('/api/markup', { body });
+    const answer = await load('/part/markup', { body });
     if (answer.error) { tell(answer.error, { bad: true }); return; }
     if (editor.mode === 'rich') change(editor, () => insert(editor, answer.text)); else write(editor, answer.text);
     tell(t('“{name}” is in the text now.', { name: file.name }));

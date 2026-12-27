@@ -15,6 +15,7 @@ on the screen. So the guide and the program always say the same.
 * [In a container](#in-a-container)
 * [In a terminal, or without anybody watching](#in-a-terminal-or-without-anybody-watching)
 * [Doing things in a terminal](#doing-things-in-a-terminal)
+* [Doing things with a program](#doing-things-with-a-program)
 * [Work that is due regularly](#work-that-is-due-regularly)
 * [E-mail](#e-mail)
 * [Https](#https)
@@ -430,6 +431,24 @@ found or written: `php collective.php posts --words=roses as numbers | php colle
 
 In a script, where nobody can be asked, a command ends with 0 if it has worked, and otherwise with 1 and the reason. `as
 json` gives the answer to programs. In a container: `docker compose exec network php collective.php help`.
+
+## Doing things with a program
+
+Programs reach the network below `/api`, on every host, and nothing has to be switched on. Members make a key for each
+program under "Settings", "Keys for programs"; who may do that is decided under "Manage", "Permissions", with the action
+"Make a key".
+
+    curl https://your-network.example/api/photos?tags=roses -H "Authorization: Bearer YOUR-KEY"
+    curl https://your-network.example/api/do/publish -H "Authorization: Bearer YOUR-KEY" \
+        -H "Content-Type: application/json" -d '{"kind": "post", "text": "Hello"}'
+
+`https://your-network.example/api?as=text` explains the rest in plain words, and `/api` alone does so for programs that
+understand OpenAPI. A key can be used 300 times in five minutes.
+
+If a right key is answered as if none had been sent, the web server keeps the header "Authorization" to itself. The
+rules that come with the network hand it on; behind other rules, or if the website has a password of the host in front
+of it, send the key as `X-API-Key: YOUR-KEY` instead. Use https, because everybody on the way could read the key
+otherwise.
 
 ## Work that is due regularly
 

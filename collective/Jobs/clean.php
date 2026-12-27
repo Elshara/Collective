@@ -8,7 +8,9 @@ return ['title' => 'Removes what was deleted long ago', 'every' => 86400, 'do' =
     foreach ($ids as $id) { Idea::get((int) $id)?->erase(); }
     Db::exec('DELETE FROM {notice} WHERE seen > 0 AND created < ? OR created < ?', [$now - 90 * 86400, $now - 365 * 86400]);
     // Devices on which nobody is signed in any more, and programs whose time is over
-    Db::exec('DELETE FROM {pass} WHERE type = \'device\' AND session NOT IN (SELECT id FROM {account_session}) OR expires > 0 AND expires < ?', [$now]);
+    Db::exec('DELETE FROM {pass} WHERE type = \'device\' AND session NOT IN (SELECT id FROM {account_session}) OR type <> \'key\' AND expires > 0 AND expires < ?', [$now]);
+    // Keys that have ended keep their name for the history, as long as they could still stand there
+    Db::exec('DELETE FROM {pass} WHERE type = \'key\' AND expires > 0 AND expires < ?', [$now - 365 * 86400]);
     // Archives that somebody has imported and copies to take along are kept for a week, pieces of interrupted work for a day
     foreach (glob(Config::privatePath('work') . '/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [] as $folder) {
         $work = Idea::get((int) basename($folder));

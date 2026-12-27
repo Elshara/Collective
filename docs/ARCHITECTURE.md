@@ -282,11 +282,31 @@ Two facts of an action are only for this:
 
 | Fact | What it says |
 |---|---|
-| `inPerson` | only the person can do it, on the page: signing in, changing the password. Commands and programs are told where |
+| `inPerson` | only the person can do it, on the page: signing in, changing the password. Commands and programs are told where. A page with it is not shown to programs |
 | `meant` | what counts if nobody has said it: `configure --description=…` is about all settings, not only about those of one page |
 
 `test/words/Command/help.php` goes through every action, list, kind and page. If something new cannot be explained or
 shown in a terminal, the test fails.
+
+### The API
+
+`Page::serve()` hands everything below `/api` to `Api::serve()`, which makes a `Command` of it. Reading (`Api::look()`)
+and doing (`Api::act()`) are therefore the same as in a terminal; only the way in and the way out are different.
+`Api::describe()` makes the description for programs from the words, `Action::same()` and `View::same()` the lines on
+the page.
+
+* **Who it is** says only the key in the header. Below `/api`, the cookie is thrown away before anything else happens,
+  so a request with a key needs no protection against foreign forms, and other websites may only use it with a key. What
+  the scripts of the page ask with the cookie of a person is below `/part`.
+* **A key** is a `Pass`, a row in the table `pass`, of which only a hash is known. While a program is answered, it is
+  `Pass::current()`. Four places ask it, and nothing else has to: `Person::sees()` and `Find::visible()` for what is
+  seen, `Person::may()` for what is done with an idea, `Idea::save()` for where something is put. `Pass::refusal()` says
+  which actions it may do at all. What it has begun with many ideas goes on in the background with the same limits
+  (`Jobs/act.php`).
+* **The history** has the key in `via`, as `api` and its number; `History::way()` says it in words.
+* **The permission `make_key`** decides who may use keys. Taking it away stops those that exist.
+
+`test/words/Api/serve.php` tries all of this, and `test/servers.php` whether the header arrives behind each web server.
 
 ## What a host can do
 

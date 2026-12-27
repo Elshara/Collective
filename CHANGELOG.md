@@ -4,6 +4,20 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **Programs can use the network, too.** Put `/api` in front of any address and a program gets the same list or the same
+  idea as data, in 18 forms if it likes. Whatever has a button can be done with `POST /api/do/…`, with the same
+  messages, the same permissions and the same "Undo". `GET /api` explains all of it, in plain words and as OpenAPI, for
+  kinds and fields that people have added themselves as well.
+* **Keys that everybody makes themselves,** under "Settings, Keys for programs": with a name, a last day if one likes,
+  and what the key may do. Only read, or only chosen actions, only photos, only one space. It never does more than its
+  person may. It is shown a single time, the list says when it was last used, and it can be taken back at any moment.
+  Making one needs the password, and a letter tells about it.
+* **"The same in a terminal or a program"** stands quietly below each form and each list, and in the menu of each idea.
+  It opens a line that is ready to copy, with what has just been chosen or filtered.
+* **The history says so** when something was done by a program, and tells its person with which key. A key can always
+  take back what it has done itself, and only a key for everything can take back more.
+* **"help actions" in the terminal** also names what one can do only with ideas of one's own, such as editing.
+* **A lesson whose turn has not come** can no longer be read through the terminal.
 * **Everything can be done in a terminal, too.** `php collective.php post "The roses are out"`, `photos --sort=popular`,
   `tag 17 18 --add=roses`, `undo`. Every action, every list, every page and every setting is a command, without a line
   of code for it, and so is whatever people add themselves. What is missing is asked, one question at a time; without a

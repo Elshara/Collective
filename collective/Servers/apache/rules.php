@@ -17,6 +17,10 @@ return function (): string {
         <IfModule mod_rewrite.c>
         RewriteEngine On
 
+        # Programs send their key with this header, which Apache would keep to itself
+        RewriteCond %{HTTP:Authorization} .
+        RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
         # Only these three files may be executed, and nobody may read source code, settings or hidden files.
         # Everything that is not a public file is answered by index.php, which shows the "not found" page if need be.
         RewriteRule ^(?:index|install|cron)\.php$ - [L]

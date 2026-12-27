@@ -10,7 +10,7 @@ export default function preview(box) {
     clearTimeout(clock);
     clock = setTimeout(async () => {
       const mine = ++asked;
-      try { const answer = await load('/api/look', { body: new FormData(form), isQuiet: true }); if (mine === asked && answer.variables) { style.textContent = answer.variables; document.documentElement.toggleAttribute('data-tone', !!answer.tone); if (answer.tone) document.documentElement.dataset.tone = answer.tone; } } catch { /* keeps the last look */ }
+      try { const answer = await load('/part/look', { body: new FormData(form), isQuiet: true }); if (mine === asked && answer.variables) { style.textContent = answer.variables; document.documentElement.toggleAttribute('data-tone', !!answer.tone); if (answer.tone) document.documentElement.dataset.tone = answer.tone; } } catch { /* keeps the last look */ }
     }, 120);
   };
   form.addEventListener('input', show);

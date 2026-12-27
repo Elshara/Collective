@@ -36,8 +36,7 @@ return function (array $words = [], ?Person $person = null): string {
     }
     if ($topic === 'actions') {
         $groups = array_fill_keys(['make', 'use', 'react', 'manage', 'people', 'members', 'moderate', 'safety', 'account', 'network'], []);
-        foreach (Actions::all() as $action) {
-            if ($action->name === 'any' || $action->inPerson || ! $action->can('do') && ! $action->relation || ! $person->may($action->name)) { continue; }
+        foreach (Command::possible($person) as $action) {
             $about = t((string) $action->about);
             $groups[(string) $action->group][] = [$dash($action->name), $action->called('Do') . ($about === '' ? '' : ". $about")];
         }

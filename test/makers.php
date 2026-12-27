@@ -39,11 +39,12 @@ function archive(array $files, string $name = 'archive.zip'): Archive { return f
 
 /** Empties everything between the examples of two files. */
 function clear(): void {
-    foreach (['idea', 'idea_value', 'idea_search', 'link', 'history', 'notice', 'file', 'account', 'account_session', 'mail_queue'] as $table) { Db::exec("DELETE FROM {{$table}}"); }
+    foreach (['idea', 'idea_value', 'idea_search', 'link', 'history', 'notice', 'file', 'account', 'account_session', 'mail_queue', 'pass', 'attempt'] as $table) { Db::exec("DELETE FROM {{$table}}"); }
     foreach (Settings::names() as $name) { if ($name !== 'any' && Setting::isSet($name)) { Setting::set($name, null); } }
     $_GET = $_POST = $_FILES = $_COOKIE = [];
-    unset($_SERVER['HTTP_ACCEPT'], $_SERVER['HTTP_USER_AGENT'], $_SERVER['HTTP_REFERER']);
+    unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['HTTP_X_API_KEY'], $_SERVER['HTTP_ACCEPT'], $_SERVER['HTTP_USER_AGENT'], $_SERVER['HTTP_REFERER']);
     $_SERVER['REQUEST_METHOD'] = 'GET';
+    Pass::current(false);
     Session::impersonate(null);
     Text::language('');
     Idea::forget();

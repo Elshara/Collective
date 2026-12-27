@@ -12,7 +12,7 @@ export default async editor => {
   body.append('shows', 1);
   body.append('from', editor.mode === 'rich' ? 'html' : editor.mode);
   body.append('text', output(editor));
-  const { text } = await load('/api/markup', { body });
+  const { text } = await load('/part/markup', { body });
   const page = make('div', { class: 'prose editor-preview' });
   page.innerHTML = text || `<p class="quiet">${t('There is nothing here yet.')}</p>`;
   const widths = [['monitor', t('On a computer'), ''], ['tablet', t('On a tablet'), '48rem'], ['smartphone', t('On a phone'), '24rem']];

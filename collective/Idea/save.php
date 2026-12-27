@@ -39,6 +39,8 @@ return function (Idea $idea): Idea {
     // What depends on it, to see whether that has changed
     $ruling = Step::$open ? '*' : 'person, place, parent, root, circle, around, gate, audience, state, published, picture, ' . ($idea instanceof Space ? 'data' : '\'\' AS data');
     $was = $isNew ? null : Db::row("SELECT $ruling FROM {idea} WHERE id = ?", [$idea->id]);
+    // A program puts nothing where its key does not reach, whatever the action is
+    if (Pass::current() && ($isNew || (int) $was['place'] !== $idea->place) && in_array($idea->word()->group, ['content', 'moment', 'building', 'people'], true) && ! Pass::reaches(Person::current(), $idea)) { throw new Problem(t('This key is not made for that. {limits}', ['limits' => Pass::current()->told()]), 'place', 403); }
     if ($was && Step::$open) { Step::changes($idea, $was); }
     Db::transaction(static function () use ($idea, $isNew) {
         $row = $idea->row();

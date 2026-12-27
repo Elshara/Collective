@@ -29,3 +29,9 @@
 .steps-list { padding-inline-start: 1.4rem; } .steps-list > li { margin-block-end: 1.1rem; } .steps-list > li::marker { font-weight: 700; color: var(--main); } .code-picture { margin: .75rem 0; } svg.code { display: block; inline-size: 13rem; block-size: 13rem; background: #fff; border-radius: var(--round-small); }
 .offers-page { position: static; box-shadow: none; max-block-size: none; inline-size: auto; max-inline-size: none; }
 .has-marked .bulk { border-color: var(--main); }
+
+/* How a program or a terminal does the same */
+details.same { margin-block: 1rem 0; border-block-end: 0; font-size: .92em; } details.same > summary { font-weight: 400; color: var(--soft); padding: .4rem 0; }
+.copied { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: start; margin-block-end: 1rem; } .copied pre { position: relative; margin: 0; padding: .6rem .75rem; background: var(--sunken); border-radius: var(--round-small); overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: .88em/1.5 ui-monospace, Consolas, monospace; }
+.names { columns: 14rem; padding: 0; list-style: none; } .names li { break-inside: avoid; padding: .15rem 0; }
+@media (max-width: 40rem) { .copied { grid-template-columns: minmax(0, 1fr); } .copied > button { justify-self: start; } }

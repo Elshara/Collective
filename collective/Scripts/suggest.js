@@ -1,6 +1,6 @@
 // Offers answers below a field while somebody types.
 //
-//     suggest(input, { from: words => load(`/api/suggest/tags?words=${words}`), pick: one => add(one.title) })
+//     suggest(input, { from: words => load(`/part/suggest/tags?words=${words}`), pick: one => add(one.title) })
 import drop from './drop.js';
 import icon from './icon.js';
 import make from './make.js';

@@ -13,7 +13,7 @@ export default (editor, button) => {
   const read = async (to, more = {}) => {
     const body = new FormData();
     for (const [key, value] of Object.entries({ from: editor.mode === 'rich' ? 'html' : editor.mode, to, text: output(editor), ...more })) body.append(key, value);
-    return (await load('/api/markup', { body })).text;
+    return (await load('/part/markup', { body })).text;
   };
   const page = async look => `<!DOCTYPE html>\n<html lang="${document.documentElement.lang}"><head><meta charset="utf-8"><title>${escape(title)}</title>${look}</head><body>\n<h1>${escape(title)}</h1>\n${await read('html')}\n</body></html>\n`;
   const kinds = {

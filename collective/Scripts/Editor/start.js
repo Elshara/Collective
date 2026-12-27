@@ -32,7 +32,7 @@ export default async function start(box, area) {
     document.head.append(link);
     await isThere;
   }
-  known ??= load('/api/tools', { isQuiet: true });
+  known ??= load('/part/tools', { isQuiet: true });
   const { groups, tools } = await known;
   const id = `editor-${++number}`;
   const label = area.id ? box.closest('form, dialog, body').querySelector(`label[for="${CSS.escape(area.id)}"]`) : null;

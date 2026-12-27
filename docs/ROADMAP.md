@@ -139,7 +139,7 @@ Whatever can be done, can be done in three ways, with the same names, the same r
 |---|---|
 | **On the page** | the button "Publish", a form, a sentence with blanks, a menu, the mouse, the keyboard |
 | **In a terminal** ✅ | `php collective.php post "Hello"`; what is missing is asked, one question at a time, or in a conversation with the whole network |
-| **By a program** | `POST /api/do/publish` with a key that its owner has made, and that can do only what it was made for |
+| **By a program** ✅ | `POST /api/do/publish` with a key that its owner has made, and that can do only what it was made for |
 
 None of them is written for a feature. An action, a list, a page and a setting are described once, and all three ways
 read that description. So whatever anybody adds has all three from the first moment, templates and own kinds included.
@@ -1119,11 +1119,11 @@ list, words of the language and corrections come along with every piece.
 
 **Done:** every page read as a screen reader reads it · a fresh installation in one short form, without creating a data
 base · albums, folders, projects and collections for everything · steps to tick off · "Undo" for everything · the
-terminal: every action, list, page and setting as a command (61)
+terminal: every action, list, page and setting as a command (61) · the API with keys, and "The same in a terminal or a
+program" (61)
 
 **1. One description, three ways**
 
-1. The API: the same with keys, and "Copy as …" on the page (61)
 2. What hangs on it: deleting something with contents, with a choice for each part (58)
 3. What one can do with something and what not, and who has decided it (59)
 

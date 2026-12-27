@@ -48,8 +48,8 @@ const examples = folder => fs.readdirSync(path.join(root, 'collective/Scripts', 
     const address = new URL(route.request().url());
     const file = path.join(root, address.pathname);
     if (address.pathname === '/') return route.fulfill({ contentType: 'text/html', body: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${['base', 'forms', 'prose'].map(name => `<link rel="stylesheet" href="/collective/Look/${name}.css">`).join('')}</head><body><main id="main"><form action="/do/publish" method="post"><label for="text">Text</label><div class="editor" data-size="large" data-files="yes" data-largest="50000000" data-part="1000000"><textarea id="text" name="text" maxlength="100000"></textarea><div class="editor-format"><select name="text_format"><option>auto</option><option selected>html</option><option>markdown</option><option>bbcode</option><option>plain</option></select></div></div><button>Send</button></form></main></body></html>` });
-    if (address.pathname === '/api/tools') return route.fulfill({ contentType: 'application/json', body: tools });
-    if (address.pathname.startsWith('/api/')) {
+    if (address.pathname === '/part/tools') return route.fulfill({ contentType: 'application/json', body: tools });
+    if (address.pathname.startsWith('/part/')) {
       // The answer of the real page, asked on the command line
       const sent = {};
       const body = route.request().postDataBuffer()?.toString('utf8') ?? '';

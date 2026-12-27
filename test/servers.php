@@ -175,6 +175,21 @@ $ask = static function (Place $place): void {
     // Both signing in and sending a form go through all rules
     $olivia->post('/do/publish', ['kind' => 'post', 'text' => '<p>Written behind this server</p>', '_form' => '1']);
     is(str_contains($guest->open(parse_url($olivia->url, PHP_URL_PATH))->text(), 'Written behind this server'), true, 'what is posted can be read');
+
+    // Programs send their key with a header that some servers keep to themselves. A wrong key is refused, no key is a guest
+    $program = new Visitor('Program', $place->url);
+    is($program->request('GET', '/api/posts?as=numbers', null, 200)->status, 200, 'a program can read without a key');
+    foreach (['Authorization: Bearer collective_wrong', 'X-API-Key: collective_wrong'] as $header) { is($program->request('GET', '/api/posts', null, 401, [$header])->status, 401, strtok($header, ':') . ' arrives'); }
+    $olivia->post('/do/make_key', ['title' => 'Program', 'can' => 'some', 'actions' => ['like', 'publish'], 'password' => 'violets and roses', '_form' => '1']);
+    preg_match('/collective_[\w-]{40,}/', $olivia->body, $match);
+    is(count($match), 1, 'the key is shown');
+    is(preg_match('/collective_[\w-]{40,}/', $olivia->open(substr($olivia->url, strlen($place->url)))->body), 0, 'but only once');
+    // Not even another website in between is a reason to refuse it, but without a key it is
+    $program->request('POST', '/api/do/publish', '{"kind":"post","text":"Written by a program"}', 200, ["Authorization: Bearer $match[0]", 'Content-Type: application/json', 'Origin: https://elsewhere.example', 'Sec-Fetch-Site: cross-site']);
+    is([$program->json()['ok'], $program->json()['message'], $program->headers['access-control-allow-origin'] ?? ''], [true, 'Published.', '*'], 'a program does something');
+    is($olivia->request('POST', '/api/do/publish', '{"kind":"post","text":"By cookie"}', null, ['Content-Type: application/json'])->status, 401, 'a cookie does not count for programs');
+    is([$guest->open('/api/posts')->status, $guest->headers['access-control-allow-origin'] ?? ''], [200, ''], 'without a key, no other website can read along');
+    is(count(json_decode($guest->body, true)['ideas']), 2, 'the list has what was posted');
     is($place->errors(), '', 'nothing has gone wrong');
 };
 

@@ -141,6 +141,8 @@ final class Collective_Request {
     public static function rejectForeignForms(): void {
         if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD', 'OPTIONS'), true)) { return; }
         if (PHP_SAPI === 'cli' || ! empty($_SERVER['HTTP_X_COLLECTIVE_JOB'])) { return; }
+        // A program with a key. Browsers do not send one for another website, and below /api no cookie counts
+        if (self::key() !== '' && preg_match('~^/api(?:/|$)~D', (string) ($_SERVER['PATH_INFO'] ?? ''))) { return; }
         $site = strtolower($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
         if ($site === 'same-origin') { return; }
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -153,6 +155,19 @@ final class Collective_Request {
         error_log('Refused a form from another site: ' . substr($origin, 0, 200) . ' to ' . ($_SERVER['REQUEST_URI'] ?? ''));
         Collective_Errors::page(403, 'This form came from another site', 'For your safety it was not accepted.');
         exit;
+    }
+
+    /**
+     * Returns the key that a program has sent with "Authorization: Bearer ...", or ''.
+     *
+     * Some servers keep this header to themselves, and a website behind a password of the host needs it for that: the key can
+     * be sent as "X-API-Key" as well.
+     */
+    public static function key(): string {
+        foreach (array('HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION', 'REDIRECT_REDIRECT_HTTP_AUTHORIZATION') as $name) {
+            if (preg_match('/^Bearer\s+(\S+)$/i', trim((string) ($_SERVER[$name] ?? '')), $match)) { return $match[1]; }
+        }
+        return trim((string) ($_SERVER['HTTP_X_API_KEY'] ?? ''));
     }
 
     /**

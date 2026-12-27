@@ -11,7 +11,7 @@ export default async function appear(editor) {
   body.append('shows', 1);
   body.append('text', waiting.map(one => `<div>${one.dataset.keeps}</div>`).join(''));
   try {
-    const { text } = await load('/api/markup', { body, isQuiet: true });
+    const { text } = await load('/part/markup', { body, isQuiet: true });
     const template = document.createElement('template');
     template.innerHTML = text;
     // Rules for the look reach the page of this editor only

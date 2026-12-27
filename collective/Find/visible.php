@@ -80,5 +80,15 @@ return function (Find $find): array {
             array_push($values, $me ?: -1, ...$guide);
         }
     }
+    // A program sees only that for which its key was made, see Pass/covers.php
+    $pass = Pass::current();
+    if ($pass && $pass->person === $me) {
+        if ($pass->kinds) {
+            $marks = Db::marks($pass->kinds);
+            $where[] = "(t.kind IN ($marks) OR t.parent > 0 AND t.root IN (SELECT id FROM {idea} WHERE kind IN ($marks)) OR t.id = ?" . ($pass->places ? ' OR t.id IN (' . Db::marks($pass->places) . ')' : '') . ')';
+            array_push($values, ...$pass->kinds, ...$pass->kinds, ...[$me], ...$pass->places);
+        }
+        if ($pass->places) { $where[] = '(t.around IN (' . Db::marks($pass->places) . ') OR t.id = ?)'; array_push($values, ...$pass->places, ...[$me]); }
+    }
     return [implode(' AND ', $where), $values];
 };

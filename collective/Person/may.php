@@ -24,6 +24,7 @@ return function (Person $person, string $action, Idea|string|null $about = null)
     if ($word->as) { return $person->may((string) $word->as, $about); }
     $idea = $about instanceof Idea ? $about : null;
     $kind = $idea ? $idea->kind : (string) $about;
+    if ($idea && ! Pass::reaches($person, $idea)) { return false; } // a program that is for other things
     if ($idea && $idea->id && ! $word->unseen && ! $person->sees($idea)) { return false; }
     $roles = $person->roles($idea);
     if ($word->only) { return (bool) array_intersect((array) $word->only, $roles); }

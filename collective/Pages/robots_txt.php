@@ -8,7 +8,7 @@ return ['title' => 'Rules for robots', 'at' => 'robots.txt', 'isData' => true, '
     $allows = (string) Setting::get('crawlers');
     $lines = ['User-agent: *', 'Content-Signal: search=yes, ai-input=' . ($allows === 'none' ? 'no' : 'yes') . ', ai-train=' . ($allows === 'all' ? 'yes' : 'no')];
     // Forms, private pages, and lists in every possible order: nothing that somebody looks for
-    foreach (['/do/', '/do?', '/api/', '/manage$', '/manage/', '/settings$', '/settings/', '/messages$', '/messages/', '/notices$', '/me$', '/me?', '/search?', '/history?', '/reactions?', '/*?*sort=', '/*?*where', '/*?*display=', '/*?*group=', '/*?*words='] as $path) { $lines[] = "Disallow: $path"; }
+    foreach (['/do/', '/do?', '/api/', '/api$', '/part/', '/manage$', '/manage/', '/settings$', '/settings/', '/messages$', '/messages/', '/notices$', '/me$', '/me?', '/search?', '/history?', '/reactions?', '/*?*sort=', '/*?*where', '/*?*display=', '/*?*group=', '/*?*words='] as $path) { $lines[] = "Disallow: $path"; }
     $refused = [...($allows === 'all' ? [] : (array) $word->training), ...($allows === 'none' ? (array) $word->reading : [])];
     if ($refused) { $lines[] = ''; foreach ($refused as $name) { $lines[] = "User-agent: $name"; } $lines[] = 'Disallow: /'; }
     return implode("\n", $lines) . "\n\nSitemap: " . Request::origin() . "/sitemap.xml\n";

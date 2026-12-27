@@ -8,7 +8,7 @@ export default async editor => {
   body.append('shows', 1);
   body.append('from', editor.mode === 'rich' ? 'html' : editor.mode);
   body.append('text', output(editor));
-  const { text } = await load('/api/markup', { body });
+  const { text } = await load('/part/markup', { body });
   const frame = make('iframe', { hidden: true, title: '' });
   document.body.append(frame);
   const page = frame.contentDocument;

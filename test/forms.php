@@ -287,6 +287,8 @@ $cases = [
     'begin_import' => static function () use ($people, $sheet) { $import = Collective\Idea::make('import', [], $people['ada'])->save(); $import->bring([[$sheet(), 'plants.csv']])->look(); return ['ada', $import->id, []]; },
     'undo_import' => static function () { $import = Collective\Idea::get((int) Collective\Db::value('SELECT MAX(id) FROM {idea} WHERE kind = ?', ['import'])); for ($i = 0; $i < 20 && $import->stage === 'running'; $i++) { $import->work(5); } return ['ada', $import->id, []]; },
     'invite_friends' => static fn () => ['ada', 0, ['emails' => "gwen@example.com, Hugo <hugo@example.com>"]],
+    'make_key' => static fn () => ['ada', 0, ['places' => (string) $world['space']->id]],
+    'take_back_key' => static function () use ($people) { Collective\Pass::make($people['ada'], 'Old phone'); return ['ada', 0, [], '/do/take_back_key?key=' . Collective\Pass::of($people['ada'])[0]->id]; },
     'merge' => static fn () => ['ada', $one('note', ['title' => 'First half'], 'ada') . ',' . $one('note', ['title' => 'Second half'], 'ada'), []],
     'new_password' => static fn () => ['guest', 0, [], Collective\Account::key('new password', 'fumi', '/password', 600)],
     'put_away' => static fn () => ['olivia', 0, [], '/do/put_away?guide=start'],

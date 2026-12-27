@@ -8,7 +8,7 @@ namespace Collective;
  */
 return function (Word $tool, array $values = [], array $problems = [], bool $isThere = false): Html {
     $about = (string) $tool->about;
-    return Html::form(['method' => 'post', 'action' => '/api/tool/' . $tool->name, 'class' => 'tool-form', 'enctype' => 'multipart/form-data'],
+    return Html::form(['method' => 'post', 'action' => '/part/tool/' . $tool->name, 'class' => 'tool-form', 'enctype' => 'multipart/form-data'],
         Html::h2(t($tool->title)), $about === '' ? null : Html::p(t($about), ['class' => 'quiet']),
         Html::input(['type' => 'hidden', 'name' => '_form', 'value' => '1']),
         Form::fields(Field::list($tool->fields), $values, $problems),

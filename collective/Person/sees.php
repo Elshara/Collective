@@ -18,6 +18,7 @@ namespace Collective;
  *     [$photo->state, ada()->sees($photo), ben()->sees($photo), Person::guest()->sees($photo)]  →  ['away', true, true, false]
  */
 return function (Person $person, Idea $idea): bool {
+    if (! Pass::reaches($person, $idea)) { return false; } // a program that may see only some things
     if ($person->id && $idea->person === $person->id) { return true; }
     $roles = $person->roles($idea);
     $isKeeper = (bool) array_intersect(['moderator', 'guide', 'host'], $roles);

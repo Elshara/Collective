@@ -37,7 +37,7 @@ export default async function ask(editor, name, element = null, given = {}) {
   let isDone = false;
   dialog.editor = editor;
   const back = () => { if (isRich) choose(editor, now); else { area.focus(); area.setSelectionRange(...place); } };
-  try { dialog.fill(await load(`/api/tool/${name}`, { body, as: 'text' })); } catch (error) { if (error.html) dialog.fill(error.html); else dialog.close(); return; }
+  try { dialog.fill(await load(`/part/tool/${name}`, { body, as: 'text' })); } catch (error) { if (error.html) dialog.fill(error.html); else dialog.close(); return; }
   const form = dialog.querySelector('form');
   const preview = form.querySelector('.tool-preview');
   const send = async (way, more = {}) => {

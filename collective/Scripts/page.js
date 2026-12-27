@@ -12,7 +12,7 @@ export default function page(input) {
   };
   suggest(input, {
     words: () => { const text = input.value.trim(); return isAddress(text) || (text.startsWith('#') && !editor) || text.startsWith('#t-') ? null : text; },
-    from: async words => (words.startsWith('#') ? places(words.slice(1).toLowerCase()) : (words.length < 2 ? [] : (await load(`/api/suggest/all?words=${encodeURIComponent(words)}`, { isQuiet: true })).filter(one => one.address && one.id !== 'search'))),
+    from: async words => (words.startsWith('#') ? places(words.slice(1).toLowerCase()) : (words.length < 2 ? [] : (await load(`/part/suggest/all?words=${encodeURIComponent(words)}`, { isQuiet: true })).filter(one => one.address && one.id !== 'search'))),
     pick: one => {
       input.value = one.address;
       // The name of the page is a better text for the link than its address

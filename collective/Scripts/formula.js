@@ -12,7 +12,7 @@ export default function formula(output) {
       const body = new FormData();
       body.append('formula', output.dataset.formula);
       for (const [name, value] of new FormData(form)) if (typeof value === 'string' && output.dataset.formula.includes(name.split('[')[0])) body.append(`values[${name.split('[')[0]}]`, value);
-      try { const answer = await load('/api/formula', { body, isQuiet: true }); if (mine === asked) output.textContent = answer.result ?? ''; } catch { /* the result comes after saving */ }
+      try { const answer = await load('/part/formula', { body, isQuiet: true }); if (mine === asked) output.textContent = answer.result ?? ''; } catch { /* the result comes after saving */ }
     }, 250);
   });
 }

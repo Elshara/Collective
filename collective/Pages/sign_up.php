@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Join', 'frame' => 'alone', 'open' => true, 'show' => static function (Page $page): Html {
+return ['title' => 'Join', 'inPerson' => true, 'frame' => 'alone', 'open' => true, 'show' => static function (Page $page): Html {
     if (Person::current()->id) { return Html::section(['class' => 'card'], Html::p(t('You are signed in as {name}.', ['name' => Person::current()->title])), Html::a(t('Go on'), ['href' => '/', 'class' => 'button main-button'])); }
     $page->title = t('Join {network}', ['network' => (string) Setting::get('name')]);
     $page->description = (string) Setting::get('description');

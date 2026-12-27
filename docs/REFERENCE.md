@@ -55,9 +55,28 @@ Does what the words in Actions/ describe: checks permissions, reads the answers,
 * `refusal(Word $action, Idea $idea, Person $person, array $values = []): string` Says why somebody cannot do something with an idea: not signed in, not to be seen, closed, not possible, or not allowed.
 * `resume(?array $begun, Person $person, Outcome $outcome): bool` Does what somebody has begun before joining or signing in, and leads to it.
 * `run(string $name, Idea|array|null $about = null, array $values = [], ?Person $person = null, string $via = 'page', bool $isRead = false): Outcome` Does something: with one idea, with many, or without any.
+* `same(Word $action, array $ids, array $values = []): Html` Says how a program or a terminal does an action: with what has been given already, and an ellipsis for what is asked.
 * `toggle(Word $action, Idea $idea, array $values, Person $person): void` Makes or cuts a connection between the person and an idea: likes, saves, follows.
 * `used(Word $action, Idea $idea, ?Person $person = null): ?int` Returns when a person last did something with an idea, or null.
 * `ways(Outcome $outcome, bool $isSeen = false): array` Returns where people can go on after an action: to have a look at what has been made or changed, to what often comes next, or back to how it was.
+
+### Api
+
+The network for programs: every address below /api.
+
+* `act(Page $page, string $name, array $sent): array` Does an action for a program, and says what has become of it: the same message as on the page, what is wrong by question, what was made, and how to take it back.
+* `action(string $name): Word` Returns the action that a program has named.
+* `copied(string $text, string $title, string $button): Html` Shows a text that people take along to another program, with a button for copying it.
+* `describe(Page $page): array|string` Describes everything that the present key can do: as OpenAPI, which programs and tools understand, or in plain words (?as=text).
+* `explain(string $name, ?array $chosen = null): array` Explains one action to a program
+* `form(): string` Returns the form in which a program wants its answer, from the header "Accept"; nothing means JSON.
+* `keep(Page $page, ?string $body = null, string $name = ''): array` Keeps files that a program sends to /api/files, and returns their numbers.
+* `look(Page $page, string $path, array $query): array|string` Shows an address of the network to a program: a list with its ideas, one idea, or a page as a text.
+* `request(string $path, array $values = [], string $key = 'YOUR-KEY'): string` Writes the request with which a program does the same, as a command that can be tried in every terminal.
+* `same(string $request, string $command): Html` Says how the same is done by a program, and in a terminal: one quiet line that opens.
+* `sent(?string $body = null): array` Returns what a program has sent: as JSON, or in the way of a form.
+* `serve(string $path, ?string $body = null): int` Answers a program.
+* `told(?Pass $pass, array $lists, array $actions): string` Explains the API in plain words: whose key it is, how to read, how to do something, and what there is.
 
 ### Archive
 
@@ -136,8 +155,10 @@ Something that is said in words instead of being clicked
 * `look(Command $command, Page $page, Person $person): View|string` Opens the page of a command: as a list with what has been chosen, or, if it is no list, as a text to read.
 * `means(string $word): Idea|Page|Word|null` Returns what the first word of a command stands for: an action, a kind of which something new is to be made, a page, or an idea.
 * `missing(Word $action, array $ideas, array $values): array` Returns the questions of an action that still need an answer: name => Field.
+* `possible(?Person $person = null): array` Returns the actions that somebody can do by a command or with a program: those that are allowed in general, and those that are allowed with ideas of one's own.
 * `read(array $words): Command` Understands words as a command: as whom, what, with which ideas, with which answers, and in which form.
 * `run(Command $command, ?Person $person = null): Idea|Outcome|View|string` Does what a command says, and returns the answer: what has become of an action, a list, an idea, or a text.
+* `spoken(string $word, array $about = [], array $values = []): string` Writes a command as somebody would type it; the opposite of Command::read().
 * `told(Idea|Outcome|View|string $answer): string` Says the answer to a command in plain words, for people who read it or hear it.
 * `where(View $view, array $values): array` Makes conditions for a list of the choices in a command.
 * `written(Idea|Outcome|View|string $answer, string $form): string` Writes the answer to a command in another form, for programs: json, csv, markdown, or only the numbers of the ideas, which another command can take.
@@ -319,6 +340,7 @@ Who did what and when, how ideas were before, and how to get back there.
 * `taken(array $row): string` Returns the name of the action that has been taken back with an entry of the history, or '' if it says something else.
 * `undo(int $id, ?Person $person = null, ?Outcome $outcome = null): bool` Takes back what has been done: the values are again what they were.
 * `undoAll(string $via, Person $person, Outcome $outcome, int $before = PHP_INT_MAX, int $most = 100): void` Takes back everything that somebody has done at once, the last first.
+* `way(array $row, ?Person $person = null): string` Says by which way something was done, if it was not on the page.
 * `words(Idea $idea, string $name, mixed $value, int $length = 400): string` Puts a value that somebody has changed into words.
 
 ### Home
@@ -777,6 +799,20 @@ A page that somebody looks at.
 * `ways(): array` Returns where one can go from every page: [address, title, icon, group].
 * `word(Page $page, string $name): Word` Returns another word for making pages, so that one page can let another do the work.
 
+### Pass
+
+A key with which a program uses the network for somebody.
+
+* `covers(Pass $pass, Idea $idea): bool` Returns whether an idea is among the kinds and in the spaces for which a key was made.
+* `end(Pass $pass): void` Takes a key back: from now on, nobody can use it.
+* `make(Person $person, string $title, array $limits = [], int $expires = 0): string` Makes a key for a program and returns it.
+* `note(Pass $pass, array $more): void` Keeps something about a key.
+* `of(Person $person): array` Returns the keys of a person, the newest first, also those that do not work any more: the history names them.
+* `opened(string $key): Pass` Returns what belongs to a key that a program has sent.
+* `refusal(Pass $pass, Word $action, array $values = []): string` Says why a key may not do an action; nothing if it may.
+* `told(Pass $pass): string` Says in one sentence what a key can do.
+* `use(Pass $pass): int` Notes that a key is used, and refuses it for a while if that happens too often.
+
 ### Person
 
 Somebody who uses the network, or somebody from another network.
@@ -1082,6 +1118,7 @@ A list as people see it: with a bar for searching, filtering, sorting and groupi
 * `nameOf(string $field, string $value, array $kinds = []): string` Returns how the value of a field is shown as a title: the name of a person, of a kind, of a choice.
 * `opened(string $sealed, ?Person $person = null): ?array` Reads what View::sealed() has written, or returns null if it has been changed or belongs to somebody else.
 * `pages(View $view, bool $hasMore): Html` Makes the ways to the other pages of a list.
+* `same(View $view): Html` Says how a program or a terminal gets the list as it is now: with the same words, filters and order.
 * `sealed(View $view): string` Returns what a list is about as a text that can be sent through a form, and cannot be changed on the way.
 * `show(View $view): Html` Shows a list, with everything around it.
 * `sorts(View $view): array` Returns the ways in which a list can be sorted: name => title.
@@ -1138,20 +1175,20 @@ second step · `enter_code` Enter the code · `erase` Delete for good · `export
 `fill` Post in it · `fill_in` Fill in · `finish` I have finished this · `follow` Follow · `forget_password` New
 password · `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce
 yourself · `invite` Invite · `invite_friends` Invite others · `join` Join · `leave` Leave · `like` Like · `lock`
-Close · `look_back` See earlier versions · `merge` Merge · `move` Move · `mute` Mute · `new_password` Choose a
-new password · `pause` Pause · `pin` Pin · `publish` Publish · `publish_directly` Publish without approval ·
-`put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish now · `remove_device`
-No longer on this device · `renew_addresses` Make new private addresses · `replace` Find and replace · `reply`
-Comment · `report` Report · `restore` Restore · `role` Change the role · `run_programs` Put own programs into a
-text · `save` Save · `secure` Switch to https · `see` See · `see_all` I have seen all notices ·
+Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge · `move` Move · `mute` Mute ·
+`new_password` Choose a new password · `pause` Pause · `pin` Pin · `publish` Publish · `publish_directly` Publish
+without approval · `put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish
+now · `remove_device` No longer on this device · `renew_addresses` Make new private addresses · `replace` Find and
+replace · `reply` Comment · `report` Report · `restore` Restore · `role` Change the role · `run_programs` Put own
+programs into a text · `save` Save · `secure` Switch to https · `see` See · `see_all` I have seen all notices ·
 `send_confirmation` Send the link again · `set_look` Look · `set_mail` Settings for e-mail · `set_own_look` Change
 the look · `set_rules` Set permissions · `set_space_rules` Permissions in the space · `set_ways` Menu · `settle`
 Nothing is wrong · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign out ·
 `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a new
 topic · `start_chat` New conversation · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag ·
-`take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo`
-Undo · `undo_import` Take it back · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write` Write a
-message · `write_message` Send
+`take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done ·
+`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `verify` Verify · `vote` Vote · `work_now`
+Do the work now · `write` Write a message · `write_message` Send
 
 ### Channels
 
@@ -1199,8 +1236,8 @@ me · `more` is more than · `next` is in the next … days · `no` no · `out` 
 
 Ways between the network and other programs, as the page "Feeds and connections" shows them.
 
-`app` As an app · `browser` From your browser · `calendar` Calendar · `feeds` Feeds · `searching` Search engines
-and assistants · `websites` On other websites
+`app` As an app · `browser` From your browser · `calendar` Calendar · `feeds` Feeds · `programs` Own programs ·
+`searching` Search engines and assistants · `websites` On other websites
 
 ### Databases
 
@@ -1394,21 +1431,22 @@ Microsoft Teams · `telegram` Telegram · `threads` Threads · `tumblr` Tumblr �
 
 Pages of the network.
 
-`api_counts` New for me · `api_formula` Result of a formula · `api_look` Preview of a look · `api_markup` Formatted
-text · `api_suggest_all` Suggestions · `api_suggest_ideas` Suggestions: ideas · `api_suggest_people` Suggestions:
-people · `api_suggest_search` Suggestions for browsers · `api_suggest_tags` Suggestions: tags · `api_texts` Texts
-for scripts · `api_tool` Tool · `api_tools` Tools of the editor · `chat` Conversation · `connect` Feeds and
-connections · `discover` Discover · `do` Do something · `embed` Part of another website · `embed_picture` Picture
-of a video · `export` Take along · `favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon`
-Icon · `icon_svg` Icon · `idea` Idea · `import` Import · `indexnow_txt` Key for search engines · `invitation`
-Invitation · `kind` Ideas · `llms_txt` Overview for AI assistants · `manage` Manage · `manage_built` Pages,
-buttons, views · `manage_content` Content · `manage_history` History · `manage_kinds` Kinds of content ·
-`manage_look` Look · `manage_menu` Menu · `manage_people` People · `manage_reports` Reports and approvals ·
-`manage_roles` Roles · `manage_rules` Permissions · `manage_settings` Settings · `manage_spaces` Spaces ·
-`manage_system` System · `manifest` App · `me` Everything of mine · `messages` Messages · `notices` Notices ·
-`oembed` Embedding · `offline` No connection · `opensearch` Search in the browser · `page` Page · `password` New
-password · `person` Person · `program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `search`
-Search · `settings` Settings · `settings_account` Account and safety · `settings_blocked` Muted and blocked ·
+`api` For programs · `chat` Conversation · `connect` Feeds and connections · `discover` Discover · `do` Do
+something · `embed` Part of another website · `embed_picture` Picture of a video · `export` Take along ·
+`favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon` Icon · `icon_svg` Icon · `idea` Idea
+· `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation · `kind` Ideas · `llms_txt`
+Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, views · `manage_content` Content ·
+`manage_history` History · `manage_kinds` Kinds of content · `manage_look` Look · `manage_menu` Menu ·
+`manage_people` People · `manage_reports` Reports and approvals · `manage_roles` Roles · `manage_rules` Permissions
+· `manage_settings` Settings · `manage_spaces` Spaces · `manage_system` System · `manifest` App · `me` Everything
+of mine · `messages` Messages · `notices` Notices · `oembed` Embedding · `offline` No connection · `opensearch`
+Search in the browser · `page` Page · `part_counts` New for me · `part_formula` Result of a formula · `part_look`
+Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions · `part_suggest_ideas`
+Suggestions: ideas · `part_suggest_people` Suggestions: people · `part_suggest_search` Suggestions for browsers ·
+`part_suggest_tags` Suggestions: tags · `part_texts` Texts for scripts · `part_tool` Tool · `part_tools` Tools of
+the editor · `password` New password · `person` Person · `program` Program · `reactions` Reactions · `robots_txt`
+Rules for robots · `same` The same in a terminal or a program · `search` Search · `settings` Settings ·
+`settings_account` Account and safety · `settings_blocked` Muted and blocked · `settings_keys` Keys for programs ·
 `settings_notices` Notices · `settings_privacy` How others can interact with me · `settings_reading` Reading and
 language · `settings_second` Second step · `share` Share · `sign_in` Sign in · `sign_up` Join · `sitemap`
 Overview · `sitemap_xml` Sitemap · `space` Space · `tag` Tag · `take` Share here · `unsubscribe` No more e-mails

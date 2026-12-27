@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Second step', 'about' => 'A code from the phone when signing in', 'icon' => 'shield-check', 'who' => ['member'], 'show' => static function (Page $page): Html {
+return ['title' => 'Second step', 'inPerson' => true, 'about' => 'A code from the phone when signing in', 'icon' => 'shield-check', 'who' => ['member'], 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/settings' => t('Settings'), '/settings/account' => t('Account and safety')];
     $person = Person::current();

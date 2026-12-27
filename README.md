@@ -35,6 +35,8 @@ There are two editions in this repository:
 * Steps to tick off, alone or with others: who does it, until when, how far it has come, and one list of what is still
   to do
 * One manager for contents and people: filter, sort, group, change many ideas at once
+* Everything for programs as well: `/api` in front of any address, with keys that members make themselves and that can
+  do only what they were made for
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
   that asks what is missing
 * "Undo" after everything: a post, a comment, an order moved by hand, a hundred ideas changed at once; and "Do it again"

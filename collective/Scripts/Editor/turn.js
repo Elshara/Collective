@@ -21,7 +21,7 @@ export default async function turn(editor, to, isStart = false) {
     body.append('from', formats[from]);
     body.append('to', formats[to]);
     bar.setAttribute('aria-busy', 'true');
-    try { ({ text } = await load('/api/markup', { body })); } catch { show(editor); return; } finally { bar.removeAttribute('aria-busy'); }
+    try { ({ text } = await load('/part/markup', { body })); } catch { show(editor); return; } finally { bar.removeAttribute('aria-busy'); }
   }
   editor.mode = to;
   // HTML is easier to read with every block on a line of its own

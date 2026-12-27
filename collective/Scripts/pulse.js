@@ -24,7 +24,7 @@ export default function pulse(element) {
     if (isAtEnd) element.scrollTop = element.scrollHeight;
   };
   const counts = async () => {
-    const answer = await load('/api/counts', { isQuiet: true });
+    const answer = await load('/part/counts', { isQuiet: true });
     for (const badge of document.querySelectorAll('[data-counts]')) { const n = answer[badge.dataset.counts] ?? 0; badge.textContent = n || ''; badge.hidden = !n; }
     document.title = document.title.replace(/^\(\d+\) /, '');
     const all = (answer.notices ?? 0) + (answer.messages ?? 0);
