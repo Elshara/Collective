@@ -4,6 +4,8 @@ final class Place {
     public string $folder, $url;
     public int $port;
     private array $servers = [];
+    /** Keeps the port free until a server begins: other tests look for one at the same time */
+    private $held;
 
     /** With $isWhole, the folder gets everything that is in the project, as in the ZIP file that GitHub offers, instead of the package. */
     public function __construct(private array $environment = [], private string $inside = '', bool $isWhole = false) {
@@ -13,9 +15,8 @@ final class Place {
         if ($isWhole) { exec('cd ' . escapeshellarg($root) . ' && git ls-files -z --cached --others --exclude-standard | tar --create --null --files-from=- | tar --extract --directory=' . escapeshellarg($this->folder . $inside), $said, $code); }
         else { exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, "$root/build/package.php", $this->folder . $inside])), $said, $code); }
         if ($code) { throw new RuntimeException('There is no package: ' . implode("\n", $said)); }
-        $socket = stream_socket_server('tcp://127.0.0.1:0');
-        $this->port = (int) substr(strrchr(stream_socket_get_name($socket, false), ':'), 1);
-        fclose($socket);
+        $this->held = stream_socket_server('tcp://127.0.0.1:0', $code, $message, STREAM_SERVER_BIND); // nobody answers there yet
+        $this->port = (int) substr(strrchr(stream_socket_get_name($this->held, false), ':'), 1);
         $this->url = "http://127.0.0.1:$this->port";
         register_shutdown_function([$this, 'end']);
     }
@@ -34,6 +35,7 @@ final class Place {
 
     /** Starts a program that goes on until the end of the test, such as another web server. */
     public function runs(array $command, array $environment = []): self {
+        if ($this->held) { fclose($this->held); $this->held = null; }
         $this->servers[] = proc_open($command, [['file', '/dev/null', 'r'], ['file', "$this->folder.log", 'a'], ['file', "$this->folder.log", 'a']], $pipes, $this->folder, $environment + $this->environment + $this->plain());
         return $this;
     }
