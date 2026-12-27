@@ -20,7 +20,7 @@ return static function (): string {
     };
     $shown = static function (\ReflectionParameter $one) use ($type): string {
         $is = $one->getType() ? $type($one->getType()) . ' ' : '';
-        $value = $one->isDefaultValueAvailable() ? ' = ' . str_replace(['array (', "\n", ')', 'NULL', 'false', 'true'], ['[', '', ']', 'null', 'false', 'true'], var_export($one->getDefaultValue(), true)) : '';
+        $value = ! $one->isDefaultValueAvailable() ? '' : ' = ' . ($one->isDefaultValueConstant() ? preg_replace('/^(self|Collective)(::|\\\\)|^Collective\\\\/', '', (string) $one->getDefaultValueConstantName()) : str_replace(['array (', "\n", ')', 'NULL', 'false', 'true'], ['[', '', ']', 'null', 'false', 'true'], var_export($one->getDefaultValue(), true)));
         return $is . ($one->isPassedByReference() ? '&' : '') . ($one->isVariadic() ? '...' : '') . '$' . $one->getName() . $value;
     };
     $functions = $words = [];

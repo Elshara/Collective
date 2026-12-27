@@ -299,7 +299,7 @@ Who did what and when, how ideas were before, and how to get back there.
 * `show(array $rows, bool $mayUndo = false, bool $showsIdea = false): Html` Shows what has happened, with the changes and a button for taking each of them back.
 * `taken(array $row): string` Returns the name of the action that has been taken back with an entry of the history, or '' if it says something else.
 * `undo(int $id, ?Person $person = null, ?Outcome $outcome = null): bool` Takes back what has been done: the values are again what they were.
-* `undoAll(string $via, Person $person, Outcome $outcome, int $before = 9223372036854775807, int $most = 100): void` Takes back everything that somebody has done at once, the last first.
+* `undoAll(string $via, Person $person, Outcome $outcome, int $before = PHP_INT_MAX, int $most = 100): void` Takes back everything that somebody has done at once, the last first.
 * `words(Idea $idea, string $name, mixed $value, int $length = 400): string` Puts a value that somebody has changed into words.
 
 ### Home
@@ -495,7 +495,7 @@ What the browser has sent: fields of forms and parameters of the address.
 * `clean(string $text): string` Takes out what does not belong in a line of text: control characters, invisible letters, spaces at the ends.
 * `list(string $name): array` Returns a field with several values as a list of texts.
 * `nested(array $pairs): array` Puts names and values together as PHP does with the fields of a form, without its limit of a thousand.
-* `number(string $name, int $default = 0, int $least = 0, int $most = 9223372036854775807): int` Returns a field as a whole number within limits.
+* `number(string $name, int $default = 0, int $least = 0, int $most = PHP_INT_MAX): int` Returns a field as a whole number within limits.
 * `text(string $name, string $default = ''): string` Returns a field as text, without spaces around it.
 * `whole(): void` Makes sure that everything somebody has sent is there.
 
@@ -516,7 +516,7 @@ Sets up a network.
 * `form(array $values = [], array $problems = []): string` Makes the page with the questions, what this server can do, and a picture of the network that changes with the answers.
 * `frame(string $title, array $contents, ?string $name = null): string` Puts the frame around the pages of the installation: they look like the network that is being made, in the colours that have been chosen.
 * `given(?array $environment = null): array` Returns the answers that the host hands over in variables of the environment, for networks that are set up without anybody watching
-* `guess(string $folder = '/home/user/Collective'): string` Guesses the address of the website from the folder in which it is, or returns ''.
+* `guess(string $folder = NF_APP_BASE): string` Guesses the address of the website from the folder in which it is, or returns ''.
 * `help(array $fields): string` Explains the command in the terminal.
 * `isFree(?int $now = null): bool` Whether the network can be set up without a code: only soon after the files have been uploaded.
 * `isTheirs(mixed $code): bool` Whether somebody knows the code from the file, so that the website is theirs.
@@ -887,7 +887,7 @@ A text with blanks.
 The program that receives the requests, such as Apache.
 
 * `here(?string $software = null): Word` Finds out which web server this is.
-* `prepare(string $folder = '/home/user/Collective', ?Word $server = null): bool` Writes the rules into the file that the web server reads by itself.
+* `prepare(string $folder = NF_APP_BASE, ?Word $server = null): bool` Writes the rules into the file that the web server reads by itself.
 * `privateFolders(): array` Returns the folders of which nobody may open anything from outside.
 
 ### Setting
