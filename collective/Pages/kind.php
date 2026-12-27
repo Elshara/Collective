@@ -13,7 +13,7 @@ return ['title' => 'Ideas', 'inner' => true, 'keep' => 60, 'view' => static func
     }
     if ($kind->group === 'inner' && $kind->name !== 'tag' || $kind->group === 'building' && ! $person->id || ! $person->may('see', $kind->name) || in_array($kind->group, ['content', 'moment'], true) && (! Kind::isOn($kind) || $kind->place)) { throw new Problem(t('This page does not exist.'), '', 404); }
     $page->title = $kind->called('Section');
-    $page->about = $kind->about ? t((string) $kind->about) : '';
+    $page->about = Kind::about($kind, 200);
     $view = $page->view();
     $page->description = $view->facts['about'];
     $page->feeds["/$kind->address/feed"] = $page->title;

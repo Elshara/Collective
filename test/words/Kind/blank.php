@@ -16,10 +16,11 @@ $see($paths, 'empty');
 $bad  →  []
 count($paths) > 60  →  true
 
-// What is on the shelf is only offered to those who may take it
-[str_contains(visit('/add', olivia())[1], 'value="event"'), str_contains(visit('/add', ada())[1], 'value="event"'), visit('/events', olivia())[0]]  →  [true, false, 404]
+// Nothing ready-made is offered to anybody. Whoever may take it finds it under "Customize", or asks for it by its name
+[str_contains(visit('/add', olivia())[1], 'value="event"'), str_contains(visit('/add', ada())[1], 'value="event"'), visit('/events', olivia())[0]]  →  [false, false, 404]
+[str_contains(visit('/customize', olivia())[1], '/manage/kinds'), str_contains(visit('/customize', ada())[1], '/manage/kinds')]  →  [true, false]
 $names = static function (string $words, Person $person): array { Person::current($person); return array_values(array_filter(array_map(static fn ($one) => $one['sends']['kind'] ?? null, Talk::offers($words)))); };
-[in_array('event', $names('Picnic tomorrow 14:00', olivia()), true), $names('Picnic tomorrow 14:00', ada())]  →  [true, []]
+[$names('Picnic tomorrow 14:00', olivia()), $names('Event: Picnic tomorrow 14:00', olivia()), $names('Event: Picnic tomorrow 14:00', ada())]  →  [[], ['event'], []]
 $say = static fn (array $values, Person $person) => Action::run('build', null, $values, $person);
 Person::current(ada());
 $say(['kind' => 'event', 'words' => 'Picnic tomorrow 14:00'], ada())->isGood()  →  false

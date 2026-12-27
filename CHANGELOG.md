@@ -20,11 +20,18 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
   them. What people have written stays. "What I have done", under Manage, takes it back. If you need a page that says what
   happens to people's data, which many countries require, the network suggests a text ("Manage", "State of the
   network"). There are no ready-made texts to begin with any more either: a template is what you have kept yourself.
+* **Nothing ready-made is offered any more** when you add something or write in the conversation, only what this network
+  has and "Something of my own". Whoever wants a ready-made format finds them all under "Customize", "Ready-made
+  formats", or asks for one by its name: "Event: Picnic on Friday".
+* **What you write says what a format holds.** Write "Dinner in the garden on Friday 19:00", choose "Something of my own",
+  and "a text" and "a time" are chosen already; the first one has its day and its hour. The same with a list, a link or a
+  picture. A format describes itself with what it holds.
 * **You build the questions.** What is one of them called? What does it hold? How are they shown? What can people do with
   it? Everything that it holds becomes a question of its own to whoever adds one, in the order in which you have chosen
   it, and whoever does not want to answer leaves it out.
 * **Every question is a whole sentence:** "What is it called?" instead of "Name", "When does it take place?" instead of
   "When?". You can say it differently for each format.
+* A tag, or the name of somebody, counts without pressing "Enter" now. Questions after joining have "Not now" each time.
 * Above every list stands one line: "Shown as Cards. Order: Newest. Only some of them. Several at once." Each word leads
   to its question.
 * The history says in words what was changed about formats and permissions.

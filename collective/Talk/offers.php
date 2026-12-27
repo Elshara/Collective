@@ -21,25 +21,24 @@ return function (string $words, int $most = 5): array {
         if ($signs['when'] && array_filter($fields, static fn ($field) => $field->type()->is('span'))) { return trim(strip_tags((string) (new Field('time', ['type' => 'span']))->show($signs['when']['time'], Idea::make('event')))); }
         if (count($signs['list']) > 1 && in_array($kind->name, ['poll', 'project'], true)) { return Text::count(count($signs['list']), $kind->name === 'poll' ? 'with one answer to choose from' : 'with one step', $kind->name === 'poll' ? 'with {n} answers to choose from' : 'with {n} steps'); }
         if ($signs['isName'] && ! empty($fields['title']?->required)) { return t('with the name “{name}”', ['name' => $signs['first']]); }
-        return Text::excerpt(htmlspecialchars(t((string) $kind->about)), 90);
+        return Kind::about($kind, 90);
     };
     $offers = [];
     // A template whose name somebody has written goes first, with what follows its name
     if ($kept = Template::meant($words)) { $offers[] = ['title' => $kept[0]['title'], 'icon' => $kept[0]['icon'], 'says' => t('begin with this template: {kind}', ['kind' => $kept[0]['kind']->called('One')]), 'sends' => ['template' => $kept[0]['name'], 'words' => $kept[1]]]; }
     if ($meant = Talk::meant($words)) { $offers[] = ['title' => $meant['kind']->called('One'), 'icon' => $meant['kind']->icon, 'says' => $meant['words'] === '' ? '' : $says($meant['kind'], Talk::signs($meant['words'])), 'sends' => ['kind' => $meant['kind']->name, 'words' => $meant['words']]]; }
     $rated = [];
-    // What is on the shelf only counts for those who may take it, and if it fits well or there is nothing else yet
+    // Only what this network has. What is ready-made somebody can ask for by its name
     $used = Kind::used();
-    $shelf = $person->may('switch_kind') ? Kind::library() : [];
-    foreach ($used + ($used ? ['space' => Kinds::get('space')] : []) + $shelf as $name => $kind) {
+    foreach ($used + ($used ? ['space' => Kinds::get('space')] : []) as $name => $kind) {
         $rate = $kind->can('heard') ? (float) $kind->heard($signs) : 0.0;
-        if ($rate >= (isset($shelf[$name]) && $used ? .6 : .25) && $name !== ($meant['kind']->name ?? '') && $person->may('publish', $name)) { $rated[$name] = $rate; }
+        if ($rate >= .25 && $name !== ($meant['kind']->name ?? '') && $person->may('publish', $name)) { $rated[$name] = $rate; }
     }
     arsort($rated);
     if ($meant) { $rated = array_slice($rated, 0, 1); } // whoever names it wants it
     $found = $meant ? [] : Talk::found($words);
-    foreach (array_slice(array_keys($rated), 0, $found ? 2 : $most - count($offers)) as $name) { $kind = Kinds::get($name); $offers[] = ['title' => $kind->called('One'), 'icon' => $kind->icon, 'says' => trim((isset($shelf[$name]) ? t('ready-made') . ' · ' : '') . $says($kind, $signs), ' ·'), 'sends' => ['kind' => $name, 'words' => $signs['words']]]; }
-    if (! $meant && $person->may('shape')) { $offers[] = ['title' => t('Something of my own'), 'icon' => 'shapes', 'says' => t('a new format, with a few blanks to fill in'), 'sends' => ['own' => '1', 'words' => $signs['words']]]; }
+    foreach (array_slice(array_keys($rated), 0, $found ? 2 : $most - count($offers)) as $name) { $kind = Kinds::get($name); $offers[] = ['title' => $kind->called('One'), 'icon' => $kind->icon, 'says' => $says($kind, $signs), 'sends' => ['kind' => $name, 'words' => $signs['words']]]; }
+    if (! $meant && $person->may('shape')) { $offers[] = ['title' => t('Something of my own'), 'icon' => 'shapes', 'says' => t('a new format, after a few questions'), 'sends' => ['own' => '1', 'words' => $signs['words']]]; }
     // A few words that sound like a setting: that comes first, unless the text says more
     $offers = ($rated[array_key_first($rated)] ?? 0) < .6 && ! $meant ? [...$found, ...$offers] : [...$offers, ...$found];
     if ($signs['lines'] === 1 && $signs['length'] < 50 && ! $signs['hasBlank'] && $signs['address'] === '') { $offers[] = ['title' => t('Look for it'), 'icon' => 'search', 'says' => t('everything that contains “{words}”', ['words' => $signs['words']]), 'address' => '/search?words=' . rawurlencode($signs['words'])]; }

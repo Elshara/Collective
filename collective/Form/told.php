@@ -18,7 +18,7 @@ return function (array $sentences, array $fields, array $values): string {
             if (! $field || in_array($value, [null, '', []], true)) { $isEmpty = true; return ''; }
             $options = $field->type()->can('options') ? $field->options() : [];
             $all = array_values(array_map(static fn ($one) => (string) ($options[$one] ?? $one), (array) $value));
-            return count($all) < 2 ? ($all[0] ?? '') : implode(', ', array_slice($all, 0, -1)) . ' ' . t('and') . ' ' . end($all);
+            return Text::together($all);
         }, $sentence);
         if (! $isEmpty) { $said[] = preg_replace('/([.!?…])\.$/u', '$1', $text); }
     }

@@ -607,6 +607,7 @@ Pairs of keys with which the network proves to other servers that something come
 
 Questions about kinds of ideas: which ones are used, and what they are like.
 
+* `about(Word $kind, int $most = 70): string` Says in a few words what a format is: what its maker has written about it, or else what it holds.
 * `amount(array $tally): string` Says how much there is of each kind, as tally.php counts it.
 * `asIdea(string $name): array` Describes a kind that comes with the program as if somebody had made it, so that an administrator can change it with the same form: its words, and all its fields, also those that have been left out.
 * `base(string $name): array` Returns the fields that a kind has without the changes of the owner, as people fill them in: name => Field.
@@ -1102,6 +1103,7 @@ Texts: translations, numbers, addresses made of titles, excerpts.
 * `slug(string $title, int $length = 70): string` Returns the part of an address that stands for a title.
 * `tags(string $text): array` Returns the words that are marked with # in a plain text.
 * `titles(array $ideas, int $length = 60): string` Returns the titles of ideas as part of a sentence.
+* `together(array $words): string` Joins words the way people say them one after the other.
 * `translations(): array` Returns the translations of the current language
 
 ### Time
@@ -1270,7 +1272,7 @@ Change the role · `run_programs` Put own programs into a text · `save` Save ·
 · `see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail`
 Settings for e-mail · `set_own_look` Change the look · `set_rules` Decide who may do what · `set_space_rules`
 Permissions in the space · `set_view` This list · `set_ways` Menu · `settle` Nothing is wrong · `several` Several
-at once · `shape` Fill in the blanks · `shape_me` You · `shape_network` The network · `share` Share · `share_to`
+at once · `shape` Build a format · `shape_me` You · `shape_network` The network · `share` Share · `share_to`
 Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else · `sign_up`
 Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation · `suspend`
 Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out ·
@@ -1519,13 +1521,13 @@ Pages of the network.
 `export` Take along · `favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon` Icon ·
 `icon_svg` Icon · `idea` Idea · `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation
 · `kind` Ideas · `llms_txt` Overview for AI assistants · `manage` The network at a glance · `manage_built` Pages,
-buttons, views · `manage_content` Content · `manage_history` History · `manage_kinds` Kinds of content ·
-`manage_look` Look · `manage_menu` Menu · `manage_news` What is new · `manage_people` People · `manage_reports`
-Reports and approvals · `manage_roles` Roles · `manage_rules` Permissions · `manage_settings` Settings ·
-`manage_spaces` Spaces · `manage_system` System · `manifest` App · `me` Everything of mine · `messages` Messages
-· `mine` Manage · `notices` Notices · `oembed` Embedding · `offline` No connection · `opensearch` Search in the
-browser · `page` Page · `part_counts` New for me · `part_formats` Formats that fit · `part_formula` Result of a
-formula · `part_look` Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions ·
+buttons, views · `manage_content` Content · `manage_history` History · `manage_kinds` Formats · `manage_look` Look
+· `manage_menu` Menu · `manage_news` What is new · `manage_people` People · `manage_reports` Reports and approvals
+· `manage_roles` Roles · `manage_rules` Permissions · `manage_settings` Settings · `manage_spaces` Spaces ·
+`manage_system` System · `manifest` App · `me` Everything of mine · `messages` Messages · `mine` Manage ·
+`notices` Notices · `oembed` Embedding · `offline` No connection · `opensearch` Search in the browser · `page`
+Page · `part_counts` New for me · `part_formats` Formats that fit · `part_formula` Result of a formula ·
+`part_look` Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions ·
 `part_suggest_ideas` Suggestions: ideas · `part_suggest_people` Suggestions: people · `part_suggest_search`
 Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for scripts · `part_tool`
 Tool · `part_tools` Tools of the editor · `password` New password · `person` Person · `program` Program ·

@@ -94,7 +94,7 @@ final class Heard {
         if ($tag === 'a' && $element->hasAttribute('href')) {
             $name = $this->nameOf($element);
             $href = $element->getAttribute('href');
-            $this->links[] = [$name, $href, $state['part'], $state['isClosed']];
+            $this->links[] = [$name, $href, $state['part'], $state['isClosed'], $element->getAttribute('title')];
             if ($name === '') { $this->problem('A link without a name: ' . $this->short($element)); }
             if ($href !== '' && $href[0] === '#' && strlen($href) > 1 && ! isset($this->ids[rawurldecode(substr($href, 1))])) { $this->problem("A link leads to a place that is not on this page: $href"); }
         }
@@ -220,7 +220,9 @@ final class Heard {
             foreach ($list as $one) {
                 [$name, $does, $part] = $one;
                 $key = mb_strtolower($name);
-                if ($name !== '' && in_array($key, self::EMPTY_NAMES, true)) { $this->problem("A $what is only called “{$name}”: $does"); }
+                // The value in a sentence says with its title what it is: “Photo, what one of them is called”
+                $says = $what === 'link' ? trim((string) ($one[4] ?? '')) : '';
+                if ($name !== '' && in_array($key, self::EMPTY_NAMES, true) && ($says === '' || mb_strtolower($says) === $key)) { $this->problem("A $what is only called “{$name}”: $does"); }
                 if ($name !== '' && isset($seen[$key]) && $seen[$key][0] !== $does) { $this->problem("“{$name}” is the name of two different {$what}s"); }
                 elseif ($name !== '' && isset($seen[$key]) && $seen[$key][1] === $part && $part !== '' && ! str_ends_with($part, '(text)')) { $this->problem("The $what “{$name}” is there twice in one entry"); }
                 if ($what === 'link' && $before && $before[1] === $does && $before[2] === $part && ! str_ends_with($part, '(text)')) { $this->problem("Two links next to each other lead to the same place: “{$before[0]}” and “{$name}”"); }

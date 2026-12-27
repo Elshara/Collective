@@ -7,10 +7,19 @@ namespace Collective;
  *     $fields = Actions::get('shape')->part('fields');
  *     array_keys($fields([], []))  →  ['title', 'parts', 'display', 'sort', 'text', 'does', 'who', 'like']
  *     [isset($fields([], ['kind' => 'event'])['like']), $fields([], ['kind' => 'event'])['title']->default, array_keys($fields([], ['kind' => 'person']))]  →  [false, 'Event', ['parts', 'display', 'sort']]
+ *
+ * What has been written already is suggested.
+ *
+ *     $fields([], ['words' => 'Tea and cake tomorrow 15:00'])['parts']->default  →  ['text', 'new_span']
+ *     $fields([], ['words' => "Wine\n- red\n- white"])['parts']->default  →  ['text', 'new_lines']
  */
 return function (array $ideas = [], array $values = []): array {
     $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : '');
     [$parts, $has] = Kind::parts($kind);
+    // What somebody has written or sent already says what it may hold
+    $signs = Talk::signs(! $kind && is_string($values['words'] ?? null) ? $values['words'] : '');
+    $sent = array_filter(explode(',', is_string($values['sent'] ?? null) ? $values['sent'] : ''));
+    if (! $kind) { $has = [...$signs['address'] === '' ? ['text'] : [], ...$signs['when'] ? ['new_span'] : [], ...$signs['address'] !== '' ? ['new_web'] : [], ...count($signs['list']) > 1 ? ['new_lines'] : [], ...$sent ? [count($sent) > 1 ? 'new_files' : 'new_picture'] : []]; }
     $first = static fn (array $options) => array_map(static fn ($title) => (string) $title, $options);
     // It works like something that exists: this brings its buttons along, and what they do by themselves
     $likes = ['post' => 'It is read, and people talk about it', 'event' => 'It takes place, and people say whether they come', 'question' => 'It asks, and the best answer goes to the top', 'poll' => 'It is voted on', 'project' => 'It is worked on, step by step', 'album' => 'It holds other things', 'sentence' => 'It has blanks that others fill in'];

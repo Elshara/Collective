@@ -22,7 +22,7 @@ return function (): Html {
     if ($person->may('shape')) {
         $cards[] = ['/do/shape?kind=person', t('Profiles'), Icon::show('user'), $says('shape', ['kind' => 'person'])];
         foreach (Kind::used() as $kind) { $cards[] = ["/do/shape?kind=$kind->name", $kind->called('Section'), Icon::show($kind->icon), $says('shape', ['kind' => $kind->name])]; }
-        $cards[] = ['/do/shape', t('Something of my own'), Icon::show('shapes'), t('A new format: fill in the blanks, and everybody can use it.')];
+        $cards[] = ['/do/shape', t('Something of my own'), Icon::show('shapes'), t('A new format: a few questions, and everybody can use it.')];
     }
     return Html::ul(['class' => 'shapes'], array_map(static fn ($card) => Html::li(['class' => 'shape', 'data-sieved' => 'one'], $card[2], Html::div(Html::h3(Html::a($card[1], ['href' => $card[0], 'data-does' => 'ask'])), Html::p($card[3]))), $cards));
 };

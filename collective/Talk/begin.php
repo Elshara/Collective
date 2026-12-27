@@ -26,7 +26,7 @@ return function (Word $kind, string $words, ?Idea $place = null, ?array $templat
     foreach ($fields as $name => $field) {
         if ($signs['when'] && ! isset($when) && $field->type()->is('span')) { $values[$name] = $when = $signs['when']['time']; $rest = trim(preg_replace('/[ ,–-]*' . preg_quote($signs['when']['words'], '/') . '/u', '', $rest, 1)); }
         if ($signs['address'] !== '' && $rest !== '' && ($field->type()->is('web') || $field->type()->is('embed') && $signs['isVideo'])) { $values[$name] = $signs['address']; $rest = ''; if (isset($fields['from'])) { $values['from'] = 'web'; } }
-        if (count($signs['list']) > 1 && $name === 'options') { $values[$name] = implode("\n", $signs['list']); $isListed = true; }
+        if (count($signs['list']) > 1 && ! isset($isListed) && $field->type()->is('lines')) { $values[$name] = implode("\n", $signs['list']); $isListed = true; }
     }
     $steps = $kind->is('project') ? $signs['list'] : [];
     if ($steps || isset($isListed)) { $rest = trim(preg_replace('/^(?:[-*•–]|\d{1,2}[.)])\s+\S.*$/mu', '', $rest)); }
