@@ -49,31 +49,44 @@ Nine rules hold for everything below:
 * **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
   somebody came for. What is new shows itself where it is needed, once, and stays out of the way until then.
 
-## The front door: a conversation (66)
+## The conversation is the whole program (66)
 
-The network begins with one field on the home page, as in a chat. Whoever comes writes what is on their mind, and the
-network answers with what can be made of it. Everything else in this plan is reached from there; the pages with menus,
-lists and forms stay for those who like them, and for looking things up.
+Every page of the network lives in the conversation: what one asked for stands there, and below it, always in the same
+place, the field for writing and four buttons. There are no menus around it. Whoever writes gets there by writing,
+whoever clicks by the buttons; both lead to the same pages.
+
+| Button | What it does |
+|---|---|
+| **View** | chooses what is shown, and how: contents, display, order, filter. It is kept as the start page, as the usual way for a list, or as a shortcut |
+| **Add** | takes whatever one writes or drops. "Save as" then chooses the format: one that exists, a template, or one's own, made on the spot by answering the four questions |
+| **Manage** | shows what one has saved, and changes what things of that sort are able to do |
+| **Customize** | builds everything else from values, level by level |
+
+**Four questions, in every pop-up, always the same and in the same order.** Each is one line that says how it is
+answered at the moment, and opens to change it:
+
+1. **What goes where?** Contents, name, files, place.
+2. **How is it seen, and when?** Display, order, look, time.
+3. **What is it for?** What it does, which actions it has, which interactions it supports.
+4. **Who can do it, and where?** Roles, spaces, areas.
+
+A form does not have to be written for that: every field knows to which question it belongs.
+
+**Six levels, each built from the templates of the one before:** the system, the roles, the person, the actions, the
+interactions, the views. What is set on a level holds for those below until somebody answers it anew there. Each level
+is itself a set of templates made from values alone, and can be kept, exchanged and begun from nothing.
 
 * **You write, it offers.** A thought, a question, a date, a link, a list, a wish ("make it blue", "show me photos of
-  roses", "who was here this week"). The answer is a few choices, the most likely one first: a post, an event with this
-  date, a poll with these answers, an album of this name, the setting that is meant, the ideas that fit. One can be
-  chosen by its number, its name, or a click.
-* **Part by part.** What somebody chooses begins at once as a draft that only they see, and grows with each message: one
-  question at a time, only those that are needed; whatever else is written is added as the next part. Each part is saved
-  on its own, can be changed, moved, taken out and taken back. Nobody has to finish in one go: the conversation knows
-  what is being built.
-* **What is being built stands beside it** and changes with every part, as others will see it.
-* **Everything can be built like this,** with the same few steps: a post, a page, a menu, a list, a form, a kind of
-  content, a role, a rule, a look, an automation, a space, a whole network. (See "Everything is a template".)
-* **"Keep this as a template."** At every moment, what has been built can be put aside under a name, whole or a single
-  part of it, whether it is used now or not. Its name in the conversation brings it back, and asks for the blanks.
-* **The same on every page.** The field is on hand everywhere, and knows where one is: on a post it is about that post,
-  in a space about that space.
+  roses"). The answer is a few choices, the most likely one first, chosen by number, name or click.
+* **Part by part.** What somebody chooses begins at once as a draft that only they see, and grows with each message.
+  Each part is saved on its own, can be changed, moved, taken out, taken back, and kept as a template.
+* **Tools appear when they are needed.** Text runs in the direction that one sets; what can be done with a selected
+  word, picture or file appears there, and everything else stands under the actions when one saves. The small choices of
+  lists, filtering and sorting, are part of "View".
 * **With an assistant or without.** The program understands by plain rules, in every language that it knows, without
   asking anybody outside. With an assistant (28), it understands more, and drafts what fits.
-* **By ear and by keyboard.** Each answer is short and is read out, the field keeps the focus, and everything can be
-  chosen by typing.
+* **By ear and by keyboard.** Each page begins with one heading that says what was asked for; the field and the four
+  buttons can be reached with one key from everywhere.
 
 ## The heart: everything is a module, and one builder changes them all
 
@@ -1150,36 +1163,38 @@ terminal: every action, list, page and setting as a command (61) · one file tha
 keep up with the newest version (27, 52) · the conversation on the home page: from a few words to something finished,
 part by part, and templates of it (66, 62) · the API with keys, and "The same in a terminal or a program" (61)
 
-**1. The conversation is the front door** (66)
+**1. The conversation is the whole program** (66)
 
-1. Pages, menus, lists, kinds and looks are built in the conversation as well, part by part; parts can be moved and
-   taken out there; settings are asked one at a time, in the conversation itself (62)
-2. The same field on every page, about what is there; what one can do with something and what not, and who has decided
-   it (59)
+1. Every page in the conversation, with the field and View, Add, Manage, Customize; the four questions in every pop-up;
+   own formats made while saving
+2. The six levels under "Customize", each built from values: system, roles, person, actions, interactions, views; "used
+   from the level above" and "answered here" (59)
+3. Pages, menus and areas built in the conversation, part by part; parts can be moved and taken out there (62)
+4. Tools that appear at what is selected: text, pictures, files; text direction for each part
 
 **2. Everything is a template** (32, 62)
 
-3. Parts and areas: a page is a list of parts, and every existing feature is one
-4. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
-5. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
-6. One picker for every way in and out (60)
-7. "How is this made?", and a guide for every template, one sentence at a time (33)
-8. What hangs on it: deleting something with contents, with a choice for each part (58)
-9. Names and texts that everybody can change, in every language (46)
+5. Parts and areas: a page is a list of parts, and every existing feature is one
+6. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
+7. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
+8. One picker for every way in and out (60)
+9. "How is this made?", and a guide for every template, one sentence at a time (33)
+10. What hangs on it: deleting something with contents, with a choice for each part (58)
+11. Names and texts that everybody can change, in every language (46)
 
 **3. The older parts move in** (65)
 
-10. The base, first half: data base, settings, texts, requests
-11. The base, second half: files, pictures, mail, work in the background
-12. The edition of 2008: the list of what it could do, and what is missing
-13. What is missing, as templates; then the question whether its folders can go
+12. The base, first half: data base, settings, texts, requests
+13. The base, second half: files, pictures, mail, work in the background
+14. The edition of 2008: the list of what it could do, and what is missing
+15. What is missing, as templates; then the question whether its folders can go
 
 **4. It acts by itself, and with others**
 
-14. Automations, own buttons, webhooks (22)
-15. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-16. An assistant in the conversation and at every step, with one's own key (28)
-17. The queue that one can see (36); only what is used is there (64)
+16. Automations, own buttons, webhooks (22)
+17. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+18. An assistant in the conversation and at every step, with one's own key (28)
+19. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

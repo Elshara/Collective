@@ -52,7 +52,8 @@ There are two editions in this repository:
 
 ### Now
 
-* The conversation builds more than contents: pages, menus, lists, looks, part by part, on every page of the network
+* **Every page in the conversation,** with four buttons: View, Add, Manage, Customize. Every pop-up asks the same four
+  questions: what goes where, how is it seen and when, what is it for, who can do it
 * The same for programs: an API made from the same description as the pages and the commands
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form
