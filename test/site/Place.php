@@ -6,8 +6,6 @@ final class Place {
     /** Whether the program stays as it is while the server runs: then PHP may remember its files, which is faster */
     public bool $isSteady = false;
     private array $servers = [];
-    /** Keeps the port free until a server begins: other tests look for one at the same time */
-    private $held;
 
     /** With $isWhole, the folder gets everything that is in the project, as in the ZIP file that GitHub offers, instead of the package. */
     public function __construct(private array $environment = [], private string $inside = '', bool $isWhole = false) {
@@ -17,10 +15,24 @@ final class Place {
         if ($isWhole) { exec('cd ' . escapeshellarg($root) . ' && git ls-files -z --cached --others --exclude-standard | tar --create --null --files-from=- | tar --extract --directory=' . escapeshellarg($this->folder . $inside), $said, $code); }
         else { exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, "$root/build/package.php", $this->folder . $inside])), $said, $code); }
         if ($code) { throw new RuntimeException('There is no package: ' . implode("\n", $said)); }
-        $this->held = stream_socket_server('tcp://127.0.0.1:0', $code, $message, STREAM_SERVER_BIND); // nobody answers there yet
-        $this->port = (int) substr(strrchr(stream_socket_get_name($this->held, false), ':'), 1);
+        $this->port = self::freePort();
         $this->url = "http://127.0.0.1:$this->port";
         register_shutdown_function([$this, 'end']);
+    }
+
+    /**
+     * Returns a port that no other test gets as long as this one runs: an empty folder says that it is taken. The system gives those from
+     * 32768 on to any connection, so one of them could be gone just before the server begins, and a test would talk to another network.
+     */
+    public static function freePort(): int {
+        for ($try = 0; $try < 2000; $try++) {
+            $port = random_int(20000, 32000);
+            $mine = sys_get_temp_dir() . "/collective-port-$port";
+            if (! @mkdir($mine)) { continue; }
+            register_shutdown_function(static fn () => @rmdir($mine));
+            if ($free = @stream_socket_server("tcp://127.0.0.1:$port", $code, $message, STREAM_SERVER_BIND)) { fclose($free); return $port; }
+        }
+        throw new RuntimeException('No port is free.');
     }
 
     /** Lets PHP's own web server show the folder, if wanted some seconds later than now, or without sending everything to index.php. */
@@ -44,7 +56,6 @@ final class Place {
 
     /** Starts a program that goes on until the end of the test, such as another web server. */
     public function runs(array $command, array $environment = []): self {
-        if ($this->held) { fclose($this->held); $this->held = null; }
         $this->servers[] = proc_open($command, [['file', '/dev/null', 'r'], ['file', "$this->folder.log", 'a'], ['file', "$this->folder.log", 'a']], $pipes, $this->folder, $environment + $this->environment + $this->plain());
         return $this;
     }
@@ -53,6 +64,7 @@ final class Place {
     public function waits(): self {
         for ($i = 0; $i < 200; $i++) {
             usleep(25000);
+            if (! proc_get_status(end($this->servers))['running']) { break; }
             if ($connection = @fsockopen('127.0.0.1', $this->port, $code, $message, 1)) { fclose($connection); return $this; }
         }
         throw new RuntimeException("The web server did not start: " . file_get_contents("$this->folder.log"));
@@ -70,6 +82,14 @@ final class Place {
         $process = $this->start($arguments, $output);
         $said = stream_get_contents($output);
         return [proc_close($process), $said];
+    }
+
+    /** Sets up a network from the terminal, for tests that are about what comes afterwards. If that does not work, it says why. */
+    public function founds(array $answers = []): self {
+        $answers += ['name' => 'Garden', 'owner' => 'Ada', 'email' => 'ada@example.com', 'password' => 'violets and roses', 'url' => $this->url];
+        [$code, $said] = $this->run(['install.php', ...array_map(static fn ($name, $value) => "--$name=$value", array_keys($answers), $answers)]);
+        if ($code !== 0 || empty($this->config()['installed'])) { throw new RuntimeException("The network could not be set up (code $code): $said " . $this->errors()); }
+        return $this;
     }
 
     /** PHP, with a mail program that puts letters into a file: no test ever sends one to somebody. */

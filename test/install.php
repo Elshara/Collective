@@ -108,7 +108,7 @@ part('commands', function () {
     $place = new Place();
     [$code, $said] = $place->run(['collective.php', 'posts']);
     is([$code, trim($said)], [1, 'There is no network yet. Enter: php install.php'], 'without a network, a command says what to do');
-    $place->run(['install.php', '--name=Garden Friends', '--owner=Ada Lovelace', '--email=ada@example.com', '--password=violets and roses', '--url', $place->url]);
+    $place->founds(['name' => 'Garden Friends', 'owner' => 'Ada Lovelace']);
     [$code, $said] = $place->run(['collective.php']);
     is([$code, str_contains($said, 'You are Ada Lovelace'), str_contains($said, 'help actions')], [0, true, true], 'without anything behind it, it explains itself');
     [$code, $said] = $place->run(['collective.php', 'post', 'The roses are out', '--tags=roses', 'as', 'json']);
@@ -265,9 +265,7 @@ part('letters', function () {
     [$code, $said] = $place->run(['install.php', '--name=Garden Friends', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
     preg_match("~^($place->url/sign-in/link\S+)$~m", $said, $link);
     $place->serve();
-    $socket = stream_socket_server('tcp://127.0.0.1:0');
-    $port = (int) substr(strrchr(stream_socket_get_name($socket, false), ':'), 1);
-    fclose($socket);
+    $port = Place::freePort();
     $file = "$place->folder/private/letters.json";
     $server = proc_open([PHP_BINARY, __DIR__ . '/site/letters.php', (string) $port, $file, 'the right one'], [], $pipes);
     usleep(200000);
@@ -356,7 +354,7 @@ part('another host', function () {
 
 part('locked out', function () {
     $place = new Place();
-    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->founds();
     $place->serve();
     $in = static function (string $password) use ($place): bool { $who = new Visitor('Ada', $place->url); $who->post('/do/sign_in', ['name' => 'ada@example.com', 'password' => $password, '_form' => '1'], null); return $who->open('/manage', null)->status === 200; };
     is([$in('violets and roses'), $in('daisies and tulips')], [true, false], 'only the right password opens the door');
@@ -395,7 +393,7 @@ part('everything from the project', function () {
 
 part('settings changed by hand', function () {
     $place = new Place();
-    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->founds();
     $place->serve();
     $guest = new Visitor('Guest', $place->url);
     is($guest->open('/')->status, 200, 'there is a network');
@@ -418,7 +416,7 @@ part('settings changed by hand', function () {
 
 part('a new version', function () {
     $place = new Place();
-    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->founds();
     $data = new PDO('sqlite:' . $place->hidden('network.sqlite'));
     $data->exec("UPDATE setting SET value = 'older' WHERE name = 'code.version'");
     $data = null;
@@ -470,7 +468,7 @@ part('opened too early', function () {
 part('an upload that takes a while', function () {
     $place = new Place();
     $folder = $place->folder;
-    $place->run(['install.php', '--name=Garden', '--owner=Ada', '--email=ada@example.com', '--password=violets and roses', "--url=$place->url"]);
+    $place->founds();
     $place->serve();
     $guest = new Visitor('Guest', $place->url);
     $guest->open('/');
