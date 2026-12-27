@@ -260,7 +260,7 @@ Writes ideas for other programs, and reads what other programs have written.
 * `parts(Word $format, iterable $ideas, array $about = []): Generator` Writes ideas one after the other, so that a long list never has to be in memory as a whole.
 * `values(Idea $idea): array` Returns the values behind the fields of an idea, so that a person can change them in a text file and a program can read them again.
 * `write(Word $format, iterable $ideas, array $about = []): string` Writes ideas as one text.
-* `xml(string $name, array|string|int|float|null $contents = null, array $attributes = []): string` Writes an element of XML.
+* `xml(string $name, array|float|int|string|null $contents = null, array $attributes = []): string` Writes an element of XML.
 
 ### Formula
 
@@ -292,7 +292,7 @@ Who did what and when, how ideas were before, and how to get back there.
 * `add(Person $person, string $action, ?Idea $idea = null, ?array $was = null, ?array $became = null, string $via = 'page'): int` Writes down that something has been done.
 * `changes(array $row): Html` Says what is different since an entry of the history, one line for each change: the old value, struck through, and the new one.
 * `entry(array $rows, bool $mayUndo = false, bool $showsIdea = false): Html` Shows one entry of the history: who has done what, when, and what is different since.
-* `last(Person $person): string|int|null` Returns what somebody has done last and could take back now: the number of its entry, or the name of everything that was done at once.
+* `last(Person $person): int|string|null` Returns what somebody has done last and could take back now: the number of its entry, or the name of everything that was done at once.
 * `mayTakeBack(array $row, ?Person $person = null): bool` Returns whether somebody may take back what an entry of the history says.
 * `of(array $where = [], int $most = 50, int $from = 0): array` Returns what has been done, the latest first.
 * `seen(array $row, ?Person $person = null): ?array` Returns an entry of the history as far as a person may know it, or null if it is not for this person.
@@ -982,7 +982,7 @@ Texts: translations, numbers, addresses made of titles, excerpts.
 * `list(array $names): string` Puts names one after the other, as in a sentence.
 * `living(string $html): string` Turns names and tags in a text into links: @ada leads to her page, #roses to everything about roses.
 * `name(string $title, int $length = 40): string` Makes a name for something in the program from a title: letters, digits and underscores.
-* `number(string|int|float $number, ?int $decimals = null, ?string $language = null): string` Writes a number as people write it in the current language.
+* `number(float|int|string $number, ?int $decimals = null, ?string $language = null): string` Writes a number as people write it in the current language.
 * `of(string $text, array $values = []): string` Returns a text in the language of the person who looks at it.
 * `own(string $address): string` Returns an address of this network without its beginning, so that it stays right when the network moves.
 * `paragraphs(string $text): string` Makes HTML of a text without formatting: paragraphs, line breaks and links.

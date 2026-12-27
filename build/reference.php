@@ -12,10 +12,16 @@ return static function (): string {
         $text = trim(preg_replace('/\s+/', ' ', preg_replace('/^\s*\* ?/m', '', preg_split('/\n\s*\*\s*\n/', $match[1])[0])));
         return preg_match('/^.*?[.?!:](?= [A-Z"$]|$)/', $text, $first) ? rtrim($first[0], ':') : $text;
     };
-    $shown = static function (\ReflectionParameter $one): string {
-        $type = $one->getType() ? preg_replace('/\bCollective\\\\/', '', (string) $one->getType()) . ' ' : '';
+    // PHP names the parts of a type in another order from version to version
+    $type = static function (?\ReflectionType $type): string {
+        $parts = explode('|', preg_replace('/\bCollective\\\\/', '', (string) $type));
+        usort($parts, static fn ($a, $b) => [$a === 'null', $a] <=> [$b === 'null', $b]);
+        return implode('|', $parts);
+    };
+    $shown = static function (\ReflectionParameter $one) use ($type): string {
+        $is = $one->getType() ? $type($one->getType()) . ' ' : '';
         $value = $one->isDefaultValueAvailable() ? ' = ' . str_replace(['array (', "\n", ')', 'NULL', 'false', 'true'], ['[', '', ']', 'null', 'false', 'true'], var_export($one->getDefaultValue(), true)) : '';
-        return $type . ($one->isPassedByReference() ? '&' : '') . ($one->isVariadic() ? '...' : '') . '$' . $one->getName() . $value;
+        return $is . ($one->isPassedByReference() ? '&' : '') . ($one->isVariadic() ? '...' : '') . '$' . $one->getName() . $value;
     };
     $functions = $words = [];
     foreach (glob("$root/*", GLOB_ONLYDIR) as $path) {
@@ -32,7 +38,7 @@ return static function (): string {
             $function = (static fn () => require func_get_arg(0))($file);
             if (! $function instanceof \Closure) { continue; }
             $about = new \ReflectionFunction($function);
-            $gives = $about->getReturnType() ? ': ' . preg_replace('/\bCollective\\\\/', '', (string) $about->getReturnType()) : '';
+            $gives = $about->getReturnType() ? ': ' . $type($about->getReturnType()) : '';
             $lines[] = '* `' . basename($file, '.php') . '(' . implode(', ', array_map($shown, $about->getParameters())) . ")$gives` " . $sentence(file_get_contents($file));
         }
         if ($lines) { $functions[] = "### $folder\n\n" . ($class ? "$class\n\n" : '') . implode("\n", $lines) . "\n"; }
