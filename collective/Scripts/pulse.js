@@ -52,6 +52,9 @@ export default function pulse(element) {
     setTimeout(listen, seconds * 1000 * Math.min(8, 1 + misses));
   };
   if (kind === 'chat') element.scrollTop = element.scrollHeight;
+  // Whoever comes back to a page that was in the background sees at once what is new, a new version of the program as well
+  let looked = Date.now();
+  if (kind === 'counts') document.addEventListener('visibilitychange', () => { if (!document.hidden && element.isConnected && Date.now() - looked > 60000) { looked = Date.now(); counts().catch(() => {}); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && element.isConnected && last !== null) show && fetch(`/files/pulse/${element.dataset.beat}.txt`, { cache: 'no-store' }).then(reply => reply.text()).then(beat => { if (beat !== last) { last = beat; show(); } }).catch(() => {}); });
   listen();
 }

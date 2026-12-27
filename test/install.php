@@ -174,6 +174,7 @@ part('one file', function () {
     is($place->errors(), '', 'nothing has gone wrong');
 
     // By itself: nobody does anything but open pages
+    $before = $ada->headers['x-version'] ?? '';
     is($place->run(['collective.php', 'configure', '--updates=soon'])[0], 0, 'the network shall follow');
     $packed(static function (string $folder) { file_put_contents("$folder/CHANGELOG.md", preg_replace('/^\\* /m', "* **Slugs can sing.** Listen.\n* ", file_get_contents("$folder/CHANGELOG.md"), 1)); });
     $data = new PDO('sqlite:' . glob("$place->folder/private/data-*/network.sqlite")[0]);
@@ -181,6 +182,7 @@ part('one file', function () {
     unset($data);
     for ($n = 0; $n < 60 && ! str_contains($ada->request('GET', '/manage/news', null, null)->body, 'Slugs can sing.'); $n++) { usleep(250000); }
     is(str_contains($ada->body, 'Slugs can sing.'), true, 'the new version comes by itself');
+    is([strlen($before), ($ada->headers['x-version'] ?? '') !== $before, str_contains($ada->body, 'data-version="' . ($ada->headers['x-version'] ?? '-') . '"')], [8, true, true], 'and says so to the pages that are still open');
     for ($n = 0; $n < 60 && ! str_contains($ada->request('GET', '/notices', null, null)->body, 'Slugs can sing.'); $n++) { usleep(250000); } // a moment later
     is(str_contains($ada->body, 'Slugs can sing.'), true, 'and the owner is told what is new');
 

@@ -3,7 +3,7 @@ self.addEventListener('fetch', event => {
   if (event.request.mode !== 'navigate' || event.request.method !== 'GET') return;
   event.respondWith((async () => {
     try {
-      const reply = await event.preloadResponse || await fetch(event.request);
+      const reply = await event.preloadResponse?.catch(() => null) || await fetch(event.request);
       if (reply.ok && !reply.redirected && /^text\/html/.test(reply.headers.get('Content-Type') ?? '') && !/\/(do|settings|manage|sign-|api)/.test(new URL(event.request.url).pathname)) {
         const cache = await caches.open('pages');
         await cache.delete(event.request);

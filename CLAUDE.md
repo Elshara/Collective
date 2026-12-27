@@ -84,6 +84,8 @@ has to be remembered stands in the project, so that the conversation can be shor
 * The tests run as root on some computers: "cannot be written" has to be tried with a path below a file.
 * A new icon: name it in the program, then `python3 build/icons.py`.
 * PHP notices changed files within two seconds: wait after `start.sh`.
+* A page that is still open runs with old scripts after an update (`Scripts/renew.js` looks after that). What a script
+  keeps in the browser has to say from which version it is.
 
 ## Talking with the owner
 

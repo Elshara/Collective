@@ -21,7 +21,7 @@ export default function talk(box) {
   const fit = () => { area.style.blockSize = 'auto'; area.style.blockSize = `${Math.min(area.scrollHeight + 2, innerHeight * .4)}px`; };
   const keep = () => {
     if (!beside) return;
-    try { sessionStorage.setItem(store, JSON.stringify({ log: [...log.children].slice(-30).map(one => one.outerHTML).join('').slice(-300000), beside: beside.innerHTML, draft: field.elements.draft.value, ask: field.elements.ask.value })); } catch { /* private window, or too much */ }
+    try { sessionStorage.setItem(store, JSON.stringify({ version: document.body.dataset.version, log: [...log.children].slice(-30).map(one => one.outerHTML).join('').slice(-300000), beside: beside.innerHTML, draft: field.elements.draft.value, ask: field.elements.ask.value })); } catch { /* private window, or too much */ }
   };
   // The answers before are only there to be read: their questions have been answered
   const settle = () => { for (const form of log.querySelectorAll('form.talk-question')) form.closest('.said').classList.add('is-over'); };
@@ -152,7 +152,8 @@ export default function talk(box) {
   // Whoever comes back to the home page finds the conversation as it was
   try {
     const kept = JSON.parse(sessionStorage.getItem(store) ?? 'null');
-    if (kept?.log && location.pathname === '/' && !location.search && beside && log.children.length === 1) {
+    // After a new version, it begins anew: what was said before may not work any more
+    if (kept?.log && kept.version === document.body.dataset.version && location.pathname === '/' && !location.search && beside && log.children.length === 1) {
       log.setAttribute('aria-live', 'off');
       log.replaceChildren(document.createRange().createContextualFragment(kept.log));
       beside.innerHTML = kept.beside;

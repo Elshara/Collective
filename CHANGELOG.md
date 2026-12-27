@@ -4,6 +4,11 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **A new version shows itself.** A page that is still open notices that the program has been renewed: it opens anew by
+  itself, or says so if you are in the middle of something. The conversation begins anew as well, instead of bringing back
+  buttons from before. Until now, an open page went on with its old scripts and looks until somebody reloaded it.
+* **"update"** in the conversation gets the newest version at once, for those who look after the network; "version"
+  leads to what is new. "Customize" says which version is here, and since when.
 * **A new network is a blank slate.** Nothing ready-made is in it any more. The first thing is the network itself: four
   sentences say what it is. After that, whatever you write becomes what you say it is. Ready-made formats lie on a
   shelf; choosing one is enough to have it. Whoever wants all of them from the beginning says so when setting up the

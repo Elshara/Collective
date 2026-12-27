@@ -102,6 +102,8 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         return;
     }
     $says = trim(mb_strtolower($words), " .!");
+    // Whoever looks after the network does not have to wait for a new version
+    if ($person->may('update') && in_array($says, array_map('trim', explode(',', mb_strtolower(t('update,update the network,get the newest version')))), true)) { $answer = $done(Action::run('update', null, [], $person)); $outcome->message = $answer->message; $outcome->go = $answer->go; return; }
     if (in_array($says, array_map('trim', explode(',', mb_strtolower(t('undo,take it back,undo that')))), true)) { $done(Action::run('undo', null, ['step' => 'last'], $person)); $outcome->message = t('Taken back.'); $outcome->go = $go($draft && $draft->refresh()->state !== 'deleted' ? $draft : null); return; }
     $is = static fn (string $list) => in_array($says, array_map('trim', explode(',', mb_strtolower(t($list)))), true);
     if ($draft && $draft->state === 'draft') {

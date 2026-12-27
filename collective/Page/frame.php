@@ -34,5 +34,5 @@ return function (Page $page, Html $content): string {
         Html::div(['class' => 'toasts', 'id' => 'toasts', 'role' => 'status', 'aria-live' => 'polite', 'aria-atomic' => 'false']),
     ];
     return '<!DOCTYPE html>' . Html::html(['lang' => $language, 'dir' => Text::direction($language), 'data-tone' => $look['tone'] === 'auto' ? null : $look['tone']],
-        Html::head(Page::head($page, $look)), Html::body(['class' => ['page-' . strtr($page->word->name, '_', '-'), $isTalk ? 'talks' : ''], 'data-person' => Person::current()->id ?: null, 'data-shortcuts' => (Person::current()->reading['shortcuts'] ?? true) ? null : 'off'] + (Person::current()->id ? Pulse::listen(Person::current(), 'counts') : []), Html::raw(Page::outline((string) Html::join($body)))));
+        Html::head(Page::head($page, $look)), Html::body(['class' => ['page-' . strtr($page->word->name, '_', '-'), $isTalk ? 'talks' : ''], 'data-version' => Look::version(), 'data-person' => Person::current()->id ?: null, 'data-shortcuts' => (Person::current()->reading['shortcuts'] ?? true) ? null : 'off'] + (Person::current()->id ? Pulse::listen(Person::current(), 'counts') : []), Html::raw(Page::outline((string) Html::join($body)))));
 };

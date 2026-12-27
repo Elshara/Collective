@@ -3,6 +3,7 @@ self.addEventListener('install', event => event.waitUntil(caches.open(`files ${v
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const name of await caches.keys()) if (name.startsWith('files ') && name !== `files ${version}`) await caches.delete(name);
+  await caches.delete('pages'); // they belong to the version before
   await self.registration.navigationPreload?.enable();
   await self.clients.claim();
 })()));

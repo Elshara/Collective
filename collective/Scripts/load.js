@@ -11,6 +11,9 @@ export default async function load(address, { body = null, as = 'json', signal =
     if (error.name !== 'AbortError' && !isQuiet) (await import('./tell.js')).default(t('There is no connection. Please try again.'), { bad: true });
     throw error;
   }
+  // The program has been renewed since this page was opened
+  const version = reply.headers.get('X-Version');
+  if (version && document.body.dataset.version && version !== document.body.dataset.version) (await import('./renew.js')).default(isQuiet);
   if (reply.status === 401 && !isQuiet) {
     location.href = '/sign-in?go=' + encodeURIComponent(location.pathname + location.search);
     throw new Error('Signed out');

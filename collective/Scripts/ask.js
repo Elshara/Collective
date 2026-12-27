@@ -14,6 +14,8 @@ export default function ask(link) {
     address.searchParams.set('part', '1');
     try {
       const html = await load(address, { as: 'text' });
+      // What belongs to a new version needs its looks and scripts: then it comes as a page
+      if (document.body.dataset.isOld) { location.href = link.href; return; }
       const dialog = link.closest('dialog');
       link.closest('.menu-list[popover]')?.hidePopover();
       const menu = link.closest('details.menu');

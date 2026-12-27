@@ -14,6 +14,7 @@ return function (Page $page, mixed $content): int {
     } elseif (is_string($content)) { $text = $content; $type = $page->type ?: ($page->word->type ?? 'text/plain; charset=utf-8'); }
     else { $text = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); $type = $page->type ?: ($page->word->type ?? 'application/json; charset=utf-8'); }
     if (headers_sent()) { echo $text; return $page->status; }
+    header('X-Version: ' . Look::version()); // a page that is still open notices that there is a new one, see Scripts/renew.js
     header("Content-Type: $type");
     // Only our own scripts may run, whatever a text contains. Frames, pictures and sounds may come from elsewhere
     header('Content-Security-Policy: ' . ($page->word->policy ?? "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob:; font-src * data:; connect-src 'self'; frame-src * blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"));
