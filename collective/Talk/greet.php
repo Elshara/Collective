@@ -10,6 +10,16 @@ namespace Collective;
  *     str_contains(Talk::greet(olivia()), 'Choose how it looks')  →  true
  */
 return function (Person $person): Html {
+    // A blank slate: the first post is the network itself
+    if (! Kind::used()) {
+        if (! $person->may('shape')) { return Talk::said(t('Hello {name}. {network} is still being built. Come back soon, or say who you are meanwhile.', ['name' => $person->title, 'network' => (string) Setting::get('name')])); }
+        return Talk::said(Html::join([Html::p(t('Hello {name}. {network} is a blank slate, and everything in it will be made by you. The first thing is the network itself: say in four sentences what it is. After that, write anything, and say what it shall become.', ['name' => $person->title, 'network' => (string) Setting::get('name')])), Talk::ways([
+            ['title' => (string) Setting::get('name'), 'icon' => 'home', 'says' => t('what this network is, and for whom'), 'address' => '/do/shape_network', 'asks' => true],
+            ['title' => t('You'), 'icon' => 'user', 'says' => t('who you are here'), 'address' => '/do/shape_me', 'asks' => true],
+            ['title' => t('Profiles'), 'icon' => 'users', 'says' => t('what people say about themselves'), 'address' => '/do/shape?kind=person', 'asks' => true],
+            ['title' => t('Something of my own'), 'icon' => 'shapes', 'says' => t('the first format that people can use'), 'address' => '/do/shape', 'asks' => true],
+            ['title' => t('Something ready-made'), 'icon' => 'package', 'says' => t('posts, photos, events and many more lie on the shelf'), 'address' => '/add', 'asks' => true]])]));
+    }
     $ways = [];
     foreach (Find::kind(array_keys(Kind::used()), ['person' => $person->id, 'states' => ['draft'], 'sort' => 'active'], $person)->ideas(2) as $draft) { $ways[] = ['title' => t('Go on with “{title}”', ['title' => $draft->headline(50)]), 'icon' => $draft->word()->icon, 'says' => $draft->word()->called('One'), 'address' => "/say?draft=$draft->id"]; }
     if ($news = Notice::count($person)) { $ways[] = ['title' => t('What has happened'), 'icon' => 'bell', 'says' => Text::count($news, 'one new notice', '{n} new notices'), 'address' => '/notices']; }

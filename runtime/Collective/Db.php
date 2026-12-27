@@ -204,7 +204,7 @@ final class Collective_Db {
 
     /** Returns "?, ?, ?" for the given values. */
     public static function marks(array $values): string {
-        return implode(', ', array_fill(0, count($values), '?'));
+        return $values ? implode(', ', array_fill(0, count($values), '?')) : 'NULL';
     }
 
     public static function quote(string $identifier): string {

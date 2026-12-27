@@ -268,6 +268,7 @@ $found = [];
 foreach (isset($options['as']) ? [$options['as']] : ['guest', 'ada', 'cora', 'olivia'] as $name) {
     $person = $who($name);
     $open = ['/' => '', '/sitemap' => '', '/404' => ''];
+    foreach (Kind::used() as $word => $kind) { $open["/do/publish?kind=$word"] = ''; } // the forms behind the buttons that menus have
     foreach (Pages::all() as $word => $page) { if (! $page->inner && ! $page->isData && ! $page->at && $word !== 'any') { $open['/' . strtr($word, '_', '/')] = ''; } }
     $kinds = [];
     while ($open && $pages < (int) ($options['most'] ?? 5000)) {

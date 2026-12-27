@@ -12,7 +12,7 @@ namespace Collective;
 return function (string $words): ?array {
     $words = trim($words);
     $names = [];
-    foreach (Kind::used() + ['space' => Kinds::get('space'), 'step' => Kinds::get('step')] as $kind) {
+    foreach (Kind::used() + (Person::current()->may('switch_kind') ? Kind::library() : []) + ['space' => Kinds::get('space'), 'step' => Kinds::get('step')] as $kind) {
         foreach ([$kind->called('one'), ...array_map(static fn ($name) => t((string) $name), (array) $kind->also)] as $name) { $names[mb_strtolower($name)] ??= $kind; }
     }
     uksort($names, static fn ($a, $b) => mb_strlen((string) $b) <=> mb_strlen((string) $a));

@@ -11,7 +11,8 @@ namespace Collective;
  */
 return static function (Person $person): array {
     $kinds = [];
-    foreach (Kind::used() as $name => $kind) { if ($person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = $kind->called('Many'); } }
+    // What still lies on the shelf can come along if somebody may take it from there, see start.php
+    foreach (Kind::used() + ($person->may('switch_kind') ? array_filter(Kind::library(), static fn ($kind) => $kind->on) : []) as $name => $kind) { if ($person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = $kind->called('Many'); } }
     // What is made for something comes along where that can be there: a step with projects, a lesson with courses
     foreach (Kinds::all() as $name => $kind) { if (array_intersect_key(array_flip((array) $kind->places), $kinds) && $person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = $kind->called('Many'); } }
     $kinds['comment'] = Kinds::get('comment')->called('Many');

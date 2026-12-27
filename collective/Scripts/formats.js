@@ -8,7 +8,7 @@ export default function formats(form) {
   const menu = form.querySelector('.save-as');
   let before = null;
   const sort = async () => {
-    if (!menu.open || area.value === before) return;
+    if (!list || !menu.open || area.value === before) return;
     before = area.value;
     try {
       const { names } = await load(`/part/formats?words=${encodeURIComponent(before.slice(0, 1500))}`, { isQuiet: true });

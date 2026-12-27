@@ -381,6 +381,7 @@ What can stand behind it:
   --secret      Password of the database.
   --host        Address of the database server. Usually localhost.
   --prefix      How the names of the tables begin. Usually co_.
+  --formats     What is in it at first? One of these: none, all. Usually none.
   --language    Language. One of these: en, ar, bg, bn, ca, cs, cy, da, de, el, eo, es, et, eu, fa, fi, fr, ga, gl, he, hi, hr, hu, hy, id, is, it, ja, ka, ko, lt, lv, mk, ms, nl, no, pl … Usually en.
   --time-zone   Time zone. One of these: Africa/Abidjan, Africa/Accra, Africa/Addis_Ababa, Africa/Algiers, Africa/Asmara, Africa/Bamako, Africa/Bangui, Africa/Banjul, Africa/Bissau … Usually UTC.
   --url         Address of the website.

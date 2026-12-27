@@ -385,7 +385,7 @@ part('everything from the project', function () {
     $olivia = new Visitor('Olivia', $place->url);
     $olivia->open('/')->submit('found', PERSON);
     is([$olivia->url, $olivia->status], ["$place->url/", 200], 'the network is set up');
-    $olivia->sees('Write whatever is on your mind');
+    $olivia->sees('is a blank slate');
     is([$olivia->open('/people')->status, $olivia->open('/manage/system')->status, str_contains($olivia->text(), 'belong to the program')], [200, 200, false], 'it is the new edition');
     is($place->errors(), '', 'nothing has gone wrong');
 });
@@ -561,7 +561,7 @@ if ($dsn = (string) getenv('TEST_DSN')) {
         $ben->submit('found', ['prefix' => 'try_b_', 'name' => 'Beekeepers', 'owner' => 'Ben', 'email' => 'ben@example.com'] + $base + PERSON);
         is([$ben->url, $ben->status], ["$other->url/", 200], 'the second network is there');
         $ben->post('/do/publish', ['kind' => 'post', 'title' => 'Only for beekeepers', 'text' => 'Honey', '_form' => '1']);
-        is([str_contains($ben->open('/people')->text(), 'Olivia Owner'), str_contains($ada->open('/people')->text(), 'Ben'), str_contains($ada->open('/posts')->text(), 'Only for beekeepers'), str_contains($ben->open('/posts')->text(), 'Only for beekeepers')], [false, false, false, true], 'the two networks know nothing about each other');
+        is([str_contains($ben->open('/people')->text(), 'Olivia Owner'), str_contains($ada->open('/people')->text(), 'Ben'), str_contains($ada->open('/?tab=new')->text(), 'Only for beekeepers'), str_contains($ben->open('/?tab=new')->text(), 'Only for beekeepers')], [false, false, false, true], 'the two networks know nothing about each other');
         is([$other->errors(), $place->errors()], ['', ''], 'nothing has gone wrong');
 
         // The host has changed the password of the database

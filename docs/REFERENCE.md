@@ -284,11 +284,14 @@ Finds ideas.
 
 Forms made of fields: shows them, and checks what has been filled in.
 
+* `blank(Field $field, mixed $value, string $problem = ''): Html` Makes one blank of a sentence from a field: a list to choose from, a word to write, or, where several answers are possible, small ones that can be ticked.
 * `fields(array $fields, array $values = [], array $problems = [], string $prefix = '', string $says = ''): Html` Shows fields.
 * `questions(array $fields, array $values = [], array $problems = [], array $more = []): Html` Divides the fields of a form among the same four questions that every pop-up asks: what goes where, how is it seen and when, what is it for, who can do it.
 * `read(array $fields, array $sent, array $before = [], string $prefix = ''): array` Checks what has been filled in.
 * `says(array $fields, array $values): string` Says in a few words how some questions of a form are answered at the moment.
 * `schema(array $fields): array` Describes fields for programs, as JSON Schema.
+* `sentences(array $sentences, array $fields, array $values = [], array $problems = []): Html` Asks in sentences with blanks
+* `told(array $sentences, array $fields, array $values): string` Says sentences with their blanks filled in, for people who only want to read how something is made.
 
 ### Format
 
@@ -615,11 +618,16 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `amount(array $tally): string` Says how much there is of each kind, as tally.php counts it.
 * `asIdea(string $name): array` Describes a kind that comes with the program as if somebody had made it, so that an administrator can change it with the same form: its words, and all its fields, also those that have been left out.
 * `base(string $name): array` Returns the fields that a kind has without the changes of the owner, as people fill them in: name => Field.
+* `blank(): array` Puts all ready-made formats back on the shelf, except for those of which there is something already.
 * `button(Word $kind, ?Idea $place = null): Html` Makes the button for something new of a kind, in a place or on the page of the person.
 * `holds(Word $kind, bool $isPointedTo = false): array` Returns the names of the kinds that ideas of a kind can hold: those for which it is made ("holds", where * means everything), those that are made for it ("places"), and those that can be attached to everything ("attaches").
 * `isOn(Word $kind): bool` Returns whether a kind of content is switched on.
+* `library(): array` Returns the ready-made formats that are not in use here: name => Word.
+* `parts(?Word $kind): array` Returns everything that a format can hold besides its name: [options, chosen].
+* `plural(string $title): string` Guesses the name of several from the name of one, as English does it.
 * `quick(Word $kind, ?Idea $place, string $list = '', array $values = []): Html` Makes a small form for one more of a kind, right below their list: only what cannot be left out, and the way to all questions.
 * `shelves(array $kinds = []): array` Returns the kinds in which other ideas can be put together, and that can be attached to everything: name => Word.
+* `take(Word $kind, ?Person $person = null): bool` Takes a ready-made format from the shelf, if somebody may do that.
 * `tick(Word $kind): ?Field` Returns the field that says of the ideas of a kind whether they are done, or null.
 * `used(?Idea $place = null): array` Returns the kinds of content that are switched on, in their order: name => Word.
 * `ways(?Idea $place = null, string $current = '', string $without = ''): Html` Shows the kinds of content as ways to something new: the first ones in a row, all others in a menu.
@@ -1040,6 +1048,7 @@ The conversation with the network: somebody writes whatever is on their mind, an
 * `pop(Page $page, mixed ...$content): Html` Puts together what one of the four buttons opens: with a heading of its own in a dialog, without one on a page.
 * `reply(string $words): Html` Answers what somebody has written, without changing anything: shows what they want to see, or offers what can be made of it.
 * `said(mixed $content, bool $isMine = false, array $look = []): Html` Shows one turn of the conversation: what somebody has written, or what the network says.
+* `shapes(): Html` Shows everything of which a network consists as cards: the network itself, oneself, the profiles, each format, and an empty one.
 * `show(Html $said, ?Idea $draft = null, string $ask = '', ?Html $first = null): Html` Shows the conversation: what has been said, and beside it what is being built.
 * `shown(string $address): Html` Shows a list in the conversation, with its beginning and a link to all of it; any other page is offered as a link.
 * `signs(string $words): array` Returns what can be seen in a text without understanding it: is it a question, a name, a web address, a list, has it a time or a blank?
@@ -1226,26 +1235,26 @@ Change a kind of content · `change_password` Change the password · `check` Che
 `collect` Add to … · `come_in` Come in · `configure` Settings · `convert` Turn into something else · `copy` Copy
 · `cowrite` Write together · `decline` Do not suggest again · `delete` Delete · `delete_account` Delete my account
 · `edit` Edit · `embed_anything` Show any website inside a text · `empty_log` Empty the list of errors ·
-`end_second` Switch off the second step · `enter_code` Enter the code · `erase` Delete for good · `export` Take
-along · `feature` Recommend · `fill` Post in it · `fill_in` Fill in · `finish` I have finished this · `follow`
-Follow · `forget_password` New password · `forget_view` Take it away · `give` Hand over · `help` I’ll do it ·
-`hide` Hide · `import` Import · `introduce` Introduce yourself · `invite` Invite · `invite_friends` Invite others
-· `join` Join · `keep_template` Keep as a template · `leave` Leave · `like` Like · `lock` Close · `look_back`
-See earlier versions · `make_format` A format of my own · `make_key` Make a key · `merge` Merge · `move` Move ·
-`mute` Mute · `new_password` Choose a new password · `pause` Pause · `pin` Pin · `publish` Publish ·
-`publish_directly` Publish without approval · `put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse`
+`empty_shelf` Begin with a blank slate · `end_second` Switch off the second step · `enter_code` Enter the code ·
+`erase` Delete for good · `export` Take along · `feature` Recommend · `fill` Post in it · `fill_in` Fill in ·
+`finish` I have finished this · `follow` Follow · `forget_password` New password · `forget_view` Take it away ·
+`give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce yourself ·
+`invite` Invite · `invite_friends` Invite others · `join` Join · `keep_template` Keep as a template · `leave`
+Leave · `like` Like · `lock` Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge ·
+`move` Move · `mute` Mute · `new_password` Choose a new password · `pause` Pause · `pin` Pin · `publish` Publish
+· `publish_directly` Publish without approval · `put_away` Put away · `rate` Rate · `readmit` Readmit · `refuse`
 Refuse · `release` Publish now · `remove_device` No longer on this device · `renew_addresses` Make new private
 addresses · `replace` Find and replace · `reply` Comment · `report` Report · `restore` Restore · `role` Change
 the role · `run_programs` Put own programs into a text · `save` Save · `secure` Switch to https · `see` See ·
 `see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail` Settings
 for e-mail · `set_own_look` Change the look · `set_rules` Set permissions · `set_space_rules` Permissions in the
-space · `set_view` View · `set_ways` Menu · `settle` Nothing is wrong · `share` Share · `share_to` Share there ·
-`sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved`
-This is the solution · `split` Make a new topic · `start_chat` New conversation · `suspend` Suspend ·
-`switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out ·
-`test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it out · `undo` Undo · `undo_import` Take
-it back · `update` Get the newest version · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write`
-Write a message · `write_message` Send
+space · `set_view` View · `set_ways` Menu · `settle` Nothing is wrong · `shape` Fill in the blanks · `shape_me`
+You · `shape_network` The network · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign
+out · `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a
+new topic · `start_chat` New conversation · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag ·
+`take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done ·
+`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify`
+Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message · `write_message` Send
 
 ### Channels
 

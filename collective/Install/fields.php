@@ -22,6 +22,7 @@ return function (?array $places = null, bool $asksCode = false): array {
         'email' => ['type' => 'email', 'title' => 'Your e-mail address', 'help' => 'You sign in with it. Nobody else sees it.', 'required' => true, 'fills' => 'email', 'order' => 3],
         'password' => ['type' => 'password', 'title' => 'A new password', 'help' => 'At least 8 characters. Several words are easy to remember and hard to guess.', 'required' => true, 'order' => 4],
         'look' => ['type' => 'theme', 'title' => 'Colours', 'default' => 'garden', 'order' => 5],
+        'formats' => ['type' => 'pick', 'title' => 'What is in it at first?', 'options' => ['none' => 'Nothing', 'all' => 'Everything ready-made'], 'explains' => ['none' => 'You build it yourself. Ready-made formats lie on a shelf, and you take one when you need it.', 'all' => 'Posts, photos, events, polls and many more are there from the beginning.'], 'default' => 'none', 'group' => 'More', 'order' => 39],
         'language' => ['type' => 'language', 'title' => 'Language', 'default' => Text::language(), 'group' => 'More', 'order' => 40],
         'time_zone' => ['type' => 'zone', 'title' => 'Time zone', 'default' => 'UTC', 'group' => 'More', 'order' => 41],
         'data' => ['type' => 'pick', 'title' => 'Where is the data kept?', 'options' => array_map(static fn ($place) => $place['title'], $places), 'explains' => array_map(static fn ($place) => $place['about'], $places), 'default' => $best, 'group' => $group, 'order' => 20],

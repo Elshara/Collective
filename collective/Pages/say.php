@@ -8,6 +8,7 @@ namespace Collective;
  */
 return ['title' => 'Conversation', 'about' => 'Write, and see what can be made of it', 'icon' => 'message-circle', 'who' => ['member'], 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
+    $page->hasHeading = false;
     $isPart = ! empty($page->query['part']);
     if ($isPart) { $page->frame = 'bare'; }
     $of = static fn (string $name) => is_string($page->query[$name] ?? null) ? $page->query[$name] : '';

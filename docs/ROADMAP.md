@@ -1162,38 +1162,44 @@ base · albums, folders, projects and collections for everything · steps to tic
 terminal: every action, list, page and setting as a command (61) · one file that fetches the rest, and networks that
 keep up with the newest version (27, 52) · the conversation on the home page: from a few words to something finished,
 part by part, and templates of it (66, 62) · every page in the conversation, with View, Add, Manage and Customize, the
-four questions, and formats of one's own (66) · the API with keys, and "The same in a terminal or a program" (61)
+four questions, and formats of one's own (66) · new networks as a blank slate, and sentences with blanks for the
+network, oneself, the profiles and the formats (66, 62) · the API with keys, and "The same in a terminal or a program"
+(61)
 
 **1. The conversation is the whole program** (66)
 
-1. The six levels under "Customize", each built from values: system, roles, person, actions, interactions, views; "used
-   from the level above" and "answered here" (59)
-2. Pages, menus and areas built in the conversation, part by part; parts can be moved and taken out there (62)
-3. Tools that appear at what is selected: text, pictures, files; text direction for each part
+1. An assistant in the row at the top, beside messages and notices, with one's own key: it writes in the conversation,
+   fills in blanks, and drafts formats (28)
+2. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
+   feeds, webhooks and the fediverse first (16, 22, 23)
+3. The remaining levels in sentences as well: roles, actions, interactions, limits; "used from the level above" and
+   "answered here" (59)
+4. Pages, menus and areas built in the conversation, part by part; parts can be moved and taken out there (62)
+5. Tools that appear at what is selected: text, pictures, files; text direction for each part
 
 **2. Everything is a template** (32, 62)
 
-4. Parts and areas: a page is a list of parts, and every existing feature is one
-5. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
-6. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
-7. One picker for every way in and out (60)
-8. "How is this made?", and a guide for every template, one sentence at a time (33)
-9. What hangs on it: deleting something with contents, with a choice for each part (58)
-10. Names and texts that everybody can change, in every language (46)
+6. Parts and areas: a page is a list of parts, and every existing feature is one
+7. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
+8. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
+9. One picker for every way in and out (60)
+10. "How is this made?", and a guide for every template, one sentence at a time (33)
+11. What hangs on it: deleting something with contents, with a choice for each part (58)
+12. Names and texts that everybody can change, in every language (46)
 
 **3. The older parts move in** (65)
 
-11. The base, first half: data base, settings, texts, requests
-12. The base, second half: files, pictures, mail, work in the background
-13. The edition of 2008: the list of what it could do, and what is missing
-14. What is missing, as templates; then the question whether its folders can go
+13. The base, first half: data base, settings, texts, requests
+14. The base, second half: files, pictures, mail, work in the background
+15. The edition of 2008: the list of what it could do, and what is missing
+16. What is missing, as templates; then the question whether its folders can go
 
 **4. It acts by itself, and with others**
 
-15. Automations, own buttons, webhooks (22)
-16. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-17. An assistant in the conversation and at every step, with one's own key (28)
-18. The queue that one can see (36); only what is used is there (64)
+17. Automations, own buttons, webhooks (22)
+18. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+19. An assistant in the conversation and at every step, with one's own key (28)
+20. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

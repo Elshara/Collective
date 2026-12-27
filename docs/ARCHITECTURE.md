@@ -277,6 +277,14 @@ question from its type (fact `question`: `what`, `how`, `why` or `who`), and can
 made from the fact `level` of pages and settings: `system`, `roles`, `person`, `actions`, `interactions`, `views`;
 `contents` stands under "Manage".
 
+An action that has a function `sentences` asks in sentences with blanks (`Form::sentences()`, `Form::blank()`): `shape`
+for formats and profiles, `shape_network`, `shape_me`. `Form::told()` says the same sentences with the blanks filled in,
+for the cards under "Customize" (`Talk::shapes()`).
+
+A new network has no formats (`Kind::blank()` in `Network/found.php`). `Kind::library()` is the shelf with those that
+came with the program and are not in use, `Kind::take()` takes one from there if somebody may. Never list formats from
+`Kinds::all()`; ask `Kind::used()`, which can be empty.
+
 `View::usual()` returns how somebody wants to see a list, or else what the network has chosen; it counts when an address
 says nothing else. What somebody sees first is `$person->starts`, shortcuts are `$person->shortcuts`.
 

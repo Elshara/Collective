@@ -49,6 +49,8 @@ has to be remembered stands in the project, so that the conversation can be shor
 * One of each, and templates for every way of using it. No new field, table or file as long as one that exists can do it.
 * Every page lives in the conversation (`Talk`), and every pop-up asks the same four questions: a new field says with
   `question` to which one it belongs if its type does not, a new page says with `level` where it stands.
+* A new network is empty: no format may be taken for granted (`Kind::used()` can be `[]`, `test/words/Kind/blank.php`).
+  What can be set is asked in sentences with blanks, not in long forms; everything rare is folded.
 * Nothing is offered on the screen that does not work yet. Every "no" says why.
 * Everything works without scripts, by keyboard and by ear; each page has one outline of headings and each idea one link.
 * Every action asks the permissions (`$person->may()`), leaves a trace in the history and can be taken back.

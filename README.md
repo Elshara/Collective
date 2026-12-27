@@ -37,6 +37,8 @@ There are two editions in this repository:
 * One manager for contents and people: filter, sort, group, change many ideas at once
 * Everything for programs as well: `/api` in front of any address, with keys that members make themselves and that can
   do only what they were made for
+* **A blank slate:** a new network has nothing ready-made in it; the network, the profiles and every format are made by
+  filling in the blanks of a few sentences, and ready-made ones lie on a shelf
 * **Every page in one conversation:** no menus, but one field and four buttons, View, Add, Manage and Customize; every
   larger pop-up asks the same four questions
 * **A conversation as the front door:** one field on the home page. You write, the network offers what can be made of
@@ -54,7 +56,7 @@ There are two editions in this repository:
 
 ### Now
 
-* The six levels of "Customize", each built from values: system, roles, person, actions, interactions, views
+* An assistant in the row at the top, and connections to other places, made by filling in blanks
 * The same for programs: an API made from the same description as the pages and the commands
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form

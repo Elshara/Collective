@@ -10,6 +10,9 @@ namespace Collective;
  *     $import->start(['kind' => 'event'])->pass  →  'unpack'
  */
 return function (Import $import, array $options): Import {
+    // A whole network brings its own choice of formats along. Otherwise, what is brought and still lies on the shelf is taken from there
+    if (isset($options['kinds']['settings']) && in_array('owner', $import->author()->rank(), true)) { Setting::set('kinds', null); }
+    else { foreach (array_unique(array_filter((array) ($options['kinds'] ?? []), 'is_string')) as $name) { if ($kind = Kinds::find($name)) { Kind::take($kind, $import->author()); } } }
     $readers = ['kind' => 0, 'sheet' => 0, 'columns' => 0, 'address' => 0];
     $isOther = array_intersect_key($options, $readers) !== array_intersect_key((array) $import->options, $readers);
     $import->options = $options;

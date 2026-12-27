@@ -26,13 +26,13 @@ function same(string $what, mixed $is, mixed $should): void {
 }
 
 /** Begins anew: an empty network that belongs to somebody, without any files. */
-function empty_network(array $people = []): Person {
+function empty_network(array $people = [], bool $isBlank = false): Person {
     foreach (glob(getenv('COLLECTIVE_FILES') . '/*') ?: [] as $folder) { exec('rm -rf ' . escapeshellarg($folder)); }
     if (! getenv('TEST_DSN')) { Db::disconnect(); }
     \fresh_network();
     Idea::forget(); Words::forget(); Person::forgetRoles(); Person::current(null); Text::language('');
     foreach (Db::all('SELECT id FROM {idea} LIMIT 1') as $row) { throw new \Exception('The network is not empty'); }
-    $owner = Network::found(['name' => 'New place', 'owner' => 'Olivia', 'email' => 'olivia@example.com', 'password' => 'a long password']);
+    $owner = Network::found(['name' => 'New place', 'owner' => 'Olivia', 'email' => 'olivia@example.com', 'password' => 'a long password'] + ($isBlank ? [] : ['formats' => 'all']));
     foreach ($people as $name) { Account::make(['email' => "$name@example.com", 'title' => ucfirst($name), 'password' => 'a long password']); }
     return $owner;
 }
@@ -95,6 +95,7 @@ function everything(): array {
         if (isset($record['holds'])) { $record['holds'] = array_map(static fn ($id) => $names[$id] ?? '?', $record['holds']); }
         foreach (['solution'] as $name) { if (isset($record['more'][$name])) { $record['more'][$name] = $names[$record['more'][$name]] ?? '?'; } }
         foreach (['about_idea'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
+        foreach (['helpers'] as $name) { if (is_array($record['values'][$name] ?? null)) { $record['values'][$name] = array_map(static fn ($id) => $names[$id] ?? '?', $record['values'][$name]); } }
         if ($idea->kind === 'person') { unset($record['published']); }
         $record['links'] = [];
         foreach (Db::all('SELECT relation, target, value, number, created FROM {link} WHERE source = ? AND relation <> \'reports\' AND relation <> \'reads\' ORDER BY relation, target', [$id]) as $link) { $record['links'][] = "$link[relation] " . ($names[$link['target']] ?? '?') . " $link[value] " . ($link['number'] === null ? '' : $link['number'] + 0); }
@@ -116,7 +117,7 @@ $before = everything();
 $file = taken(olivia(), ['what' => 'network'], 'archive', ['mails' => true]);
 $settings = Export::settings();
 
-$owner = empty_network();
+$owner = empty_network([], true); // a blank slate: what the other network has comes along, its choice of formats as well
 $import = brought($owner, $file, ['roles' => true, 'letters' => false]);
 $after = everything();
 $pages = ['page About us', 'page How we treat each other', 'page Privacy'];

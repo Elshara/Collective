@@ -27,5 +27,5 @@ return function (View $view): Html {
     $id = 'list' . ($view->facts['id'] ?? '');
     $title = $view->facts['title'] ?? t('Everything');
     $hasHeading = ! empty($view->facts['heading']);
-    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading ? null : $title, 'aria-labelledby' => $hasHeading ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? $view->bar() : null, $contents, ($view->facts['bar'] ?? true) && Page::current()?->path === strtok($view->path, '?') ? $view->same() : null);
+    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading ? null : $title, 'aria-labelledby' => $hasHeading ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? (Talk::isOn() ? $view->chips() : $view->bar()) : null, $contents, ($view->facts['bar'] ?? true) && ! Talk::isOn() && Page::current()?->path === strtok($view->path, '?') ? $view->same() : null);
 };

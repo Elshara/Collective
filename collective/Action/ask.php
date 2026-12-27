@@ -18,6 +18,7 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
     $page->title = $kind ? $kind->called('New') : (count($ideas) === 1 && $action->can('says') ? $action->says(reset($ideas), $values) : $action->called('Do', [], reset($ideas) ?: null));
     $page->about = $action->about && ! $kind ? t((string) $action->about) : '';
     if ($action->on === 'kind') {
+        if ($kind && in_array($kind->group, ['content', 'moment'], true) && ! Kind::isOn($kind) && ! ($person->may('switch_kind') && isset(Kind::library()[$kind->name]))) { $kind = null; }
         if (! $kind || ! $person->may($action->name, Idea::make($kind->name, ['place' => (int) ($values['place'] ?? 0)], $person)) && ! Action::begins($action, $kind->name, $person)) { throw $person->id ? new Problem(t('You are not allowed to post this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }
     } elseif ($action->on === 'nothing') {
         if (! $person->may($action->name)) { throw $person->id ? new Problem(t('You are not allowed to do this.'), '', 403) : new Problem(t('Please sign in first.'), '', 401); }

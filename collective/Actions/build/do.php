@@ -43,7 +43,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $done = static function (Outcome $done) use ($outcome): Outcome { if (! $done->isGood()) { throw new Problem($done->message ?: implode(' ', $done->refused), 'words'); } $outcome->step = $done->step; return $done; };
     $files = array_values(array_map(static fn ($file) => (int) $file['id'], array_filter(File::list($values['files'] ?? null), static fn ($file) => isset($file['id']))));
     // A format that does not exist yet: four questions first
-    if ($text('own') !== '') { $outcome->go = '/do/make_format?' . http_build_query(array_filter(['words' => $words, 'sent' => implode(',', $files)]), '', '&', PHP_QUERY_RFC3986); return; }
+    if ($text('own') !== '') { $outcome->go = '/do/shape?' . http_build_query(array_filter(['words' => $words, 'sent' => implode(',', $files)]), '', '&', PHP_QUERY_RFC3986); return; }
     // On a page about something, a word such as "like" or "delete" means that
     $here = Idea::get((int) $text('here'));
     if ($here && ! $draft && $person->sees($here)) {
@@ -61,6 +61,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     if ($kind = $meant['kind'] ?? Kinds::find($text('kind'))) {
         $place = Idea::get((int) $text('place'));
         if ($place && ! ($place->takes($kind->name) && $person->may('fill', $place))) { $place = null; }
+        if (! $place) { Kind::take($kind, $person); } // from the shelf, if it is there
         if (! isset((Kind::used($place) + ['space' => 1, 'step' => 1])[$kind->name]) || ! $person->may('publish', $kind->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
         $made = Talk::begin($kind, $words, $place, null, $files);
         $outcome->step = History::add($person, 'publish', $made, ['_made' => [$made->id, ...array_diff($made->held(), [$made->id])]]);
@@ -81,7 +82,8 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
             $outcome->go = $go($draft);
             return;
         }
-        if (! $person->may('publish', $kept[0]['kind']->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
+        Kind::take($kept[0]['kind'], $person);
+        if (! Kind::isOn($kept[0]['kind']) || ! $person->may('publish', $kept[0]['kind']->name)) { throw new Problem(t('This is not possible here.'), 'words'); }
         $made = Talk::begin($kept[0]['kind'], $kept[1], null, $kept[0], $files);
         $outcome->step = History::add($person, 'publish', $made, ['_made' => [$made->id, ...array_diff($made->held(), [$made->id])]]);
         $outcome->message = t('Your {kind} has begun with “{name}”.', ['kind' => $kept[0]['kind']->called('one'), 'name' => $kept[0]['title']]);

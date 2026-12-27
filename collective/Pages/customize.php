@@ -2,10 +2,11 @@
 namespace Collective;
 
 /**
- * What the button "Customize" opens: six levels, each built from the one before: the system, the roles, the person, the actions,
+ * What the button "Customize" opens: everything of which the network consists, as cards with sentences to fill in. Below them,
+ * folded, six levels with everything else, each built from the one before: the system, the roles, the person, the actions,
  * the interactions, the views. Which page belongs to which level says its fact "level"; the settings of the network say it too.
  */
-return ['title' => 'Customize', 'about' => 'Build everything else, level by level', 'icon' => 'sliders', 'who' => ['member'], 'pops' => true, 'show' => static function (Page $page): Html {
+return ['title' => 'Customize', 'about' => 'Say what things are, by filling in blanks', 'icon' => 'sliders', 'who' => ['member'], 'pops' => true, 'show' => static function (Page $page): Html {
     $person = Person::current();
     $words = array_merge(...array_values(Page::parts('manage')), ...array_values(Page::parts('settings')));
     $may = $person->may('configure');
@@ -24,9 +25,8 @@ return ['title' => 'Customize', 'about' => 'Build everything else, level by leve
         'interactions' => [t('5. The interactions'), $of('interactions')],
         'views' => [t('6. The views'), [...$of('views'), ['/view', t('What is shown, and how'), 'eye', t('Displays, order, start page, shortcuts'), true]]],
     ];
-    $isClosed = ! $levels['system'][1];
-    return Talk::pop($page, $isClosed ? Html::p(t('The system and the roles are answered by those who run this network. Everything below is yours.'), ['class' => 'muted']) : null, Html::div(['data-does' => 'sieve'],
+    return Talk::pop($page, Talk::shapes(), Html::details(['class' => 'more'], Html::summary(t('Everything else, level by level')), Html::div(['data-does' => 'sieve'],
         Html::label(['class' => 'sieve', 'data-only' => 'with-script', 'hidden' => true], Html::span(t('What do you want to change?'), ['class' => 'only-heard']), Html::input(['type' => 'search', 'placeholder' => t('What do you want to change?')])),
-        array_map(static fn ($level) => Talk::tiles($level[1], $level[0]), $levels),
-        Html::form(['method' => 'post', 'action' => '/do/sign_out', 'class' => 'sign-out'], Html::button(Icon::show('log-out'), t('Sign out'), ['class' => 'plain']))));
+        array_map(static fn ($level) => Talk::tiles($level[1], $level[0]), $levels))),
+        Html::form(['method' => 'post', 'action' => '/do/sign_out', 'class' => 'sign-out'], Html::button(Icon::show('log-out'), t('Sign out'), ['class' => 'plain'])));
 }];

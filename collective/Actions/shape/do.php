@@ -1,0 +1,82 @@
+<?php
+namespace Collective;
+
+/**
+ * Makes a format of one's own, or changes one that exists. What somebody has written before is begun with a new one at once.
+ *
+ *     $make = fn ($values, $who = null) => Action::run('shape', null, $values + ['_form' => '1', 'title' => 'Tasting', 'parts' => ['text', 'new_money', 'new_web'], 'display' => 'gallery', 'sort' => 'newest', 'like' => 'event', 'does' => ['talk'], 'who' => 'member'], $who ?? olivia());
+ *     $outcome = $make(['words' => 'Wine from the south']);
+ *     $kind = Kinds::get('tasting');
+ *     [$kind->plural, $kind->display, $kind->address, $kind->is('event'), $kind->talk, $kind->reacts]  →  ['Tastings', 'gallery', 'tastings', true, true, false]
+ *     array_values(array_intersect(['title', 'time', 'text', 'web'], array_keys(Field::asked('tasting'))))  →  ['title', 'time', 'text', 'web']
+ *     $draft = Idea::get((int) substr(strstr($outcome->go, 'draft='), 6));
+ *     [$draft->kind, $draft->title, $draft->state]  →  ['tasting', 'Wine from the south', 'draft']
+ *     $made = Idea::make('tasting', ['title' => 'Tea', 'time' => ['from' => time() + 9000]], ada()); $made->save();
+ *     Action::fits(Actions::get('attend'), $made, ben())  →  true
+ *     [$make([])->problems, $make(['title' => 'Other'], ben())->isGood()]  →  [['title' => 'This name is taken already.'], false]
+ *
+ * The same sentences change it afterwards, and everything that came with the program, profiles as well.
+ *
+ *     $make(['kind' => 'tasting', 'title' => 'Tasting', 'parts' => ['text', 'new_lines'], 'display' => 'table', 'does' => ['reacts'], 'who' => 'moderator'])->isGood()  →  true
+ *     [Kinds::get('tasting')->display, Kinds::get('tasting')->talk, Kinds::get('tasting')->who['publish'], isset(Field::asked('tasting')['web']), isset(Field::asked('tasting')['lines'])]  →  ['table', false, ['moderator'], false, true]
+ *     Action::run('shape', null, ['_form' => '1', 'kind' => 'person', 'parts' => ['avatar', 'text', 'city'], 'display' => 'cards', 'sort' => 'newest'], olivia())->isGood()  →  true
+ *     [isset(Field::asked('person')['city']), isset(Field::asked('person')['birthday']), Kinds::get('person')->display]  →  [true, false, 'cards']
+ */
+return function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
+    $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : '');
+    $title = trim((string) ($values['title'] ?? ''));
+    $isNew = ! $kind;
+    if ($isNew) {
+        $name = strtr(Text::slug($title), '-', '_');
+        if ($name === '' || ctype_digit($name[0])) { $name = 'own_' . ($name ?: bin2hex(random_bytes(3))); }
+        if (Kinds::exists($name) && ! isset(Kind::library()[$name])) { throw new Problem(t('This name is taken already.'), 'title'); }
+        // Its name lies on the shelf already: then it gets that one, with what is wanted here
+        if (Kinds::exists($name)) { $name = 'own_' . $name; }
+        $idea = Idea::make('kind', ['name' => $name], $person);
+        $idea->like = (string) $values['like'];
+        $idea->icon = (string) (Kinds::get($idea->like)->icon ?? 'box');
+        $address = Text::slug(Kind::plural($title));
+        $there = Page::find("/$address");
+        $idea->address = $there && $there->word->name !== 'any' && ! in_array($there->rest[0] ?? '', array_keys(Kind::library()), true) ? $address . '-' . bin2hex(random_bytes(2)) : $address;
+        $rows = [];
+        if ($idea->like === 'post') { $rows[] = ['name' => 'title', 'title' => t('Name'), 'required' => true, 'type' => 'line', 'group' => '', 'order' => 1]; }
+        $has = Field::all($idea->like);
+        if (! in_array('text', (array) $values['parts'], true) && empty($has['text']?->required)) { $rows[] = ['name' => 'text', 'off' => true]; }
+    } else {
+        $idea = Idea::get((int) ($kind->facts['idea'] ?? 0)) ?? Idea::called('kind', $kind->name) ?? Idea::make('kind', ['name' => $kind->name], $person);
+        $has = [];
+        [$known] = Kind::parts($kind);
+        $rows = array_values(array_filter(array_map(static function ($row) use ($known, $values) {
+            if (! isset($known[$row['name']])) { return $row; } // not asked here: it stays as it is
+            if (in_array($row['name'], (array) ($values['parts'] ?? []), true)) { return array_diff_key($row, ['off' => 0]); }
+            return empty($row['base']) ? null : ['off' => true] + $row;
+        }, Kind::asIdea($kind->name)['fields'])));
+    }
+    // What is to be added
+    $types = ['picture' => ['picture', 'Picture'], 'files' => ['files', 'Pictures and files'], 'span' => ['time', 'When?'], 'spot' => ['spot', 'Where?'], 'web' => ['web', 'Link'], 'money' => ['price', 'Price'], 'number' => ['number', 'Number'], 'lines' => ['lines', 'List'], 'person' => ['whom', 'Who?'], 'yes' => ['yes', 'Yes or no']];
+    foreach ((array) ($values['parts'] ?? []) as $part) {
+        $type = str_starts_with((string) $part, 'new_') ? substr($part, 4) : '';
+        if (isset($types[$type]) && ! isset($has[$types[$type][0]])) { $rows[] = ['name' => $types[$type][0], 'type' => $type, 'title' => t($types[$type][1])] + ($type === 'files' ? ['many' => true] : []); }
+    }
+    [$read] = Form::read(['fields' => Field::asked('kind')['fields']], ['fields' => $rows], ['fields' => $rows]);
+    $idea->fields = $isNew ? $rows : $read['fields'];
+    $idea->display = (string) $values['display'];
+    $idea->sort = (string) $values['sort'];
+    if (isset($values['title'])) {
+        if ($isNew || t((string) $kind->title) !== $title) { $idea->title = $title; $idea->plural = Kind::plural($title); }
+        $idea->text = (string) ($values['text'] ?? '');
+        $does = (array) ($values['does'] ?? []);
+        $idea->talk = in_array('talk', $does, true);
+        $idea->reacts = in_array('reacts', $does, true);
+        $idea->who = ['publish' => [(string) $values['who']]] + (array) ($kind->who ?? []);
+    }
+    if ($idea->title === '') { $idea->title = (string) $kind->title; $idea->plural = (string) $kind->plural; }
+    $idea->state = 'public';
+    $idea->save();
+    Words::forget();
+    if (! $isNew) { $outcome->go = '/customize'; $outcome->message = t('Kept.'); return $idea; }
+    $draft = Talk::begin(Kinds::get($idea->name), trim((string) ($values['words'] ?? '')), null, null, array_filter(explode(',', (string) ($values['sent'] ?? ''))));
+    $outcome->message = t('“{name}” is there. You are making the first one.', ['name' => $title]);
+    $outcome->go = "/say?draft=$draft->id";
+    return $idea;
+};

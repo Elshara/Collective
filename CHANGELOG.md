@@ -4,6 +4,23 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 27 December 2026
 
+* **A new network is a blank slate.** Nothing ready-made is in it any more. The first thing is the network itself: four
+  sentences say what it is. After that, whatever you write becomes what you say it is. Ready-made formats lie on a
+  shelf; choosing one is enough to have it. Whoever wants all of them from the beginning says so when setting up the
+  network, under "More options".
+* **Blanks instead of settings.** "One of them is called ___. It holds ___. They are seen as ___. People can ___. ___
+  can make one." The network, your own page, the profiles and every format are cards under "Customize", and each opens
+  its sentences. A format that exists is changed in the same way as a new one is made.
+* **"View" asks two things:** how the list shall look, with one click, and what you want to see. The list remembers how
+  you saw it last, and what others post appears in the same way. Everything else is folded.
+* **"Manage" shows what you have saved,** by what it is. The page behind it is a simple list.
+* Lists have no bar with filters and orders any more; "View" does that.
+* **A network that is there already can become a blank slate as well:** the last card under "Customize" takes away every
+  ready-made format that nobody has used. "Undo" brings them back.
+* **What a network does not have, nobody can post,** not even with a program or an old address. Whoever moves another
+  network in gets the formats that it needs.
+
+
 * **Every page lives in the conversation now.** No menus around it any more: above only the name, messages and notices,
   below always the same field and four buttons. * **View** chooses what is shown and how: contents, display, order,
   filter. It can be kept as the start page, as the usual way of a list, or as a shortcut; owners can do it for

@@ -23,7 +23,7 @@ class Idea extends Folder {
      * Names under which the program keeps something for itself in $data. They are no fields, and no field of somebody's own
      * can have one of them (see Field/taken.php). Any further name of this sort begins with an underscore.
      */
-    const INNER = ['accepted', 'again', 'allows', 'alone', 'away', 'before', 'begun', 'by', 'came', 'currency', 'deleted', 'digest', 'edited', 'featured', 'fills', 'first', 'groups', 'held', 'hello', 'hidden', 'locked', 'look', 'mail', 'moved',
+    const INNER = ['accepted', 'again', 'allows', 'alone', 'away', 'before', 'begun', 'by', 'came', 'currency', 'deleted', 'digest', 'edited', 'featured', 'fills', 'first', 'groups', 'held', 'hello', 'hidden', 'like', 'locked', 'look', 'mail', 'moved',
         'names', 'notices', 'open', 'passes', 'pinned', 'position', 'quiet', 'reading', 'reminded', 'role', 'rules', 'said', 'second', 'second_used', 'servers', 'shared', 'shortcuts', 'solution', 'sources', 'spare', 'starts', 'time_zone', 'until', 'usual', 'verified', 'was',
         'ways', 'who', 'why'];
 
