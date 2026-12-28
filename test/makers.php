@@ -19,6 +19,14 @@ function ben(): Person { return person_called('ben'); }
 function cora(): Person { return person_called('cora', 'administrator'); }
 function olivia(): Person { return person_called('olivia', 'owner'); }
 
+/** Lets visitors begin something with a format before they have an account, as somebody who builds one would choose it. */
+function welcomes(string $kind, string ...$actions): void {
+    $format = Kind::own(Kinds::get($kind), olivia());
+    $format->guests = $actions;
+    $format->save();
+    Words::forget();
+}
+
 /** Makes and saves an idea, by Ada unless somebody else is given. */
 function make(string $kind, array $values = [], ?Person $person = null): Idea {
     return Idea::make($kind, $values + (isset($values['parent']) ? [] : ['title' => ucfirst($kind)]) + ['text' => '<p>Text</p>'], $person ?? ada())->save();

@@ -9,9 +9,9 @@ namespace Collective;
  */
 return function (array $ideas, array $given): ?Html {
     $kind = Kinds::find(is_string($given['kind'] ?? null) ? $given['kind'] : '');
-    if (! $kind || ! in_array($kind->group, ['content', 'moment'], true)) { return null; }
+    if (! $kind || ! Kind::isFormat($kind)) { return null; }
     $isOn = Kind::isOn($kind);
     $send = static fn (string $name, string $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]);
-    return Html::form(['method' => 'post', 'action' => '/do/switch_kind', 'data-does' => 'act'], $send('kind', $kind->name), $send('state', $isOn ? 'off' : 'on'), $send('go', $isOn ? '/customize' : "/do/shape?kind=$kind->name"),
+    return Html::form(['method' => 'post', 'action' => '/do/switch_kind', 'data-does' => 'act'], $send('kind', $kind->name), $send('state', $isOn ? 'off' : 'on'), $send('go', $isOn ? '/manage/kinds' : "/do/shape?kind=$kind->name"),
         Html::button(Icon::show($isOn ? 'trash' : 'plus'), $isOn ? t('Take this format away') : t('Offer this format'), ['class' => 'plain']));
 };

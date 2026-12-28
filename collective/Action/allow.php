@@ -20,7 +20,7 @@ return function (Word $action, array $ids, array $values = []): array {
     if ($action->on === 'kind') {
         $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : 'post');
         // What this network does not have can only be posted by those who may take it from the shelf
-        if ($kind && in_array($kind->group, ['content', 'moment'], true) && ! Kind::isOn($kind) && ! ($person->may('switch_kind') && isset(Kind::library()[$kind->name]))) { $kind = null; }
+        if ($kind && Kind::isFormat($kind) && ! Kind::isOn($kind) && ! ($person->may('switch_kind') && isset(Kind::library()[$kind->name]))) { $kind = null; }
         if (! $kind || ! $person->may($action->name, Idea::make($kind->name, ['place' => (int) ($values['place'] ?? 0)], $person)) && ! Action::begins($action, $kind->name, $person)) { throw $refuse(t('You are not allowed to post this.')); }
         return [];
     }

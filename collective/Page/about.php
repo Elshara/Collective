@@ -39,10 +39,12 @@ return function (Page $page, Idea $idea): void {
     $first = $around ? $around[array_key_first($around)] : $idea;
     $home = $space && $space->id !== $idea->id && $person->sees($space) ? $space->url() : '';
     $page->trail = $home === '' ? [] : [$home => $space->title];
-    if (! $first instanceof Person) { $page->trail["$home/" . $first->word()->address] = $first->word()->called('Section'); }
+    $isBuilt = $kind->group === 'building'; // a page, or a list: it stands for itself
+    if (! $first instanceof Person && ! $isBuilt) { $page->trail["$home/" . $first->word()->address] = $first->word()->called('Section'); }
     foreach ($around as $one) { $page->trail[$one->url()] = $one->headline(60); }
     $page->facts[] = Idea::described($idea);
     $author = $idea->author();
+    if ($isBuilt) { return; }
     if ($author->id && $idea->kind !== 'person') { $page->beside[] = Html::section(['class' => 'card'], Html::div(['class' => 'by'], Idea::avatar($author), Html::div(['class' => 'grow'], Html::a($author->title, ['href' => $author->url(), 'class' => 'name']), Html::div("@$author->name", ['class' => 'muted']))), $author->text !== '' ? Html::p(Text::excerpt($author->text, 160), ['class' => 'small']) : null, $author->together()); }
     // Where it is stands above; here are the albums, projects and collections that point to it
     $others = array_slice(array_filter($idea->homes(), static fn ($one) => $one->id !== $idea->place || $idea->parent), 0, 5);

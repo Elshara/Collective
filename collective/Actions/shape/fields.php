@@ -5,9 +5,9 @@ namespace Collective;
  * The blanks in the sentences about a format: a new one, or one that exists. Profiles are a format as well.
  *
  *     $fields = Actions::get('shape')->part('fields');
- *     array_keys($fields([], []))  →  ['title', 'parts', 'display', 'sort', 'text', 'does', 'who', 'like']
+ *     array_keys($fields([], []))  →  ['title', 'parts', 'display', 'sort', 'text', 'does', 'who', 'guests', 'like']
  *     [isset($fields([], ['kind' => 'event'])['like']), $fields([], ['kind' => 'event'])['title']->default, array_keys($fields([], ['kind' => 'person']))]  →  [false, 'Event', ['parts', 'display', 'sort']]
- *     array_diff(array_keys($fields([], ['kind' => 'event'])), array_keys($fields([], [])))  →  [7 => 'plural', 8 => 'icon', 9 => 'address', 10 => 'schema']
+ *     array_diff(array_keys($fields([], ['kind' => 'event'])), array_keys($fields([], [])))  →  [8 => 'plural', 9 => 'icon', 10 => 'address', 11 => 'schema']
  *
  * What stands inside of other ideas, such as a comment, has no list of its own.
  *
@@ -39,6 +39,7 @@ return function (array $ideas = [], array $values = []): array {
     if (! $kind && ($like = Kinds::find(is_string($values['like'] ?? null) ? $values['like'] : 'post')) && $like->name !== 'post') { $types = [...$types, ...array_values(array_map(static fn ($field) => $field->type()->name, Field::all($like->name)))]; }
     $displays = array_filter(Displays::all(), static fn ($one) => $one->name === $kind?->display || ! $one->inner && (! $one->for || in_array($kind?->name, (array) $one->for, true)) && (! $one->needs || array_intersect((array) $one->needs, $types)));
     uasort($displays, static fn ($a, $b) => $a->order <=> $b->order);
+    $welcomes = Kind::welcomes($kind ?? Kinds::get(isset($like) && $like ? $like->name : 'post'));
     $fields = [
         'title' => ['title' => 'What one of them is called', 'ask' => $kind ? 'What is one of them called?' : 'What do you want people to add? What is one of them called?', 'required' => true, 'most' => 40, 'example' => 'Recipe', 'default' => $kind ? t((string) $kind->title) : ''],
         'parts' => ['type' => 'choices', 'title' => 'What it holds', 'ask' => 'What does it hold?', 'help' => 'Each of these becomes a question to whoever adds one.', 'without' => 'Only its name', 'isAsked' => ! $kind, 'options' => $parts, 'literal' => true, 'default' => $has],
@@ -47,6 +48,7 @@ return function (array $ideas = [], array $values = []): array {
         'text' => ['title' => 'What it is for', 'ask' => 'What is it for?', 'most' => 200, 'example' => 'cooking together', 'default' => (string) Idea::get((int) $kind?->idea)?->text, 'question' => 'why'],
         'does' => ['type' => 'choices', 'title' => 'What people can do with it', 'ask' => 'What can people do with it?', 'isAsked' => ! $kind, 'without' => 'Only look at it', 'options' => ['talk' => t('comment'), 'reacts' => t('react')], 'literal' => true, 'default' => array_keys(array_filter(['talk' => $kind->talk ?? true, 'reacts' => $kind->reacts ?? true])), 'question' => 'why'],
         'who' => ['type' => 'choice', 'title' => 'Who can make one', 'ask' => 'Who can make one?', 'options' => ['member' => 'Every member', 'moderator' => 'Moderators', 'administrator' => 'Administrators'], 'default' => array_values(array_intersect(['member', 'moderator', 'administrator'], (array) ($kind?->who['publish'] ?? ['member'])))[0] ?? 'member', 'required' => true, 'question' => 'who'],
+        'guests' => ['type' => 'choices', 'title' => 'What visitors can begin', 'ask' => 'What can visitors begin before they have an account?', 'help' => 'They say who they are at the end, and what they have begun is kept.', 'without' => 'Only look', 'options' => $welcomes, 'literal' => true, 'default' => array_values(array_intersect((array) $kind?->guests, array_keys($welcomes))), 'question' => 'who'],
         'like' => ['type' => 'choice', 'title' => 'What it does', 'ask' => 'How does it work?', 'options' => array_filter($likes, static fn ($name) => Kinds::exists($name), ARRAY_FILTER_USE_KEY), 'default' => 'post', 'required' => true, 'question' => 'why'],
     ];
     if ($kind) {

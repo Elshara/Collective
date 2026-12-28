@@ -26,7 +26,7 @@ return function (Page $page, array $look): array {
     $facts = $page->facts;
     if ($page->trail) { $facts[] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(static fn ($n, $link, $title) => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => (string) (((array) $title)[0]), 'item' => $origin . $link], range(0, count($page->trail) - 1), array_keys($page->trail), $page->trail)]; }
     return [
-        Html::meta(['charset' => 'utf-8']), Html::meta(['name' => 'viewport', 'content' => 'width=device-width, initial-scale=1, viewport-fit=cover']),
+        Html::meta(['charset' => 'utf-8']), Html::meta(['name' => 'viewport', 'content' => 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content']),
         Html::title($page->title !== '' && $page->title !== $network ? "$page->title · $network" : $network),
         $meta('description', $description), $meta('robots', $isIndexed ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex'),
         $isIndexed ? Html::link(['rel' => 'canonical', 'href' => $address]) : null,

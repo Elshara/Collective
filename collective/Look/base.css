@@ -29,7 +29,7 @@
 }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { font-size: calc(100% * var(--scale, 1)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+html { font-size: calc(100% * var(--scale, 1)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block-start: 1rem; }
 body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font); line-height: 1.55; overflow-wrap: break-word; }
 h1, h2, h3, h4, h5, h6 { font-family: var(--head-font); line-height: 1.25; margin: 0 0 .5em; text-wrap: balance; letter-spacing: -.011em; }
 h1 { font-size: 1.7rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.08rem; } h4, h5, h6 { font-size: 1rem; }
@@ -46,8 +46,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
 
 .icon { inline-size: 1.25em; block-size: 1.25em; flex: none; vertical-align: -.24em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .muted { color: var(--soft); }
-.skip { position: absolute; inset-inline-start: 1rem; top: -5rem; z-index: 100; background: var(--card); padding: .75rem 1.25rem; border-radius: 0 0 var(--round) var(--round); }
-.skip:focus { top: 0; }
 .only-heard { position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wide { position: relative; overflow-x: auto; }
 .note { display: flex; gap: .6rem; align-items: center; } .note > .icon { flex: none; }
@@ -132,4 +130,4 @@ dialog > .close { position: absolute; inset-inline-end: .6rem; top: .6rem; }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) { @view-transition { navigation: auto; } ::view-transition { pointer-events: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .16s; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .button, button, .card, .badge, .menu-list { border: 1px solid; } }
-@media print { .top, .dock, .doings, .menu, .foot, .skip, form { display: none !important; } body { background: #fff; color: #000; } .card { border: 0; box-shadow: none; padding: 0; } .frame { display: block !important; } }
+@media print { .menu-bar, .toasts, .doings, .menu, .foot, form { display: none !important; } body { background: #fff; color: #000; } .card { border: 0; box-shadow: none; padding: 0; } }

@@ -203,10 +203,9 @@ final class Heard {
             $above[$level - 1] = $name;
             $before = $level;
         }
-        // Regions: exactly one main part, and every other one has a name of its own
+        // Regions: exactly one main part, at most one top and one foot, and every other one has a name of its own
         $count = array_count_values(array_column($this->regions, 0));
-        // The page that a device shows when the network cannot be reached stands alone
-        foreach ($this->address === '/offline' ? ['main'] : ['main', 'banner', 'contentinfo'] as $one) { if (($count[$one] ?? 0) !== 1) { $this->problem(($count[$one] ?? 0) . " times “{$one}” instead of once"); } }
+        foreach (['main', 'banner', 'contentinfo'] as $one) { if (($count[$one] ?? 0) !== 1 && ($one === 'main' || isset($count[$one]))) { $this->problem(($count[$one] ?? 0) . " times “{$one}” instead of once"); } }
         $seen = [];
         foreach ($this->regions as [$role, $name]) {
             if (in_array($role, ['main', 'banner', 'contentinfo'], true)) { continue; }

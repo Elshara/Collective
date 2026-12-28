@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const paths = process.argv.slice(2).filter(a => a.startsWith('/'));
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-  if (as) { const page = await context.newPage(); await page.goto(base + '/sign-in'); await page.fill('input[name=name]', `${as}@example.com`); await page.fill('input[name=password]', as === 'owner' ? 'correct horse' : 'violets and roses'); await page.click('main button.main-button'); await page.waitForLoadState('domcontentloaded'); await page.waitForTimeout(400); await page.close(); }
+  if (as) await context.request.post(base + '/do/sign_in', { form: { _form: '1', name: `${as}@example.com`, password: as === 'owner' ? 'correct horse' : 'violets and roses' }, headers: { Origin: base, Accept: 'application/json' } });
   let bad = 0, seen = 0;
   await Promise.all([1, 2, 3, 4].map(async () => {
     const page = await context.newPage();

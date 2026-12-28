@@ -38,10 +38,12 @@ return function (Page $page, Word $action, array $ids, array $values, ?Wizard $w
     if ($page->wantsData()) {
         $parts = Action::parts($outcome);
         $isShown = ! empty($_POST['_shows']) && ($parts['shown'] ?? '') !== '';
-        $moves = $outcome->go && ! $isShown;
+        // Questions come in the place in which something has been sent; for everything else there is a page
+        $opens = $outcome->isGood() && ! $isShown && str_starts_with((string) $outcome->go, '/do/') ? $back : null;
+        $moves = $outcome->go && ! $isShown && ! $opens;
         $ways = Action::ways($outcome, $outcome->made && ($isShown || $moves));
         if ($moves && $outcome->isGood() && str_starts_with($back, '/')) { Page::say($outcome->message, true, $ways); }
-        return $outcome->toArray() + ['undo' => $outcome->step, 'ways' => $ways, 'go' => $back, 'moves' => $moves, 'renews' => (bool) $action->renews] + $parts;
+        return $outcome->toArray() + ['undo' => $outcome->step, 'ways' => $ways, 'go' => $back, 'moves' => $moves, 'opens' => $opens, 'renews' => (bool) $action->renews] + $parts;
     }
     if ($outcome->problems) { return Action::ask($page, $action, $ids, $values, $outcome->problems); }
     if (! $outcome->done && $outcome->refused) { throw new Problem($outcome->message, '', $page->status); }

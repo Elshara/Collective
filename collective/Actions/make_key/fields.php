@@ -9,7 +9,7 @@ namespace Collective;
  *     [isset($offered['publish']), isset($offered['edit']), isset($offered['configure']), isset($offered['make_key'])]  →  [true, true, false, false]
  */
 return function (array $ideas = [], array $values = []): array {
-    $kinds = static fn () => array_map(static fn ($kind) => $kind->called('Many'), Kind::used() + ['person' => Kinds::get('person'), 'space' => Kinds::get('space'), 'tag' => Kinds::get('tag')]);
+    $kinds = static fn () => array_map(static fn ($kind) => $kind->called('Many'), Kind::offered() + ['person' => Kinds::get('person'), 'tag' => Kinds::get('tag')]);
     return Field::list([
         'title' => ['title' => 'What is it for?', 'help' => 'The name of the program or the device, so that you know it again', 'example' => 'Weather station', 'required' => true, 'most' => 100],
         'can' => ['type' => 'choice', 'title' => 'What may it do?', 'options' => ['read' => 'Only read what I see', 'some' => 'Read, and do what I choose', 'all' => 'Everything that I may do'], 'default' => 'read', 'required' => true, 'isAsked' => true],

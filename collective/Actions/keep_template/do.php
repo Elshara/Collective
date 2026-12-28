@@ -11,6 +11,6 @@ namespace Collective;
  */
 return function (Idea $idea, array $values, Person $person, Outcome $outcome): Idea {
     $made = Template::keep($idea, (string) $values['title'], (array) ($values['asks'] ?? []), is_string($values['only'] ?? null) ? $values['only'] : '');
-    $outcome->message = t('Kept as “{name}”. Write this name in the conversation, and you begin with it.', ['name' => $made->title]);
+    $outcome->message = t('Kept as “{name}”. It stands under “Add” now.', ['name' => $made->title]);
     return $made;
 };

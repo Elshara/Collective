@@ -3,7 +3,7 @@ return ['title' => 'Page', 'plural' => 'Pages', 'about' => 'A page of your websi
     'fields' => [
         'title' => ['required' => true],
         'name' => ['type' => 'name', 'title' => 'Address', 'column' => true, 'show' => 'none', 'order' => 2],
-        'text' => ['title' => 'Content', 'size' => 'large', 'order' => 10],
+        'text' => ['title' => 'Content', 'ask' => 'What stands on it?', 'size' => 'large', 'isAsked' => true, 'order' => 10],
         'summary' => ['type' => 'plain', 'title' => 'Description for search engines', 'most' => 300, 'column' => true, 'show' => 'none', 'order' => 40, 'group' => 'More'],
         'foot' => ['type' => 'yes', 'title' => 'Show it at the foot of every page', 'show' => 'none', 'filter' => true, 'order' => 42, 'group' => 'More'],
         'cover' => ['type' => 'picture', 'title' => 'Picture for social networks', 'show' => 'none', 'order' => 41, 'main' => true, 'group' => 'More'],

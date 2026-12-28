@@ -2,8 +2,8 @@
 namespace Collective;
 
 /**
- * A page that somebody looks at. A word in Pages/ makes what is in it; the page itself knows its address and what belongs
- * around the contents: the title, tabs, the column on the right, what search engines are told.
+ * A page that somebody looks at. A word in Pages/ makes what is in it; the page itself knows its address, its title, what else can be
+ * seen there and what belongs to it, which the menu shows, and what search engines are told.
  */
 final class Page extends Folder {
 
@@ -27,11 +27,13 @@ final class Page extends Folder {
     public string $goes = '';
     /** What is around the contents: "full", "alone" for a single form, "bare" for nothing at all */
     public string $frame = 'full';
+    /** Whether visitors can join or sign in on the page itself: then the menu does not offer it once more */
+    public bool $isDoor = false;
     /** Whether the title is shown above the contents. If not, the contents have a heading of their own. */
     public bool $hasHeading = true;
-    /** Pages above this one, and pages next to it: address => title, or [title, icon, count] */
-    public array $trail = [], $tabs = [];
-    /** Buttons next to the title, and what is on the right */
+    /** Pages above this one, and what else can be seen here: address => title, or [title, icon, count, whole title]. The menu shows them under "View". */
+    public array $trail = [], $views = [];
+    /** Buttons next to the title, and what is related to the page; that stands under "View" as well */
     public array $buttons = [], $beside = [];
     /** Descriptions for search engines, as in schema.org; and feeds: address => title */
     public array $facts = [], $feeds = [];

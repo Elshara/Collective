@@ -1,9 +1,9 @@
 /* One question at a time: the question, its answer, "Next" and "Previous"; and the list of what has been said. */
 
-.wizard { max-inline-size: 40rem; } .wizard.card { padding: clamp(1.1rem, 4vw, 1.9rem); } dialog .wizard.card, .said > .wizard.card { padding: 0; border: 0; box-shadow: none; background: none; } dialog .wizard { max-inline-size: none; }
+.wizard { max-inline-size: 40rem; } .wizard.card { padding: clamp(1.1rem, 4vw, 1.9rem); } dialog .wizard.card, .said > .wizard.card { padding: 0; border: 0; box-shadow: none; background: none; } dialog .wizard { max-inline-size: none; } .panel .wizard { max-inline-size: 46rem; }
 .ask-count { margin: 0 0 .35rem; color: var(--soft); font-size: .92rem; font-weight: 600; } .ask-title { margin: 0 0 .5rem; font-size: clamp(1.25rem, 1rem + 1.4vw, 1.6rem); line-height: 1.25; text-wrap: balance; } .ask-title label { font: inherit; display: block; margin: 0; } .ask-title:focus { outline: none; }
 .ask > .help { margin: 0 0 .9rem; color: var(--soft); } .ask > .field { margin-block: .9rem 0; } .ask > .problem { margin: .2rem 0 .8rem; } .ask .field > :is(input, select, textarea):not([type=checkbox], [type=radio]) { font-size: 1.08rem; min-block-size: 3rem; }
-.wizard .buttons { margin-block-start: 1.3rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; } .wizard .buttons > :is(.button, button) { min-block-size: 2.9rem; padding-inline: 1.3rem; } .wizard .buttons > .main-button { min-inline-size: 8rem; justify-content: center; }
+.wizard .buttons:empty { display: none; } .wizard .buttons:not(:empty) { margin-block-start: 1.3rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; } .wizard .buttons > :is(.button, button) { min-block-size: 2.9rem; padding-inline: 1.3rem; } .wizard .buttons > .main-button { min-inline-size: 8rem; justify-content: center; }
 .ask-ways { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); } .ask-ways .way[aria-current] { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); } .ask-ways .is-now { color: var(--main); font-weight: 600; } .ask-ways .swatch-colours { margin-inline-end: .1rem; }
 .values { list-style: none; margin: .4rem 0 0; padding: 0; } .values > li { border-block-end: 1px solid var(--line); } .values > li:last-child { border: 0; } .value { display: grid; grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr); gap: .1rem 1rem; align-items: baseline; padding: .75rem .5rem; margin-inline: -.5rem; border-radius: var(--round-small); color: var(--ink); text-decoration: none; } .value:hover { background: var(--tint); } .value:hover .value-text { text-decoration: underline; } .value-name { color: var(--soft); font-size: .95rem; } .value-text { font-weight: 600; overflow-wrap: anywhere; } .value-text.is-open { font-weight: 400; color: var(--main); }
 @media (max-width: 34rem) { .value { grid-template-columns: minmax(0, 1fr); } }
@@ -11,8 +11,8 @@
 .wizard .more { margin-block-start: 1.2rem; } .besides { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 1.1rem 0 0; padding: .9rem 0 0; border-block-start: 1px solid var(--line); font-size: .95rem; }
 .begun { margin-block-end: 1.3rem; padding-block-end: 1.1rem; border-block-end: 1px solid var(--line); } .begun > p { margin-block-start: 0; } .begun blockquote { margin: 0; }
 .beside-door { margin-block: .9rem 0; max-inline-size: 40rem; }
-/* While something is asked, its answer is the only field */
-body:has(.wizard .ask) .talk-field { display: none; }
+/* While the page itself asks something, its answer is the only field */
+#main:has(.wizard .ask) .talk-field { display: none; }
 .ask-more { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.2rem 0 0; padding: 0; } details > .ask-more { margin-block-start: .5rem; } .ask-more button { font-weight: 500; }
 /* How a list is shown, in one line above it */
 .list-line { margin-block-end: var(--gap); color: var(--soft); } .list-line > p { margin: 0; line-height: 2.2; } .this-list { padding-block-start: 1rem; border-block-start: 1px solid var(--line); } .this-list .group-title { margin-block-start: 0; }

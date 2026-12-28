@@ -1,25 +1,31 @@
-/* What is around the contents of every page: the bar at the top, and below the contents the line for writing and the buttons. */
+/* What is the same on every page: the menu at the top, and right below it what somebody has opened there. Everything else is the page itself. */
 
-.top { position: sticky; top: 0; z-index: 30; background: color-mix(in oklab, var(--card) 92%, transparent); backdrop-filter: blur(12px); border-block-end: 1px solid var(--line); }
-.top-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.75rem; max-inline-size: 72rem; min-block-size: 3.75rem; margin: 0 auto; padding: .4rem 1.25rem; }
-.brand { display: flex; align-items: center; gap: .65rem; min-inline-size: 0; color: var(--ink); font-family: var(--head-font); font-weight: 750; font-size: 1.12rem; letter-spacing: -.015em; line-height: 1.15; text-decoration: none; }
-.brand span:last-child { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.brand-mark { display: grid; place-items: center; inline-size: 2.35rem; block-size: 2.35rem; flex: none; border-radius: 30%; background: var(--main); color: var(--on-main); overflow: hidden; }
-.brand-mark img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.top-ways { display: flex; align-items: center; gap: .35rem; }
-.top-ways .round { position: relative; } .top-ways .count { position: absolute; inset-inline-end: .1rem; top: .1rem; border: 2px solid var(--card); min-inline-size: 1.4rem; block-size: 1.4rem; }
+html { scroll-padding-block-start: calc(var(--bar, 3.6rem) + 1rem); } html.has-panel { overflow-anchor: none; }
+.menu-bar { position: sticky; top: 0; z-index: 30; background: color-mix(in oklab, var(--card) 95%, transparent); backdrop-filter: blur(12px); border-block-end: 1px solid var(--line); }
+.menu-ways { display: flex; gap: .3rem; list-style: none; max-inline-size: 72rem; margin: 0 auto; padding: .4rem 1.25rem; overflow-x: auto; scrollbar-width: none; position: relative; }
+.menu-way { display: inline-flex; align-items: center; gap: .55rem; min-block-size: 2.8rem; padding: .35rem 1.1rem; border-radius: 999px; color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap; } .menu-way .icon { color: var(--main); }
+.menu-way:hover { background: var(--tint); } .menu-way:is([aria-expanded=true], [aria-current]) { background: var(--main); color: var(--on-main); } .menu-way:is([aria-expanded=true], [aria-current]) .icon { color: inherit; } .menu-way[aria-busy] { opacity: .6; }
 
-.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; max-inline-size: 72rem; min-block-size: calc(100dvh - 17rem); margin: 0 auto; padding: 1.5rem 1.25rem 2rem; align-items: start; } .frame.is-narrow { max-inline-size: 42.5rem; } html { scroll-padding-block-end: 11rem; }
-#main { min-inline-size: 0; container-type: inline-size; } #main:focus { outline: none; } #main > .card + *, #main > * + .card { margin-block-start: var(--gap); }
+/* What stands in "Add" */
+.adds > * + * { margin-block-start: 1rem; } .save-as > summary { display: inline-flex; list-style: none; inline-size: fit-content; } .save-as > summary::-webkit-details-marker { display: none; } .save-as[open] > summary { margin-block-end: .8rem; } .save-as > .group-title { margin-block: 1rem .3rem; font-size: .95rem; color: var(--soft); }
+
+/* What the menu holds. It is part of the page, which moves down by as much as it needs */
+.panel { position: relative; max-inline-size: 72rem; margin: 0 auto; border-block-start: 1px solid var(--line); }
+.panel-inside { position: relative; max-block-size: min(76dvh, 46rem); overflow-y: auto; overscroll-behavior: contain; padding: .9rem 1.25rem 1.6rem; scroll-padding-block: 1rem 2rem; } .panel-inside > * + * { margin-block-start: 1rem; } .panel-inside > :is(h1, h2) { margin: 0; padding-inline-end: 3rem; font-size: 1.3rem; } .panel :is(h1, h2, h3):focus { outline: none; }
+.panel-back { margin: .5rem 0 0 .9rem; } .panel-back[hidden] { display: none; } .panel-back:not([hidden]) ~ .panel-inside { padding-block-start: .3rem; } .panel-close { position: absolute; inset-inline-end: .8rem; top: .5rem; z-index: 6; background: var(--card); }
+.panel form.card, .panel .wizard.card { padding: 0; border: 0; box-shadow: none; background: none; } .panel .editor-bar { top: -.9rem; } .panel .editor-find { top: 2rem; }
+.entries > .group-title { margin: 0 0 .4rem; font-size: .95rem; color: var(--soft); } .entries .ways + .more { margin-block-start: .6rem; } .panel details.more { margin-block-end: 0; } .panel details.more > summary { padding: .55rem 0; }
+:is(.panel, .entries) .ways { display: grid; gap: .1rem .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); } :is(.panel, .entries) .ways form { margin: 0; display: grid; }
+:is(.panel, .entries) .ways .way { display: flex; align-items: center; gap: .8rem; inline-size: 100%; min-block-size: 3rem; padding: .5rem .7rem; border: 0; background: none; box-shadow: none; color: var(--ink); font-weight: 550; text-align: start; justify-content: flex-start; border-radius: var(--round-small); } :is(.panel, .entries) .ways .way:is(:hover, :focus-visible) { background: var(--tint); } :is(.panel, .entries) .ways .way > .icon { inline-size: 1.35rem; block-size: 1.35rem; margin: 0; flex: none; } :is(.panel, .entries) .way small { font-weight: 400; } :is(.panel, .entries) .ways .way[aria-current] { background: var(--sunken); } .ways .way.danger, .ways .way.danger > .icon { color: var(--bad); }
+@media (prefers-reduced-motion: no-preference) { .panel { animation: unfold .16s ease-out; } @keyframes unfold { from { opacity: 0; transform: translateY(-.5rem); } } }
+@media (max-width: 40rem) { .menu-ways { gap: .15rem; padding: .3rem .6rem; } .menu-ways > li { flex: 1 0 auto; } .menu-way { inline-size: 100%; justify-content: center; padding-inline: .7rem; } .panel-inside { padding-inline: 1rem; } }
+@media (max-height: 34rem) { .panel-inside { max-block-size: calc(100dvh - 3.6rem); } }
+@media (forced-colors: active) { .menu-way:is([aria-expanded=true], [aria-current]) { outline: 2px solid Highlight; } }
+
+#main { box-sizing: border-box; inline-size: 100%; max-inline-size: 72rem; min-inline-size: 0; min-block-size: calc(100dvh - 9rem); margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; container-type: inline-size; } #main.is-narrow { max-inline-size: 45rem; } #main:focus { outline: none; } #main > .card + *, #main > * + .card { margin-block-start: var(--gap); }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block-end: 1.25rem; }
 .page-head h1 { margin: 0; } .page-head .buttons { margin: 0; margin-inline-start: auto; }
 .page-head p { flex-basis: 100%; margin: 0; color: var(--soft); }
-.trail { display: flex; flex-wrap: wrap; gap: .3rem .5rem; list-style: none; margin: 0 0 .75rem; padding: 0; font-size: .9rem; color: var(--soft); } .trail li + li::before { content: "›"; margin-inline-end: .5rem; } .trail a { color: inherit; }
-.tabs { position: relative; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--gap); padding: 0; border-block-end: 1px solid var(--line); list-style: none; }
-.tabs a { display: flex; align-items: center; gap: .45rem; padding: .65rem .9rem; color: var(--soft); font-weight: 600; text-decoration: none; white-space: nowrap; border-block-end: 3px solid transparent; margin-block-end: -1px; }
-.tabs a:hover { color: var(--ink); } .tabs a[aria-current] { color: var(--main); border-color: currentColor; }
-.foot { max-inline-size: 72rem; margin: 0 auto; padding: 1.25rem 1.25rem 1.25rem; border-block-start: 1px solid var(--line); color: var(--soft); font-size: .9rem; } .foot a { color: inherit; } .foot ul { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; list-style: none; margin: 0; padding: 0; }
-
-/* Messages stand above the line where one writes, never on the buttons */
-.dock > .toasts { position: absolute; bottom: calc(100% + .4rem); }
-@media (max-width: 58rem) { .top-inner { gap: .5rem; padding-inline: 1rem; } .frame { gap: 1rem; padding: 1rem 1rem 2rem; } }
+.blank { max-inline-size: 34rem; margin: 18vh auto; color: var(--soft); text-align: center; text-wrap: balance; }
+.foot { max-inline-size: 72rem; margin: 0 auto; padding: 1.25rem; border-block-start: 1px solid var(--line); color: var(--soft); font-size: .9rem; } .foot a { color: inherit; } .foot ul { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 58rem) { #main { padding: 1rem 1rem 2.5rem; } }

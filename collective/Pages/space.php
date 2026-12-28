@@ -21,12 +21,11 @@ return ['title' => 'Space', 'inner' => true, 'keep' => 60, 'view' => static func
     $tab = (string) ($page->rest[0] ?? '');
     $maySeeInside = $space->shows($person);
     $isGuide = (bool) array_intersect(['guide', 'host', 'moderator'], $person->roles($space));
-    $page->tabs = [$url => [t('News'), 'rows-2', null, t('News from {place}', ['place' => $space->title])], ...($maySeeInside ? $space->tabs($tab) : [])];
-    $page->tabs["$url/members"] = [t('Members'), 'users', $space->members, t('Members of {place}', ['place' => $space->title])];
-    $page->tabs["$url/about"] = [t('About'), 'info', null, t('About {name}', ['name' => $space->title])];
-    if ($isGuide) { $page->tabs["$url/manage"] = [t('Manage'), 'sliders', count(Link::sources($space->id, 'asks')) ?: null, t('Manage {place}', ['place' => $space->title])]; }
-    $head = Space::header($space, $page);
-    if ($space->guidelines) { $page->beside[] = Html::section(['class' => 'card'], Html::h2(t('Rules of the space')), Html::div(['class' => 'prose'], Html::raw((string) $space->guidelines))); }
+    $page->views = [$url => [t('News'), 'rows-2', null, t('News from {place}', ['place' => $space->title])], ...($maySeeInside ? $space->tabs($tab) : [])];
+    $page->views["$url/members"] = [t('Members'), 'users', $space->members, t('Members of {place}', ['place' => $space->title])];
+    $page->views["$url/about"] = [t('About'), 'info', null, t('About {name}', ['name' => $space->title])];
+    if ($isGuide) { $page->views["$url/manage"] = [t('Manage'), 'sliders', count(Link::sources($space->id, 'asks')) ?: null, t('Manage {place}', ['place' => $space->title])]; }
+    $head = Space::header($space);
     if ($tab === 'about') { return Html::join([$head, Html::section(['class' => 'card'], $space->contents('about'), $space->contents('facts'), $space->contents('tags'), Html::p(['class' => 'muted'], t('Started on {date} by {name}', ['date' => Time::date($space->created, t('j F Y')), 'name' => $space->author()->title])))]); }
     if ($tab === 'manage') { if (! $isGuide) { throw new Problem(t('You are not allowed to see this page.'), '', $person->id ? 403 : 401); } $page->isIndexed = false; return Html::join([$head, Space::board($space, $page)]); }
     if ($tab === 'rules') { if (! $person->may('set_space_rules', $space)) { throw new Problem(t('You are not allowed to see this page.'), '', $person->id ? 403 : 401); } $page->isIndexed = false; return Html::join([$head, Rule::page($page, "$url/rules", (string) ($page->rest[1] ?? ''), $space)]); }

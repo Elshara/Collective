@@ -35,7 +35,7 @@ export default function act(form) {
     if (answer.next !== undefined) {
       form.classList.remove('is-touched');
       if (form.closest('.wizard')) form.dispatchEvent(new CustomEvent('walk', { detail: answer, bubbles: true }));
-      else (await import('./open.js')).default(answer.next);
+      else (await import('./panel.js')).default(answer.next, { from: form });
       return;
     }
     mark(form, answer.problems ?? (answer.field ? { [answer.field]: answer.error } : {}));
@@ -43,6 +43,8 @@ export default function act(form) {
     if (answer.error || !answer.ok && !answer.done?.length) { turn(); tell(answer.error ?? answer.message, { bad: true }); return; }
     form.classList.remove('is-touched');
     form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
+    // It goes on with questions: they come in the same place. As long as nothing has been made, "Back" leads to what has been written here
+    if (answer.opens) { tell(answer.message, { ways: answer.ways, of: 'walk' }); await (await import('./show.js')).default(answer.opens, { from: form, isDeeper: !answer.made && !!form.closest('.panel') }); return; }
     if (answer.moves) {
       const [page, part] = new URL(answer.go, location.href).href.split('#');
       location.href = answer.go;
@@ -58,7 +60,7 @@ export default function act(form) {
       return;
     }
     form.closest('.menu-list[popover]')?.hidePopover();
-    form.closest('dialog')?.close();
+    form.closest('dialog, .panel')?.close(true);
     form.closest('.toast, .message')?.dispatchEvent(new Event('end'));
     const hasChanged = put(answer, form);
     if (answer.shown && form.dataset.puts && form.isConnected) form.reset();

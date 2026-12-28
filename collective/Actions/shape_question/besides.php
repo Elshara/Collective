@@ -19,7 +19,7 @@ return function (array $ideas, array $given): ?Html {
     $send = static fn (string $name, string $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]);
     return Html::join([
         ! empty($row['isNeeded']) ? null : Html::form(['method' => 'post', 'action' => '/do/drop_question', 'data-does' => 'act'], $send('kind', $kind->name), $send('question', (string) $given['question']), Html::button(Icon::show('trash'), t('Take this question away'), ['class' => 'plain'])),
-        Talk::besides(array_filter([t('See how it is asked') => $see]) + ($holder ? [t('Everything about “{question}”', ['question' => (string) (($holder['ask'] ?? '') ?: $holder['title'])]) => $go(['question' => $in]), t('One more question in it') => $go(['in' => $in])]
+        Menu::besides(array_filter([t('See how it is asked') => $see]) + ($holder ? [t('Everything about “{question}”', ['question' => (string) (($holder['ask'] ?? '') ?: $holder['title'])]) => $go(['question' => $in]), t('One more question in it') => $go(['in' => $in])]
             : [t('Everything about {what}', ['what' => $kind->name === 'person' ? t('profiles') : $kind->called('many')]) => "/do/shape?kind=$kind->name", t('One more question') => $go([])])),
     ]);
 };

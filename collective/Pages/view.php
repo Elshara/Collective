@@ -1,13 +1,21 @@
 <?php
 namespace Collective;
 
-/** What the button "View" opens: what there is to see. How a list looks is said in the line above it, and here for the list that one comes from. */
+/** What there is to see: what else belongs to the page that is open and how its list is shown, and everything that somebody has built. Nothing is there that is empty. */
 return ['title' => 'View', 'ask' => 'What do you want to see?', 'about' => 'Choose what you see', 'icon' => 'eye', 'pops' => true, 'show' => static function (Page $page): Html {
-    $of = Page::back(is_string($page->query['of'] ?? null) ? $page->query['of'] : '', '');
+    $of = Menu::of($page);
+    $here = Menu::here($page);
     $view = $of === '' ? null : View::at($of);
-    $line = $view && $view->path[0] === '/' && $view->path !== '/' ? $view->line() : null;
+    $line = $view && $view->path[0] === '/' && ($view->facts['bar'] ?? true) ? $view->line() : null;
+    $home = $of === '/' ? [] : [['title' => (string) Setting::get('name'), 'address' => '/', 'icon' => 'home', 'says' => t('the first page')]];
+    $views = Menu::views($here);
+    // What stands under "This page" already is not said twice
     $places = View::places();
-    return Talk::pop($page, $places ? Talk::tiles($places) : Html::p(t('There is nothing to see yet.')),
-        $line && ! $line->isEmpty() ? Html::section(['class' => 'this-list'], Html::h3((string) ($view->facts['title'] ?? t('This list')), ['class' => 'group-title']), $line) : null,
-        Talk::besides([t('Search') => '/search', t('Everything that there is') => '/sitemap'] + (Person::current()->id ? [t('Discover') => '/discover', t('Saved') => '/me?tab=saved'] : [])));
+    $others = array_filter($places, static fn ($one) => ! in_array($one['address'], array_column($views, 'address'), true));
+    return Menu::panel($page,
+        $line && ! $line->isEmpty() ? Html::section(['class' => 'entries'], Html::h3(t('How this list is shown'), ['class' => 'group-title']), $line) : null,
+        Menu::entries($views, $views ? t('This page') : ''),
+        $here?->beside ? Html::details(['class' => 'more'], Html::summary(t('What is related to it')), Html::div(['class' => 'related'], $here->beside)) : null,
+        Menu::entries([...$home, ...$others], $views || $line ? t('Everything else') : ''),
+        $places ? null : Html::p(t('Nothing has been built yet that could be seen. As soon as there is something, it stands here.'), ['class' => 'muted']));
 }];

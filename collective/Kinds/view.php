@@ -1,3 +1,3 @@
 <?php
-return ['title' => 'View', 'plural' => 'Views', 'about' => 'A list that keeps itself up to date: what is in it, in which order, and how it looks', 'icon' => 'list-filter', 'address' => 'views', 'order' => 61, 'group' => 'building', 'talk' => false, 'reacts' => false,
-    'fields' => ['title' => ['title' => 'Name', 'required' => true], 'text' => ['title' => 'Description', 'size' => 'small'], 'view' => ['type' => 'view', 'title' => 'What does it show?', 'show' => 'body', 'order' => 10], 'tags' => null, 'language' => null]];
+return ['title' => 'List', 'plural' => 'Lists', 'also' => ['view'], 'about' => 'A list that keeps itself up to date: what is in it, in which order, and how it looks', 'icon' => 'list-filter', 'address' => 'views', 'order' => 61, 'group' => 'building', 'talk' => false, 'reacts' => false,
+    'fields' => ['title' => ['title' => 'Name', 'required' => true], 'text' => ['title' => 'Description', 'size' => 'small'], 'view' => ['type' => 'view', 'title' => 'What does it show?', 'ask' => 'What does it show?', 'required' => true, 'show' => 'none', 'order' => 10], 'tags' => null, 'language' => null]];

@@ -11,7 +11,7 @@ namespace Collective;
  */
 return function (string $words): Html {
     $words = trim($words);
-    if ($words === '') { return Talk::greet(Person::current()); }
+    if ($words === '') { return Talk::help(); }
     if (in_array(trim(mb_strtolower($words), " ?!."), array_map('trim', explode(',', mb_strtolower(t('help,what can i do here,what can i do,what can you do,how does this work')))), true)) { return Talk::help(); }
     if (in_array(trim(mb_strtolower($words), " ?!."), array_map('trim', explode(',', mb_strtolower(t('templates,my templates,show templates,show my templates')))), true)) { return Talk::templates(); }
     if ($address = Talk::looks($words)) { return Talk::shown($address); }

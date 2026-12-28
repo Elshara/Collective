@@ -49,21 +49,55 @@ Nine rules hold for everything below:
 * **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
   somebody came for. What is new shows itself where it is needed, once, and stays out of the way until then.
 
-## The conversation is the whole program (66)
+## A blank page, and one editor (67)
 
-Every page of the network lives in the conversation: what one asked for stands there, and below it, always in the same
-place, the field for writing and four buttons. There are no menus around it. Whoever writes gets there by writing,
-whoever clicks by the buttons; both lead to the same pages.
+*"I want to control what appears where, as if the page itself is a blank canvas and every feature on it is a module I
+build. Not with code, but with templates I make that become code on demand."*
 
-| Button | What it does |
+This is how the whole network looks and works. It takes the place of the conversation that stood around every page (66).
+What was learned there stays: one question at a time, every answer is a value that is kept, nothing is ready-made.
+
+* **A page holds what somebody has put there, and nothing else.** No menu at the top, no messages, notices or "my page",
+  no list of suggestions, no foot, no line for writing. Whoever wants one of these builds it from the same parts as
+  everything else, on this page or on every page, or leaves it out.
+* **One editor, always there, always in the same place.** It is a small application of its own, like the menus of a word
+  processor. Everything that can be done is in its one menu: **Add**, **View**, **Manage**. There is no fourth place such
+  as "Customize". What the menu offers follows what one is looking at or has selected: this page, this part, this format,
+  this word. What it asks appears in that same place, one question after the other. No window lies over the page.
+* **Everything is made like a post.** A text, a list, a button, a page, a format, a role, a menu, a setting: one says what
+  it is, value by value, and then where it goes and what it is connected with. Whatever has been made can be connected,
+  disconnected, moved, put in another order, copied and taken away again.
+* **Parts.** A page is a list of parts. Each part is an idea like any other: it has an address, an author, versions, and
+  people who may see it. It can stand on several pages, above every page, below every page, or on everything of one sort.
+* **A draft until somebody has said who may see it.** That question is the last one for everything that is built, it has
+  no answer of its own, and nobody else sees anything before it is answered.
+* **Visitors get what gives them an account, and nothing else.** Anything more is built, part by part, and opened part by
+  part. How a network is found by others is built the same way, from pages for visitors.
+* **Interactions of one's own.** Whoever makes a button, a link or a condition chooses what it sets off: a page that
+  opens, a question that is asked, a value that changes, something remembered, somebody told. It can be placed anywhere,
+  and does the same everywhere.
+* **Toolbars instead of tabs.** What somebody uses often goes into a toolbar: put in order, shown, hidden, for oneself or,
+  by whoever looks after the network, for everybody or a role. Nothing is ever hidden behind a tab.
+* **For every hand and every device.** The menu opens with a click, a tap, a key, a click with the right button, by
+  holding a finger on something, by tapping twice, with a remote control. Every way leads to the same menu, and there is
+  always one that needs only a single key or a single tap.
+* **One's own page is one's own world.** Everything that somebody has made and shown is on their one page, arranged by
+  them. Beside it, everybody can have as many pages for themselves as they like, and choose with which one they begin:
+  the news, the people they know, whatever they want to discover. All of it can be taken along, brought in and
+  rearranged.
+* **A suggestion at every step.** Each question can offer what others have answered, what fits, or, with an assistant, a
+  draft. It stands in a menu beside the question, for those who want it.
+
+## One question at a time, for everything (66)
+
+| In the menu | What it does |
 |---|---|
-| **View** | chooses what is shown, and how: contents, display, order, filter. It is kept as the start page, as the usual way for a list, or as a shortcut |
-| **Add** | takes whatever one writes or drops. "Save as" then chooses the format: one that exists, a template, or one's own, made on the spot by answering the four questions |
-| **Manage** | shows what one has saved, and changes what things of that sort are able to do |
-| **Customize** | builds everything else from values, level by level |
+| **Add** | takes whatever one writes or drops, and asks afterwards what it shall be: a part of this page, one of the formats, a page, a button, a list, something new |
+| **View** | chooses what is shown, and how: which page, which list, in which order and look, only some of them |
+| **Manage** | changes what exists: this page and its parts, the formats, the network, the people, oneself; and takes back what has been done |
 
-**One question at a time, like a setup wizard. For everything.** View, Add, Manage, Customize, settings, joining, signing
-in: one question on the screen, and what somebody answers is a value that is saved before the next question comes. No
+**One question at a time, like a setup wizard. For everything.** Add, View, Manage, settings, joining, signing in: one
+question on the screen, and what somebody answers is a value that is saved before the next question comes. No
 value, no next step. "Next" after each, "Previous" if something was wrong, and at the end one button that brings the whole
 thing where it belongs. Never several forms on a page. It does not matter with what one begins, it matters how things
 connect: first the values are made, later one chooses what they do.
@@ -82,17 +116,14 @@ The owner builds the wizards and their parts, value by value; visitors see the r
 interactions, the views. What is set on a level holds for those below until somebody answers it anew there. Each level
 is itself a set of templates made from values alone, and can be kept, exchanged and begun from nothing.
 
-* **You write, it offers.** A thought, a question, a date, a link, a list, a wish ("make it blue", "show me photos of
-  roses"). The answer is a few choices, the most likely one first, chosen by number, name or click.
-* **Part by part.** What somebody chooses begins at once as a draft that only they see, and grows with each message.
-  Each part is saved on its own, can be changed, moved, taken out, taken back, and kept as a template.
+* **You begin with what you have.** A thought, a name, a question, a date, a link, a list, a picture. What it becomes is
+  chosen afterwards, the most likely first.
+* **Part by part.** What somebody chooses begins at once as a draft that only they see. Each part is saved on its own,
+  can be changed, moved, taken out, taken back, and kept as a template.
 * **Tools appear when they are needed.** Text runs in the direction that one sets; what can be done with a selected
-  word, picture or file appears there, and everything else stands under the actions when one saves. The small choices of
-  lists, filtering and sorting, are part of "View".
+  word, picture or file appears there, and everything else stands in the menu.
 * **With an assistant or without.** The program understands by plain rules, in every language that it knows, without
   asking anybody outside. With an assistant (28), it understands more, and drafts what fits.
-* **By ear and by keyboard.** Each page begins with one heading that says what was asked for; the field and the four
-  buttons can be reached with one key from everywhere.
 
 ## The heart: everything is a module, and one builder changes them all
 
@@ -1171,47 +1202,55 @@ part by part, and templates of it (66, 62) · every page in the conversation, wi
 four questions, and formats of one's own (66) · new networks as a blank slate, and sentences with blanks for the
 network, oneself, the profiles and the formats (66, 62) · the API with keys, and "The same in a terminal or a program"
 (61) · one question at a time for everything, one form per page, for visitors as well; nothing ready-made any more, in
-networks that exist either (66) · the questions of a format and of the profiles, built one by one (66, 62)
+networks that exist either (66) · the questions of a format and of the profiles, built one by one (66, 62) · blank pages,
+and one menu with Add, View and Manage instead of a conversation, a row at the top and windows; pages and lists built like
+a post; visitors can only get an account, unless a format lets them begin more (67)
 
-**1. Everything is built value by value** (66)
+**1. A blank page, and one editor** (67)
 
-1. What an action does, built like the questions of a format: which button, on what, who may press it, what it asks, what
-   it changes, what it says (62)
-2. "Customize" begins with what one is looking at: this format, this page, this list. "Begin again from nothing" for an
-   owner who only wanted to try. Answers to questions that are gone disappear after 30 days, like everything deleted,
-   and stand in one's own copy until then
-3. An assistant in the row at the top, beside messages and notices, with one's own key: it writes in the conversation,
-   fills in blanks, and drafts formats (28)
-4. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
+1. Who can see it: whatever is built is a draft until that has been answered; visitors see what has been opened for them,
+   piece by piece
+2. Parts on a page: a text, a list and a button first; then questions, columns and groups, a search field, the
+   conversation, joining, notices and messages. Each part can be moved, copied, taken out, and placed on several pages (62)
+3. What a button does, value by value: what it says; what happens (something opens, something can be added, something is
+   done with what it stands on, it remembers who has pressed it, a value changes, somebody is told); where it stands; what
+   is said afterwards; who can see it. Links and conditions in the same way (22, 62)
+4. Toolbars that people make themselves, above or below every page, on one page or on one part: put in order, shown,
+   hidden, for oneself, for a role or for everybody
+5. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
+   such as news, people or discovery; all of it can be taken along and brought in
+6. The menu on anything: a click with the right button, a finger that stays, a key. It then speaks of this part, this
+   idea, this word; text direction for each part
+7. A suggestion at every step, in a menu of its own: what others have answered, what fits
+8. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
+9. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
    feeds, webhooks and the fediverse first (16, 22, 23)
-5. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
-   "answered here" (59)
-6. Pages, menus and areas built in the conversation, part by part; parts can be moved and taken out there (62)
-7. Tools that appear at what is selected: text, pictures, files; text direction for each part
+10. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
+    "answered here" (59)
+11. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
+    days, like everything deleted, and stand in one's own copy until then
 
 **2. Everything is a template** (32, 62)
 
-8. Parts and areas: a page is a list of parts, and every existing feature is one
-9. Pages, menus, columns and lists designed in the conversation and by hand: what, where, how
-10. How something appears and goes on (63), for every view: tabs, page numbers, scrolling, in place or on a page of its own
-11. One picker for every way in and out (60)
-12. "How is this made?", and a guide for every template, one sentence at a time (33)
-13. What hangs on it: deleting something with contents, with a choice for each part (58)
-14. Names and texts that everybody can change, in every language (46)
+12. Every existing feature is a part, and every page of the program is made of them
+13. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
+14. One picker for every way in and out (60)
+15. "How is this made?", and a guide for every template, one sentence at a time (33)
+16. What hangs on it: deleting something with contents, with a choice for each part (58)
+17. Names and texts that everybody can change, in every language (46)
 
 **3. The older parts move in** (65)
 
-15. The base, first half: data base, settings, texts, requests
-16. The base, second half: files, pictures, mail, work in the background
-17. The edition of 2008: the list of what it could do, and what is missing
-18. What is missing, as templates; then the question whether its folders can go
+18. The base, first half: data base, settings, texts, requests
+19. The base, second half: files, pictures, mail, work in the background
+20. The edition of 2008: the list of what it could do, and what is missing
+21. What is missing, as templates; then the question whether its folders can go
 
 **4. It acts by itself, and with others**
 
-19. Automations, own buttons, webhooks (22)
-20. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-21. An assistant in the conversation and at every step, with one's own key (28)
-22. The queue that one can see (36); only what is used is there (64)
+22. Automations and webhooks (22)
+23. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+24. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

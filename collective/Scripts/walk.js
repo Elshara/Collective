@@ -1,4 +1,4 @@
-// One question after the other: what comes next takes the place of what has been answered, on a page, in a dialog and in the
+// One question after the other: what comes next takes the place of what has been answered, on a page, in the menu and in the
 // conversation. "Previous", and every value that can be changed, lead to their question in the same way.
 import load from './load.js';
 import make from './make.js';
@@ -9,7 +9,7 @@ import wake from './wake.js';
 let isListening = false;
 
 export default function walk(wizard) {
-  const dialog = wizard.closest('dialog');
+  const box = wizard.closest('dialog, .panel');
   const step = address => new URL(address, location.href).searchParams.get('step') ?? '';
   const at = wizard.dataset.at ?? step(location.href); // the question that is there now
   const show = (html, address) => {
@@ -22,8 +22,11 @@ export default function walk(wizard) {
     // What it is about may have another name now
     const [was, is] = [wizard.dataset.title, part.dataset.title];
     if (was && is && was !== is) {
-      for (const one of (dialog ?? document).querySelectorAll('h1, h2')) if (one.textContent.trim() === was) one.textContent = is;
-      if (!dialog) document.title = document.title.replace(was, () => is);
+      for (const one of (box ?? document).querySelectorAll('h1, h2')) if (one.textContent.trim() === was) {
+        one.textContent = is;
+        if (!one.closest('.wizard')) one.parentElement.querySelector(':scope > :is(h1, h2) ~ p')?.remove(); // what was said about it before
+      }
+      if (!box) document.title = document.title.replace(was, () => is);
     }
     wizard.replaceWith(part);
     wake(part);
@@ -34,9 +37,10 @@ export default function walk(wizard) {
       ?? (at && [...part.querySelectorAll('a[data-walks]')].find(one => step(one.href) === at) || part.querySelector('a, button'));
     if (first === heading && heading) heading.tabIndex = -1;
     first?.focus({ preventScroll: true });
-    if (part.getBoundingClientRect().top < 0) part.scrollIntoView({ block: 'nearest' });
+    if (box) { (box.querySelector('.panel-inside') ?? box).scrollTop = 0; first?.scrollIntoView({ block: 'nearest' }); }
+    else if (part.getBoundingClientRect().top < (document.querySelector('.menu-bar')?.offsetHeight ?? 0)) part.scrollIntoView({ block: 'start' });
     // The button of the browser goes back to the question before
-    if (!dialog && address && !part.closest('.talk-log')) {
+    if (!box && address && !part.closest('.talk-log')) {
       history.pushState(null, '', address);
       if (!isListening) { isListening = true; addEventListener('popstate', () => location.reload()); }
     }
@@ -44,18 +48,17 @@ export default function walk(wizard) {
   };
   wizard.addEventListener('walk', event => {
     const { next, address, message, ways, renews } = event.detail;
-    if (!show(next, address)) return;
-    if (message) tell(message, { ways, of: 'walk' });
+    if (!show(next, address) || !message) return;
+    tell(message, { ways, of: 'walk' });
     // What was said about the step before does not stand above it any more: "Undo" there would mean something else than here
-    if (message && !dialog) document.querySelector('main [data-does=said]')?.remove();
-    // What lies behind the dialog is shown as it is now as soon as the dialog is closed
-    if (dialog && message) dialog.addEventListener('close', () => (renews ? location.reload() : refresh()), { once: true });
-    else if (renews && message) refresh();
+    if (!box) document.querySelector('main [data-does=said]')?.remove();
+    // The page below the menu shows at once what has been changed
+    if (box || renews) refresh();
   });
   wizard.addEventListener('click', async event => {
     const link = event.target.closest('a[data-walks]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
-    if (link.dataset.walks === 'back') { if (dialog) { event.preventDefault(); dialog.close(); } return; }
+    if (link.dataset.walks === 'back') { if (box) { event.preventDefault(); (box.back ?? box.close).call(box); } return; }
     event.preventDefault();
     if (link.getAttribute('aria-busy')) return;
     link.setAttribute('aria-busy', 'true');

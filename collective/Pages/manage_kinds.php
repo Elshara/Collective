@@ -2,12 +2,12 @@
 namespace Collective;
 
 /** All formats: those in use first, then what the owner has taken away. What is ready-made, and what the program needs for itself, is folded. */
-return ['title' => 'Formats', 'about' => 'What people can add here', 'icon' => 'shapes', 'who' => ['administrator'], 'part' => 'manage', 'level' => 'interactions', 'group' => 'How it works', 'order' => 30, 'show' => static function (Page $page): Html {
+return ['title' => 'Formats', 'about' => 'What people can add here', 'icon' => 'shapes', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 30, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
-    $page->trail = ['/manage' => t('The network')];
+    $page->trail = ['/manage/overview' => t('The network')];
     $page->buttons = [Html::a(['href' => '/do/shape', 'class' => 'button main-button'], Icon::show('plus'), t('A new format'))];
     $counts = Db::pairs('SELECT kind, COUNT(*) FROM {idea} WHERE state = \'public\' GROUP BY kind');
-    $isOffered = static fn (Word $kind) => in_array($kind->group, ['content', 'moment'], true);
+    $isOffered = Kind::isFormat(...);
     $lines = static function (array $kinds, string $go = '/manage/kinds') use ($counts, $isOffered): Html {
         uasort($kinds, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
         $send = static fn (string $name, string $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => $value]);

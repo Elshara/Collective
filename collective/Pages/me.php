@@ -5,11 +5,11 @@ return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'who' => 
     $person = Person::current();
     $page->isIndexed = false;
     $tab = is_string($page->query['tab'] ?? null) ? $page->query['tab'] : '';
-    $page->tabs = ['/me' => [t('What I have made'), 'file-text'], '/me?tab=todo' => [t('To do'), 'list-checks'], '/me?tab=saved' => [t('Saved'), 'bookmark'], '/me?tab=liked' => [t('Liked'), 'heart'], '/me?tab=answers' => [t('My answers'), 'message-circle'], '/me?tab=people' => [t('People I follow'), 'users'], '/me?tab=built' => [t('Built by me'), 'blocks'], '/me?tab=history' => [t('History'), 'history']];
+    $page->views = ['/me' => [t('What I have made'), 'file-text'], '/me?tab=todo' => [t('To do'), 'list-checks'], '/me?tab=saved' => [t('Saved'), 'bookmark'], '/me?tab=liked' => [t('Liked'), 'heart'], '/me?tab=answers' => [t('My answers'), 'message-circle'], '/me?tab=people' => [t('People I follow'), 'users'], '/me?tab=built' => [t('Built by me'), 'blocks'], '/me?tab=history' => [t('History'), 'history']];
     $path = '/me' . ($tab === '' ? '' : "?tab=$tab");
     // "Manage" and "View" lead to each of these
-    $page->title = $page->tabs[$path][0] ?? '';
-    $page->tabs = [];
+    $page->title = $page->views[$path][0] ?? '';
+    $page->views = [];
     $kinds = array_values(array_filter((array) ($page->query['kinds'] ?? []), 'is_string'));
     if ($tab === '' && count($kinds) === 1 && ($kind = Kinds::find($kinds[0]))) { $page->title = t('Mine: {ideas}', ['ideas' => $kind->called('Section')]); }
     elseif ($tab === '' && ($page->query['states'] ?? []) === ['draft']) { $page->title = t('Not finished yet'); }

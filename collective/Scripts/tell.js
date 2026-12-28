@@ -15,15 +15,15 @@ let isPointing = false;
 addEventListener('pointerdown', () => { isPointing = true; }, true);
 addEventListener('keydown', event => {
   isPointing = false;
-  if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], :popover-open, details.menu[open]')) document.querySelector('.toasts')?.lastElementChild?.dispatchEvent(new Event('end'));
+  if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], .panel, :popover-open, details.menu[open]')) document.querySelector('.toasts')?.lastElementChild?.dispatchEvent(new Event('end'));
 }, true);
 let number = 0;
 
 export default function tell(message, { ways = [], bad = false, offer = null, of = null } = {}) {
   if (!message) return;
-  // Above the line at the bottom of the page, never on its buttons
-  const place = room() === document.body ? document.querySelector('.dock') ?? document.body : room();
-  let toasts = place.querySelector(':scope > .toasts');
+  // The page has a place for messages from the beginning, so that screen readers know it
+  const place = room();
+  let toasts = place === document.body ? document.querySelector('#toasts') : place.querySelector(':scope > .toasts');
   if (!toasts) place.append(toasts = make('div', { class: 'toasts', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false' }));
   const hasWays = ways.length > 0 || !!offer;
   if (of) toasts.querySelectorAll(`[data-of="${of}"]`).forEach(one => one.remove());

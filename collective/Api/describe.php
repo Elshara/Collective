@@ -17,7 +17,7 @@ return function (Page $page): array|string {
     $person = Person::current();
     $pass = Pass::current();
     $origin = Request::origin();
-    $kinds = array_filter(Kind::used() + ['person' => Kinds::get('person'), 'space' => Kinds::get('space'), 'tag' => Kinds::get('tag')], static fn ($kind) => ! $pass || ! $pass->kinds || in_array($kind->name, $pass->kinds, true));
+    $kinds = array_filter(Kind::offered() + ['person' => Kinds::get('person'), 'tag' => Kinds::get('tag')], static fn ($kind) => ! $pass || ! $pass->kinds || in_array($kind->name, $pass->kinds, true));
     $lists = array_column(array_map(static fn ($kind) => [$kind->address, $kind], $kinds), 1, 0);
     $actions = $pass ? array_filter(Command::possible($person), static fn ($action) => $pass->refusal($action) === '' || $pass->can !== 'read' && $action->on === 'kind') : [];
     $accept = strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? ''));

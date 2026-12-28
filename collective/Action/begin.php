@@ -5,6 +5,7 @@ namespace Collective;
  * Asks a visitor who has begun something who they are. What they have said waits under a code, and is done as soon as the network
  * knows who it is from; see Action/resume.php.
  *
+ *     welcomes('post', 'reply');
  *     $post = make('post', [], ada()); Person::current(Person::guest()); $page = Page::find('/do/reply');
  *     Action::begin($page, Actions::get('reply'), [$post->id], ['text' => 'I like roses', '_form' => '1']);
  *     str_starts_with($page->goes, '/do/sign_up?begun=')  →  true

@@ -6,7 +6,7 @@ import tell from './tell.js';
 export default function renew(isByItself = false) {
   if (document.body.dataset.isOld) return;
   document.body.dataset.isOld = '1';
-  const isWriting = () => document.querySelector('form.is-touched, dialog[open], [aria-busy=true], .said.is-mine') || [...document.querySelectorAll('#main :is(textarea, [contenteditable]), #talk-words')].some(one => (one.value ?? one.innerText ?? '').trim()) || [...document.querySelectorAll('audio, video')].some(one => !one.paused);
+  const isWriting = () => document.querySelector('form.is-touched, dialog[open], .panel, [aria-busy=true], .said.is-mine') || [...document.querySelectorAll('#main :is(textarea, [contenteditable]), #talk-words')].some(one => (one.value ?? one.innerText ?? '').trim()) || [...document.querySelectorAll('audio, video')].some(one => !one.paused);
   setTimeout(() => {
     if (isByItself && !isWriting()) { location.reload(); return; }
     tell(t('This network has a new version. This page is still from the one before.'), { ways: [{ title: t('Show the new one'), address: location.href }] });

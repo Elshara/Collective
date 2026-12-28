@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** The keys with which programs use the network for somebody. A new one is shown a single time: the address holds it sealed. */
-return ['title' => 'Keys for programs', 'about' => 'Let a script, an app or a device read here, or do something for you', 'icon' => 'key', 'who' => ['member'], 'part' => 'settings', 'level' => 'person', 'group' => 'Account', 'order' => 35, 'inPerson' => true, 'show' => static function (Page $page): Html {
+return ['title' => 'Keys for programs', 'about' => 'Let a script, an app or a device read here, or do something for you', 'icon' => 'key', 'who' => ['member'], 'part' => 'settings', 'group' => 'Account', 'order' => 35, 'inPerson' => true, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/settings' => t('Settings')];
     $person = Person::current();

@@ -2,11 +2,11 @@
 namespace Collective;
 
 /**
- * Shows a list, with everything around it.
+ * Shows a list, and what somebody has chosen to see of it. How it is shown is decided under “View”; see View/line.php.
  *
  *     make('photo', ['title' => 'Roses']); make('photo', ['title' => 'Tulips']);
  *     $html = (string) View::show(new View(['kinds' => ['photo']], ['words' => 'ros'], '/photos'));
- *     [str_contains($html, 'Roses'), str_contains($html, 'Tulips'), str_contains($html, '/do/only?of=')]  →  [true, false, true]
+ *     [str_contains($html, 'Roses'), str_contains($html, 'Tulips'), str_contains($html, 'Remove the filter: ros'), str_contains($html, '/do/only?of=')]  →  [true, false, true, false]
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'empty' => 'No photos yet.'], ['words' => 'nothing'], '/photos')), 'Nothing fits')  →  true
  *     str_contains(View::show(new View(['kinds' => ['photo'], 'title' => '2 photos', 'heading' => true], [], '/photos')), 'aria-labelledby="list-title"><h2 id="list-title"')  →  true
  *     substr_count(View::show(new View(['kinds' => ['photo'], 'adds' => Html::a('New photo')], [], '/photos')), 'New photo')  →  1
@@ -29,5 +29,5 @@ return function (View $view): Html {
     $hasHeading = ! empty($view->facts['heading']);
     // A table that can be scrolled is a region of its own, with the same name
     $isRegion = (bool) Displays::find((string) ($view->find->view['display'] ?? ''))?->isRegion;
-    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading || $isRegion ? null : $title, 'aria-labelledby' => $hasHeading && ! $isRegion ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? $view->line() : null, $contents);
+    return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading || $isRegion ? null : $title, 'aria-labelledby' => $hasHeading && ! $isRegion ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? $view->chips() : null, $contents);
 };

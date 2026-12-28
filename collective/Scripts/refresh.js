@@ -11,7 +11,7 @@ export default async function refresh(address = location.href, part = '#main') {
   try { page = new DOMParser().parseFromString(await load(address, { as: 'text' }), 'text/html'); } catch { return; }
   const main = document.querySelector('#main');
   const parts = part === '#main' && main?.querySelector('form.is-touched') ? [...main.querySelectorAll('[data-list], [data-idea] > .doings')].map(one => (one.dataset.list ? `[data-list="${one.dataset.list}"]` : `[data-doings="${one.dataset.doings}"]`)) : [part];
-  for (const where of [...parts, '.top-ways', '.side', '.beside']) {
+  for (const where of parts) {
     const fresh = page.querySelector(where);
     const old = document.querySelector(where);
     if (!old || old.matches(':popover-open')) continue;
@@ -23,4 +23,10 @@ export default async function refresh(address = location.href, part = '#main') {
     back(fresh);
   }
   document.title = page.title;
+  // Another look counts at once; another language needs everything anew, as soon as nobody is in the middle of something
+  const [html, fresh] = [document.documentElement, page.documentElement];
+  const [style, wanted] = [document.head.querySelector('style'), page.head.querySelector('style')];
+  if (style && wanted && style.textContent !== wanted.textContent) style.textContent = wanted.textContent;
+  if (html.dataset.tone !== fresh.dataset.tone) { if (fresh.dataset.tone) html.dataset.tone = fresh.dataset.tone; else delete html.dataset.tone; }
+  if (html.lang !== fresh.lang || html.dir !== fresh.dir) { if (document.querySelector('.panel, dialog[open]')) html.dataset.isTurned = '1'; else location.reload(); }
 }

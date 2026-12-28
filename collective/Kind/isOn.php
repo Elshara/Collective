@@ -11,6 +11,6 @@ namespace Collective;
  *     [Kind::isOn(Kinds::get('step')), Kind::isOn(Kinds::get('lesson'))]  →  [false, true]
  */
 return function (Word $kind): bool {
-    if (! in_array($kind->group, ['content', 'moment'], true) || ! (((array) Setting::get('kinds', []))[$kind->name] ?? $kind->on)) { return false; }
+    if (! Kind::isFormat($kind) || ! (((array) Setting::get('kinds', []))[$kind->name] ?? $kind->on)) { return false; }
     return ! $kind->places || (bool) array_filter((array) $kind->places, static fn ($name) => Kinds::exists($name) && Kind::isOn(Kinds::get($name)));
 };

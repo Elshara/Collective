@@ -15,5 +15,5 @@ return function (Idea $idea): Html {
     // In the list of an album or a collection, it can be taken out of there
     $holder = Page::current()?->idea;
     $in = $holder && $holder->id !== $idea->id && ! $holder instanceof Space && ! $holder instanceof Person ? "&in=$holder->id" : '';
-    return Html::a(['href' => "/do?about=$idea->id$in", 'class' => 'button plain round small-button', 'data-does' => 'offers', 'aria-label' => t('More for “{title}”', ['title' => $idea->headline(40)]), 'rel' => 'nofollow'], Icon::show('more'));
+    return Html::a(['href' => "/do?about=$idea->id$in", 'class' => 'button plain round small-button', 'data-does' => 'ask', 'aria-label' => t('More for “{title}”', ['title' => $idea->headline(40)]), 'rel' => 'nofollow'], Icon::show('more'));
 };

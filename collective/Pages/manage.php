@@ -1,15 +1,14 @@
 <?php
 namespace Collective;
 
-return ['title' => 'The network at a glance', 'about' => 'Numbers, tasks, and everything about it in one place', 'icon' => 'sliders', 'who' => ['moderator'], 'part' => 'manage', 'level' => 'contents', 'group' => '', 'order' => 1, 'show' => static function (Page $page): Html {
-    $page->isIndexed = false;
+/** What somebody can change: first what they are looking at, then what the network consists of, and what is their own. Everything opens as questions, one after the other. */
+return ['title' => 'Manage', 'ask' => 'What do you want to change?', 'about' => 'Choose what you want to change', 'icon' => 'sliders', 'who' => ['member'], 'pops' => true, 'show' => static function (Page $page): Html {
     if ($page->rest) { throw new Problem(t('This page does not exist.'), '', 404); }
-    $tasks = Network::tasks();
-    $recent = History::of(['for' => Person::current()], 8);
-    return Html::join([
-        Html::ul(['class' => 'numbers'], array_map(static fn ($one) => Html::li(Html::a(['href' => $one[3], 'class' => 'number-tile'], Icon::show($one[4]), Html::b(Text::number($one[1])), Html::span($one[0]), Html::small($one[2] ? t('{n} new this week', ['n' => $one[2]]) : t('nothing new this week'), ['class' => 'muted']))), array_values(Network::numbers()))),
-        $tasks ? Html::section(['class' => 'card'], Html::h2(t('To do')), Html::ul(['class' => 'lines'], array_map(static fn ($task) => Html::li(['class' => 'line'], Icon::show($task[2], ''), Html::a($task[0], ['href' => $task[1], 'class' => $task[3] === 1 ? 'grow title' : 'grow'])), $tasks))) : null,
-        Page::overview($page, 'manage'),
-        $recent ? Html::section(['class' => 'card'], Html::div(['class' => 'row'], Html::h2(t('What has happened'), ['class' => 'grow']), Html::a(t('Everything'), ['href' => '/manage/history', 'class' => 'button small-button'])), History::show($recent, false, true)) : null,
-    ]);
+    $idea = Menu::here($page)?->idea;
+    $deeds = $idea?->id ? Menu::deeds($idea) : null;
+    return Menu::panel($page,
+        $deeds && ! $deeds->isEmpty() ? Html::section(['class' => 'entries'], Html::h3($idea->headline(60), ['class' => 'group-title']), $deeds) : null,
+        Menu::entries(Menu::built($page), t('What this network consists of')),
+        Menu::entries(Menu::own(), Person::current()->title),
+        Menu::entries(Menu::keeps(), t('Looking after the network'), true));
 }];

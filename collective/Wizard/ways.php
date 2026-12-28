@@ -11,11 +11,19 @@ namespace Collective;
  *     Wizard::ways(new Field('title', ['type' => 'line']))  →  null
  *     $html = (string) Wizard::ways(new Field('type', Field::answers()));
  *     [strpos($html, 'value="number"') < strpos($html, '<details'), strpos($html, 'value="emoji"') > strpos($html, '<details')]  →  [true, true]
+ *
+ * The lists that there are can be chosen in the same way, and what has been kept stands first; here there are too many of them.
+ *
+ *     Wizard::ways(new Field('view', ['type' => 'view']))  →  null
  */
 return function (Field $field, mixed $value = null, array $look = [], bool $isInSentence = false, string $now = 'as it is now'): ?Html {
     $type = $field->type();
     if ($type->is('yes')) { $options = ['1' => t('Yes')] + ($field->required ? [] : ['' => t('No')]); $value = $value === null ? null : (string) (int) (bool) $value; $value = $value === '0' ? '' : $value; }
     elseif ($type->is('choice') && ! $type->is('choices') && $type->can('options') && ! $field->grows && ! $field->many) { $options = array_diff_key($field->options(), ['' => 0]); }
+    elseif ($type->is('view')) {
+        $options = $field->options();
+        if ($value) { $options = [$kept = (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) => $field->text($value)] + $options; $value = $kept; }
+    }
     else { return null; }
     // What is rare is folded, unless it is the answer now
     $rare = array_diff_key(array_intersect_key($options, array_flip((array) $field->rare)), is_scalar($value) ? [(string) $value => 0] : []);

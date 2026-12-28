@@ -2,6 +2,33 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 28 December 2026
+
+* **A page is blank until you put something there.** The row at the top with messages, notices and "My page" is gone, and
+  so are the suggestions on the home page, the field for writing, the foot, and the side column. "Go to the contents" and
+  "What do you want to do?" are not needed any more. What stands on a page is what you have built, and visitors see the
+  same.
+* **One menu, in the same place on every page: Add, View, Manage.** Press one of them, and what it holds opens right
+  below it. The page moves down by as much as is needed; no window lies above it any more. What you open from there takes
+  its place, "Back" leads to what was there before, and Escape or the same button puts it away. The keys 1, 2 and 3 open
+  the three from anywhere, Alt and F9 lead to the menu and back.
+* **"Customize" is gone.** "Manage" begins with what you are looking at, then comes what your network consists of: the
+  network itself, the profiles, your formats, your pages and lists. Then what is your own. Everything for looking after
+  the network is folded.
+* **"View" holds what has been built, and nothing else.** People, search and everything ready-made are out of it. How the
+  list on the page is shown stands there as well, and no longer above every list.
+* **"Post" and "Space" are gone, too.** Spaces are a format like any other now, and a new network has neither. The update
+  itself takes every ready-made format away of which nobody but you can see anything. What you have made with one of them
+  stays yours; "What I have done", under Manage, brings it back.
+* **Visitors can get an account, and nothing else.** Whatever they are to do before that, you decide for each format:
+  "What can visitors begin before they have an account?" Add one, comment, react, vote, or only look.
+* **Pages and lists are built like a post.** Press "Add", write a name, choose "Save as", then "Page" or "List". A list
+  asks what it shows, a page what stands on it. Both are drafts until you publish them. "Show it first", under Manage,
+  makes one of them the first page, for everybody or only for you.
+* **Whoever has joined stands on your first page at once.** Only if you want to know something for the profile, that is
+  asked before.
+* If nothing is chosen, a sentence says so in words now: "Before they have an account, visitors can only look."
+
 ## 27 December 2026
 
 * **You build the questions one by one.** Open a format under "Customize": below its sentences stands a numbered list of

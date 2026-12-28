@@ -1,5 +1,5 @@
 <?php
-return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $signs): float => $signs['isName'] ? .35 : 0, 'also' => ['group', 'community', 'circle', 'club', 'room'], 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'class' => 'Space', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'named' => true, 'sort' => 'popular', 'talk' => false, 'reacts' => false, 'schema' => 'Organization', 'activity' => 'Group', 'who' => ['fill' => ['author', 'insider', 'guide', 'moderator']],
+return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $signs): float => $signs['isName'] ? .35 : 0, 'also' => ['group', 'community', 'circle', 'club', 'room'], 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'class' => 'Space', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'isFormat' => true, 'named' => true, 'sort' => 'popular', 'talk' => false, 'reacts' => false, 'schema' => 'Organization', 'activity' => 'Group', 'who' => ['fill' => ['author', 'insider', 'guide', 'moderator']],
     'shows' => ['attached' => ['display' => 'tiles', 'size' => 4, 'sort' => 'active', 'all' => 'shelf']],
     'starts' => ['members' => 1, 'contents' => 'everyone', 'joining' => 'open', 'offers' => ['post', 'photo', 'event', 'topic']],
     'fields' => [

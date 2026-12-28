@@ -269,9 +269,9 @@ idea leaves it out: two people can do something at the same moment, and nobody w
 
 Whatever asks for something is a `Wizard`: one question, one answer, "Next". Each answer is kept before the next question
 comes, without an answer there is no next question, and "Previous" goes back. Nobody writes one: everything that has
-fields is asked like this by `Action::form()`, on a page, in a dialog and in the conversation, with and without scripts,
-for visitors as well. There is one form on a page, with one question. `test/listen.php` fails when a page asks two
-things at once; only the field below every page and the search are always there.
+fields is asked like this by `Action::form()`, on a page and in the menu, with and without scripts, for visitors as well.
+There is one form on a page, with one question. `test/listen.php` fails when a page asks two things at once; what asks
+something sets `Wizard::$isAsking`, and then nothing else on the page does.
 
 `steps()` says what is asked: what is needed, what says `isAsked`, and what follows from it. Everything else that can be
 said is offered at the end, where every value is a link to its question (`sum()`, `values()`, `told()`).
@@ -336,25 +336,40 @@ A word in `Renewals` is something that networks have to catch up on when a new v
 and stands in the history as a step that can be taken back. `Renewals/blank.php` has taken away everything ready-made
 that nobody has used. A network that begins with this version has nothing to catch up on.
 
-## The conversation
+## The menu, and the blank page
 
-`Page/frame.php` puts every page into the conversation, for members and visitors alike: above it only the name, messages
-and notices, below it `Talk::dock()` with the field and the four buttons. A page does nothing for it. The buttons open
-the pages `view`, `add`, `mine` and `customize`, each of which is a question with its answers (`Talk::tiles()`); the fact
-`pops` says that such a page can also be a dialog (`?part=1`), and `Talk::pop()` gives it a heading there. While a page
-asks something, the field below it is away: then there is one thing to do.
+`Page/frame.php` puts two things on every page: the menu, and what somebody has built. **The menu** holds the functions
+of the program, `Menu::bar()` with the ways `add`, `view` and `manage` (`Menu::ways()`); **a page** holds nothing that
+nobody has asked for. The three ways are pages like any other, with the fact `pops`: opened with scripts, they come
+without a frame (`?part=1`, `$page->frame = 'bare'`) and stand in the panel right below the menu (`Scripts/panel.js`),
+which moves the page down and covers nothing; without scripts, they are pages. Every link with `data-does="ask"` opens
+in the same place, one step deeper, and "Back" leads out again. `Menu::panel()` gives such a page its question as the
+heading, `Menu::entries()` makes the lines of it.
 
-"Customize" is made from the fact `level` of pages and settings: `system`, `roles`, `person`, `actions`,
-`interactions`, `views`; `contents` stands under "Manage".
+`?of=` tells the menu which page it was opened on; `Menu::here($page)` returns that page. "Add" offers its format first,
+and puts something into the space or album that is open. "View" says how its list is shown (`View::line()`) and what
+belongs to it (`$page->views`, `$page->trail`, `$page->beside`: a page only fills these in, it never shows them).
+"Manage" begins with what can be done with its idea (`Menu::deeds()`), then comes what the network consists of
+(`Menu::built()`), what is one's own (`Menu::own()`) and what looks after the network (`Menu::keeps()`). A new page of
+the program gets an entry in one of these, or none.
+
+**What visitors can begin** is decided by each format: `guests` in `Kinds/kind/about.php` lists the actions, the fact
+`begins` of an action says how that is called, and `Action::begins()` answers for one action and one idea. Without it,
+visitors have an account to get and nothing else, and the menu shows them only what there is to do.
+
+**What comes first:** `Home::first($person)` is a page or list of one's own (`$person->starts`), or else the one of the
+network (the setting `start`), or null; then the first page is blank (`Home::blank()`), and visitors are asked who they
+are (`Home::guest()`). `Actions/start_with` sets both. `View::places()` lists what there is to see, for "View" and for
+the map of the site; `View::built()` makes the list out of an idea of the kind `view`.
 
 A new network has no formats (`Kind::blank()` in `Network/found.php`). `Kind::library()` is the shelf with those that
 came with the program and are not in use, `Kind::take()` takes one from there if somebody may. Never list formats from
-`Kinds::all()`; ask `Kind::used()`, which can be empty.
+`Kinds::all()`; ask `Kind::offered()`, which can be empty.
 
-Above a list stands one line (`View::line()`): how it is shown, its order, only some of them, several at once. Each word
+How a list is shown is one line (`View::line()`): the display, its order, only some of them, several at once. Each word
 is a value that leads to its question (`set_view`, `only`, `several`). `View::at()` makes a list again from its address.
 `View::usual()` returns how somebody wants to see a list, or else what the network has chosen; it counts when an address
-says nothing else. What somebody sees first is `$person->starts`, shortcuts are `$person->shortcuts`.
+says nothing else.
 
 `Talk` answers what somebody writes, `Actions/build` does what they choose. Nothing in it is written for a kind:
 `Talk::signs()` sees what can be seen in a text without understanding it (a question, a name, a list, an address, a
@@ -363,7 +378,8 @@ one line. `Talk::looks()` finds lists and pages, `Talk::found()` settings, `Talk
 name, `Template::meant()` templates.
 
 What is chosen is a draft from the first moment (`Talk::begin()`). `Talk::missing()` names the questions that are still
-needed, `Talk::step()` asks the next one, or shows everything that has been said. `/say` only
+needed, `Talk::step()` asks the next one, or shows everything that has been said. `/say` is the conversation with the
+whole network; no page leads to it any more, and it waits to become a part that can be placed (67 in the plan). It only
 answers and changes nothing; so each answer has an address, and everything works without scripts. A draft may be
 unfinished; `Actions/release/fits.php` says what is missing before others see it.
 

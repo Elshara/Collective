@@ -28,9 +28,8 @@ return function (string $words, int $most = 5): array {
     if ($kept = Template::meant($words)) { $offers[] = ['title' => $kept[0]['title'], 'icon' => $kept[0]['icon'], 'says' => t('begin with this template: {kind}', ['kind' => $kept[0]['kind']->called('One')]), 'sends' => ['template' => $kept[0]['name'], 'words' => $kept[1]]]; }
     if ($meant = Talk::meant($words)) { $offers[] = ['title' => $meant['kind']->called('One'), 'icon' => $meant['kind']->icon, 'says' => $meant['words'] === '' ? '' : $says($meant['kind'], Talk::signs($meant['words'])), 'sends' => ['kind' => $meant['kind']->name, 'words' => $meant['words']]]; }
     $rated = [];
-    // Only what this network has. What is ready-made somebody can ask for by its name
-    $used = Kind::used();
-    foreach ($used + ($used ? ['space' => Kinds::get('space')] : []) as $name => $kind) {
+    // Only what this network has; what is ready-made somebody can ask for by its name
+    foreach (Kind::offered() as $name => $kind) {
         $rate = $kind->can('heard') ? (float) $kind->heard($signs) : 0.0;
         if ($rate >= .25 && $name !== ($meant['kind']->name ?? '') && $person->may('publish', $name)) { $rated[$name] = $rate; }
     }

@@ -36,7 +36,7 @@ final class Hand {
         // Answers that are only to be pressed
         if ($ways = array_map('strval', array_keys($visitor->ways()))) {
             $name = (string) $page->query('.//button[contains(@class, "way")]/@name', $form)->item(0)->nodeValue;
-            $sent[$name] = (string) ($choices[$name] ?? $this->knows[$name] ?? $ways[1] ?? $ways[0]);
+            $sent[$name] = (string) ($choices[$name] ?? $this->knows[$name] ?? (($ways[1] ?? '') === '' ? $ways[0] : $ways[1]));
         }
         foreach ($page->query('.//input | .//select | .//textarea', $form) as $entry) {
             $name = $entry->getAttribute('name');
@@ -190,7 +190,7 @@ if ($part !== 'actions' && (! $wanted || in_array('own', $wanted, true))) try {
     }
     $olivia->walk(static function (string $step) use ($olivia, $hand, $rows): ?array {
         // With scripts, there can be as many rows as somebody wants
-        if ($step === 'fields') { return array_filter($olivia->data('_step'), static fn ($name) => $name[0] === '_' || $name === 'walk', ARRAY_FILTER_USE_KEY) + $rows; }
+        if ($step === 'fields') { return array_filter($olivia->data('_step'), static fn ($name) => $name[0] === '_' || in_array($name, ['walk', 'about'], true), ARRAY_FILTER_USE_KEY) + $rows; }
         return in_array($step, ['title', 'plural', 'name'], true) ? $hand->fill($olivia, $olivia->question()) : null;
     });
     $checks++;

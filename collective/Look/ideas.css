@@ -9,7 +9,7 @@
 .by .muted { font-size: .875rem; } .by .muted a { color: inherit; } .by .menu, .by > .buttons { margin: 0; margin-inline-start: auto; }
 .by .icon-verified { color: var(--main); inline-size: 1em; block-size: 1em; }
 
-.idea { background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: 1.1rem 1.25rem .5rem; box-shadow: var(--shade); scroll-margin-top: 5rem; }
+.idea { background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: 1.1rem 1.25rem .5rem; box-shadow: var(--shade); }
 .idea + .idea { margin-block-start: var(--gap); }
 .idea > :is(h1, h2, h3, h4, h5, h6) { margin-block-end: .4rem; } .idea > :is(h1, h2, h3, h4, h5, h6) a { color: var(--ink); text-decoration: none; } .idea > :is(h1, h2, h3, h4, h5, h6) a:hover { text-decoration: underline; }
 .idea .note { display: flex; gap: .5rem; align-items: center; font-size: .875rem; color: var(--soft); margin-block-end: .6rem; }
@@ -30,7 +30,7 @@ kbd { background: var(--sunken); padding: .1em .35em; border-radius: .3em; font-
 .emoji-choice { display: flex; gap: .15rem; } .menu-list .emoji-choice button { inline-size: 2.7rem; justify-content: center; font-size: 1.4rem; padding: 0; }
 
 .talk { list-style: none; margin: 0; padding: 0; } .talk .talk { padding-inline-start: 2.6rem; }
-.comment { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; padding-block: .55rem; scroll-margin-top: 5rem; } .comment > .avatar { inline-size: 2.1rem; block-size: 2.1rem; font-size: .85rem; }
+.comment { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; padding-block: .55rem; } .comment > .avatar { inline-size: 2.1rem; block-size: 2.1rem; font-size: .85rem; }
 .comment-body { background: var(--sunken); border-radius: var(--round); padding: .6rem .9rem; justify-self: start; max-inline-size: 100%; } .comment-body .prose { margin: 0; } .comment-body .prose p { margin-block-end: .4em; }
 .comment .doings { grid-column: 2; border: 0; margin: 0 0 0 -.3rem; padding: 0; } .comment .doings :is(button, .button) { min-block-size: 2rem; padding: .1rem .55rem; font-size: .84rem; } .comment.is-new .comment-body { outline: 2px solid var(--main); }
 

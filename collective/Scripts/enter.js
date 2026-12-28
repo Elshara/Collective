@@ -1,0 +1,19 @@
+// Puts contents into a box that somebody has opened, and lets them begin there: the box is named after its heading, and the keyboard goes to the first
+// field. Without a field, or if it is wanted so, the heading is read first.
+//
+//     enter(dialog, inside, '<h2>Share</h2>…')    enter(panel, inside, nodes, { isHeadingFirst: true })
+import wake from './wake.js';
+
+export default function enter(box, inside, contents, { title = '', before = null, isHeadingFirst = false } = {}) {
+  if (typeof contents === 'string') inside.innerHTML = contents; else inside.replaceChildren(...[contents].flat());
+  before?.(inside);
+  const heading = inside.querySelector('h1, h2');
+  if (heading) heading.id ||= `${box.id || 'dialog'}-title`;
+  box.removeAttribute(heading ? 'aria-label' : 'aria-labelledby');
+  box.setAttribute(heading ? 'aria-labelledby' : 'aria-label', heading?.id ?? title);
+  wake(inside);
+  const first = (isHeadingFirst ? null : inside.querySelector('[autofocus], .field :is(input:not([type=hidden], [hidden]), textarea, select), button.main-button')) ?? heading;
+  if (first === heading && heading) heading.tabIndex = -1;
+  inside.scrollTop = 0;
+  first?.focus({ preventScroll: true });
+}

@@ -24,7 +24,7 @@ return function (Wizard $wizard, array $fields, array $values): Html {
         $wizard->action->can('below') ? $wizard->action->below($wizard->ideas, $wizard->sent + $wizard->given) : null,
         $more, $wizard->action->can('besides') ? $wizard->action->besides($wizard->ideas, $wizard->sent + $wizard->given) : null,
         ! $finish && $previous ? Html::div(['class' => 'buttons'], $previous) : null,
-        $finish && ! empty($finish['besides']) ? Talk::besides($finish['besides']) : null,
+        $finish && ! empty($finish['besides']) ? Menu::besides($finish['besides']) : null,
         $wizard->look['more'] ?? null,
     ]);
 };

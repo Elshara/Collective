@@ -15,10 +15,10 @@ return function (): array {
         return [(int) ($row['number'] ?? 0), (int) ($row['latest'] ?? 0)];
     };
     $kinds = array_keys(array_filter(Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true)));
-    return [
+    return array_filter([
         'people' => [Kinds::get('person')->called('Many'), ...$count("kind = 'person' AND origin = ''"), '/manage/people', 'users'],
         'content' => [t('Posts'), ...$count('kind IN (' . Db::marks($kinds) . ')', $kinds), '/manage/content', 'files'],
         'comments' => [Kinds::get('comment')->called('Many'), ...$count("kind = 'comment'"), '/manage/content?kinds=comment', 'message-circle'],
-        'spaces' => [Kinds::get('space')->called('Many'), ...$count("kind = 'space'"), '/manage/spaces', 'layout-grid'],
-    ];
+        'spaces' => Kind::isOn(Kinds::get('space')) ? [Kinds::get('space')->called('Many'), ...$count("kind = 'space'"), '/manage/spaces', 'layout-grid'] : null,
+    ]);
 };

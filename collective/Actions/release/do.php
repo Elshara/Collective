@@ -15,5 +15,5 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $idea->save();
     $idea->mentions();
     if ($idea->state === 'waiting') { $outcome->message = t('Thank you. It appears as soon as somebody has looked at it.'); }
-    $outcome->go = $idea->url();
+    $outcome->go = $idea->state === 'public' && $idea->word()->can('goes') ? $idea->word()->goes($idea) : $idea->url();
 };

@@ -44,15 +44,17 @@ There are two editions in this repository:
   built the same way
 * **One question at a time:** everything works like a setup wizard, from joining to the last setting. An answer is kept
   before the next question comes, "Previous" goes back, and at the end every value can still be changed
-* **Every page in one conversation:** no menus, but one field and four buttons, View, Add, Manage and Customize
-* **A conversation as the front door:** one field on the home page. You write, the network offers what can be made of
-  it, and it grows part by part; whatever has been built can be kept as a template and begun again by its name
+* **A page holds what somebody has put there, and nothing else.** Everything that can be done is in one menu, in the same
+  place on every page: Add, View, Manage. What it holds follows what you are looking at, and opens there, not in a window
+* **Pages and lists built like a post:** write something, save it as what it shall be, and make it the first page, for
+  everybody or only for yourself; whatever has been built can be kept as a template and begun again
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
   that asks what is missing
 * "Undo" after everything: a post, a comment, an order moved by hand, a hundred ideas changed at once; and "Do it again"
 * Permissions for each action, role and kind of content, for the network and for each space
 * Sentences with blanks that others fill in, and that bring together those who say the same, or something different
-* Visitors begin at once, with an answer, a comment or a vote, and join on the way
+* Visitors can get an account; what else they can begin before that, an answer, a comment or a vote, you decide for each
+  format
 * Search, suggestions, trends, notices here, by e-mail and on phones, installable as an app
 * Sitemap, structured data, feeds in every format, embedding, sharing with about 25 other networks
 * Bringing ideas in from about 25 other networks and programs, with a look at what was found before anything happens
@@ -60,8 +62,10 @@ There are two editions in this repository:
 
 ### Now
 
-* What a button does, built like the questions of a format: on what, for whom, what it asks and what it changes
-* An assistant in the row at the top, and connections to other places, made by filling in blanks
+* Who can see it: everything that is built is a draft until that has been answered, and visitors see what has been opened
+  for them, piece by piece
+* Parts on a page, such as a text, a list or a button, and what a button does, value by value
+* Toolbars, home pages of one's own, and the menu on anything one points at
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form
 

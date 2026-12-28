@@ -10,11 +10,16 @@ namespace Collective;
  *     [$kind->plural, $kind->display, $kind->address, $kind->is('event'), $kind->talk, $kind->reacts]  →  ['Tastings', 'gallery', 'tastings', true, true, false]
  *     array_values(array_intersect(['title', 'time', 'text', 'web'], array_keys(Field::asked('tasting'))))  →  ['title', 'time', 'text', 'web']
  *     array_keys(array_filter(Field::asked('tasting'), static fn ($field) => $field->isAsked))  →  ['text', 'price', 'web']
- *     $draft = Idea::get((int) substr(strstr($outcome->go, 'draft='), 6));
+ *     $draft = Idea::get((int) substr(strstr($outcome->go, 'about='), 6));
  *     [$draft->kind, $draft->title, $draft->state]  →  ['tasting', 'Wine from the south', 'draft']
  *     $made = Idea::make('tasting', ['title' => 'Tea', 'time' => ['from' => time() + 9000]], ada()); $made->save();
  *     Action::fits(Actions::get('attend'), $made, ben())  →  true
  *     [$make([])->problems, $make(['title' => 'Other'], ben())->isGood()]  →  [['title' => 'This name is taken already.'], false]
+ *
+ * What visitors can begin before they have an account is chosen; by itself, they look.
+ *
+ *     $guest = Person::guest(); $begins = static fn () => Action::begins(Actions::get('publish'), 'tasting', $guest);
+ *     [$begins(), Action::run('shape', null, ['kind' => 'tasting', 'guests' => ['publish', 'attend']], olivia())->isGood(), $begins(), Kinds::get('tasting')->guests]  →  [false, true, true, ['publish', 'attend']]
  *
  * The same sentences change it afterwards, one value at a time, and everything that came with the program, profiles as well.
  *
@@ -100,6 +105,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $idea->reacts = in_array('reacts', $does, true);
         $idea->who = ['publish' => [(string) $values['who']]] + (array) ($kind->who ?? []);
     }
+    if (isset($values['guests'])) { $idea->guests = array_values((array) $values['guests']); }
     // What is rare is kept only if it is different now
     foreach ($isNew ? [] : ['plural', 'icon', 'address', 'schema'] as $name) {
         $is = $name === 'plural' ? t((string) $kind->plural) : (string) $kind->$name;
@@ -110,6 +116,6 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     if (! $isNew) { $outcome->go = "/do/shape?kind=$kind->name"; $outcome->message = t('Kept.'); return $idea; }
     $draft = Talk::begin(Kinds::get($idea->name), trim((string) ($values['words'] ?? '')), null, null, array_filter(explode(',', (string) ($values['sent'] ?? ''))));
     $outcome->message = t('“{name}” is there. You are making the first one.', ['name' => $title]);
-    $outcome->go = "/say?draft=$draft->id";
+    $outcome->go = "/do/edit?about=$draft->id";
     return $idea;
 };

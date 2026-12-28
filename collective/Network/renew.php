@@ -6,14 +6,14 @@ namespace Collective;
  *
  *     $owner = olivia(); Setting::set('owner', $owner->name); \Collective_Settings::set('code.renewed', null);
  *     $page = make('page', ['name' => 'guidelines', 'title' => 'How we treat each other'], $owner);
- *     [isset(Kind::used()['poll']), Network::renew(), isset(Kind::used()['poll']), Idea::get($page->id)->state]  →  [true, ['blank'], false, 'deleted']
+ *     [isset(Kind::used()['poll']), Network::renew(), isset(Kind::used()['poll']), Idea::get($page->id)->state]  →  [true, ['bare', 'blank'], false, 'deleted']
  *     Network::renew()  →  []
  *
  * What somebody has made or changed stays as it is.
  *
  *     \Collective_Settings::set('code.renewed', null); Setting::set('kinds', null);
  *     make('poll', [], ada()); $page = make('page', ['name' => 'about', 'title' => 'About us', 'edited' => time()], $owner);
- *     [Network::renew(), isset(Kind::used()['poll']), Idea::get($page->id)->state]  →  [['blank'], true, 'public']
+ *     [Network::renew(), isset(Kind::used()['poll']), Idea::get($page->id)->state]  →  [['bare', 'blank'], true, 'public']
  */
 return function (): array {
     $done = array_filter(explode(',', (string) \Collective_Settings::get('code.renewed')));

@@ -2,16 +2,19 @@
 namespace Collective;
 
 /**
- * Shows the conversation about an idea. One's own answer is written in the line at the bottom of the page; visitors have a button for it.
+ * Shows the conversation about an idea, with a field for one's own answer below it. Visitors are asked to sign in, or have a button for it if
+ * the format lets them begin. So has everybody where the page asks something else already: one question at a time.
  *
  *     $post = make('post'); make('comment', ['parent' => $post->id, 'text' => '<p>First</p>'], ben());
  *     $html = (string) Idea::talk($post->recount());
- *     [str_contains($html, '1 comment'), str_contains($html, '<p>First</p>'), str_contains($html, 'href="/do/reply?about=' . $post->id . '"')]  →  [true, true, true]
+ *     [str_contains($html, '1 comment'), str_contains($html, '<p>First</p>'), str_contains($html, '/sign-in?go='), str_contains($html, '/do/reply')]  →  [true, true, true, false]
+ *     welcomes('post', 'reply');
+ *     str_contains(Idea::talk($post), 'href="/do/reply?about=' . $post->id . '"')  →  true
  *     str_contains(Idea::talk(make('question', ['title' => 'Why?'], ada())), 'Answers')  →  true
  *     Setting::set('joining', 'nobody');
  *     str_contains(Idea::talk($post), '/do/reply')  →  false
- *     Person::current(ada());
- *     str_contains(Talk::field(Page::find($post->url())), 'action="/do/reply"')  →  true
+ *     Person::current(ben());
+ *     str_contains(Idea::talk($post), 'action="/do/reply"')  →  true
  */
 return function (Idea $idea): Html {
     $person = Person::current();
@@ -24,6 +27,6 @@ return function (Idea $idea): Html {
         Html::div(['class' => 'row'], Html::h2(Actions::get('reply')->called($idea->replies ? 'count' : 'Many', ['n' => $idea->replies], $idea), ['id' => 'talk-title', 'class' => 'grow']),
             $idea->replies > 2 ? array_map(static fn ($id, $title) => Html::a($title, ['href' => $idea->url() . "?talk=$id#talk", 'class' => 'small', 'aria-current' => $id === $sort ? 'true' : null, 'rel' => 'nofollow']), ['oldest', 'newest', 'best'], [t('In order'), t('Newest first'), t('Best first')]) : null),
         Html::div(['id' => "talk-$idea->id", 'data-talk' => $idea->id], $view->contents()),
-        $mayAnswer ? ($person->id ? null : Html::p(Html::a(Actions::get('reply')->called('Do', [], $idea), ['href' => "/do/reply?about=$idea->id", 'class' => 'button main-button', 'data-does' => 'ask', 'rel' => 'nofollow'])))
+        $mayAnswer ? ($person->id && ! Wizard::$isAsking ? Talk::field('reply', $idea) : Html::p(Html::a(Actions::get('reply')->called('Do', [], $idea), ['href' => "/do/reply?about=$idea->id", 'class' => 'button main-button', 'data-does' => 'ask', 'rel' => 'nofollow'])))
             : ($idea->locked ? Html::p(['class' => 'muted'], Icon::show('lock'), ' ', t('This conversation is closed.')) : ($person->id ? Html::p(t('You cannot comment here.'), ['class' => 'muted']) : Html::p(Html::a(t('Sign in to join the conversation'), ['href' => '/sign-in?go=' . rawurlencode($idea->url() . '#talk'), 'class' => 'button'])))));
 };

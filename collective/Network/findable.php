@@ -9,5 +9,5 @@ namespace Collective;
 return function (): array {
     $guest = Person::guest();
     $kinds = array_keys(array_filter(Kind::used(), static fn ($kind) => $kind->group === 'content'));
-    return array_values(array_filter(array_unique([...$kinds, 'space', 'page', 'person', 'tag']), static fn ($kind) => $guest->may('see', $kind)));
+    return array_values(array_filter(array_unique([...$kinds, ...(Kind::isOn(Kinds::get('space')) ? ['space'] : []), 'page', 'person', 'tag']), static fn ($kind) => $guest->may('see', $kind)));
 };

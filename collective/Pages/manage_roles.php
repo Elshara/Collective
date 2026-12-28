@@ -1,9 +1,9 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Roles', 'about' => 'Groups of people with the same permissions', 'icon' => 'award', 'who' => ['administrator'], 'part' => 'manage', 'level' => 'roles', 'group' => 'People', 'order' => 21, 'show' => static function (Page $page): Html {
+return ['title' => 'Roles', 'about' => 'Groups of people with the same permissions', 'icon' => 'award', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'People', 'order' => 21, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
-    $page->trail = ['/manage' => t('The network')];
+    $page->trail = ['/manage/overview' => t('The network')];
     $page->buttons = [Html::a(['href' => '/do/publish?kind=role', 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New role'))];
     $count = static fn (string $name) => match ($name) {
         'visitor' => null, 'member' => (int) Db::value('SELECT COUNT(*) FROM {idea} WHERE kind = \'person\' AND origin = \'\' AND state = \'public\''),

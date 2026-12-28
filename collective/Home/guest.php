@@ -2,24 +2,19 @@
 namespace Collective;
 
 /**
- * What visitors see first: what the network is, the first question of joining it (or of signing in, if nobody can join by themselves),
- * and what has been made here, just as members see it.
+ * What visitors see first, where no page has been built for them: what the network is, and the first question of joining it, or of signing in if
+ * nobody can join by themselves. Below it stands the list that the network shows first, if there is one.
  *
  *     make('photo', ['title' => 'Our garden']);
  *     $html = (string) Home::guest(Page::find('/'));
- *     [substr_count($html, '<form'), str_contains($html, 'name="_step" value="title"'), str_contains($html, 'Our garden')]  →  [1, true, true]
+ *     [substr_count($html, '<form'), str_contains($html, 'name="_step" value="title"'), str_contains($html, 'Our garden')]  →  [1, true, false]
+ *     Setting::set('start', '/photos');
+ *     str_contains(Home::guest(Page::find('/')), 'Our garden')  →  true
  *     Setting::set('joining', 'invited');
  *     str_contains(Home::guest(Page::find('/')), 'action="/do/sign_in"')  →  true
  */
-return function (Page $page): Html {
-    $start = (string) Setting::get('start');
-    $chosen = $start === '' ? null : View::at($start);
-    // What the owner has chosen as the beginning, or whatever goes on here
-    $view = $chosen ? new View(['bar' => false, 'heading' => true, 'size' => min(15, $chosen->size())] + $chosen->facts, $chosen->chosen + ['page' => $page->query['page'] ?? 1], '/')
-        : new View(['title' => t('What people here are doing'), 'heading' => true, 'sort' => 'trending', 'display' => 'feed', 'loose' => true, 'where' => [['fills', 'empty']], 'size' => 15, 'bar' => false], ['page' => $page->query['page'] ?? 1], '/');
-    $isFirst = $view->page === 1;
-    return Html::join([
-        $isFirst ? [Home::door(), Account::door()] : null,
-        $view->find->ids(1) ? $view->show() : null,
-    ]);
+return function (Page $page, ?View $first = null): Html {
+    $first ??= ($view = Home::first(Person::guest())) instanceof View ? $view : null;
+    $view = $first ? new View(['bar' => false, 'heading' => true, 'size' => min(15, $first->size())] + $first->facts, $first->chosen + ['page' => $page->query['page'] ?? 1], '/') : null;
+    return Html::join([! $view || $view->page === 1 ? [Home::door(), Account::door()] : null, $view && $view->find->ids(1) ? $view->show() : null]);
 };

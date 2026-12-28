@@ -46,7 +46,7 @@ return function (array $words = [], ?Person $person = null): string {
     if ($topic === 'lists') {
         $rows = [];
         foreach (Kind::used() as $kind) { $rows[] = [$kind->address, $kind->called('Section')]; }
-        foreach (['space', 'person', 'tag'] as $name) { $rows[] = [Kinds::get($name)->address, Kinds::get($name)->called('Section')]; }
+        foreach ([...(Kind::isOn(Kinds::get('space')) ? ['space'] : []), 'person', 'tag'] as $name) { $rows[] = [Kinds::get($name)->address, Kinds::get($name)->called('Section')]; }
         foreach (['discover', 'search', 'me', 'notices', 'manage'] as $name) { $rows[] = [$name, t((string) Pages::get($name)->title)]; }
         return t('Lists and pages') . "\n" . $table($rows) . "\n\n" . t('Any other page can be opened with its address, such as {address}.', ['address' => '/manage/system']) . ' ' . t('“help photos” says how a list can be filtered and sorted.');
     }

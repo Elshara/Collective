@@ -11,6 +11,7 @@ namespace Collective;
  *     [str_contains($html, 'action="/do/sign_in"'), str_contains($html, 'href="/sign-up?go=%2Fphotos"')]  →  [true, true]
  */
 return function (string $way = '', array $values = []): Html {
+    if ($page = Page::current()) { $page->isDoor = true; }
     $canJoin = in_array(Setting::get('joining'), ['everyone', 'ask'], true) || ! empty($values['invitation']);
     $way = $way ?: ($canJoin ? 'sign_up' : 'sign_in');
     $go = (string) ($values['go'] ?? '');

@@ -16,7 +16,7 @@ return static function (Person $person): array {
     // What is made for something comes along where that can be there: a step with projects, a lesson with courses
     foreach (Kinds::all() as $name => $kind) { if (array_intersect_key(array_flip((array) $kind->places), $kinds) && $person->may('publish', Idea::make($name, [], $person))) { $kinds[$name] = $kind->called('Many'); } }
     $kinds['comment'] = Kinds::get('comment')->called('Many');
-    if ($person->may('publish', Idea::make('space', [], $person))) { $kinds['space'] = t('Spaces'); }
+    if (Kind::isOn(Kinds::get('space')) && $person->may('publish', Idea::make('space', [], $person))) { $kinds['space'] = t('Spaces'); }
     $kinds['profile'] = t('Take it over, where mine is empty');
     if (in_array('administrator', $person->rank(), true)) {
         $kinds['person'] = t('Members');

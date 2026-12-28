@@ -8,7 +8,8 @@ return ['title' => 'Discover', 'about' => 'People, spaces and ideas worth knowin
     return isset($views[$tab]) ? new View($views[$tab] + ['title' => t('Discover'), 'display' => 'cards', 'size' => 24], array_diff_key($page->query, ['tab' => 0]), '/discover' . ($tab === '' ? '' : "?tab=$tab")) : null;
 }, 'show' => static function (Page $page): Html {
     $person = Person::current();
-    $page->tabs = ['/discover' => [t('Trending'), 'flame'], '/discover?tab=recommended' => [t('Recommended'), 'star'], '/discover?tab=people' => [t('People'), 'user', null, t('People worth knowing')], '/discover?tab=spaces' => [t('Spaces'), 'users', null, t('Spaces worth knowing')], '/discover?tab=tags' => [t('Tags'), 'hash', null, t('Tags that many use')], '/discover?tab=quiet' => [t('Waiting for an answer'), 'ear']];
+    $page->views = ['/discover' => [t('Trending'), 'flame'], '/discover?tab=recommended' => [t('Recommended'), 'star'], '/discover?tab=people' => [t('People'), 'user', null, t('People worth knowing')], '/discover?tab=spaces' => [t('Spaces'), 'users', null, t('Spaces worth knowing')], '/discover?tab=tags' => [t('Tags'), 'hash', null, t('Tags that many use')], '/discover?tab=quiet' => [t('Waiting for an answer'), 'ear']];
+    if (! Kind::isOn(Kinds::get('space'))) { unset($page->views['/discover?tab=spaces']); }
     $tab = is_string($page->query['tab'] ?? null) ? $page->query['tab'] : '';
     $chosen = array_diff_key($page->query, ['tab' => 0]);
     $path = '/discover' . ($tab === '' ? '' : "?tab=$tab");

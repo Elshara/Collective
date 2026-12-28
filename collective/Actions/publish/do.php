@@ -21,7 +21,7 @@ namespace Collective;
 return function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
     $kind = Kinds::get((string) ($values['kind'] ?? 'post'));
     // What this network does not have can only be posted by those who may take it from the shelf
-    if (in_array($kind->group, ['content', 'moment'], true) && ! Kind::isOn($kind) && ! Kind::take($kind, $person)) { throw new Problem(t('There is no such kind of content.'), '', 403); }
+    if (Kind::isFormat($kind) && ! Kind::isOn($kind) && ! Kind::take($kind, $person)) { throw new Problem(t('There is no such kind of content.'), '', 403); }
     $idea = Idea::make($kind->name, [], $person);
     $state = (string) ($values['state'] ?? 'public');
     $when = (int) ($values['published'] ?? 0);
