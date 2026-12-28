@@ -38,7 +38,7 @@ Person::current(olivia());
 Action::run('shape_network', null, ['_form' => '1', 'name' => 'Seeds', 'theme' => 'moss', 'language' => 'en', 'description' => 'people who swap seeds', 'privacy' => 'everyone', 'joining' => 'everyone'], olivia())->isGood()  →  true
 [str_contains(visit('/add', olivia())[1], 'name="own"'), str_contains(visit('/add', ada())[1], '<form')]  →  [true, false]
 Person::current(olivia());
-$outcome = Action::run('shape', null, ['_form' => '1', 'title' => 'Swap', 'parts' => ['text', 'new_picture', 'new_spot'], 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'does' => ['talk'], 'who' => 'member', 'text' => 'giving seeds away', 'words' => 'Ten bags of borage'], olivia());
+$outcome = Action::run('shape', null, ['_form' => '1', 'title' => 'Swap', 'parts' => ['text', 'new_picture', 'new_spot'], 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'does' => ['talk'], 'who' => 'member', 'sees' => 'each', 'text' => 'giving seeds away', 'words' => 'Ten bags of borage'], olivia());
 array_keys(Kind::used())  →  ['swap']
 $draft = Idea::get((int) substr(strstr((string) $outcome->go, 'about='), 6));
 [$draft?->kind, $draft?->title, Action::run('release', $draft, [], olivia())->isGood(), Idea::get((int) $draft?->id)?->state]  →  ['swap', 'Ten bags of borage', true, 'public']

@@ -139,7 +139,11 @@ require __DIR__ . '/makers.php';
 require __DIR__ . '/world.php';
 Collective_Request::prepare();
 Collective_Config::save(['mail' => ['transport' => 'log', 'per_hour' => 10000]]);
+// Everyone can see the examples. Whatever is made after them says for itself who can see it, as in a network that has just begun
+Collective\Setting::set('privacy', 'everyone');
 $world = Collective\world();
+Collective\Setting::set('privacy', null);
+$world['draft']->set(['audience' => 'everyone'])->save();
 Collective\Setting::set('kinds', array_map(static fn () => true, array_filter(Collective\Kinds::all(), static fn ($kind) => in_array($kind->group, ['content', 'moment'], true))));
 Collective\Setting::set('joining', 'everyone');
 $place->isSteady = true;

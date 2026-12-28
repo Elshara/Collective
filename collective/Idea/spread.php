@@ -24,6 +24,7 @@ return function (Idea $idea): int {
     $columns = 'id, kind, person, place, parent, root, around, gate, circle, audience, state';
     $level = [$idea->id => $idea->row()];
     $count = 0;
+    $touched = []; // more or fewer people see them now
     // A space that shows less than before: that concerns everything for which somebody has chosen more, however deep it is
     if ($idea instanceof Space) { $count += Space::narrow($idea); }
     for ($depth = 0; $level && $depth < 50; $depth++) {
@@ -45,6 +46,7 @@ return function (Idea $idea): int {
         foreach ($alike as $changed => $ids) {
             $changed = json_decode($changed, true);
             foreach (array_chunk($ids, 500) as $part) { Db::exec('UPDATE {idea} SET ' . implode(', ', array_map(static fn ($name) => "$name = ?", array_keys($changed))) . ' WHERE id IN (' . Db::marks($part) . ')', [...array_values($changed), ...$part]); }
+            if (array_intersect_key($changed, ['audience' => 0, 'state' => 0])) { array_push($touched, ...$ids); }
             foreach ($ids as $id) { if ($known = Idea::known($id)) { foreach (array_intersect_key($next[$id], ['place' => 0, 'around' => 0, 'circle' => 0, 'audience' => 0, 'gate' => 0, 'state' => 0]) as $name => $value) { $known->$name = $value; } } }
         }
         // A space in it may show less now, too
@@ -53,5 +55,6 @@ return function (Idea $idea): int {
         $level = $next;
     }
     if ($count) { Person::forgetRoles(); }
+    if ($touched) { Tag::recount($touched); }
     return $count;
 };

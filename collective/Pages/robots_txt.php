@@ -3,7 +3,7 @@ namespace Collective;
 
 /** Tells robots what they may read. What the owner has chosen under "Connections" decides about those that train AI. */
 return ['title' => 'Rules for robots', 'at' => 'robots.txt', 'isData' => true, 'open' => true, 'starts' => false, 'keep' => 3600, 'show' => static function (Page $page): string {
-    if (Setting::get('privacy') === 'members') { return "# This network is only for its members\nUser-agent: *\nDisallow: /\n"; }
+    if (Network::isClosed()) { return "# This network is only for its members\nUser-agent: *\nDisallow: /\n"; }
     $word = Settings::get('crawlers');
     $allows = (string) Setting::get('crawlers');
     $lines = ['User-agent: *', 'Content-Signal: search=yes, ai-input=' . ($allows === 'none' ? 'no' : 'yes') . ', ai-train=' . ($allows === 'all' ? 'yes' : 'no')];

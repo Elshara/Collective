@@ -14,5 +14,5 @@ return function (Idea $idea, string $size = '', bool $isLink = true): Html {
     $letters = mb_strtoupper(mb_substr($words[0], 0, 1) . (count($words) > 1 ? mb_substr(end($words), 0, 1) : ''));
     $inside = $idea->picture === '' ? $letters : Html::img(['src' => File::resized($idea->picture, ['small' => 64, 'large' => 240][$size] ?? 96, '1:1'), 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async']);
     // The name stands next to it: whoever listens to the page should not hear the same twice
-    return $isLink && $idea->id ? Html::a(['class' => $class, 'href' => $idea->url(), 'tabindex' => '-1', 'aria-hidden' => 'true'], $inside) : Html::span(['class' => $class, 'aria-hidden' => 'true'], $inside);
+    return $isLink && ($leads = $idea->leads()) ? Html::a(['class' => $class, 'href' => $leads, 'tabindex' => '-1', 'aria-hidden' => 'true'], $inside) : Html::span(['class' => $class, 'aria-hidden' => 'true'], $inside);
 };

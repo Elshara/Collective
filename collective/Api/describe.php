@@ -10,14 +10,17 @@ namespace Collective;
  *     [$api['openapi'], $api['servers'][0]['url'], isset($api['paths']['/photos']), isset($api['paths']['/events'])]  →  ['3.1.0', 'https://network.example/api', true, false]
  *     [isset($api['paths']['/do/like']), isset($api['paths']['/do/edit']), isset($api['paths']['/do/undo']), isset($api['paths']['/files'])]  →  [true, false, true, true]
  *     count($api['paths']['/do/publish']['post']['requestBody']['content']['application/json']['schema']['oneOf'])  →  2
- *     $_GET = ['as' => 'text'];
+ *     Pass::current(false); Person::current(Person::guest()); Setting::set('privacy', 'chosen'); make('photo', ['audience' => 'everyone'], ada());
+ *     array_keys(Api::describe(Page::find('/api'))['paths'])  →  ['/photos', '/people', '/{idea}']
+ *     Pass::current(Pass::opened(Pass::make(ada(), 'x', ['can' => 'some', 'actions' => ['publish', 'like'], 'kinds' => ['photo', 'post']]))); $_GET = ['as' => 'text'];
  *     str_contains(Api::describe(Page::find('/api')), 'It may read, and do this: Publish, Like.')  →  true
  */
 return function (Page $page): array|string {
     $person = Person::current();
     $pass = Pass::current();
     $origin = Request::origin();
-    $kinds = array_filter(Kind::offered() + ['person' => Kinds::get('person'), 'tag' => Kinds::get('tag')], static fn ($kind) => ! $pass || ! $pass->kinds || in_array($kind->name, $pass->kinds, true));
+    // Without a key, there is what visitors can open
+    $kinds = array_filter(Kind::offered() + ['person' => Kinds::get('person'), 'tag' => Kinds::get('tag')], static fn ($kind) => $pass ? ! $pass->kinds || in_array($kind->name, $pass->kinds, true) : $person->id || Kind::isOpen($kind));
     $lists = array_column(array_map(static fn ($kind) => [$kind->address, $kind], $kinds), 1, 0);
     $actions = $pass ? array_filter(Command::possible($person), static fn ($action) => $pass->refusal($action) === '' || $pass->can !== 'read' && $action->on === 'kind') : [];
     $accept = strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? ''));
@@ -37,7 +40,7 @@ return function (Page $page): array|string {
         $paths["/$address"]['get'] = ['summary' => $kind->called('Section'), 'tags' => [t('Read')], 'parameters' => [['$ref' => '#/components/parameters/words'], ...$ask, ['$ref' => '#/components/parameters/size'], ['$ref' => '#/components/parameters/page'], ['$ref' => '#/components/parameters/as']], 'responses' => $answer(t('A list: “count” ideas on “pages” pages, and those of this page in “ideas”'))];
     }
     $paths['/{idea}']['get'] = ['summary' => t('One idea, by its number'), 'tags' => [t('Read')], 'parameters' => [['name' => 'idea', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']], ['$ref' => '#/components/parameters/as']], 'responses' => $answer(t('The idea, and where the list of what belongs to it is'))];
-    $paths['/search']['get'] = ['summary' => t('Search'), 'tags' => [t('Read')], 'parameters' => [['$ref' => '#/components/parameters/words'], ['$ref' => '#/components/parameters/page'], ['$ref' => '#/components/parameters/as']], 'responses' => $answer(t('What has been found'))];
+    if ($person->id || Page::find('/search')->isOpen()) { $paths['/search']['get'] = ['summary' => t('Search'), 'tags' => [t('Read')], 'parameters' => [['$ref' => '#/components/parameters/words'], ['$ref' => '#/components/parameters/page'], ['$ref' => '#/components/parameters/as']], 'responses' => $answer(t('What has been found'))]; }
     if ($actions) { $paths['/files']['post'] = ['summary' => t('Send a file; actions take its number'), 'tags' => [t('Do')], 'parameters' => [['name' => 'name', 'in' => 'query', 'schema' => ['type' => 'string'], 'description' => t('Name of the file, if it is sent alone')]], 'requestBody' => ['content' => ['multipart/form-data' => ['schema' => ['type' => 'object', 'properties' => ['file' => ['type' => 'string', 'format' => 'binary']]]], 'application/octet-stream' => (object) []]], 'responses' => $answer(t('The files with their numbers'))]; }
     foreach ($actions as $name => $action) {
         if ($action->on === 'kind') {

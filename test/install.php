@@ -49,7 +49,7 @@ part('browser', function () {
     is([count($guest->find('//form[@id="found"]')), str_contains($guest->text(), 'owner@example.com')], [0, false], 'later, the page only says that there is a network');
     $guest->post('/install.php', ['email' => 'thief@example.com'] + PERSON, null);
     is((new Visitor('Thief', $place->url))->post('/do/sign_in', ['name' => 'thief@example.com', 'password' => PERSON['password'], '_form' => '1'], null)->status >= 400, true, 'nobody can set it up again');
-    foreach (['/private/config.php', '/private/index.html', '/private/' . $place->config()['folder'] . '/network.sqlite', '/runtime/bootstrap.php', '/collective/start.php', '/docs/ROADMAP.md', '/CHANGELOG.md'] as $address) { is($guest->open($address, null)->status, 404, "$address is not for others"); }
+    foreach (['/private/config.php', '/private/index.html', '/private/' . $place->config()['folder'] . '/network.sqlite', '/runtime/bootstrap.php', '/collective/start.php', '/docs/ROADMAP.md', '/CHANGELOG.md'] as $address) { is($guest->open($address, null)->status, 401, "$address is not for others"); }
     is($place->errors(), '', 'nothing has gone wrong');
 });
 
@@ -112,11 +112,13 @@ part('commands', function () {
     $place->founds(['name' => 'Garden Friends', 'owner' => 'Ada Lovelace']);
     [$code, $said] = $place->run(['collective.php']);
     is([$code, str_contains($said, 'You are Ada Lovelace'), str_contains($said, 'help actions')], [0, true, true], 'without anything behind it, it explains itself');
-    [$code, $said] = $place->run(['collective.php', 'post', 'The roses are out', '--tags=roses', 'as', 'json']);
+    [$code, $said] = $place->run(['collective.php', 'post', 'The roses are out']);
+    is([$code, str_contains($said, '--audience  This is needed. Who can see it? One of these: everyone, members')], [1, true], "whoever writes something says who can see it: $said");
+    [$code, $said] = $place->run(['collective.php', 'post', 'The roses are out', '--tags=roses', '--audience=everyone', 'as', 'json']);
     $made = json_decode($said, true);
     is([$code, $made['ok'] ?? null, str_starts_with($made['address'] ?? '', "$place->url/posts/")], [0, true, true], 'something new is posted');
     file_put_contents("$place->folder.txt", "First line\n\nSecond line");
-    [$code, $said] = $place->run(['collective.php', 'file', 'A file', "--file=$place->folder.txt", 'as', 'numbers']);
+    [$code, $said] = $place->run(['collective.php', 'file', 'A file', "--file=$place->folder.txt", '--audience=everyone', 'as', 'numbers']);
     is($code, 0, "a file of this computer is taken over: $said");
     $number = trim($said);
     unlink("$place->folder.txt");
@@ -132,7 +134,7 @@ part('commands', function () {
     is([$code, trim($said)], [1, 'Delete it? Add --yes if you are sure.'], 'nothing is deleted without a yes');
     is([$place->run(['collective.php', 'delete', (string) $made['made'], '--yes'])[0], $place->run(['collective.php', 'undo'])[0]], [0, 0], 'it goes, and comes back');
     $guest->open("/posts/$made[made]")->sees('The roses are out');
-    is($guest->request('GET', '/collective.php', null, null)->status, 404, 'from outside, nobody can give commands');
+    is($guest->request('GET', '/collective.php', null, null)->status, 401, 'from outside, nobody can give commands');
     is($place->errors(), '', 'nothing has gone wrong');
 });
 
@@ -159,7 +161,7 @@ part('one file', function () {
     $place->serve();
     $ada->open('/install.php')->submit('install.php', ['name' => 'Stage', 'owner' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'violets and roses']);
     is([$ada->status, $place->config()['installed'] ?? false], [200, true], 'four answers, and the network is there');
-    is($place->run(['collective.php', 'post', 'Before the update'])[0], 0, 'something is posted');
+    is($place->run(['collective.php', 'post', 'Before the update', '--audience=everyone'])[0], 0, 'something is posted');
     is(str_contains($place->run(['collective.php', 'update'])[1], 'This is the newest version already.'), true, 'there is nothing newer yet');
 
     // Something new
@@ -316,7 +318,7 @@ part('another host', function () {
     $ada->request('POST', '/xn/upload?upload=&offset=0&total=' . strlen($bytes), $bytes, 200, ['Content-Type: application/octet-stream']);
     $ada->post('/do/add_file', ['upload' => $ada->json()['upload'], 'name' => 'Rose.png'], 200, ['Accept: application/json']);
     $file = $ada->json()['result']['url'];
-    $ada->post('/do/publish', ['kind' => 'article', 'title' => 'How to cut roses', 'text' => "<p>See <a href=\"$old->url/people\">everybody</a> and $old->url/photos</p><p><img src=\"$old->url$file\" alt=\"A rose\"></p>", '_form' => '1']);
+    $ada->post('/do/publish', ['kind' => 'article', 'title' => 'How to cut roses', 'text' => "<p>See <a href=\"$old->url/people\">everybody</a> and $old->url/photos</p><p><img src=\"$old->url$file\" alt=\"A rose\"></p>", 'audience' => 'everyone', '_form' => '1']);
     $address = parse_url($ada->url, PHP_URL_PATH);
     $was = $ada->open($address)->text();
 
@@ -526,7 +528,7 @@ part('many at once', function () {
     $sent = [];
     for ($n = 0; $n < 60; $n++) {
         $sent[$n] = curl_init("$place->url/do/publish");
-        curl_setopt_array($sent[$n], [CURLOPT_RETURNTRANSFER => true, CURLOPT_PROXY => '', CURLOPT_POST => true, CURLOPT_TIMEOUT => 60, CURLOPT_COOKIE => $cookie[1], CURLOPT_HTTPHEADER => ["Origin: $place->url", 'Accept: application/json'], CURLOPT_POSTFIELDS => http_build_query(['_form' => 1, 'kind' => 'post', 'text' => "Number $n"])]);
+        curl_setopt_array($sent[$n], [CURLOPT_RETURNTRANSFER => true, CURLOPT_PROXY => '', CURLOPT_POST => true, CURLOPT_TIMEOUT => 60, CURLOPT_COOKIE => $cookie[1], CURLOPT_HTTPHEADER => ["Origin: $place->url", 'Accept: application/json'], CURLOPT_POSTFIELDS => http_build_query(['_form' => 1, 'audience' => 'members', 'kind' => 'post', 'text' => "Number $n"])]);
         curl_multi_add_handle($all, $sent[$n]);
     }
     do { curl_multi_exec($all, $isRunning); curl_multi_select($all, .2); } while ($isRunning);
@@ -562,7 +564,7 @@ if ($dsn = (string) getenv('TEST_DSN')) {
         // With other first letters, both have room in it
         $ben->submit('found', ['prefix' => 'try_b_', 'name' => 'Beekeepers', 'owner' => 'Ben', 'email' => 'ben@example.com'] + $base + PERSON);
         is([$ben->url, $ben->status], ["$other->url/", 200], 'the second network is there');
-        $ben->post('/do/publish', ['kind' => 'post', 'title' => 'Only for beekeepers', 'text' => 'Honey', '_form' => '1']);
+        $ben->post('/do/publish', ['kind' => 'post', 'title' => 'Only for beekeepers', 'text' => 'Honey', 'audience' => 'members', '_form' => '1']);
         is([str_contains($ben->open('/people')->text(), 'Olivia Owner'), str_contains($ada->open('/people')->text(), 'Ben'), str_contains($ada->open('/?tab=new')->text(), 'Only for beekeepers'), str_contains($ben->open('/?tab=new')->text(), 'Only for beekeepers')], [false, false, false, true], 'the two networks know nothing about each other');
         is([$other->errors(), $place->errors()], ['', ''], 'nothing has gone wrong');
 

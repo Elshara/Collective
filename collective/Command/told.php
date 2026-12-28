@@ -6,7 +6,7 @@ namespace Collective;
  *
  *     $say = static fn (string ...$words) => Command::told(Command::run(Command::read($words), ada()));
  *     $said = $say('post', 'The roses are out');
- *     [str_starts_with($said, "Published.\n"), str_contains($said, 'https://network.example/posts/')]  →  [true, true]
+ *     [str_starts_with($said, "Published. Everyone can see it.\n"), str_contains($said, 'https://network.example/posts/')]  →  [true, true]
  *     $say('event', '--title=Picnic')  →  "Please check what is marked.\n  --time  This is needed."
  *     str_starts_with($say('posts'), 'Posts: 1')  →  true
  *     str_contains($say('nothing at all') ?? '', 'x')  →  throws

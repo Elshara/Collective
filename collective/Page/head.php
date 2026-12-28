@@ -17,7 +17,7 @@ return function (Page $page, array $look): array {
     $address = $page->address !== '' ? $page->address : $page->path;
     $address = str_starts_with($address, '/') ? $origin . $address : $address;
     $picture = $page->picture ?: (string) Setting::get('picture');
-    $isIndexed = $page->isIndexed && $page->status === 200 && Setting::get('privacy') !== 'members';
+    $isIndexed = $page->isIndexed && $page->status === 200 && ! Network::isClosed();
     $type = $page->idea ? ($page->idea->kind === 'person' ? 'profile' : ($page->idea->word()->is('article') ? 'article' : 'website')) : 'website';
     $meta = static fn (string $name, ?string $content) => $content === null || $content === '' ? null : Html::meta([preg_match('/^(og|article|video):/', $name) ? 'property' : 'name' => $name, 'content' => $content]);
     $film = $page->idea && ! $page->rest && $page->idea->word()->is('video') ? array_values(array_filter($page->idea->files(), static fn ($file) => str_starts_with($file['type'], 'video/')))[0] ?? null : null;
@@ -42,7 +42,7 @@ return function (Page $page, array $look): array {
         $page->path === '/' && preg_match_all('/<meta\s+(?:name|property)="([\w:.-]+)"\s+content="([^"<>]+)"/', (string) Setting::get('verification'), $codes, PREG_SET_ORDER) ? array_map(static fn ($code) => Html::meta(['name' => $code[1], 'content' => html_entity_decode($code[2], ENT_QUOTES)]), $codes) : null,
         $page->idea && $page->idea->id && Setting::get('federation') ? Html::link(['rel' => 'alternate', 'type' => 'application/activity+json', 'href' => $page->idea->url(true)]) : null,
         Html::link(['rel' => 'manifest', 'href' => '/manifest']), (string) Setting::get('icon') === '' ? Html::link(['rel' => 'icon', 'type' => 'image/svg+xml', 'href' => '/icon.svg']) : null, Html::link(['rel' => 'icon', 'type' => 'image/png', 'sizes' => '64x64', 'href' => '/icon']), Html::link(['rel' => 'apple-touch-icon', 'href' => '/icon?size=180']),
-        Html::link(['rel' => 'search', 'type' => 'application/opensearchdescription+xml', 'title' => $network, 'href' => '/opensearch']),
+        Person::current()->id || Page::find('/search')->isOpen() ? Html::link(['rel' => 'search', 'type' => 'application/opensearchdescription+xml', 'title' => $network, 'href' => '/opensearch']) : null,
         Html::meta(['name' => 'theme-color', 'content' => $look['accent']]),
         array_map(static fn ($name) => Html::link(['rel' => 'stylesheet', 'href' => Look::file("$name.css")]), ['base', 'frame', 'ideas', 'prose', 'view', 'forms', 'parts', 'inside', 'wizard']),
         Html::style(Html::raw(Look::variables($look))),

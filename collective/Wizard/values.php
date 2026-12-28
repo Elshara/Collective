@@ -16,6 +16,7 @@ return function (Wizard $wizard, array $fields, array $values): array {
     $isMade = ! $wizard->keeps || $wizard->finish();
     $said = $more = [];
     foreach ($fields as $name => $field) {
+        if ($field->isFixed) { continue; } // its format says it already
         // Something that is being made shows what it has; everything else can be added. What exists shows all that is not rare
         $isMain = $isMade ? $isThere($name) && (! $field->folds() || array_key_exists($name, $wizard->sent)) && ! ($field->type()->is('yes') && ! $values[$name]) : ! $field->folds();
         if ($isMain) { $said[] = $line($field); } else { $more[] = $line($field); }

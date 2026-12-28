@@ -8,7 +8,7 @@ namespace Collective;
  *     Person::current(ada()); $say = static function (array $words, string $typed = '', bool $isAsked = false) { $in = fopen('php://memory', 'r+'); fwrite($in, $typed); rewind($in); $out = fopen('php://memory', 'r+'); $is = Terminal::answer($words, $in, $out, $isAsked); rewind($out); return [$is, trim(stream_get_contents($out))]; };
  *     $say(['post', 'Hello'])[0]  →  true
  *     $say(['like', 'it'])  →  [true, 'Liked.']
- *     $say(['event', 'Picnic'])  →  [false, "Please check what is marked.\n  --time  This is needed."]
+ *     $say(['event', 'Picnic'])  →  [false, "Please check what is marked.\n  --time  This is needed. When? For example 2030-05-01 14:00 – 18:00."]
  *     [$isGood, $said] = $say(['event', 'Picnic'], "2030-05-01 14:00\n", true);
  *     [$isGood, str_contains($said, 'When?'), str_contains($said, 'Published.')]  →  [true, true, true]
  *
@@ -68,6 +68,8 @@ return function (array $words, $in, $out, bool $isAsked = false, $err = null): b
             }
             $answer = Command::run($command, $person);
         }
+        // Whoever cannot be asked hears what the question is, and what can be said
+        if (! $isAsked && isset($fields) && $answer instanceof Outcome && $answer->problems) { Command::explain($answer, $fields()); }
         $isGood = ! $answer instanceof Outcome || ! $answer->problems && ($answer->done || ! $answer->refused);
         $say($command->form !== '' ? Command::written($answer, $command->form) : Command::told($answer), $isGood || $command->form !== '' ? $out : ($err ?? $out));
         if ($answer instanceof Idea) { Terminal::$it = [$answer->id]; }

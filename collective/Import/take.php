@@ -52,7 +52,8 @@ return function (Import $import, array $record): string {
         return 'left';
     }
     $holder = ! empty($record['inside']) ? $import->earlier((string) $record['inside']) : null;
-    if ($holder && ! $holder->takes($kind)) { $holder = null; }
+    // What somebody has filled into a text can stand below it, although nothing else can be put there
+    if ($holder && ! $holder->takes($kind) && ! in_array((string) $record['inside'], array_map('strval', (array) ($record['more']['fills'] ?? [])), true)) { $holder = null; }
     $place = $holder ?? ($parent || $kind === 'space' ? null : $import->where($record));
     if ($place) { $idea->place = $place->id; }
     elseif (! $parent && ! empty($record['place']) && ($options['spaces'] ?? 'tags') === 'tags') { $idea->tags = array_values(array_unique([...(array) $idea->tags, mb_substr(Input::clean((string) (is_array($record['place']) ? $record['place']['title'] ?? '' : $record['place'])), 0, 100)])); }
@@ -68,9 +69,12 @@ return function (Import $import, array $record): string {
     $idea->published = (int) $record['published'] ?: (in_array($record['state'] ?? 'public', ['draft', 'hidden'], true) ? 0 : time());
     $idea->created = (int) ($record['created'] ?? 0) ?: ($idea->published ?: time());
     $idea->active = min(time(), $idea->published ?: $idea->created);
-    $wish = ($options['audience'] ?? '') ?: 'everyone';
-    // What only some could see before does not become public by accident
-    if ($wish === 'everyone' && ($was = (string) ($record['audience'] ?? 'everyone')) !== 'everyone') { $wish = in_array($was, ['members', 'followers', 'friends', 'people', 'buyers', 'me'], true) || $was === 'place' && $idea->place ? $was : 'me'; }
+    [$usual, $before] = [Network::audience(), (string) ($record['audience'] ?? '')];
+    $wish = (string) ($options['audience'] ?? '') ?: ($before === '' ? '' : $usual); // where nobody has said it, it is as with everything new
+    // What only some could see before is not shown to more people by accident
+    if (in_array($wish, ['', 'everyone', 'members'], true) && ! in_array($before, ['', 'everyone', $wish ?: $usual], true)) { $wish = in_array($before, ['members', 'followers', 'friends', 'people', 'buyers', 'me'], true) || $before === 'place' && $idea->place ? $before : 'me'; }
+    // A draft of which nobody has said it yet is asked when it is published
+    if ($before === '' && ($record['state'] ?? '') === 'draft' && Setting::get('privacy') === 'chosen') { $wish = ''; }
     // What the same people can see as the album around it follows that album from now on
     $idea->audience = $holder && $holder->audience === $wish ? '' : $wish;
     $state = (string) ($record['state'] ?? 'public');

@@ -64,6 +64,7 @@ function brought(Person $person, Archive $file, array $values = []): Import {
     copy($file->path, $copy = $file->path . '-copy');
     $import->bring([[$copy, $file->name]])->look();
     $values += array_map(static fn ($field) => $field->default, Action::fields(Actions::get('begin_import'), [$import], []));
+    $values['audience'] ??= 'everyone'; // of what nobody has said it about; everything else stays with those who could see it
     $outcome = Action::run('begin_import', $import, array_filter($values, static fn ($value) => $value !== null), $person);
     if (! $outcome->isGood()) { throw new \Exception('begin_import: ' . json_encode($outcome->toArray(), JSON_UNESCAPED_UNICODE)); }
     $import = Idea::get($import->id);

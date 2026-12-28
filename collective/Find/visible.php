@@ -37,7 +37,8 @@ return function (Find $find): array {
         elseif ($guide) { $keepers[] = "(t.state IN ('waiting', 'hidden', 'scheduled', 'deleted', 'away') AND $within)"; array_push($values, ...$guide); }
         $where[] = '(' . implode(' OR ', $keepers) . ')';
     } else { $where[] = $me ? '(t.published <= ? OR t.person = ?)' : 't.published <= ?'; $values[] = $now; if ($me) { $values[] = $me; } }
-    $audience = ['t.audience = \'everyone\''];
+    // Nobody has chosen yet who can see a draft: then it is for those who write it
+    $audience = ['t.audience = \'everyone\'', ...($states === ['public'] ? [] : ["t.audience = '' AND t.state <> 'public'"])];
     if ($me) {
         $add = static function (string $sql, array $more) use (&$audience, &$values): void { $audience[] = $sql; array_push($values, ...$more); };
         $linked = static fn (string $relation) => "(SELECT target FROM {link} WHERE source = ? AND relation = '$relation')";

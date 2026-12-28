@@ -57,5 +57,7 @@ function clear(): void {
     Session::impersonate(null);
     Text::language('');
     Idea::forget();
+    // The network of the examples is open to everyone. What is asked where each thing says for itself who can see it is tried by itself.
+    Setting::set('privacy', 'everyone');
     olivia(); cora(); ada(); ben();
 }

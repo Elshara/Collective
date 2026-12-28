@@ -41,7 +41,7 @@ return function (Idea $idea, array $without = []): string {
     if (! in_array('contents', $without, true)) { $parts[] = $idea->enclosed(); }
     if ($idea->shared && ($shared = Idea::get((int) $idea->shared)) && Person::current()->sees($shared)) {
         $author = $shared->author();
-        $parts[] = Html::blockquote(['cite' => $shared->anchor()], Html::p(Html::a($author->title, ['href' => $author->url()]), ': ', Html::a($shared->headline(), ['href' => $shared->url()])), Html::raw($shared->shared ? '' : $shared->abroad()));
+        $parts[] = Html::blockquote(['cite' => $shared->anchor()], Html::p(Html::a($author->title, ['href' => $author->leads()]), ': ', Html::a($shared->headline(), ['href' => $shared->url()])), Html::raw($shared->shared ? '' : $shared->abroad()));
     }
     return Text::absolute((string) Html::join($parts));
 };

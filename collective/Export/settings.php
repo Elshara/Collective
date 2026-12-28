@@ -6,7 +6,7 @@ namespace Collective;
  * has to stay secret, is not in it.
  *
  *     Setting::set('name', 'Garden'); Setting::set('owner', 'olivia');
- *     Export::settings()  →  ['name' => 'Garden']
+ *     Export::settings()  →  ['name' => 'Garden', 'privacy' => 'everyone']
  */
 return static function (): array {
     $set = [];

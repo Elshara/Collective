@@ -357,6 +357,22 @@ the program gets an entry in one of these, or none.
 `begins` of an action says how that is called, and `Action::begins()` answers for one action and one idea. Without it,
 visitors have an account to get and nothing else, and the menu shows them only what there is to do.
 
+**Who can see it** is asked last, and nothing answers it beforehand. The setting `privacy` says how it is in the network:
+`chosen` (each thing says it for itself; every new network), `everyone` (what nobody has decided is open), `members`
+(nothing at all for visitors, `Network::isClosed()`). Four places can decide, the first one counts: the format for all of
+its ideas (`Kind::sees()`), the album, folder or idea that it is in or answers (`gate`), the space (`Space::limit()`), or
+whoever adds it. `Field::askedIn()` puts that together, so that a question that is settled is not asked. Until it is
+answered, the idea is a draft (`Field::leftOpen()` says what a draft may leave open, `Talk::missing()` what is missing).
+`Idea::shownTo()` says the answer as a sentence, `Idea::arrived()` what has become of something just published. Ask
+`Network::audience()` only for what the program makes by itself.
+
+**What visitors can open:** nothing, unless something in it has been opened for them. Each page of the program says so
+with the fact `opens`: `true`, a function, or the name of the parameter that says what it is about; `Page::isOpen()`
+answers, `Page::allow()` refuses with one and the same sentence, whether there is something or not. A list is open as soon
+as it holds something for everyone (`Kind::isOpen()`). A page without the fact stays closed, so nothing opens by mistake.
+On a page, names of people, spaces and other ideas become links with `$idea->leads()`, which returns null where whoever
+looks could not open them. `test/words/Page/chosen.php` asks more than 200 addresses as a visitor.
+
 **What comes first:** `Home::first($person)` is a page or list of one's own (`$person->starts`), or else the one of the
 network (the setting `start`), or null; then the first page is blank (`Home::blank()`), and visitors are asked who they
 are (`Home::guest()`). `Actions/start_with` sets both. `View::places()` lists what there is to see, for "View" and for
@@ -487,7 +503,8 @@ decides who sees it (0 if somebody has chosen that for this one), `parent` and `
 **States:** `draft`, `waiting` (for approval), `scheduled`, `public`, `hidden`, `away` (what it is in cannot be seen at
 the moment), `deleted`.
 **Audiences:** `everyone`, `members`, `followers`, `friends`, `place` (members of the space), `people` (chosen by name),
-`buyers`, `me`; nothing means "as usual": those who see what it is in.
+`buyers`, `me`; nothing means that nobody has chosen: then those see it who see what it is in, and a draft waits for the
+answer where each thing says it for itself.
 
 ## Which language, and why
 

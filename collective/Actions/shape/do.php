@@ -4,7 +4,7 @@ namespace Collective;
 /**
  * Makes a format of one's own, or changes one that exists. What somebody has written before is begun with a new one at once.
  *
- *     $make = fn ($values, $who = null) => Action::run('shape', null, $values + ['_form' => '1', 'title' => 'Tasting', 'parts' => ['text', 'new_money', 'new_web'], 'display' => 'gallery', 'sort' => 'newest', 'like' => 'event', 'does' => ['talk'], 'who' => 'member'], $who ?? olivia());
+ *     $make = fn ($values, $who = null) => Action::run('shape', null, $values + ['_form' => '1', 'title' => 'Tasting', 'parts' => ['text', 'new_money', 'new_web'], 'display' => 'gallery', 'sort' => 'newest', 'like' => 'event', 'does' => ['talk'], 'who' => 'member', 'sees' => 'each'], $who ?? olivia());
  *     $outcome = $make(['words' => 'Wine from the south']);
  *     $kind = Kinds::get('tasting');
  *     [$kind->plural, $kind->display, $kind->address, $kind->is('event'), $kind->talk, $kind->reacts]  →  ['Tastings', 'gallery', 'tastings', true, true, false]
@@ -105,6 +105,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $idea->reacts = in_array('reacts', $does, true);
         $idea->who = ['publish' => [(string) $values['who']]] + (array) ($kind->who ?? []);
     }
+    if (isset($values['sees'])) { $idea->sees = (string) $values['sees']; }
     if (isset($values['guests'])) { $idea->guests = array_values((array) $values['guests']); }
     // What is rare is kept only if it is different now
     foreach ($isNew ? [] : ['plural', 'icon', 'address', 'schema'] as $name) {

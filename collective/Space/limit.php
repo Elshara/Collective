@@ -11,5 +11,5 @@ namespace Collective;
  */
 return function (Space $space): string {
     if ($space->contents === 'insiders' || ! in_array($space->audience, ['', 'everyone', 'members'], true)) { return 'place'; }
-    return $space->contents === 'members' || $space->audience === 'members' ? 'members' : 'everyone';
+    return ($space->contents ?: Network::audience()) === 'members' || $space->audience === 'members' ? 'members' : 'everyone';
 };

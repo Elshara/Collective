@@ -54,7 +54,10 @@ has to be remembered stands in the project, so that the conversation can be shor
 * **A page holds what somebody has put there, and nothing else.** The functions of the program are in the menu (`Menu`):
   Add, View, Manage, in the same place on every page, for what is open there. Nothing opens in a window, nothing lies
   above the page, there are no tabs, and no function gets a place on a page by itself.
-* Visitors can get an account. Whatever else they are to do or see is opened for them, format by format (`guests`).
+* Visitors can get an account. Whatever else they are to do or see is opened for them, format by format (`guests`), idea
+  by idea (`audience`). A new page of the program is closed to them until its fact `opens` says otherwise.
+* Everything is a draft until somebody has answered who can see it. Nothing is chosen beforehand, and that is the last
+  question.
 * Nothing ready-made: no samples, no pages, no formats that nobody has asked for. What an update has to do once in
   networks that exist is a word in `Renewals`; without it, the owner sees nothing of the change on the stage.
 * A new network is empty: no format may be taken for granted (`Kind::used()` can be `[]`, `test/words/Kind/blank.php`).
@@ -79,6 +82,10 @@ has to be remembered stands in the project, so that the conversation can be shor
   name must not mean something else there. No function may be called `named`. Inside of a class, call
   `Reader::find('Folder', 'name')(…)`. Properties of an idea that are not to be saved must be declared `public`.
 * What visitors can begin has to be allowed in a test: `welcomes('post', 'reply', 'publish')`.
+* A new network asks for each thing who can see it (`privacy` is `chosen`), but the networks of the examples and tests are
+  open (`clear()` sets `everyone`): `Setting::set('privacy', 'chosen');` for the other case.
+* On a page, names become links only with `$idea->leads()`: visitors must never meet a door that is closed to them.
+* `docs/REFERENCE.md` is written by `php build/docs.php`: never wrap it, and run that again after each new function.
 * Examples: each line stands alone, and a line that ends in `;`, `{` or `}` prepares. Left of `→` stands one expression.
   They must not depend on the time of day, on the order of numbers, or on who is signed in, unless
   `Person::current(ada());` stands before. `make('post')` has the title "Post". In the example network ada blocks cora,

@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Tags that begin like this, the most used ones first. */
-return ['title' => 'Suggestions: tags', 'isData' => true, 'show' => static function (Page $page): array {
+return ['title' => 'Suggestions: tags', 'opens' => static fn (): bool => Kind::isWelcoming(), 'isData' => true, 'show' => static function (Page $page): array {
     $words = mb_strtolower(trim(ltrim((string) ($page->query['words'] ?? ''), '#')));
     if ($words === '') { return []; }
     $tags = Find::kind('tag', ['where' => [['name', 'starts', $words]], 'sort' => 'popular'])->ideas(8);

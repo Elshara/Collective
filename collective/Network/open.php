@@ -5,7 +5,7 @@ namespace Collective;
  * Returns what has not been decided yet about a network: what it is, and what people are asked who join it. Each has the wizard that asks
  * for it, how many questions are open, and where it is asked.
  *
- *     $open = Network::open(olivia());
+ *     Setting::set('privacy', null); $open = Network::open(olivia());
  *     [array_column($open, 'title'), $open[0]['count'], $open[0]['address'], $open[1]['address'], Network::open(ada())]  →  [['The network', 'Profiles'], 3, '/do/shape_network', '/do/shape?kind=person', []]
  *     Action::run('shape', null, ['kind' => 'person', 'parts' => ['city']], olivia()); foreach (['description', 'privacy'] as $name) { Setting::set($name, 'members'); }
  *     array_column(Network::open(olivia()), 'count', 'title')  →  ['The network' => 1]

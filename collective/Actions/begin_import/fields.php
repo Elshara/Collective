@@ -63,7 +63,7 @@ return function (array $ideas, array $values): array {
     }
     if ($import->format === 'ghost') { $fields['address'] = ['type' => 'web', 'title' => 'Address of the old website', 'help' => 'The pictures are fetched from there']; }
     if ($import->spots && $import->format !== 'table') { $fields['spaces'] = ['type' => 'choice', 'title' => 'Groups, channels and boards', 'help' => implode(' · ', array_slice(array_keys((array) $import->spots), 0, 12)), 'default' => 'tags', 'options' => ['tags' => 'They become tags'] + (isset($kinds['space']) ? ['make' => 'They become spaces of their own'] : []) + ['leave' => 'Leave out']]; }
-    $fields['audience'] = ['type' => 'audience', 'title' => 'Who can see it?', 'help' => 'What only some could see before stays with them', 'default' => 'everyone'];
+    $fields['audience'] = ['type' => 'audience', 'title' => 'Who can see it?', 'help' => 'What only some could see before stays with them'] + (Setting::get('privacy') === 'chosen' ? ['isAsked' => true, 'required' => true] : ['default' => 'everyone']);
     $fields['files'] = ['type' => 'yes', 'title' => 'Take over pictures and other files as well', 'default' => true];
     $more = ['place' => ['type' => 'place', 'title' => 'Put everything into this space or album'], 'tags' => ['type' => 'tags', 'title' => 'Tags for everything'], 'drafts' => ['type' => 'yes', 'title' => 'Keep everything as a draft at first'],
         'again' => ['type' => 'choice', 'title' => 'What is here already', 'default' => 'skip', 'options' => ['skip' => 'Stays as it is', 'replace' => 'Is replaced']]];

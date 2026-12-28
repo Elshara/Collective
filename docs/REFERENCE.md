@@ -151,6 +151,7 @@ Something that is said in words instead of being clicked
 
 * `act(Command $command, Person $person): Outcome` Does the action of a command.
 * `action(Command $command): ?Word` Finds the action of a command, and puts what was said into its place: what stands there without a name are the ideas; for something new, first its kind and then its title or text.
+* `explain(Outcome $outcome, array $fields): Outcome` Adds to each answer that is missing or wrong what the question was and what can be answered, for whoever cannot be asked: a command that runs by itself.
 * `help(array $words = [], ?Person $person = null): string` Explains the commands: all of them in a few lines, everything of one sort ("actions", "lists"), or one of them with every question that it has.
 * `ideas(array $words): array` Returns the numbers of the ideas that are meant: by number, address, name or title.
 * `line(Idea $idea): string` Says an idea in one line, with its number in front, because that is what the next command needs.
@@ -242,6 +243,7 @@ A field of a kind of ideas or of a form
 * `folds(Field $field): string` Returns the heading under which a question is folded away, or nothing if it stands with the others.
 * `found(array $rows, string $path): ?array` Finds a question in a list of them by its name in the program.
 * `id(string $name): string` Returns the ID that a control has in a page.
+* `leftOpen(array $fields, array $has): array` Returns the questions of a draft, which can be left unfinished: what others need to see is marked as needed, and asked for before they see it, see Actions/release/fits.php.
 * `list(array $facts): array` Makes fields of facts, in their order.
 * `merge(array $fields, array $others, bool $remembers = false): array` Adds fields to others.
 * `name(string $title, string $type = 'line', ?callable $isFree = null): string` Makes the name under which the program keeps a field, of the title that somebody has given it.
@@ -357,7 +359,6 @@ The first page of the network.
 * `door(string $more = ''): Html` Says to visitors where they are: the name of the network and what it is for.
 * `first(Person $person): Idea|View|null` Returns what somebody sees first in the network: what they have chosen for themselves, or else what the network has chosen, or the page with the address "front".
 * `guest(Page $page, ?View $first = null): Html` What visitors see first, where no page has been built for them: what the network is, and the first question of joining it, or of signing in if nobody can join by themselves.
-* `meet(string $words): Html` Tells a visitor who is looking for something how many people here care about it, and how to meet them.
 * `member(Page $page, ?View $first = null): Html` What members see first, where no page has been built: the list that they or the network have chosen, or a blank page.
 
 ### Host
@@ -386,6 +387,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `add(Idea $idea, Idea $other): bool` Lets an idea point to another one, which stays where it is: a post is added to a collection, an album is attached to a photo.
 * `amount(Idea $idea): string` Says how much is in an album, a folder and the like.
 * `anchor(Idea $idea): string` Returns an address of an idea that never changes, even if somebody gives it another title.
+* `arrived(Idea $idea, ?Idea $holder = null): string` Says what has become of something that somebody has just published: where it is now, and who can see it.
 * `at(string $address): ?Idea` Returns the idea whose page has the given address, or null.
 * `author(Idea $idea): Person` Returns the person who has made an idea.
 * `avatar(Idea $idea, string $size = '', bool $isLink = true): Html` Shows the picture of a person or a space, or the first letters of the name if there is none.
@@ -431,6 +433,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `isOpen(Idea $idea): bool` Returns whether everybody on the internet can see an idea, even without an account.
 * `keep(Idea $idea, string $name, mixed $value): Idea` Keeps one value without treating it as a change that somebody has made: no new version, no new date, nobody is told.
 * `label(Idea $idea, string $what, int $length = 50): string` Names something that belongs to an idea, such as a button or a number, so that it says by itself what it is about.
+* `leads(Idea $idea): ?string` Returns the address of an idea if whoever looks at the page can open it.
 * `length(Idea $idea): int` Returns how long the video or the sound of an idea is, in seconds, or 0.
 * `line(Idea $idea, ?Html $menu = null): Html` Shows an idea in one line.
 * `liven(Idea $idea): Idea` Notes that something has happened to an idea: it moves up in lists by activity, and its counters are renewed.
@@ -461,6 +464,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `set(Idea $idea, array $values): Idea` Gives an idea the values that somebody has entered for its fields.
 * `settleReports(Idea $idea): void` Closes the reports about an idea: somebody has looked at it.
 * `shelf(Idea $idea): Html` Shows what is in an idea on its own page: the photos of an album, the steps of a project, the folder that is attached to a post.
+* `shownTo(Idea $idea): string` Says in one sentence who can see an idea.
 * `small(Idea $idea): Html` Shows an idea as a small tile: a picture, or the sign of its kind, the title, and what it is.
 * `spread(Idea $idea): int` Passes on to everything that is in an idea, or that was said about it, what depends on it: who may see it, in which space it is, and whether it can be seen at all.
 * `tab(Idea $idea, string $tab, array $chosen = []): ?View` Returns the list behind one of the tabs of a person or a space, see tabs.php; null if there is none of this name.
@@ -622,12 +626,15 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `answered(string $kind): array` Returns the questions of a format that somebody has answered already, by their names.
 * `asIdea(string $name): array` Describes a kind that comes with the program as if somebody had made it, so that an administrator can change it with the same form: its words, and all its fields, also those that have been left out.
 * `asks(Idea $idea, array $rows): Idea` Lets a format ask what the list says.
+* `audiences(): array` Returns who can see what people add with a format, as whoever builds it chooses: audience => how it is said in the sentence "Every member can make one, and … can see it".
 * `base(string $name, string $like = ''): array` Returns the fields that a format has without the changes of the owner, as people fill them in: name => Field.
 * `blank(?Person $owner = null): array` Puts all ready-made formats back on the shelf, except for those of which there is something already.
 * `button(Word $kind, ?Idea $place = null): Html` Makes the button for something new of a kind, in a place or on the page of the person.
 * `holds(Word $kind, bool $isPointedTo = false): array` Returns the names of the kinds that ideas of a kind can hold: those for which it is made ("holds", where * means everything), those that are made for it ("places"), and those that can be attached to everything ("attaches").
 * `isFormat(Word $kind): bool` Returns whether a kind is a format: something in which people save what they add, and that a network can take or put away.
 * `isOn(Word $kind): bool` Returns whether a kind of content is switched on.
+* `isOpen(Word $kind): bool` Returns whether somebody without an account can open the list of a format: in a network that is open to everyone, or if there is something in it that everyone can see, or if they may add the first one.
+* `isWelcoming(): bool` Returns whether visitors can begin anything at all here before they have an account.
 * `keepApart(Idea $kind, array $rows): array` Keeps answers of different kinds apart: a question whose kind of answer has changed gets another name in the program, and so does a new one that is called like one that was taken away.
 * `library(): array` Returns the ready-made formats that are not in use here: name => Word.
 * `numbers(array $rows): array` Returns the names of the answers with which something can be calculated.
@@ -636,6 +643,7 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `parts(?Word $kind): array` Returns everything that a format can hold besides its name: [options, chosen].
 * `plural(string $title): string` Guesses the name of several from the name of one, as English does it.
 * `questions(Word $kind, string $in = ''): Html` Shows what a format asks, one question after the other, each leading to everything that is set about it; then what can be said besides, and the way to one more question.
+* `sees(string $kind): string` Returns who sees every idea of a format, if whoever has built it has decided that for all of them, or nothing if everybody who adds one is asked.
 * `shelves(array $kinds = []): array` Returns the kinds in which other ideas can be put together, and that can be attached to everything: name => Word.
 * `take(Word $kind, ?Person $person = null): bool` Takes a ready-made format from the shelf, if somebody may do that.
 * `tick(Word $kind): ?Field` Returns the field that says of the ideas of a kind whether they are done, or null.
@@ -763,9 +771,11 @@ Everything about how kinds, actions, roles and all other words are called: in ev
 
 The network as a whole: its numbers, what is to be done, and whether the server is well.
 
+* `audience(): string` Returns who sees something if nobody has said so: visitors only where the network is open to everyone.
 * `findable(): array` Returns the kinds of ideas that search engines should find.
 * `found(array $input): Person` Starts a new network: its name, and the account of the owner.
 * `indexKey(): string` Returns the key with which search engines recognise messages from this network.
+* `isClosed(): bool` Returns whether a network shows nothing at all to people without an account, whatever somebody has chosen for a single idea.
 * `isPublic(?string $host = null): bool` Returns whether the network has a real address, unlike one that is being tried out on somebody's own computer.
 * `next(array $look = []): ?Wizard` Returns the wizard with which building a network goes on: what has not been decided about it yet, then its first format.
 * `numbers(): array` Returns the most important numbers of the network: name => [title, number, how many new ones in seven days, address, icon].
@@ -820,6 +830,7 @@ A page that somebody looks at.
 * `go(Page $page, string $address, int $status = 303): mixed` Sends the person on to another page.
 * `head(Page $page, array $look): array` Makes what is in the head of a page: styles, scripts, and all that search engines and other networks read.
 * `heading(Page $page): Html` Makes the title of a page, with what it says about itself and its buttons.
+* `isOpen(Page $page): bool` Returns whether somebody without an account can open a page.
 * `make(Page $page): mixed` Makes the contents of a page, if the person may see it.
 * `outline(string $html): string` Gives every heading the level that fits the place where it stands.
 * `overview(Page $page, string $part): Html` Shows all pages of a part of the network as tiles, with a field for finding the right one quickly.
@@ -1053,8 +1064,10 @@ Finds people, spaces and ideas that somebody could like.
 
 Words by which ideas are found.
 
+* `address(string $name, ?Idea $idea = null): ?string` Returns the address of everything with a tag, or nothing if a visitor would find nothing there.
 * `count(array $names): void` Counts anew how many ideas have each of these tags.
 * `of(string $name, bool $isKept = true): Idea` Returns the idea for a tag.
+* `recount(array $ids): void` Counts the tags of some ideas anew, because more or fewer people see these ideas now.
 
 ### Talk
 
@@ -1586,7 +1599,7 @@ What a blank in a sentence can ask: who, what, which, when, where, why, how, how
 
 What has to be done once in networks that exist already when a new version comes.
 
-`bare` Only what you have built · `blank` Nothing ready-made
+`bare` Only what you have built · `blank` Nothing ready-made · `shown` Visitors see what has been opened for them
 
 ### Repairs
 

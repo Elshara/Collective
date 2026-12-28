@@ -14,6 +14,7 @@ return ['title' => 'Tag', 'inner' => true, 'keep' => 60, 'view' => static functi
     $view = $page->view() ?? throw new Problem(t('This page does not exist.'), '', 404);
     $person = Person::current();
     $people = Find::kind('person', ['where' => [['tags', 'is', $tag->name]]])->count();
+    $count = $person->id ? $tag->members : Find::kind(array_keys(Kind::used()), ['where' => [['tags', 'is', $tag->name]]])->count(); // visitors hear of nothing that they cannot see
     $page->title = "#$tag->title";
     $page->hasHeading = false;
     $page->trail = ['/tags' => t('Tags')];
@@ -22,15 +23,14 @@ return ['title' => 'Tag', 'inner' => true, 'keep' => 60, 'view' => static functi
     $page->picture = $tag->picture;
     $page->feeds["$url/feed"] = "#$tag->title";
     // A subject with hardly anything about it is of no use to search engines
-    $page->isIndexed = ! $page->rest && $tag->members >= 2 && ! array_diff_key($page->query, ['page' => 0]);
-    $page->views = [$url => [t('Everything'), 'layers', $tag->members ?: null, t('Everything about {word}', ['word' => $tag->title])], "$url/people" => [t('People'), 'user', $people ?: null, t('People who care about {word}', ['word' => $tag->title])]];
+    $page->isIndexed = ! $page->rest && $count >= 2 && ! array_diff_key($page->query, ['page' => 0]);
+    $page->views = [$url => [t('Everything'), 'layers', $count ?: null, t('Everything about {word}', ['word' => $tag->title])], "$url/people" => [t('People'), 'user', $people ?: null, t('People who care about {word}', ['word' => $tag->title])]];
     $page->facts[] = ['@type' => 'CollectionPage', 'name' => $page->title, 'url' => $tag->url(true), 'about' => ['@type' => 'Thing', 'name' => $tag->title]];
     $like = Suggest::tagsLike($tag->name, 15);
-    $page->beside = array_values(array_filter([$like ? Html::section(['class' => 'card'], Html::h2(t('Related tags')), Html::ul(['class' => 'tags'], array_map(static fn ($one) => Html::li(Html::a("#$one", ['href' => '/tag/' . rawurlencode($one)])), $like))) : null, ...($view->page === 1 && ! $page->rest ? array_slice(Suggest::beside($person), 0, 1) : [])]));
+    $page->beside = array_values(array_filter([$like ? Html::section(['class' => 'card'], Html::h2(t('Related tags')), Html::ul(['class' => 'tags'], array_map(static fn ($one) => Html::li(Html::a("#$one", ['href' => '/tag/' . rawurlencode($one)])), $like))) : null, ...($view->page === 1 && ! $page->rest ? [Sentence::crossings($tag->name), ...array_slice(Suggest::beside($person), 0, 1)] : [])], static fn ($part) => $part && ! $part->isEmpty()));
     return Html::join([
         Html::section(['class' => 'card', 'data-idea' => $tag->id ?: null], Html::div(['class' => 'row'], Html::h1("#$tag->title", ['class' => 'grow']), $tag->id ? [$tag->together(), $tag->menu()] : null),
-            Html::p(['class' => 'muted'], Text::count($tag->members, 'One idea', '{n} ideas'), $tag->followers ? ' · ' . Text::count($tag->followers, 'One follower', '{n} followers') : null),
+            Html::p(['class' => 'muted'], Text::count($count, 'One idea', '{n} ideas'), $tag->followers ? ' · ' . Text::count($tag->followers, 'One follower', '{n} followers') : null),
             $tag->text === '' ? null : Html::div(['class' => 'prose'], Html::raw(Markup::shown($tag->text, $tag)))),
-        $view->page === 1 && ! $page->rest ? [Home::meet($tag->title), Sentence::crossings($tag->name)] : null,
         $view->show()]);
 }];

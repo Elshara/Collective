@@ -20,7 +20,7 @@ namespace Collective;
  */
 return function (Word $action, Idea|string|null $about = null, ?Person $person = null): bool {
     $person ??= Person::current();
-    if ($person->id || $action->isDangerous || $action->confirm || ! in_array(Setting::get('joining'), ['everyone', 'ask'], true) || Setting::get('privacy') === 'members') { return false; }
+    if ($person->id || $action->isDangerous || $action->confirm || ! in_array(Setting::get('joining'), ['everyone', 'ask'], true) || Network::isClosed()) { return false; }
     $of = $about instanceof Idea && $about->kind === 'comment' ? Idea::get((int) ($about->root ?: $about->parent)) ?? $about : $about;
     $kind = Kinds::find($of instanceof Idea ? $of->kind : (string) $of);
     if (! $action->begins || ! in_array($action->name, (array) $kind?->guests, true)) { return false; }

@@ -5,7 +5,7 @@ namespace Collective;
  * Returns what a network consists of and somebody may change, as entries for the menu: the network itself, the profiles, each format, and
  * the pages and lists that have been built. What the page is about comes first; whatever has not been decided yet says so.
  *
- *     Kind::blank(); Kind::take(Kinds::get('event'), olivia()); Person::current(olivia()); $page = new Page(Pages::get('manage'), '/manage', [], ['of' => '/']);
+ *     Setting::set('privacy', null); Kind::blank(); Kind::take(Kinds::get('event'), olivia()); Person::current(olivia()); $page = new Page(Pages::get('manage'), '/manage', [], ['of' => '/']);
  *     array_column(Menu::built($page), 'title')  →  ['The network', 'Profiles', 'Events']
  *     Menu::built($page)[0]['says']  →  '3 questions are open'
  *     make('page', ['title' => 'Who we are'], olivia());

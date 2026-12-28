@@ -30,6 +30,7 @@ return function (Space $space): int {
         Db::exec("UPDATE {idea} SET audience = ? WHERE id IN ($marks) OR gate IN ($marks)", [$limit, ...$part]);
         foreach ($all as $id) { if ($known = Idea::known((int) $id)) { $gate = $known->gate; $known->audience = $limit; $known->gate = $gate; } }
         $count += count($all);
+        Tag::recount(array_map('intval', $all));
     }
     return $count;
 };

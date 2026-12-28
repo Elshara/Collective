@@ -19,8 +19,8 @@ return function (Wizard $wizard, array $fields, array $values): Html {
     $previous = $back !== '' ? Html::a(t('Previous'), ['href' => $back, 'class' => 'button', 'data-walks' => $steps ? 'on' : 'back']) : null;
     return Html::join([
         $sentences ? $wizard->told($sentences, $fields, $values) : null, $said,
-        $finish ? Html::form(['method' => 'post', 'action' => $finish['to'], 'data-does' => 'act', 'class' => 'ask-done'], array_map(static fn ($name, $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => (string) $value]), array_keys($finish['sends']), $finish['sends']), $wizard->seal(),
-            Html::div(['class' => 'buttons'], Html::button($finish['title'], ['class' => $wizard->action->isDangerous ? 'main-button bad-button' : 'main-button']), $previous)) : null,
+        $finish ? Html::form(['method' => 'post', 'action' => $finish['to'], 'data-does' => 'act', 'class' => 'ask-done'], ($finish['says'] ?? '') === '' ? null : Html::p($finish['says'], ['class' => 'ask-says', 'id' => Field::id('says')]), array_map(static fn ($name, $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => (string) $value]), array_keys($finish['sends']), $finish['sends']), $wizard->seal(),
+            Html::div(['class' => 'buttons'], Html::button($finish['title'], ['class' => $wizard->action->isDangerous ? 'main-button bad-button' : 'main-button', 'aria-describedby' => ($finish['says'] ?? '') === '' ? null : Field::id('says')]), $previous)) : null,
         $wizard->action->can('below') ? $wizard->action->below($wizard->ideas, $wizard->sent + $wizard->given) : null,
         $more, $wizard->action->can('besides') ? $wizard->action->besides($wizard->ideas, $wizard->sent + $wizard->given) : null,
         ! $finish && $previous ? Html::div(['class' => 'buttons'], $previous) : null,

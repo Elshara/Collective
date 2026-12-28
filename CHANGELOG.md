@@ -4,6 +4,24 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 28 December 2026
 
+* **Everything is a draft until somebody has said who can see it.** "Who can see it?" is the last question for whatever
+  you make, and nothing is chosen beforehand. Everyone, everyone who has signed in, or only you; followers, friends and
+  chosen people stand under "More". Until it is answered, nobody else sees anything of it. Afterwards one sentence says
+  what has become of it: "Published. Everyone can see it." or "Saved. Only you can see it."
+* **Visitors find nothing until something has been opened for them.** A new network answers them with the way in, and
+  with nothing else: no list, no search, no profile, no map for search engines. As soon as you publish something for
+  everyone, exactly that can be found, with the list it belongs to and its tags. Whoever opens any other address reads
+  one and the same sentence, so that nobody learns what there is.
+* **"Who can see it" stands under Manage,** with the answer that counts now, for everything that you may change.
+* **A format can settle the question for all.** "Who can see what people add?" is asked once when you build it: whoever
+  each person chooses, everyone, or everyone who has signed in.
+* What stands in an album, a folder or a space is seen by those who see that, as before, and nothing asks again. A copy
+  of what somebody else has made waits for its own answer.
+* **In a network that exists, everything stays where it is.** What was public stays public. Only the profiles are for
+  members from now on; whoever wants to be found by everybody opens their own under "Manage", "Myself". "What I have
+  done" takes that back for all at once.
+* Whoever gives a command in a terminal that lacks an answer reads the question, and what can be answered.
+
 * **A page is blank until you put something there.** The row at the top with messages, notices and "My page" is gone, and
   so are the suggestions on the home page, the field for writing, the foot, and the side column. "Go to the contents" and
   "What do you want to do?" are not needed any more. What stands on a page is what you have built, and visitors see the

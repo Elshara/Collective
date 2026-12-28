@@ -6,7 +6,7 @@ Setting::set('owner', olivia()->name);
 Kind::blank();
 Person::current(olivia());
 $build = static fn (string $action, array $values, ?Person $as = null) => Action::run($action, null, $values, $as ?? olivia());
-$build('shape', ['_form' => '1', 'title' => 'Seed', 'parts' => ['text'], 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'does' => ['talk'], 'who' => 'member'])->isGood()  →  true
+$build('shape', ['_form' => '1', 'title' => 'Seed', 'parts' => ['text'], 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'does' => ['talk'], 'who' => 'member', 'sees' => 'each'])->isGood()  →  true
 $asked = static function (): array { Person::current(ada()); $steps = array_keys(Wizard::of(Actions::get('publish'), [], ['kind' => 'seed'])->steps()); Person::current(olivia()); return $steps; };
 $asked()  →  ['title', 'text']
 

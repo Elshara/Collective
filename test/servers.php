@@ -146,11 +146,11 @@ $ask = static function (Place $place): void {
         '/files/../private/config.php', '/files/..%2fprivate/config.php', '/private/config.php/', '/private/config.php%00.css', '/private/config.php%20', '/private/config.php.', '/index.php/private/config.php', '/collective/00000000/Look/../../start.php', '/collective/00000000/Look/..%2f..%2fstart.php',
         '/collective/00000000/Idea/save.php', '/collective/00000000/start.php', '/CHANGELOG.md', '/README.md', '/docs/ROADMAP.md', '/nothing/here'] as $address) {
         $guest->request('GET', $address, null, null);
-        is([in_array($guest->status, [400, 403, 404], true), preg_match('/<\?php|EXECUTED|HIDDEN|SQLite format|Require all denied|violets|\'secret\'|# How Collective/', $guest->body)], [true, 0], "$address is closed (status $guest->status)");
+        is([in_array($guest->status, [400, 401, 403, 404], true), preg_match('/<\?php|EXECUTED|HIDDEN|SQLite format|Require all denied|violets|\'secret\'|# How Collective/', $guest->body)], [true, 0], "$address is closed (status $guest->status)");
     }
-    is([$guest->open('/nothing/here', 404)->status, str_contains($guest->text(), 'Garden Friends')], [404, true], 'an unknown address is answered by the network');
+    is([$guest->open('/nothing/here', 401)->status, str_contains($guest->text(), 'Garden Friends')], [401, true], 'an unknown address is answered by the network, like one that visitors may not see');
     is(preg_match('/EXECUTED/', $guest->request('GET', '/files/evil.php.jpg', null, null)->body), 0, 'nothing is executed because of the middle of its name');
-    is($guest->request('GET', '/collective.php', null, null)->status, 404, 'from outside, nobody can give commands');
+    is($guest->request('GET', '/collective.php', null, null)->status, 401, 'from outside, nobody can give commands');
     is($guest->request('GET', '/cron.php', null, null)->status < 500, true, 'the file for the schedule answers');
     is($guest->open('/install.php')->status, 200, 'the installation says that there is a network');
 
@@ -167,17 +167,17 @@ $ask = static function (Place $place): void {
     $change = static function (array $config) use ($place): void {
         file_put_contents("$place->folder/private/config.php", '<?php return ' . var_export($config, true) . ';');
         // PHP may keep a file in memory for some seconds before it looks whether somebody has changed it
-        for ($i = 0; $i < 60 && ! str_contains((string) @file_get_contents("$place->url/people"), "\"$config[url]/people\""); $i++) { usleep(100000); }
+        for ($i = 0; $i < 60 && ! str_contains((string) @file_get_contents("$place->url/sign-in"), "\"$config[url]/sign-in\""); $i++) { usleep(100000); }
     };
     $change(['url' => $secure] + $config);
-    is($leads('/people', []), [200, ''], 'behind a proxy that does not tell about https, nobody is sent in circles');
-    is($leads('/people', ['X-Forwarded-Proto: https']), [200, ''], 'with https, pages open');
-    is($leads('/people?page=2', []), [301, "$secure/people?page=2"], 'as soon as https has been seen, http leads there');
+    is($leads('/sign-in', []), [200, ''], 'behind a proxy that does not tell about https, nobody is sent in circles');
+    is($leads('/sign-in', ['X-Forwarded-Proto: https']), [200, ''], 'with https, pages open');
+    is($leads('/sign-in?go=2', []), [301, "$secure/sign-in?go=2"], 'as soon as https has been seen, http leads there');
     is($leads('/.well-known/acme-challenge/token', [])[0], 200, 'the certificate can still be renewed');
     $change($config);
 
     // Both signing in and sending a form go through all rules
-    $olivia->post('/do/publish', ['kind' => 'post', 'text' => '<p>Written behind this server</p>', '_form' => '1']);
+    $olivia->post('/do/publish', ['kind' => 'post', 'text' => '<p>Written behind this server</p>', 'audience' => 'everyone', '_form' => '1']);
     is(str_contains($guest->open(parse_url($olivia->url, PHP_URL_PATH))->text(), 'Written behind this server'), true, 'what is posted can be read');
 
     // Programs send their key with a header that some servers keep to themselves. A wrong key is refused, no key is a guest
@@ -189,8 +189,8 @@ $ask = static function (Place $place): void {
     is(count($match), 1, 'the key is shown');
     is(preg_match('/collective_[\w-]{40,}/', $olivia->open(substr($olivia->url, strlen($place->url)))->body), 0, 'but only once');
     // Not even another website in between is a reason to refuse it, but without a key it is
-    $program->request('POST', '/api/do/publish', '{"kind":"post","text":"Written by a program"}', 200, ["Authorization: Bearer $match[0]", 'Content-Type: application/json', 'Origin: https://elsewhere.example', 'Sec-Fetch-Site: cross-site']);
-    is([$program->json()['ok'], $program->json()['message'], $program->headers['access-control-allow-origin'] ?? ''], [true, 'Published.', '*'], 'a program does something');
+    $program->request('POST', '/api/do/publish', '{"kind":"post","text":"Written by a program","audience":"everyone"}', 200, ["Authorization: Bearer $match[0]", 'Content-Type: application/json', 'Origin: https://elsewhere.example', 'Sec-Fetch-Site: cross-site']);
+    is([$program->json()['ok'], $program->json()['message'], $program->headers['access-control-allow-origin'] ?? ''], [true, 'Published. Everyone can see it.', '*'], 'a program does something');
     is($olivia->request('POST', '/api/do/publish', '{"kind":"post","text":"By cookie"}', null, ['Content-Type: application/json'])->status, 401, 'a cookie does not count for programs');
     is([$guest->open('/api/posts')->status, $guest->headers['access-control-allow-origin'] ?? ''], [200, ''], 'without a key, no other website can read along');
     is(count(json_decode($guest->body, true)['ideas']), 2, 'the list has what was posted');

@@ -16,9 +16,12 @@ namespace Collective;
 return function (Idea $idea, bool $hasMenu = true, int $level = 0): Html {
     $author = $idea->author();
     $place = $idea->place ? Idea::get($idea->place) : null;
-    $audience = ['members' => ['users', 'Members can see it'], 'followers' => ['user-check', 'Followers can see it'], 'friends' => ['heart', 'Friends can see it'], 'place' => ['lock', 'Only the space can see it'], 'people' => ['at-sign', 'Only chosen people can see it'], 'buyers' => ['shopping-bag', 'For people who have paid'], 'me' => ['lock', 'Only you can see it']][$idea->audience] ?? null;
+    if ($place && ! Person::current()->sees($place)) { $place = null; } // what it is in may be for fewer people than itself
+    // That everybody can see it needs no word
+    $sees = Fields::get('audience');
+    $audience = $idea->audience === 'everyone' || ! isset($sees->says[$idea->audience]) ? null : [$sees->icons[$idea->audience], $sees->says[$idea->audience]];
     $time = $idea->published ?: $idea->created;
-    $name = [Html::a($author->title, ['href' => $author->id ? $author->url() : null, 'class' => 'name']), $author->verified ? [' ', Html::span(['class' => 'verified'], Icon::show('badge-check', t('Verified')))] : null];
+    $name = [Html::a($author->title, ['href' => $author->leads(), 'class' => 'name']), $author->verified ? [' ', Html::span(['class' => 'verified'], Icon::show('badge-check', t('Verified')))] : null];
     $hasTitle = $idea->title !== '';
     if ($level && ! $hasTitle) { $heading = $level === 1 ? 'h1' : 'h2'; $name = Html::$heading(['class' => 'by-name'], $name, Html::span(': ' . $idea->headline(70), ['class' => 'only-heard'])); }
     return Html::div(['class' => 'by'], Idea::avatar($author), Html::div(['class' => 'grow'],

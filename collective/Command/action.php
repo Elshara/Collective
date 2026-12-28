@@ -8,6 +8,8 @@ namespace Collective;
  *     $command = Command::read(['event', 'Picnic', '--where=open']);
  *     Command::action($command)->name  →  'publish'
  *     $command->values  →  ['where' => 'open', 'kind' => 'event', 'title' => 'Picnic']
+ *     $command = Command::read(['article', 'Tea', '--state=draft']); Command::action($command);
+ *     $command->values  →  ['state' => 'draft', 'kind' => 'article', 'title' => 'Tea']
  *     $command = Command::read(['like', '17', '18']); Command::action($command);
  *     $command->ideas  →  [17, 18]
  *
@@ -30,7 +32,7 @@ return function (Command $command): ?Word {
         $kind = strtolower(strtr($about[0] ?? '', '-', '_'));
         if (! isset($values['kind']) && $about && Kinds::exists($kind)) { $values['kind'] = $kind; array_shift($about); }
         // What is left is what somebody wants to say
-        $first = $about ? array_key_first(array_filter(Action::fields($action, [], $values), static fn ($field) => ($field->required || $field->needs) && $field->type()->group_of === 'Text')) : null;
+        $first = $about ? array_key_first(array_filter(Action::fields($action, [], $values), static fn ($field) => ($field->required || $field->needs || $field->isNeeded) && $field->type()->group_of === 'Text')) : null;
         if ($first !== null && ! isset($values[$first])) { $values[$first] = implode(' ', $about); $about = []; }
     } elseif ($action->on === 'nothing' && $about) {
         // "undo 45": the first thing that the action takes

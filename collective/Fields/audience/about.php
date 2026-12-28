@@ -1,2 +1,5 @@
 <?php
-return ['title' => 'Audience', 'question' => 'who', 'icon' => 'eye', 'order' => 75, 'like' => 'choice', 'inner' => true, 'noun' => 'the people who can see it'];
+return ['title' => 'Audience', 'question' => 'who', 'icon' => 'eye', 'order' => 75, 'like' => 'choice', 'inner' => true, 'noun' => 'the people who can see it',
+    'explains' => ['everyone' => 'Also visitors without an account, and search engines', 'members' => 'Nobody without an account', 'followers' => 'Whoever follows you', 'friends' => 'Whoever follows you, and whom you follow as well', 'people' => 'Their names stand in the text, such as @ada', 'buyers' => 'Whoever pays for it, or supports you', 'me' => 'Until you choose something else'],
+    'icons' => ['everyone' => 'globe', 'members' => 'users', 'followers' => 'user-check', 'friends' => 'heart', 'place' => 'lock', 'people' => 'at-sign', 'buyers' => 'shopping-bag', 'me' => 'lock'],
+    'says' => ['everyone' => 'Everyone can see it', 'members' => 'Members can see it', 'followers' => 'Followers can see it', 'friends' => 'Friends can see it', 'place' => 'Only the space can see it', 'people' => 'Only chosen people can see it', 'buyers' => 'For people who have paid', 'me' => 'Only you can see it']];

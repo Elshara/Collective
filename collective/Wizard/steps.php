@@ -10,6 +10,12 @@ namespace Collective;
  *     Wizard::of(Actions::get('move'), [make('post')])->steps()  →  ['place' => false]
  *     Wizard::of(Actions::get('choose'), [], ['page' => 'reading'])->steps()  →  []
  *     Wizard::of(Actions::get('publish'), [], ['kind' => 'post'])->steps()  →  ['text' => false]
+ *
+ * Who can see something is never the first question about something new, even if nothing else is needed.
+ *
+ *     Setting::set('privacy', 'chosen'); make('kind', ['name' => 'seed', 'title' => 'Seed', 'plural' => 'Seeds'], olivia());
+ *     $asks = static fn ($kind) => Wizard::of(Actions::get('publish'), [], ['kind' => $kind])->steps();
+ *     [$asks('post'), $asks('seed')]  →  [['text' => false, 'audience' => false], ['title' => false, 'audience' => false]]
  */
 return function (Wizard $wizard): array {
     [$fields, $values] = $wizard->read();
@@ -24,6 +30,11 @@ return function (Wizard $wizard): array {
         $isDone = $isSent && ($isThere($name) || ! $field->required);
         // A password is never kept, so nothing comes after it
         if ($field->type()->is('password')) { $last[$name] = $isDone; } else { $steps[$name] = $isDone; }
+    }
+    if ($wizard->action->on === 'kind' && $steps) {
+        $says = static fn ($name) => $fields[$name]->decides || $fields[$name]->type()->is('audience');
+        $first = array_filter(array_keys($steps), static fn ($name) => ! $says($name)) ? null : array_key_first(array_filter($fields, static fn ($field) => ! $says($field->name) && $field->folds() === ''));
+        if ($first !== null) { $steps = [$first => array_key_exists($first, $wizard->sent) || isset($wizard->given[$first])] + $steps; }
     }
     return $steps + $last;
 };

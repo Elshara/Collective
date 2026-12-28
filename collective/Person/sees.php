@@ -46,7 +46,8 @@ return function (Person $person, Idea $idea): bool {
     foreach ($person->id && ! $isKeeper ? array_unique([$idea->person, $idea->circle ?: $idea->person]) : [] as $other) { if ($other !== $person->id && (Link::exists($other, 'blocks', $person->id) || Link::exists($person->id, 'blocks', $other))) { return false; } }
     if ($isCoauthor) { return true; }
     return match ($idea->audience) {
-        '', 'everyone', 'people', 'me' => true,
+        'everyone', 'people', 'me' => true,
+        '' => ! $idea->id || $idea->state !== 'public', // nobody has chosen yet: then it is for those who write it
         'members' => $person->id > 0 && $person->origin === '',
         'followers' => $isKeeper || (bool) array_intersect(['circle_follower', 'circle_friend'], $roles),
         'friends' => $isKeeper || in_array('circle_friend', $roles, true),

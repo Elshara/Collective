@@ -5,7 +5,7 @@ namespace Collective;
  * Tells other websites and programs (WordPress, Discourse, Notion …) how to embed something from here: /oembed?url=…, as in
  * oembed.com. Whoever pastes an address there sees the idea itself.
  */
-return ['title' => 'Embedding', 'isData' => true, 'keep' => 3600, 'show' => static function (Page $page): array|string {
+return ['title' => 'Embedding', 'isData' => true, 'opens' => true, 'keep' => 3600, 'show' => static function (Page $page): array|string {
     $url = (string) (is_string($page->query['url'] ?? null) ? $page->query['url'] : '');
     $isOwn = $url === Request::origin() || str_starts_with($url, Request::origin() . '/');
     $of = $isOwn ? Page::find(rawurldecode((string) (parse_url($url, PHP_URL_PATH) ?? '/'))) : null;

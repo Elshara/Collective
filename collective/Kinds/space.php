@@ -1,7 +1,7 @@
 <?php
 return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $signs): float => $signs['isName'] ? .35 : 0, 'also' => ['group', 'community', 'circle', 'club', 'room'], 'about' => 'A place of your own for a group, a class, a club or a project', 'icon' => 'users', 'class' => 'Space', 'address' => 'spaces', 'order' => 40, 'group' => 'people', 'isFormat' => true, 'named' => true, 'sort' => 'popular', 'talk' => false, 'reacts' => false, 'schema' => 'Organization', 'activity' => 'Group', 'who' => ['fill' => ['author', 'insider', 'guide', 'moderator']],
     'shows' => ['attached' => ['display' => 'tiles', 'size' => 4, 'sort' => 'active', 'all' => 'shelf']],
-    'starts' => ['members' => 1, 'contents' => 'everyone', 'joining' => 'open', 'offers' => ['post', 'photo', 'event', 'topic']],
+    'starts' => ['members' => 1, 'joining' => 'open', 'offers' => ['post', 'photo', 'event', 'topic']],
     'fields' => [
         'title' => ['title' => 'Name', 'ask' => 'What is it called?', 'required' => true],
         'name' => ['type' => 'name', 'title' => 'Address', 'column' => true, 'show' => 'none', 'order' => 2],
@@ -10,7 +10,7 @@ return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $s
         'cover' => ['type' => 'picture', 'title' => 'Wide picture at the top', 'show' => 'none', 'order' => 5],
         'text' => ['title' => 'What is it about?', 'show' => 'about'],
         'audience' => ['title' => 'Who can find the space?', 'options' => ['everyone', 'members', 'place'], 'order' => 30],
-        'contents' => ['type' => 'choice', 'title' => 'Who can see what is in it?', 'options' => ['everyone' => 'Everyone', 'members' => 'Everyone who has signed in', 'insiders' => 'Members of the space'], 'default' => 'everyone', 'filter' => true, 'show' => 'none', 'order' => 31],
+        'contents' => ['type' => 'choice', 'title' => 'Who can see what is in it?', 'decides' => true, 'options' => ['everyone' => 'Everyone', 'members' => 'Everyone who has signed in', 'insiders' => 'Members of the space'], 'default' => 'everyone', 'filter' => true, 'show' => 'none', 'order' => 31],
         'joining' => ['type' => 'choice', 'title' => 'Who can join?', 'options' => static fn () => ['open' => 'Everyone', 'ask' => 'Everyone may ask', 'invite' => 'Only people who are invited'] + (\Collective\Setting::get('money') ? ['pay' => 'People who pay'] : []), 'default' => 'open', 'filter' => true, 'show' => 'none', 'order' => 32],
         'price' => ['type' => 'money', 'title' => 'Price', 'when' => [['joining', 'is', 'pay']], 'show' => 'facts', 'order' => 33],
         'every' => ['type' => 'choice', 'title' => 'Paid', 'options' => ['once' => 'Once', 'month' => 'Every month', 'year' => 'Every year'], 'default' => 'month', 'when' => [['joining', 'is', 'pay']], 'show' => 'none', 'order' => 34],

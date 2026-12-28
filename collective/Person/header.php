@@ -19,6 +19,6 @@ return function (Person $idea): Html {
             Html::div(['class' => 'buttons', 'data-with' => $idea->id], $idea->together(), $person->id && $person->id !== $idea->id && Action::fits(Actions::get('write'), $idea, $person) ? Html::a(['href' => "/messages/with/$idea->name", 'class' => 'button small-button'], Icon::show('mail'), t('Message')) : null, $idea->menu())),
         $idea->state === 'hidden' ? Html::p(['class' => 'note'], Icon::show('user-x'), t('This person has been suspended.'), $idea->why ? ' ' . t('Reason: {why}', ['why' => (string) $idea->why]) : null) : null,
         $idea->contents('about'), $idea->contents('facts'),
-        $idea->tags ? Html::ul(['class' => 'tags'], array_map(static fn ($tag) => Html::li(Html::a("#$tag", ['href' => '/tag/' . rawurlencode($tag)])), (array) $idea->tags)) : null,
+        $idea->tags ? Html::ul(['class' => 'tags'], array_map(static fn ($tag) => Html::li(Html::a("#$tag", ['href' => Tag::address((string) $tag)])), (array) $idea->tags)) : null,
         Html::div(['class' => 'profile-numbers'], Html::a(Html::b(Text::number($idea->followers)), ' ', t($idea->followers === 1 ? 'Follower' : 'Followers'), ['href' => "$url/followers"]), Html::a(Html::b(Text::number($follows)), ' ', t('Following'), ['href' => "$url/following"]), Html::span(t('Here since {date}', ['date' => Time::date($idea->created, 'F Y')]), ['class' => 'muted'])));
 };

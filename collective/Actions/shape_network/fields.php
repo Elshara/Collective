@@ -14,7 +14,7 @@ return function (array $ideas = [], array $values = []): array {
         'theme' => ['type' => 'choice', 'title' => 'Its look', 'ask' => 'Which look do you like?', 'options' => (new Field('theme', ['type' => 'theme']))->options(), 'literal' => true, 'required' => true, 'default' => (string) (Setting::get('look')['theme'] ?? 'garden'), 'question' => 'how'],
         'language' => $of('language', ['title' => 'Its language', 'ask' => 'Which language does it speak?', 'required' => true, 'type' => 'choice', 'question' => 'how']),
         'description' => ['title' => 'What it is for', 'ask' => 'What is your network for?', 'help' => 'One sentence is enough. Visitors read it first, and so do search engines.', 'most' => 300, 'example' => 'people who love gardens', 'default' => (string) Setting::get('description'), 'question' => 'why'],
-        'privacy' => ['type' => 'choice', 'title' => 'Who can see it', 'ask' => 'Who can see your network?', 'options' => ['everyone' => 'Everyone', 'members' => 'Only members'], 'required' => true, 'default' => (string) Setting::get('privacy'), 'question' => 'who'],
+        'privacy' => $of('privacy', ['title' => 'Who can see it', 'ask' => 'Who can see what is in your network?', 'explains' => $settings['privacy']->explains, 'icons' => $settings['privacy']->icons, 'required' => true, 'question' => 'who']),
         'joining' => ['type' => 'choice', 'title' => 'Who can join', 'ask' => 'Who can join it?', 'options' => ['everyone' => 'Everyone', 'ask' => 'Whoever asks and gets my yes', 'invited' => 'People who have been invited', 'nobody' => 'Nobody'], 'required' => true, 'default' => (string) Setting::get('joining'), 'question' => 'who'],
     ]);
 };

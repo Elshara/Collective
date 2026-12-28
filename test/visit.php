@@ -18,7 +18,7 @@ function visit(string $address, ?Person $person = null): array {
     $level = ob_get_level();
     ob_start();
     try {
-        if ($page->word->name === 'any') { throw new Problem(t('This page does not exist.'), '', 404); }
+        if ($page->word->name === 'any' && (Person::current()->id || $page->isOpen())) { throw new Problem(t('This page does not exist.'), '', 404); }
         $content = Page::make($page);
     } catch (Problem $problem) {
         $content = Page::refuse($page, $problem);

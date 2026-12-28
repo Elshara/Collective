@@ -12,5 +12,6 @@ return function (Field $field, mixed $sent, mixed $before = null): string {
     $value = is_scalar($sent) ? trim((string) $sent) : '';
     // Programs may say "everyone" where nobody else can be chosen: they see what becomes of it
     if ($value === '' || $value === 'everyone' && ! $field->options) { return $value; }
+    if ($value === 'place' && $field->isLoose) { throw new Problem(t('It is not in a space.'), $field->name); }
     return (string) Fields::get('choice')->part('read')($field, $value, $before);
 };

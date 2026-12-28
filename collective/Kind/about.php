@@ -6,7 +6,7 @@ namespace Collective;
  * about itself does not count.
  *
  *     Kind::about(Kinds::get('photo'))  →  'A picture with a few words'
- *     $make = static fn ($values) => Action::run('shape', null, $values + ['_form' => '1', 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'who' => 'member'], olivia())->isGood();
+ *     $make = static fn ($values) => Action::run('shape', null, $values + ['_form' => '1', 'display' => 'cards', 'sort' => 'newest', 'like' => 'post', 'who' => 'member', 'sees' => 'each'], olivia())->isGood();
  *     [$make(['title' => 'Seedling', 'parts' => ['new_picture', 'new_spot']]), Kind::about(Kinds::get('seedling'))]  →  [true, 'A picture and a place']
  *     [$make(['title' => 'Bare', 'parts' => []]), Kind::about(Kinds::get('bare'))]  →  [true, 'Only a name']
  *     [$make(['title' => 'Outing', 'parts' => ['text'], 'text' => 'Days out together']), Kind::about(Kinds::get('outing'))]  →  [true, 'Days out together']

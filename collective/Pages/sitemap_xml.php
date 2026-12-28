@@ -6,7 +6,7 @@ namespace Collective;
  * one kind whose numbers lie in the same 5000, so that a small server can make it quickly and it hardly ever changes.
  */
 return ['title' => 'Sitemap', 'at' => 'sitemap.xml', 'isData' => true, 'open' => true, 'starts' => false, 'keep' => 3600, 'type' => 'application/xml; charset=utf-8', 'show' => static function (Page $page): string {
-    if (Setting::get('privacy') === 'members') { throw new Problem(t('Only members can see this network.'), '', 404); }
+    if (Network::isClosed()) { throw new Problem(t('Only members can see this network.'), '', 404); }
     Person::current(Person::guest());
     $kind = (string) (is_string($page->query['kind'] ?? null) ? $page->query['kind'] : '');
     $part = max(0, (int) ($page->query['part'] ?? 0));

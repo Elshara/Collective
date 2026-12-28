@@ -46,6 +46,8 @@ There are two editions in this repository:
   before the next question comes, "Previous" goes back, and at the end every value can still be changed
 * **A page holds what somebody has put there, and nothing else.** Everything that can be done is in one menu, in the same
   place on every page: Add, View, Manage. What it holds follows what you are looking at, and opens there, not in a window
+* **A draft until you have said who can see it:** that is the last question for everything you make, and nothing is chosen
+  beforehand. Visitors and search engines find what has been opened for them, piece by piece, and nothing else
 * **Pages and lists built like a post:** write something, save it as what it shall be, and make it the first page, for
   everybody or only for yourself; whatever has been built can be kept as a template and begun again
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
@@ -62,8 +64,6 @@ There are two editions in this repository:
 
 ### Now
 
-* Who can see it: everything that is built is a draft until that has been answered, and visitors see what has been opened
-  for them, piece by piece
 * Parts on a page, such as a text, a list or a button, and what a button does, value by value
 * Toolbars, home pages of one's own, and the menu on anything one points at
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it

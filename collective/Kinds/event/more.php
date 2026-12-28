@@ -17,7 +17,7 @@ return function (Idea $event): Html {
     $parts = [];
     foreach (['yes' => t('They come'), 'maybe' => t('Maybe')] + ($isHost ? ['waits' => t('Waiting list'), 'no' => t('They cannot come')] : []) as $value => $title) {
         if (empty($guests[$value])) { continue; }
-        $parts[] = Html::join([Html::h3($title, ' ', Html::small(Text::number(count($guests[$value])), ['class' => 'muted'])), Html::ul(['class' => 'names'], array_map(static fn ($one) => Html::li(Idea::avatar($one, 'small', false), Html::a($one->title, ['href' => $one->url()]), $guests[$value][$one->id] ? Html::small(' ', Text::count($guests[$value][$one->id], 'and one more', 'and {n} more'), ['class' => 'muted']) : null), Idea::many(array_keys($guests[$value]))))]);
+        $parts[] = Html::join([Html::h3($title, ' ', Html::small(Text::number(count($guests[$value])), ['class' => 'muted'])), Html::ul(['class' => 'names'], array_map(static fn ($one) => Html::li(Idea::avatar($one, 'small', false), Html::a($one->title, ['href' => $one->leads()]), $guests[$value][$one->id] ? Html::small(' ', Text::count($guests[$value][$one->id], 'and one more', 'and {n} more'), ['class' => 'muted']) : null), Idea::many(array_keys($guests[$value]))))]);
     }
     return $parts ? Html::section(['class' => 'guests', 'id' => 'guests'], Html::h2(t('Guests')), $parts) : Html::raw('');
 };

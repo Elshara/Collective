@@ -11,7 +11,7 @@ namespace Collective;
  * Where several can be chosen, none is an answer as well, and is said in its own words.
  *
  *     $wizard = Wizard::of(Actions::get('shape')); [$fields, $values] = $wizard->read();
- *     str_contains($wizard->told(['Visitors can {guests}.'], $fields, $values), '>only look</a>.')  →  true
+ *     str_contains($wizard->told(['Visitors can begin: {guests}.'], $fields, $values), '>nothing</a>.')  →  true
  */
 return function (Wizard $wizard, array $sentences, array $fields, array $values): Html {
     return Html::div(['class' => 'told-lines'], array_map(static fn ($text) => Html::p(array_map(static function ($part, $n) use ($wizard, $fields, $values) {

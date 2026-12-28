@@ -25,7 +25,8 @@ return function (Import $import, array $record): ?Idea {
     $found = $import->earlier($key) ?? Idea::called('space', is_array($place) ? (string) ($place['name'] ?? Text::slug($title)) : Text::slug($title));
     if ($found && $person->may('fill', $found)) { return $found; }
     if (($options['spaces'] ?? 'tags') !== 'make' || ! $person->may('publish', Idea::make('space', [], $person))) { return null; }
-    $space = Idea::make('space', ['title' => $title, 'came' => $import->id, 'was' => [$import->key($key)], 'audience' => ($options['audience'] ?? '') ?: 'everyone'], $person);
+    $audience = (string) ($options['audience'] ?? '') ?: Network::audience();
+    $space = Idea::make('space', ['title' => $title, 'came' => $import->id, 'was' => [$import->key($key)], 'audience' => $audience, 'contents' => in_array($audience, ['everyone', 'members'], true) ? $audience : 'insiders'], $person);
     $import->count('spaces');
     return $space->save();
 };

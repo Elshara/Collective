@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Turns a text from one way of writing into another: from and to are html, markdown, bbcode, plain; "pasted" tidies up what comes from other programs. */
-return ['title' => 'Formatted text', 'isData' => true, 'starts' => false, 'show' => static function (Page $page): array {
+return ['title' => 'Formatted text', 'opens' => static fn (): bool => Kind::isWelcoming(), 'isData' => true, 'starts' => false, 'show' => static function (Page $page): array {
     $text = (string) ($_POST['text'] ?? '');
     $from = (string) ($_POST['from'] ?? 'html');
     $to = (string) ($_POST['to'] ?? 'html');

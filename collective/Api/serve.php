@@ -39,15 +39,16 @@ return function (string $path, ?string $body = null): int {
             Pass::current($pass);
         }
         // A closed network tells nothing to somebody without a key, not even what there is
-        elseif (Setting::get('privacy') === 'members') { throw new Problem(t('Only members can see this network.') . ' ' . t('Members make a key here: {address}', ['address' => Request::origin() . '/settings/keys']), '', 401); }
+        elseif (Network::isClosed()) { throw new Problem(t('Only members can see this network.') . ' ' . t('Members make a key here: {address}', ['address' => Request::origin() . '/settings/keys']), '', 401); }
         Page::begin();
+        $isToOpen = ! $pass && Setting::get('privacy') === 'chosen'; // visitors hear only of what has been opened for them
         $parts = array_values(array_filter(explode('/', $path), static fn ($part) => $part !== ''));
         $isDoing = in_array($parts[0] ?? '', ['do', 'files'], true);
         if (! in_array($method, $isDoing ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD'], true)) {
             $page->headers['Allow'] = $isDoing ? 'GET, POST' : 'GET';
             throw new Problem(t('Reading goes with GET, doing with POST to {address}.', ['address' => Request::origin() . '/api/do/…']), '', 405);
         }
-        if ($method === 'POST' && ! $pass) { $page->headers['WWW-Authenticate'] = 'Bearer'; throw new Problem(t('Doing something needs a key. Members make one here: {address}', ['address' => Request::origin() . '/settings/keys']), '', 401); }
+        if (! $pass && ($method === 'POST' || $isDoing && $isToOpen)) { $page->headers['WWW-Authenticate'] = 'Bearer'; throw new Problem(t('Doing something needs a key. Members make one here: {address}', ['address' => Request::origin() . '/settings/keys']), '', 401); }
         $content = match (true) {
             ! $parts => Api::describe($page),
             $method === 'POST' && $parts[0] === 'files' => Api::keep($page, $body),

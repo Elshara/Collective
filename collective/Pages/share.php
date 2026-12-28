@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Everything one can do to pass something on: show it to one's followers, send it to another network, copy its address, embed it, take it along. */
-return ['title' => 'Share', 'icon' => 'share-2', 'show' => static function (Page $page): Html {
+return ['title' => 'Share', 'icon' => 'share-2', 'opens' => 'about', 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $isPart = ! empty($page->query['part']);
     if ($isPart) { $page->frame = 'bare'; }

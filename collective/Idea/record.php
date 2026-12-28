@@ -31,6 +31,6 @@ return function (Idea $idea, ?Person $person = null): array {
         'id' => $idea->id, 'kind' => $idea->kind, 'name' => $idea->name, 'url' => $idea->url(true), 'title' => $idea->title, 'summary' => $idea->summary, 'text' => $full($idea->text), 'tags' => $idea->tags(), 'language' => $idea->language,
         'person' => $idea->kind === 'person' ? null : $card($idea->author()), 'place' => $card($idea->place ? Idea::get($idea->place) : null), 'about' => $card($idea->parent ? Idea::get($idea->parent) : null), 'shared' => $card($idea->shared ? Idea::get((int) $idea->shared) : null),
         'state' => $idea->state, 'audience' => $idea->audience, 'created' => $time($idea->created), 'published' => $time($idea->published), 'changed' => $time($idea->changed), 'ends' => $time($idea->ends), 'picture' => $full($idea->picture), 'values' => $values,
-        'counts' => array_filter(['replies' => $idea->replies, 'reactions' => $idea->reactions, 'shares' => $idea->shares, 'views' => $idea->views, 'followers' => $idea->followers, 'members' => $idea->members]), 'rating' => $idea->rating ? round($idea->rating, 2) : null,
+        'counts' => array_filter(['replies' => $idea->replies, 'reactions' => $idea->reactions, 'shares' => $idea->shares, 'views' => $idea->views, 'followers' => $idea->followers, 'members' => $idea->kind === 'tag' && ! $person->id ? 0 : $idea->members]), 'rating' => $idea->rating ? round($idea->rating, 2) : null,
     ], static fn ($value) => $value !== null && $value !== '' && $value !== []);
 };
