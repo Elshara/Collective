@@ -29,7 +29,7 @@ return function (Idea $idea, Person $person, Outcome $outcome, bool $isGiven = f
     if ($idea->state !== 'draft' && ! $person->may('publish_directly', $idea)) { $idea->state = 'waiting'; }
     $idea->save();
     if ($idea->state !== 'draft') { $idea->mentions(); }
-    if ($idea->state === 'public' && $holder && ! $holder instanceof Space) { $holder->liven(); }
+    if (in_array($idea->state, ['public', 'away'], true) && $holder && ! $holder instanceof Space) { $holder->receive(); }
     $outcome->message = Idea::arrived($idea, $isGiven ? null : $holder);
     return $idea;
 };

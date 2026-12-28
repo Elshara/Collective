@@ -10,7 +10,12 @@ namespace Collective;
  *     Action::fits($attach, make('comment', ['parent' => $post->id], ben()), ben())  →  true
  *     Setting::set('kinds', ['album' => false, 'folder' => false, 'collection' => false, 'project' => false]);
  *     Action::fits($attach, $post, ada())  →  false
+ *
+ * A page can point to everything that there is.
+ *
+ *     $page = make('page', ['title' => 'Welcome'], olivia());
+ *     [Action::fits($attach, $page, olivia()), Action::fits($attach, $page, ada())]  →  [true, false]
  */
 return function (Idea $idea, Person $person): bool {
-    return $person->id && array_intersect_key(Kind::shelves(), array_flip($idea->holds())) && $person->may('fill', $idea);
+    return $person->id && ($idea->word()->refers || array_intersect_key(Kind::shelves(), array_flip($idea->holds()))) && $person->may('fill', $idea);
 };

@@ -133,7 +133,7 @@ foreach ($addresses as $name => $address) {
     $path = substr($address, strlen('https://network.example'));
     $page = Page::find($path);
     $found = $page?->idea ?? null;
-    same("The old address of “{$name}” still leads there", $found?->headline(), ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name])->headline());
+    same("The old address of “{$name}” still leads there", $found?->headline(), ($name === 'line' ? $made['welcome'] : ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name]))->headline());
 }
 
 // 2. Once more: nothing is there twice

@@ -1205,15 +1205,16 @@ network, oneself, the profiles and the formats (66, 62) · the API with keys, an
 networks that exist either (66) · the questions of a format and of the profiles, built one by one (66, 62) · blank pages,
 and one menu with Add, View and Manage instead of a conversation, a row at the top and windows; pages and lists built like
 a post; visitors can only get an account, unless a format lets them begin more (67) · everything is a draft until somebody
-has said who can see it, and visitors find only what has been opened for them (67)
+has said who can see it, and visitors find only what has been opened for them (67) · parts on a page: a text, a list, and
+anything that exists already, each with its place and its own answer to who can see it (67)
 
 **1. A blank page, and one editor** (67)
 
-1. Parts on a page: a text, a list and a button first; then questions, columns and groups, a search field, the
-   conversation, joining, notices and messages. Each part can be moved, copied, taken out, and placed on several pages (62)
-2. What a button does, value by value: what it says; what happens (something opens, something can be added, something is
+1. What a button does, value by value: what it says; what happens (something opens, something can be added, something is
    done with what it stands on, it remembers who has pressed it, a value changes, somebody is told); where it stands; what
    is said afterwards; who can see it. Links and conditions in the same way (22, 62)
+2. More parts for a page: a question, columns and groups, a search field, the conversation, joining, notices and messages;
+   and parts on profiles, spaces and formats (62)
 3. Toolbars that people make themselves, above or below every page, on one page or on one part: put in order, shown,
    hidden, for oneself, for a role or for everybody
 4. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,

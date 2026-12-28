@@ -1,5 +1,6 @@
 <?php
-return ['title' => 'Page', 'plural' => 'Pages', 'about' => 'A page of your website, such as the rules or who you are', 'icon' => 'layout', 'address' => 'pages', 'order' => 30, 'group' => 'building', 'named' => true, 'talk' => false, 'reacts' => false, 'schema' => 'WebPage', 'who' => ['publish' => ['administrator', 'host']],
+/** A blank page: it holds texts, lists and buttons in an order of their own, and can point to everything that there is. What somebody has written about it itself stands first. */
+return ['title' => 'Page', 'plural' => 'Pages', 'about' => 'A page of your website, such as the rules or who you are', 'icon' => 'layout', 'address' => 'pages', 'order' => 30, 'group' => 'building', 'holds' => ['text', 'view', 'action'], 'refers' => true, 'named' => true, 'talk' => false, 'reacts' => false, 'schema' => 'WebPage', 'who' => ['publish' => ['administrator', 'host']],
     'fields' => [
         'title' => ['required' => true],
         'name' => ['type' => 'name', 'title' => 'Address', 'column' => true, 'show' => 'none', 'order' => 2],

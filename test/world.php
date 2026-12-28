@@ -7,6 +7,7 @@
 namespace Collective;
 
 function world(): array {
+    if (! Kind::used()) { Setting::set('kinds', null); } // a new network has no formats yet, and this one has something of everything
     [$olivia, $cora, $ada, $ben] = [olivia(), cora(), ada(), ben()];
     foreach (['name' => 'Garden Friends', 'description' => 'We grow ideas', 'look' => ['theme' => 'berry'], 'joining' => 'ask'] as $name => $value) { Setting::set($name, $value); }
     $file = static function (Person $person, string $name, int $width = 320, int $height = 200): array {
@@ -62,12 +63,18 @@ function world(): array {
     $draft = make('article', ['title' => 'Not finished', 'state' => 'draft'], $ada);
     $hidden = make('post', ['title' => 'Hidden by Cora', 'state' => 'hidden', 'why' => 'Advertising'], $ben);
     $page = make('page', ['name' => 'rules', 'title' => 'Our rules', 'text' => '<p>Be kind.</p>', 'foot' => true], $olivia);
+    // A page that is made of parts: a list, something that exists, and a text, in an order that is not the one of their making
+    $welcome = make('page', ['title' => 'Welcome', 'text' => ''], $olivia);
+    $line = make('text', ['text' => '<p>Bring <b>cake</b>.</p>', 'place' => $welcome->id, 'audience' => ''], $olivia);
+    $list = make('view', ['title' => 'Newest articles', 'place' => $welcome->id, 'audience' => '', 'view' => ['kinds' => ['article'], 'sort' => 'newest', 'size' => 5]], $olivia);
+    $welcome->add($article);
+    $welcome->order([$list->id, $article->id, $line->id]);
     foreach ([[$ada, 'follows', $ben], [$ben, 'follows', $ada], [$ben, 'follows', $space], [$ben, 'likes', $post, '❤️'], [$cora, 'likes', $post, '👍'], [$cora, 'likes', $comment, '😀'], [$ben, 'saves', $article], [$ada, 'voted', $poll, '1,3'], [$cora, 'voted', $poll, '1'], [$ben, 'attends', $event, 'yes', 2], [$cora, 'attends', $event, 'maybe'],
         [$cora, 'rates', $recipe, '', 4], [$ada, 'blocks', $cora], [$ben, 'reports', $post, 'spam'], [$invited, 'invites', $ben], [$shared, 'shares', $article], [$ben, 'finished', $lesson]] as [$source, $relation, $target, $value, $number]) { Link::add($source->id, $relation, $target->id, (string) $value, $number); }
     Idea::keep($question, 'solution', $solution->id);
     Idea::keep($solution, 'accepted', true);
     foreach ([$article, $post] as $idea) { $idea->text = Markup::clean($idea->text); $idea->save(); }
-    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'project', 'done', 'step', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page');
+    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'project', 'done', 'step', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page', 'welcome', 'line', 'list');
     foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $idea) { $idea->recount(); }
     return $all;
 }

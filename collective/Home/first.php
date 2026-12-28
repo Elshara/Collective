@@ -14,12 +14,19 @@ namespace Collective;
  *     [Home::first(ben()) instanceof View, Home::first(Person::guest())->facts['title']]  →  [true, 'Photos']
  *     $front->audience = 'members'; $front->save(); Setting::set('start', '');
  *     Home::first(Person::guest())  →  null
+ *
+ * Whoever is still building it sees it there already.
+ *
+ *     $new = make('page', ['title' => 'Soon', 'state' => 'draft'], olivia()); Setting::set('start', $new->url());
+ *     [Home::first(olivia())->title, Home::first(ada())->title]  →  ['Soon', 'My corner']
+ *     ada()->starts = '';
+ *     Home::first(ada())->title  →  'Welcome'
  */
 return function (Person $person): Idea|View|null {
     foreach (array_filter([(string) $person->starts, (string) Setting::get('start')]) as $address) {
         $page = Page::find(rawurldecode((string) parse_url($address, PHP_URL_PATH)));
         $idea = in_array($page?->idea?->kind, ['page', 'view'], true) ? $page->idea : null;
-        if ($idea) { if ($idea->state === 'public' && $person->sees($idea)) { return $idea; } continue; }
+        if ($idea) { if (in_array($idea->state, ['public', 'draft'], true) && $person->sees($idea)) { return $idea; } continue; }
         if ($view = View::at($address)) { return $view; }
     }
     $front = Idea::called('page', 'front');

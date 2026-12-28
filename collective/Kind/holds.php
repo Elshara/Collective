@@ -11,10 +11,11 @@ namespace Collective;
  *     in_array('step', Kind::holds(Kinds::get('project')), true)  →  true
  *
  * An idea can also be somewhere else, and only be pointed to. Whatever takes everything can point to people, spaces and
- * answers, too.
+ * answers, too, and so can a page, which has only texts, lists and buttons of its own.
  *
  *     [in_array('person', Kind::holds(Kinds::get('collection')), true), in_array('person', Kind::holds(Kinds::get('collection'), true), true), in_array('comment', Kind::holds(Kinds::get('collection'), true), true)]  →  [false, true, true]
  *     in_array('person', Kind::holds(Kinds::get('album'), true), true)  →  false
+ *     [Kind::holds(Kinds::get('page')), in_array('person', Kind::holds(Kinds::get('page'), true), true)]  →  [['text', 'view', 'action'], true]
  *     Setting::set('kinds', ['folder' => false]);
  *     Kind::holds(Kinds::get('post'))  →  ['album', 'project', 'collection']
  */
@@ -24,7 +25,7 @@ return function (Word $kind, bool $isPointedTo = false): array {
     uasort($on, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
     $held = (array) $kind->holds;
     $takesAll = in_array('*', $held, true);
-    if ($isPointedTo && $takesAll) { return array_keys($on); }
+    if ($isPointedTo && ($takesAll || $kind->refers)) { return array_values(array_unique([...array_keys($on), ...array_diff($held, ['*'])])); }
     $used = array_filter($on, static fn ($one) => in_array($one->group, ['content', 'moment'], true));
     if ($takesAll) { $held = array_keys(array_filter($used, static fn ($one) => ! $one->places)); }
     foreach ($used as $name => $one) { if (array_filter((array) $one->places, static fn ($place) => $kind->is($place))) { $held[] = $name; } }

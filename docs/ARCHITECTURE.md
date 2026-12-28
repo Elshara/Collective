@@ -316,9 +316,9 @@ now, with everything that comes with the program; `Kind::asks()` checks a list a
 `parts`. `Kind::questions()` shows the list, the actions `shape` (a format), `shape_question` (one question) and
 `drop_question` change it.
 
-Each kind of answer (`Fields/…/about.php`) says for this how it is called in a sentence (`noun`: "a number"), how one asks
-for it if nobody has said it differently (`asks`), what it is called in short (`short`), whether it belongs to the few that
-are offered first (`usual`), and whether it is offered for formats at all (`isRare`).
+Each kind of answer (`Fields/…/about.php`) says for this how it is called in a sentence (`noun`: "a number"), how one
+asks for it if nobody has said it differently (`asks`), what it is called in short (`short`), whether it belongs to the
+few that are offered first (`usual`), and whether it is offered for formats at all (`isRare`).
 
 **Answers of different kinds never meet under one name.** If a question wants another kind of answer, `Kind::keepApart()`
 gives it another name in the program, and the job `turn` takes over what has been answered, read by `Field::turned()` like
@@ -377,6 +377,17 @@ looks could not open them. `test/words/Page/chosen.php` asks more than 200 addre
 network (the setting `start`), or null; then the first page is blank (`Home::blank()`), and visitors are asked who they
 are (`Home::guest()`). `Actions/start_with` sets both. `View::places()` lists what there is to see, for "View" and for
 the map of the site; `View::built()` makes the list out of an idea of the kind `view`.
+
+**What stands on a page** is a list of ideas, in the order of `$page->held()`. A *piece* (the fact `isPiece`: `text`,
+and whatever a page `holds` by name) has its `place` there, no page of its own, and its address is the page with
+`#idea-ID` (`Idea/url.php`); everything else is only pointed to (`refers`, a link `holds`). `$page->standing()` returns
+what somebody sees of it, `$idea->asPart()` shows one part: the kind does it itself with a function `asPart`, or it is a
+card. `Kind::pieces()` lists what "Add" offers for a page, `Actions/build/onto.php` puts it there, `$page->receive()`
+makes the page's own text its first part before anything else joins it, and `$idea->landing()` says where somebody finds
+what they have added. What follows from the parts comes from functions of the kind `page`: `words` (for search), `says`
+and `describes` (for search engines), `enclosed` (for copies), `fill` (for a copied page).
+`test/words/Kinds/page/parts.php` tries what each person sees, in every form of a page. The menu speaks of one part when
+its address ends in `#idea-ID` (`Menu::part()`).
 
 A new network has no formats (`Kind::blank()` in `Network/found.php`). `Kind::library()` is the shelf with those that
 came with the program and are not in use, `Kind::take()` takes one from there if somebody may. Never list formats from

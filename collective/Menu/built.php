@@ -29,7 +29,7 @@ return function (Page $page): array {
     $first = Home::first(Person::guest()); // what everybody sees first
     $about = static fn (Idea $built) => $built->state === 'draft' ? t('not published yet') : ($first instanceof Idea && $first->id === $built->id ? t('the first page') : $built->word()->called('One'));
     foreach (['page', 'view'] as $kind) {
-        foreach ($person->may('publish', $kind) ? Find::kind($kind, ['sort' => 'title', 'states' => ['public', 'draft']], $person)->ideas(40) : [] as $built) { if ($person->may('edit', $built)) { $entries[] = ['title' => $built->headline(60), 'address' => "/do/edit?about=$built->id", 'icon' => Kinds::get($kind)->icon, 'says' => $about($built), 'asks' => true]; } }
+        foreach ($person->may('publish', $kind) ? Find::kind($kind, ['sort' => 'title', 'states' => ['public', 'draft']], $person)->ideas(40) : [] as $built) { if ($person->may('edit', $built) && ! ($kind === 'view' && $built->place && Idea::get($built->place)?->kind === 'page')) { $entries[] = ['title' => $built->headline(60), 'address' => $kind === 'page' ? '/manage?only=1&of=' . rawurlencode($built->url()) : "/do/edit?about=$built->id", 'icon' => Kinds::get($kind)->icon, 'says' => $about($built), 'asks' => true]; } }
     }
     return $entries;
 };

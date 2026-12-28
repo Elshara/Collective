@@ -20,7 +20,7 @@ return function (Idea $idea, int $in = 0, int $most = 4): Html {
     $offers = array_diff_key(Action::offers($idea, $person, null, $values), array_flip(['like', 'reply', 'fill', 'vote', 'attend']));
     $order = array_flip(['manage', 'use', 'make', 'members', 'people', 'moderate', 'react', 'safety']);
     // What somebody comes for, before what is rare or cannot be missed
-    $rank = static fn (Word $action) => [$action->isDangerous && $action->group === 'manage' ? 1.5 : $order[$action->group] ?? 9, $action->order, $action->name];
+    $rank = static fn (Word $action) => [$action->isDangerous && $action->group === 'manage' ? 1.5 : ($action->as ? 1 : $order[$action->group] ?? 9), $in && in_array($action->name, ['edit', 'arrange', 'take_out'], true) ? 0 : 1, $action->order, $action->name];
     uasort($offers, static fn ($a, $b) => $rank($a) <=> $rank($b));
     $buttons = array_map(static fn ($action) => Action::button($action, $idea, ['isAlone' => true, 'class' => $action->isDangerous ? 'way danger' : 'way', 'values' => array_intersect_key($values, array_flip((array) $action->takes))]), array_values($offers));
     $delete = array_search('delete', array_keys($offers), true);

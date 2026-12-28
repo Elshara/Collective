@@ -27,5 +27,9 @@ html { scroll-padding-block-start: calc(var(--bar, 3.6rem) + 1rem); } html.has-p
 .page-head h1 { margin: 0; } .page-head .buttons { margin: 0; margin-inline-start: auto; }
 .page-head p { flex-basis: 100%; margin: 0; color: var(--soft); }
 .blank { max-inline-size: 34rem; margin: 18vh auto; color: var(--soft); text-align: center; text-wrap: balance; }
+/* A page that somebody has built: what stands on it comes one after the other, without anything around it. Lines of text are no longer than one can read */
+.page > h1 { margin-block: 0 1rem; } .page > .note { color: var(--soft); margin-block: 0 1.25rem; }
+.page > :is(.part, .idea) { margin-block: 0 1.75rem; } .page > :last-child { margin-block-end: 0; } .part > .prose { margin: 0; } .part > .view > .view-title { font-size: 1.3rem; }
+.part > .prose > :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4, h5, h6) { max-inline-size: 46rem; }
 .foot { max-inline-size: 72rem; margin: 0 auto; padding: 1.25rem; border-block-start: 1px solid var(--line); color: var(--soft); font-size: .9rem; } .foot a { color: inherit; } .foot ul { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; list-style: none; margin: 0; padding: 0; }
 @media (max-width: 58rem) { #main { padding: 1rem 1rem 2.5rem; } }

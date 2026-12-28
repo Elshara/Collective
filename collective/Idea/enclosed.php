@@ -13,6 +13,7 @@ namespace Collective;
  */
 return function (Idea $idea): Html {
     $kind = $idea->word();
+    if ($kind->can('enclosed')) { return $kind->enclosed($idea); }
     $pictures = $links = [];
     $tally = array_merge(...array_values($idea->parts()));
     foreach ($tally ? Idea::warm((new Find($idea->within(['kinds' => array_keys($tally)])))->ideas(20)) : [] as $one) {

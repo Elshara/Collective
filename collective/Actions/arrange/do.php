@@ -35,8 +35,9 @@ return function (Idea $idea, array $values, Person $person): void {
     $at = array_search($idea->id, $ids, true);
     if ($at === false) { throw new Problem(t('It is not in here any more.')); }
     array_splice($ids, $at, 1);
-    $near = static fn (string $name) => array_search((int) ($values[$name] ?? 0), $ids, true);
     $turn = (string) ($values['turn'] ?? '');
+    if (preg_match('/^after-(\d+)$/', $turn, $match)) { [$turn, $values['after']] = ['', $match[1]]; }
+    $near = static fn (string $name) => array_search((int) ($values[$name] ?? 0), $ids, true);
     $to = match ($turn) { 'first' => 0, 'earlier' => $at - 1, 'later' => $at + 1, default => count($ids) };
     if ($turn === '') { $to = $near('before') !== false ? $near('before') : ($near('after') !== false ? $near('after') + 1 : count($ids)); }
     elseif ($turn === 'earlier' || $turn === 'later') {

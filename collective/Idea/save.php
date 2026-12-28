@@ -74,6 +74,8 @@ return function (Idea $idea): Idea {
         }
     }
     if ($was && (int) $was['published'] !== $idea->published) { $idea->recount(); } // it ranks by its date
+    // What stands on a page is found with the page
+    if ($idea->word()->isPiece) { foreach (array_unique([(int) ($was['place'] ?? 0), $idea->place]) as $id) { if ($id && ($holder = Idea::get($id))) { Idea::index($holder); } } }
     // What shows the first picture in it may have another one now
     $looks = array_flip(['place', 'state', 'picture', 'audience', 'gate']);
     if (! $idea->parent && ($isNew ? $idea->place && $idea->picture !== '' : array_diff_assoc(array_map('strval', array_intersect_key($is, $looks)), array_map('strval', array_intersect_key($was, $looks))))) {

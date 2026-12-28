@@ -26,7 +26,8 @@ return function (string $kind, ?Idea $place = null): array {
     $sees = Kind::sees($kind);
     // For whom nothing is meant as a rule is folded: who has no followers yet, or builds a page
     $rare = Person::current()->followers && Kinds::find($kind)?->group !== 'building' ? [] : ['followers', 'friends', 'people'];
-    if (isset($fields['place'])) { $fields['place'] = new Field('place', ['of' => $kind] + $fields['place']->facts); }
+    // What is made for something else lives there and nowhere else: a step in its project, a text on its page
+    if (isset($fields['place'])) { $fields['place'] = new Field('place', ['of' => $kind] + (! $place && Kinds::find($kind)?->places ? ['isAsked' => true, 'required' => true] : []) + $fields['place']->facts); }
     foreach ($fields as $name => $field) {
         if (! $field->decides && ! $field->type()->is('audience')) { continue; }
         $more = match (true) {

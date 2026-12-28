@@ -48,8 +48,9 @@ There are two editions in this repository:
   place on every page: Add, View, Manage. What it holds follows what you are looking at, and opens there, not in a window
 * **A draft until you have said who can see it:** that is the last question for everything you make, and nothing is chosen
   beforehand. Visitors and search engines find what has been opened for them, piece by piece, and nothing else
-* **Pages and lists built like a post:** write something, save it as what it shall be, and make it the first page, for
-  everybody or only for yourself; whatever has been built can be kept as a template and begun again
+* **Pages built from parts:** write something, and it stands on the page that is open: a text, a list that keeps itself
+  up to date, or anything that exists already. Each part has its place and its own answer to who can see it. Any page or
+  list can be the first one, for everybody or only for yourself, and whatever has been built can be kept as a template
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
   that asks what is missing
 * "Undo" after everything: a post, a comment, an order moved by hand, a hundred ideas changed at once; and "Do it again"
@@ -64,7 +65,7 @@ There are two editions in this repository:
 
 ### Now
 
-* Parts on a page, such as a text, a list or a button, and what a button does, value by value
+* Buttons of one's own: what they say, what happens then, where they stand and who can see them, value by value
 * Toolbars, home pages of one's own, and the menu on anything one points at
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form

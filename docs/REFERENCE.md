@@ -287,6 +287,7 @@ Finds ideas.
 * `ideas(Find $find, ?int $most = null, int $from = 0): array` Returns the ideas that have been found: number => Idea.
 * `ids(Find $find, int $most = 100000): array` Returns the numbers of all ideas that have been found, for actions with all of them.
 * `order(Find $find): array` Returns by what the database sorts: joins, order and values.
+* `searched(): array` Returns where somebody can search, for the page "Search": the name of a part => the kinds in it.
 * `source(string $field): array` Returns where the database finds a field, and what sort of values it has: text, number, time, person, place, list.
 * `sql(Find $find): array` Translates the view into the language of the database: joins, conditions and values.
 * `visible(Find $find): array` Returns the condition for what a person may see.
@@ -355,7 +356,9 @@ Who did what and when, how ideas were before, and how to get back there.
 
 The first page of the network.
 
+* `begun(): ?Idea` Returns the page that somebody has begun for the beginning of the network, as long as it is not finished.
 * `blank(): Html` Says that nothing stands on the first page yet: to whoever can build it, with the way to begin; to everybody else in a few words.
+* `canvas(Person $person): ?Idea` Returns the page at the beginning of the network for somebody who wants to put something on it: the one that stands there already, or a new one that is not kept yet.
 * `door(string $more = ''): Html` Says to visitors where they are: the name of the network and what it is for.
 * `first(Person $person): Idea|View|null` Returns what somebody sees first in the network: what they have chosen for themselves, or else what the network has chosen, or the page with the address "front".
 * `guest(Page $page, ?View $first = null): Html` What visitors see first, where no page has been built for them: what the network is, and the first question of joining it, or of signing in if nobody can join by themselves.
@@ -388,6 +391,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `amount(Idea $idea): string` Says how much is in an album, a folder and the like.
 * `anchor(Idea $idea): string` Returns an address of an idea that never changes, even if somebody gives it another title.
 * `arrived(Idea $idea, ?Idea $holder = null): string` Says what has become of something that somebody has just published: where it is now, and who can see it.
+* `asPart(Idea $idea): Html` Shows an idea as a part of a page.
 * `at(string $address): ?Idea` Returns the idea whose page has the given address, or null.
 * `author(Idea $idea): Person` Returns the person who has made an idea.
 * `avatar(Idea $idea, string $size = '', bool $isLink = true): Html` Shows the picture of a person or a space, or the first letters of the name if there is none.
@@ -433,6 +437,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `isOpen(Idea $idea): bool` Returns whether everybody on the internet can see an idea, even without an account.
 * `keep(Idea $idea, string $name, mixed $value): Idea` Keeps one value without treating it as a change that somebody has made: no new version, no new date, nobody is told.
 * `label(Idea $idea, string $what, int $length = 50): string` Names something that belongs to an idea, such as a button or a number, so that it says by itself what it is about.
+* `landing(Idea $idea): string` Returns where somebody finds what they have just added: on its own page, or in the album or on the page into which it has been put.
 * `leads(Idea $idea): ?string` Returns the address of an idea if whoever looks at the page can open it.
 * `length(Idea $idea): int` Returns how long the video or the sound of an idea is, in seconds, or 0.
 * `line(Idea $idea, ?Html $menu = null): Html` Shows an idea in one line.
@@ -453,6 +458,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `questions(Idea $idea): array` Returns the questions of a quiz or a lesson.
 * `ranks(Idea $idea): array` Returns what is in an idea in its own order, and why: number of the idea => [its rank, its kind, whether the idea only points to it].
 * `reader(Idea $idea): Closure` Returns a function that tells what a field of the idea contains, for conditions and formulas.
+* `receive(Idea $holder): void` Lets an idea know that something has been put into it: it is as lively as what is in it, and its kind may do more, see Kinds/page/receives.php.
 * `record(Idea $idea, ?Person $person = null): array` Describes an idea completely, in a form that every program can read: for the API, exports, webhooks and other networks of this kind.
 * `recount(Idea $idea): Idea` Counts anew how many answers, reactions and so on an idea has, and how high it ranks.
 * `refresh(Idea $idea): Idea` Reads an idea again, after something else may have changed it.
@@ -467,6 +473,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `shownTo(Idea $idea): string` Says in one sentence who can see an idea.
 * `small(Idea $idea): Html` Shows an idea as a small tile: a picture, or the sign of its kind, the title, and what it is.
 * `spread(Idea $idea): int` Passes on to everything that is in an idea, or that was said about it, what depends on it: who may see it, in which space it is, and whether it can be seen at all.
+* `standing(Idea $idea, ?Person $person = null): array` Returns what stands on a page, in its order, as far as whoever looks at it may see it: texts, lists, buttons, and whatever the page points to.
 * `tab(Idea $idea, string $tab, array $chosen = []): ?View` Returns the list behind one of the tabs of a person or a space, see tabs.php; null if there is none of this name.
 * `tabs(Idea $idea, string $open = ''): array` Returns the tabs on the page of a person or a space for what is there: the shelf with its albums, folders and the like, and one for each kind of content.
 * `tags(Idea $idea): array` Returns the tags of an idea: those that have been entered, and the words with # in its text.
@@ -476,6 +483,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `tally(Idea $idea, array $ids = []): array` Returns how many ideas of each kind somebody finds in an idea, the most frequent kind first: ['photo' => 12, 'album' => 2].
 * `tile(Idea $idea, ?Html $menu = null): Html` Shows an idea as a small card with a picture, a title and a few words.
 * `together(Idea $idea): Html` Makes the button with which somebody follows a person, or joins a space and leaves it again.
+* `twin(Idea $idea, Person $person): Idea` Returns a new idea with the same contents for somebody who copies it.
 * `url(Idea $idea, bool $isFull = false): string` Returns the address of the page of an idea.
 * `values(Idea $idea): array` Returns the values of all fields of an idea, as the form for changing it needs them.
 * `voice(Idea $idea, string $note = ''): Html` Shows in a few lines who has said something, and what.
@@ -641,6 +649,7 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `offered(?Idea $place = null): array` Returns the formats that can be offered to somebody who wants to add something: name => Word.
 * `own(Word $kind, Person $person): Idea` Returns the idea in which an owner keeps what is different about a format.
 * `parts(?Word $kind): array` Returns everything that a format can hold besides its name: [options, chosen].
+* `pieces(): array` Returns what can be made to stand on a page: name => Word.
 * `plural(string $title): string` Guesses the name of several from the name of one, as English does it.
 * `questions(Word $kind, string $in = ''): Html` Shows what a format asks, one question after the other, each leading to everything that is set about it; then what can be said besides, and the way to one more question.
 * `sees(string $kind): string` Returns who sees every idea of a format, if whoever has built it has decided that for all of them, or nothing if everybody who adds one is asked.
@@ -727,6 +736,7 @@ Turns measures into what the database can sort by.
 
 The one menu of the network
 
+* `about(Page $page): ?Idea` Returns the idea that somebody is looking at when they open the menu: that of the page, or at the beginning of the network the page or the list that stands there.
 * `bar(Page $page): Html` Makes the menu that stands at the top of a page.
 * `besides(array $ways): Html` Makes the small links below something: what else leads on from here.
 * `built(Page $page): array` Returns what a network consists of and somebody may change, as entries for the menu: the network itself, the profiles, each format, and the pages and lists that have been built.
@@ -737,6 +747,8 @@ The one menu of the network
 * `of(Page $page): string` Returns the address on which somebody has opened the menu.
 * `own(): array` Returns what belongs to whoever is signed in, as entries for the menu: what they have done last, to take it back; who they are here; what they have made, and what has come for them.
 * `panel(Page $page, mixed ...$content): Html` Makes one part of the menu: a heading that asks what somebody wants, and below it what they can choose.
+* `part(Page $page, Idea $of): ?Idea` Returns the part of a page that the address names on which somebody has opened the menu, such as the text at /welcome#idea-17.
+* `parts(Page $page, Idea $of): array` Lists what stands on a page, in its order, for whoever may change it.
 * `views(?Page $here): array` Returns what else can be seen from a page, as entries for the menu: where it belongs, and its other views.
 * `ways(Page $page): array` Returns the parts of the menu on a page: [address, title, icon, whether it opens below its button].
 
@@ -1489,7 +1501,7 @@ take along · `faq` Answer · `file` File · `folder` Folder · `goal` Fundraise
 Note · `outlet` Place to share · `page` Page · `person` Person · `photo` Photo · `poll` Poll · `post` Post ·
 `product` Offer · `project` Project · `question` Question · `quiz` Quiz · `quote` Quote · `reaction` Reaction ·
 `review` Review · `role` Role · `sentence` Sentence · `song` Song · `space` Space · `step` Step · `story` Story
-· `tag` Tag · `template` Template · `term` Term · `topic` Topic · `video` Video · `view` List
+· `tag` Tag · `template` Template · `term` Term · `text` Text · `topic` Topic · `video` Video · `view` List
 
 ### Listeners
 

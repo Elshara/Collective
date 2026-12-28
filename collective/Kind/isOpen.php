@@ -14,7 +14,7 @@ namespace Collective;
  *     Kind::isOpen(Kinds::get('photo'))  →  true
  */
 return function (Word $kind): bool {
-    if (Network::isClosed()) { return false; }
+    if (Network::isClosed() || $kind->isPiece) { return false; }
     $guest = Person::guest();
     return Setting::get('privacy') === 'everyone' || Action::begins(Actions::get('publish'), $kind->name, $guest) || Find::kind($kind->name, [], $guest)->ids(1);
 };

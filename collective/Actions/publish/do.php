@@ -27,8 +27,6 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $when = (int) ($values['published'] ?? 0);
     unset($values['state'], $values['published']);
     Idea::publish($idea->set($values), $person, $outcome, false, $state, $when);
-    // Whoever adds something to an album wants to see it there; a new album wants to be filled
-    $holder = $idea->place && ! $idea->word()->holds ? Idea::get($idea->place) : null;
-    $outcome->go = $idea->state === 'public' && $idea->word()->can('goes') ? $idea->word()->goes($idea) : ($holder && ! $holder instanceof Space && ! $holder instanceof Person ? $holder : $idea)->url();
+    $outcome->go = $idea->landing();
     return $idea;
 };

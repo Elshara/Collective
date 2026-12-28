@@ -29,7 +29,7 @@ function welcomes(string $kind, string ...$actions): void {
 
 /** Makes and saves an idea, by Ada unless somebody else is given. */
 function make(string $kind, array $values = [], ?Person $person = null): Idea {
-    return Idea::make($kind, $values + (isset($values['parent']) ? [] : ['title' => ucfirst($kind)]) + ['text' => '<p>Text</p>'], $person ?? ada())->save();
+    return Idea::make($kind, $values + (isset($values['parent']) || Kinds::find($kind)?->isPiece ? [] : ['title' => ucfirst($kind)]) + ['text' => '<p>Text</p>'], $person ?? ada())->save();
 }
 
 /** Returns the path of a small picture, written by hand because PHP may lack the part for pictures, or of an empty file. */

@@ -15,7 +15,7 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
     $first = reset($ideas) ?: null;
     $kind = $action->on === 'kind' ? Kinds::find((string) ($values['kind'] ?? 'post')) : null;
     $page->title = ($wizard ?? new Wizard($action, array_values($ideas), $values))->title();
-    $page->about = $action->about && ! $kind ? t((string) $action->about) : '';
+    $page->about = $kind ? '' : ($action->can('tells') ? $action->tells($first) : ($action->about ? t((string) $action->about) : ''));
     $count = count($ids);
     $list = ! $first ? null : Html::div(['class' => 'about-what'], count($ideas) === 1 && $count === 1 ? Html::p(t('About: {title}', ['title' => $first->headline(100)]), ['class' => 'muted']) : Html::details(Html::summary(Text::count($count, 'About one idea', 'About {n} ideas')), Html::ul(array_map(static fn ($idea) => Html::li(Html::a($idea->headline(100), ['href' => $idea->url()])), array_slice($ideas, 0, 30)))));
     $from = Page::back($_GET['go'] ?? $_SERVER['HTTP_REFERER'] ?? '', '');

@@ -1,0 +1,23 @@
+<?php
+namespace Collective;
+
+/**
+ * Shows a page: its title, and below it everything that stands on it, one after the other. Nobody else sees a page before it is published:
+ * that is said above it, with the question that is still open.
+ *
+ *     $page = make('page', ['title' => 'Welcome', 'text' => '<p>Come in</p>'], olivia()); $post = make('post', ['title' => 'Roses'], ada()); $page->add($post);
+ *     make('text', ['text' => '<p>See you</p>', 'place' => $page->id], olivia()); make('text', ['text' => '<p>For me</p>', 'place' => $page->id, 'audience' => 'me'], olivia());
+ *     $html = (string) $page->word()->shown($page);
+ *     [str_starts_with($html, "<article class=\"page\" data-idea=\"$page->id\"><h1>Welcome</h1>"), str_contains($html, 'Come in'), str_contains($html, 'Roses'), str_contains($html, 'See you'), str_contains($html, 'For me')]  →  [true, true, true, true, false]
+ *     $page->state = 'draft'; $page->save(); Person::current(olivia());
+ *     str_contains($page->word()->shown($page), 'Nobody else can see this page yet.')  →  true
+ *     str_contains(make('page', ['title' => 'New', 'text' => ''], olivia())->word()->shown(make('page', ['title' => 'New', 'text' => ''], olivia())), 'Nothing stands on this page yet.')  →  true
+ */
+return static function (Idea $page): Html {
+    $parts = array_map(static fn ($one) => Idea::asPart($one), array_values($page->standing()));
+    $open = $page->state === 'draft' ? array_values(Talk::missing($page))[0] ?? null : null;
+    return Html::article(['class' => 'page', 'data-idea' => $page->id], Html::h1($page->title),
+        $page->state === 'draft' ? Html::p(['class' => 'note'], Icon::show('eye-off'), Html::span(t('Nobody else can see this page yet.'), ' ', Html::a($open ? t((string) ($open->ask ?? $open->title)) : t('Publish it'), ['href' => "/do/edit?about=$page->id", 'data-does' => 'ask']))) : null,
+        $page->text === '' ? null : Html::div(['class' => 'part part-text'], $page->contents('body')), $parts,
+        ! $parts && $page->text === '' && Person::current()->may('edit', $page) ? Html::p(['class' => 'note'], Icon::show('plus'), t('Nothing stands on this page yet. “Add” puts something on it.')) : null);
+};

@@ -3,7 +3,8 @@
  * Goes through the whole network as somebody who listens to it. A visitor, a member, an administrator and an owner follow
  * every link, and each page is read the way a screen reader reads it: as lists of headings, regions, links, buttons and form
  * fields. Search engines read the same lists. Every entry needs a name that says what it is, and two entries that do
- * different things must not have the same name. Pages that fail are found as well.
+ * different things must not have the same name. Pages that fail are found as well. The visitor and the owner see an empty network
+ * first, as it is on its first day.
  *
  *     php test/listen.php                          all pages
  *     php test/listen.php --as=ada                 all pages of one person: guest, ada, cora or olivia
@@ -267,12 +268,12 @@ $addresses = array_slice($argv, $at);
 $begun = microtime(true);
 fresh_network();
 Network::found(['name' => 'Garden Friends', 'owner' => 'Olivia', 'email' => 'olivia@example.com', 'password' => 'a long password']);
-$made = world();
-Setting::set('joining', 'everyone');
 set_error_handler(static function (int $level, string $text, string $file, int $line): bool { if (! (error_reporting() & $level)) { return false; } throw new \ErrorException($text, 0, $level, $file, $line); });
 $who = static fn (string $name): Person => $name === 'guest' ? Person::guest() : Person::of($name);
+$fill = static function (): void { world(); Setting::set('joining', 'everyone'); };
 
 if ($addresses) {
+    $fill();
     foreach ($addresses as $address) {
         [$status, $text, $goes] = visit($address, $who($options['as'] ?? 'guest'));
         echo "$address: $status" . ($goes === '' ? '' : " → $goes") . "\n\n", $goes === '' && is_page($text) ? (new Heard($text, $address, isset($options['narrow'])))->aloud() : mb_substr($text, 0, 500), "\n";
@@ -282,17 +283,23 @@ if ($addresses) {
 
 $pages = $failures = 0;
 $found = [];
-foreach (isset($options['as']) ? [$options['as']] : ['guest', 'ada', 'cora', 'olivia'] as $name) {
+$names = isset($options['as']) ? [$options['as']] : ['guest', 'ada', 'cora', 'olivia'];
+// First a network as it is on its first day, with nobody but its owner and nothing in it, and then one with something of everything
+foreach ([...array_map(static fn ($name) => [$name, true], array_intersect($names, ['guest', 'olivia'])), ...array_map(static fn ($name) => [$name, false], $names)] as [$name, $isEmpty]) {
+    if (! $isEmpty && $fill) { $fill(); $fill = null; }
     $person = $who($name);
     $open = ['/' => '', '/sitemap' => '', '/404' => ''];
     foreach (Kind::used() as $word => $kind) { $open["/do/publish?kind=$word"] = ''; } // the forms behind the buttons that menus have
     foreach (Pages::all() as $word => $page) { if (! $page->inner && ! $page->isData && ! $page->at && $word !== 'any') { $open['/' . strtr($word, '_', '/')] = ''; } }
-    $kinds = [];
+    $kinds = $paths = [];
     while ($open && $pages < (int) ($options['most'] ?? 5000)) {
         $address = (string) array_key_first($open);
         $from = array_shift($open);
         $kind = kind_of_address($address);
         if (($kinds[$kind] = ($kinds[$kind] ?? 0) + 1) > 2 || preg_match('~^/(files|collective|xn)/|/do/sign_out|/feed|/embed|\.\w+$~', $address)) { continue; }
+        // The rules have a page for each role, kind and action: they all sound alike
+        $path = strtok($kind, '?');
+        if (($paths[$path] = ($paths[$path] ?? 0) + 1) > (str_contains($path, 'rules') ? 8 : 120)) { continue; }
         $pages++;
         try { [$status, $text, $goes] = visit($address, $person); }
         catch (\Throwable $e) { $found["The page fails: {$e->getMessage()} in " . basename(dirname($e->getFile())) . '/' . basename($e->getFile()) . ":{$e->getLine()}"][] = "$name $address (from $from)"; continue; }
@@ -301,7 +308,7 @@ foreach (isset($options['as']) ? [$options['as']] : ['guest', 'ada', 'cora', 'ol
         if (! is_page($text)) { continue; }
         foreach (ways($text) as $way) { if (! isset($open[$way])) { $open[$way] = $address; } }
         if (! class_exists('DOMDocument')) { continue; }
-        foreach ([false, true] as $isNarrow) { foreach (array_keys((new Heard($text, $address, $isNarrow))->problems) as $problem) { $found[$problem][] = "$name $address"; } }
+        foreach ([false, true] as $isNarrow) { foreach (array_keys((new Heard($text, $address, $isNarrow))->problems) as $problem) { $found[$problem][] = "$name $address" . ($isEmpty ? ' on the first day' : ''); } }
     }
 }
 foreach ($found as $problem => &$where) { $where = array_values(array_unique($where)); }

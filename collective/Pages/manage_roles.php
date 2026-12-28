@@ -17,7 +17,7 @@ return ['title' => 'Roles', 'about' => 'Groups of people with the same permissio
         $role = Roles::get($name);
         $people = $role->can('fits') ? null : $count($name);
         $line = Html::li(['class' => 'line'], Icon::show($role->icon ?? 'user'), Html::div(['class' => 'grow'], Html::a($title, ['href' => "/manage/rules/$name", 'class' => 'title']), $role->about ? Html::div(t((string) $role->about), ['class' => 'muted small']) : null),
-            $people === null ? null : Html::a(Text::count($people, 'One person', '{n} people'), ['href' => '/manage/people' . (in_array($name, ['moderator', 'administrator'], true) ? "?where[0][0]=role&where[0][1]=is&where[0][2]=$name" : ($name === 'member' ? '' : "?where[0][0]=groups&where[0][1]=is&where[0][2]=$name")), 'class' => 'muted']),
+            $people === null ? null : (! $people ? Html::span(t('nobody yet'), ['class' => 'muted']) : Html::a([Text::count($people, 'One person', '{n} people'), Html::span(": $title", ['class' => 'only-heard'])], ['href' => '/manage/people' . (in_array($name, ['moderator', 'administrator'], true) ? "?where[0][0]=role&where[0][1]=is&where[0][2]=$name" : ($name === 'member' ? '' : "?where[0][0]=groups&where[0][1]=is&where[0][2]=$name")), 'class' => 'muted'])),
             isset($made[$name]) ? Html::a(t('Change'), ['href' => "/do/edit?about={$made[$name]->id}", 'class' => 'button small-button', 'data-does' => 'ask', 'aria-label' => $made[$name]->label(t('Change'))]) : null, Html::a(t('Permissions'), ['href' => "/manage/rules/$name", 'class' => 'button small-button', 'aria-hidden' => 'true', 'tabindex' => '-1'])); // the name of the role leads there as well
         if ($role->can('fits')) { $relative[] = $line; } else { $general[] = $line; }
     }

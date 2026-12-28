@@ -21,6 +21,7 @@ return function (Idea $idea): void {
         }
         if ($fields[$name]->search) { $words[] = $fields[$name]->text($value); }
     }
+    if ($idea->word()->can('words')) { $words[] = $idea->word()->words($idea); } // a page is found by what stands on it
     $tags = $idea->kind === 'person' ? [] : Db::column('SELECT text FROM {idea_value} WHERE idea = ? AND field = \'tags\'', [$idea->id]);
     Db::exec('DELETE FROM {idea_value} WHERE idea = ?', [$idea->id]);
     foreach (array_chunk($rows, 100) as $part) {

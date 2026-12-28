@@ -14,12 +14,11 @@ namespace Collective;
  *     [Action::run('copy', $post, [], ada())->made->audience, Action::run('copy', $post, [], olivia())->made->audience]  →  ['everyone', '']
  */
 return function (Idea $idea, array $values, Person $person, Outcome $outcome): Idea {
-    $copy = Idea::make($idea->kind, array_diff_key($idea->data, array_flip(['before', 'deleted', 'why', 'edited', 'pinned', 'locked', 'featured'])), $person);
-    foreach (['title', 'text', 'summary', 'audience', 'language', 'place', 'ends'] as $name) { $copy->$name = $idea->$name; }
+    $copy = $idea->twin($person);
     if ($idea->title !== '') { $copy->title = t('Copy of {title}', ['title' => $idea->title]); }
-    if ($idea->gate || $idea->person !== $person->id && Setting::get('privacy') === 'chosen') { $copy->audience = ''; }
     $copy->state = 'draft';
     $copy->save();
+    if ($idea->kind === 'page') { $copy->word()->fill($copy, $idea, $person); }
     $outcome->go = "/do/edit?about=$copy->id";
     return $copy;
 };

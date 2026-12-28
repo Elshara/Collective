@@ -44,6 +44,8 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $go = static fn (?Idea $draft) => ! $draft ? '/say' : ($isAdding && $draft->state === 'draft' ? "/do/edit?about=$draft->id" : "/say?draft=$draft->id");
     $done = static function (Outcome $done) use ($outcome): Outcome { if (! $done->isGood()) { throw new Problem($done->message ?: implode(' ', $done->refused), 'words'); } $outcome->step = $done->step; return $done; };
     $files = array_values(array_map(static fn ($file) => (int) $file['id'], array_filter(File::list($values['files'] ?? null), static fn ($file) => isset($file['id']))));
+    // Something that is to stand on the page that is open
+    if ($text('onto') !== '') { Actions::get('build')->onto($text('onto'), $text('page') === 'first' ? Home::canvas($person) : Idea::get((int) $text('page')), $words, $files, $person, $outcome); return; }
     // A format that does not exist yet: four questions first
     if ($text('own') !== '') { $outcome->go = '/do/shape?' . http_build_query(array_filter(['words' => $words, 'sent' => implode(',', $files)]), '', '&', PHP_QUERY_RFC3986); return; }
     // On a page about something, a word such as "like" or "delete" means that

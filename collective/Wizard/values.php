@@ -12,7 +12,7 @@ return function (Wizard $wizard, array $fields, array $values): array {
     $isThere = static fn (string $name) => ! in_array($values[$name] ?? null, [null, '', []], true);
     $line = static fn (Field $field) => Html::li(Html::a(['href' => $wizard->address($field->name), 'class' => 'value', 'data-walks' => 'on', 'autofocus' => $wizard->was === $field->name],
         Html::span(t((string) ($field->title ?? $field->name)), ['class' => 'value-name']), Html::span(':', ['class' => 'only-heard']), ' ',
-        Html::span($isThere($field->name) ? Wizard::text($field, $values[$field->name]) : ($field->type()->is('yes') ? t('No') : t('nothing yet')), ['class' => ['value-text', $isThere($field->name) ? '' : 'is-open']])));
+        Html::span($isThere($field->name) ? Wizard::text($field, $values[$field->name]) : ($field->type()->is('yes') ? t('No') : ($field->without ? t((string) $field->without) : t('nothing yet'))), ['class' => ['value-text', $isThere($field->name) || $field->without ? '' : 'is-open']])));
     $isMade = ! $wizard->keeps || $wizard->finish();
     $said = $more = [];
     foreach ($fields as $name => $field) {

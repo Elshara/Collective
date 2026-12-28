@@ -13,6 +13,11 @@ namespace Collective;
  */
 return function (Idea $idea): void {
     if (! $idea->id) { return; }
+    // What stood only there goes with it. Everything else stays with those who have made it, and nobody else sees it
+    foreach (Db::column('SELECT id FROM {idea} WHERE place = ? AND parent = 0 AND id <> ?', [$idea->id, $idea->id]) as $id) {
+        $one = Idea::get((int) $id);
+        if ($one?->word()->isPiece) { $one->erase(); } elseif ($one) { [$one->place, $one->gate, $one->audience] = [0, 0, 'me']; $one->save(); }
+    }
     $ids = array_map('intval', array_merge([$idea->id], Db::column('SELECT id FROM {idea} WHERE root = ? OR parent = ?', [$idea->id, $idea->id])));
     foreach (array_chunk($ids, 200) as $part) {
         $marks = Db::marks($part);

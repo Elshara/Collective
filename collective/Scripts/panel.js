@@ -75,6 +75,12 @@ function build(from) {
   box.addEventListener('walk', event => { if (event.detail.message) hasChanged = true; });
   box.addEventListener('click', event => { if (event.target.closest('[data-closes]:not(form)')) { event.preventDefault(); box.back(); } });
   box.addEventListener('input', event => event.target.form?.classList.add('is-touched'));
+  // What has been unfolded comes into sight, as far as there is room for it
+  inside.addEventListener('toggle', event => {
+    if (!event.target.open || !event.target.matches('details:not(.menu)')) return;
+    const [one, all] = [event.target.getBoundingClientRect(), inside.getBoundingClientRect()];
+    if (one.bottom > all.bottom) inside.scrollBy({ top: Math.min(one.bottom - all.bottom + 24, one.top - all.top - 12), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, true);
   steps(inside);
   // The page moves down by as much as the panel needs, and up again: nothing is covered, and nobody loses their place
   page.classList.add('has-panel');

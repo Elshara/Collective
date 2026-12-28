@@ -40,7 +40,7 @@ return function (Import $import, float $end): bool {
                     if ($idea->place === $holder->id) { continue; }
                     // It can be in one place only. Others point to it, such as a second album with the same photo
                     $isElsewhere = $idea->place && ! ($at = Idea::get($idea->place)) instanceof Space && ! $at instanceof Person;
-                    if ($isElsewhere || $holder->word()->refers || in_array($id, (array) ($record['refers'] ?? []), true)) { if (in_array($idea->kind, $holder->holds(true), true)) { Link::add($holder->id, 'holds', $idea->id, '', $n + 1); } }
+                    if ($isElsewhere || $holder->word()->refers && ! in_array($idea->kind, (array) $holder->word()->holds, true) || in_array($id, (array) ($record['refers'] ?? []), true)) { if (in_array($idea->kind, $holder->holds(true), true)) { Link::add($holder->id, 'holds', $idea->id, '', $n + 1); } }
                     elseif ($holder->takes($idea->kind)) { $idea->place = $holder->id; $idea->position = $n + 1; if ($idea->audience === $holder->audience) { $idea->audience = ''; } $idea->save(); }
                 }
                 if ($holder) { $import->touched[$holder->id] = true; if ($order && array_values(array_intersect($holder->held(), $order)) !== $order) { $holder->order($order); } }

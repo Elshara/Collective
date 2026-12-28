@@ -4,6 +4,23 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 28 December 2026
 
+* **You build a page from parts.** Open a page, press "Add", write something, choose "Save as". "On this page" stands
+  first there, with "Text" and "List", and what you have written stands on the page at once, in the place where you see
+  it. On the blank first page, the first text begins your first page; it is a draft until you have said who can see it.
+* **"Put something here that exists already"** brings a post, a person, a space, an album or a list onto the page. It
+  stays where it is, and can stand on as many pages as you like.
+* **"What stands on it"** is a list under "Manage", in the order of the page. Each part can be changed, copied, moved
+  and taken away by itself. "Where does it stand?" answers with "At the beginning" or "After …", and says how it is now.
+* **Each part can have its own answer to "Who can see it?".** If you say nothing, whoever sees the page sees the part.
+  Nobody else is told that there is more: not on the page, not in search, and not in any copy of it.
+* The text that a page had becomes its first part as soon as something else is put there. In what you download as
+  Markdown or as data, and when a network moves, everything on a page comes along in its order.
+* Search finds pages and lists as well, by their name and by what stands on them.
+* Whoever writes a page together with you can change what stands on it, apart from what you have kept for yourself. A
+  copy of a page has copies of its texts and lists.
+* When an album or a page is deleted for good, what others had put into it stays with them, and only they see it.
+* What you unfold in the menu comes into sight by itself, on a phone as well.
+
 * **Everything is a draft until somebody has said who can see it.** "Who can see it?" is the last question for whatever
   you make, and nothing is chosen beforehand. Everyone, everyone who has signed in, or only you; followers, friends and
   chosen people stand under "More". Until it is answered, nobody else sees anything of it. Afterwards one sentence says

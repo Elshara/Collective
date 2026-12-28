@@ -15,6 +15,8 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $idea->_left = null; // the questions are over
     $idea->save();
     $idea->mentions();
-    $outcome->message = Idea::arrived($idea);
-    $outcome->go = $idea->state === 'public' && $idea->word()->can('goes') ? $idea->word()->goes($idea) : $idea->url();
+    $holder = $idea->place && ! $idea->parent ? Idea::get($idea->place) : null;
+    if (in_array($idea->state, ['public', 'away'], true) && $holder && ! $holder instanceof Space) { $holder->receive(); }
+    $outcome->message = Idea::arrived($idea, $holder);
+    $outcome->go = $idea->landing();
 };
