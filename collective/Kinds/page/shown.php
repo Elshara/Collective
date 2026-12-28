@@ -11,13 +11,15 @@ namespace Collective;
  *     [str_starts_with($html, "<article class=\"page\" data-idea=\"$page->id\"><h1>Welcome</h1>"), str_contains($html, 'Come in'), str_contains($html, 'Roses'), str_contains($html, 'See you'), str_contains($html, 'For me')]  →  [true, true, true, true, false]
  *     $page->state = 'draft'; $page->save(); Person::current(olivia());
  *     str_contains($page->word()->shown($page), 'Nobody else can see this page yet.')  →  true
+ *     str_contains($page->word()->shown($page), 'action="/do/release"')  →  true
  *     str_contains(make('page', ['title' => 'New', 'text' => ''], olivia())->word()->shown(make('page', ['title' => 'New', 'text' => ''], olivia())), 'Nothing stands on this page yet.')  →  true
  */
 return static function (Idea $page): Html {
     $parts = array_map(static fn ($one) => Idea::asPart($one), array_values($page->standing()));
     $open = $page->state === 'draft' ? array_values(Talk::missing($page))[0] ?? null : null;
     return Html::article(['class' => 'page', 'data-idea' => $page->id], Html::h1($page->title),
-        $page->state === 'draft' ? Html::p(['class' => 'note'], Icon::show('eye-off'), Html::span(t('Nobody else can see this page yet.'), ' ', Html::a($open ? t((string) ($open->ask ?? $open->title)) : t('Publish it'), ['href' => "/do/edit?about=$page->id", 'data-does' => 'ask']))) : null,
+        $page->state !== 'draft' ? null : Html::div(['class' => 'note'], Icon::show('eye-off'), Html::span(t('Nobody else can see this page yet.')),
+            $open ? Html::a(t((string) ($open->ask ?? $open->title)), ['href' => "/do/edit?about=$page->id", 'data-does' => 'ask']) : Action::button('release', $page, ['inside' => t('Publish it'), 'class' => 'small-button', 'isAlone' => true])),
         $page->text === '' ? null : Html::div(['class' => 'part part-text'], $page->contents('body')), $parts,
         ! $parts && $page->text === '' && Person::current()->may('edit', $page) ? Html::p(['class' => 'note'], Icon::show('plus'), t('Nothing stands on this page yet. “Add” puts something on it.')) : null);
 };

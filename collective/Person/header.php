@@ -18,7 +18,7 @@ return function (Person $idea): Html {
         Html::div(['class' => 'profile'], Idea::avatar($idea, 'large', false), Html::div(['class' => 'grow'], Html::h1($idea->title, $idea->verified ? [' ', Icon::show('badge-check', t('Verified'))] : null), Html::div("@$idea->name" . ($idea->pronouns ? " · $idea->pronouns" : ''), $person->id && $person->id !== $idea->id && Link::exists($idea->id, 'follows', $person->id) ? [' ', Html::span(t('Follows you'), ['class' => 'badge'])] : null, ['class' => 'muted'])),
             Html::div(['class' => 'buttons', 'data-with' => $idea->id], $idea->together(), $person->id && $person->id !== $idea->id && Action::fits(Actions::get('write'), $idea, $person) ? Html::a(['href' => "/messages/with/$idea->name", 'class' => 'button small-button'], Icon::show('mail'), t('Message')) : null, $idea->menu())),
         $idea->state === 'hidden' ? Html::p(['class' => 'note'], Icon::show('user-x'), t('This person has been suspended.'), $idea->why ? ' ' . t('Reason: {why}', ['why' => (string) $idea->why]) : null) : null,
-        $idea->contents('about'), $idea->contents('facts'),
+        $idea->contents('about'), $idea->contents('facts'), Button::row($idea),
         $idea->tags ? Html::ul(['class' => 'tags'], array_map(static fn ($tag) => Html::li(Html::a("#$tag", ['href' => Tag::address((string) $tag)])), (array) $idea->tags)) : null,
         Html::div(['class' => 'profile-numbers'], Html::a(Html::b(Text::number($idea->followers)), ' ', t($idea->followers === 1 ? 'Follower' : 'Followers'), ['href' => "$url/followers"]), Html::a(Html::b(Text::number($follows)), ' ', t('Following'), ['href' => "$url/following"]), Html::span(t('Here since {date}', ['date' => Time::date($idea->created, 'F Y')]), ['class' => 'muted'])));
 };

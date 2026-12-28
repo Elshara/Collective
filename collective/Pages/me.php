@@ -1,15 +1,15 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'who' => ['member'], 'show' => static function (Page $page): Html {
+return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'door' => 5, 'who' => ['member'],
+    'doors' => ['' => ['What I have made', 'file-text'], 'tab=todo' => ['To do', 'list-checks'], 'tab=saved' => ['Saved', 'bookmark'], 'tab=liked' => ['Liked', 'heart'], 'tab=answers' => ['My answers', 'message-circle'], 'tab=people' => ['People I follow', 'users'], 'tab=built' => ['Built by me', 'blocks'], 'tab=history' => ['What I have done', 'history']],
+    'show' => static function (Page $page): Html {
     $person = Person::current();
     $page->isIndexed = false;
     $tab = is_string($page->query['tab'] ?? null) ? $page->query['tab'] : '';
-    $page->views = ['/me' => [t('What I have made'), 'file-text'], '/me?tab=todo' => [t('To do'), 'list-checks'], '/me?tab=saved' => [t('Saved'), 'bookmark'], '/me?tab=liked' => [t('Liked'), 'heart'], '/me?tab=answers' => [t('My answers'), 'message-circle'], '/me?tab=people' => [t('People I follow'), 'users'], '/me?tab=built' => [t('Built by me'), 'blocks'], '/me?tab=history' => [t('History'), 'history']];
     $path = '/me' . ($tab === '' ? '' : "?tab=$tab");
     // "Manage" and "View" lead to each of these
-    $page->title = $page->views[$path][0] ?? '';
-    $page->views = [];
+    $page->title = t((string) ($page->word->doors[$tab === '' ? '' : "tab=$tab"][0] ?? ''));
     $kinds = array_values(array_filter((array) ($page->query['kinds'] ?? []), 'is_string'));
     if ($tab === '' && count($kinds) === 1 && ($kind = Kinds::find($kinds[0]))) { $page->title = t('Mine: {ideas}', ['ideas' => $kind->called('Section')]); }
     elseif ($tab === '' && ($page->query['states'] ?? []) === ['draft']) { $page->title = t('Not finished yet'); }

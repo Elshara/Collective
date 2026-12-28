@@ -39,7 +39,7 @@ return function (Field $field, ?array $row = null): array {
             $facts['show'] = ['type' => 'choice', 'title' => 'Where is it shown?', 'options' => ['head' => 'At the top', 'body' => 'Like a text', 'none' => 'Not at all'], 'none' => 'In the list of facts', 'order' => 16] + $more;
             $facts['brief'] = ['type' => 'yes', 'title' => 'Lists show it as well', 'ask' => 'Do lists show it as well?', 'order' => 16] + $more;
             $facts['who'] = ['type' => 'roles', 'title' => 'Who can see it?', 'help' => 'Without a choice, everybody who can see the idea', 'order' => 17] + $more;
-            $facts['when'] = ['type' => 'conditions', 'title' => 'Only ask if', 'ask' => 'When is it asked?', 'help' => 'For example only if “Offer” is “For sale”', 'most' => 5, 'order' => 18, 'among' => $field->among ?? []] + $more;
+            $facts['when'] = ['type' => 'conditions', 'title' => 'Only ask if', 'ask' => 'When is it asked?', 'help' => 'For example only if “Offer” is “For sale”', 'without' => 'Always', 'most' => 5, 'order' => 18, 'among' => $field->among ?? []] + $more;
         }
     } else {
         $facts['ask'] = ['title' => 'How is it asked?', 'most' => 200, 'order' => 9];

@@ -12,6 +12,9 @@ namespace Collective;
  *     [str_contains(Command::help(['event']), '--time  When?'), str_contains(Command::help(['publish', 'event']), '--time  When?')]  →  [true, true]
  *     [str_contains(Command::help(['photos']), 'newest'), str_contains(Command::help(['photos']), '--tags')]  →  [true, true]
  *     Command::help(['nonsense'])  →  throws
+ *     make('post', ['title' => 'My diary', 'audience' => 'me'], ada());
+ *     str_contains(Command::help(['My diary'], ada()), 'My diary')  →  true
+ *     Command::help(['My diary'], ben())  →  throws
  */
 return function (array $words = [], ?Person $person = null): string {
     $person ??= Person::current();
@@ -24,11 +27,13 @@ return function (array $words = [], ?Person $person = null): string {
     };
     $topic = strtolower($words[0] ?? '');
     $forms = static fn (array $for) => implode(', ', ['numbers', ...array_keys(array_filter(Formats::all(), static fn ($format) => array_intersect((array) $format->for, $for)))]);
+    $format = Kind::example();
+    [$list, $one] = [$format->address, $dash($format->name)];
     if ($topic === '' || $topic === 'help') {
         $all = [
-            t('See something') => [['posts', t('a list; “help lists” names all of them')], ['posts --tags=roses --sort=popular', t('filtered and sorted')], ['17', t('one idea, by its number, its address, or its title in quotation marks')], ['/manage/system', t('any page of the network, as a text')]],
-            t('Do something') => [['post "The roses are out"', t('something new: post, article, event, photo …')], ['like 17', t('something with an idea; “help actions” names everything')], ['tag 17 18 --add=roses', t('with several at once')], ['undo', t('takes back what was done last')]],
-            t('More') => [['as ada like 17', t('as somebody else')], ['posts as csv', t('in another form: {list}', ['list' => $forms(['export', 'feed'])])], ['posts as numbers | ' . $before . 'tag - --add=roses', t('“-” takes what the command before has found')], ['help event', t('every question of something')]],
+            t('See something') => [[$list, t('a list; “help lists” names all of them')], ["$list --words=roses --sort=popular", t('filtered and sorted')], ['17', t('one idea, by its number, its address, or its title in quotation marks')], ['/manage/system', t('any page of the network, as a text')]],
+            t('Do something') => [["$one \"The roses are out\"", t('something new: {list}', ['list' => implode(', ', array_map($dash, array_slice(array_keys(Kind::offered() ?: ['page' => 1]), 0, 4))) . ' …'])], ['like 17', t('something with an idea; “help actions” names everything')], ['tag 17 18 --add=roses', t('with several at once')], ['undo', t('takes back what was done last')]],
+            t('More') => [['as ada like 17', t('as somebody else')], ["$list as csv", t('in another form: {list}', ['list' => $forms(['export', 'feed'])])], ["$list as numbers | {$before}tag - --add=roses", t('“-” takes what the command before has found')], ["help $one", t('every question of something')]],
         ];
         $text = [Setting::get('name') . '. ' . t('You are {name}.', ['name' => $person->title]) . ($before === '' ? '' : ' ' . t('Each of these stands behind “{command}”.', ['command' => trim($before)]))];
         foreach ($all as $title => $rows) { $text[] = "$title\n" . $table($rows); }
@@ -48,10 +53,11 @@ return function (array $words = [], ?Person $person = null): string {
         foreach (Kind::used() as $kind) { $rows[] = [$kind->address, $kind->called('Section')]; }
         foreach ([...(Kind::isOn(Kinds::get('space')) ? ['space'] : []), 'person', 'tag'] as $name) { $rows[] = [Kinds::get($name)->address, Kinds::get($name)->called('Section')]; }
         foreach (['discover', 'search', 'me', 'notices', 'manage'] as $name) { $rows[] = [$name, t((string) Pages::get($name)->title)]; }
-        return t('Lists and pages') . "\n" . $table($rows) . "\n\n" . t('Any other page can be opened with its address, such as {address}.', ['address' => '/manage/system']) . ' ' . t('“help photos” says how a list can be filtered and sorted.');
+        return t('Lists and pages') . "\n" . $table($rows) . "\n\n" . t('Any other page can be opened with its address, such as {address}.', ['address' => '/manage/system']) . ' ' . t('“help {list}” says how a list can be filtered and sorted.', ['list' => $list]);
     }
     $command = Command::read($words);
-    $means = Command::means($command->word) ?? throw new Problem(t('Nothing here is called “{word}”.', ['word' => $command->word]) . ' ' . t('“help” shows what there is.'), '', 404);
+    $means = Command::means($command->word);
+    if (! $means || $means instanceof Idea && ! $person->sees($means)) { throw new Problem(t('Nothing here is called “{word}”.', ['word' => $command->word]) . ' ' . t('“help” shows what there is.'), '', 404); }
     if ($means instanceof Page) {
         $view = $means->view();
         if (! $view) { return t('This page can be read as a text: {command}', ['command' => $before . $command->word]); }
@@ -69,7 +75,7 @@ return function (array $words = [], ?Person $person = null): string {
     foreach (Action::fields($action, $idea ? [$idea] : [], $command->values) as $field) { if (! $field->computed) { $rows[] = ['--' . $dash($field->name), Field::explained($field)]; } }
     $example = $before . match (true) {
         $means->folder === 'Kinds' => "$name …",
-        $action->on === 'kind' => "$name post …",
+        $action->on === 'kind' => "$name $one …",
         $action->on === 'nothing' => $name,
         default => "$name 17",
     };

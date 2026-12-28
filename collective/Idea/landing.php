@@ -20,7 +20,7 @@ namespace Collective;
  *     [$text->landing() === "/#idea-$text->id", $page->landing()]  →  [true, '/']
  */
 return function (Idea $idea): string {
-    if (in_array($idea->state, ['public', 'away'], true) && $idea->word()->can('goes')) { return $idea->word()->goes($idea); }
+    if (in_array($idea->state, ['public', 'away'], true) && $idea->word()->can('goes') && ($goes = $idea->word()->goes($idea)) !== null) { return $goes; }
     $holder = $idea->place && ! $idea->parent && ($idea->word()->isPiece || ! $idea->word()->holds) ? Idea::get($idea->place) : null;
     $first = Home::first(Person::current());
     $at = static fn (Idea $one) => $first instanceof Idea && $first->id === $one->id ? '/' : $one->url();

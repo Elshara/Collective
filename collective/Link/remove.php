@@ -14,6 +14,7 @@ return function (int $source, string $relation, int $target): bool {
     if (Step::$open) { Step::connects($source, $relation, $target); }
     Link::learn($source, $relation, $target, null);
     $isGone = Db::exec('DELETE FROM {link} WHERE source = ? AND relation = ? AND target = ?', [$source, $relation, $target]) > 0;
+    unset(Button::$counts[$target]);
     if ($isGone && $relation === 'holds') { Idea::$tallies = []; Idea::get($source)?->repaint(); }
     return $isGone;
 };

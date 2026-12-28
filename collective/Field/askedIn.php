@@ -19,7 +19,7 @@ namespace Collective;
  *     $photos = Kind::own(Kinds::get('photo'), olivia()); $photos->sees = 'friends'; $photos->save();
  *     [$isAsked('photo'), Field::askedIn('photo')['audience']->options()]  →  [false, ['friends' => 'My friends']]
  */
-return function (string $kind, ?Idea $place = null): array {
+return function (string $kind, ?Idea $place = null, array $values = []): array {
     $fields = Field::asked($kind);
     $space = Space::around($place);
     $holder = $place && ! $place instanceof Space ? $place : null;
@@ -40,5 +40,6 @@ return function (string $kind, ?Idea $place = null): array {
         if ($field->type()->is('audience')) { $more += ['rare' => $rare, 'isLoose' => ! $space]; }
         if ($more) { $fields[$name] = new Field($name, $more + $field->facts); }
     }
-    return $fields;
+    $word = Kinds::find($kind);
+    return $word?->can('asked') ? $word->asked($fields, $values, $place) : $fields;
 };

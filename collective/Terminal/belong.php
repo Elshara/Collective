@@ -14,5 +14,9 @@ return function (?int $user = null, ?int $owner = null): bool {
     $owner ??= is_dir($folder) ? (int) fileowner(is_file(Config::path()) ? Config::path() : $folder) : 0;
     if ($user !== 0 || $owner === 0) { return false; }
     $group = posix_getpwuid($owner)['gid'] ?? (int) filegroup($folder);
-    return posix_setegid($group) && posix_seteuid($owner);
+    if (! posix_setegid($group) || ! posix_seteuid($owner)) { return false; }
+    if (($file = @fopen(__FILE__, 'r')) && fclose($file)) { return true; }
+    // In a folder that is closed to the owner of the files, nothing would be found any more. (is_readable() asks for whoever has given the command.)
+    posix_seteuid($user);
+    return false;
 };

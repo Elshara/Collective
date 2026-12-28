@@ -6,7 +6,7 @@ namespace Collective;
  * action "build". words = what somebody has written, draft = what is being built, ask = the question that is asked,
  * look = the address of a list.
  */
-return ['title' => 'Conversation', 'about' => 'Write, and see what can be made of it', 'icon' => 'message-circle', 'who' => ['member'], 'show' => static function (Page $page): Html {
+return ['title' => 'Conversation', 'about' => 'Write, and see what can be made of it', 'icon' => 'message-circle', 'door' => 9, 'who' => ['member'], 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->hasHeading = false;
     $isPart = ! empty($page->query['part']);

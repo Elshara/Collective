@@ -30,14 +30,14 @@ return function (array $row, ?Person $person = null): bool {
     $was = $row['was'];
     $isTakenBack = $row['action'] === 'undo'; // then "via" says what has been taken back
     $action = Actions::find((string) ($isTakenBack ? $row['via'] : $row['action']));
-    if (! $person->id || ! $action || $action->isFinal || $was === null || $row['undone'] || isset($was['_left'])) { return false; }
+    if (! $person->id || ! $action || $action->isFinal || $was === null || $row['undone'] || isset($was['_long']) || ($was['_left'] ?? null) === true) { return false; } // "_left" was its name once, see Step/record.php
     // Settings, or something for which the action knows itself how to do it
     if (! $row['idea']) { return ($action->can('undo') || $was && ! array_diff_key($was, Settings::all())) && $person->may($action->name); }
     $idea = Idea::get((int) $row['idea']);
     if (! $idea) { return false; }
     $isOwn = (int) $row['person'] === $person->id;
-    // What everybody may do is only taken back by whoever has done it
-    if (! $isOwn && (in_array('member', (array) $action->who, true) || Action::isPrivate($action))) { return false; }
+    // What everybody may do is only taken back by whoever has done it. What a button has changed, also by those who may change it anyway
+    if (! $isOwn && (Action::isPrivate($action) || in_array('member', (array) $action->who, true) && ! ($action->idea && $person->may('edit', $idea)))) { return false; }
     if (in_array($idea->id, (array) ($was['_made'] ?? []), true)) { return Action::fits(Actions::get('delete'), $idea, $person); }
     if (is_string($action->undo) && ! $isTakenBack) { return Action::fits(Actions::get($action->undo), $idea, $person); }
     if ($isOwn && $row['happened'] > time() - History::SOON) { return true; }

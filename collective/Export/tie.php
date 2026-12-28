@@ -18,6 +18,8 @@ return function (Export $export, float $end): bool {
     if ($format->can('tie')) {
         $isForAll = ($export->choice['what'] ?? '') === 'network';
         $relations = $isForAll ? Export::LINKS : array_diff(Export::LINKS, Export::PRIVATE_LINKS);
+        // What the buttons have remembered that come along
+        foreach (Idea::words('action') as $own) { if (($own['does'] ?? '') === 'keep' && isset($export->chosen[$own['idea']])) { $relations[] = "n$own[idea]"; } }
         $ids = array_keys($export->chosen);
         $export->at ??= 0;
         while ($part = array_slice($ids, (int) $export->at, 500)) {

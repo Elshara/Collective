@@ -95,11 +95,12 @@ function everything(): array {
         unset($record['id'], $record['created'], $record['changed'], $record['url'], $record['more']['sources']);
         if (isset($record['holds'])) { $record['holds'] = array_map(static fn ($id) => $names[$id] ?? '?', $record['holds']); }
         foreach (['solution'] as $name) { if (isset($record['more'][$name])) { $record['more'][$name] = $names[$record['more'][$name]] ?? '?'; } }
-        foreach (['about_idea'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
+        foreach (['about_idea', 'with'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
         foreach (['helpers'] as $name) { if (is_array($record['values'][$name] ?? null)) { $record['values'][$name] = array_map(static fn ($id) => $names[$id] ?? '?', $record['values'][$name]); } }
+        if (str_starts_with((string) ($record['values']['opens'] ?? ''), 'idea:')) { $record['values']['opens'] = 'idea:' . ($names[(int) substr($record['values']['opens'], 5)] ?? '?'); }
         if ($idea->kind === 'person') { unset($record['published']); }
         $record['links'] = [];
-        foreach (Db::all('SELECT relation, target, value, number, created FROM {link} WHERE source = ? AND relation <> \'reports\' AND relation <> \'reads\' ORDER BY relation, target', [$id]) as $link) { $record['links'][] = "$link[relation] " . ($names[$link['target']] ?? '?') . " $link[value] " . ($link['number'] === null ? '' : $link['number'] + 0); }
+        foreach (Db::all('SELECT relation, target, value, number, created FROM {link} WHERE source = ? AND relation <> \'reports\' AND relation <> \'reads\' ORDER BY relation, target', [$id]) as $link) { $record['links'][] = preg_replace_callback('/^n(\d+)$/', static fn ($match) => 'pressed ' . ($names[(int) $match[1]] ?? '?'), $link['relation']) . ' ' . ($names[$link['target']] ?? '?') . " $link[value] " . ($link['number'] === null ? '' : $link['number'] + 0); }
         sort($record['links']);
         $ideas[$names[$id]] = $clean($record);
     }
@@ -133,7 +134,7 @@ foreach ($addresses as $name => $address) {
     $path = substr($address, strlen('https://network.example'));
     $page = Page::find($path);
     $found = $page?->idea ?? null;
-    same("The old address of “{$name}” still leads there", $found?->headline(), ($name === 'line' ? $made['welcome'] : ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name]))->headline());
+    same("The old address of “{$name}” still leads there", $found?->headline(), (in_array($name, ['line', 'way', 'keep', 'one'], true) ? $made['welcome'] : ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name]))->headline());
 }
 
 // 2. Once more: nothing is there twice

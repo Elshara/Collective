@@ -68,7 +68,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         // Without a word there is nothing to begin with; and what is built, such as a page, is there when all has been said about it
         if ($isAdding && ($kind->group === 'building' || $words === '' && ! $files)) {
             [$first, $rest] = explode("\n", $words, 2) + ['', ''];
-            $outcome->go = '/do/publish?' . http_build_query(array_filter(['kind' => $kind->name, 'place' => $place?->id, 'title' => mb_strlen($first) < 100 ? $first : '', 'text' => mb_strlen($first) < 100 ? trim($rest) : $words]), '', '&', PHP_QUERY_RFC3986);
+            $outcome->go = '/do/publish?' . http_build_query(array_filter(['kind' => $kind->name, 'place' => $place?->id, 'kinds' => $kind->name === 'action' && ($on = Kinds::find($text('on'))) ? $on->name : '', 'title' => mb_strlen($first) < 100 ? $first : '', 'text' => mb_strlen($first) < 100 ? trim($rest) : $words]), '', '&', PHP_QUERY_RFC3986);
             return;
         }
         if (! $place) { Kind::take($kind, $person); } // from the shelf, if it is there
@@ -122,7 +122,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         if (preg_match("/^(?:$verbs)\s+(?:this|it|that)?\s*as\s+(?:an?\s+)?(?:template\b\s*)?(?:called\s+|named\s+)?[\"“]?(.*?)[\"”]?$/iu", $words, $match)) { $kept = $done(Action::run('keep_template', $draft, ['title' => $match[1] !== '' ? $match[1] : $draft->headline(80)], $person)); $outcome->message = $kept->message; $outcome->go = $go($draft); return; }
         if ($is('later,not now,leave it,save it,keep it')) { $outcome->message = $ask === '' ? t('It is kept for another day.') : ''; $outcome->go = $ask === '' ? '/say' : $go($draft); return; }
         if ($is('throw it away,delete it,delete,cancel')) { $done(Action::run('delete', $draft, [], $person)); $outcome->message = t('It is gone.'); $outcome->go = '/say'; return; }
-        $field = $ask === '' ? null : Field::askedIn($draft->kind, Idea::get($draft->place))[$ask] ?? null;
+        $field = $ask === '' ? null : Field::of($draft)[$ask] ?? null;
         if ($field) {
             $value = $values[$field->name] ?? null;
             if ($words !== '') { try { $value = $field->read($words, $draft->{$field->name}); } catch (Problem $problem) { throw new Problem($problem->getMessage(), 'words'); } }

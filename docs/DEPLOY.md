@@ -410,12 +410,12 @@ folder of the network:
 ```
 See something
   posts  a list; “help lists” names all of them
-  posts --tags=roses --sort=popular  filtered and sorted
+  posts --words=roses --sort=popular  filtered and sorted
   17  one idea, by its number, its address, or its title in quotation marks
   /manage/system  any page of the network, as a text
 
 Do something
-  post "The roses are out"  something new: post, article, event, photo …
+  post "The roses are out"  something new: post, article, sentence, photo …
   like 17  something with an idea; “help actions” names everything
   tag 17 18 --add=roses  with several at once
   undo  takes back what was done last
@@ -424,7 +424,7 @@ More
   as ada like 17  as somebody else
   posts as csv  in another form: numbers, archive, atom, book, csv, folders, geojson, html, ics, json, json_feed, kml, markdown, opml, rss, text, vcf, wordpress, workbook
   posts as numbers | php collective.php tag - --add=roses  “-” takes what the command before has found
-  help event  every question of something
+  help post  every question of something
 
 Without anything behind it, it asks what you want to do.
 ```

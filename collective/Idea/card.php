@@ -28,5 +28,5 @@ return function (Idea $idea, bool $isWhole = false): Html {
     $extra = $isWhole && ! $closed && $idea->word()->can('more') ? $idea->word()->more($idea) : null;
     return Html::article(['class' => ['idea', "kind-$idea->kind"], 'id' => "idea-$idea->id", 'data-idea' => $idea->id],
         $idea->why && $idea->state === 'hidden' ? Html::p(['class' => 'note'], Icon::show('eye-off'), t('Hidden: {why}', ['why' => (string) $idea->why])) : null,
-        $idea->by(true, $isWhole ? 1 : 2), $title, $inside, $extra, $idea->doings());
+        $idea->by(true, $isWhole ? 1 : 2), $title, $inside, $extra, Button::row($idea), $idea->doings());
 };

@@ -51,6 +51,9 @@ There are two editions in this repository:
 * **Pages built from parts:** write something, and it stands on the page that is open: a text, a list that keeps itself
   up to date, or anything that exists already. Each part has its place and its own answer to who can see it. Any page or
   list can be the first one, for everybody or only for yourself, and whatever has been built can be kept as a template
+* **Buttons of your own:** what one says, and what happens then: something opens, something can be added, something is
+  done, it is remembered who has pressed it, or a value changes. It stands on a page, or on every idea of a format, on
+  every space or profile, only where your conditions are met, and only for those for whom it leads somewhere
 * Everything in a terminal as well: `php collective.php post "Hello"`, `photos --sort=popular as csv`, or a conversation
   that asks what is missing
 * "Undo" after everything: a post, a comment, an order moved by hand, a hundred ideas changed at once; and "Do it again"
@@ -65,8 +68,9 @@ There are two editions in this repository:
 
 ### Now
 
-* Buttons of one's own: what they say, what happens then, where they stand and who can see them, value by value
-* Toolbars, home pages of one's own, and the menu on anything one points at
+* More parts for a page: questions, columns and groups, a search field, messages and notices; and toolbars above and
+  below every page
+* Home pages of one's own, and the menu on anything one points at
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form
 

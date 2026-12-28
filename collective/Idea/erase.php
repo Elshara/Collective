@@ -18,6 +18,7 @@ return function (Idea $idea): void {
         $one = Idea::get((int) $id);
         if ($one?->word()->isPiece) { $one->erase(); } elseif ($one) { [$one->place, $one->gate, $one->audience] = [0, 0, 'me']; $one->save(); }
     }
+    if ($idea->kind === 'action') { Db::exec('DELETE FROM {link} WHERE relation = ?', ["n$idea->id"]); } // what the button has remembered
     $ids = array_map('intval', array_merge([$idea->id], Db::column('SELECT id FROM {idea} WHERE root = ? OR parent = ?', [$idea->id, $idea->id])));
     foreach (array_chunk($ids, 200) as $part) {
         $marks = Db::marks($part);

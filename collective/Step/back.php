@@ -41,7 +41,8 @@ return function (array $row, Person $person, Outcome $outcome): void {
         if ($idea = Idea::get((int) $id)) { $give($idea, array_map(static fn ($pair) => $pair[0], $values), array_map(static fn ($pair) => $pair[1], $values)); }
     }
     $idea = Idea::get($row['idea']);
-    $values = array_filter($was, static fn ($name) => $name[0] !== '_', ARRAY_FILTER_USE_KEY);
+    // What the program has noted for itself stays as it is, apart from the questions that a draft has left out
+    $values = array_filter($was, static fn ($name) => $name[0] !== '_' || in_array($name, ['_left', '_given'], true), ARRAY_FILTER_USE_KEY);
     // Whoever may write in a field may make it again what it was, whatever has become of it since
     if ($idea && $values) { $give($idea, $values, (array) $row['became'], $person->may('edit', $idea) ? array_diff(array_keys(Field::asked($idea->kind)), ['place']) : []); }
     foreach (array_reverse((array) ($was['_made'] ?? [])) as $id) {

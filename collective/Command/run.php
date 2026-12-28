@@ -17,9 +17,9 @@ return function (Command $command, ?Person $person = null): Outcome|View|Idea|st
     if (Command::action($command)) { return Command::act($command, $person); }
     if (in_array($command->word, ['', 'help'], true)) { return Command::help($command->about, $person); }
     $means = Command::means($command->word);
-    if (! $means || $means instanceof Idea && ! ctype_digit($command->word) && ! $person->sees($means)) { throw new Problem(t('Nothing here is called “{word}”.', ['word' => $command->word]) . ' ' . t('“help” shows what there is.'), '', 404); }
+    // Whether there is something that this person cannot see is not told, not even of a number
+    if (! $means || $means instanceof Idea && ! $person->sees($means)) { throw new Problem(t('Nothing here is called “{word}”.', ['word' => $command->word]) . ' ' . t('“help” shows what there is.'), '', 404); }
     if ($means instanceof Page) { return Command::look($command, $means, $person); }
-    if (! $person->sees($means)) { throw new Problem(t('It does not exist any more.'), '', 404); }
     $locked = $means->word()->can('closed') ? $means->word()->closed($means, $person) : null; // a lesson whose turn has not come
     return $locked ? throw new Problem((string) $locked, '', 403) : $means;
 };

@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Notices', 'icon' => 'bell', 'who' => ['member'], 'show' => static function (Page $page): ?Html {
+return ['title' => 'Notices', 'icon' => 'bell', 'door' => 4, 'who' => ['member'], 'show' => static function (Page $page): ?Html {
     $person = Person::current();
     $page->isIndexed = false;
     $number = max(1, (int) ($page->query['page'] ?? 1));

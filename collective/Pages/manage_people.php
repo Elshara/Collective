@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'People', 'about' => 'Members, their roles and their state, one by one or many at once', 'icon' => 'users', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'People', 'order' => 20, 'view' => static fn (Page $page): View => new View(['id' => 'people', 'title' => t('People'), 'kinds' => ['person'], 'states' => ['public', 'waiting', 'hidden', 'deleted'], 'where' => [['origin', empty($page->query['away']) ? 'empty' : 'filled', '']], 'sort' => 'newest', 'sorts' => ['newest', 'oldest', 'title', 'active', 'popular'], 'display' => 'table', 'displays' => ['table', 'people', 'list'], 'bulk' => true, 'muted' => true,
+return ['title' => 'People', 'about' => 'Members, their roles and their state, one by one or many at once', 'icon' => 'users', 'door' => 20, 'who' => ['moderator'], 'part' => 'manage', 'group' => 'People', 'order' => 20, 'view' => static fn (Page $page): View => new View(['id' => 'people', 'title' => t('People'), 'kinds' => ['person'], 'states' => ['public', 'waiting', 'hidden', 'deleted'], 'where' => [['origin', empty($page->query['away']) ? 'empty' : 'filled', '']], 'sort' => 'newest', 'sorts' => ['newest', 'oldest', 'title', 'active', 'popular'], 'display' => 'table', 'displays' => ['table', 'people', 'list'], 'bulk' => true, 'muted' => true,
     'columns' => ['title', 'role', 'state', 'published', 'active', 'followers', 'menu'], 'size' => 50, 'icon' => 'users'], array_diff_key($page->query, ['away' => 0]), empty($page->query['away']) ? '/manage/people' : '/manage/people?away=1'), 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];

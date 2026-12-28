@@ -274,7 +274,8 @@ There is one form on a page, with one question. `test/listen.php` fails when a p
 something sets `Wizard::$isAsking`, and then nothing else on the page does.
 
 `steps()` says what is asked: what is needed, what says `isAsked`, and what follows from it. Everything else that can be
-said is offered at the end, where every value is a link to its question (`sum()`, `values()`, `told()`).
+said is offered at the end, where every value is a link to its question (`sum()`, `values()`, `told()`). What the
+address says already (`/do/publish?kind=recipe&title=Soup`) is neither asked nor counted.
 
 | Fact of a field | What the wizard does with it |
 | --- | --- |
@@ -284,6 +285,8 @@ said is offered at the end, where every value is a link to its question (`sum()`
 | `icons`, `explains` | for answers that are buttons: a picture, and a few words below |
 | `needs` | one of these other fields is enough |
 | `rare` | answers that stand folded under "More of them" |
+| `among` | for conditions: what they can ask about, name => title or `Field`; what is likely is offered as a sentence |
+| `points` | the answer leads to something here (an idea, a format, a page), and gets a new number when a network moves |
 
 | Fact or function of an action | What it does |
 | --- | --- |
@@ -388,6 +391,24 @@ what they have added. What follows from the parts comes from functions of the ki
 and `describes` (for search engines), `enclosed` (for copies), `fill` (for a copied page).
 `test/words/Kinds/page/parts.php` tries what each person sees, in every form of a page. The menu speaks of one part when
 its address ends in `#idea-ID` (`Menu::part()`).
+
+**Buttons** are ideas of the kind `action`, and what they can do stands in `Button/`. The answer `does` says what
+happens. `open` and `add` lead to an address (`Button::address()`); `act` does an action of the program (`deed`) with
+one idea (`with`); these three are only another way to something that exists, so they never give a right. `keep` and
+`set` are actions of their own: `Button::facts()` makes the facts of a word out of the idea, `Actions::all()` holds it
+as `n` with its number (`n12`), and from there it is an action like any other, in the history, the terminal, the
+interface and the rules. `keep` is a relation with this name; `set` changes one value and asks for the right to edit,
+unless whoever has built it lends it (`lends`).
+
+A button stands on a page (`place`) or on every idea of some formats (`kinds`, also `person` and `space`), there only
+where its conditions (`where`) are met. `Button::on($idea)` returns those that somebody finds there, and
+`Button::reaches()` says whether one leads anywhere for them; `Button::row()` shows them. `Button::doors()` lists what
+can open: a page or an action of the program says with the fact `door` how that is called. `Button::deeds()` lists what
+can be done, `Button::changes()` which values can change. The questions follow the answers before: a kind with a
+function `asked` changes its fields by what has been said (`Kinds/action/asked.php`), whoever asks for them, see
+`Field::askedIn()` for something new and `Field::of()` for something that exists. **An action that somebody names is
+found with `Action::known()`, not with `Actions::find()`:** for whoever cannot see a button, it does not exist.
+`test/words/Button/built.php` builds one of each kind from nothing.
 
 A new network has no formats (`Kind::blank()` in `Network/found.php`). `Kind::library()` is the shelf with those that
 came with the program and are not in use, `Kind::take()` takes one from there if somebody may. Never list formats from

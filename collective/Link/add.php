@@ -18,5 +18,6 @@ return function (int $source, string $relation, int $target, string $value = '',
     $isNew = Db::insertIgnore('link', $key + $row + ['created' => time()]);
     if (! $isNew) { Db::update('link', $row, $key); }
     if ($relation === 'holds') { Idea::$tallies = []; Idea::get($source)?->repaint(); }
+    unset(Button::$counts[$target]);
     return (bool) $isNew;
 };

@@ -15,7 +15,7 @@ namespace Collective;
 return function (string $word): Word|Page|Idea|null {
     $name = strtolower(strtr($word, '-', '_'));
     if (preg_match('/^[a-z]\w*$/D', $name)) {
-        $action = $name === 'any' ? null : Actions::find($name);
+        $action = Action::known($name);
         if ($action && ($action->can('do') || $action->relation)) { return $action; }
         foreach (Kinds::all() as $kind) { if ($kind->address === $word && ($page = Page::find("/$word"))) { return $page; } }
         $kind = Kinds::find($name);

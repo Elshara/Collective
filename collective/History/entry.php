@@ -10,6 +10,13 @@ namespace Collective;
  *     [str_contains($entry(), 'Changed'), str_contains($entry(), 'Take back')]  →  [true, true]
  *     Action::run('undo', null, ['step' => 'last']);
  *     str_contains($entry(), 'Taken back: Changed')  →  true
+ *
+ * What a button has changed is told to everybody who may know it, but not the name of a button that they cannot see:
+ *
+ *     $button = make('action', ['title' => 'Checked', 'does' => 'set', 'sets' => 'many', 'kinds' => ['poll'], 'audience' => 'me'], olivia());
+ *     $poll = make('poll', ['title' => 'Red or white?'], ada()); Action::run("n$button->id", $poll, [], olivia());
+ *     $told = static function (Person $person) use ($poll): string { Person::current($person); return (string) History::entry(History::of(['idea' => $poll->id, 'for' => $person], 1)); };
+ *     [str_contains($told(olivia()), 'Checked'), str_contains($told(ada()), 'Checked'), str_contains($told(ada()), 'a button that does not exist any more')]  →  [true, false, true]
  */
 return function (array $rows, bool $mayUndo = false, bool $showsIdea = false): Html {
     $row = $rows[0];
@@ -18,8 +25,9 @@ return function (array $rows, bool $mayUndo = false, bool $showsIdea = false): H
     $actor = $row['person'] ? Idea::get($row['person']) : null;
     $taken = History::taken($row);
     $isTakenBack = $taken !== '';
-    $action = Actions::find($isTakenBack ? $taken : $row['action']);
-    $said = $action ? ($action->said ? t((string) $action->said) : $action->called('Do', [], $idea)) : ($isTakenBack ? '' : $row['action']);
+    $action = Action::known($isTakenBack ? $taken : $row['action']);
+    $button = ! $action && preg_match('/^n\d+$/D', $taken ?: $row['action']) ? t('a button that does not exist any more') : null;
+    $said = $action ? ($action->said && ! $action->idea ? t((string) $action->said) : $action->called('Do', [], $idea)) : ($button ?? ($isTakenBack ? '' : $row['action']));
     $way = History::way($row);
     // Something new has a button for deleting it on its own page
     $canUndo = static fn ($row) => ! in_array($row['idea'], (array) ($row['was']['_made'] ?? []), true) && History::mayTakeBack($row);

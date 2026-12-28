@@ -11,7 +11,8 @@ namespace Collective;
  */
 return function (Idea $idea, string $part): Html {
     $shown = [];
-    foreach (Field::all($idea->kind) as $name => $field) {
+    // What depends on other answers, such as what a button does, knows its answers only for this idea
+    foreach (($idea->word()->can('asked') ? Field::of($idea) : []) + Field::all($idea->kind) as $name => $field) {
         if ($field->auto || ($field->show ?? 'facts') !== $part) { continue; }
         $value = $idea->$name;
         if ($value === null || $value === '' || $value === [] || ! $field->applies($idea->data + $idea->row()) || ! Field::visible($field, $idea)) { continue; }

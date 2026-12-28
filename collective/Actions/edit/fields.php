@@ -10,7 +10,7 @@ namespace Collective;
  */
 return function (array $ideas, array $values): array {
     if (! $ideas) { return []; }
-    $fields = Field::askedIn($ideas[0]->kind, Idea::get($ideas[0]->place));
+    $fields = Field::of($ideas[0], $values);
     if ($ideas[0]->state !== 'draft') { return $fields; }
     return Field::leftOpen($fields, array_combine($names = array_keys($fields), array_map(static fn ($name) => $ideas[0]->$name, $names)));
 };

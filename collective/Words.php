@@ -56,7 +56,7 @@ abstract class Words {
     }
 
     /** Returns the facts of the words that people have added: name => facts. */
-    private static function made(): array {
+    protected static function made(): array {
         return static::MADE === null ? [] : Idea::words(static::MADE);
     }
 }

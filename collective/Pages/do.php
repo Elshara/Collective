@@ -10,7 +10,7 @@ return ['title' => 'Do something', 'open' => true, 'show' => static function (Pa
     $isPart = ! empty($page->query['part']);
     if ($isPart) { $page->frame = 'bare'; }
     if ($name === '') { return Action::menu($page, $ids); }
-    $action = Actions::find($name);
+    $action = Action::known($name);
     if (! $action) { throw new Problem(t('This action does not exist.'), '', 404); }
     // Some actions have a page of their own where people choose
     if ($action->page && $_SERVER['REQUEST_METHOD'] !== 'POST') { return $page->go($action->page . '?' . http_build_query(array_diff_key($sent, ['action' => 0, 'go' => 0]))); }

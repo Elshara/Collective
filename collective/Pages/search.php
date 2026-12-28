@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Search', 'icon' => 'search', 'view' => static function (Page $page): ?View {
+return ['title' => 'Search', 'icon' => 'search', 'door' => 1, 'view' => static function (Page $page): ?View {
     $words = mb_substr(trim((string) (is_string($page->query['words'] ?? null) ? $page->query['words'] : '')), 0, 200);
     $tab = (string) (is_string($page->query['in'] ?? null) ? $page->query['in'] : '');
     $kinds = Find::searched();

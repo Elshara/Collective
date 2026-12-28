@@ -4,6 +4,32 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## 28 December 2026
 
+* **You build buttons, and say what they do.** Press "Add", write what stands on it, choose "Save as", then "Button".
+  "What happens when somebody presses it?" has five answers: something opens (a page, a list, one idea, the way to join,
+  another website), something can be added (one of your formats), something is done (whatever the program can do, such
+  as saving or following), it is remembered (who has pressed it, and how many they are: "I have tried it"), or a value
+  changes ("Stage" becomes "Grown"). One question after the other, and a draft until it is clear who can see it.
+* **A button stands on a page, on every idea of a format, on every space or on every profile.** Whatever comes later has
+  it as well. "On which of them does it stand?" can be answered, too: only on those that are for sale, only on those
+  that have not grown yet. The likely answers are sentences that one press chooses; everything else is under "Something
+  else".
+* **Nobody meets a button that leads nowhere for them.** Only visitors see the way to join, and only those who may add a
+  recipe see "Add a recipe". No button gives somebody a right that they do not have. One that changes a value can be
+  lent to everybody who sees it, if you say so.
+* Pressing a button again takes back what it has remembered or changed. What has been changed with one stands in the
+  history of that idea, and whoever looks after the idea can take it back. Who has pressed "I have tried it" is counted,
+  but the history tells it only to them. And whoever cannot see a button never learns that there is one.
+* **What people can do with a format is asked as well:** comment, react, share it, save it for later. Nothing is chosen
+  beforehand, and below an idea stands only what you have chosen. All buttons of a format are listed below its
+  questions, with "One more button".
+* Buttons come along when a network moves: where they stand, where they lead, and who has pressed them.
+* Conditions are read as sentences wherever something depends on something else: "Stage is “Grown”".
+* **"Publish it" on a page takes one press** once everything has been answered, and "Undo" stands beside what it says.
+  Publishing can be taken back even if you have left a question out; that did not work.
+* What you have said already is not asked again, and "Question 2 of 3" no longer counts it.
+* "help" in the terminal speaks of the formats that your network has, and every button that remembers or changes
+  something is a command there.
+
 * **You build a page from parts.** Open a page, press "Add", write something, choose "Save as". "On this page" stands
   first there, with "Text" and "List", and what you have written stands on the page at once, in the place where you see
   it. On the blank first page, the first text begins your first page; it is a draft until you have said who can see it.

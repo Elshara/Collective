@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Discover', 'about' => 'People, spaces and ideas worth knowing', 'icon' => 'compass', 'keep' => 60, 'view' => static function (Page $page): ?View {
+return ['title' => 'Discover', 'about' => 'People, spaces and ideas worth knowing', 'icon' => 'compass', 'door' => 2, 'keep' => 60, 'view' => static function (Page $page): ?View {
     $tab = is_string($page->query['tab'] ?? null) ? $page->query['tab'] : '';
     $views = ['people' => ['kinds' => ['person'], 'sort' => 'popular', 'display' => 'people'], 'spaces' => ['kinds' => ['space'], 'sort' => 'popular', 'display' => 'people'],
         '' => ['sort' => 'trending'], 'recommended' => ['where' => [['featured', 'filled']], 'sort' => 'newest', 'empty' => 'Nothing has been recommended yet.'], 'tags' => ['kinds' => ['tag'], 'sort' => 'popular', 'display' => 'cloud', 'size' => 100, 'filters' => []], 'quiet' => ['where' => [['replies', 'is', 0]], 'kinds' => array_values(array_intersect(['topic', 'question', 'post'], array_keys(Kind::used()))), 'sort' => 'newest', 'empty' => 'Everything has been answered.', 'display' => 'list']];

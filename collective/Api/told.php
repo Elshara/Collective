@@ -9,7 +9,8 @@ namespace Collective;
  */
 return function (?Pass $pass, array $lists, array $actions): string {
     $api = Request::origin() . '/api';
-    $first = array_key_first($lists) ?? 'posts';
+    $format = Kind::example();
+    $first = array_key_first($lists) ?? $format->address;
     $row = static fn (string $name, string $says) => "- $name: $says";
     $parts = [t('{network}, for programs.', ['network' => (string) Setting::get('name')]) . ' ' . ($pass ? t('This key is called “{title}” and belongs to {name}.', ['title' => $pass->title, 'name' => Person::current()->title]) . ' ' . $pass->told() : t('Without a key, a program can read what everybody can read. Members make keys here: {address}', ['address' => Request::origin() . '/settings/keys'])),
         t('The key is sent with each request as “Authorization: Bearer …”, or as “X-API-Key: …” if the server keeps the first one to itself.'),
@@ -21,8 +22,8 @@ return function (?Pass $pass, array $lists, array $actions): string {
     if ($actions) {
         $parts[] = t('Doing') . "\n" . implode("\n", [
             $row("POST $api/do/like {\"about\": 17}", t('with one idea, or with several: “about” is a number, an address, a title, or a list of them')),
-            $row("POST $api/do/publish {\"kind\": \"post\", \"text\": \"Hello\"}", t('something new')),
-            $row("GET $api/do/publish?kind=event", t('says what an action asks')),
+            $row("POST $api/do/publish {\"kind\": \"$format->name\", \"title\": \"Hello\"}", t('something new')),
+            $row("GET $api/do/publish?kind=$format->name", t('says what an action asks')),
             $row("POST $api/files", t('sends a file; actions take its number')),
             $row("POST $api/do/undo {\"step\": 45}", t('takes something back: the answer to each action names its step'))]);
         $parts[] = t('Actions') . "\n" . implode("\n", array_map(static fn ($name, $action) => $row($name, $action->called('Do') . ($action->about ? '. ' . t((string) $action->about) : '')), array_keys($actions), $actions));

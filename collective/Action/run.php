@@ -29,7 +29,7 @@ namespace Collective;
  *     [$a->pinned, $c->pinned]  →  [null, null]
  */
 return function (string $name, Idea|array|null $about = null, array $values = [], ?Person $person = null, string $via = 'page', bool $isRead = false): Outcome {
-    $action = Actions::find($name) ?? throw new Problem(t('This action does not exist.'), '', 404);
+    $action = Action::known($name, $person) ?? throw new Problem(t('This action does not exist.'), '', 404);
     $before = Person::current();
     $person ??= $before;
     $outcome = new Outcome($action);

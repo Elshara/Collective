@@ -39,6 +39,12 @@ return function (Import $import, string $kind, array $record): array {
     foreach ((array) $record['values'] as $name => $value) {
         $field = $fields[$name] ?? null;
         if (! $field || $isEmpty($value)) { continue; }
+        // What a button opens or changes may come later, and is looked for when everything is there: see settle.php
+        if ($field->points && ! $field->type()->is('idea')) {
+            $clean = static fn (mixed $one): mixed => is_bool($one) ? $one : (is_scalar($one) ? mb_substr(Input::clean((string) $one), 0, 200) : null);
+            $values[$name] = is_array($value) ? array_values(array_filter(array_map($clean, $value), static fn ($one) => $one !== null && $one !== '')) : $clean($value);
+            continue;
+        }
         if ($field->type()->is('idea')) {
             if ($known = $import->meant($field, $value, $title !== '' ? $title : (string) ($record['id'] ?? '') . ' ')) { $values[$name] = $field->many ? $known : $known[0]; }
             continue;
@@ -94,6 +100,7 @@ return function (Import $import, string $kind, array $record): array {
         if (! $field->applies($values)) { unset($values[$name]); continue; }
         if (! $isEmpty($values[$name] ?? null)) { continue; }
         if ($name === 'text' && ! $isEmpty($values['title'] ?? null)) { continue; } // a title alone is little, but not nothing
+        if ($field->points && ! empty($record['inside'])) { continue; } // a button on a page need not say on which formats it stands
         if ($field->required) { throw new Problem(t('Something is missing: {field}', ['field' => t((string) $field->title)])); }
         // What another network of this kind does not mention was not set there
         if ($field->default !== null && $import->format !== 'json') { $values[$name] = $field->default; }

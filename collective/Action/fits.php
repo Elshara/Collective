@@ -22,11 +22,7 @@ return function (Word $action, ?Idea $idea = null, ?Person $person = null, array
     if (! array_intersect(['*', ...$idea->word()->names(), $idea->kind, $idea->word()->group], $kinds)) { return false; }
     if (! in_array($idea->state, (array) ($action->states ?? ['public', 'draft', 'waiting', 'scheduled', 'hidden', 'away']), true)) { return false; }
     if ($action->where && ! Condition::all((array) $action->where, Idea::reader($idea))) { return false; }
-    // A button that somebody has made is for the ideas of this person, or for the space in which it is
-    if ($action->idea && ! $action->isShared) {
-        $maker = Idea::get((int) $action->person);
-        if (! $maker instanceof Person || ! in_array('administrator', $maker->rank(), true) && $maker->id !== $idea->person && (! $action->place || $action->place !== $idea->place)) { return false; }
-    }
+    if ($action->idea && ! Button::reaches($action, $idea, $person)) { return false; } // somebody has made it
     // It may say why not: see Actions/lock/fits.php
     if ($action->can('fits') && (! ($fits = $action->fits($idea, $person, $values)) || is_string($fits))) { return false; }
     return $person->may($action->name, $idea);

@@ -108,6 +108,9 @@ $back(ada(), 'vote', $w_poll, ['choice' => ['2']])  →  []
 $back(ada(), 'rate', $w_product, ['stars' => 4])  →  []
 $back(ben(), 'solved', $w_solution)  →  []
 
+// A button that somebody has built, and that changes a value
+$back(ben(), "n$w_cooked->id", $w_recipe)  →  []
+
 // Putting together and taking apart
 $other = make('question', ['title' => 'Why do they fall?', 'text' => '<p>All of them</p>', 'tags' => ['roses']], ben()); $reply = make('comment', ['parent' => $other->id, 'text' => '<p>Autumn</p>'], ada()); $deeper = make('comment', ['parent' => $reply->id, 'text' => '<p>Oh</p>'], ben()); Link::add(ada()->id, 'likes', $other->id, '❤️'); Link::add(cora()->id, 'likes', $other->id, '❤️'); Link::add(ada()->id, 'likes', $w_question->id, '👍'); foreach ([$other, $reply, $deeper, $w_question] as $one) { $one->recount(); }
 $back(cora(), 'merge', [$w_question, $other], ['texts' => true])  →  []

@@ -11,6 +11,10 @@ namespace Collective;
  *     Idea::get($question->id)->solution === $answer->id  →  true
  *     $photo = make('photo', ['title' => 'Red', 'position' => 2, 'was' => [$import->key('3')], 'came' => $import->id], ada());
  *     $album = make('album', ['title' => 'Roses', 'was' => [$import->key('4')], 'came' => $import->id], ada());
+ *     $page = make('page', ['was' => [$import->key('5')], 'came' => $import->id], ada());
+ *     $button = make('action', ['title' => 'Rules', 'does' => 'open', 'opens' => 'idea:5', 'was' => [$import->key('6')], 'came' => $import->id], ada());
+ *     $import->settle(['id' => '6', 'kind' => 'action', 'values' => ['opens' => 'idea:5']]);
+ *     Idea::get($button->id)->opens === "idea:$page->id"  →  true
  *     $import->settle(['id' => '3', 'inside' => '4']);
  *     [Idea::get($photo->id)->place === $album->id, Idea::get($photo->id)->position]  →  [true, 2]
  */
@@ -30,7 +34,10 @@ return function (Import $import, array $record): void {
     }
     foreach (Field::asked($idea->kind) as $name => $field) {
         $value = $record['values'][$name] ?? null;
-        if ($value === null || ! $field->type()->is('idea')) { continue; }
+        if ($value === null) { continue; }
+        // "idea:12", as a button names what it opens: here it has another number, or it has not come along
+        if ($field->points && is_string($value) && preg_match('/^idea:(\d+)$/D', $value, $is)) { Idea::keep($idea, $name, ($found = $find($is[1])) ? "idea:$found" : null); }
+        if (! $field->type()->is('idea')) { continue; }
         $found = $import->meant($field, $value);
         if (count($found) <= count(array_filter((array) $idea->$name))) { continue; }
         Idea::keep($idea, $name, $field->many ? $found : $found[0]);

@@ -43,7 +43,7 @@ return function (array $ideas = [], array $values = []): array {
     $before = array_values(array_intersect($before, array_column($others, 'name')));
     $called = static fn (array $one): string => (string) (($one['ask'] ?? '') ?: ($one['title'] ?? $one['name']));
     if (isset($facts['type'])) { $facts['type'] = ['default' => $type, 'order' => 2] + Field::answers($type, $in !== '') + ['ask' => 'What kind of answer is it?', 'title' => 'Kind of answer', 'required' => true]; }
-    if (isset($facts['when'])) { $facts['when']['among'] = array_column(array_map(static fn ($one) => ['name' => $one['name'], 'title' => (string) ($one['title'] ?? $one['name'])], $others), 'title', 'name'); }
+    if (isset($facts['when'])) { $facts['when']['among'] = array_column(array_map(static fn ($one) => ['name' => $one['name'], 'field' => new Field($one['name'], $one + ['title' => $one['name']])], $others), 'field', 'name'); }
     $facts['ask'] = ['title' => 'Question', 'ask' => 'How is it asked?', 'required' => true, 'group' => '', 'default' => $called($row)] + ($facts['ask'] ?? []);
     $facts['title'] = ['title' => 'In short', 'ask' => 'What is it called in short?', 'help' => 'This stands beside the answer.', 'required' => true, 'group' => 'More'] + ($facts['title'] ?? []);
     $facts['help'] = ['group' => ''] + ($facts['help'] ?? []);

@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Sign in', 'inPerson' => true, 'frame' => 'alone', 'open' => true, 'show' => static function (Page $page): Html {
+return ['title' => 'Sign in', 'icon' => 'log-in', 'door' => 8, 'inPerson' => true, 'frame' => 'alone', 'open' => true, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $go = Page::back((string) ($page->query['go'] ?? ''));
     if (($page->rest[0] ?? '') === 'link') {

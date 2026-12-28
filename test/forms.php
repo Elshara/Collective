@@ -216,11 +216,13 @@ foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
         Collective\Person::current(Collective\olivia());
         $asked = Collective\Field::askedIn($name, $in);
         $steers = [];
-        foreach ($asked as $field) { foreach ((array) $field->when as $condition) { if (isset($asked[$condition[0] ?? ''])) { $steers[$condition[0]] = true; } } }
+        foreach ($asked as $field) { foreach ((array) $field->when as $condition) { if (isset($asked[$condition[0] ?? ''])) { $steers[$condition[0]] = [...$steers[$condition[0]] ?? [], ...array_map('strval', (array) ($condition[2] ?? []))]; } } }
         $ways = [[]];
-        foreach (array_keys($steers) as $steer) {
+        foreach ($steers as $steer => $named) {
             $options = $asked[$steer]->type()->is('yes') ? ['1', ''] : ($asked[$steer]->type()->can('options') ? array_map('strval', array_values(array_filter(array_keys($asked[$steer]->options()), static fn ($one) => $one !== ''))) : []);
-            if ($options) { $ways = array_merge(...array_map(static fn ($way) => array_map(static fn ($option) => $way + [$steer => $option], $options), $ways)); }
+            // Of very many answers, those on which something depends, and two others
+            if (count($options) > 12) { $options = array_values(array_unique([...array_intersect($options, $named), ...array_slice($options, 0, 2)])); }
+            if ($options) { $ways = array_merge(...array_map(static fn ($way) => $asked[$steer]->applies($way) ? array_map(static fn ($option) => $way + [$steer => $option], $options) : [$way], $ways)); }
         }
         // What is asked again for each of these answers: what decides, what depends on it, and what has to be there
         $matters = array_filter($asked, static fn ($field) => isset($steers[$field->name]) || $field->when || $field->required || $field->needs);

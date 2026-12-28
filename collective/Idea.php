@@ -83,7 +83,7 @@ class Idea extends Folder {
 
     /** Forgets all remembered ideas. */
     final public static function forget(): void {
-        self::$known = self::$tallies = [];
+        self::$known = self::$tallies = Button::$counts = [];
         Link::forget();
         Person::current(false);
         Words::forget();

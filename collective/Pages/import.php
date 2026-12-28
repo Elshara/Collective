@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Takes over what somebody has made elsewhere. The page of each import shows how far it is; see Import/shown.php. */
-return ['title' => 'Import', 'about' => 'Bring along what you have made elsewhere. You see first what was found, and choose what becomes of it.', 'icon' => 'upload', 'who' => ['member'], 'show' => static function (Page $page): mixed {
+return ['title' => 'Import', 'about' => 'Bring along what you have made elsewhere. You see first what was found, and choose what becomes of it.', 'icon' => 'upload', 'door' => 12, 'who' => ['member'], 'show' => static function (Page $page): mixed {
     $page->isIndexed = false;
     $person = Person::current();
     if (! $person->may('import')) { throw new Problem(t('You are not allowed to do this.'), '', 403); }

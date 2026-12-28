@@ -49,6 +49,7 @@ Does what the words in Actions/ describe: checks permissions, reads the answers,
 * `ideas(array $sent, int $most = 10000): array` Returns the numbers of the ideas that somebody has chosen for an action
 * `isOn(Word $action, Idea $idea, ?Person $person = null): bool` Returns whether something is "on" that can be switched on and off: liked, followed, pinned.
 * `isPrivate(Word $action): bool` Returns whether it is nobody else's business that somebody has done this: whom they block, what they report, save or vote for.
+* `known(string $name, ?Person $person = null): ?Word` Returns an action by its name, as somebody has said it, or null.
 * `menu(Page $page, array $ids): Html` Shows what can be done with an idea: in the menu, when somebody asks for it at the idea, and as a page of its own.
 * `message(Outcome $outcome): string` Says what an action has led to, in one sentence.
 * `offers(Idea $idea, ?Person $person = null, ?string $group = null, array $values = []): array` Returns the actions that a person can do with an idea, in their order: name => Word.
@@ -99,6 +100,28 @@ Several files in one
 * `type(string $path): string` Says how several files have been put into one, by what the file begins with: zip, tar, gz, bz2, 7z, rar, or '' if it is an ordinary file.
 * `unpacked(Archive $files): array` Unpacks a file that has been made smaller with gzip, and returns what is in it: one file, or those of a TAR archive.
 * `zip(string $path): array` Reads the list at the end of a ZIP file: name => size, packed size, method, place.
+
+### Button
+
+Buttons that people make.
+
+* `address(Idea $button, ?Idea $on = null): ?string` Returns where a button leads the current person: to what it opens, or to the first question about what it adds.
+* `among(array $kinds): array` Returns what can decide on which ideas of some formats a button stands: the fields that all of these formats have, name => Field.
+* `changes(array $kinds): array` Returns the values that a button can change in ideas of some kinds: name => field.
+* `counts(int $idea, array $others = []): array` Returns how many people have pressed the buttons that remember it, by the name of the button.
+* `deeds(array $kinds, ?Idea $idea = null): array` Returns what a button can do with ideas of some kinds, or with one idea: name => what the program can do with each of them, either for every member or for those who look after them.
+* `doors(): array` Returns what a button can open: pages and lists that somebody has built, everything of one format, one idea that exists, the pages of the program, and any other address.
+* `facts(array $own): ?array` Returns the facts of the action that a button is when it does something of its own, or null if it only leads somewhere.
+* `on(Idea $idea, ?Person $person = null): array` Returns the buttons that stand on an idea because of its format, for somebody: id => button.
+* `places(): array` Returns on what a button can stand, besides pages: on the profile of everybody, on every space, on each idea of a format.
+* `reaches(Word $action, Idea $idea, Person $person): bool` Returns whether a button that somebody has made works with an idea for somebody: it stands there, and this person can see it.
+* `renewed(Outcome $outcome): array` Returns the buttons that look different after something has been done, by where they stand on the page that is open: the one that was pressed, and those that do the same with the same idea.
+* `row(Idea $on): Html` Shows the buttons that somebody has built for the format of an idea, in a row of their own: above what can be done with everything, on profiles, on spaces, on tiles.
+* `says(Idea $button): string` Says in a few words what happens when somebody presses a button.
+* `show(Idea $button, ?Idea $on = null, array $look = []): Html` Shows a button that somebody has made, where it stands; nothing if the current person cannot do anything with it.
+* `shown(Idea $on): array` Returns the buttons of its format as they are shown on an idea, for the current person: only those that lead somewhere or do something.
+* `target(Idea $button, ?Idea $on = null): ?Idea` Returns what a button is about: what has been chosen for it, otherwise what it stands on.
+* `why(Idea $button, ?Idea $on = null): string` Says to whoever has made a button why they do not see it as others do, or '' if they do.
 
 ### Cache
 
@@ -173,6 +196,7 @@ Conditions decide which ideas a list shows, when an automation goes on and which
 * `all(array $conditions, callable $value): bool` Returns whether all conditions are met.
 * `meets(array $condition, callable $value): bool` Returns whether one condition is met.
 * `renamed(array $conditions, string $from, ?string $to): array` Returns conditions in which a field has another name, or without those that ask for it if it is gone.
+* `says(array $condition, array $fields = [], ?callable $called = null): string` Says a condition in words: with the titles of the fields, and of their answers.
 * `within(array $conditions, string $prefix): array` Writes conditions for the browser: with the names that the controls have in the form, which are longer in a row.
 * `written(array $conditions, array $fields): array` Returns conditions the way the program keeps them.
 
@@ -236,7 +260,7 @@ A field of a kind of ideas or of a form
 * `answers(string $current = '', bool $isInside = false): array` Returns what the question about the kind of answer offers, for the facts of a field: every kind of answer in a few words, its icon, what it is good for, and which of them are rare.
 * `applies(Field $field, array $values): bool` Returns whether a field is needed at all, given what has been filled in elsewhere.
 * `asked(string $kind): array` Returns the fields of a kind that people fill in: without calculated ones, and without those that belong to actions, such as "pinned".
-* `askedIn(string $kind, ?Idea $place = null): array` Returns the fields of a kind that people fill in, adapted to where the idea is to be: in a space, nobody can be chosen whom the space keeps out; what is put into another idea is seen by those who see that, if nobody chooses.
+* `askedIn(string $kind, ?Idea $place = null, array $values = []): array` Returns the fields of a kind that people fill in, adapted to where the idea is to be: in a space, nobody can be chosen whom the space keeps out; what is put into another idea is seen by those who see that, if nobody chooses.
 * `begun(string $type, string $ask = '', array $names = []): array` Begins a question that asks for a kind of answer, with the words that come ready with it or with one's own.
 * `brief(string $kind): array` Returns the names of the fields that lists show besides the title: those with the fact "brief".
 * `explained(Field $field): string` Explains a question in one line, for help texts: what it asks, what can be answered, and what counts without an answer.
@@ -247,6 +271,7 @@ A field of a kind of ideas or of a form
 * `list(array $facts): array` Makes fields of facts, in their order.
 * `merge(array $fields, array $others, bool $remembers = false): array` Adds fields to others.
 * `name(string $title, string $type = 'line', ?callable $isFree = null): string` Makes the name under which the program keeps a field, of the title that somebody has given it.
+* `of(Idea $idea, array $values = []): array` Returns the fields that are asked about an idea: where it is, and after what has been said about it already.
 * `placed(array $rows, string $path, ?array $row, ?string $after = null): array` Puts a question into a list of them: a new one, or one that says something else now, at its place or behind another one ('' is the first place).
 * `reworded(array $was, array $titles): array` Returns the answers from which people can choose, name => title, after somebody has changed the list: an answer that is only written a little differently now stays the same answer, so that what has been chosen so far is not lost.
 * `row(Field $field, mixed $value = null, string $problem = '', ?string $name = null, bool $isOff = false): Html` Returns a field for a form: its name, a hint, the control and what is wrong with it.
@@ -638,6 +663,8 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `base(string $name, string $like = ''): array` Returns the fields that a format has without the changes of the owner, as people fill them in: name => Field.
 * `blank(?Person $owner = null): array` Puts all ready-made formats back on the shelf, except for those of which there is something already.
 * `button(Word $kind, ?Idea $place = null): Html` Makes the button for something new of a kind, in a place or on the page of the person.
+* `buttons(Word $kind): Html` Shows the buttons that somebody has built for a format, below what it asks: what each does, for whom it is, and one more.
+* `example(): Word` Returns the format that stands in examples, as in the help of the terminal: the first one of this network, or a page as long as there is none.
 * `holds(Word $kind, bool $isPointedTo = false): array` Returns the names of the kinds that ideas of a kind can hold: those for which it is made ("holds", where * means everything), those that are made for it ("places"), and those that can be attached to everything ("attaches").
 * `isFormat(Word $kind): bool` Returns whether a kind is a format: something in which people save what they add, and that a network can take or put away.
 * `isOn(Word $kind): bool` Returns whether a kind of content is switched on.
@@ -832,6 +859,7 @@ A page that somebody looks at.
 * `about(Page $page, Idea $idea): void` Fills in what a page needs that is about one idea: title, picture, the way back, what search engines are told, and what stands beside it.
 * `address(Page $page, array $changes = []): string` Returns the address of the page with its parameters, and with changes to them; null takes one out.
 * `allow(Page $page): void` Stops whoever may not see a page.
+* `at(string $name): string` Returns the address of a page of the program, by its name.
 * `back(?string $address, string $default = '/'): string` Returns an address within the network to which somebody can be sent, or the default if it leads somewhere else.
 * `begin(): void` Prepares what all pages need: the extensions, and the language of the person who looks at them.
 * `choices(Page $page, string $name): Html` Shows a page of the settings: the choices that belong to it, each of which leads to its question.
@@ -844,6 +872,7 @@ A page that somebody looks at.
 * `heading(Page $page): Html` Makes the title of a page, with what it says about itself and its buttons.
 * `isOpen(Page $page): bool` Returns whether somebody without an account can open a page.
 * `make(Page $page): mixed` Makes the contents of a page, if the person may see it.
+* `opens(string $address): bool` Returns whether the current person may open an address of this network.
 * `outline(string $html): string` Gives every heading the level that fits the place where it stands.
 * `overview(Page $page, string $part): Html` Shows all pages of a part of the network as tiles, with a field for finding the right one quickly.
 * `parts(string $part, ?Person $person = null): array` Returns the pages that belong to a part of the network, such as "settings" or "manage", in groups: group => [address => Word].

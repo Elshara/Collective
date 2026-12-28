@@ -39,8 +39,9 @@ return function (Idea $idea): array {
     if (is_array($idea->spot) && ! empty($idea->spot['address'])) { $facts[$kind->schema === 'Event' ? 'location' : 'contentLocation'] = ['@type' => 'Place', 'name' => $idea->spot['address'], 'address' => $idea->spot['address']]; }
     elseif ($kind->schema === 'Event' && $idea->online) { $facts['location'] = ['@type' => 'VirtualLocation', 'url' => $idea->url(true)]; }
     if (is_array($idea->price)) { $facts['offers'] = ['@type' => 'Offer', 'price' => $idea->price['amount'], 'priceCurrency' => $idea->price['currency'], 'url' => $idea->url(true), 'availability' => 'https://schema.org/' . ($idea->stock === 0 ? 'SoldOut' : 'InStock')]; }
-    // Works can have parts; events, products, jobs and undertakings cannot, in the words of schema.org
+    // Works can have parts; events, products, jobs and undertakings cannot, in the words of schema.org. A button is no work: it has no such word
     $tally = in_array($kind->schema, ['Event', 'Product', 'JobPosting', 'Project', 'Organization', 'Action'], true) ? [] : array_merge(...array_values($idea->parts()));
+    $tally = array_filter($tally, static fn ($name) => (string) Kinds::get($name)->schema !== '', ARRAY_FILTER_USE_KEY);
     if ($tally && ($parts = (new Find($idea->within(['kinds' => array_keys($tally)]), Person::guest()))->ideas(20))) {
         $isGallery = $kind->schema === 'Collection' && ! array_filter($parts, static fn ($one) => $one->picture === '' || ! $one->word()->is('photo'));
         if ($isGallery) { $facts['@type'] = 'ImageGallery'; }

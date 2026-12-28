@@ -1202,55 +1202,54 @@ part by part, and templates of it (66, 62) · every page in the conversation, wi
 four questions, and formats of one's own (66) · new networks as a blank slate, and sentences with blanks for the
 network, oneself, the profiles and the formats (66, 62) · the API with keys, and "The same in a terminal or a program"
 (61) · one question at a time for everything, one form per page, for visitors as well; nothing ready-made any more, in
-networks that exist either (66) · the questions of a format and of the profiles, built one by one (66, 62) · blank pages,
-and one menu with Add, View and Manage instead of a conversation, a row at the top and windows; pages and lists built like
-a post; visitors can only get an account, unless a format lets them begin more (67) · everything is a draft until somebody
-has said who can see it, and visitors find only what has been opened for them (67) · parts on a page: a text, a list, and
-anything that exists already, each with its place and its own answer to who can see it (67)
+networks that exist either (66) · the questions of a format and of the profiles, built one by one (66, 62) · blank
+pages, and one menu with Add, View and Manage instead of a conversation, a row at the top and windows; pages and lists
+built like a post; visitors can only get an account, unless a format lets them begin more (67) · everything is a draft
+until somebody has said who can see it, and visitors find only what has been opened for them (67) · parts on a page: a
+text, a list, and anything that exists already, each with its place and its own answer to who can see it (67) · buttons,
+value by value: what they say, what happens, where they stand, on which of them, and who can see them; and what people
+can do with each format (67, 22, 62)
 
 **1. A blank page, and one editor** (67)
 
-1. What a button does, value by value: what it says; what happens (something opens, something can be added, something is
-   done with what it stands on, it remembers who has pressed it, a value changes, somebody is told); where it stands; what
-   is said afterwards; who can see it. Links and conditions in the same way (22, 62)
+1. Toolbars that people make themselves, above or below every page, on one page or on one part: put in order, shown,
+   hidden, for oneself, for a role or for everybody
 2. More parts for a page: a question, columns and groups, a search field, the conversation, joining, notices and messages;
    and parts on profiles, spaces and formats (62)
-3. Toolbars that people make themselves, above or below every page, on one page or on one part: put in order, shown,
-   hidden, for oneself, for a role or for everybody
-4. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
+3. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
    such as news, people or discovery; all of it can be taken along and brought in
-5. The menu on anything: a click with the right button, a finger that stays, a key. It then speaks of this part, this
+4. The menu on anything: a click with the right button, a finger that stays, a key. It then speaks of this part, this
    idea, this word; text direction for each part
-6. A suggestion at every step, in a menu of its own: what others have answered, what fits
-7. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
-8. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
+5. A suggestion at every step, in a menu of its own: what others have answered, what fits
+6. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
+7. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
    feeds, webhooks and the fediverse first (16, 22, 23)
-9. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
+8. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
    "answered here" (59)
-10. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
-    days, like everything deleted, and stand in one's own copy until then
+9. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
+   days, like everything deleted, and stand in one's own copy until then
 
 **2. Everything is a template** (32, 62)
 
-11. Every existing feature is a part, and every page of the program is made of them
-12. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
-13. One picker for every way in and out (60)
-14. "How is this made?", and a guide for every template, one sentence at a time (33)
-15. What hangs on it: deleting something with contents, with a choice for each part (58)
-16. Names and texts that everybody can change, in every language (46)
+10. Every existing feature is a part, and every page of the program is made of them
+11. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
+12. One picker for every way in and out (60)
+13. "How is this made?", and a guide for every template, one sentence at a time (33)
+14. What hangs on it: deleting something with contents, with a choice for each part (58)
+15. Names and texts that everybody can change, in every language (46)
 
 **3. The older parts move in** (65)
 
-17. The base, first half: data base, settings, texts, requests
-18. The base, second half: files, pictures, mail, work in the background
-19. The edition of 2008: the list of what it could do, and what is missing
-20. What is missing, as templates; then the question whether its folders can go
+16. The base, first half: data base, settings, texts, requests
+17. The base, second half: files, pictures, mail, work in the background
+18. The edition of 2008: the list of what it could do, and what is missing
+19. What is missing, as templates; then the question whether its folders can go
 
 **4. It acts by itself, and with others**
 
-21. Automations and webhooks (22)
-22. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-23. The queue that one can see (36); only what is used is there (64)
+20. Automations and webhooks; a button that does several things, one after the other, or tells somebody (22)
+21. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+22. The queue that one can see (36); only what is used is there (64)
 
 **5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

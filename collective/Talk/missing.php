@@ -9,6 +9,6 @@ namespace Collective;
  *     Talk::missing(Talk::begin(Kinds::get('post'), 'Hello'))  →  []
  */
 return function (Idea $idea): array {
-    $values = array_filter(array_map(static fn ($name) => $idea->$name, array_combine($names = array_keys(Field::askedIn($idea->kind, Idea::get($idea->place))), $names)), static fn ($value) => ! in_array($value, [null, '', []], true));
+    $values = array_filter(array_map(static fn ($name) => $idea->$name, array_combine($names = array_keys(Field::of($idea)), $names)), static fn ($value) => ! in_array($value, [null, '', []], true));
     return Command::missing(Actions::get('publish'), [], ['kind' => $idea->kind, 'place' => $idea->place ?: null] + $values);
 };

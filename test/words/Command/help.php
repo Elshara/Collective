@@ -25,6 +25,6 @@ $bad  →  []
 $said = static function (string $words, Person $person) { try { return Command::told(Command::run(Command::read(Terminal::split($words)), $person)); } catch (Problem $problem) { return $problem->getMessage(); } };
 [$said('/manage/system', ada()), $said('/manage/people', ben())]  →  ['You are not allowed to see this page.', 'You are not allowed to see this page.']
 $ideas = Find::kind(array_keys(Kind::used()), ['states' => Idea::STATES, 'answers' => true], olivia())->ideas(200);
-foreach ([ada(), ben(), cora(), Person::guest()] as $one) { foreach ($ideas as $idea) { if (($said((string) $idea->id, $one) !== 'It does not exist any more.') !== $one->sees($idea)) { $bad[] = "$one->name $idea->kind $idea->id"; } } }
+foreach ([ada(), ben(), cora(), Person::guest()] as $one) { foreach ($ideas as $idea) { if (str_starts_with($said((string) $idea->id, $one), 'Nothing here is called') === $one->sees($idea)) { $bad[] = "$one->name $idea->kind $idea->id"; } } }
 $bad  →  []
 str_contains($said('posts --size=100', Person::guest()), "$secret->id  ")  →  false

@@ -26,6 +26,9 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
         $isGroup = $ways || $field->isGroup || $field->isLabelled;
         $isFree = ! $field->required && count($fields) === 1; // the only question of something that also works without an answer
         $control = $ways ?? $field->input($value, $name, ['id' => $id, 'name' => $name, 'required' => ! $isGroup && ! $isFree && ! $type->is('rich'), 'aria-describedby' => $told ?: null, 'aria-invalid' => $problem !== '' ? 'true' : null]);
+        $does = $isLast ? $wizard->finish()['title'] : ($wizard->keeps && $n === false ? t('Keep it') : t('Next'));
+        // Where the usual conditions can be chosen with one press, everything else can be built below them
+        if ($ways && $type->is('conditions')) { $control = Html::div($ways, Html::details(['class' => 'more'], Html::summary(t('Something else')), $field->input($value, $name, ['aria-labelledby' => "$id-title"]), Html::div(['class' => 'buttons'], Html::button($does, ['class' => 'main-button'])))); }
         $hidden = static fn (string $key, mixed $sent) => is_scalar($sent) && (string) $sent !== '' ? Html::input(['type' => 'hidden', 'name' => $key, 'value' => (string) $sent]) : null;
         // Back to the question before, to what has been said so far, or to where somebody came from
         $back = $n ? $wizard->address($names[$n - 1]) : ($n === false || $wizard->keeps && ! isset($wizard->look['here']) ? $wizard->address() : (string) ($wizard->look['back'] ?? ''));
@@ -45,7 +48,7 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
             $problem !== '' ? Html::p($problem, ['class' => 'problem', 'id' => "$id-problem", 'role' => 'alert']) : null,
             $isGroup && ! $ways ? Html::div(['class' => ['field', "field-$type->name"], 'role' => 'group', 'id' => $id, 'aria-labelledby' => "$id-title", 'aria-describedby' => $told ?: null], $control) : Html::div(['class' => ['field', "field-$type->name"]], $control),
             Html::div(['class' => 'buttons'],
-                $ways ? null : Html::button($isLast ? $wizard->finish()['title'] : ($wizard->keeps && $n === false ? t('Keep it') : t('Next')), ['class' => 'main-button']),
+                $ways ? null : Html::button($does, ['class' => 'main-button']),
                 $back !== '' ? Html::a(t('Previous'), ['href' => $back, 'class' => 'button', 'data-walks' => $n || $n === false || $wizard->keeps ? 'on' : 'back']) : null,
                 ! $field->required && ! $field->needs && ! $field->isNeeded && ! $type->is('yes') && ! $isFree && ($isThere || $n !== false) ? Html::button(t((string) ($field->without ?? ($isThere ? 'Take it away' : 'Leave it out'))), ['name' => '_empty', 'value' => '1', 'class' => 'plain', 'formnovalidate' => true]) : null,
                 ($later = $action->can('later') ? $action->later() : (string) $action->later) !== '' ? Html::a(t('Not now'), ['href' => $later, 'class' => 'button plain']) : null,

@@ -12,4 +12,4 @@ namespace Collective;
  *     $page->summary = 'Everything about roses';
  *     $page->word()->says($page)  →  'Everything about roses'
  */
-return static fn (Idea $page): string => $page->summary ?: Text::excerpt($page->text ?: strtr($page->word()->words($page), ["\n" => ' ']), 200);
+return static fn (Idea $page): string => $page->summary ?: Text::excerpt($page->text ?: strtr($page->word()->words($page, false), ["\n" => ' ']), 200);

@@ -1,0 +1,26 @@
+<?php
+/** What it does stands in Button/. It has no page of its own: it stands on a page, or on every idea of some formats. */
+return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens something, adds something, or remembers who has pressed it', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'group' => 'building', 'inner' => true, 'isPiece' => true, 'schema' => '', 'talk' => false, 'reacts' => false, 'sharing' => false, 'saving' => false,
+    'who' => ['publish' => ['administrator', 'host']],
+    'fields' => [
+        'title' => ['title' => 'Words on the button', 'ask' => 'What does the button say?', 'help' => 'For example “Add a recipe”, “Our rules” or “I have tried it”', 'required' => true, 'most' => 80, 'order' => 1],
+        'kinds' => ['type' => 'kinds', 'title' => 'Where it stands', 'ask' => 'On what does it stand?', 'help' => 'It appears on each of them, also on those that come later.', 'options' => static fn () => \Collective\Button::places(), 'literal' => true, 'required' => true, 'points' => true, 'order' => 2, 'question' => 'where'],
+        'does' => ['type' => 'choice', 'title' => 'What happens', 'ask' => 'What happens when somebody presses it?', 'required' => true, 'order' => 3, 'question' => 'why',
+            'options' => ['open' => 'Something opens', 'add' => 'Something can be added', 'act' => 'Something is done', 'keep' => 'It is remembered', 'set' => 'A value changes'],
+            'icons' => ['open' => 'arrow-right', 'add' => 'plus', 'act' => 'zap', 'keep' => 'check', 'set' => 'sliders'],
+            'explains' => ['open' => 'a page, a list, or another website', 'add' => 'one of your formats, which people fill in', 'act' => 'what the program can do, such as saving, following or sharing', 'keep' => 'who has pressed it, and how many they are, as in “I have tried it”', 'set' => 'as in “Done” or “Sold”']],
+        'opens' => ['type' => 'choice', 'title' => 'What opens', 'ask' => 'What opens?', 'when' => [['does', 'is', 'open']], 'required' => true, 'points' => true, 'order' => 4, 'options' => static fn () => array_column(\Collective\Button::doors(), 'title', 'key'), 'literal' => true],
+        'to' => ['type' => 'web', 'title' => 'Address', 'ask' => 'Which address opens?', 'when' => [['does', 'is', 'open'], ['opens', 'is', 'elsewhere']], 'required' => true, 'order' => 5],
+        'adds' => ['type' => 'choice', 'title' => 'What can be added', 'ask' => 'What can people add?', 'when' => [['does', 'is', 'add']], 'required' => true, 'points' => true, 'order' => 6, 'options' => static fn () => array_map(static fn ($kind) => $kind->called('One'), \Collective\Kind::offered()), 'literal' => true],
+        'with' => ['type' => 'idea', 'title' => 'With what', 'ask' => 'With what is it done?', 'help' => 'Type its name, or paste its address.', 'when' => [['does', 'is', 'act']], 'without' => 'With this page itself', 'order' => 7],
+        'deed' => ['type' => 'choice', 'title' => 'What is done', 'ask' => 'What is done with it?', 'when' => [['does', 'is', 'act']], 'required' => true, 'points' => true, 'order' => 8, 'options' => static fn () => array_map(static fn ($deed) => $deed->called('Do'), \Collective\Button::deeds([])), 'literal' => true],
+        'sets' => ['type' => 'choice', 'title' => 'What changes', 'ask' => 'Which value changes?', 'when' => [['does', 'is', 'set']], 'required' => true, 'points' => true, 'order' => 9, 'options' => [], 'literal' => true],
+        'value' => ['type' => 'any', 'title' => 'The new value', 'ask' => 'What does it become?', 'when' => [['does', 'is', 'set']], 'required' => true, 'points' => true, 'order' => 10],
+        'lends' => ['type' => 'yes', 'title' => 'Everybody can press it', 'ask' => 'Can everybody press it who sees it?', 'help' => 'Otherwise only those can who may change these ideas anyway.', 'when' => [['does', 'is', 'set']], 'isAsked' => true, 'order' => 11, 'question' => 'who'],
+        'after' => ['type' => 'line', 'title' => 'Words after it has been pressed', 'ask' => 'What does it say to those who have pressed it?', 'help' => 'For example “Tried”. Pressing it again takes it back.', 'without' => 'The same as before', 'when' => [['does', 'in', ['keep', 'set']]], 'isAsked' => true, 'most' => 80, 'order' => 12],
+        'text' => ['type' => 'line', 'title' => 'What it is for', 'ask' => 'What is it for?', 'help' => 'One sentence for those who want to know more before they press it', 'most' => 200, 'order' => 20, 'group' => 'More'],
+        'icon' => ['type' => 'icon', 'title' => 'Icon', 'ask' => 'Which icon stands on it?', 'order' => 21, 'group' => 'More'],
+        'style' => ['type' => 'choice', 'title' => 'How it looks', 'ask' => 'How does it look?', 'options' => ['plain' => 'Like other buttons', 'main' => 'It stands out', 'link' => 'Like a link'], 'default' => 'plain', 'order' => 22, 'group' => 'More', 'question' => 'how'],
+        'where' => ['type' => 'conditions', 'title' => 'Only if', 'ask' => 'On which of them does it stand?', 'without' => 'On all of them', 'order' => 23, 'group' => 'More', 'question' => 'when'],
+        'tags' => null, 'language' => null,
+    ]];

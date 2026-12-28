@@ -10,11 +10,16 @@ namespace Collective;
  *     $page->word()->words($page)  →  'Bring cake'
  *     array_column((new Find(['kinds' => ['page'], 'words' => 'cake'], ada()))->ideas(5), 'title')  →  ['Welcome']
  *     (new Find(['kinds' => ['page'], 'words' => 'secret'], ada()))->ids(5)  →  []
+ *
+ * Without buttons, it is what the page has to say:
+ *
+ *     make('action', ['title' => 'Join us', 'text' => '', 'does' => 'open', 'opens' => 'page:sign_up', 'place' => $page->id], olivia());
+ *     [$page->word()->words($page), $page->word()->words($page, false)]  →  ["Bring cake\nJoin us", 'Bring cake']
  */
-return static function (Idea $page): string {
+return static function (Idea $page, bool $hasButtons = true): string {
     $words = [];
     foreach (Idea::many(array_keys(array_filter($page->ranks(), static fn ($rank) => ! $rank[2]))) as $part) {
-        if (in_array($part->state, ['public', 'away'], true) && ($part->gate || $part->audience === 'everyone')) { array_push($words, $part->title, Text::plain($part->text)); }
+        if (in_array($part->state, ['public', 'away'], true) && ($part->gate || $part->audience === 'everyone') && ($hasButtons || $part->kind !== 'action')) { array_push($words, $part->title, Text::plain($part->text)); }
     }
     return implode("\n", array_filter($words, static fn ($text) => trim($text) !== ''));
 };

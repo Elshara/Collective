@@ -27,7 +27,7 @@ return function (Idea $idea, int $in = 0, int $most = 4): Html {
     $first = array_slice($buttons, 0, $most, true) + ($delete === false ? [] : [$delete => $buttons[$delete]]);
     $more = array_diff_key($buttons, $first);
     // For whom it is stands there at once, because nothing else matters as much. A draft asks for it by itself
-    $audience = isset($offers['edit']) && $idea->state !== 'draft' ? Field::askedIn($idea->kind, Idea::get($idea->place))['audience'] ?? null : null;
+    $audience = isset($offers['edit']) && $idea->state !== 'draft' ? Field::of($idea)['audience'] ?? null : null;
     if ($audience && ! $audience->isFixed) { array_splice($first, 1, 0, [['title' => t('Who can see it'), 'address' => "/do/edit?about=$idea->id&step=audience", 'icon' => 'eye', 'says' => Idea::shownTo($idea), 'asks' => true]]); }
     $more[] = Html::a(['href' => $idea->url(), 'class' => 'way', 'data-does' => 'copy', 'data-text' => $idea->url(true)], Icon::show('link'), Html::span(t('Copy the address')));
     if ($person->may('look_back', $idea)) { $more[] = ['title' => t('What has happened to it'), 'address' => "/history?idea=$idea->id", 'icon' => 'history']; }

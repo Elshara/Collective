@@ -14,6 +14,6 @@ return function (Space $space): Html {
     return Html::section(['class' => 'card profile-card', 'data-idea' => $space->id], Html::div(['class' => 'banner'], $cover ? Html::img(['src' => File::resized($cover['url'], 1200), 'alt' => '']) : null),
         Html::div(['class' => 'profile'], Idea::avatar($space, 'large', false), Html::div(['class' => 'grow'], Html::h1($space->title), Html::div(Text::count($space->members, 'One member', '{n} members') . ' · ' . ($space->contents === 'insiders' ? t('Private') : ($space->contents === 'members' ? t('For everyone who has signed in') : t('Open to everyone'))), ['class' => 'muted'])),
             Html::div(['class' => 'buttons', 'data-with' => $space->id], $space->together(), $person->id && $space->roleOf($person) !== null ? Html::a(['href' => "/do/invite?about=$space->id", 'class' => 'button small-button', 'data-does' => 'ask'], Icon::show('user-plus'), t('Invite')) : null, $space->menu())),
-        $space->summary !== '' ? Html::p($space->summary, ['class' => 'summary']) : null,
+        $space->summary !== '' ? Html::p($space->summary, ['class' => 'summary']) : null, Button::row($space),
         $space->guidelines ? Html::details(['class' => 'more'], Html::summary(t('Rules of the space')), Html::div(['class' => 'prose'], Html::raw((string) $space->guidelines))) : null);
 };

@@ -14,9 +14,10 @@ return function (array $ideas, array $given): array {
     if ($idea?->state !== 'draft') { return []; }
     $missing = Talk::missing($idea);
     $open = [];
-    foreach (Field::askedIn($idea->kind, Idea::get($idea->place)) as $name => $field) {
+    foreach (Field::of($idea) as $name => $field) {
         $isThere = ! in_array($idea->$name, [null, '', []], true);
         $isLeft = in_array($name, (array) $idea->_left, true); // see leave.php
+        if ($isThere && in_array($name, (array) $idea->_given, true) && ! isset($missing[$name])) { continue; } // see publish/starts.php
         if (isset($missing[$name]) || $field->isAsked || $isThere && ($field->required || $field->needs)) { $open[$name] = ! isset($missing[$name]) && ($isThere || $isLeft || ! $field->isAsked); }
     }
     return $open;

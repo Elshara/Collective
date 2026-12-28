@@ -47,10 +47,10 @@ has to be remembered stands in the project, so that the conversation can be shor
 * Described once: form, button, menu, permission, help, search, import, export, terminal and API come from the same
   facts. If something has to be changed in two places, the foundation is wrong.
 * One of each, and templates for every way of using it. No new field, table or file as long as one that exists can do it.
-* **One question at a time.** Everything that asks for something is a `Wizard` (`Action::form()` makes it from the fields):
-  one form on a page, one question in it, "Next" keeps the answer, "Previous" goes back. Never write a form by hand; a
-  new question says with `ask` how it sounds as a whole sentence, and with `isAsked` that it is asked although it may stay
-  empty. `php test/listen.php` fails when a page asks two things at once.
+* **One question at a time.** Everything that asks for something is a `Wizard` (`Action::form()` makes it from the
+  fields): one form on a page, one question in it, "Next" keeps the answer, "Previous" goes back. Never write a form by
+  hand; a new question says with `ask` how it sounds as a whole sentence, and with `isAsked` that it is asked although
+  it may stay empty. `php test/listen.php` fails when a page asks two things at once.
 * **A page holds what somebody has put there, and nothing else.** The functions of the program are in the menu (`Menu`):
   Add, View, Manage, in the same place on every page, for what is open there. Nothing opens in a window, nothing lies
   above the page, there are no tabs, and no function gets a place on a page by itself.
@@ -101,6 +101,13 @@ has to be remembered stands in the project, so that the conversation can be shor
 * A new icon: name it in the program, then `python3 build/icons.py`.
 * PHP notices changed files within two seconds: wait after `start.sh`.
 * In tests, `$visitor->answers(['title' => 'Tea'])` walks through a wizard, whatever it asks first.
+* Look up an action that somebody has named with `Action::known()`, never with `Actions::find()`: a button that they
+  cannot see must not be noticed, in no way at all.
+* What an action is sent besides its fields has to stand in its fact `takes`. A closure in the facts of a word counts as
+  its function of that name.
+* The world of the tests has buttons. Whatever becomes an action there has to be tried in `test/words/History/undo.php`
+  as well.
+* `static fn` in an example keeps the values from the moment when it was made.
 * `part` and `_form` are taken in every address. A preparing line of an example (`;`, `{`, `}`) must have no comment
   behind it. Each test begins with an empty data base, and with no work waiting.
 * The questions of a format are changed only through `Kind::asks()`; answers of another kind get another name by

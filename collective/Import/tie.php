@@ -11,10 +11,15 @@ namespace Collective;
  *     $import->tie(['source' => 9, 'relation' => 'likes', 'target' => 8, 'value' => '❤️', 'created' => 86400])  →  'links'
  *     [Link::value(ben()->id, 'likes', $post->id), $import->tie(['source' => 9, 'relation' => 'likes', 'target' => 8])]  →  ['❤️', 'same']
  *     $import->tie(['source' => 9, 'relation' => 'reports', 'target' => 8])  →  'left'
+ *     $tried = make('action', ['title' => 'Tried', 'does' => 'keep', 'kinds' => ['post'], 'was' => [$import->key('10')]], olivia());
+ *     [$import->tie(['source' => 9, 'relation' => 'n10', 'target' => 8]), Link::exists(ben()->id, "n$tried->id", $post->id), $import->tie(['source' => 9, 'relation' => 'n11', 'target' => 8])]  →  ['links', true, 'left']
  */
 return function (Import $import, array $record): string {
     $relation = (string) ($record['relation'] ?? '');
-    if (! in_array($relation, Export::LINKS, true) || ! in_array('administrator', $import->author()->rank(), true)) { return 'left'; }
+    // Who has pressed a button that somebody has built: here the button has another number
+    if (preg_match('/^n(\d+)$/D', $relation, $is)) { $relation = ($button = $import->earlier($is[1])) && $button->kind === 'action' ? "n$button->id" : ''; }
+    elseif (! in_array($relation, Export::LINKS, true)) { $relation = ''; }
+    if ($relation === '' || ! in_array('administrator', $import->author()->rank(), true)) { return 'left'; }
     [$source, $target] = [$import->earlier((string) ($record['source'] ?? '')), $import->earlier((string) ($record['target'] ?? ''))];
     if (! $source || ! $target || $source->id === $target->id || $source->state === 'deleted' || $target->state === 'deleted') { return 'left'; }
     // Whoever may do more in a space than others is chosen by those who are responsible for it now

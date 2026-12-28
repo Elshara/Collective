@@ -25,7 +25,7 @@ return function (Import $import, float $end): bool {
     $isCopy = $import->format === 'json';
     // Fields that point to other ideas, by kind
     $pointers = [];
-    foreach (array_keys((array) $import->found) as $name) { if (Kinds::exists((string) $name)) { $pointers[$name] = array_filter(Field::asked((string) $name), static fn ($field) => $field->type()->is('idea')); } }
+    foreach (array_keys((array) $import->found) as $name) { if (Kinds::exists((string) $name)) { $pointers[$name] = array_filter(Field::asked((string) $name), static fn ($field) => $field->type()->is('idea') || $field->points); } }
     $isLast = (bool) $import->isLast;
     if (! $waits && ! $hasAlbums && ! $isCopy && ! array_filter($pointers)) { return true; }
     while (true) {

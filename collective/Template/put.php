@@ -12,7 +12,7 @@ namespace Collective;
  *     Template::put($template, Talk::begin(Kinds::get('post'), 'Hello'))  →  ['Places']
  */
 return function (array $template, Idea $draft): array {
-    $fields = Field::askedIn($draft->kind, Idea::get($draft->place));
+    $fields = Field::of($draft);
     $from = Field::all($template['kind']->name);
     $left = [];
     foreach ($template['parts'] as $name => $value) {

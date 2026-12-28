@@ -20,6 +20,7 @@ namespace Collective;
 return function (Person $person, string $action, Idea|string|null $about = null): bool {
     $word = Actions::find($action);
     if (! $word) { return false; }
+    if ($word->idea && ! (($button = Idea::get((int) $word->idea)) && $person->sees($button))) { return false; } // somebody has made it for others
     // Changing one field, tagging and so on are ways of editing: they follow the same rule
     if ($word->as) { return $person->may((string) $word->as, $about); }
     $idea = $about instanceof Idea ? $about : null;

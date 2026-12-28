@@ -21,8 +21,10 @@ return function (array $where = [], int $most = 50, int $from = 0): array {
     if (! empty($where['since'])) { $sql[] = 'happened >= ?'; $values[] = (int) $where['since']; }
     if (isset($where['for'])) {
         $private = array_keys(array_filter(Actions::all(), static fn ($action) => Action::isPrivate($action)));
-        $sql[] = '(person = ? OR action NOT IN (' . Db::marks($private) . '))';
-        array_push($values, $where['for']->id, ...$private);
+        // Of a button that is gone, only what it has changed is told, not who has pressed it
+        $known = array_values(array_filter(array_keys(Actions::all()), static fn ($name) => $name[0] === 'n'));
+        $sql[] = '(person = ? OR action NOT IN (' . Db::marks($private) . ') AND (action NOT LIKE \'n%\' OR was IS NOT NULL OR action IN (' . Db::marks($known) . ')))';
+        array_push($values, $where['for']->id, ...$private, ...$known);
     }
     // Something new has not changed anything, see Step/record.php
     if (! empty($where['changes'])) { $sql[] = 'was IS NOT NULL AND was NOT LIKE \'{"_made"%\''; }

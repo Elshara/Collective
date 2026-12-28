@@ -103,6 +103,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $does = (array) ($values['does'] ?? []);
         $idea->talk = in_array('talk', $does, true);
         $idea->reacts = in_array('reacts', $does, true);
+        [$idea->sharing, $idea->saving] = [in_array('sharing', $does, true), in_array('saving', $does, true)];
         $idea->who = ['publish' => [(string) $values['who']]] + (array) ($kind->who ?? []);
     }
     if (isset($values['sees'])) { $idea->sees = (string) $values['sees']; }
