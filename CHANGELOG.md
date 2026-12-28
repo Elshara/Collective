@@ -27,6 +27,9 @@ The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.m
 * **"Publish it" on a page takes one press** once everything has been answered, and "Undo" stands beside what it says.
   Publishing can be taken back even if you have left a question out; that did not work.
 * What you have said already is not asked again, and "Question 2 of 3" no longer counts it.
+* **A new format really begins with nothing.** "What does it hold?" has no answer ticked any more, unless your own words
+  say it already (a day, a list, a link). And what the program only proposes says "suggested", not "as it is now".
+* Whoever leaves a closed space no longer sees what others have put into a draft there, not even into their own.
 * "help" in the terminal speaks of the formats that your network has, and every button that remembers or changes
   something is a command there.
 

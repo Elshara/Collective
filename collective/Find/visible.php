@@ -37,8 +37,11 @@ return function (Find $find): array {
         elseif ($guide) { $keepers[] = "(t.state IN ('waiting', 'hidden', 'scheduled', 'deleted', 'away') AND $within)"; array_push($values, ...$guide); }
         $where[] = '(' . implode(' OR ', $keepers) . ')';
     } else { $where[] = $me ? '(t.published <= ? OR t.person = ?)' : 't.published <= ?'; $values[] = $now; if ($me) { $values[] = $me; } }
-    // Nobody has chosen yet who can see a draft: then it is for those who write it
-    $audience = ['t.audience = \'everyone\'', ...($states === ['public'] ? [] : ["t.audience = '' AND t.state <> 'public'"])];
+    // Nobody has chosen yet who can see a draft: then it is for those who write it, and in a closed space only for its members
+    $drafts = $me && ! $isModerator && in_array('away', $states, true) ? Db::column("SELECT DISTINCT around FROM {idea} WHERE audience = '' AND state <> 'public' AND around > 0 AND (person = ? OR id IN $written)", [$me, $me]) : [];
+    $closed = array_values(array_map(static fn ($space) => $space->id, array_filter(Idea::many($drafts), static fn ($space) => $space instanceof Space && $space->limit() === 'place' && $space->roleOf($person) === null)));
+    $audience = ['t.audience = \'everyone\'', ...($states === ['public'] ? [] : ["t.audience = '' AND t.state <> 'public'" . ($closed ? ' AND t.around NOT IN (' . Db::marks($closed) . ')' : '')])];
+    array_push($values, ...$closed);
     if ($me) {
         $add = static function (string $sql, array $more) use (&$audience, &$values): void { $audience[] = $sql; array_push($values, ...$more); };
         $linked = static fn (string $relation) => "(SELECT target FROM {link} WHERE source = ? AND relation = '$relation')";

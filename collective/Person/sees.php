@@ -16,6 +16,15 @@ namespace Collective;
  *     [ben()->sees($waiting), cora()->sees($waiting)]  →  [false, true]
  *     $album = make('album', ['state' => 'draft'], ada()); $photo = make('photo', ['place' => $album->id], ben());
  *     [$photo->state, ada()->sees($photo), ben()->sees($photo), Person::guest()->sees($photo)]  →  ['away', true, true, false]
+ *
+ * In a closed space, only its members see what others have put into a draft, even if it is one's own:
+ *
+ *     $space = make('space', ['title' => 'Roses', 'name' => 'roses', 'contents' => 'insiders'], cora()); foreach ([ada(), ben()] as $one) { Link::add($one->id, 'member', $space->id); }
+ *     $album = make('album', ['state' => 'draft', 'audience' => '', 'place' => $space->id], ada()); $photo = make('photo', ['audience' => '', 'place' => $album->id], ben());
+ *     $listed = static fn () => isset(array_flip((new Find(['kinds' => ['photo'], 'states' => Idea::STATES], ada()))->ids(20))[$photo->id]);
+ *     [$photo->audience, ada()->sees($photo), $listed()]  →  ['', true, true]
+ *     Link::remove(ada()->id, 'member', $space->id); Person::forgetRoles();
+ *     [ada()->sees($album), ada()->sees($photo), $listed()]  →  [true, false, false]
  */
 return function (Person $person, Idea $idea): bool {
     if (! Pass::reaches($person, $idea)) { return false; } // a program that may see only some things
@@ -47,7 +56,8 @@ return function (Person $person, Idea $idea): bool {
     if ($isCoauthor) { return true; }
     return match ($idea->audience) {
         'everyone', 'people', 'me' => true,
-        '' => ! $idea->id || $idea->state !== 'public', // nobody has chosen yet: then it is for those who write it
+        // Nobody has chosen yet: then it is for those who write it, and in a closed space only for its members
+        '' => ! $idea->id || $idea->state !== 'public' && ($isKeeper || in_array('insider', $roles, true) || Space::around($idea)?->limit() !== 'place'),
         'members' => $person->id > 0 && $person->origin === '',
         'followers' => $isKeeper || (bool) array_intersect(['circle_follower', 'circle_friend'], $roles),
         'friends' => $isKeeper || in_array('circle_friend', $roles, true),

@@ -17,10 +17,12 @@ namespace Collective;
  *
  *     $fields([], ['kind' => 'nonsense'])  →  throws
  *
- * What has been written already is suggested.
+ * Nothing is chosen beforehand, apart from what follows from the words that somebody has written already.
  *
- *     $fields([], ['words' => 'Tea and cake tomorrow 15:00'])['parts']->default  →  ['text', 'new_span']
- *     $fields([], ['words' => "Wine\n- red\n- white"])['parts']->default  →  ['text', 'new_lines']
+ *     $fields([], ['words' => 'Apple pie'])['parts']->default  →  []
+ *     $fields([], ['words' => "Apple pie\nPeel the apples first."])['parts']->default  →  ['text']
+ *     $fields([], ['words' => 'Tea and cake tomorrow 15:00'])['parts']->default  →  ['new_span']
+ *     $fields([], ['words' => "Wine\n- red\n- white"])['parts']->default  →  ['new_lines']
  */
 return function (array $ideas = [], array $values = []): array {
     $kind = Kinds::find(is_string($values['kind'] ?? null) ? $values['kind'] : '');
@@ -29,7 +31,7 @@ return function (array $ideas = [], array $values = []): array {
     // What somebody has written or sent already says what it may hold
     $signs = Talk::signs(! $kind && is_string($values['words'] ?? null) ? $values['words'] : '');
     $sent = array_filter(explode(',', is_string($values['sent'] ?? null) ? $values['sent'] : ''));
-    if (! $kind) { $has = [...$signs['address'] === '' ? ['text'] : [], ...$signs['when'] ? ['new_span'] : [], ...$signs['address'] !== '' ? ['new_web'] : [], ...count($signs['list']) > 1 ? ['new_lines'] : [], ...$sent ? [count($sent) > 1 ? 'new_files' : 'new_picture'] : []]; }
+    if (! $kind) { $has = [...$signs['address'] === '' && count($signs['list']) < 2 && ($signs['lines'] > 1 || $signs['length'] > 100) ? ['text'] : [], ...$signs['when'] ? ['new_span'] : [], ...$signs['address'] !== '' ? ['new_web'] : [], ...count($signs['list']) > 1 ? ['new_lines'] : [], ...$sent ? [count($sent) > 1 ? 'new_files' : 'new_picture'] : []]; }
     $first = static fn (array $options) => array_map(static fn ($title) => (string) $title, $options);
     // It works like something that exists: this brings its buttons along, and what they do by themselves
     $likes = ['post' => 'It is read, and people talk about it', 'event' => 'It takes place, and people say whether they come', 'question' => 'It asks, and the best answer goes to the top', 'poll' => 'It is voted on', 'project' => 'It is worked on, step by step', 'album' => 'It holds other things', 'sentence' => 'It has blanks that others fill in'];

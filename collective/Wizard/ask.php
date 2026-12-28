@@ -22,7 +22,7 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
         $count = $n !== false && count($names) > 1 ? t('Question {n} of {all}', ['n' => $n + 1, 'all' => count($names)]) : '';
         $title = t((string) ($field->ask ?? $field->title ?? $name));
         $told = implode(' ', array_filter([$problem !== '' ? "$id-problem" : '', $count !== '' ? "$id-count" : '', $field->help ? "$id-help" : '']));
-        $ways = Wizard::ways($field, $value, ['aria-labelledby' => "$id-title", 'aria-describedby' => $told ?: null], $action->can('sentences'), $wizard->keeps || $action->can('before') || array_key_exists($name, $wizard->sent) || $field->isNow ? 'as it is now' : 'suggested');
+        $ways = Wizard::ways($field, $value, ['aria-labelledby' => "$id-title", 'aria-describedby' => $told ?: null], $action->can('sentences'), $wizard->keeps || $action->can('before') && $action->before($wizard->ideas, $values) || array_key_exists($name, $wizard->sent) || $field->isNow ? 'as it is now' : 'suggested');
         $isGroup = $ways || $field->isGroup || $field->isLabelled;
         $isFree = ! $field->required && count($fields) === 1; // the only question of something that also works without an answer
         $control = $ways ?? $field->input($value, $name, ['id' => $id, 'name' => $name, 'required' => ! $isGroup && ! $isFree && ! $type->is('rich'), 'aria-describedby' => $told ?: null, 'aria-invalid' => $problem !== '' ? 'true' : null]);
