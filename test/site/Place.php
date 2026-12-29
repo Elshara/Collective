@@ -112,7 +112,16 @@ final class Place {
 
     /** Stops the web server. */
     public function stop(): void {
-        foreach (array_reverse($this->servers) as $server) { proc_terminate($server); for ($i = 0; $i < 40 && proc_get_status($server)['running']; $i++) { usleep(25000); } proc_terminate($server, 9); proc_close($server); }
+        foreach (array_reverse($this->servers) as $server) {
+            // Before PHP 8.3, the helpers of its own web server went on without it, and answered at the same address
+            exec('pgrep -P ' . (int) proc_get_status($server)['pid'], $helpers);
+            proc_terminate($server);
+            for ($i = 0; $i < 40 && proc_get_status($server)['running']; $i++) { usleep(25000); }
+            proc_terminate($server, 9);
+            proc_close($server);
+            if ($helpers) { exec('kill -9 ' . implode(' ', array_map('intval', $helpers)) . ' 2>/dev/null'); }
+            $helpers = [];
+        }
         $this->servers = [];
     }
 

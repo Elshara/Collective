@@ -12,6 +12,7 @@
  *     php test/forms.php                     everything
  *     php test/forms.php video like          only some kinds or actions
  *     php test/forms.php --part=kinds        only the kinds, or with "actions" only the actions: both can run side by side
+ *     php test/forms.php --part=kinds:1/2    every second way to make one of them; the others with "kinds:2/2"
  */
 if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);
@@ -152,6 +153,7 @@ $place->isSteady = true;
 $place->serve();
 
 $part = array_values(array_filter(array_map(static fn ($one) => str_starts_with($one, '--part=') ? substr($one, 7) : '', $argv)))[0] ?? '';
+[$part, $share, $shares] = preg_match('~^(\w+):(\d+)/(\d+)$~D', $part, $match) ? [$match[1], (int) $match[2], (int) $match[3]] : [$part, 1, 1];
 $wanted = array_values(array_filter(array_slice($argv, 1), static fn ($one) => ! str_starts_with($one, '--')));
 $checks = 0;
 $problems = [];
@@ -178,7 +180,7 @@ $values = static fn (Collective\Idea $idea) => array_diff_key(array_intersect_ke
 $places = ['course' => $world['course'], 'project' => Collective\make('project', ['title' => 'A pond', 'text' => ''])];
 
 // A kind that somebody has made, with one field of every type there is. It is filled in below like all the others.
-if ($part !== 'actions' && (! $wanted || in_array('own', $wanted, true))) try {
+if ($part !== 'actions' && $share === 1 && (! $wanted || in_array('own', $wanted, true))) try {
     $olivia = $as('olivia');
     $olivia->open('/do/publish?kind=kind');
     $hand->knows = ['title' => 'Own', 'plural' => 'Owns', 'name' => 'own'];
@@ -208,6 +210,7 @@ if ($part !== 'actions' && (! $wanted || in_array('own', $wanted, true))) try {
 } catch (Throwable $e) { $wrong('own', get_class($e) . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine()); }
 
 // Every kind that somebody can post ------------------------------------------------------------------------------------------------
+$turn = 0;
 foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
     if ($name === 'any' || $kind->group === 'building' && ! ($kind->facts['on'] ?? true) || $wanted && ! in_array($name, $wanted, true) || in_array($kind->group, ['inner', 'people'], true) && $name !== 'space') { continue; }
     $in = $kind->places ? $places[$kind->places[0]] : null;
@@ -229,6 +232,7 @@ foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
         // What is asked again for each of these answers: what decides, what depends on it, and what has to be there
         $matters = array_filter($asked, static fn ($field) => isset($steers[$field->name]) || $field->when || $field->required || $field->needs);
         foreach ($ways as $n => $way) {
+            if ($name !== 'own' && ++$turn % $shares !== $share % $shares) { continue; }
             $title = $name . ($way ? ' (' . implode(', ', array_map(static fn ($key, $value) => "$key $value", array_keys($way), $way)) . ')' : '');
             $hand->knows = ['kind' => $name, 'about_idea' => $world['product']->url(), 'name' => "some-$name-$n"];
             $olivia->open($address, null);
