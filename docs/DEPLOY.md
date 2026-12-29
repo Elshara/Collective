@@ -39,8 +39,7 @@ on the screen. So the guide and the program always say the same.
 
 In a terminal, one line does the same, in the folder of your domain:
 
-curl -LO https://raw.githubusercontent.com/Elshara/Collective/refs/heads/claude/sleepy-brown-290l4w/install.php && php
-install.php
+    curl -LO https://raw.githubusercontent.com/Elshara/Collective/refs/heads/claude/sleepy-brown-290l4w/install.php && php install.php
 
 Some hosts do not let PHP connect to others. Then get the whole program on GitHub ("Code", "Download ZIP"), upload the
 ZIP file and unpack it ("Extract" or "Unzip"). The file `index.php` has to be directly in the folder of your domain.

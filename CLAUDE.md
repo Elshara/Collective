@@ -35,7 +35,7 @@ begin with what the owner has found on the stage, and end with two or three thin
 5. Write it down: `CHANGELOG.md` (what people notice, in their words), the plan (the piece moves to "Done"), the front
    page if it is a new ability, `docs/ARCHITECTURE.md` if others have to know it. Then `php build/docs.php`, and
    `python3 test/bench/wrap.py FILE` for lines that are too long.
-6. `bash test/bench/check.sh` (a minute). Commit and push only when all is well: it is live a few minutes later. Say
+6. `bash test/bench/check.sh` (four minutes). Commit and push only when all is well: it is live a few minutes later. Say
    what is different now, and what to try on the stage.
 
 **Keep it small.** What costs is reading and writing, not the tests. Send independent commands at the same time, cut long

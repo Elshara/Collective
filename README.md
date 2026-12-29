@@ -80,9 +80,9 @@ There are two editions in this repository:
 
 ### Now
 
-* An example for every purpose, from a forum to a whole network like those of 2008: the same questions, each with an
-  answer suggested
-* More parts for a page: questions, columns and groups, a search field, messages and notices; and home pages of one's own
+* Automations: when something happens, or at a certain time, something else is done by itself. They are built in the
+  menu like everything else, say what they have done, and can be taken back
+* More parts for a page: questions, groups, a search field, messages and notices; and home pages of one's own
 * Deleting something with contents: they go along or stay, and one sees before what hangs on it
 * Moving from the file with the data to a database of the host, with one form
 
@@ -108,8 +108,10 @@ There are two editions in this repository:
 * **An assistant at every step, if one is connected:** it drafts what fits into the blank in front of you, from a single
   word to a whole space, for one idea or for thousands. It sees what is around it and what you are allowed to do, and
   nothing counts before you have seen it
-* Files of any kind, code in any language, automations, API, the fediverse, forums, wikis, working together, money,
-  updates that a main network passes on, and every device that has a browser
+* **One place for the messages and posts of all networks:** what you write goes where you want it, and what is answered
+  there arrives here, whatever language these networks speak with each other
+* Files of any kind, code in any language, the fediverse, forums, wikis, working together, money, updates that a main
+  network passes on, and every device that has a browser
 
 The whole plan, with what works and what is only designed, is in [docs/ROADMAP.md](docs/ROADMAP.md). What has changed so
 far is in [CHANGELOG.md](CHANGELOG.md).
@@ -154,18 +156,23 @@ server, e-mail, https, new versions, safe copies, moving, and getting back in.
 ### Checks
 
 Every function has examples in its comment, and these examples are the tests. They run with each change that is saved
-here, for each version of PHP and on both databases:
+here, for each version of PHP and on both databases. `bash test/bench/check.sh` does all of it at once, in about four
+minutes. These are its parts:
 
-php test/words.php               all examples of the new edition php test/words.php Text Idea     only those of some
-folders php test/move.php                moves a whole network, and what one member has made in 13 formats, and compares
-php test/rights.php              builds networks by chance and compares every list with every single permission php
-test/listen.php              goes through all pages and reads them the way a screen reader does php test/needs.php
-whether each part of PHP that is used has a check that names it php test/install.php             installs the package in
-every way, moves it, repairs it, and uses it php test/servers.php             asks Apache, nginx, Caddy, lighttpd, PHP
-and the container the same questions php build/docs.php --check       whether the documents still say what the program
-says php test/forms.php               answers every question there is, one after the other, and looks whether everything
-arrives php test/runtime/run.php         the foundation node test/editor.js              the editor, in a real browser
-(needs Playwright)
+* `php test/words.php`: all examples of the new edition; with names behind it, such as `Text Idea`, only those of some
+  folders
+* `php test/forms.php`: answers every question there is, one after the other, and looks whether everything arrives
+* `php test/examples.php`: follows each of the sixteen examples from the first step to the last
+* `php test/move.php`: moves a whole network, and what one member has made in 13 formats, and compares
+* `php test/rights.php`: builds networks by chance and compares every list with every single permission
+* `php test/listen.php`: goes through all pages and reads them the way a screen reader does
+* `php test/needs.php`: whether each part of PHP that is used has a check that names it
+* `php test/install.php`: installs the package in every way, moves it, repairs it, and uses it; the original of 2008 as
+  well, with the whole story of its members
+* `php test/servers.php`: asks Apache, LiteSpeed, nginx, Caddy, lighttpd, PHP and the container the same questions
+* `php test/runtime/run.php`: the foundation
+* `php build/docs.php --check`: whether the documents still say what the program says
+* `node test/editor.js`: the editor, in a real browser (needs Playwright)
 
 ## Licence
 
