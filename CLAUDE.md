@@ -143,6 +143,8 @@ has to be remembered stands in the project, so that the conversation can be shor
 * An icon is found by `build/icons.py` where it stands in quotes behind `icon`, in doors, and in lists of answers.
   `php test/listen.php` says when one is missing.
 * `test/bench/use.js` with `--mac` pretends to be a Mac, for the keys that are different there.
+* GitHub runs each test in one go, `check.sh` in parts: a test must not depend on what another part has left. And its web
+  servers have Xdebug, which ends PHP when a file is read with `@` that is not there: ask `is_file` first.
 
 ## Talking with the owner
 

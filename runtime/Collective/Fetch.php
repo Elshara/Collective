@@ -56,7 +56,8 @@ final class Collective_Fetch {
 
     /** Returns where the program in a folder has come from: [source, sign of its state]; empty if nobody knows. */
     public static function origin(string $root): array {
-        $said = explode(' ', trim((string) @file_get_contents("$root/private/source.txt")));
+        $file = "$root/private/source.txt";
+        $said = is_file($file) ? explode(' ', trim((string) @file_get_contents($file))) : array();
         return count($said) === 2 ? $said : array('', '');
     }
 

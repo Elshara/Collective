@@ -344,7 +344,8 @@ $cases = [
     'sign_up' => static fn () => ['guest', 0, ['email' => 'iris@example.com', 'website_url' => static function () { sleep(4); return ''; }], '/sign-up'], // nobody is faster than that
     'solved' => static fn () => ['ben', $one('comment', ['parent' => $one('question', ['title' => 'How deep?'], 'ben'), 'text' => '<p>Two spades.</p>'], 'ada'), []],
     'split' => static function () use ($one, $people) { $topic = $one('topic', ['title' => 'Slugs and snails'], 'ben'); return ['cora', $one('comment', ['parent' => $topic, 'text' => '<p>Slugs!</p>'], 'ada') . ',' . $one('comment', ['parent' => $topic, 'text' => '<p>Snails!</p>'], 'ben'), []]; },
-    'switch_kind' => static fn () => ['cora', 0, ['kind' => 'faq']],
+    // Only formats that are not there yet are offered, and this one may have come with the first part
+    'switch_kind' => static function () { Collective\Action::run('switch_kind', null, ['kind' => ['faq'], 'state' => 'off'], Collective\cora()); return ['cora', 0, ['kind' => 'faq']]; },
     'undo' => static function () use ($one, $people) { $id = $one('article', ['title' => 'Before'], 'ben'); Collective\Person::current($people['ben']); Collective\Action::run('tag', Collective\Idea::get($id), ['add' => ['after']]); return ['ben', 0, [], '/do/undo?step=' . (int) Collective\Db::value('SELECT MAX(id) FROM {history} WHERE idea = ?', [$id])]; },
     'give' => static fn () => ['ada', $one('note', ['title' => 'For Ben'], 'ada'), ['person' => '@ben']],
     'suspend' => static fn () => ['cora', Collective\person_called('gwen')->id, []],
