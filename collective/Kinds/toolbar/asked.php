@@ -1,0 +1,35 @@
+<?php
+namespace Collective;
+
+/**
+ * What is asked about a toolbar, as far as it depends on where it stands, and on who makes it. One on a page belongs to that page. What members put together is
+ * for themselves; whoever looks after the network says for whom it is.
+ *
+ *     $asks = static fn (array $values, ?Idea $place = null) => array_keys(array_filter(Field::askedIn('toolbar', $place, $values), static fn ($field) => $field->applies($values) && ($field->required || $field->isAsked) && ! $field->isFixed));
+ *     Setting::set('privacy', 'chosen');
+ *     Person::current(olivia()); $page = make('page', [], olivia());
+ *     [$asks([]), $asks(['stands' => 'top']), $asks([], $page)]  →  [['stands', 'title', 'entries', 'audience'], ['stands', 'title', 'entries', 'audience'], ['title', 'entries']]
+ *     [$asks(['stands' => 'page']), $asks(['stands' => 'bar'])]  →  [['stands', 'title', 'place', 'entries', 'audience'], ['stands', 'entries', 'audience']]
+ *
+ * The menu at the top begins with what stands there already.
+ *
+ *     Field::askedIn('toolbar', null, ['stands' => 'bar'])['entries']->default[0]  →  ['what' => 'menu:file']
+ *     [Field::askedIn('toolbar', null, ['stands' => 'foot'])['style']->default, Field::askedIn('toolbar', null, ['stands' => 'top'])['style']->default]  →  ['words', 'both']
+ *     Person::current(ada());
+ *     [$asks(['stands' => 'top']), array_keys(Field::askedIn('toolbar')['stands']->options)]  →  [['stands', 'title', 'entries'], ['top', 'menu', 'foot', 'bar', 'inside']]
+ */
+return static function (array $fields, array $values, ?Idea $place): array {
+    $with = static function (string $name, array $facts) use (&$fields): void { if (isset($fields[$name])) { $fields[$name] = new Field($name, $facts + $fields[$name]->facts); } };
+    if ($place?->kind === 'page') { unset($fields['stands']); return $fields; }
+    $person = Person::current();
+    $stands = is_string($values['stands'] ?? null) ? $values['stands'] : '';
+    if (! array_filter(Find::kind('page', ['sort' => 'title'], $person)->ideas(60), static fn ($page) => $person->may('fill', $page))) { $with('stands', ['options' => array_diff_key((array) $fields['stands']->options, ['page' => 0])]); }
+    if ($stands === 'page') { $with('place', ['isAsked' => true, 'required' => true]); } else { unset($fields['place']); }
+    if ($stands === 'foot') { $with('style', ['default' => 'words']); } // links at the end of a page are read, not aimed at
+    if ($stands === 'bar') {
+        $with('title', ['required' => false, 'default' => t('The menu at the top'), 'isFixed' => true]);
+        $with('entries', ['default' => Toolbar::usual(), 'isAsked' => true]);
+    }
+    if (! $person->may('shape_network')) { $with('audience', ['options' => ['me'], 'default' => 'me', 'isFixed' => true, 'required' => false, 'isAsked' => false]); }
+    return $fields;
+};

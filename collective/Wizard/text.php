@@ -12,5 +12,8 @@ namespace Collective;
 return function (Field $field, mixed $value): string {
     if ($field->type()->is('password')) { return '…'; }
     if ($field->type()->is('files')) { return Text::count(count($files = File::list($value)), (string) (($files[0]['alt'] ?? '') ?: ($files[0]['name'] ?? t('one file'))), '{n} files'); }
-    return Text::excerpt(htmlspecialchars((string) $field->text($value)), 120);
+    $text = (string) $field->text($value);
+    // Rows are lines; here they stand one after the other
+    if ($field->type()->is('rows')) { $text = strtr($text, ["\n" => str_contains($text, ', ') ? '; ' : ', ']); }
+    return Text::excerpt(htmlspecialchars($text), 120);
 };

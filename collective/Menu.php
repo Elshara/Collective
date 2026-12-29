@@ -18,6 +18,10 @@ final class Menu extends Folder {
     public ?View $list = null;
     /** The number of the album, the page or the list in which that part stands: only there can it be moved up and down, or taken out */
     public int $in = 0;
+    /** The function that is meant, where a menu is about one: which toolbar it goes into (see Menus/own) */
+    public string $what = '';
+    /** The toolbars that stand on every page for this person, and those of them that they have put away; see Toolbar/at.php */
+    public ?array $toolbars = null, $away = null;
 
     public function __construct(public readonly string $of, public readonly Person $person) { }
 }

@@ -19,6 +19,6 @@ return function (Page $page): void {
     if (! $person->id && ! $page->isOpen()) { throw new Problem(Network::isClosed() ? t('Only members can see this network.') : t('There is nothing at this address that visitors can see. Please sign in if you have an account here.'), '', 401); }
     if ($page->idea && $page->idea->id && ! $person->sees($page->idea)) {
         // Whoever knows that something exists, but not more, is not told more
-        throw $person->id ? new Problem(t('This page does not exist, or you are not allowed to see it.'), '', 404) : new Problem(t('Please sign in to see this page.'), '', 401);
+        throw $person->id ? Page::missing($person) : new Problem(t('Please sign in to see this page.'), '', 401);
     }
 };

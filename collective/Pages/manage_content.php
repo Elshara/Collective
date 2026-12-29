@@ -9,6 +9,5 @@ return ['title' => 'Content', 'about' => 'Everything that has been posted: find 
     $page->trail = ['/manage/overview' => t('The network')];
     $page->views = ['/manage/content' => [t('Everything'), 'files'], '/manage/content?states=waiting' => [t('Waiting for approval'), 'hourglass'], '/manage/content?states=scheduled' => [t('Scheduled'), 'calendar-clock'], '/manage/content?states=hidden' => [t('Hidden'), 'eye-off'], '/manage/content?states=deleted' => [t('Deleted'), 'trash']];
     $view = $page->view();
-    $page->buttons = [Html::a(['href' => '/do/publish', 'class' => 'button main-button', 'data-does' => 'ask'], Icon::show('plus'), t('New')), Html::a(['href' => '/import', 'class' => 'button'], Icon::show('upload'), t('Import')), Html::a(['href' => '/export?all=' . rawurlencode($view->sealed()), 'class' => 'button'], Icon::show('download'), t('Export'))];
     return $view->show();
 }];

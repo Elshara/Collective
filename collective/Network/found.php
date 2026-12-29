@@ -35,13 +35,15 @@ return function (array $input): Person {
     $before = Text::language();
     Text::language((string) Setting::get('language'));
     $name = (string) Setting::get('name');
+    $pages = [];
     foreach ([
         ['about', t('About us'), '<p>' . t('{network} is a place where people meet, show what they do and help each other.', ['network' => htmlspecialchars($name)]) . '</p><p>' . t('The owner of the network can change this text.') . '</p>'],
         ['guidelines', t('How we treat each other'), '<ul><li>' . implode('</li><li>', [t('Be kind. There is a person behind every name.'), t('No hatred, no threats, no insults.'), t('Post only what belongs to you, or what you may use.'), t('No advertising that nobody has asked for.'), t('If something is wrong, report it. Somebody will look at it.')]) . '</li></ul>'],
 ['privacy', t('Privacy'), Network::privacy()],
     ] as [$address, $title, $text]) {
-        Idea::make('page', ['name' => $address, 'title' => $title, 'text' => $text, 'foot' => true, 'audience' => 'everyone', 'state' => 'public'], $owner)->save();
+        $pages[] = Idea::make('page', ['name' => $address, 'title' => $title, 'text' => $text, 'audience' => 'everyone', 'state' => 'public'], $owner)->save();
     }
+    Toolbar::putAtFoot($pages, $owner);
     Text::language($before);
     return $owner;
 };

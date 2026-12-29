@@ -14,10 +14,11 @@ return function (Page $page, Html $content): string {
     $look = Look::of($page);
     // Every page has one main heading. Where the look has no place for it, only those who listen get it, and search engines
     $heading = $page->hasHeading ? Page::heading($page) : (str_contains((string) $content, '<h1') || $page->title === '' ? null : Html::h1($page->title, ['class' => 'only-heard']));
+    $menu = Menu::at(Menu::of($page));
     $body = [
-        Menu::bar($page),
+        Menu::bar($page, $menu),
         Html::main(['id' => 'main', 'tabindex' => '-1', 'class' => $page->frame === 'full' ? null : 'is-narrow'], Page::said($page), $heading, $content),
-        Page::foot(),
+        Toolbar::foot($menu),
         Html::div(['class' => 'toasts', 'id' => 'toasts', 'role' => 'status', 'aria-live' => 'polite', 'aria-atomic' => 'false']),
     ];
     return '<!DOCTYPE html>' . Html::html(['lang' => $language, 'dir' => Text::direction($language), 'data-tone' => $look['tone'] === 'auto' ? null : $look['tone']],

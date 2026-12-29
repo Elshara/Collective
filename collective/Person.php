@@ -11,6 +11,7 @@ final class Person extends Idea {
 
     private static ?Person $current = null;
     private static array $roles = [];
+    private static ?\WeakMap $new = null;
 
     /**
      * Returns the person who is using the network now. Another one can be given for work that is done for somebody, and for
@@ -38,14 +39,20 @@ final class Person extends Idea {
         return new Person(['id' => -1, 'kind' => 'person', 'name' => '-', 'state' => 'public', 'title' => t('Guest')]);
     }
 
-    /** Remembers the roles of people for the rest of the request; see Person/roles.php. */
-    public static function rememberedRoles(string $key, ?array $roles = null): ?array {
-        if ($roles !== null) { self::$roles[$key] = $roles; }
-        return self::$roles[$key] ?? null;
+    /** Remembers the roles of people for the rest of the request; see Person/roles.php. Those about something new are gone together with it. */
+    public static function rememberedRoles(string $key, ?array $roles = null, ?Idea $new = null): ?array {
+        if (! $new) {
+            if ($roles !== null) { self::$roles[$key] = $roles; }
+            return self::$roles[$key] ?? null;
+        }
+        self::$new ??= new \WeakMap();
+        if ($roles !== null) { self::$new[$new] = [$key => $roles] + (self::$new[$new] ?? []); }
+        return self::$new[$new][$key] ?? null;
     }
 
     /** Forgets the roles, after a connection between ideas has changed. */
     public static function forgetRoles(): void {
         self::$roles = [];
+        self::$new = null;
     }
 }

@@ -52,8 +52,10 @@ Does what the words in Actions/ describe: checks permissions, reads the answers,
 * `isOn(Word $action, Idea $idea, ?Person $person = null): bool` Returns whether something is "on" that can be switched on and off: liked, followed, pinned.
 * `isPrivate(Word $action): bool` Returns whether it is nobody else's business that somebody has done this: whom they block, what they report, save or vote for.
 * `known(string $name, ?Person $person = null): ?Word` Returns an action by its name, as somebody has said it, or null.
+* `mayEver(Word $action, Person $person): bool` Says whether somebody can ever do something with an idea, whichever it is: with one of their own, with one of a friend, or with all of them.
 * `message(Outcome $outcome): string` Says what an action has led to, in one sentence.
 * `offers(Idea $idea, ?Person $person = null, ?string $group = null, array $values = []): array` Returns the actions that a person can do with an idea, in their order: name => Word.
+* `oneAnswer(Word $action, ?Idea $idea, array $given): ?array` Returns the entry that gives one answer at once, as it stands below its question in a menu
 * `parts(Outcome $outcome): array` Returns what a page has to change after an action, so that it need not be loaded again
 * `preview(Word $action, array $ideas, array $values): Html` Shows what somebody is about to post.
 * `refusal(Word $action, Idea $idea, Person $person, array $values = []): string` Says why somebody cannot do something with an idea: not signed in, not to be seen, closed, not possible, or not allowed.
@@ -225,7 +227,9 @@ What stands in a menu.
 * `deed(Menu $menu, string $name, array $given = []): ?array` Does something with what is open
 * `do(Menu $menu, string $name, array $given = []): ?array` Does something that is not about one idea
 * `idea(Menu $menu, string $id): ?array` Opens an idea
+* `insert(Menu $menu, string $name): ?array` Puts something new on the page that is open, if the person may build on it
 * `kind(Menu $menu, string $name): ?array` Leads to the list of everything of one format
+* `menu(Menu $menu, string $branch): ?array` A menu, or a part of one, that opens inside of another
 * `page(Menu $menu, string $name, array $given = []): ?array` Leads to a page of the program
 * `run(Menu $menu, string $name): ?array` A work of the browser
 
@@ -459,6 +463,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `faces(array $ids, Html|string $text, string $address = ''): Html` Shows the pictures of some people next to each other, and says how many there are.
 * `facts(Idea $idea, ?array $names = null): Html` Shows some fields of an idea in one line, separated by dots.
 * `files(Idea $idea): array` Returns all files that belong to an idea and that the person may see, with complete addresses.
+* `formerly(string $address): ?Idea` Returns the idea that had this address before it moved here with its network, or null.
 * `from(array $row): Idea` Makes an idea of a row of the table: a Person, a Space or a Chat if it is one.
 * `get(int $id): ?Idea` Returns the idea with the given number, or null.
 * `headline(Idea $idea, int $length = 80): string` Returns a title for an idea, whatever it is: its own, or else the beginning of its text.
@@ -567,6 +572,7 @@ Something that is taken over from elsewhere: a file or an address on the web, wh
 * `moved(string $address): ?string` Finds the new address of a page that a website had before it moved here.
 * `offer(Person $person): Html` Lists everything that can be imported, and how people get it out of the other place.
 * `open(Import $import): Archive` Opens the files of an import.
+* `pointing(Import $import, Field $field, mixed $value, bool $isHere = false): mixed` Cleans what points to something else: a name such as "kind:recipe", several of them, or rows in which one stands, as in a toolbar.
 * `portrait(Import $import, array $record): array` Returns what a record says about a person, as the values of a profile here.
 * `profile(Import $import, array $record): string` Fills the profile of the person who imports with what they had written about themselves elsewhere: only what is empty here, unless they want it replaced.
 * `recognise(Archive $files, Person $person): Word` Finds out which format a file has.
@@ -782,37 +788,46 @@ Turns measures into what the database can sort by.
 The menus of the network
 
 * `address(Menu $menu, string $branch = '', array $more = []): string` Returns the address of a menu, or of one inside of it: there, what it holds stands on a page.
-* `all(Menu $menu): array` Returns all menus as one list, each with what it holds: for the page with everything, and for the right button beside all ideas.
+* `all(Menu $menu): array` Returns all menus as one list, each with what it holds: for the page with everything, for the button on small screens, and for the right button beside all ideas.
 * `at(string $of = ''): Menu` Finds out what is open at an address, so that the menus can follow it: the page, its idea and its list.
-* `bar(Page $page): Html` Makes the bar at the top of every page, with the titles of the menus.
+* `bar(Page $page, Menu $menu): Html` Makes the bar at the top of every page, with the titles of the menus.
 * `begun(Menu $menu, int $most = 5): array` Returns what the person has begun and not finished: their drafts, and questions that they have answered only in part.
 * `besides(array $ways): Html` Makes the small links below something: what else leads on from here.
+* `branches(Menu $menu): array` Returns all menus, and the parts of them that open by themselves, as entries: each of them can stand in a toolbar as a whole.
 * `buttons(Menu $menu): array` Returns the buttons that somebody has built for what is open, as entries: they do the same here as where they stand.
-* `called(Menu $menu, string $branch): string` Returns what a menu is called, or one inside of it: that is how it is called where it stands.
+* `called(Menu $menu, string $branch): string` Returns what a menu is called, or a part of it, for whoever may open it.
 * `canvas(Menu $menu): ?Idea` Returns the page on which something can be put from here: the one that is open, if the person may build on it.
 * `choice(Menu $menu, array $entry, mixed $inside, array $look = []): Html` Makes the link or the button of one entry: the same in the menu that is pulled down and on the page with everything.
 * `deeds(Menu $menu, array $groups, array $without = []): array` Returns what can be done with the idea that is open: what belongs to some groups of actions, such as "manage" or "react".
+* `door(Menu $menu, string $branch): ?array` Returns how a menu is called, or a part of one: its title, its picture, and what it is good for.
 * `doors(Page $page): array` Returns what gives a visitor an account, unless the page offers that already: it stands beside the menus.
 * `entry(Menu $menu, string $what, array $more = []): ?array` Makes an entry from what it does
-* `find(Menu $menu, string $words, int $most = 40): array` Finds functions by their words: each word has to occur in the title, in what it says, or in the way that leads to it.
+* `find(Menu $menu, string $words, int $most = 40, ?array $all = null): array` Finds functions by their words: each word has to occur in the title, in what it says, or in the way that leads to it.
 * `flat(Menu $menu): array` Returns every entry of every menu in one list, each with the way that leads to it.
+* `general(Menu $menu): array` Returns what can be done only as soon as something is open: with an idea, with a list, on a page.
 * `holder(Menu $menu): ?Idea` Returns where something new belongs that is added from here: into the space, the album or the project that is open, if the person may put something there.
 * `holds(Menu $menu, string $branch): array` Returns what a menu holds, or a menu inside of it
+* `isThere(Menu $menu, string $branch): bool` Says whether a menu, or a part of one, holds anything at the moment.
+* `key(Menu $menu, array $entry): string` Returns the short name of an entry, by which it can be asked for again, and put into a toolbar
 * `keys(): array` Returns the keys of entries that have some: what an entry does => key.
 * `kind(Menu $menu): ?Word` Returns the format of what is open, whether it is one idea or their list.
 * `made(Menu $menu): ?Page` Makes the page that is open, without showing it, and returns it: only then does it know what else can be seen there, and what is related to it.
+* `means(Menu $menu, string $what): ?string` Returns what the short name of an entry means, in words, also when nothing is open with which it could be done. null: there is no such thing, or the person cannot know of it.
 * `of(Page $page): string` Returns the address of what the menus of a page are about: the page itself or, on the pages of the menu, the one from which somebody has come.
 * `pages(Menu $menu, string $name): array` Returns the pages of the program that belong into one menu: each page says itself, with its fact "menu", where it stands.
 * `panel(Page $page, mixed ...$content): Html` Makes a page that also opens in a window: a heading that asks what somebody wants, and below it what they can choose.
 * `past(Menu $menu): ?array` Returns the entry that shows how what is open has come about, for those who look after it.
 * `pull(Menu $menu, array $entries, string $title): Html` Makes the list that is pulled down from a menu, with the lists inside of it.
 * `says(array $entry): string` Returns the title of an entry as it stands in a menu: with dots behind it if something is asked before anything happens, as everybody knows it from programs.
+* `taken(): array` Returns the single keys that do something with what is on the page (see Scripts/shortcuts.js), so no function of the menus can have them.
 * `tidy(Menu $menu, array $entries): array` Makes ready what a menu holds: short names become entries, what is not possible here is left out, and lines stand only between two things.
-* `titles(Menu $menu, bool $isAll = false): array` Returns the menus that somebody has in the bar, the same on every page: name => what it is called, and the letter that opens it together with Alt.
+* `titles(Menu $menu, bool $isAll = false): array` Returns the menus of the program that somebody has, the same on every page: name => what it is called.
 * `tree(Menu $menu, array $entries, bool $isOpen = false): Html` Makes the menus as a page: lists that can be folded and unfolded, with what each entry is good for.
 * `undo(Menu $menu): ?array` Returns the entry with which somebody takes back what they have done last.
 * `views(?Page $here): array` Returns what else can be seen from a page, as entries for the menu: where it belongs, and its other views.
+* `ways(Menu $menu): array` Returns what stands in the menu at the top, each with the letter that opens it together with Alt: the menus of the program, and those that somebody has put together.
 * `with(Menu $menu, Idea $part): Menu` Returns the same menus for one part of what is open: what they offer is about that.
+* `written(Menu $menu, string $text): string` Finds the function that somebody means who has written its short name or its title, and returns the short name.
 
 ### Money
 
@@ -900,13 +915,13 @@ A page that somebody looks at.
 * `choices(Page $page, string $name): Html` Shows a page of the settings: the choices that belong to it, each of which leads to its question.
 * `embedding(string $address, string $title, int $width = 600, int $height = 420): Html` Returns the code with which another website shows something from here.
 * `find(string $path, array $query = []): ?Page` Finds the page that belongs to an address, or returns null.
-* `foot(): Html` Makes the foot of every page: links to the pages for which the owner has chosen this place.
 * `frame(Page $page, Html $content): string` Makes a whole page: at the top the menu, which is the same everywhere, and below it only what somebody has put on the page.
 * `go(Page $page, string $address, int $status = 303): mixed` Sends the person on to another page.
 * `head(Page $page, array $look): array` Makes what is in the head of a page: styles, scripts, and all that search engines and other networks read.
 * `heading(Page $page): Html` Makes the title of a page, with what it says about itself and its buttons.
 * `isOpen(Page $page): bool` Returns whether somebody without an account can open a page.
 * `make(Page $page): mixed` Makes the contents of a page, if the person may see it.
+* `missing(Person $person): Problem` Returns what is said when there is no page, or none for this person.
 * `opens(string $address): bool` Returns whether the current person may open an address of this network.
 * `outline(string $html): string` Gives every heading the level that fits the place where it stands.
 * `overview(Page $page, string $part): Html` Shows all pages of a part of the network as tiles, with a field for finding the right one quickly.
@@ -1254,6 +1269,24 @@ What the editor asks the server for: which tools there are, their dialogs, and w
 * `media(string $address, ?string $title = null): ?Html` Makes an element that shows what an address leads to, if its ending says that it is a picture, a sound or a video.
 * `signs(Word $tool): array` Returns what a tool puts around a text, for each way of writing; {} is the place of the text.
 
+### Toolbar
+
+Functions that somebody has put together: a row below the menu, a menu of one's own, links at the end of every page, a row on one page, or the menu at the top itself.
+
+* `all(Person $person): array` Returns the toolbars that stand on every page for a person, the oldest first: their own, and those for everybody.
+* `at(Menu $menu, string $stands): array` Returns the toolbars that stand in one place, without those that the person has put away.
+* `entries(Idea $toolbar, Menu $menu): array` Returns what stands in a toolbar at the moment, as entries: each goes by the page that is open, and says how it is now.
+* `foot(Menu $menu): Html` Makes the foot of every page from the toolbars that stand there: plain lists of links, each with a name.
+* `isForAll(Idea $toolbar): bool` Says whether a toolbar counts for others as well, and not only for whoever has put it together: that is up to those who look after the network.
+* `keys(Menu $menu): array` Returns the keys that somebody has given to functions in their toolbars: key => short name.
+* `mine(Person $person): array` Returns the toolbars that a person may change, wherever they stand.
+* `offers(Menu $menu, string $words, int $most = 12): array` Finds what somebody could put into a toolbar by its words: whole menus, every function that stands in one, what can be done with whatever will be open, and a line in between.
+* `putAtFoot(array $pages, Person $person): Idea` Puts pages at the end of every page, as links for everybody: into the toolbar that stands there, or into a new one.
+* `rows(Menu $menu): Html` Returns the rows below the menu, the same on every page, as far as something in them is possible there.
+* `show(Idea $toolbar, Menu $menu): Html` Shows a toolbar as a row.
+* `tool(Menu $menu, array|string $entry, string $style = 'both'): Html` Makes one entry of a toolbar: a link, a button, or a menu that opens there.
+* `usual(): array` Returns the menu at the top as it is without anybody's doing, as the rows of a toolbar: with them begins whoever wants to put it together anew.
+
 ### Trap
 
 Traps for programs that fill in forms: people do not notice them.
@@ -1384,20 +1417,21 @@ in · `finish` I have finished this · `follow` Follow · `forget_password` New 
 `invite` Invite · `invite_friends` Invite others · `join` Join · `keep_template` Keep as a template · `leave`
 Leave · `like` Like · `lock` Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge ·
 `move` Move · `mute` Mute · `new_password` Choose a new password · `only` Only some of them · `pause` Pause ·
-`pin` Pin · `publish` Publish · `publish_directly` Publish without approval · `rate` Rate · `readmit` Readmit ·
-`refuse` Refuse · `release` Publish now · `remove_device` No longer on this device · `renew_addresses` Make new
-private addresses · `replace` Find and replace · `reply` Comment · `report` Report · `restore` Restore · `role`
-Change the role · `run_programs` Put own programs into a text · `save` Save · `secure` Switch to https · `see` See
-· `see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail`
-Settings for e-mail · `set_own_look` Change the look · `set_rules` Decide who may do what · `set_space_rules`
-Permissions in the space · `set_view` This list · `settle` Nothing is wrong · `several` Several at once · `shape`
-Build a format · `shape_me` You · `shape_network` The network · `shape_question` Build a question · `share` Share
-· `share_to` Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else ·
-`sign_up` Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation ·
-`start_with` Show it first · `suspend` Suspend · `switch_kind` Switch on or off · `tag` Tag · `take_back_key` Take
-back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done · `try_device` Try it
-out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify` Verify · `vote` Vote
-· `work_now` Do the work now · `write` Write a message · `write_message` Send
+`pin` Pin · `publish` Publish · `publish_directly` Publish without approval · `put_away` Put away · `put_in` Put a
+function into it · `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish now · `remove_device` No
+longer on this device · `renew_addresses` Make new private addresses · `replace` Find and replace · `reply` Comment
+· `report` Report · `restore` Restore · `role` Change the role · `run_programs` Put own programs into a text ·
+`save` Save · `secure` Switch to https · `see` See · `see_all` I have seen all notices · `send_confirmation` Send
+the link again · `set_look` Look · `set_mail` Settings for e-mail · `set_own_look` Change the look · `set_rules`
+Decide who may do what · `set_space_rules` Permissions in the space · `set_view` This list · `settle` Nothing is
+wrong · `several` Several at once · `shape` Build a format · `shape_me` You · `shape_network` The network ·
+`shape_question` Build a question · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign
+out · `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a
+new topic · `start_chat` New conversation · `start_with` Show it first · `suspend` Suspend · `switch_kind` Switch
+on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail
+· `tick` Mark as done · `try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the
+newest version · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message ·
+`write_message` Send
 
 ### Channels
 
@@ -1509,18 +1543,18 @@ Types of fields.
 `allowances` Who may interact · `answers` Answers to choose from · `audience` Audience · `blocks` Parts of a page
 · `choice` Choice · `choices` Several choices · `code` Program code · `colour` Colour · `conditions` Conditions
 · `country` Country · `currency` Currency · `date` Date · `display` Way of showing · `done` Done or not ·
-`duration` Duration · `email` E-mail address · `embed` From another website · `emoji` Emoji · `fields` Fields ·
-`file` File · `files` Files · `formula` Calculated value · `group` Group of fields · `hearing` What somebody hears
-about · `hidden` Hidden value · `icon` Icon · `idea` Another idea · `ideas` Several ideas · `kinds` Kinds of
-content · `language` Language · `line` Line of text · `lines` List of lines · `measure` Order · `moment` Date and
-time · `money` Price · `name` Address · `number` Number · `pairs` Names and values · `password` Password ·
-`people` People · `person` Person · `phone` Telephone number · `pick` Choice, all answers visible · `picture`
-Picture · `pictures` Pictures · `place` Space, album or folder · `plain` Text without formatting · `rating` Stars
-· `rich` Formatted text · `roles` Roles · `rows` List with several fields · `said` What has been filled in ·
-`secret` Secret · `sentence` Sentence with blanks · `slider` Slider · `sound` Recording · `span` From – to ·
-`spot` Location · `steps` Steps · `structure` Structured value · `tags` Tags · `theme` Look · `time` Time of day
-· `tools` Tools of the editor · `trigger` Trigger · `video` Video · `view` List · `web` Web address · `weights`
-What counts how much · `yes` Yes or no · `zone` Time zone
+`duration` Duration · `email` E-mail address · `embed` From another website · `emoji` Emoji · `entry` Function ·
+`fields` Fields · `file` File · `files` Files · `formula` Calculated value · `group` Group of fields · `hearing`
+What somebody hears about · `hidden` Hidden value · `icon` Icon · `idea` Another idea · `ideas` Several ideas ·
+`keys` Key · `kinds` Kinds of content · `language` Language · `line` Line of text · `lines` List of lines ·
+`measure` Order · `moment` Date and time · `money` Price · `name` Address · `number` Number · `pairs` Names and
+values · `password` Password · `people` People · `person` Person · `phone` Telephone number · `pick` Choice, all
+answers visible · `picture` Picture · `pictures` Pictures · `place` Space, album or folder · `plain` Text without
+formatting · `rating` Stars · `rich` Formatted text · `roles` Roles · `rows` List with several fields · `said`
+What has been filled in · `secret` Secret · `sentence` Sentence with blanks · `slider` Slider · `sound` Recording
+· `span` From – to · `spot` Location · `steps` Steps · `structure` Structured value · `tags` Tags · `theme`
+Look · `time` Time of day · `tools` Tools of the editor · `trigger` Trigger · `video` Video · `view` List ·
+`web` Web address · `weights` What counts how much · `yes` Yes or no · `zone` Time zone
 
 ### Formats
 
@@ -1565,7 +1599,8 @@ take along · `faq` Answer · `file` File · `folder` Folder · `goal` Fundraise
 Note · `outlet` Place to share · `page` Page · `person` Person · `photo` Photo · `poll` Poll · `post` Post ·
 `product` Offer · `project` Project · `question` Question · `quiz` Quiz · `quote` Quote · `reaction` Reaction ·
 `review` Review · `role` Role · `sentence` Sentence · `song` Song · `space` Space · `step` Step · `story` Story
-· `tag` Tag · `template` Template · `term` Term · `text` Text · `topic` Topic · `video` Video · `view` List
+· `tag` Tag · `template` Template · `term` Term · `text` Text · `toolbar` Toolbar · `topic` Topic · `video`
+Video · `view` List
 
 ### Listeners
 
@@ -1594,7 +1629,7 @@ match · `shared` Most shared · `title` A to Z · `trending` Trending · `upcom
 The menus in the bar.
 
 `actions` Actions · `add` Add · `edit` Edit · `file` File · `format` Format · `help` Help · `insert` Insert ·
-`one` One idea · `people` People · `settings` Settings · `view` View
+`one` One idea · `own` Your own · `people` People · `settings` Settings · `view` View
 
 ### Names
 
@@ -1653,16 +1688,17 @@ Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, 
 `manage_system` System · `manifest` App · `me` Everything of mine · `menu` Menu · `messages` Messages · `notices`
 Notices · `oembed` Embedding · `offline` No connection · `opensearch` Search in the browser · `page` Page ·
 `part_counts` New for me · `part_formats` Formats that fit · `part_formula` Result of a formula · `part_look`
-Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions · `part_suggest_ideas`
-Suggestions: ideas · `part_suggest_people` Suggestions: people · `part_suggest_search` Suggestions for browsers ·
-`part_suggest_tags` Suggestions: tags · `part_texts` Texts for scripts · `part_tool` Tool · `part_tools` Tools of
-the editor · `password` New password · `person` Person · `program` Program · `reactions` Reactions · `robots_txt`
-Rules for robots · `same` The same in a terminal or a program · `say` Conversation · `search` Search · `settings`
-Settings · `settings_account` Account and safety · `settings_blocked` Muted and blocked · `settings_keys` Keys for
-programs · `settings_notices` Notices · `settings_privacy` How others can interact with me · `settings_reading`
-Reading and language · `settings_second` Second step · `share` Share · `sign_in` Sign in · `sign_up` Join ·
-`sitemap` Overview · `sitemap_xml` Sitemap · `space` Space · `tag` Tag · `take` Share here · `unsubscribe` No
-more e-mails like this · `view` View · `welcome` Welcome · `worker_js` Worker · `written` Copy
+Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions · `part_suggest_functions`
+Suggestions: functions · `part_suggest_ideas` Suggestions: ideas · `part_suggest_people` Suggestions: people ·
+`part_suggest_search` Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for
+scripts · `part_tool` Tool · `part_tools` Tools of the editor · `password` New password · `person` Person ·
+`program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a terminal or a
+program · `say` Conversation · `search` Search · `settings` Settings · `settings_account` Account and safety ·
+`settings_blocked` Muted and blocked · `settings_keys` Keys for programs · `settings_notices` Notices ·
+`settings_privacy` How others can interact with me · `settings_reading` Reading and language · `settings_second`
+Second step · `share` Share · `sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap ·
+`space` Space · `tag` Tag · `take` Share here · `unsubscribe` No more e-mails like this · `view` View · `welcome`
+Welcome · `worker_js` Worker · `written` Copy
 
 ### Placeholders
 
@@ -1682,7 +1718,8 @@ What a blank in a sentence can ask: who, what, which, when, where, why, how, how
 
 What has to be done once in networks that exist already when a new version comes.
 
-`bare` Only what you have built · `blank` Nothing ready-made · `shown` Visitors see what has been opened for them
+`bare` Only what you have built · `blank` Nothing ready-made · `foot` The links at the end of every page are a
+toolbar · `shown` Visitors see what has been opened for them
 
 ### Repairs
 

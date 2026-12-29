@@ -2,6 +2,33 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 29 December 2026: toolbars and menus of your own
+
+* **Put together your own toolbars and menus.** View › Toolbars › "New toolbar" asks three questions: where it stands,
+  what it is called, and what stands in it. It can stand in a row below the menu, in the menu at the top like "File" and
+  "Edit", at the end of every page, on one page, or inside of another one. For what stands in it, type a word, such as
+  "new", "search" or "dark", and choose. Everything that stands in the menus can stand there, whole menus and your own
+  buttons as well, in the order that you like.
+* **Any function goes into a toolbar from where you meet it.** Press the key for menus, or Shift and F10, or the right
+  button on it, and you see your toolbars, with a tick where it stands already, and "A new one".
+* **You can decide what the menu at the top is made of.** "It is the menu at the top" begins with what stands there
+  today. Take out, add, put in order. One button at its end keeps leading to everything else, so nothing gets lost.
+* **Alt and F10 leads to the toolbar,** and on to the next one. The arrows go from one function to the other, the arrow
+  down opens a menu, Escape leads back to where you were.
+* **Give a function a key of your own,** such as Alt, Shift and S. "?" lists it with all others.
+* **For yourself, or for everybody.** What a member puts together is seen by nobody else. Whoever looks after the network
+  can make toolbars for visitors, for members or for some people. Everybody finds in them only what they can do
+  themselves, and puts away what they do not need.
+* **A single value can be a button:** "Light or dark: Dark" or "Shown as: Cards" does it with one press. What belongs to
+  an idea or a list, such as "Pin" or "Order", is there wherever it fits.
+* The links at the end of every page are such a toolbar now, so you can change them or take them away.
+* The File menu exports the list that is open, or only the idea that is open.
+* When a whole network moves, its toolbars and buttons come along and lead to the same things in the new place.
+* The list of all functions says for each where else it can be put, with the right button or the key for menus as well.
+* Repaired: after a move, an old address could lead to another idea that has the same number now. When many ideas were
+  made at once, the permissions of one could count for the next. And a page that does not exist is answered with the same
+  words as one that somebody may not see, so that nobody learns from the answer that there is something.
+
 ## 29 December 2026
 
 * **The menu works like that of a program on your own computer.** File, Edit, View, Insert, Format, Actions, People,

@@ -3,6 +3,7 @@
 //
 //     await refresh()    await refresh('/photos?sort=best', '[data-list=list]')
 import load from './load.js';
+import renew from './Menu/renew.js';
 import stay from './stay.js';
 import wake from './wake.js';
 
@@ -22,6 +23,7 @@ export default async function refresh(address = location.href, part = '#main') {
     wake(fresh);
     back(fresh);
   }
+  renew(page);
   document.title = page.title;
   // Another look counts at once; another language needs everything anew, as soon as nobody is in the middle of something
   const [html, fresh] = [document.documentElement, page.documentElement];

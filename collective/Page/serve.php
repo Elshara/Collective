@@ -20,7 +20,7 @@ return function (string $path): int {
         // The network may have been another website before, with other addresses
         if (($page->word->name === 'any' || $page->path === '/' && $_GET) && ($new = Import::moved($path . (($_SERVER['QUERY_STRING'] ?? '') === '' ? '' : "?$_SERVER[QUERY_STRING]")) ?? ($_GET && $path !== '/' ? Import::moved($path) : null))) { $page->go($new, 301); return Page::send($page, null); }
         // Where not everything is open, visitors are not told whether something is there that they cannot see
-        if ($page->word->name === 'any' && (Person::current()->id || $page->isOpen())) { throw new Problem(t('This page does not exist.'), '', 404); }
+        if ($page->word->name === 'any' && (Person::current()->id || $page->isOpen())) { throw Page::missing(Person::current()); }
         $content = Page::make($page);
     } catch (Problem $problem) {
         $content = Page::refuse($page, $problem);

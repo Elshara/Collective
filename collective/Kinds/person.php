@@ -4,10 +4,10 @@ return ['title' => 'Person', 'plural' => 'People', 'also' => ['member', 'profile
     'fields' => [
         'title' => ['title' => 'Name', 'ask' => 'What is your name?', 'required' => true, 'most' => 100],
         'avatar' => ['type' => 'picture', 'title' => 'Picture', 'ask' => 'Which picture shows you?', 'shape' => '1:1', 'show' => 'none', 'order' => 2, 'main' => true],
-        'cover' => ['type' => 'picture', 'title' => 'Wide picture at the top', 'ask' => 'Which wide picture stands at the top of your page?', 'show' => 'none', 'order' => 3],
+        'cover' => ['type' => 'picture', 'icon' => 'panel-top', 'title' => 'Wide picture at the top', 'ask' => 'Which wide picture stands at the top of your page?', 'show' => 'none', 'order' => 3],
         'text' => ['title' => 'About you', 'ask' => 'What do you want to say about yourself?', 'size' => 'small', 'show' => 'about', 'order' => 4],
-        'pronouns' => ['type' => 'line', 'title' => 'Pronouns', 'ask' => 'Which pronouns do you use?', 'most' => 40, 'show' => 'facts', 'order' => 5],
-        'city' => ['type' => 'line', 'title' => 'City', 'ask' => 'Where do you live?', 'filter' => true, 'search' => true, 'show' => 'facts', 'order' => 6],
+        'pronouns' => ['type' => 'line', 'icon' => 'speech', 'title' => 'Pronouns', 'ask' => 'Which pronouns do you use?', 'most' => 40, 'show' => 'facts', 'order' => 5],
+        'city' => ['type' => 'line', 'icon' => 'map-pin', 'title' => 'City', 'ask' => 'Where do you live?', 'filter' => true, 'search' => true, 'show' => 'facts', 'order' => 6],
         'country' => ['type' => 'country', 'title' => 'Country', 'ask' => 'In which country?', 'filter' => true, 'show' => 'facts', 'order' => 7],
         'birthday' => ['type' => 'date', 'title' => 'Birthday', 'ask' => 'When is your birthday?', 'who' => ['author', 'friend'], 'show' => 'facts', 'order' => 8],
         'web' => ['type' => 'web', 'title' => 'Website', 'ask' => 'What is the address of your website?', 'show' => 'facts', 'order' => 9],

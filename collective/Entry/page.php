@@ -16,5 +16,8 @@ return function (Menu $menu, string $name, array $given = []): ?array {
     if (! $page || $page->inner || ! Page::opens($address)) { return null; }
     [$title, $icon] = $page->doors[$query] ?? [(string) $page->title, (string) $page->icon];
     if ($page->pops && $menu->of !== '') { $address .= ($query === '' ? '?' : '&') . 'of=' . rawurlencode($menu->of); }
-    return ['title' => t($title), 'icon' => $icon, 'says' => t((string) $page->about), 'address' => $address] + ($page->pops ? ['asks' => true] : ['isHere' => $menu->of === $address]);
+    // What is waiting there: new notices, new messages
+    $counts = $page->counts instanceof \Closure && $menu->person->id ? $page->counts($menu->person) : null;
+    $waits = $counts ? ['is' => $counts[0] ? Text::count(...$counts) : '', 'counts' => [$name, $counts[0]]] : [];
+    return ['title' => t($title), 'icon' => $icon, 'says' => t((string) $page->about), 'address' => $address] + $waits + ($page->pops ? ['asks' => true] : ['isHere' => $menu->of === $address]);
 };

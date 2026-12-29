@@ -41,8 +41,7 @@ return function (Import $import, string $kind, array $record): array {
         if (! $field || $isEmpty($value)) { continue; }
         // What a button opens or changes may come later, and is looked for when everything is there: see settle.php
         if ($field->points && ! $field->type()->is('idea')) {
-            $clean = static fn (mixed $one): mixed => is_bool($one) ? $one : (is_scalar($one) ? mb_substr(Input::clean((string) $one), 0, 200) : null);
-            $values[$name] = is_array($value) ? array_values(array_filter(array_map($clean, $value), static fn ($one) => $one !== null && $one !== '')) : $clean($value);
+            $values[$name] = $import->pointing($field, $value);
             continue;
         }
         if ($field->type()->is('idea')) {

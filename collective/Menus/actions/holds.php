@@ -17,8 +17,8 @@ return function (Menu $menu): array {
     return [
         array_filter($deeds, 'is_array') ? ['group' => $idea->headline(40), 'holds' => $deeds] : ['title' => t('Nothing is open with which something could be done'), 'icon' => 'info', 'says' => t('Open an idea, a person or a space: then everything that you can do with it stands here.'), 'isOff' => true],
         '-', $menu->person->may('shape') ? $menu->entry('add:action' . ($kind ? "?kinds=$kind->name" : ''), ['title' => t('New button'), 'says' => t('something of your own that people can press')]) : null,
-        ['title' => t('Buttons'), 'icon' => 'mouse-pointer-click', 'branch' => 'actions/buttons'],
+        'menu:actions/buttons',
         '-', ...$menu->pages('actions'),
-        $menu->entry('at:/same' . ($idea ? "?about=$idea->id" : ($menu->of !== '' ? '?of=' . rawurlencode($menu->of) : '')), ['title' => t('The same in a terminal or a program'), 'icon' => 'code']),
+        $menu->entry('at:/same' . ($idea ? '?about={idea}' : ($menu->of !== '' ? '?of=' . rawurlencode($menu->of) : '')), ['title' => t('The same in a terminal or a program'), 'icon' => 'code']),
     ];
 };

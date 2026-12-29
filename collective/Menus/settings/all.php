@@ -8,4 +8,4 @@ namespace Collective;
  *     $pages = array_column(Menu::at('/')->holds('settings/all'), 'branch', 'title');
  *     [$pages['Safety'], isset(array_column(Menu::at('/')->holds('settings/page/money'), 'title')[0])]  →  ['settings/page/safety', true]
  */
-return fn (Menu $menu): array => $menu->person->may('configure') ? array_map(static fn ($page, $title) => ['title' => (string) $title, 'icon' => 'list', 'branch' => "settings/page/$page"], array_keys(Setting::pages()), Setting::pages()) : [];
+return fn (Menu $menu): array => $menu->person->may('configure') ? array_map(static fn ($page) => "menu:settings/page/$page", array_keys(Setting::pages())) : [];

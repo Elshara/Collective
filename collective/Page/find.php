@@ -17,6 +17,14 @@ namespace Collective;
  *     $chat = Chat::between([ada(), ben()]);
  *     [Page::find('/messages')->word->name, Page::find($chat->url())->word->name]  →  ['messages', 'chat']
  *     Page::find('/nothing/like/this')  →  null
+ *
+ * After a move, the number in an old address may belong to another idea. Then its words say which one was meant:
+ *
+ *     $import = make('import', ['format' => 'json', 'site' => 'old.example', 'options' => ['kinds' => ['article' => 'article']]], cora());
+ *     $roses = make('article', ['title' => 'Roses']);
+ *     $import->take(['id' => '9', 'kind' => 'article', 'title' => 'Tulips', 'text' => 'Red', 'url' => "https://old.example/articles/$roses->id-tulips"]);
+ *     [Page::find("/articles/$roses->id-tulips")->idea->title, Page::find("/articles/$roses->id-an-older-name")->idea->title, Page::find("/articles/$roses->id")->idea->title]  →  ['Tulips', 'Roses', 'Roses']
+ *
  *     $feed = Page::find('/photos/feed.rss');
  *     [$feed->word->name, $feed->rest, $feed->of->word->name]  →  ['feed', ['rss'], 'kind']
  *     $copy = Page::find($photo->url() . '.md');
@@ -68,7 +76,12 @@ return function (string $path, array $query = []): ?Page {
                 if (! isset($parts[1]) || $kind->prefix !== $kind->address) { return isset($parts[2]) ? null : new Page(Pages::get('kind'), $path, [$kind->name, ...$rest], $query); }
             }
             if (! isset($parts[1])) { continue; }
-            if ($parts[0] === $kind->address) { $idea = Idea::get((int) $parts[1]); $idea = $idea?->kind === $kind->name ? $idea : null; }
+            if ($parts[0] === $kind->address) {
+                $idea = Idea::get((int) $parts[1]);
+                $idea = $idea?->kind === $kind->name ? $idea : null;
+                // The words behind the number belong to something else: after a move, ideas have other numbers, and this may be an address from before
+                if ($idea && ! str_starts_with("$parts[1]-", "$idea->id-" . Text::slug($idea->title) . '-')) { $idea = Idea::formerly("/$parts[0]/$parts[1]") ?? $idea; }
+            }
             if (! $idea && $kind->named && $kind->prefix !== '' && $parts[0] === $kind->prefix) { $idea = Idea::called($kind->name, $parts[1]) ?? ($kind->name === 'tag' ? Idea::make('tag', ['name' => mb_strtolower($parts[1]), 'title' => $parts[1]], Person::guest()) : null); }
             if ($idea) { $rest = array_slice($parts, 2); break; }
         }

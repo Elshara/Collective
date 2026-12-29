@@ -16,15 +16,14 @@ return function (Menu $menu): array {
     $isMine = $idea && Action::fits(Actions::get('edit'), $idea, $menu->person);
     $own = $isMine ? Menus::get('edit')->values($menu) : [];
     $deeds = $menu->deeds(['manage'], ['edit', 'delete', 'copy', 'keep_template', 'convert', 'release', 'replace', 'arrange', 'give']);
-    $address = $menu->list && ! empty($menu->list->facts['bulk']) ? $menu->list->address(['page' => null]) : '';
     return [
-        $menu->undo() ?? ['title' => t('Undo'), 'icon' => 'undo', 'is' => t('nothing has been done yet'), 'isOff' => true],
+        $menu->entry('do:undo?step=last') ?? ['title' => t('Undo'), 'icon' => 'undo', 'is' => t('nothing has been done yet'), 'isOff' => true],
         '-',
         $own ? ['group' => $idea->headline(40), 'holds' => $own] : null,
-        $idea && ! $menu->part ? ['title' => t('What stands on it'), 'icon' => 'layers', 'branch' => 'edit/parts'] : null,
+        $idea && ! $menu->part ? 'menu:edit/parts' : null,
         '-', ...$deeds, 'deed:arrange', 'deed:delete',
         $own || $deeds ? null : ['title' => t('Nothing that you can change is open'), 'icon' => 'info', 'says' => t('Open something that you have made, or that you look after: then everything about it that can be changed stands here.'), 'isOff' => true],
-        '-', $address === '' ? null : ['title' => t('Several at once'), 'icon' => 'list-checks', 'says' => t('Choose which ones, and what to do with them'), 'address' => '/do/several?of=' . rawurlencode($address), 'asks' => true],
+        '-', 'do:several',
         $menu->past(),
         'page:me?tab=history',
     ];

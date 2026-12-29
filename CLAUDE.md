@@ -6,7 +6,7 @@ needs.
 ## Where things are
 
 * `collective/` is the new edition; everything new goes there. `docs/ARCHITECTURE.md` says how it is built: read it once
-  before writing code (22 KB).
+  before writing code (42 KB).
 * `docs/ROADMAP.md` is the plan. It is long: read "Order of the next steps" at its end, then only the parts whose
   number stands in brackets behind the piece (`grep -n "(58)" docs/ROADMAP.md`).
 * `docs/REFERENCE.md` lists every function and word with one sentence. Search it before writing something new:
@@ -115,6 +115,11 @@ has to be remembered stands in the project, so that the conversation can be shor
 * The questions of a format are changed only through `Kind::asks()`; answers of another kind get another name by
   themselves (`Kind::keepApart()`), so ask for the name again afterwards.
 * A list with conditions belongs into `View`; its line and its questions come from `View::line()`, `set_view`, `only`.
+* Every entry of a menu needs a short name (`Menu/key.php`), so that it can stand in a toolbar; `test/words/Menu/key.php`
+  tries them all. How the parts of a menu are called stands once, in the fact `doors`.
+* What points to an idea by its number, also in a list or in rows, goes through `Import/pointing.php`; otherwise it leads
+  elsewhere after a move. `php test/move.php` (five seconds) shows it.
+* `bash test/bench/start.sh fresh` begins the example network anew, with all formats and open to everybody.
 * A page that is still open runs with old scripts after an update (`Scripts/renew.js` looks after that). What a script
   keeps in the browser has to say from which version it is.
 

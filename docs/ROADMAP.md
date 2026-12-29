@@ -1247,13 +1247,14 @@ until somebody has said who can see it, and visitors find only what has been ope
 text, a list, and anything that exists already, each with its place and its own answer to who can see it (67) · buttons,
 value by value: what they say, what happens, where they stand, on which of them, and who can see them; and what people
 can do with each format (67, 22, 62) · a menu like that of a program instead of three buttons: everything that can be
-done, with every value as it is now, by keyboard, mouse and finger, and one window for what is asked (68)
+done, with every value as it is now, by keyboard, mouse and finger, and one window for what is asked (68) · toolbars and
+menus of one's own: any function, value, page, list, button or other menu, for oneself or for everybody, with keys of
+one's own, and the menu at the top put together in the same way (68)
 
 **1. An application with menus, toolbars and examples** (68)
 
-1. Toolbars and menus that people make themselves: any function from the menus, buttons, pages, lists and other menus,
-   put in order; at the top, below every page or on one page; for oneself or for everybody. What stands in the menu at
-   the top can be chosen as well
+1. Toolbars that stand only where one kind of thing is open; the keys that somebody has chosen for themselves, shown as a
+   toolbar (`Person::shortcuts`)
 2. An example for every purpose, with the same questions and an answer suggested for each: a blog, a forum, an album,
    events, groups, a page with columns, a whole network like those of 2008
 3. The edition of 2008 live at an address of its own, for those who have missed it

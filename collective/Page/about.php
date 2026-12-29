@@ -17,6 +17,11 @@ namespace Collective;
  *     Person::current(ada());
  *     $trail()  →  ['Folders', 'Plans', 'Summer']
  *
+ * A format that is not in use has no list to which it could lead: what has been made with it before stands for itself.
+ *
+ *     $page = Page::find(($course = make('course', ['title' => 'Pottery'], ada()))->url()); Page::about($page, $course);
+ *     $page->trail  →  []
+ *
  * What only points to it is named beside it.
  *
  *     make('collection', ['title' => 'Best of'], ben())->add($article);
@@ -40,7 +45,8 @@ return function (Page $page, Idea $idea): void {
     $home = $space && $space->id !== $idea->id && $person->sees($space) ? $space->url() : '';
     $page->trail = $home === '' ? [] : [$home => $space->title];
     $isBuilt = $kind->group === 'building'; // a page, or a list: it stands for itself
-    if (! $first instanceof Person && ! $isBuilt) { $page->trail["$home/" . $first->word()->address] = $first->word()->called('Section'); }
+    $list = $first->word();
+    if (! $first instanceof Person && ! $isBuilt && (! Kind::isFormat($list) || Kind::isOn($list))) { $page->trail["$home/$list->address"] = $list->called('Section'); }
     foreach ($around as $one) { $page->trail[$one->url()] = $one->headline(60); }
     $page->facts[] = Idea::described($idea);
     $author = $idea->author();

@@ -9,7 +9,7 @@ namespace Collective;
  *     $titles = array_column(array_filter($new, 'is_array'), 'title');
  *     [in_array('Event', $titles), array_column(array_column($new, 'holds', 'group')['To build with'], 'title')[0]]  →  [true, 'Format']
  *     Person::current(ada());
- *     array_column(array_column(Menu::at('/')->holds('file/new'), 'holds', 'group')['To build with'], 'title')  →  ['List']
+ *     array_column(array_column(Menu::at('/')->holds('file/new'), 'holds', 'group')['To build with'], 'title')  →  ['List', 'Toolbar']
  */
 return function (Menu $menu): array {
     $holder = $menu->holder();
@@ -26,8 +26,8 @@ return function (Menu $menu): array {
         '-', ['title' => t('From a template'), 'icon' => 'copy', 'holds' => $templates],
         ['group' => t('To build with'), 'holds' => [
             $menu->entry('do:shape', ['title' => t('Format'), 'icon' => 'shapes', 'says' => t('a few questions, and everybody can use it')]),
-            $menu->person->may('shape_question') ? ['title' => t('Question'), 'icon' => 'text-cursor-input', 'says' => t('one more thing that a format asks for'), 'branch' => 'file/question'] : null,
-            'add:page', 'add:view', 'add:action', 'add:role', 'add:reaction', 'add:measure', 'add:outlet',
+            $menu->person->may('shape_question') ? 'menu:file/question' : null,
+            'add:page', 'add:view', 'add:action', 'add:toolbar', 'add:role', 'add:reaction', 'add:measure', 'add:outlet',
         ]],
     ];
 };

@@ -95,6 +95,8 @@ final class Hand {
             $kind === 'idea', $kind === 'ideas' => $this->idea,
             $kind === 'name' => 'some-name-' . ++$this->names,
             $kind === 'icon' => 'leaf',
+            $kind === 'entry' => 'page:search',
+            $kind === 'keys' => 'Alt+Shift+G',
             $kind === 'emoji' => '🌹',
             $kind === 'duration' => '1:30',
             $kind === 'formula' => '2 + 3',

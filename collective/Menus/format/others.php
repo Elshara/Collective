@@ -11,5 +11,5 @@ namespace Collective;
 return function (Menu $menu): array {
     if (! $menu->person->may('shape')) { return []; }
     $others = array_diff_key(Kind::offered() + ['person' => Kinds::get('person')], [(string) $menu->kind()?->name => 0]);
-    return array_map(static fn ($kind) => ['title' => $kind->name === 'person' ? t('Profiles') : $kind->called('Section'), 'icon' => (string) $kind->icon, 'says' => $kind->name === 'person' ? t('what people say about themselves') : Kind::about($kind), 'branch' => "format/one/$kind->name", 'isLater' => true], array_values($others));
+    return array_map(static fn ($kind) => $menu->entry("menu:format/one/$kind->name", ['isLater' => true]), array_values($others));
 };

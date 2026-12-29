@@ -17,12 +17,12 @@ return function (Menu $menu): array {
     if (! $idea) { return []; }
     return [
         $menu->part ? null : $menu->entry("idea:$idea->id", ['title' => t('Open'), 'icon' => 'arrow-right']),
-        $menu->part ? $menu->entry('deed:edit') : ['title' => t('Change'), 'icon' => 'pencil', 'branch' => 'edit/values'],
+        $menu->part ? $menu->entry('deed:edit') : 'menu:edit/values',
         '-', ...$menu->buttons(), ...$menu->deeds(['use', 'make', 'members', 'people', 'react']),
         '-', ...$menu->deeds(['manage'], ['edit', 'delete']),
         '-', ['title' => t('Copy the address'), 'icon' => 'link', 'runs' => 'copy', 'with' => Request::origin() . $idea->url()],
         $menu->past(),
-        $menu->entry("at:/same?about=$idea->id", ['title' => t('The same in a terminal or a program'), 'icon' => 'code']),
+        $menu->entry('at:/same?about={idea}', ['title' => t('The same in a terminal or a program'), 'icon' => 'code']),
         '-', ...$menu->deeds(['moderate', 'safety']), 'deed:delete',
     ];
 };

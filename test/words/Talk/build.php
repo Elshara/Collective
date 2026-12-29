@@ -63,7 +63,7 @@ str_contains(json_encode(Tools::get('template')->fields['template']['options']()
 
 // What the menu opens: as a page of its own, and as a part that stands in a window; a format of one's own only for those who may make one
 foreach (['/menu', '/menu/view', '/menu/file/new', '/add'] as $path) {
-    foreach ([ada(), olivia()] as $one) { [$status, $text] = visit($path, $one); if ($status !== 200 || substr_count($text, 'class="menu-way"') !== ($one->name === 'ada' ? 7 : 9)) { $bad[] = "$one->name $path $status"; } [$status, $text] = visit("$path?part=1", $one); if ($status !== 200 || ! str_contains($text, '<h2') || str_contains($text, '<html')) { $bad[] = "$one->name $path as a part"; } }
+    foreach ([ada(), olivia()] as $one) { [$status, $text] = visit($path, $one); if ($status !== 200 || substr_count($text, 'class="menu-way"') !== ($one->name === 'ada' ? 8 : 9)) { $bad[] = "$one->name $path $status"; } [$status, $text] = visit("$path?part=1", $one); if ($status !== 200 || ! str_contains($text, '<h2') || str_contains($text, '<html')) { $bad[] = "$one->name $path as a part"; } }
 }
 $bad  →  []
 [str_contains(visit('/add', ada())[1], 'name="own"'), str_contains(visit('/add', olivia())[1], 'name="own"'), str_contains(visit('/menu', ada())[1], 'href="/do/shape_network'), str_contains(visit('/menu', ada())[1], 'href="/manage/'), str_contains(visit('/menu', olivia())[1], 'href="/manage/')]  →  [false, true, false, false, true]

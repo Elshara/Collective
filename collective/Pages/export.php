@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Taking ideas along: /export for everything of one's own, /export?all=… for a list, /export?about=1,2 for some ideas,
+ * Taking ideas along: /export for everything of one's own, /export?of=/photos for the list at an address, /export?all=… for a list, /export?about=1,2 for some ideas,
  * /export/<number>-… for a copy, and behind that the name of the file.
  */
 return ['title' => 'Export', 'about' => 'Everything that you have made belongs to you. Take it with you as a file: to keep it, to read it elsewhere, or to move.', 'icon' => 'download', 'door' => 13, 'who' => ['member'], 'show' => static function (Page $page): mixed {
@@ -19,6 +19,7 @@ return ['title' => 'Export', 'about' => 'Everything that you have made belongs t
     }
     if ($page->rest) { throw new Problem(t('This page does not exist.'), '', 404); }
     $sent = array_intersect_key($page->query, array_flip(['all', 'about', 'title', 'what', 'format']));
+    if (is_string($page->query['of'] ?? null) && $view = View::at($page->query['of'])) { $sent['all'] = $view->sealed(); }
     if (! empty($sent['all'])) { unset($sent['about']); }
     if (is_array($sent['about'] ?? null)) { $sent['about'] = implode(',', array_filter($sent['about'], 'is_scalar')); }
     $choice = Export::choice($sent);

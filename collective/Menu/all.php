@@ -2,13 +2,18 @@
 namespace Collective;
 
 /**
- * Returns all menus as one list, each with what it holds: for the page with everything, and for the right button beside all ideas.
+ * Returns all menus as one list, each with what it holds: for the page with everything, for the button on small screens, and for the right button beside all ideas.
+ * What somebody has put together comes first. The menus of the program are all there, whatever stands at the top.
  *
  *     Person::current(ada());
- *     array_column(Menu::at('/')->all(), 'title')  →  ['File', 'Edit', 'View', 'Actions', 'People', 'Settings', 'Help']
+ *     $titles = static fn () => array_column(Menu::at('/')->all(), 'title');
+ *     $titles()  →  ['File', 'Edit', 'View', 'Actions', 'People', 'Settings', 'Help']
+ *     make('toolbar', ['stands' => 'bar', 'entries' => [['what' => 'page:search'], ['what' => 'menu:settings']]], ada());
+ *     $titles()  →  ['Search', 'Settings', 'File', 'Edit', 'View', 'Actions', 'People', 'Help']
  */
 return function (Menu $menu): array {
-    $titles = $menu->titles();
-    $all = array_map(static fn ($name, $one) => ['title' => $one['title'], 'icon' => (string) Menus::get($name)->icon, 'says' => t((string) Menus::get($name)->about), 'holds' => $menu->holds($name)], array_keys($titles), $titles);
-    return array_values(array_filter($all, static fn ($one) => (bool) $one['holds']));
+    $ways = $menu->ways();
+    $has = array_column($ways, 'branch');
+    foreach (array_keys($menu->titles()) as $name) { if (! in_array($name, $has, true)) { $ways[] = $menu->entry("menu:$name"); } }
+    return $menu->tidy(array_map(static fn ($way) => array_diff_key($way, ['isLater' => 0]), $ways));
 };

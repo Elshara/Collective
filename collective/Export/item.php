@@ -9,9 +9,16 @@ namespace Collective;
  *     $written = fn ($format, $kinds) => (string) file_get_contents(Export::begin(ada(), ['what' => 'mine', 'kinds' => $kinds], $format)->work(5)->written());
  *     [str_contains($written('opml', ['person', 'post']), 'Roses'), str_contains($written('opml', ['person', 'post']), 'Ada')]  →  [false, true]
  *     [substr_count($written('atom', ['person', 'post']), '<entry>'), substr_count($written('atom', ['person']), '<entry>')]  →  [1, 1]
+ *
+ * Buttons and toolbars go only into the formats that are meant for another network of this kind.
+ *
+ *     make('toolbar', ['title' => 'My garden', 'stands' => 'menu', 'entries' => [['what' => 'page:search']]], ada());
+ *     [str_contains($written('json', ['toolbar']), 'My garden'), str_contains($written('csv', ['toolbar', 'post']), 'My garden')]  →  [true, false]
  */
 return function (Export $export, Word $format, Idea $idea, array $about, bool $isAnswer = false): void {
     if ($format->kinds && ! in_array($idea->kind, (array) $format->kinds, true)) { return; }
+    // A button or a toolbar works in a network of this kind only
+    if ($idea->word()->isTool && ! $format->isWhole) { return; }
     if ($format->without && in_array($idea->kind, (array) $format->without, true) && array_diff($about['kinds'], (array) $format->without)) { return; }
     $counts = (array) $export->counts;
     $about = ['n' => ($counts['ideas'] ?? 0) + ($counts['answers'] ?? 0), 'isAnswer' => $isAnswer] + $about;

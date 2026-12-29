@@ -16,9 +16,9 @@ return function (Menu $menu, string $name): array {
     $values = Action::values(Actions::get('shape'), null, ['kind' => $name]);
     $rare = array_filter($values, static fn ($one) => ! empty($one['isRare']));
     return [
-        ['title' => $name === 'person' ? t('What is asked about people') : t('What is asked'), 'icon' => 'text-cursor-input', 'branch' => "format/questions/$name"],
+        "menu:format/questions/$name",
         ...array_values(array_diff_key($values, $rare)),
-        ['title' => $name === 'person' ? t('Buttons on every profile') : t('Buttons on each of them'), 'icon' => 'mouse-pointer-click', 'branch' => "format/buttons/$name"],
+        "menu:format/buttons/$name",
         ['title' => t('More about it'), 'icon' => 'more', 'holds' => array_values($rare)],
         ['title' => t('All of it'), 'icon' => (string) $kind->icon, 'address' => "/do/shape?kind=$name", 'asks' => true],
     ];

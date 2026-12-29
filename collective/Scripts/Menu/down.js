@@ -35,7 +35,7 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
   // Opens what is inside of an entry. What is needed rarely is fetched only now
   const into = async (item, how = {}) => {
     hide(level(item) + 1);
-    let list = item.parentElement.querySelector(':scope > [role=menu]');
+    let list = item.parentElement.querySelector(':scope > [role=menu]:not([data-aside])');
     if (!list) {
       if (item.getAttribute('aria-busy')) return;
       item.setAttribute('aria-busy', 'true');
@@ -47,6 +47,20 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
       if (isEnded || level(item) < 0 || document.activeElement !== item) return; // somebody has gone on in the meantime
     }
     show(list, item, { hasFocus: true, ...how });
+  };
+  // With the right button, or the key for menus, an entry shows into which toolbars it can be put
+  const aside = async item => {
+    hide(level(item) + 1);
+    item.parentElement.querySelector(':scope > [data-aside]')?.remove();
+    const address = new URL('/menu/own/put', location.href);
+    for (const [name, value] of Object.entries({ what: item.dataset.key, of: document.querySelector('.menu-bar')?.dataset.of })) if (value) address.searchParams.set(name, value);
+    let list;
+    try { list = await get(address); } catch { return; }
+    list.dataset.aside = '';
+    item.parentElement.append(list);
+    await wake(list);
+    if (isEnded || level(item) < 0 || document.activeElement !== item) return;
+    show(list, item, { hasFocus: true });
   };
   const close = how => {
     if (isEnded) return;
@@ -96,6 +110,15 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
       } else return;
       event.preventDefault();
       event.stopPropagation();
+    },
+    contextmenu(event) {
+      const item = event.target.closest('[role^=menuitem][data-key]');
+      event.preventDefault();
+      event.stopPropagation();
+      if (!item || !document.body.dataset.person || item.closest('[data-aside]')) return;
+      clearTimeout(rest);
+      item.focus({ preventScroll: true });
+      aside(item);
     },
     // Only a mouse that has moved counts: a menu that opens below a resting one, or that is scrolled by the keyboard, must not jump
     pointermove(event) {

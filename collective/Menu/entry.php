@@ -22,5 +22,5 @@ return function (Menu $menu, string $what, array $more = []): ?array {
     if (! $function) { return null; }
     parse_str($query, $given);
     $entry = $function($menu, $name, $given);
-    return $entry ? $more + $entry + ['key' => $what] + (isset(Menu::keys()[$what]) ? ['keys' => Menu::keys()[$what]] : []) : null;
+    return $entry ? $more + ['key' => $what] + $entry + (isset(Menu::keys()[$what]) ? ['keys' => Menu::keys()[$what]] : []) : null;
 };

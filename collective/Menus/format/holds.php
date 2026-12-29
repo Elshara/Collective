@@ -15,7 +15,7 @@ return function (Menu $menu): array {
     return [
         $isShaped ? ['group' => $kind->name === 'person' ? t('Profiles') : $kind->called('Section'), 'holds' => $menu->holds("format/one/$kind->name")] : null,
         '-', $menu->entry('do:shape', ['title' => t('New format'), 'icon' => 'plus', 'says' => t('a few questions, and everybody can use it')]),
-        ['title' => $isShaped ? t('Other formats') : t('Formats'), 'icon' => 'shapes', 'branch' => 'format/others'],
+        $menu->entry('menu:format/others', $isShaped ? ['title' => t('Other formats')] : []),
         ...Kind::library() ? $menu->pages('format') : [],
         '-', $menu->entry('page:manage_look', ['title' => t('The look of the network')]),
     ];

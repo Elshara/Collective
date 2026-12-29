@@ -98,6 +98,7 @@ function everything(): array {
         foreach (['about_idea', 'with'] as $name) { if (isset($record['values'][$name])) { $record['values'][$name] = $names[$record['values'][$name]] ?? '?'; } }
         foreach (['helpers'] as $name) { if (is_array($record['values'][$name] ?? null)) { $record['values'][$name] = array_map(static fn ($id) => $names[$id] ?? '?', $record['values'][$name]); } }
         if (str_starts_with((string) ($record['values']['opens'] ?? ''), 'idea:')) { $record['values']['opens'] = 'idea:' . ($names[(int) substr($record['values']['opens'], 5)] ?? '?'); }
+        foreach ((array) ($record['values']['entries'] ?? []) as $n => $entry) { $record['values']['entries'][$n]['what'] = preg_replace_callback('~^(idea:|deed:n|menu:own/menu/)(\d+)~', static fn ($match) => $match[1] . ($names[(int) $match[2]] ?? '?'), $entry['what']); }
         if ($idea->kind === 'person') { unset($record['published']); }
         $record['links'] = [];
         foreach (Db::all('SELECT relation, target, value, number, created FROM {link} WHERE source = ? AND relation <> \'reports\' AND relation <> \'reads\' ORDER BY relation, target', [$id]) as $link) { $record['links'][] = preg_replace_callback('/^n(\d+)$/', static fn ($match) => 'pressed ' . ($names[(int) $match[1]] ?? '?'), $link['relation']) . ' ' . ($names[$link['target']] ?? '?') . " $link[value] " . ($link['number'] === null ? '' : $link['number'] + 0); }
@@ -123,7 +124,8 @@ $owner = empty_network([], true); // a blank slate: what the other network has c
 $import = brought($owner, $file, ['roles' => true, 'letters' => false]);
 $after = everything();
 $pages = ['page About us', 'page How we treat each other', 'page Privacy'];
-same('Everything is there', array_keys(array_diff_key($after, array_flip($pages))), array_keys($before));
+same('Nothing is missing', array_keys(array_diff_key($before, $after)), []);
+same('Nothing else is there', array_keys(array_diff_key($after, $before, array_flip($pages))), []);
 foreach (array_intersect_key($before, $after) as $name => $record) {
     foreach ($record as $fact => $value) { same("$name: $fact", $after[$name][$fact] ?? null, $value); }
     same("$name: nothing else", array_values(array_diff(array_keys($after[$name] ?? []), array_keys($record))), []);
@@ -132,9 +134,8 @@ same('The settings are the same', Export::settings(), $settings);
 same('Nothing is told as a problem', (array) $import->remarks, []);
 foreach ($addresses as $name => $address) {
     $path = substr($address, strlen('https://network.example'));
-    $page = Page::find($path);
-    $found = $page?->idea ?? null;
-    same("The old address of “{$name}” still leads there", $found?->headline(), (in_array($name, ['line', 'way', 'keep', 'one'], true) ? $made['welcome'] : ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name]))->headline());
+    $found = Page::find($path)?->idea ?? Idea::formerly($path); // see Page/serve.php
+    same("The old address of “{$name}” still leads there", $found?->headline(), (in_array($name, ['line', 'way', 'keep', 'one', 'beside'], true) ? $made['welcome'] : ($made[$name]->parent ? $made[$made[$name]->root === $made['post']->id ? 'post' : 'question'] : $made[$name]))->headline());
 }
 
 // 2. Once more: nothing is there twice
@@ -152,6 +153,7 @@ Db::exec('DELETE FROM {idea}'); Db::exec('DELETE FROM {account}');
 Idea::forget();
 world();
 $mine = array_filter(everything(), static fn ($record) => ($record['person'] ?? '') === 'person Ada Lovewell');
+$tools = array_column(array_filter($mine, static fn ($record) => Kinds::get($record['kind'])->isTool), 'title'); // buttons and toolbars work in a network of this kind only
 still_online();
 foreach (['archive', 'json', ...array_keys($holds)] as $format) { $files[$format] = taken(ada(), ['what' => 'mine'], $format); }
 foreach ($files as $format => $file) {
@@ -178,7 +180,7 @@ foreach ($files as $format => $file) {
     }
     same("$format: as many ideas as it can hold", count($there), $holds[$format]);
     if ($holds[$format] < 16) { continue; }
-    same("$format: nothing is lost but what it cannot hold", array_values(array_diff($should, $is)), $format === 'wordpress' ? ['Rose growers'] : []);
+    same("$format: nothing is lost but what it cannot hold", array_values(array_diff($should, $is)), [...array_values(array_intersect($should, $tools)), ...$format === 'wordpress' ? ['Rose growers'] : []]);
     // Dates, places, answers and pictures come back as what they were, where the format has room for them
     if (in_array($format, ['wordpress', 'atom', 'rss'], true)) { continue; }
     $event = Find::kind('event', ['states' => ['public', 'draft']], $ada)->ideas(1); $event = reset($event);

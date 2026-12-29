@@ -12,5 +12,5 @@ namespace Collective;
  */
 return function (Menu $menu): ?array {
     $idea = $menu->part ?? $menu->idea;
-    return $idea && $menu->person->may('look_back', $idea) ? $menu->entry("at:/history?idea=$idea->id", ['title' => t('What has happened to it'), 'icon' => 'history']) : null;
+    return $idea && $menu->person->may('look_back', $idea) ? $menu->entry('at:/history?idea={idea}', ['title' => t('What has happened to it'), 'icon' => 'history']) : null;
 };

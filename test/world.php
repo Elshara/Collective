@@ -62,7 +62,7 @@ function world(): array {
     $invited = make('post', ['title' => 'Only for Ben', 'audience' => 'people'], $ada);
     $draft = make('article', ['title' => 'Not finished', 'state' => 'draft'], $ada);
     $hidden = make('post', ['title' => 'Hidden by Cora', 'state' => 'hidden', 'why' => 'Advertising'], $ben);
-    $page = make('page', ['name' => 'rules', 'title' => 'Our rules', 'text' => '<p>Be kind.</p>', 'foot' => true], $olivia);
+    $page = make('page', ['name' => 'rules', 'title' => 'Our rules', 'text' => '<p>Be kind.</p>'], $olivia);
     // A page that is made of parts: a list, something that exists, and a text, in an order that is not the one of their making
     $welcome = make('page', ['title' => 'Welcome', 'text' => ''], $olivia);
     $line = make('text', ['text' => '<p>Bring <b>cake</b>.</p>', 'place' => $welcome->id, 'audience' => ''], $olivia);
@@ -75,12 +75,18 @@ function world(): array {
     $one = make('action', ['title' => 'Look at the pond', 'text' => '', 'does' => 'open', 'opens' => 'one', 'with' => $project->id, 'style' => 'main', 'place' => $welcome->id, 'audience' => ''], $olivia);
     $cooked = make('action', ['title' => 'It is ready', 'text' => '', 'does' => 'set', 'sets' => 'stage', 'value' => 'ready', 'lends' => true, 'kinds' => ['recipe']], $olivia);
     $tried = make('action', ['title' => 'I have tried it', 'text' => '', 'does' => 'keep', 'after' => 'Tried', 'kinds' => ['recipe', 'person']], $olivia);
+    // Toolbars: links at the end of every page, a row on every page, one on a page, and what Ada has put together for herself: a menu with a toolbar inside of it
+    $foot = make('toolbar', ['text' => '', 'title' => 'About us', 'stands' => 'foot', 'entries' => [['what' => "idea:$page->id"], ['what' => 'kind:person', 'title' => 'Who is here']]], $olivia);
+    $row = make('toolbar', ['text' => '', 'title' => 'Garden tools', 'stands' => 'top', 'entries' => [['what' => 'menu:file/new'], ['what' => 'page:search', 'title' => 'Look for seeds', 'keys' => 'Alt+Shift+S'], ['what' => '-'], ['what' => 'deed:like'], ['what' => 'deed:edit']]], $olivia);
+    $beside = make('toolbar', ['text' => '', 'title' => 'What you can do here', 'place' => $welcome->id, 'style' => 'pictures', 'audience' => '', 'entries' => [['what' => 'add:post', 'title' => 'Write to us'], ['what' => 'page:discover', 'title' => 'Look around']]], $olivia);
+    $inner = make('toolbar', ['text' => '', 'title' => 'Often used', 'stands' => 'inside', 'entries' => [['what' => 'do:shape_me?step=tone'], ['what' => 'page:me?tab=saved', 'keys' => 'G']]], $ada);
+    $menu = make('toolbar', ['text' => '', 'title' => 'My garden', 'stands' => 'menu', 'entries' => [['what' => "idea:$inner->id"], ['what' => 'kind:recipe'], ['what' => 'deed:pin'], ['what' => "deed:n$cooked->id"]]], $ada);
     foreach ([[$ada, 'follows', $ben], [$ben, 'follows', $ada], [$ben, 'follows', $space], [$ben, 'likes', $post, '❤️'], [$cora, 'likes', $post, '👍'], [$cora, 'likes', $comment, '😀'], [$ben, 'saves', $article], [$ada, 'voted', $poll, '1,3'], [$cora, 'voted', $poll, '1'], [$ben, 'attends', $event, 'yes', 2], [$cora, 'attends', $event, 'maybe'],
         [$cora, 'rates', $recipe, '', 4], [$ada, 'blocks', $cora], [$ben, 'reports', $post, 'spam'], [$invited, 'invites', $ben], [$shared, 'shares', $article], [$ben, 'finished', $lesson], [$ben, "n$tried->id", $recipe]] as [$source, $relation, $target, $value, $number]) { Link::add($source->id, $relation, $target->id, (string) $value, $number); }
     Idea::keep($question, 'solution', $solution->id);
     Idea::keep($solution, 'accepted', true);
     foreach ([$article, $post] as $idea) { $idea->text = Markup::clean($idea->text); $idea->save(); }
-    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'project', 'done', 'step', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page', 'welcome', 'line', 'list', 'way', 'keep', 'one', 'cooked', 'tried');
+    $all = compact('space', 'album', 'article', 'post', 'comment', 'answer', 'video', 'event', 'poll', 'question', 'solution', 'note', 'under', 'collection', 'course', 'lesson', 'project', 'done', 'step', 'product', 'recipe', 'sentence', 'own', 'filled', 'shared', 'secret', 'invited', 'draft', 'hidden', 'page', 'welcome', 'line', 'list', 'way', 'keep', 'one', 'cooked', 'tried', 'foot', 'row', 'beside', 'inner', 'menu');
     foreach ([...$photos, ...array_values($all), $ada, $ben, $cora] as $idea) { $idea->recount(); }
     return $all;
 }

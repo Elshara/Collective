@@ -2,12 +2,11 @@
 namespace Collective;
 
 /**
- * Returns the menus that somebody has in the bar, the same on every page: name => what it is called, and the letter that opens it together with Alt. That is the
- * first letter of its title that no menu before it has.
+ * Returns the menus of the program that somebody has, the same on every page: name => what it is called. What stands at the top, and which letter opens it, says
+ * ways().
  *
  *     Person::current(olivia());
- *     $titles = Menu::at('/')->titles();
- *     [$titles['file']['letter'], $titles['format']['title'], $titles['format']['letter'], count(array_unique(array_column($titles, 'letter'))) === count($titles)]  →  ['f', 'Format', 'o', true]
+ *     Menu::at('/')->titles()['format']  →  'Format'
  *     Person::current(ada());
  *     array_keys(Menu::at('/')->titles())  →  ['file', 'edit', 'view', 'actions', 'people', 'settings', 'help']
  *     Person::current(Person::guest());
@@ -19,12 +18,7 @@ return function (Menu $menu, bool $isAll = false): array {
     $person = $menu->person;
     $words = array_filter(Menus::all(), static fn ($word) => ($isAll || ! $word->isInner) && in_array($person->id ? 'member' : 'visitor', (array) $word->who, true) && (! $word->may || $person->may((string) $word->may)));
     uasort($words, static fn ($a, $b) => $a->order <=> $b->order);
-    $titles = [];
-    foreach ($words as $name => $word) {
-        $title = t((string) $word->title);
-        preg_match_all('/\p{L}/u', mb_strtolower($title), $letters);
-        $titles[$name] = ['title' => $title, 'letter' => (string) current(array_diff($letters[0], array_column($titles, 'letter')))];
-    }
+    $titles = array_map(static fn ($word) => t((string) $word->title), $words);
     // Visitors see a menu only if it holds something; for everybody else, the menus are the same everywhere
     return $isAll || $person->id ? $titles : array_filter($titles, static fn ($name) => $words[$name]->can('isThere') ? $words[$name]->isThere($menu) : (bool) $menu->holds($name), ARRAY_FILTER_USE_KEY);
 };

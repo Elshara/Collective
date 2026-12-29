@@ -48,6 +48,9 @@ There are two editions in this repository:
   that can be done, for whatever is open, each value with how it is now. All of it can be worked by keyboard, with the
   mouse or a finger, and by ear; a field finds every function by its words; and what is asked comes in a window that
   keeps your place. A page itself holds what somebody has put there, and nothing else
+* **Toolbars and menus of your own:** any function, page, list, button or whole menu, in the order that you like: in a row
+  below the menu, as a menu of its own, on one page or at the end of every page, for yourself or for everybody, with keys
+  that you choose. The menu at the top can be put together in the same way
 * **A draft until you have said who can see it:** that is the last question for everything you make, and nothing is chosen
   beforehand. Visitors and search engines find what has been opened for them, piece by piece, and nothing else
 * **Pages built from parts:** write something, and it stands on the page that is open: a text, a list that keeps itself
@@ -70,8 +73,6 @@ There are two editions in this repository:
 
 ### Now
 
-* Toolbars and menus of one's own: any function, in any order, at the top, below or on one page, for everybody or for
-  oneself
 * An example for every purpose, from a forum to a whole network like those of 2008: the same questions, each with an
   answer suggested
 * More parts for a page: questions, columns and groups, a search field, messages and notices; and home pages of one's own

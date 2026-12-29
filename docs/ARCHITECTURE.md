@@ -356,7 +356,24 @@ somebody may not do gives no entry, so a menu never has to ask for permissions. 
 each value of an action that `keeps`, with how it is now: a value with few answers unfolds, any other is asked alone
 (`&_alone=1`, "Keep it" and "Cancel"). A new page says in which menu it stands with the fact `menu`, a new action with
 its `group`; `test/words/Menu/reach.php` fails when something can be found nowhere, when an entry leads to a closed
-door, or when two entries of a list have the same title.
+door, or when two entries of a list have the same title. How a menu and each of its branches is called stands once, in
+its fact `doors`.
+
+**Every entry has a short name**, so that it can stand somewhere else as well: `Menu/key.php` gives it (empty for what
+makes no sense elsewhere), `Menu/entry.php` makes the entry again from it, for whoever looks and whatever is open, and
+`Menu/means.php` says what it means when nothing fitting is open. Without a number it means "whatever is open":
+`deed:pin`, `insert:text`, `at:/history?idea={idea}`, `at:/export?of={list}`; with one, always the same:
+`deed:edit?about=12`. An answer in it does it at once: `do:shape_me?tone=dark` (`Action/oneAnswer.php`). `menu:file/new`
+is a whole menu. What somebody types is understood by `Menu/written.php`; that is the field type `entry`.
+
+**A toolbar** is an idea of the kind `toolbar` with such names in its rows (`entries`): `top` (a row below the menu),
+`menu` (one more menu), `page`, `foot`, `inside` (a menu within others) or `bar` (it takes the place of the menu at the
+top, and one button still leads to everything). `Toolbar::at()` says which stand on a page for somebody,
+`Toolbar::entries()` what is in one of them for that person: what they may not do is not there, and a toolbar without
+entries is not shown. Whoever may not `shape_network` makes them for themselves alone (`derive` looks after that as
+well). The menu `own` has what belongs to them: `/menu/own/put` lists where one function can be put, `/menu/own/keys`
+all keys. In the browser, `Scripts/toolbar.js` makes each of them one stop for Tab, and `Scripts/Menu/rows.js` leads
+there with Alt+F10. `Scripts/Menu/renew.js` exchanges what has changed after an action, by the signs in `data-is`.
 
 The same entries are shown in four ways: `pull()` is a list to pull down (`role="menu"`), `tree()` unfolds on a page and
 on small screens, `flat()` has them all for `find()`, which finds a function by its words, and `bar()` is the row of

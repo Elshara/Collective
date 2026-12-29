@@ -32,7 +32,7 @@ return function (Word $action, ?Idea $idea = null, array $given = [], array $onl
         $is = $isThere ? Wizard::text($field, $value) : ($field->without ? t((string) $field->without) : '');
         // “What is on your mind?” is a good question, and no good name for what has been answered
         $title = $name === 'text' && str_ends_with((string) $field->title, '?') ? t('Text') : t((string) ($field->title ?? $name));
-        $entry = ['title' => $title, 'icon' => (string) ($field->icon ?: $type->icon), 'says' => t((string) $field->help), 'also' => t((string) $field->ask), 'isRare' => $field->folds() !== ''];
+        $entry = ['key' => ($idea ? 'deed' : 'do') . ":$action->name?" . http_build_query(array_diff_key($given, ['of' => 0]) + ['step' => $name], '', '&', PHP_QUERY_RFC3986), 'title' => $title, 'icon' => (string) ($field->icon ?: $type->icon), 'says' => t((string) $field->help), 'also' => t((string) $field->ask), 'isRare' => $field->folds() !== ''];
         // Who can see something needs its explanation: that is asked, and not chosen in passing
         $isShort = ! $field->grows && ! $field->many && ! ($field->explains && $field->question !== 'how');
         if ($type->is('yes') && $isShort) { $entries[$name] = $entry + ['isOn' => (bool) $value] + $sends($value ? '' : '1'); continue; }

@@ -35,8 +35,8 @@ return function (Import $import, array $record): void {
     foreach (Field::asked($idea->kind) as $name => $field) {
         $value = $record['values'][$name] ?? null;
         if ($value === null) { continue; }
-        // "idea:12", as a button names what it opens: here it has another number, or it has not come along
-        if ($field->points && is_string($value) && preg_match('/^idea:(\d+)$/D', $value, $is)) { Idea::keep($idea, $name, ($found = $find($is[1])) ? "idea:$found" : null); }
+        // "idea:12", as a button or a toolbar names it: here it has another number, or it has not come along
+        if ($field->points && ($here = $import->pointing($field, $value, true)) !== $import->pointing($field, $value)) { Idea::keep($idea, $name, $here ?: null); }
         if (! $field->type()->is('idea')) { continue; }
         $found = $import->meant($field, $value);
         if (count($found) <= count(array_filter((array) $idea->$name))) { continue; }

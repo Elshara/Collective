@@ -33,7 +33,7 @@ foreach ([[olivia(), $places], [ada(), ['/photos', $places['space'], $places['pe
             foreach (array_count_values(array_map(Menu::says(...), $list)) as $title => $count) { if ($count > 1) { $twice["$way › $title"] = $count; } }
             foreach ($list as $one) { if (isset($one['holds']) || isset($one['branch']) && $deep < 1) { $look($one['holds'] ?? $menu->holds($one['branch']), "$way › $one[title]", $deep + 1); } }
         };
-        foreach ($menu->titles(true) as $name => $title) { $look($menu->holds($name), $title['title']); }
+        foreach ($menu->titles(true) as $name => $title) { $look($menu->holds($name), $title); }
     }
 }
 $twice  →  []

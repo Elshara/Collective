@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Messages', 'icon' => 'mail', 'door' => 3, 'who' => ['member'], 'show' => static function (Page $page): ?Html {
+return ['title' => 'Messages', 'icon' => 'mail', 'door' => 3, 'counts' => static fn (Person $person): array => [Chat::unread($person), 'one new message', '{n} new messages'], 'who' => ['member'], 'show' => static function (Page $page): ?Html {
     $person = Person::current();
     $page->isIndexed = false;
     [$first, $second] = $page->rest + ['', ''];

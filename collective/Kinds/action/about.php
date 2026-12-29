@@ -1,6 +1,6 @@
 <?php
 /** What it does stands in Button/. It has no page of its own: it stands on a page, or on every idea of some formats. */
-return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens something, adds something, or remembers who has pressed it', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'group' => 'building', 'inner' => true, 'isPiece' => true, 'schema' => '', 'talk' => false, 'reacts' => false, 'sharing' => false, 'saving' => false,
+return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens something, adds something, or remembers who has pressed it', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'ready' => 'Put it there', 'group' => 'building', 'isTool' => true, 'inner' => true, 'isPiece' => true, 'schema' => '', 'talk' => false, 'reacts' => false, 'sharing' => false, 'saving' => false,
     'who' => ['publish' => ['administrator', 'host']],
     'fields' => [
         'title' => ['title' => 'Words on the button', 'ask' => 'What does the button say?', 'help' => 'For example “Add a recipe”, “Our rules” or “I have tried it”', 'required' => true, 'most' => 80, 'order' => 1],

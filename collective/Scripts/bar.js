@@ -6,6 +6,9 @@ import reach from './Menu/reach.js';
 import where from './Menu/where.js';
 
 export default function bar(box) {
+  // It can be replaced by a new one, when somebody has changed what stands in it: then what it has set up beyond itself is over
+  const over = new AbortController();
+  box.addEventListener('leaves', () => over.abort());
   // Whatever is jumped to stands below the menu
   const measure = () => document.documentElement.style.setProperty('--bar', `${Math.round(box.getBoundingClientRect().height)}px`);
   if (window.ResizeObserver) new ResizeObserver(measure).observe(box); else measure();
@@ -13,9 +16,11 @@ export default function bar(box) {
   if (!row || !HTMLElement.prototype.showPopover) return;
   const titles = [...row.querySelectorAll('.menu-way')];
   row.setAttribute('role', 'menubar');
+  // What somebody has put there themselves can also do something at once, instead of holding something
+  const holds = title => 'menu' in title.dataset;
   for (const [n, title] of titles.entries()) {
-    title.parentElement.setAttribute('role', 'none');
-    for (const [name, value] of Object.entries({ role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': 'false', tabindex: n ? '-1' : '0' })) title.setAttribute(name, value);
+    for (let one = title.parentElement; one !== row; one = one.parentElement) one.setAttribute('role', 'none');
+    for (const [name, value] of Object.entries({ role: 'menuitem', ...(holds(title) && { 'aria-haspopup': 'menu', 'aria-expanded': 'false' }), tabindex: n ? '-1' : '0' })) title.setAttribute(name, value);
   }
   let now = null; // the menu that is open
   let back = null; // leads to where somebody has come from
@@ -32,6 +37,7 @@ export default function bar(box) {
     if (now?.title === title) { now.enter(how); return; }
     now?.close('aside');
     go(title);
+    if (!holds(title)) { if (how.isTaken) title.click(); return; }
     title.setAttribute('aria-busy', 'true');
     const list = (await lists())?.get(title.dataset.menu);
     title.removeAttribute('aria-busy');
@@ -52,16 +58,16 @@ export default function bar(box) {
     const lettered = titles.find(one => one.dataset.letter === key.toLowerCase());
     if (key === 'Tab') { now?.close('on'); back = null; return; }
     if (to) { if (now) open(to, { hasFocus: false }); else go(to); }
-    else if (key === 'ArrowDown' || key === 'Enter' || key === ' ') open(title);
+    else if (key === 'ArrowDown' || key === 'Enter' || key === ' ') open(title, { isTaken: key !== 'ArrowDown' });
     else if (key === 'ArrowUp') open(title, { isLast: true });
     else if (key === 'Escape') { if (now) now.close('back'); else leave(); }
-    else if (lettered) open(lettered);
+    else if (lettered) open(lettered, { isTaken: true });
     else return;
     event.preventDefault();
   });
   row.addEventListener('click', event => {
     const title = event.target.closest('.menu-way');
-    if (!title || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!title || !holds(title) || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (now?.title === title) { now.close('aside'); leave(); } else open(title);
   });
@@ -71,6 +77,7 @@ export default function bar(box) {
     if (event.pointerType === 'mouse' && now && title && title !== now.title) open(title, { hasFocus: false });
   });
   for (const name of ['pointerover', 'pointerdown', 'focusin']) box.addEventListener(name, () => { if (row.offsetParent) lists(); });
-  addEventListener('keydown', event => { if (event.key === 'Alt' && row.offsetParent && !document.querySelector('dialog:modal')) lists(); });
-  reach({ enter, leave: () => (now ? (now.close('aside'), leave()) : leave()), open: letter => { const title = titles.find(one => one.dataset.letter === letter); if (title && row.offsetParent) open(title); return !!title && !!row.offsetParent; }, isInside: () => box.contains(document.activeElement) });
+  addEventListener('keydown', event => { if (event.key === 'Alt' && row.offsetParent && !document.querySelector('dialog:modal')) lists(); }, { signal: over.signal });
+  const nav = row.closest('nav');
+  reach({ signal: over.signal, enter, leave: () => (now ? (now.close('aside'), leave()) : leave()), open: letter => { const title = titles.find(one => one.dataset.letter === letter); if (title && row.offsetParent) open(title, { isTaken: true }); return !!title && !!row.offsetParent; }, isInside: () => nav.contains(document.activeElement) });
 }

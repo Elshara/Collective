@@ -3,7 +3,7 @@
 //     const back = where(); …; back();
 import again from './again.js';
 
-const isMenu = one => !!one.closest?.('.menu-bar, .pull');
+const isMenu = one => !!one.closest?.('.menu-bar, .pull, [role=toolbar][data-toolbar]');
 let last = null;
 document.addEventListener('focusin', event => { if (!isMenu(event.target)) last = event.target; });
 

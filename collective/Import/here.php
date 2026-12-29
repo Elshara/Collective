@@ -15,6 +15,8 @@ namespace Collective;
  *     $post->was = [Import::was('https://network.example/posts/3')]; $post->save();
  *     $import->here(['url' => $post->url(true), 'kind' => 'post', 'title' => 'Red roses', 'published' => 86400])  →  null
  *     $import->here(['url' => $post->url(true), 'kind' => 'post', 'title' => 'Roses', 'published' => 86400])->id === $post->id  →  true
+ *     $part = make('post', ['title' => '', 'published' => 86400, 'was' => ['json network.example 7']], ada());
+ *     $import->here(['url' => $part->url(true), 'kind' => 'post', 'title' => 'Tulips', 'published' => 86400])  →  null
  */
 return function (Import $import, array $record): ?Idea {
     $url = (string) ($record['url'] ?? '');
@@ -27,7 +29,9 @@ return function (Import $import, array $record): ?Idea {
     $isText = ($record['text'] ?? '') === $idea->text;
     $isTime = $idea->published && abs((int) ($record['published'] ?? 0) - $idea->published) < 61;
     $host = Import::was($origin) . '/';
-    $hasMoved = (bool) array_filter((array) $idea->was, static fn ($address) => str_starts_with((string) $address, $host));
+    // What has come from a network at the same address says so: by its address there, or, for a part of a page, by its number
+    $number = '~^\w+ ' . preg_quote(rtrim($host, '/'), '~') . ' ~';
+    $hasMoved = (bool) array_filter((array) $idea->was, static fn ($address) => str_starts_with((string) $address, $host) || preg_match($number, (string) $address));
     $isSame = $hasMoved ? $isTitle && ($idea->title !== '' ? $isText || $isTime : $isText && $isTime && $idea->text !== '') : $isTime || $isTitle && $idea->title !== '' || $isText && $idea->text !== '';
     return $isSame ? $idea : null;
 };

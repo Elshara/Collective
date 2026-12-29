@@ -15,7 +15,7 @@ namespace Collective;
  *
  *     [in_array('person', Kind::holds(Kinds::get('collection')), true), in_array('person', Kind::holds(Kinds::get('collection'), true), true), in_array('comment', Kind::holds(Kinds::get('collection'), true), true)]  →  [false, true, true]
  *     in_array('person', Kind::holds(Kinds::get('album'), true), true)  →  false
- *     [Kind::holds(Kinds::get('page')), in_array('person', Kind::holds(Kinds::get('page'), true), true)]  →  [['text', 'view', 'action'], true]
+ *     [Kind::holds(Kinds::get('page')), in_array('person', Kind::holds(Kinds::get('page'), true), true)]  →  [['text', 'view', 'action', 'toolbar'], true]
  *     Setting::set('kinds', ['folder' => false]);
  *     Kind::holds(Kinds::get('post'))  →  ['album', 'project', 'collection']
  */

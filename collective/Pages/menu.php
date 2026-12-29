@@ -15,16 +15,16 @@ return ['title' => 'Menu', 'about' => 'Everything that can be done here, and a f
         if (! $menu->person->id) { throw new Problem(t('Please sign in first.'), '', 401); }
         if (! $idea || ! $menu->person->sees($idea)) { throw new Problem(t('It does not exist any more.'), '', 404); }
         $menu = $menu->with($idea);
-        $menu->in = (int) $text('in');
     }
+    [$menu->in, $menu->what] = [(int) $text('in'), $text('what')];
     $branch = implode('/', $page->rest);
     $title = $branch === '' ? '' : $menu->called($branch);
     if ($branch !== '' && $title === '') { throw new Problem(t('This page does not exist.'), '', 404); }
     // For the bar: what is pulled down from it, all at once; and what is fetched when somebody opens it
-    if ($text('as') === 'bar') { return Html::join(array_map(static fn ($name, $one) => Html::div(['data-menu' => $name], $menu->pull($menu->holds($name), $one['title'])), array_keys($titles = $menu->titles()), $titles)); }
+    if ($text('as') === 'bar') { return Html::join(array_map(static fn ($way) => Html::div(['data-menu' => $way['branch'] ?? $menu->key($way)], $menu->pull(isset($way['branch']) ? $menu->holds($way['branch']) : $way['holds'], $way['title'])), array_filter($menu->ways(), static fn ($way) => isset($way['branch']) || isset($way['holds'])))); }
     if ($text('as') === 'pull') { return $menu->pull($branch === '' ? $menu->all() : $menu->holds($branch), $title ?: t('Menu')); }
     $page->title = $title !== '' ? $title : t('What are you looking for?');
-    if ($branch !== '') { $page->about = isset($menu->titles(true)[$branch]) ? t((string) Menus::get($branch)->about) : ''; }
+    if ($branch !== '') { $page->about = $menu->door($branch)[2] ?? ''; }
     $head = $page->frame === 'bare' ? Html::h2($page->title) : null;
     if ($branch !== '') {
         $entries = $menu->holds($branch);

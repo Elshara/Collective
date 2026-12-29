@@ -24,7 +24,8 @@ export default function chips(input, { from, known, write, isMany = true, isFree
     if (!chosen.some(other => String(other.id).toLowerCase() === String(one.id).toLowerCase())) chosen.push(one);
     words.value = '';
     show();
-    if (isMany) words.focus();
+    // Where only one can be chosen, the field is gone now: the keyboard stays at what has been chosen
+    if (isMany) words.focus(); else list.querySelector('button')?.focus();
   };
   const take = () => { if (isFree) for (const text of words.value.split(/[,;\n]/)) { const title = text.trim().replace(/^#/, ''); if (title) add({ id: title, title }); } };
   suggest(words, { from: async text => (await from(text)).filter(one => !chosen.some(other => other.id === one.id)), pick: add, isFirstChosen: !isFree });
@@ -37,8 +38,15 @@ export default function chips(input, { from, known, write, isMany = true, isFree
   // Whoever goes on without "Enter" means what stands there: a new tag, or a name that the server looks up
   input.form?.addEventListener('submit', () => { if (isFree) take(); else if (words.value.trim()) input.value = [input.value, words.value.trim()].filter(Boolean).join(', '); }, true);
   input.form?.addEventListener('reset', () => { chosen.splice(0, chosen.length, ...known); show(); });
+  // Somebody may be in the field already, because the question has just come
+  const isInside = document.activeElement === input;
   input.type = 'hidden';
   input.removeAttribute('id');
   input.after(box);
   show();
+  if (!isInside) return;
+  // What has been answered already is not taken away by the first key: then the question itself is read
+  const title = words.hidden ? input.closest('.wizard')?.querySelector('.ask-title') : null;
+  if (title) title.tabIndex = -1;
+  (title ?? words).focus({ preventScroll: true });
 }

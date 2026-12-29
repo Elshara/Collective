@@ -32,7 +32,7 @@ return function (Page $page, string $path, array $query): array|string {
         $shown = Page::find($shown->of->path, $query);
     }
     if ($shown?->idea?->id && ! $shown->rest && ! $query && $shown->word->inner && ! $shown->idea instanceof Space && ! $shown->idea instanceof Person) { $found = $shown->idea; }
-    if (! $found && (! $shown || $shown->word->name === 'any')) { throw new Problem(t('This page does not exist.'), '', 404); }
+    if (! $found && (! $shown || $shown->word->name === 'any')) { throw Page::missing(Person::current()); }
     $command = new Command;
     $command->form = $form === '' ? Api::form() : $form;
     if ($found) {
