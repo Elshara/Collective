@@ -2,6 +2,20 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 29 December 2026: the original of 2008, on a stage of its own
+
+* **The original of 2008 can be seen live.** Give it an address of its own, such as a subdomain, put the file
+  `install.php` there, and open it with `?edition=2008` at its end. It gets the program by itself and asks four
+  questions. Then come its own steps as they were: what it is about, its features, its look, and the launch. The guide
+  for hosts says where to click.
+* **It runs in full.** The main page with boxes in columns, each with "Edit", the thirty themes, photos, videos, music,
+  the forum, events, groups, blogs, notes and "Manage" work on the servers, browsers and phones of today.
+* **It gets new versions by itself.** About once an hour it looks whether something has been repaired.
+* **A new video plays at once.** Some servers did not send it in the first second after it had been uploaded.
+* **Two websites can share a folder on a host.** Many hosts put the folder of a subdomain inside of the folder of the
+  main domain. The rules of a network now leave such a folder alone, and whoever opens it through the outer address is
+  led to its own one.
+
 ## 29 December 2026: one tree of menus, and a page before the first question
 
 * **Every function has one place, and only one.** The menus are one tree now: File, Local, View, Build, People, Settings

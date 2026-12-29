@@ -16,6 +16,7 @@ return function (array $fields): string {
     }
     $lines[] = $say('url', t('Address of the website'));
     $lines[] = $say('cron', t('This server wakes the network every five minutes'));
+    $lines[] = '  ' . str_pad('--edition=2008', 15) . t('Sets up the original of 2008 instead of the new edition.');
     $lines[] = '';
     $lines[] = t('Each can also be a variable of the environment, such as COLLECTIVE_NAME. A database is recognised in DATABASE_URL.');
     $lines[] = '';

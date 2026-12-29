@@ -16,7 +16,8 @@ return function (array $sent, string $address, ?\Closure $tell = null): array {
     $places = Install::places();
     if (! $places) { return ['' => Databases::get('mysql')->works()]; }
 
-    [$values, $problems] = Form::read(Install::fields($places), $sent);
+    $isOriginal = Install::isOriginal();
+    [$values, $problems] = Form::read(Install::fields($places, false, $isOriginal), $sent);
     if (! isset($problems['password'])) { try { Account::check((string) $values['password'], (string) $values['email']); } catch (Problem $problem) { $problems['password'] = $problem->getMessage(); } }
     if ($problems) { return $problems; }
 
@@ -38,7 +39,7 @@ return function (array $sent, string $address, ?\Closure $tell = null): array {
     foreach (['app.id' => 'n' . bin2hex(random_bytes(6)), 'app.created' => time(), 'code.version' => COLLECTIVE_VERSION . '/' . Schema::VERSION] as $name => $value) { \Collective_Settings::set($name, $value); }
 
     $tell(t('Making your account and the first pages'));
-    try { Network::found($values); }
+    try { $isOriginal ? Install::original($values) : Network::found($values); }
     catch (Problem $problem) { return [['title' => 'owner'][$problem->field] ?? $problem->field => $problem->getMessage()]; }
     Config::save(['installed' => true, 'started' => false]);
     if (is_file(Install::codePath())) { unlink(Install::codePath()); }
@@ -47,7 +48,7 @@ return function (array $sent, string $address, ?\Closure $tell = null): array {
     $tell(t('Finding out what this host can do'));
     try {
         if (PHP_SAPI !== 'cli') { \Collective_Jobs::testLoopback(); }
-        Checkup::watch();
+        if (! $isOriginal) { Checkup::watch(); }
     } catch (\Throwable $e) { Errors::log($e); }
     Db::unlock('install');
     return [];

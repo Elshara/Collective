@@ -29,7 +29,8 @@ echo XG_App::cssSectionMarker(); ?>
         if ($this->displayLaunchBar) { $this->renderPartial('_launchbar', 'embed'); }
         if ($this->displayHeader) { ?>
             <div id="xg_masthead">
-                <p id="xg_sitename"><a id="application_name_header_link" href="/"><?= $this->logoImage ? '<img src="' . xnhtmlentities($this->logoImage) . '" alt="' . xnhtmlentities($this->app->name) . '">' : xnhtmlentities($this->app->name) ?></a></p>
+                <?php $tag = $this->isMainPage ? 'h1' : 'p'; // the first heading of the main page is the name of the network ?>
+                <<?= $tag ?> id="xg_sitename"><a id="application_name_header_link" href="/"><?= $this->logoImage ? '<img src="' . xnhtmlentities($this->logoImage) . '" alt="' . xnhtmlentities($this->app->name) . '">' : xnhtmlentities($this->app->name) ?></a></<?= $tag ?>>
                 <?php if ($this->tagline !== '') { ?><p id="xg_sitedesc"><?= xnhtmlentities($this->tagline) ?></p><?php } ?>
             </div>
             <?php if (! $this->hideNavigation) { ?>

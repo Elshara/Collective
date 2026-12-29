@@ -649,7 +649,7 @@ Sets up a network.
 * `code(): string` Returns the code from the file, which it makes if there is none.
 * `codePath(): string` Returns where the code is that shows that a website belongs to somebody: only who can open its files can read it.
 * `done(string $which = '', array $values = [], array $problems = []): string` Makes the page that install.php shows once there is a network: the way to it, and for its owner what can be put right from outside.
-* `fields(?array $places = null, bool $asksCode = false): array` Returns what is asked when a network is set up: four questions and a colour.
+* `fields(?array $places = null, bool $asksCode = false, ?bool $isOriginal = null): array` Returns what is asked when a network is set up: four questions and a colour.
 * `folder(): string` Makes the page that says that a network needs an address of its own, and how to get one at this host.
 * `form(array $values = [], array $problems = []): string` Makes the page with the questions, what this server can do, and a picture of the network that changes with the answers.
 * `frame(string $title, array $contents, ?string $name = null): string` Puts the frame around the pages of the installation: they look like the network that is being made, in the colours that have been chosen.
@@ -657,8 +657,10 @@ Sets up a network.
 * `guess(string $folder = NF_APP_BASE): string` Guesses the address of the website from the folder in which it is, or returns ''.
 * `help(array $fields): string` Explains the command in the terminal.
 * `isFree(?int $now = null): bool` Whether the network can be set up without a code: only soon after the files have been uploaded.
+* `isOriginal(?string $asked = null, string $root = NF_APP_BASE): bool` Returns whether the original of 2008 is set up instead of the new edition.
 * `isTheirs(mixed $code): bool` Whether somebody knows the code from the file, so that the website is theirs.
 * `mend(Word $repair, array $sent, string $address): array` Puts something right in a network that is there.
+* `original(array $values): void` Founds a network of 2008 in a database that has its tables already: its name, the account of its owner, its time zone.
 * `own(?array $folders = null): void` Hands what the installation has made over to the user as whom the web server runs, if it was started by the administrator of the server: otherwise the website could not write there.
 * `page(): void` Answers a request for install.php: shows the questions, sets up the network with the answers, and later puts right what its owner cannot put right from inside.
 * `places(?array $environment = null): array` Returns where the data can be kept on this host, the best place first: name => [title, about, kind, values].

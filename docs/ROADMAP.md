@@ -101,7 +101,8 @@ lists are not enough to build with. The word processors and editors that people 
   this. Made with the same questions (22).
 * **One place for all messages, one place to post from.** What comes in from other services stands beside what comes from
   here, and what is written here goes wherever one likes, whatever language those services speak (16, 23).
-* **The edition of 2008 can be seen live**, at an address of its own, by those who have missed it.
+* **The edition of 2008 can be seen live**, at an address of its own, by those who have missed it: `install.php`, opened
+  with `?edition=2008`.
 
 ## A blank page, and one editor (67)
 
@@ -797,7 +798,7 @@ again. These ideas are 🧭 as well; each is small, can be switched off, and is 
 | 🧭 | More databases to choose from, such as PostgreSQL. Each is one description in one place, with what it can do and what it cannot |
 | ✅ | Tasks in the background with a cron job, or without one while visitors use the site |
 | ✅ | Large files are uploaded in parts, whatever limit the host has set |
-| ✅ | A fresh installation gets the new edition. The one of 2008 can still be chosen |
+| ✅ | A fresh installation gets the new edition. The one of 2008 is set up with `install.php?edition=2008` |
 | 🧭 | **Each job in the language that does it best, on every host.** PHP is the base, because nearly every host runs it. In the browser it is JavaScript, and WebAssembly where a picture, a sound or a database is worked on. Heavy work on the server, such as videos, can go to helper programs written in Rust, Go, Python or anything else, wherever a host allows them. Each has a plain PHP way beside it, so that nothing depends on them |
 | 🧭 | Updates with one click: signed packages, backup before, way back afterwards |
 | 🧭 | **A main network that updates the others** (27): it passes signed versions, extensions, looks, templates and settings on to every connected network as soon as that one can be reached; each keeps a backup, checks itself afterwards and goes back if something fails; each owner decides whether all, some or none of it arrive by themselves |
@@ -1270,56 +1271,55 @@ each step with a reason, a place in the menu and an answer suggested; parts side
 menus: where, what, how; each function in one place and in a group; the menu of the thing at which one is as a branch of
 it, with functions and keys of one's own for some kinds of things or for all; what has been built stands there by what
 it does; a page before the first question, with the way back into the menu; one rule for where the menu of the browser
-comes instead (68)
+comes instead (68) · the edition of 2008 live at an address of its own, set up from the same one file (68)
 
 **1. An application with menus, toolbars and examples** (68)
 
-1. The edition of 2008 live at an address of its own, for those who have missed it
-2. Automations: "When ___ happens, and if ___, then ___", in "Build", made with the same questions, with who and when as
+1. Automations: "When ___ happens, and if ___, then ___", in "Build", made with the same questions, with who and when as
    the last ones; what they have done stands in the history and can be taken back; a button that does several things,
    one after the other, or tells somebody (22)
-3. Functions still standing as buttons on pages of the program (people, roles, spaces, formats, messages, notices,
+2. Functions still standing as buttons on pages of the program (people, roles, spaces, formats, messages, notices,
    import, export) move into the menu; the keys that somebody has chosen for themselves, shown as a toolbar
    (`Person::shortcuts`). Later: examples made by people, from what they have built
 
 **2. A blank page, and one editor** (67)
 
-4. More parts for a page: a question, columns and groups, a search field, the conversation, joining, notices and messages;
+3. More parts for a page: a question, columns and groups, a search field, the conversation, joining, notices and messages;
    and parts on profiles, spaces and formats (62)
-5. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
+4. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
    such as news, people or discovery; all of it can be taken along and brought in
-6. The menu of the editor, worked like the one at the top: Edit, Insert, Format, Table, Tools; insert before or after a
+5. The menu of the editor, worked like the one at the top: Edit, Insert, Format, Table, Tools; insert before or after a
    chosen part; text direction for each part
-7. A suggestion at every step, in a menu of its own: what others have answered, what fits
-8. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
-9. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
+6. A suggestion at every step, in a menu of its own: what others have answered, what fits
+7. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
+8. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
    feeds, webhooks and the fediverse first (16, 22, 23)
-10. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
+9. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
    "answered here" (59)
-11. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
+10. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
    days, like everything deleted, and stand in one's own copy until then
 
 **3. Everything is a template** (32, 62)
 
-12. Every existing feature is a part, and every page of the program is made of them
-13. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
-14. One picker for every way in and out (60)
-15. "How is this made?", and a guide for every template, one sentence at a time (33)
-16. What hangs on it: deleting something with contents, with a choice for each part (58)
-17. Names and texts that everybody can change, in every language (46)
+11. Every existing feature is a part, and every page of the program is made of them
+12. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
+13. One picker for every way in and out (60)
+14. "How is this made?", and a guide for every template, one sentence at a time (33)
+15. What hangs on it: deleting something with contents, with a choice for each part (58)
+16. Names and texts that everybody can change, in every language (46)
 
 **4. The older parts move in** (65)
 
-18. The base, first half: data base, settings, texts, requests
-19. The base, second half: files, pictures, mail, work in the background
-20. The edition of 2008: the list of what it could do, and what is missing
-21. What is missing, as templates; then the question whether its folders can go
+17. The base, first half: data base, settings, texts, requests
+18. The base, second half: files, pictures, mail, work in the background
+19. The edition of 2008: the list of what it could do, and what is missing
+20. What is missing, as templates; then the question whether its folders can go
 
 **5. It acts by itself, and with others**
 
-22. Webhooks: automations that begin with something elsewhere, or lead there (22)
-23. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-24. The queue that one can see (36); only what is used is there (64)
+21. Webhooks: automations that begin with something elsewhere, or lead there (22)
+22. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+23. The queue that one can see (36); only what is used is there (64)
 
 **6. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages

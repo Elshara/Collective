@@ -310,6 +310,13 @@ final class Collective_Jobs {
         foreach (array_merge(glob(Collective_Config::privatePath('tmp/*')) ?: array(), glob(Collective_Config::privatePath('locks/*')) ?: array()) as $file) {
             if (is_file($file) && @filemtime($file) < $now - 86400) { @unlink($file); }
         }
-        if (Collective_Settings::isClassic()) { XN_Event::fire('collective/maintenance', array($end)); }
+        if (Collective_Settings::isClassic()) { XN_Event::fire('collective/maintenance', array($end)); self::renew(); }
+    }
+
+    /** Gets the newest version for a network of 2008 that was set up with one file. The new edition does it with a job of its own. */
+    private static function renew(): void {
+        require_once NF_APP_BASE . '/collective/start.php';
+        if (Collective\Fetch::origin(NF_APP_BASE)[0] === '') { return; }
+        try { Collective\Version::update(); } catch (Throwable $e) { Collective_Errors::log($e); }
     }
 }

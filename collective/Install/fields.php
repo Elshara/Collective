@@ -11,7 +11,7 @@ namespace Collective;
  *     $places = Install::places([]); unset($places['file']);
  *     Install::fields($places)['database']->group  →  null
  */
-return function (?array $places = null, bool $asksCode = false): array {
+return function (?array $places = null, bool $asksCode = false, ?bool $isOriginal = null): array {
     $places ??= Install::places();
     $best = (string) array_key_first($places);
     // A host on which a file cannot hold the data: the database is asked at once
@@ -31,5 +31,7 @@ return function (?array $places = null, bool $asksCode = false): array {
         foreach ((array) $kind->fields as $name => $of) { $facts[$name] = $of + ['when' => [['data', 'is', $kind->name]], 'group' => $group, 'order' => 21 + count($facts) / 100]; }
     }
     if ($asksCode) { $facts['code'] = Install::proof('These files were uploaded a while ago.'); }
+    // Its look, its features and its language are steps of its own, once it is there
+    if ($isOriginal ?? Install::isOriginal()) { $facts = array_diff_key($facts, ['look' => 0, 'formats' => 0, 'language' => 0]); }
     return Field::list($facts);
 };

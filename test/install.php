@@ -218,6 +218,55 @@ part('one file', function () {
     is($match[1] ?? '', Collective_Fetch::SOURCE, 'both name the same place from which the program comes');
 });
 
+part('the original of 2008', function () {
+    // An archive as GitHub makes it, with everything that the original needs
+    $root = dirname(__DIR__);
+    $pack = sys_get_temp_dir() . '/collective-' . bin2hex(random_bytes(6)) . '.tar.gz';
+    $source = substr($pack, 0, -7);
+    register_shutdown_function(static function () use ($pack, $source) { exec('rm -rf ' . escapeshellarg($pack) . ' ' . escapeshellarg($source)); });
+    exec('mkdir -p ' . escapeshellarg("$source/Collective") . ' && cd ' . escapeshellarg($root) . ' && git ls-files -z --cached --others --exclude-standard -- . ":!test" | tar --create --null --files-from=- | tar --extract --directory=' . escapeshellarg("$source/Collective"));
+    $packs = static function () use ($pack, $source): void { exec('tar --create --gzip --file=' . escapeshellarg($pack) . ' --directory=' . escapeshellarg($source) . ' Collective'); };
+    $packs();
+    $place = (new Place(['COLLECTIVE_SOURCE' => $pack]))->onlyWith(['install.php']);
+    $place->serve(0, true);
+    $olivia = new Visitor('Olivia', $place->url);
+    $olivia->open('/install.php?edition=2008', 503)->sees('Set up the original of 2008');
+    $olivia->submit('install.php', [], null);
+    is([$olivia->status, count($olivia->find('//form//input[@required]')), is_file("$place->folder/lib/index.php"), is_dir("$place->folder/test")], [200, 4, true, false], 'one click gets the original as well, and four questions come up');
+    $place->stop();
+    $place->isSteady = true;
+    $place->serve();
+    is($olivia->open('/')->url, "$place->url/install.php", 'every address leads to the questions');
+    $olivia->sees('Set up the original of 2008')->sees('Set up the new edition instead');
+    $olivia->submit('install.php', ['email' => 'nobody'] + PERSON, 422)->sees('Set up the original of 2008')->sees('Please enter an e-mail address like ada@example.com');
+    $olivia->submit('install.php', PERSON);
+    is([$olivia->status, $place->config()['installed'] ?? false, str_starts_with($olivia->url, "$place->url/")], [200, true, true], 'four answers, and it is there');
+    $olivia->sees('About Your Network');
+    is([$olivia->open('/install.php?edition=2008')->status, str_contains($olivia->body, 'This network has been set up')], [200, true], 'nobody sets it up a second time');
+
+    // Its members use it, from the first step to the last
+    $place->run(['-r', 'define("NF_APP_BASE", ' . var_export($place->folder, true) . '); require NF_APP_BASE . "/runtime/bootstrap.php"; Collective_Config::save(["mail" => ["transport" => "log"]]);']);
+    exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, "$root/test/site/run.php", "--url=$place->url", '--owner=' . PERSON['email'], '--password=' . PERSON['password'], '--log=' . $place->hidden('error.log'), '--mails=' . $place->hidden('mail.log')])) . ' 2>&1', $said, $code);
+    is([$code, end($said)], [0, 'All passed'], 'its story: ' . implode("\n", array_filter($said, static fn ($line) => ! str_starts_with($line, 'ok'))));
+
+    // By itself: nobody does anything but open pages
+    file_put_contents("$source/Collective/lib/index.php", "\n// Roses can fly.\n", FILE_APPEND);
+    $packs();
+    $data = new PDO('sqlite:' . $place->hidden('network.sqlite'));
+    $data->exec('DELETE FROM ' . $data->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%setting'")->fetchColumn() . " WHERE name IN ('jobs.last_run', 'jobs.last_cleaning')"); // as if an hour had passed
+    unset($data);
+    for ($n = 0; $n < 60 && ! str_contains((string) file_get_contents("$place->folder/lib/index.php"), 'Roses can fly.'); $n++) { $olivia->request('GET', '/', null, null); usleep(250000); }
+    is(str_contains((string) file_get_contents("$place->folder/lib/index.php"), 'Roses can fly.'), true, 'a new version comes by itself');
+    is($olivia->open('/')->status, 200, 'and the network goes on with it');
+
+    // Where there is a network already, the address brings nothing
+    $other = (new Place(['COLLECTIVE_SOURCE' => $pack]));
+    $other->founds();
+    $other->serve(0, true);
+    $guest = new Visitor('Guest', $other->url);
+    is([$guest->open('/install.php?edition=2008')->status, is_dir("$other->folder/lib")], [200, false], 'nobody can bring the original into a network that is there');
+});
+
 part('unattended', function () {
     $place = new Place(['COLLECTIVE_NAME' => 'Garden Friends', 'COLLECTIVE_OWNER' => 'Ada Lovelace', 'COLLECTIVE_EMAIL' => 'ada@example.com', 'COLLECTIVE_PASSWORD' => 'violets and roses', 'COLLECTIVE_LOOK' => 'moss']);
     $place->serve();

@@ -16,6 +16,7 @@ final class Collective_Front {
         }
         Collective_Request::prepare();
         $path = $_SERVER['PATH_INFO'];
+        if (PHP_SAPI === 'cli-server' && self::sendOlder($path)) { return; }
         if (PHP_SAPI === 'cli-server' && ($path === '/install.php' || $path === '/cron.php')) {
             // PHP's own web server knows no rules, so it hands everything to this one: php -S localhost:8000 index.php
             if ($path === '/cron.php') { self::cron(); return; }
@@ -46,6 +47,15 @@ final class Collective_Front {
             return;
         }
         require NF_APP_BASE . '/lib/index.php'; // the edition of 2008
+    }
+
+    /** Sends a picture, script or style of the edition of 2008. Other web servers do that themselves, PHP's own one does not. */
+    private static function sendOlder(string $path): bool {
+        if (! preg_match('@^/xn_resources/[\w./-]+\.(\w+)$@D', $path, $match) || strpos($path, '..') !== false || ! is_file(NF_APP_BASE . $path)) { return false; }
+        $types = array('js' => 'text/javascript', 'svg' => 'image/svg+xml') + Collective_Files::TYPES;
+        if (! isset($types[$match[1]])) { return false; }
+        Collective_Files::send(NF_APP_BASE . $path, $types[$match[1]]);
+        return true;
     }
 
     private static function notInstalled(string $path): void {

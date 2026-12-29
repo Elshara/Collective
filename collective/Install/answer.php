@@ -31,6 +31,11 @@ return function (array $sent): void {
         echo Install::form($sent, $problems);
         return;
     }
+    if (Install::isOriginal()) {
+        Session::start((string) \Collective_Settings::get('app.owner'));
+        header('Location: /', true, 303);
+        return;
+    }
     $owner = (string) Setting::get('owner');
     if ($isWatched) { parse_str((string) parse_url(Account::key('come in', $owner, '/', 600), PHP_URL_QUERY), $query); $say(['key' => $query['key']]); return; }
     Session::start($owner);

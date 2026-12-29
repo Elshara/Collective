@@ -18,7 +18,7 @@ body {
     padding: 20px 0 0 0;
 }
 
-	#xg_masthead p#xg_sitename a {
+	#xg_masthead #xg_sitename a {
 	    letter-spacing:-.05em;
 	    font-weight:normal;
 	    font-size:150%;

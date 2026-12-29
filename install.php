@@ -16,6 +16,21 @@ define('NF_APP_BASE', dirname(__FILE__));
 /** Where the program is developed. runtime/Collective/Fetch.php names the same place. */
 define('COLLECTIVE_FROM', getenv('COLLECTIVE_SOURCE') ? getenv('COLLECTIVE_SOURCE') : 'Elshara/Collective@claude/sleepy-brown-290l4w');
 
+/**
+ * Whether the original of 2008 is wanted instead of the new edition: install.php?edition=2008, or php install.php --edition=2008.
+ * Where there is a network already, nobody can bring its files with that address.
+ */
+function is_original_wanted() {
+    $asked = PHP_SAPI === 'cli' ? in_array('--edition=2008', $GLOBALS['argv'], true) : (isset($_GET['edition']) && $_GET['edition'] === '2008');
+    if (!$asked) { return false; }
+    foreach (array('private/config.php', 'xn_private/collective-config.php') as $name) {
+        try { $settings = is_file(NF_APP_BASE . '/' . $name) ? include NF_APP_BASE . '/' . $name : array(); } catch (Throwable $e) { return false; }
+        if (!empty($settings['installed'])) { return false; }
+    }
+    return true;
+}
+define('COLLECTIVE_ORIGINAL', is_original_wanted());
+
 /** Gets everything else if this file is alone, or if the program does not start. Returns what went wrong, or ''. */
 function get_the_program() {
     try {
@@ -52,7 +67,7 @@ function get_the_program() {
             require_once $path;
             if (strpos($path, NF_APP_BASE) !== 0) { @unlink($path); }
         }
-        Collective_Fetch::bring(NF_APP_BASE, COLLECTIVE_FROM);
+        Collective_Fetch::bring(NF_APP_BASE, COLLECTIVE_FROM, COLLECTIVE_ORIGINAL ? true : null);
         return '';
     } catch (Throwable $e) { return $e->getMessage(); }
 }
@@ -70,7 +85,7 @@ function offer_the_program($title, $says) {
     $last = (int) @filemtime(NF_APP_BASE . '/private/source.txt');
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $last < time() - 20) {
         $problem = get_the_program();
-        if ($problem === '') { header('Location: install.php?begin', true, 303); exit; }
+        if ($problem === '') { header('Location: install.php?' . (COLLECTIVE_ORIGINAL ? 'edition=2008&' : '') . 'begin', true, 303); exit; }
     }
     header('HTTP/1.1 503 Service Unavailable');
     header('Content-Type: text/html; charset=utf-8');
@@ -78,16 +93,17 @@ function offer_the_program($title, $says) {
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' . $title . '</title>'
         . '<style>body{margin:0;font:1.05rem/1.6 system-ui,sans-serif;background:#eef3ef;color:#1b2721}main{max-width:36rem;margin:10vh auto;padding:2rem;background:#fff;border-radius:1rem}h1{margin-top:0;line-height:1.2}button{font:inherit;font-weight:600;padding:.7rem 1.4rem;border:0;border-radius:2rem;background:#1d6b52;color:#fff;cursor:pointer}button:focus-visible{outline:3px solid #1b2721;outline-offset:3px}.bad{color:#a02020}@media(prefers-color-scheme:dark){body{background:#101714;color:#e4ece7}main{background:#1a2420}button{background:#7ad0b0;color:#0c1a14}.bad{color:#ffa8a0}}</style></head><body><main><h1>' . $title . '</h1>'
         . ($problem === '' ? '' : '<p class="bad" role="alert">' . htmlspecialchars($problem, ENT_QUOTES, 'UTF-8') . '</p>')
-        . '<p>' . $says . '</p><form method="post" action="install.php"><button>' . ($problem === '' ? 'Get the program' : 'Try again') . '</button></form>'
+        . '<p>' . $says . '</p><form method="post" action="install.php' . (COLLECTIVE_ORIGINAL ? '?edition=2008' : '') . '"><button>' . ($problem === '' ? 'Get the program' : 'Try again') . '</button></form>'
         . '<p><small>It comes from <a href="https://github.com/Elshara/Collective">GitHub</a>, where it is developed, and takes a few seconds. You can also upload the complete program yourself and open this page again.</small></p></main></body></html>';
     exit(1);
 }
 
 $needed = array('runtime/bootstrap.php', 'runtime/Collective/Errors.php', 'runtime/Collective/Package.php', 'collective/start.php');
+if (COLLECTIVE_ORIGINAL) { $needed[] = 'lib/index.php'; }
 $there = array_filter($needed, function ($name) { return is_file(NF_APP_BASE . '/' . $name); });
 if (count($there) < count($needed)) {
     if (!is_dir(NF_APP_BASE . '/runtime') && !is_dir(NF_APP_BASE . '/collective')) {
-        offer_the_program('Set up your network', 'This file is all you need: it gets everything else by itself, and then asks you four questions.');
+        offer_the_program(COLLECTIVE_ORIGINAL ? 'Set up the original of 2008' : 'Set up your network', 'This file is all you need: it gets everything else by itself, and then asks you four questions.');
     } else {
         $first = array_values(array_diff($needed, $there));
         offer_the_program('Not all files are there yet', 'The first missing file is ' . $first[0] . '. If you are uploading the program, open this page again when all of it is there. If not, this page can get it.');

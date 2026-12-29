@@ -36,7 +36,7 @@ class Index_EmbedController extends XG_BrowserAwareController {
         $config = $this->_widget->config;
         $this->app = XN_Application::load();
         $isLaunched = XG_App::appIsLaunched();
-        $isMainPage = (bool) $options['isMainPage'];
+        $this->isMainPage = $isMainPage = (bool) $options['isMainPage'];
         $this->isMember = $this->_user->isLoggedIn() && User::isMember($this->_user);
         $this->displayBar = ! $options['hideNingbar'];
         $this->displayHeader = ($isLaunched || ! empty($options['isPreview'])) && ($options['displayHeader'] ?? true);

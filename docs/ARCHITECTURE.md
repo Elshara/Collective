@@ -647,3 +647,8 @@ it, it works faster and nicer.
 `lib/`, `widgets/` and `instances/` contain the application that Ning wrote in 2008, adapted to today's PHP.
 `runtime/` contains what it needs from Ning's platform, written anew. The new part does not use any of Ning's code, so it
 can stand alone. Pages of the older part keep working until the new part has taken over what they do.
+
+It is set up with `install.php?edition=2008` (`Install/isOriginal.php`, `Install/original.php`). `Fetch::ORIGINAL` says
+which files belong to it: a package of the program leaves them out, and an update brings them only where `lib/index.php`
+is there already, so that an ordinary network never gets them. The setting `edition` decides which of the two answers a
+request (`Collective_Settings::isClassic()`). Such a network looks for new versions with its hourly work.

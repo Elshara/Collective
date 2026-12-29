@@ -19,7 +19,7 @@ $canSee = Events_SecurityHelper::currentUserCanAccessEventDetails($event, $this-
 ?>
 <li>
     <?php if ($featuredMode || ! isset($showImage) || $showImage) { ?>
-        <div class="ib"><a href="<?= xnhtmlentities($url) ?>" tabindex="-1"><?= Events_TemplateHelper::picture($event, $featuredMode ? 180 : ($imageSize ?? 100)) ?></a></div>
+        <div class="ib"><a href="<?= xnhtmlentities($url) ?>" tabindex="-1" aria-hidden="true"><?= Events_TemplateHelper::picture($event, $featuredMode ? 180 : ($imageSize ?? 100)) ?></a></div>
     <?php } ?>
     <?php if (!isset($showWrap) || $showWrap) {?><div class="tb"><?php }?>
         <h3><a href="<?=$url?>"><?=xnhtmlentities($event->title)?></a></h3>

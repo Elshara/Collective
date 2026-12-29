@@ -150,14 +150,24 @@ final class Collective_Installer {
             Collective_Config::save(array('installed' => true, 'started' => false));
             return array();
         }
-        Collective_Settings::set('edition', 'classic');
+        if ($problems = self::found($input)) { return $problems; }
+        Collective_Config::save(array('installed' => true, 'started' => false));
+        return array();
+    }
+
+    /**
+     * Founds a network of 2008 in a database that has its tables: its name, the account of its owner, its time zone and language.
+     *
+     * @return string[]  what is wrong, by field; empty if it is there
+     */
+    public static function found(array $input): array {
+        foreach (array('edition' => 'classic', 'app.name' => trim($input['name']), 'app.online' => 'Y') as $name => $value) { Collective_Settings::set($name, $value); }
         $owner = XN_Profile::create($input['email'], $input['password']);
         $owner->setFullName($input['owner']);
         $result = $owner->save();
         if ($result !== true) { return array('email' => implode(' ', (array) $result)); }
         Collective_Settings::set('app.owner', $owner->screenName);
         self::setDefaults($input);
-        Collective_Config::save(array('installed' => true, 'started' => false));
         return array();
     }
 

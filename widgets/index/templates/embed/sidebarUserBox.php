@@ -47,7 +47,7 @@ if (! $this->_user->isLoggedIn()) { ?>
         </div>
         <?php if ($this->approvalLinks) { ?>
             <div class="xg_module_body notification">
-                <h3><?= xg_html('CONTENT_AWAITING_APPROVAL') ?></h3>
+                <h2><?= xg_html('CONTENT_AWAITING_APPROVAL') ?></h2>
                 <ul>
                     <?php foreach ($this->approvalLinks as $approvalLink) { echo '<li>' . $approvalLink . '</li>'; } ?>
                 </ul>

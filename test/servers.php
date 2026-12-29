@@ -3,7 +3,7 @@
  * Asks every web server on this computer the same questions: does the network get what it should get, and does nobody get
  * what nobody should get? The rules are those that the network gives to the owner (collective/Servers/*).
  *
- *     php test/servers.php                  PHP's own, Apache, nginx, Caddy, lighttpd: whatever is installed
+ *     php test/servers.php                  PHP's own, Apache, LiteSpeed, nginx, Caddy, lighttpd: whatever is installed
  *     php test/servers.php --part=nginx     only one of them
  *
  * All of them except PHP's own need PHP-FPM. The container is asked too, if it has been built: docker build -t collective .
@@ -21,7 +21,7 @@ require __DIR__ . '/site/parts.php';
 
 /** Finds a program. */
 $find = static function (string ...$names): string {
-    foreach ($names as $name) { foreach (['/usr/sbin', '/usr/bin', '/usr/local/sbin', '/usr/local/bin'] as $folder) { if ($found = glob("$folder/$name")) { return end($found); } } }
+    foreach ($names as $name) { foreach (['/usr/sbin', '/usr/bin', '/usr/local/sbin', '/usr/local/bin', '/usr/local/lsws/bin'] as $folder) { if ($found = glob("$folder/$name")) { return end($found); } } }
     return '';
 };
 $fpm = $find('php-fpm' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, 'php-fpm*');
@@ -50,6 +50,67 @@ $starts = [
                 SetHandler "proxy:unix:$socket|fcgi://localhost"
             </FilesMatch>
             TEXT, [$program, '-f', "$place->folder.conf", '-DFOREGROUND']];
+    },
+    // The free one, OpenLiteSpeed. It looks for everything beside the place from which it has been started, and reads the
+    // rules in .htaccess only when it starts. The one that hosts have notices each change
+    'litespeed' => static function (Place $place, string $program, string $socket): array {
+        static $lock; // only one of them can run on a computer, so the parts of this test wait for each other
+        flock($lock = fopen(sys_get_temp_dir() . '/collective-litespeed.lock', 'ce'), LOCK_EX);
+        Collective\Server::prepare($place->folder, Collective\Servers::get('litespeed'));
+        $home = "$place->folder.lsws";
+        foreach (['bin', 'conf', 'logs', 'tmp', 'admin/cgid', 'admin/conf', 'admin/logs', 'admin/tmp'] as $name) { mkdir("$home/$name", 0755, true); }
+        symlink($program, "$home/bin/openlitespeed");
+        file_put_contents("$home/admin/conf/admin_config.conf", "enableCoreDump 0\n");
+        $types = [];
+        foreach (file('/etc/mime.types', FILE_IGNORE_NEW_LINES) ?: [] as $line) { if (preg_match('/^([\w.+\/-]+)\s+(\w[\w ]*)$/', $line, $match)) { $types[] = str_replace(' ', ', ', trim(preg_replace('/\s+/', ' ', $match[2]))) . "\t= $match[1]"; } }
+        file_put_contents("$home/conf/mime.properties", implode("\n", $types) . "\n");
+        if (posix_getuid() === 0) { exec('chown -R www-data ' . escapeshellarg("$home/tmp") . ' ' . escapeshellarg("$home/logs")); }
+        file_put_contents("$home/conf/httpd_config.conf", <<<TEXT
+            serverName localhost
+            user www-data
+            group www-data
+            autoRestart 0
+            disableWebAdmin 1
+            mime conf/mime.properties
+            indexFiles index.php, index.html
+            errorlog $place->folder.log {
+              logLevel INFO
+            }
+            tuning {
+              maxReqBodySize 2047M
+              maxDynRespSize 2047M
+              quicEnable 0
+            }
+            extProcessor php {
+              type fcgi
+              address uds:/$socket
+              maxConns 6
+              initTimeout 60
+              retryTimeout 0
+              persistConn 1
+              autoStart 0
+            }
+            scriptHandler {
+              add fcgi:php php
+            }
+            include $place->folder.conf
+
+            TEXT);
+        file_put_contents("$home/conf/site.conf", "docRoot \$VH_ROOT\nrewrite {\n  enable 1\n  autoLoadHtaccess 1\n}\n");
+        return [<<<TEXT
+            virtualHost site$place->port {
+              vhRoot $place->folder/
+              enableScript 1
+              restrained 0
+              configFile $home/conf/site.conf
+            }
+            listener site$place->port {
+              address 127.0.0.1:$place->port
+              secure 0
+              map site$place->port *
+            }
+
+            TEXT, ["$home/bin/openlitespeed", '-d']];
     },
     'nginx' => static function (Place $place, string $program, string $socket): array {
         $rules = str_replace(['/run/php/php-fpm.sock', 'include fastcgi_params'], [$socket, 'include /etc/nginx/fastcgi_params'], Collective\Servers::get('nginx')->rules());
@@ -81,8 +142,14 @@ $starts = [
     },
 ];
 
-/** What has to be the same everywhere. */
-$ask = static function (Place $place): void {
+/** How a second website at a port of its own is added to such a configuration. */
+$adds = [
+    'apache' => static fn (Place $place, string $folder, int $port): string => "\nListen 127.0.0.1:$port\n<VirtualHost 127.0.0.1:$port>\nDocumentRoot \"$folder\"\n</VirtualHost>\n",
+    'litespeed' => static fn (Place $place, string $folder, int $port): string => (Collective\Server::prepare($folder, Collective\Servers::get('litespeed')) ? '' : '') . "virtualHost site$port {\n  vhRoot $folder/\n  enableScript 1\n  restrained 0\n  configFile $place->folder.lsws/conf/site.conf\n}\nlistener site$port {\n  address 127.0.0.1:$port\n  secure 0\n  map site$port *\n}\n",
+];
+
+/** What has to be the same everywhere. The free LiteSpeed cannot add anything to the head of a file. */
+$ask = static function (Place $place, bool $addsHeads = true): void {
     // Many hosts put a page of their own into a new website
     file_put_contents("$place->folder/index.html", '<!DOCTYPE html><title>Your new website</title><p>Welcome to your host</p>');
     $olivia = new Visitor('Olivia', $place->url);
@@ -100,7 +167,7 @@ $ask = static function (Place $place): void {
     $style = $olivia->find('//link[@rel="stylesheet"]/@href')[0]->value;
     $script = $olivia->find('//script/@src')[0]->value;
     $olivia->open($style);
-    is([str_starts_with($olivia->headers['content-type'] ?? '', 'text/css'), str_contains($olivia->headers['cache-control'] ?? '', 'max-age=31536000')], [true, true], 'styles are kept for a year');
+    is([str_starts_with($olivia->headers['content-type'] ?? '', 'text/css'), str_contains($olivia->headers['cache-control'] ?? '', 'max-age=31536000')], [true, $addsHeads], 'styles are kept for a year');
     is(preg_match('@^(?:text|application)/(?:x-)?javascript@', $olivia->open($script)->headers['content-type'] ?? ''), 1, 'scripts have the type that browsers want for modules');
     $icons = preg_replace('@/Look/.*@', '/Look/icons.svg', $style);
     is(strtok($olivia->open($icons)->headers['content-type'] ?? '', ';'), 'image/svg+xml', 'icons are pictures');
@@ -119,9 +186,10 @@ $ask = static function (Place $place): void {
     $olivia->post('/do/add_file', ['upload' => $key, 'name' => 'Noise.png'], 200, ['Accept: application/json']);
     $file = $olivia->json()['result'];
     $olivia->open($file['url']);
-    is([strlen($olivia->body) > 100000, $olivia->headers['content-type'], $olivia->headers['x-content-type-options'] ?? ''], [true, 'image/png', 'nosniff'], 'the photo is there');
+    is([strlen($olivia->body) > 100000, $olivia->headers['content-type'], $olivia->headers['x-content-type-options'] ?? ''], [true, 'image/png', $addsHeads ? 'nosniff' : ''], 'the photo is there');
     $olivia->request('GET', $file['url'], null, 206, ['Range: bytes=10-19']);
     is(strlen($olivia->body), 10, 'a part of it can be fetched, as players do');
+    is(time() - filemtime($place->folder . parse_url($file['url'], PHP_URL_PATH)) >= 5, true, 'its time lies a little back, because LiteSpeed sends no parts of a new file');
     $olivia->open($file['url'] . '?width=200');
     is(getimagesizefromstring($olivia->body)[0], 200, 'another size is made on request');
 
@@ -198,30 +266,77 @@ $ask = static function (Place $place): void {
 };
 
 part('php', static function () use ($ask) { $ask((new Place())->serve()); });
-$programs = ['apache' => $find('apache2', 'httpd'), 'nginx' => $find('nginx'), 'caddy' => $find('caddy'), 'lighttpd' => $find('lighttpd')];
+$programs = ['apache' => $find('apache2', 'httpd'), 'litespeed' => $find('openlitespeed'), 'nginx' => $find('nginx'), 'caddy' => $find('caddy'), 'lighttpd' => $find('lighttpd')];
 foreach ($programs as $name => $program) {
     if (! $program || ! $fpm) { if (! isset($options['part'])) { echo "--  $name is not installed here", $program ? ', or PHP-FPM is not' : '', "\n"; } continue; }
-    $begin = static function (string $find = '', string $put = '') use ($starts, $name, $program, $fpm): Place {
-        $place = new Place();
+    $begin = static function (?callable $change = null, bool $isWhole = false) use ($starts, $name, $program, $fpm): Place {
+        $place = new Place(isWhole: $isWhole);
         $socket = "$place->folder.sock";
         file_put_contents("$place->folder.fpm", "[global]\nerror_log = $place->folder.log\n[www]\n" . (posix_getuid() === 0 ? "user = www-data\ngroup = www-data\n" : '') . "listen = $socket\nlisten.mode = 0666\npm = static\npm.max_children = 6\nphp_admin_value[opcache.enable] = 0\nenv[NO_PROXY] = *\nphp_admin_value[sendmail_path] = \"" . $place->mailer() . "\"\n");
         if (posix_getuid() === 0) { exec('chown -R www-data ' . escapeshellarg($place->folder)); }
         [$configuration, $command] = $starts[$name]($place, $program, $socket);
-        file_put_contents("$place->folder.conf", $find === '' ? $configuration : str_replace($find, $put, $configuration));
+        file_put_contents("$place->folder.conf", $change ? $change($configuration, $place) : $configuration);
         $place->runs([$fpm, '-F', '-y', "$place->folder.fpm"]);
         for ($i = 0; $i < 200 && ! file_exists($socket); $i++) { usleep(25000); }
         return $place->runs($command)->waits();
     };
-    part($name, static fn () => $ask($begin()));
-    if ($name !== 'apache') { continue; }
-    part('a host that refuses the rules', static function () use ($begin) {
-        $place = $begin('AllowOverride All', 'AllowOverride AuthConfig');
+    part($name, static fn () => $ask($begin(), $name !== 'litespeed'));
+    if (! isset($adds[$name])) { continue; }
+    if ($name === 'apache') { part('a host that refuses the rules', static function () use ($begin) {
+        $place = $begin(static fn ($text) => str_replace('AllowOverride All', 'AllowOverride AuthConfig', $text));
         $guest = new Visitor('Guest', $place->url);
         is($guest->open('/install.php')->sees('Set up your network')->status, 200, 'the page opens although the server refuses the rules');
         is([is_file("$place->folder/.htaccess"), $guest->open('/install.php')->status], [false, 200], 'they have been taken back');
         file_put_contents("$place->folder/.htaccess", "# of the host\n");
         is([$guest->open('/install.php')->status, file_get_contents("$place->folder/.htaccess")], [200, "# of the host\n"], 'what somebody else has written there is as before');
         is(str_contains($place->errors(), 'refuses the rules'), true, 'the list of errors says so');
+    }); }
+    part("a website in a folder below, $name", static function () use ($begin, $adds, $name) {
+        // On many hosts, a subdomain gets a folder inside of the folder of the main domain
+        $port = Place::freePort();
+        $place = $begin(static function ($text, $place) use ($port, $adds, $name) {
+            mkdir("$place->folder/second");
+            chmod("$place->folder/second", 0777);
+            copy(dirname(__DIR__) . '/install.php', "$place->folder/second/install.php");
+            file_put_contents("$place->folder/second/.htaccess", "# The version of PHP that the host has chosen\n");
+            return $text . $adds[$name]($place, "$place->folder/second", $port);
+        });
+        $olivia = new Visitor('Olivia', $place->url);
+        $olivia->open('/install.php')->submit('found', ['name' => 'Garden Friends', 'owner' => 'Olivia Owner', 'email' => 'owner@example.com', 'password' => 'violets and roses']);
+        is([$olivia->url, $olivia->status], ["$place->url/", 200], 'there is a network in the folder above');
+        $ada = new Visitor('Ada', "http://127.0.0.1:$port");
+        $ada->open('/install.php?edition=2008', 503)->sees('Set up the original of 2008');
+        is($ada->url, "http://127.0.0.1:$port/install.php?edition=2008", 'the folder below is a website of its own');
+        // The rest of the program, as if it had been fetched, and then the original beside the network
+        exec('cd ' . escapeshellarg(dirname(__DIR__)) . ' && git ls-files -z --cached --others --exclude-standard -- . ":!.htaccess" | tar --create --null --files-from=- | tar --extract --directory=' . escapeshellarg("$place->folder/second"));
+        if (posix_getuid() === 0) { exec('chown -R www-data ' . escapeshellarg("$place->folder/second")); }
+        $ada->open('/install.php?edition=2008')->submit('install.php', ['name' => 'The Original', 'owner' => 'Ada Moss', 'email' => 'ada@example.com', 'password' => 'violets and roses']);
+        $ada->sees('About Your Network');
+        foreach (['/', '/forum', '/photo', '/profiles/friend/list', '/xn_resources/widgets/shared/css/players.css'] as $address) { is($ada->open($address)->status, 200, "$address opens in the folder below"); }
+        is([$ada->open('/')->sees('The Original')->status, $olivia->open('/')->sees('Garden Friends')->status], [200, 200], 'each is at its own address');
+        $guest = new Visitor('Guest', $place->url);
+        is([$guest->open('/second/forum?page=2')->redirects[1], $guest->open('/second/')->redirects[1]], ["http://127.0.0.1:$port/forum?page=2", "http://127.0.0.1:$port/"], 'opened through the folder above, it leads to its own address');
+        is($guest->open('/second/private/', null)->status === 403 || str_contains($guest->text(), 'not ready yet'), true, 'and shows nothing that is not for others');
+        is(str_contains($guest->open('/second/lib/index.php')->body, '<?php'), false, 'nor what the program is made of');
+        is(str_starts_with(file_get_contents("$place->folder/second/.htaccess"), "# The version of PHP that the host has chosen\n"), true, 'what the host has written there stays');
+        is([$olivia->open('/')->status, $olivia->open('/people')->status, $place->errors()], [200, 200, ''], 'the network above goes on');
+    });
+    part("the original of 2008, $name", static function () use ($begin) {
+        $place = $begin(isWhole: true);
+        $olivia = new Visitor('Olivia', $place->url);
+        $olivia->open('/install.php?edition=2008')->submit('install.php', ['name' => 'Garden Friends', 'owner' => 'Olivia Owner', 'email' => 'owner@example.com', 'password' => 'violets and roses']);
+        $olivia->sees('About Your Network');
+        foreach (['/', '/profiles/friend/list', '/forum', '/photo', '/events', '/groups', '/profiles/blog/list', '/main/admin/manage', '/main/appearance/edit', '/main/feature/add'] as $address) { is($olivia->open($address)->status, 200, "$address opens"); }
+        // Its pictures, scripts and styles are files, and its code is not for anybody
+        $olivia->open('/');
+        $files = array_unique(array_map(static fn ($found) => strtok($found->value, '?'), iterator_to_array($olivia->find('//link[@rel="stylesheet"]/@href | //script/@src | //img/@src'))));
+        is(count($files) > 5, true, 'the page has pictures, scripts and styles');
+        foreach ($files as $file) { is((new Visitor('Guest', $place->url))->open($file)->status, 200, "$file is there"); }
+        foreach (['/lib/index.php', '/xn_private/main-private-configuration.xml', '/instances/main/widget-configuration.xml', '/xn/ningbar.php'] as $file) {
+            $guest = (new Visitor('Guest', $place->url))->open($file, null);
+            is([str_contains($guest->body, substr((string) file_get_contents($place->folder . $file), 0, 60)), str_contains($guest->text(), 'not ready yet')], [false, true], "$file is not shown: until the launch, everything says so");
+        }
+        is($place->errors(), '', 'nothing has gone wrong');
     });
 }
 if (exec('docker image inspect --format "{{.Id}}" collective 2>/dev/null')) {

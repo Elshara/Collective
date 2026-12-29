@@ -10,7 +10,7 @@ export default async function found() {
   watch('owner', 'owner-called');
   showPassword();
   chooseZone();
-  form.addEventListener('submit', send);
+  if (form.dataset.plain === undefined) form.addEventListener('submit', send); // the original of 2008 answers with its first page
   if (await goSecure()) return;
   const answer = await fetch('/collective-rewrite-test', { cache: 'no-store' }).then(reply => reply.text()).catch(() => '');
   document.getElementById('rules').hidden = answer === 'rewriting works';
@@ -32,7 +32,7 @@ async function goSecure() {
   const address = `https://${location.host}`;
   const works = await Promise.race([fetch(`${address}/collective-rewrite-test`, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false), new Promise(resolve => setTimeout(resolve, 5000, false))]);
   if (!works || typed()) return false;
-  location.replace(`${address}/install.php`);
+  location.replace(`${address}/install.php${location.search}`);
   return true;
 }
 

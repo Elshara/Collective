@@ -14,6 +14,9 @@ final class Collective_Fetch {
     /** What can be needed of the repository; the rest is not even unpacked. */
     const WANTED = '~^(?:(?:collective|runtime|docs|build|private)/.+|files/\.gitkeep|(?:index|install|cron|collective)\.php|(?:README|CHANGELOG)\.md)$~D';
 
+    /** What the original of 2008 needs in addition. A folder that has it gets the newest state of it as well. */
+    const ORIGINAL = '~^(?:(?:lib|widgets|instances|runtime|xn|xn_resources)/.+|xn_private/[^/]+\.xml)$~D';
+
     /** Returns the sign of the newest state, or '' if it cannot be found out now. */
     public static function newest(string $source = self::SOURCE): string {
         if (self::isArchive($source)) { return is_file($source) ? sha1_file($source) : ''; }
@@ -25,8 +28,10 @@ final class Collective_Fetch {
     /**
      * Gets the newest state and puts it into a folder. Files that are the same stay untouched, and nothing changes unless all
      * of it has arrived and can be read by PHP. Returns the version, the sign of the state, and the files that are different.
+     * With $isOriginal, the original of 2008 comes as well; without an answer, it does where it is already.
      */
-    public static function bring(string $root, string $source = self::SOURCE): array {
+    public static function bring(string $root, string $source = self::SOURCE, ?bool $isOriginal = null): array {
+        $isOriginal = $isOriginal ?? is_file("$root/lib/index.php");
         @set_time_limit(300);
         @ignore_user_abort(true);
         $work = self::folder($root);
@@ -34,7 +39,7 @@ final class Collective_Fetch {
             $pack = "$work/program.tar.gz";
             if (self::isArchive($source)) { if (! @copy($source, $pack)) { throw new RuntimeException("The file $source cannot be read."); } }
             else { list($name, $branch) = explode('@', $source, 2); self::get("https://codeload.github.com/$name/tar.gz/refs/heads/$branch", $pack); }
-            $state = self::unpack($pack, "$work/program") ?: sha1_file($pack);
+            $state = self::unpack($pack, "$work/program", $isOriginal) ?: sha1_file($pack);
             if (! is_file("$work/program/build/contents.php")) { throw new RuntimeException('What has arrived is not the program.'); }
             $make = require "$work/program/build/contents.php";
             list($version, $contents) = $make();
@@ -45,12 +50,15 @@ final class Collective_Fetch {
                 if (str_ends_with($file, '.php') && function_exists('token_get_all')) { try { token_get_all($data, TOKEN_PARSE); } catch (ParseError $e) { throw new RuntimeException("The newest version has a mistake in $file and cannot be used: " . $e->getMessage()); } }
                 $changed[] = $file;
             }
+            $older = $isOriginal ? self::original($work, $root, $contents) : array();
             // The list goes first: as long as it names another version than the one that runs, visitors are asked to wait
             usort($changed, static function ($a, $b) { $rank = array('collective/files.txt' => -1, 'runtime/bootstrap.php' => 1); return array($rank[$a] ?? 0, $a) <=> array($rank[$b] ?? 0, $b); });
+            // Before it, what no list names: a setup that is interrupted here begins again
+            foreach ($older as $file) { self::put("$root/$file", (string) file_get_contents("$work/program/$file")); }
             foreach ($changed as $file) { self::put("$root/$file", $contents[$file]); }
             self::put("$root/private/source.txt", "$source $state\n");
             if (function_exists('opcache_reset')) { @opcache_reset(); }
-            return array('version' => $version, 'state' => $state, 'changed' => $changed);
+            return array('version' => $version, 'state' => $state, 'changed' => array_merge($older, $changed));
         } finally { self::clear($work); }
     }
 
@@ -113,8 +121,21 @@ final class Collective_Fetch {
         return stream_copy_to_stream($in, $out) ? '' : 'nothing came';
     }
 
+    /** Returns the files of the original of 2008 that are different or not there yet. They are many, so they are read one by one. */
+    private static function original(string $work, string $root, array $contents): array {
+        if (! is_file("$work/program/lib/index.php")) { throw new RuntimeException('The original of 2008 is not in what has arrived.'); }
+        $files = array();
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$work/program", FilesystemIterator::SKIP_DOTS)) as $path) {
+            $file = strtr(substr((string) $path, strlen("$work/program") + 1), '\\', '/');
+            if (isset($contents[$file]) || ! preg_match(self::ORIGINAL, $file)) { continue; }
+            if (! is_file("$root/$file") || filesize("$root/$file") !== $path->getSize() || hash_file('sha256', "$root/$file") !== hash_file('sha256', (string) $path)) { $files[] = $file; }
+        }
+        sort($files);
+        return $files;
+    }
+
     /** Unpacks what is wanted. Returns the sign of the state if the archive names it. */
-    private static function unpack(string $pack, string $folder): string {
+    private static function unpack(string $pack, string $folder, bool $isOriginal): string {
         $in = function_exists('gzopen') ? @gzopen($pack, 'rb') : false;
         if (! $in) { throw new RuntimeException('The archive cannot be opened: PHP needs the part “zlib” for that.'); }
         $read = static function (int $size, bool $isKept = true) use ($in): string {
@@ -136,7 +157,7 @@ final class Collective_Fetch {
             $path = $long !== '' ? $long : ($before === '' ? $name : "$before/$name");
             $path = (string) substr((string) strstr($path, '/'), 1); // without the folder around everything
             $isFile = $type === '0' || $type === "\0";
-            $isWanted = $isFile && preg_match(self::WANTED, $path) && ! in_array('..', explode('/', $path), true);
+            $isWanted = $isFile && (preg_match(self::WANTED, $path) || $isOriginal && preg_match(self::ORIGINAL, $path)) && ! in_array('..', explode('/', $path), true);
             $data = $read($size, $isWanted || ! $isFile);
             if ($size % 512) { $read(512 - $size % 512, false); }
             if ($type === 'g' && preg_match('/ comment=([0-9a-f]{40})/', $data, $match)) { $state = $match[1]; }

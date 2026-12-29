@@ -21,6 +21,7 @@ return function (): string {
     foreach (['.htaccess' => "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n", 'index.html' => '<!DOCTYPE html><title>Private</title><p>If you can read this in a browser, the server shows private files. See docs/DEPLOY.md.</p>'] as $name => $text) {
         if (! is_file("$folder/$name")) { @file_put_contents("$folder/$name", $text); }
     }
+    if (($edition = Input::text('edition')) !== '' && (string) Config::get('edition') !== $edition && in_array($edition, ['2008', 'new'], true)) { Config::save(['installed' => false, 'edition' => $edition]); }
     if (! Config::get('secret') || ! Config::get('folder')) {
         Config::save(['installed' => false, 'folder' => Config::get('folder') ?: 'data-' . bin2hex(random_bytes(8)), 'secret' => Config::get('secret') ?: Crypto::token(32), 'cron_key' => Config::get('cron_key') ?: Crypto::token(18)]);
     }

@@ -18,9 +18,11 @@ return function (array $arguments, $in = null, $out = null): int {
     $out ??= fopen('php://stdout', 'w');
     $say = static fn (string $text = '') => fwrite($out, "$text\n");
     $isAsked = stream_isatty($in);
-    $fields = Install::fields();
+    if (preg_match('/^--edition=(\w+)$/m', implode("\n", $arguments), $match)) { $_GET['edition'] = $match[1]; }
+    $isOriginal = Install::isOriginal();
+    $fields = Install::fields(null, false, $isOriginal);
     if (($arguments[0] ?? '') === 'repair') { return Install::repair(array_slice($arguments, 1), $out); }
-    try { $sent = Terminal::options($arguments, [...array_keys($fields), 'url', 'cron', 'help']); } catch (Problem $problem) { $say($problem->getMessage()); return 1; }
+    try { $sent = Terminal::options($arguments, [...array_keys($fields), 'url', 'cron', 'help', 'edition']); } catch (Problem $problem) { $say($problem->getMessage()); return 1; }
     if (array_key_exists('help', $sent)) { $say(Install::help($fields)); return 0; }
     foreach ($sent as $name => $value) { $sent[$name] = $value ?? ($name === 'cron' ? 'yes' : ''); }
     if (Config::installed()) { $say(t('This network has been set up: {address}', ['address' => (string) Config::get('url')])); $say(t('If something is wrong with it: php install.php repair')); return 1; }
@@ -76,6 +78,7 @@ return function (array $arguments, $in = null, $out = null): int {
     $say();
     $say(t('Your network is there: {address}', ['address' => $address]));
     if ($hasMade) { $say(t('Your password: {password}', ['password' => $values['password']])); }
+    if ($isOriginal) { return 0; }
     $say(t('This address lets you in once, without the password, until tomorrow:'));
     $say(Account::key('come in', (string) Setting::get('owner'), '/sign-in/link', 86400));
     return 0;

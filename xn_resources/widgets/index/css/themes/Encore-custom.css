@@ -7,7 +7,7 @@
 * html #xg_masthead {
 	height:180px;
 }
-#xg_masthead p#xg_sitename {
+#xg_masthead #xg_sitename {
     font-size:4em;
 }
 #xg_navigation {

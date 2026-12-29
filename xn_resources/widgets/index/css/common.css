@@ -2427,7 +2427,7 @@ body > #xg img { height:auto; }
 	#xg_masthead a {
 		text-decoration:none;
 	}
-	#xg_masthead p#xg_sitename {
+	#xg_masthead #xg_sitename {
 		margin:0;
 		padding:0.2em 0 0 15px;
 		font-size:3em;

@@ -79,6 +79,8 @@ final class Collective_Files {
             Collective_Images::normalize($path, $type);
             list($width, $height) = @getimagesize($path) ?: array(0, 0);
         }
+        // LiteSpeed refuses to send a part of a file that has just been written, but players ask for parts, and at once
+        @touch($path, time() - 5);
         clearstatcache(true, $path);
         return array('token' => $token, 'name' => $name, 'type' => $type, 'size' => (int) filesize($path), 'width' => (int) $width, 'height' => (int) $height);
     }

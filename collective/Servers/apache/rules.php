@@ -17,6 +17,10 @@ return function (): string {
         <IfModule mod_rewrite.c>
         RewriteEngine On
 
+        # Another website whose folder lies inside of this one goes by its own rules, not by these
+        RewriteCond $0::%{REQUEST_URI} ^.+/(.*)::/\\1$
+        RewriteRule ^.*$ - [L]
+
         # Programs send their key with this header, which Apache would keep to itself
         RewriteCond %{HTTP:Authorization} .
         RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

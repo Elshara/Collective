@@ -11,6 +11,7 @@ on the screen. So the guide and the program always say the same.
 * [Where to click](#where-to-click)
 * [In a file or in a database](#in-a-file-or-in-a-database)
 * [An address of its own](#an-address-of-its-own)
+* [The original of 2008, live](#the-original-of-2008-live)
 * [A web server of your own](#a-web-server-of-your-own)
 * [In a container](#in-a-container)
 * [In a terminal, or without anybody watching](#in-a-terminal-or-without-anybody-watching)
@@ -199,8 +200,35 @@ A network lives at the main address of a domain, such as `example.com`, or of a 
 `community.example.com`. It cannot live in a folder of another website, such as `example.com/community`. If you open the
 page there, it explains how to give that folder a subdomain.
 
+The folder of a subdomain may lie beside the folder of the main domain or inside of it: each goes by its own rules, and
+whoever opens the inner one through the outer address is led to its own.
+
 Several networks on one host each get a folder and an address of their own. They can share one database, if each has
 other first letters for the names of its tables ("More options" on the page with the questions).
+
+## The original of 2008, live
+
+The edition of 2008, with which all of this began, still runs in full: its own steps for setting up, its main page with
+boxes in columns, its thirty themes, photos, videos, music, a forum, events, groups, blogs and notes. Whoever has missed
+it can give it a stage of its own, beside a network of the new edition:
+
+1. **Give it an address.** In the panel of your host, make a subdomain such as `original.example.com`
+   ([Where to click](#where-to-click)), with a folder of its own.
+2. **Put one file into that folder:** the newest `install.php`. A network of the new edition has one in its main folder,
+   which every update keeps up to date, so you can copy it from there. A file that was downloaded before 29 December
+   2026 does not know the original.
+3. **Open it with** `?edition=2008` **at its end**, for example https://original.example.com/install.php?edition=2008.
+   One click gets the program, and then come the same four questions.
+4. **Its own steps follow**, as they were: what the network is about, its features, its look, and "Launch now". Until the
+   launch, everybody else only reads that it is not ready yet. "Private" in the first step keeps it for those whom you
+   invite.
+
+In a terminal, `php install.php --edition=2008` does the same.
+
+It gets new versions by itself, about once an hour while somebody visits it. It stays as it was: what is new goes into
+the new edition, and here only what is broken gets repaired. The two have nothing to do with each other. Each has its own
+folder, its own accounts and its own data, and whoever deletes the folder has taken the original away again. Where a
+network is already set up, the address does nothing.
 
 ## A web server of your own
 
@@ -386,6 +414,7 @@ What can stand behind it:
   --time-zone   Time zone. One of these: Africa/Abidjan, Africa/Accra, Africa/Addis_Ababa, Africa/Algiers, Africa/Asmara, Africa/Bamako, Africa/Bangui, Africa/Banjul, Africa/Bissau … Usually UTC.
   --url         Address of the website.
   --cron        This server wakes the network every five minutes.
+  --edition=2008 Sets up the original of 2008 instead of the new edition.
 
 Each can also be a variable of the environment, such as COLLECTIVE_NAME. A database is recognised in DATABASE_URL.
 
@@ -577,6 +606,7 @@ Nearly everything is set in the network itself. What has to be known before the 
 until it is there again. Some hosts take up to a minute until they notice a change.
 
 * `installed`, `started`: whether the network has been set up, and when that began.
+* `edition`: which of the two is being set up here, `new` or `2008`. Later, the network itself knows it.
 * `url`: its address. `earlier`: the addresses it had before, so that links in older posts still find their way.
 * `folder`: the folder inside `private` with the data, the list of errors and unfinished work. Nobody can guess its
   name.

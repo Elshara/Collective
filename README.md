@@ -18,7 +18,8 @@ is the answer, and the sentence around it is the purpose. [The plan](docs/ROADMA
 There are two editions in this repository:
 
 * **The edition of 2008, repaired.** The original application, which needed a hosting platform that no longer exists. It
-  runs again on any web space with PHP 8.1 or newer. Networks that use it go on as they are.
+  runs again on any web space with PHP 8.1 or newer. Networks that use it go on as they are, and whoever wants to see it
+  live opens `install.php?edition=2008` ([how](docs/DEPLOY.md#the-original-of-2008-live)).
 * **The new edition**, in the folder [`collective/`](collective). It is written from scratch and grows with every step
   below. New networks are set up with it, and it does not need any file of the other one.
 

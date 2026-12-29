@@ -13,6 +13,8 @@ needs.
   `grep -i "permission" docs/REFERENCE.md`. The examples in the file of a function show how to use it.
 * `runtime/` is the base (data base, files, mail, requests). `lib/`, `widgets/`, `instances/` and most of `xn_resources/`
   are the edition of 2008.
+* The edition of 2008 can be set up live with `install.php?edition=2008`. `php test/install.php --part='the original of
+  2008'` does it and tells the story of its members (40 seconds); what the owner finds broken there is repaired there.
 * `CHANGELOG.md` says in plain words what has been done, `docs/DEPLOY.md` is the guide for hosts.
 
 ## Piece by piece, in one session, on a live stage

@@ -126,8 +126,12 @@ final class Collective_Request {
             Collective_Errors::page(421, 'This form was sent to the wrong address', 'Please open <a href="' . htmlspecialchars(self::origin()) . '/">' . htmlspecialchars(self::host()) . '</a> and try again.');
             exit;
         }
-        // A host that is not a variant of the network's own name is somebody's scan or a wrong DNS entry; it is redirected too
-        header('Location: ' . self::origin() . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+        // A host that is not a variant of the network's own name is somebody's scan or a wrong DNS entry; it is redirected too.
+        // Where the folder of a subdomain lies inside of another website, its own addresses do not have that folder
+        $path = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $folder = self::directory();
+        if ($folder !== '' && strncmp($path, "$folder/", strlen($folder) + 1) === 0) { $path = substr($path, strlen($folder)); }
+        header('Location: ' . self::origin() . $path, true, 301);
         header('Cache-Control: max-age=3600');
         exit;
     }
