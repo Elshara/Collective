@@ -55,6 +55,7 @@ return function (string $name, Idea|array|null $about = null, array $values = []
             $values = $read + array_intersect_key($values, array_flip((array) $action->takes)); // nothing that has not been checked
         }
         if (count($ideas) + count($rest) > 1 && ! $action->silent && ! str_contains($via, ' ')) { $via = Step::mark($via); }
+        $outcome->via = $via;
         if ($action->on === 'nothing' || $action->on === 'kind') {
             if ($action->on === 'nothing' && ! $person->may($name)) { throw new Problem($person->id ? t('You are not allowed to do this.') : t('Please sign in first.'), '', $person->id ? 403 : 401); }
             Action::apply($action, null, $values, $outcome, $via);

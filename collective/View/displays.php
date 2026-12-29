@@ -12,7 +12,7 @@ return function (View $view): array {
     $kinds = (array) ($view->facts['kinds'] ?? []) ?: array_keys(Kind::used());
     $types = [];
     foreach ($kinds as $kind) { foreach (Field::all($kind) as $field) { $types[$field->type()->name] = true; if ($field->type()->is('files')) { $types['files'] = true; } } }
-    $displays = array_filter(Displays::all(), static fn ($display) => ! $display->inner && (! $display->for || array_intersect((array) $display->for, $kinds)) && (! $display->needs || array_intersect((array) $display->needs, array_keys($types))));
+    $displays = array_filter(Displays::all(), static fn ($display) => View::fits($display, $kinds, array_keys($types)));
     uasort($displays, static fn ($a, $b) => $a->order <=> $b->order);
     return $displays;
 };

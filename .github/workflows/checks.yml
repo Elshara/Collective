@@ -61,6 +61,8 @@ jobs:
           TEST_PASSWORD: sitepw
       - name: Every form filled in and sent
         run: php test/forms.php
+      - name: Every example followed from the first step to the last
+        run: php test/examples.php
       - name: Every page with the smallest PHP
         run: php -n -d memory_limit=512M -d extension=mbstring -d extension=pdo -d extension=pdo_sqlite -d extension=ctype test/listen.php
       - name: Examples on MariaDB

@@ -1,0 +1,36 @@
+<?php
+namespace Collective;
+
+/** What people wish for, the most wanted first, and how far each of it is. */
+return ['title' => 'Suggestions', 'icon' => 'vote', 'group' => 'To talk', 'order' => 130, 'about' => 'What people wish for, the most wanted first, and how far each of it is',
+    'steps' => static fn (): array => [
+        'wish' => ['do' => 'shape',
+            'why' => t('A suggestion is short. What counts is how many want the same.'),
+            'with' => ['title' => t('Suggestion'), 'parts' => ['text'], 'display' => 'cards', 'sort' => 'popular', 'does' => ['talk', 'reacts']],
+            'because' => ['sort' => t('What most people like stands at the top. So nobody has to count.'), 'does' => t('A reaction is a vote. In the comments, people can say why.')],
+            'also' => ['text' => t('what should be better here'), 'who' => 'member', 'like' => 'post']],
+        'state' => ['do' => 'shape_question', 'also' => ['kind' => '{wish}'],
+            'why' => t('People want to know what has become of their suggestion.'),
+            'with' => ['type' => 'choice', 'ask' => t('How far is it?'), 'options' => implode("\n", [t('New'), t('Planned'), t('Done')])],
+            'because' => ['options' => t('Three stages are enough. Each of them becomes a column on the page.')]],
+        'plan' => ['do' => 'publish', 'also' => ['kind' => 'action', 'kinds' => ['{wish}'], 'does' => 'set', 'sets' => '{state}', 'value' => t('Planned'), 'lends' => ''],
+            'why' => t('A button can change a value with one press. This one stands on every suggestion, and only those see it who may change them.'),
+            'with' => ['title' => t('We plan this'), 'after' => t('Planned')]],
+        'done' => ['do' => 'publish', 'also' => ['kind' => 'action', 'kinds' => ['{wish}'], 'does' => 'set', 'sets' => '{state}', 'value' => t('Done'), 'lends' => ''],
+            'why' => t('The same once more, for the nicest moment.'),
+            'with' => ['title' => t('It is done'), 'after' => t('Done')]],
+        'page' => ['do' => 'publish', 'also' => ['kind' => 'page'],
+            'why' => t('Here, everybody sees what is wanted, and what comes of it.'),
+            'with' => ['title' => t('Suggestions'), 'text' => '<p>' . t('What do you wish for? Suggest it, or like what others have suggested.') . '</p>']],
+        'button' => ['do' => 'publish', 'also' => ['kind' => 'action', 'place' => '{page}', 'does' => 'add', 'adds' => '{wish}', 'style' => 'main', 'icon' => 'plus'],
+            'why' => t('One press, a few words, and the wish is there.'),
+            'with' => ['title' => t('Suggest something')]],
+        'wanted' => ['do' => 'publish', 'also' => ['kind' => 'view', 'place' => '{page}'],
+            'why' => t('The five that most people want.'),
+            'with' => ['title' => t('Most wanted'), 'view' => ['kinds' => ['{wish}'], 'sort' => 'popular', 'display' => 'cards', 'size' => 6]]],
+        'board' => ['do' => 'publish', 'also' => ['kind' => 'view', 'place' => '{page}'],
+            'why' => t('The same suggestions as a board: one column for each stage.'),
+            'with' => ['title' => t('How far it is'), 'view' => ['kinds' => ['{wish}'], 'sort' => 'popular', 'display' => 'board', 'group' => '{state}']],
+            'because' => ['view' => t('Whoever may change them can also move them from column to column.')]],
+        'link' => Example::link('idea:{page}'),
+    ]];

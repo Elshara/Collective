@@ -15,7 +15,9 @@ namespace Collective;
  *     str_contains(make('page', ['title' => 'New', 'text' => ''], olivia())->word()->shown(make('page', ['title' => 'New', 'text' => ''], olivia())), 'Nothing stands on this page yet.')  →  true
  */
 return static function (Idea $page): Html {
-    $parts = array_map(static fn ($one) => Idea::asPart($one), array_values($page->standing()));
+    $seen = $page->standing();
+    // What somebody does not see still counts for the places of the others
+    $parts = Idea::beside(array_map(static fn ($one) => [isset($seen[$one->id]) ? Idea::asPart($one) : Html::raw(''), (string) $one->width], array_values(array_filter(Idea::many($page->held()), static fn ($one) => in_array($one->state, ['public', 'away'], true)))));
     $open = $page->state === 'draft' ? array_values(Talk::missing($page))[0] ?? null : null;
     return Html::article(['class' => 'page', 'data-idea' => $page->id], Html::h1($page->title),
         $page->state !== 'draft' ? null : Html::div(['class' => 'note'], Icon::show('eye-off'), Html::span(t('Nobody else can see this page yet.')),

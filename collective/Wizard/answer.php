@@ -15,7 +15,7 @@ namespace Collective;
  *     [$query['step'], Wizard::kept($query['walk'])['sent']]  →  ['text', ['why' => 'spam']]
  */
 return function (Page $page, Word $action, array $ids, array $sent): mixed {
-    $given = array_diff_key($sent, ['_form' => 0, '_step' => 0, '_done' => 0, '_empty' => 0, '_then' => 0, '_sealed' => 0, '_shows' => 0]);
+    $given = array_diff_key($sent, ['_form' => 0, '_step' => 0, '_done' => 0, '_empty' => 0, '_then' => 0, '_sealed' => 0, '_shows' => 0, '_suggested' => 0]);
     $kept = is_string($sent['walk'] ?? null) ? Wizard::kept($sent['walk']) : null;
     if (! $ids && $kept) { $ids = $kept['ideas']; }
     $ideas = Action::allow($action, $ids, $given + ($kept['given'] ?? []));
@@ -24,12 +24,15 @@ return function (Page $page, Word $action, array $ids, array $sent): mixed {
     $sealed = is_string($sent['_sealed'] ?? null) ? json_decode((string) Secret::open($sent['_sealed']), true) : null;
     if (is_array($sealed) && $sealed['action'] === $action->name && $sealed['time'] > time() - 1800) { $wizard->secret = (array) $sealed['values']; }
     $isDone = ! empty($sent['_done']);
+    $isAll = ! empty($sent['_suggested']) && $wizard->example;
     $then = is_string($sent['_then'] ?? null) ? $sent['_then'] : '';
     if ($name !== '') {
         [$fields, $values] = $wizard->read();
         $field = $fields[$name] ?? null;
         if (! $field) { return $wizard->respond($page); } // it is not asked any more after what has been answered since
         $own = array_intersect_key($sent, [$name => 0, $name . '_format' => 0]);
+        // Whoever takes everything that is suggested takes what stands in this question as well
+        if ($isAll && in_array($own[$name] ?? null, [null, '', []], true)) { $own = [$name => $wizard->example['with'][$name] ?? null]; }
         if (! empty($sent['_empty']) && ! $field->required) { $own = [$name => '']; }
         else {
             // That it applies is known already: what it depends on is not sent again
@@ -46,6 +49,7 @@ return function (Page $page, Word $action, array $ids, array $sent): mixed {
         if ($wizard->keeps) {
             $wasOpen = $wizard->next() !== '';
             $outcome = Action::run($action->name, array_values($ideas), array_diff_key($wizard->given, $fields) + $own);
+            if ($outcome->isGood() && $isAll) { foreach ($ideas as $idea) { $idea->_open = null; $idea->save(); } }
             if (! $outcome->isGood()) { $wizard->at = $name; $wizard->problems = $outcome->problems ?: ['' => $outcome->message ?: implode(' ', $outcome->refused)]; return $wizard->respond($page); }
             Idea::forget();
             // Left out on purpose: then it is not asked again
@@ -62,6 +66,7 @@ return function (Page $page, Word $action, array $ids, array $sent): mixed {
             return is_array($answer) ? $answer + ['renews' => (bool) $action->renews] : $answer;
         }
         // The first answer makes a draft of something new: from now on, everything goes into that
+        if ($isAll) { $wizard->sent += $wizard->example['with']; }
         if ($action->can('starts') && ($begun = $action->starts($wizard, $own))) { return $begun->respond($page); }
         if ($field->type()->is('password')) { $wizard->secret = $own + $wizard->secret; } else { $wizard->sent = $own + $wizard->sent; }
     }

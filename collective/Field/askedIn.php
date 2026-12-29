@@ -40,6 +40,7 @@ return function (string $kind, ?Idea $place = null, array $values = []): array {
         if ($field->type()->is('audience')) { $more += ['rare' => $rare, 'isLoose' => ! $space]; }
         if ($more) { $fields[$name] = new Field($name, $more + $field->facts); }
     }
+    if ($place?->kind !== 'page') { unset($fields['width']); }
     $word = Kinds::find($kind);
     return $word?->can('asked') ? $word->asked($fields, $values, $place) : $fields;
 };

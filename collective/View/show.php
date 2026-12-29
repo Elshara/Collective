@@ -27,6 +27,7 @@ return function (View $view): Html {
     $id = 'list' . ($view->facts['id'] ?? '');
     $title = $view->facts['title'] ?? t('Everything');
     $hasHeading = ! empty($view->facts['heading']);
+    if ($hasHeading) { $contents = View::deeper($contents); }
     // A table that can be scrolled is a region of its own, with the same name
     $isRegion = (bool) Displays::find((string) ($view->find->view['display'] ?? ''))?->isRegion;
     return Html::section(['class' => 'view', 'id' => $id, 'data-list' => $id, 'aria-label' => $hasHeading || $isRegion ? null : $title, 'aria-labelledby' => $hasHeading && ! $isRegion ? "$id-title" : null], $hasHeading ? Html::h2(['id' => "$id-title", 'class' => 'view-title'], $title) : null, $adds, ($view->facts['bar'] ?? true) ? $view->chips() : null, $contents);

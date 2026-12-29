@@ -39,7 +39,7 @@ return function (array $ideas = [], array $values = []): array {
     $types = array_map(static fn ($part) => str_starts_with((string) $part, 'new_') ? substr((string) $part, 4) : (string) ($kind ? Field::all($kind->name)[$part] ?? null : null)?->type()->name, (array) ($values['parts'] ?? $has));
     // How it works brings along what that needs
     if (! $kind && ($like = Kinds::find(is_string($values['like'] ?? null) ? $values['like'] : 'post')) && $like->name !== 'post') { $types = [...$types, ...array_values(array_map(static fn ($field) => $field->type()->name, Field::all($like->name)))]; }
-    $displays = array_filter(Displays::all(), static fn ($one) => $one->name === $kind?->display || ! $one->inner && (! $one->for || in_array($kind?->name, (array) $one->for, true)) && (! $one->needs || array_intersect((array) $one->needs, $types)));
+    $displays = array_filter(Displays::all(), static fn ($one) => $one->name === $kind?->display || View::fits($one, [$kind?->name ?? (isset($like) && $like ? $like->name : 'post')], $types));
     uasort($displays, static fn ($a, $b) => $a->order <=> $b->order);
     $welcomes = Kind::welcomes($kind ?? Kinds::get(isset($like) && $like ? $like->name : 'post'));
     $fields = [

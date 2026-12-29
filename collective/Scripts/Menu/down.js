@@ -9,6 +9,7 @@ import wake from '../wake.js';
 import entries from './entries.js';
 import get from './get.js';
 import place from './place.js';
+import says from './says.js';
 
 export default function down(root, { from, isLast = false, hasFocus = true, side = null, ended = null } = {}) {
   const open = []; // the menus that can be seen, the outer one first
@@ -19,6 +20,7 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
   const show = (list, item, how) => {
     list.popover = 'manual';
     list.showPopover();
+    says(list);
     place(list, item, open.length ? 'beside' : 'below');
     open.push({ list, item });
     item.setAttribute?.('aria-expanded', 'true');

@@ -11,5 +11,5 @@ namespace Collective;
 return function (Menu $menu, string $name, array $given = []): ?array {
     $kind = Kinds::find($name);
     $address = $kind ? Kind::adds($kind, Idea::get((int) ($given['place'] ?? 0)), $menu->person, array_diff_key($given, ['place' => 0])) : null;
-    return $address === null ? null : ['title' => $kind->called('One'), 'icon' => (string) $kind->icon, 'says' => Kind::about($kind), 'address' => $address, 'asks' => true];
+    return $address === null ? null : ['title' => $kind->called('One'), 'icon' => (string) $kind->icon, 'says' => Kind::about($kind, 160), 'also' => implode(' ', (array) $kind->also), 'address' => $address, 'asks' => true];
 };

@@ -16,5 +16,5 @@ return ['title' => 'Toolbar', 'plural' => 'Toolbars', 'also' => ['menu', 'bar'],
         ]],
         'style' => ['type' => 'choice', 'icon' => 'paintbrush', 'title' => 'How it looks', 'ask' => 'How does it look?', 'options' => ['both' => 'Pictures and words', 'words' => 'Only words', 'pictures' => 'Only pictures'], 'explains' => ['pictures' => 'the words are still read out, and appear below the mouse'], 'default' => 'both', 'order' => 20, 'group' => 'More', 'question' => 'how', 'show' => 'none'],
         'icon' => ['type' => 'icon', 'title' => 'Icon', 'ask' => 'Which picture stands for it?', 'order' => 21, 'group' => 'More'],
-        'text' => null, 'tags' => null, 'language' => null,
+        'width' => \Collective\Field::width(), 'text' => null, 'tags' => null, 'language' => null,
     ]];

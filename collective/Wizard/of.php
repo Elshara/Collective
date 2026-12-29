@@ -17,7 +17,13 @@ return function (Word $action, array $ideas = [], array $given = [], array $look
     $wizard = new Wizard($action, array_values($ideas), array_diff_key($given, ['walk' => 0, 'step' => 0, 'here' => 0, '_alone' => 0]), $look + (is_string($given['here'] ?? null) ? ['here' => Page::back($given['here'])] : []));
     $kept = is_string($given['walk'] ?? null) ? Wizard::kept($given['walk']) : null;
     if ($kept && $kept['action'] === $action->name) { $wizard->code = $given['walk']; $wizard->sent = $kept['sent']; $wizard->given += $kept['given']; }
+    $draft = $action->name === 'edit' && ($wizard->ideas[0] ?? null)?->state === 'draft' ? $wizard->ideas[0] : null;
+    $step = Example::at((string) ($draft ? $draft->_example : (is_string($wizard->given['example'] ?? null) ? $wizard->given['example'] : '')));
+    $wizard->example = $step && $step['do'] === ($draft ? 'publish' : $action->name) ? $step : null;
+    if ($wizard->example && ! $draft) { $wizard->given += $step['also']; }
     $wizard->keeps = $action->can('keeps') ? (bool) $action->keeps($wizard->ideas, $wizard->given) : (bool) $action->keeps;
+    // What an example suggests is decided as a whole
+    if ($wizard->example && ! $draft) { $wizard->keeps = false; }
     $wizard->at = is_string($given['step'] ?? null) ? $given['step'] : '';
     $wizard->isAlone = $wizard->keeps && ! empty($given['_alone']);
     return $wizard;

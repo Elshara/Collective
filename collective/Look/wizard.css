@@ -22,3 +22,9 @@
 .asked { margin-block-start: 1.5rem; padding-block-start: 1.2rem; border-block-start: 1px solid var(--line); } .asked > h2 { margin: 0 0 .5rem; font-size: 1.12rem; }
 .asked-ones { margin: 0 0 .9rem; padding-inline-start: 1.6rem; } .asked-ones > li { padding-block: .28rem; } .asked-ones a { display: inline-block; padding-block: .15rem; font-weight: 600; } ul.asked-ones { list-style: none; padding: 0; }
 .asked + form { margin-block-start: .6rem; }
+/* An example: where one is in it, why an answer is suggested, and its steps one below the other */
+.because { display: flex; gap: .6rem; align-items: flex-start; margin: 0 0 .9rem; padding: .7rem .85rem; border-radius: var(--round-small); background: var(--tint); } .because .icon { flex: none; margin-block-start: .2em; color: var(--main); }
+.ask-step { display: flex; flex-wrap: wrap; gap: .3rem .6rem; margin: 1.3rem -.8rem 0; padding: .8rem 0 0; border-block-start: 1px solid var(--line); }
+.example-steps { margin: 0 0 1.4rem; padding-inline-start: 1.7rem; } .example-steps > li { padding: .75rem 0 .75rem .3rem; border-block-end: 1px solid var(--line); } .example-steps > li:last-child { border: 0; } .example-steps > li::marker { color: var(--soft); font-weight: 600; }
+.example-step { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-weight: 600; } .example-step .icon { color: var(--soft); } .is-done > .example-step .icon { color: var(--good, var(--main)); } .is-waits > .example-step { color: var(--soft); }
+.example-steps p { margin: .25rem 0 0; } .example-group + .example-group { margin-block-start: 1.6rem; } .example-group > h2 { margin: 0 0 .3rem; font-size: 1.12rem; }

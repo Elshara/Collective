@@ -10,6 +10,7 @@ namespace Collective;
 return function (Wizard $wizard): array {
     $sent = $wizard->secret + $wizard->sent + $wizard->given;
     $all = Action::fields($wizard->action, $wizard->ideas, $sent);
+    if (! $wizard->keeps) { $all = Example::suggest($wizard->example, $all); }
     [$values, $problems] = Form::read($all, $sent, $wizard->action->can('before') ? (array) $wizard->action->before($wizard->ideas, $sent) : []);
     // Files are only taken from people who are known here
     $isKnown = Person::current()->id > 0;

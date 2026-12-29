@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Pages, buttons, views', 'about' => 'What people here have built: pages, own buttons, reactions, measures, views', 'menu' => 'settings', 'icon' => 'blocks', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 31, 'view' => static function (Page $page): ?View {
+return ['title' => 'Pages, buttons, lists', 'about' => 'What people here have built: pages, buttons, reactions, sort orders, lists', 'menu' => 'settings', 'icon' => 'blocks', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 31, 'view' => static function (Page $page): ?View {
     $name = strtr((string) ($page->rest[0] ?? 'page'), '-', '_');
     $kind = Kinds::find($name);
     return $kind?->group !== 'building' ? null : new View(['title' => $kind->called('Many'), 'kinds' => [$name], 'states' => ['public', 'draft', 'hidden', 'waiting'], 'sort' => 'title', 'display' => 'table', 'displays' => ['table', 'list'], 'bulk' => true, 'columns' => ['title', 'person', 'state', 'published', 'menu'], 'size' => 50, 'icon' => $kind->icon, 'empty' => 'There is nothing here yet.'], $page->query, '/manage/built' . ($name === 'page' ? '' : "/$name"));

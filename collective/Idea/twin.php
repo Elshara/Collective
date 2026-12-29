@@ -12,7 +12,7 @@ namespace Collective;
  *     $post->twin(cora())->audience  →  ''
  */
 return function (Idea $idea, Person $person): Idea {
-    $twin = Idea::make($idea->kind, array_diff_key($idea->data, array_flip(['before', 'deleted', 'why', 'edited', 'pinned', 'locked', 'featured'])), $person);
+    $twin = Idea::make($idea->kind, array_diff_key($idea->data, array_flip(['before', 'deleted', 'why', 'edited', 'pinned', 'locked', 'featured', '_example', '_open'])), $person);
     foreach (['title', 'text', 'summary', 'audience', 'language', 'place', 'ends'] as $name) { $twin->$name = $idea->$name; }
     if ($idea->gate || $idea->person !== $person->id && Setting::get('privacy') === 'chosen') { $twin->audience = ''; }
     return $twin;

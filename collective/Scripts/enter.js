@@ -14,7 +14,7 @@ export default function enter(box, inside, contents, { title = '', before = null
   wake(inside);
   // With a finger, a field for searching would bring up the keys on the screen before anybody has seen what there is
   if (matchMedia('(pointer: coarse)').matches && inside.querySelector('form[role=search]')) isHeadingFirst = true;
-  const first = (isHeadingFirst ? null : inside.querySelector('[autofocus], .field :is(input:not([type=hidden], [hidden]), textarea, select), button.main-button')) ?? heading;
+  const first = (isHeadingFirst ? null : inside.querySelector('[autofocus], [data-first], .field :is(input:not([type=hidden], [hidden]), textarea, select), button.main-button')) ?? heading;
   if (first === heading && heading) heading.tabIndex = -1;
   inside.scrollTop = 0;
   first?.focus({ preventScroll: true });

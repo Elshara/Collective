@@ -384,6 +384,21 @@ key for menus and a finger that rests; all three open lists with `Scripts/Menu/d
 deeper each time; "Back" and Escape lead out again, and the keyboard returns to where it was. Without scripts, each
 title of the bar is a link to its page, and every entry a link or a button.
 
+**An example** shows how something is built. It is a word in `Examples` with the facts `title`, `about`, `group`,
+`icon`, `order`, and `steps`: a closure that returns a list of names, each with an action that exists already (`do`),
+why it is there (`why`), the answers that are suggested (`with`, each of them is asked), a reason for some of them
+(`because`), and what is settled by the example and not asked (`also`). `{page}` stands for what the step `page` has
+made. So an example contains no program: it is a list of answers to the same questions as always, and everything it
+builds can be changed in the same places. `Example::steps()` says for somebody how far each step is (`done`, `begun`,
+`open`, `waits`), `Example::next()` which one comes next, `Example::found()` where it stands in the menu,
+`Example::note()` remembers it. The wizard of an action that is opened with `example=forum.topic` shows the answers of
+that step and their reasons (`Example/at.php`, `Wizard/isSuggested.php`). `Actions/build_example` does all steps at
+once, with one sign for the history, so that "Undo" takes all of them back together. To write one: take the names of the
+questions from `php collective.php help view` or `docs/REFERENCE.md`, write the file, and try it with `php
+test/examples.php NAME` and `php test/words.php Example/every`. The first follows it as people do, without scripts, once
+with one press for each step and once answering every question; the second builds it in an empty network, looks at its
+page as a visitor, and takes it back, after which nothing may be left.
+
 **What visitors can begin** is decided by each format: `guests` in `Kinds/kind/about.php` lists the actions, the fact
 `begins` of an action says how that is called, and `Action::begins()` answers for one action and one idea. Without it,
 visitors have an account to get and nothing else, and the menu shows them only what there is to do.
@@ -416,7 +431,9 @@ what somebody sees of it, `$idea->asPart()` shows one part: the kind does it its
 card. `Kind::pieces()` lists what "Add" offers for a page, `Actions/build/onto.php` puts it there, `$page->receive()`
 makes the page's own text its first part before anything else joins it, and `$idea->landing()` says where somebody finds
 what they have added. What follows from the parts comes from functions of the kind `page`: `words` (for search), `says`
-and `describes` (for search engines), `enclosed` (for copies), `fill` (for a copied page).
+and `describes` (for search engines), `enclosed` (for copies), `fill` (for a copied page). How wide a part is stands in
+its field `width` (`Field/width.php`); `Idea::beside()` puts together what stands side by side, and what somebody does
+not see is given to it empty, so that everything else keeps its place and takes the room.
 `test/words/Kinds/page/parts.php` tries what each person sees, in every form of a page. The menu of one part is
 `/menu/one?about=ID`.
 

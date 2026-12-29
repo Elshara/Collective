@@ -20,7 +20,7 @@ return function (Idea $idea, array $values, Person $person, Outcome $outcome): v
     $starts = $for === 'me' ? $address : ($for === 'everyone' || $person->starts === $address ? null : $person->starts);
     $step = Step::take(static function () use ($person, $starts) { $person->starts = $starts; $person->save(); }, [$person]);
     [$old, $new] = Idea::diff($step->ideas[$person->id], Idea::copyOf($person));
-    $outcome->step = $outcome->became || $outcome->was ? History::add($person, 'start_with', null, $outcome->was, $outcome->became) : ($old || $new ? History::add($person, 'start_with', $person, $old ?: null, $new ?: null) : null);
+    $outcome->step = $outcome->became || $outcome->was ? History::add($person, 'start_with', null, $outcome->was, $outcome->became, $outcome->via) : ($old || $new ? History::add($person, 'start_with', $person, $old ?: null, $new ?: null, $outcome->via) : null);
     // Whoever may not see it sees a blank page; visitors are asked whether they want to join
     $outcome->message = $for === 'everyone' ? ($idea->audience === 'everyone' ? t('Everybody sees it first now.') : t('It is the first page now. {who}.', ['who' => Idea::shownTo($idea)])) : ($for === 'me' ? t('You see it first now.') : t('It is not the first page any more.'));
     $outcome->go = '/';

@@ -8,11 +8,18 @@ namespace Collective;
  *     Person::current(ada());
  *     array_keys(Menu::at('/search?words=tea')->made()->views)[0]  →  '/search?words=tea'
  *     [Menu::at('/')->made(), Menu::at('/do/export')->made()]  →  [null, null]
+ *
+ * Some pages look into the menus themselves, such as the examples, which say where a function stands. They are not made
+ * again while they are made.
+ *
+ *     Person::current(olivia());
+ *     Menu::at('/examples/newspaper')->made()->title  →  'Like a newspaper'
  */
 return function (Menu $menu): ?Page {
+    static $isMaking = false;
     $page = $menu->page;
-    if (! $page || $page->of || $page->word->isData || in_array($page->word->name, ['any', 'home', 'do', 'add', 'menu', 'related'], true)) { return null; }
-    $isAsking = Wizard::$isAsking;
-    try { $page->word->show($page); } catch (Problem) { return null; } finally { Wizard::$isAsking = $isAsking; }
+    if ($isMaking || ! $page || $page->of || $page->word->isData || in_array($page->word->name, ['any', 'home', 'do', 'add', 'menu', 'related'], true)) { return null; }
+    [$isAsking, $isMaking] = [Wizard::$isAsking, true];
+    try { $page->word->show($page); } catch (Problem) { return null; } finally { [Wizard::$isAsking, $isMaking] = [$isAsking, false]; }
     return $page->goes === '' ? $page : null;
 };

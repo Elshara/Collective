@@ -23,7 +23,7 @@ return function (Menu $menu): array {
     return [
         $inside ? ['group' => t('In “{place}”', ['place' => $holder->headline(40)]), 'holds' => $inside] : null,
         '-', ...$inside ? [['title' => t('Somewhere else'), 'icon' => 'folder-open', 'says' => t('on your page, and not in “{place}”', ['place' => $holder->headline(40)]), 'holds' => $all]] : $all,
-        '-', ['title' => t('From a template'), 'icon' => 'copy', 'holds' => $templates],
+        '-', 'menu:file/example', ['title' => t('From a template'), 'icon' => 'copy', 'holds' => $templates],
         ['group' => t('To build with'), 'holds' => [
             $menu->entry('do:shape', ['title' => t('Format'), 'icon' => 'shapes', 'says' => t('a few questions, and everybody can use it')]),
             $menu->person->may('shape_question') ? 'menu:file/question' : null,

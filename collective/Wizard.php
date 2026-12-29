@@ -21,6 +21,8 @@ final class Wizard extends Folder {
     public array $sent = [], $secret = [], $problems = [];
     /** Whether each answer counts at once, and whether nothing more is asked by itself */
     public bool $keeps = false, $isOver = false;
+    /** The step of an example to which these questions belong: then each has an answer that is suggested, see Example */
+    public ?array $example = null;
     /** Whether only this one question is asked, and nothing after it: this is how a value is changed from the menu */
     public bool $isAlone = false;
 

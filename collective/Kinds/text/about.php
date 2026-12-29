@@ -6,5 +6,5 @@ return ['title' => 'Text', 'plural' => 'Texts', 'about' => 'Words, pictures, tab
         'text' => ['title' => 'Text', 'ask' => 'What does it say?', 'size' => 'large', 'needs' => ['files']],
         'files' => ['type' => 'files', 'title' => 'Pictures and files', 'ask' => 'Which pictures and files belong to it?', 'show' => 'body', 'order' => 30],
         'place' => ['title' => 'On which page does it stand?', 'ask' => 'On which page does it stand?'],
-        'tags' => null, 'language' => null,
+        'width' => \Collective\Field::width(), 'tags' => null, 'language' => null,
     ]];

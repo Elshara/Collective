@@ -41,6 +41,9 @@ class Idea extends Folder {
     /** How much somebody finds in the ideas of a list, see tally.php: number of the person => [id => [kind => number]] */
     public static array $tallies = [];
 
+    /** The field by which the list that is being shown is divided: what stands above a group is not said again in each of its lines */
+    public static string $group = '';
+
     /** Ideas that this request has read already: id => Idea */
     private static array $known = [];
 

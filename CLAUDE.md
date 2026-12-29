@@ -120,6 +120,12 @@ has to be remembered stands in the project, so that the conversation can be shor
 * What points to an idea by its number, also in a list or in rows, goes through `Import/pointing.php`; otherwise it leads
   elsewhere after a move. `php test/move.php` (five seconds) shows it.
 * `bash test/bench/start.sh fresh` begins the example network anew, with all formats and open to everybody.
+* `part`, `_form`, `_all` (take everything that is suggested) and `_suggested` are names that every form keeps for itself.
+* What asks the menu where something stands while the menu asks a page what is on it goes in circles: `Menu/made.php`
+  makes no page while it is making one. Look up a function with `Menu::way()`, on a menu that is on no page.
+* An action that does others passes on `$outcome->via`, so that "Undo" finds all of it together.
+* An example (`collective/Examples`) is only a list of answers. `php test/examples.php forum` follows it from the first
+  step to the last in two ways (`SHOW=1` prints each page).
 * A page that is still open runs with old scripts after an update (`Scripts/renew.js` looks after that). What a script
   keeps in the browser has to say from which version it is.
 

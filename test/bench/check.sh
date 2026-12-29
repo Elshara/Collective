@@ -26,6 +26,7 @@ if [ "$1" != quick ]; then
     run rights php test/rights.php
     run rights-other php test/rights.php --seed=$((RANDOM + 1))
     for part in kinds actions; do run "forms-$part" php test/forms.php --part=$part; done
+    for part in suggested asked; do run "examples-$part" php test/examples.php --part=$part; done
     for who in guest ada cora olivia; do run "listen-$who" php test/listen.php --as=$who; done
     if [ "$HAS_BASE" ]; then
         for n in 1 2 3 4; do run "words-base-$n" base unit_ php test/words.php --part=$n/4; done

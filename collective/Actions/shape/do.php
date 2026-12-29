@@ -39,11 +39,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $title = trim((string) ($values['title'] ?? ''));
     $isNew = ! $kind;
     if ($isNew) {
-        $name = strtr(Text::slug($title), '-', '_');
-        if ($name === '' || ctype_digit($name[0])) { $name = 'own_' . ($name ?: bin2hex(random_bytes(3))); }
-        if (Kinds::exists($name) && ! isset(Kind::library()[$name])) { throw new Problem(t('This name is taken already.'), 'title'); }
-        // Its name lies on the shelf already: then it gets that one, with what is wanted here
-        if (Kinds::exists($name)) { $name = 'own_' . $name; }
+        $name = Kind::nameFor($title) ?? throw new Problem(t('This name is taken already.'), 'title');
         $idea = Idea::make('kind', ['name' => $name], $person);
         $idea->like = (string) $values['like'];
         $idea->icon = (string) (Kinds::get($idea->like)->icon ?? 'box');
@@ -116,6 +112,8 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $idea->save();
     Words::forget();
     if (! $isNew) { $outcome->go = "/do/shape?kind=$kind->name"; $outcome->message = t('Kept.'); return $idea; }
+    // In an example, the questions about it come first
+    if (($values['example'] ?? '') !== '') { $outcome->message = t('“{name}” is there.', ['name' => $title]); return $idea; }
     $draft = Talk::begin(Kinds::get($idea->name), trim((string) ($values['words'] ?? '')), null, null, array_filter(explode(',', (string) ($values['sent'] ?? ''))));
     $outcome->message = t('“{name}” is there. You are making the first one.', ['name' => $title]);
     $outcome->go = "/do/edit?about=$draft->id";

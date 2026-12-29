@@ -7,7 +7,7 @@ return ['title' => 'Undo', 'said' => 'Taken back', 'icon' => 'undo', 'on' => 'no
         $step = (string) ($values['step'] ?? '');
         if ($step === '' || $step === 'last') { $step = (string) (History::last($person) ?? throw new Problem(t('There is nothing to take back.'))); }
         $isAgain = ctype_digit($step) && ($row = History::of(['id' => $step], 1)[0] ?? null) && History::taken($row) !== '';
-        if (ctype_digit($step)) { $isDone = History::undo((int) $step, $person, $outcome); } else { History::undoAll($step, $person, $outcome); $isDone = (bool) $outcome->done; }
+        $isDone = ctype_digit($step) ? History::undo((int) $step, $person, $outcome) : History::undoAll($step, $person, $outcome);
         if (! $isDone) { throw new Problem(implode(' ', array_unique(array_slice($outcome->refused, 0, 3))) ?: t('This cannot be taken back any more.')); }
         if ($isAgain || ! $outcome->done) { $outcome->message = t($isAgain ? 'Done again.' : 'Taken back.'); } // settings are no ideas
         // Whoever looks at a page that is gone now is led to where it was

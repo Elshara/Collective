@@ -20,7 +20,7 @@ return function (Page $page, Word $action, array $ids, array $values, array $pro
     $list = ! $first ? null : Html::div(['class' => 'about-what'], count($ideas) === 1 && $count === 1 ? Html::p(t('About: {title}', ['title' => $first->headline(100)]), ['class' => 'muted']) : Html::details(Html::summary(Text::count($count, 'About one idea', 'About {n} ideas')), Html::ul(array_map(static fn ($idea) => Html::li(Html::a($idea->headline(100), ['href' => $idea->url()])), array_slice($ideas, 0, 30)))));
     $from = Page::back($_GET['go'] ?? $_SERVER['HTTP_REFERER'] ?? '', '');
     $from = str_starts_with($from, '/do') ? '' : $from;
-    $given = array_intersect_key($values, Action::fields($action, $ideas, $values) + array_flip((array) $action->takes) + ['go' => 0, 'walk' => 0, 'step' => 0, 'here' => 0, '_alone' => 0]);
+    $given = array_intersect_key($values, Action::fields($action, $ideas, $values) + array_flip((array) $action->takes) + ['go' => 0, 'walk' => 0, 'step' => 0, 'here' => 0, '_alone' => 0, 'example' => 0]);
     $isBare = $page->frame === 'bare';
     return Html::join([$isBare ? Html::h2($page->title) : null, $isBare && $page->about !== '' ? Html::p($page->about, ['class' => 'muted']) : null,
         $list, $action->confirm ? Html::p(t((string) $action->confirm), ['class' => 'question']) : null,

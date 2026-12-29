@@ -22,5 +22,5 @@ return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens somethi
         'icon' => ['type' => 'icon', 'title' => 'Icon', 'ask' => 'Which icon stands on it?', 'order' => 21, 'group' => 'More'],
         'style' => ['type' => 'choice', 'title' => 'How it looks', 'ask' => 'How does it look?', 'options' => ['plain' => 'Like other buttons', 'main' => 'It stands out', 'link' => 'Like a link'], 'default' => 'plain', 'order' => 22, 'group' => 'More', 'question' => 'how'],
         'where' => ['type' => 'conditions', 'title' => 'Only if', 'ask' => 'On which of them does it stand?', 'without' => 'On all of them', 'order' => 23, 'group' => 'More', 'question' => 'when'],
-        'tags' => null, 'language' => null,
+        'width' => \Collective\Field::width(), 'tags' => null, 'language' => null,
     ]];

@@ -23,7 +23,7 @@ return function (Menu $menu, array $entries, string $title): Html {
             ! empty($entry['isOff']) && ($entry['says'] ?? '') !== '' ? Html::small([' ', $entry['says']]) : null,
             isset($entry['keys']) ? Html::kbd($entry['keys'], ['aria-hidden' => 'true']) : null];
         $look = ['role' => isset($entry['isNow']) ? 'menuitemradio' : (isset($entry['isOn']) ? 'menuitemcheckbox' : 'menuitem'), 'aria-checked' => isset($entry['isNow']) || isset($entry['isOn']) ? (($entry['isNow'] ?? $entry['isOn']) ? 'true' : 'false') : null, 'aria-current' => empty($entry['isHere']) ? null : 'page',
-            'tabindex' => '-1', 'class' => empty($entry['isDangerous']) ? null : 'danger', 'aria-keyshortcuts' => $entry['keys'] ?? null, 'data-says' => ($entry['says'] ?? '') ?: null, 'data-key' => $menu->key($entry) ?: null];
+            'tabindex' => '-1', 'class' => empty($entry['isDangerous']) ? null : 'danger', 'aria-keyshortcuts' => $entry['keys'] ?? null, 'data-says' => empty($entry['isOff']) ? (($entry['says'] ?? '') ?: null) : null, 'data-key' => $menu->key($entry) ?: null];
         if (! $isInside) { return Html::li(['role' => 'none'], $menu->choice($entry, $inside, $look)); }
         return Html::li(['role' => 'none'], Html::a(['href' => isset($entry['branch']) ? $menu->address($entry['branch']) : $menu->address()] + $look + ['aria-haspopup' => 'menu', 'aria-expanded' => 'false', 'data-later' => ! isset($entry['holds'])], $inside), isset($entry['holds']) ? $menu->pull($entry['holds'], $entry['title']) : null);
     };

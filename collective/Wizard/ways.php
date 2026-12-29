@@ -12,6 +12,11 @@ namespace Collective;
  *     $html = (string) Wizard::ways(new Field('type', Field::answers()));
  *     [strpos($html, 'value="number"') < strpos($html, '<details'), strpos($html, 'value="emoji"') > strpos($html, '<details')]  →  [true, true]
  *
+ * The answer that is there already gets the keyboard, so that one press keeps it: therefore it says itself what the question is.
+ *
+ *     $look = ['aria-labelledby' => 'a-title', 'aria-describedby' => 'a-help'];
+ *     [str_contains(Wizard::ways($field = new Field('size', ['type' => 'choice', 'options' => ['s' => 'Small']]), 's', $look), 'aria-describedby="a-title a-help" data-first'), str_contains(Wizard::ways($field, null, $look), '<ul aria-labelledby="a-title" aria-describedby="a-help"')]  →  [true, true]
+ *
  * The lists that there are can be chosen in the same way, and what has been kept stands first; here there are too many of them.
  *
  *     Wizard::ways(new Field('view', ['type' => 'view']))  →  null
@@ -35,11 +40,14 @@ return function (Field $field, mixed $value = null, array $look = [], bool $isIn
     $rare = array_diff_key(array_intersect_key($options, array_flip((array) $field->rare)), is_scalar($value) ? [(string) $value => 0] : []);
     $usual = array_diff_key($options, $rare);
     if (! $usual || count($usual) > ($field->icons ? 24 : 12)) { return null; }
-    $list = static fn (array $options, array $look) => Html::ul($look + ['class' => 'ask-ways'], array_map(static function ($key, $title) use ($field, $type, $value, $isInSentence, $now) {
+    $says = array_filter([$look['aria-labelledby'] ?? '', $look['aria-describedby'] ?? '']);
+    $hasNow = $says && is_scalar($value) && isset($usual[(string) $value]);
+    if ($hasNow) { $look = array_diff_key($look, ['aria-labelledby' => 0, 'aria-describedby' => 0]); }
+    $list = static fn (array $options, array $look) => Html::ul($look + ['class' => 'ask-ways'], array_map(static function ($key, $title) use ($field, $type, $value, $isInSentence, $now, $says, $hasNow) {
         if ($isInSentence) { $title = mb_strtoupper(mb_substr((string) $title, 0, 1)) . mb_substr((string) $title, 1); }
         $isNow = is_scalar($value) && (string) $key === (string) $value;
         $more = isset($field->explains[$key]) ? t((string) $field->explains[$key]) : '';
-        return Html::li(Html::button(['name' => $field->name . ($type->is('conditions') ? '[ready]' : ''), 'value' => (string) $key, 'class' => 'way', 'aria-current' => $isNow ? 'true' : null], isset($field->icons[$key]) ? Icon::show((string) $field->icons[$key]) : null,
+        return Html::li(Html::button(['name' => $field->name . ($type->is('conditions') ? '[ready]' : ''), 'value' => (string) $key, 'class' => 'way', 'aria-current' => $isNow ? 'true' : null, 'aria-describedby' => $isNow && $hasNow ? implode(' ', $says) : null, 'data-first' => $isNow && $hasNow], isset($field->icons[$key]) ? Icon::show((string) $field->icons[$key]) : null,
             Html::span(Html::b((string) $title), $more !== '' ? [' ', Html::small($more)] : null, $isNow ? [' ', Html::small(t($now), ['class' => 'is-now'])] : null)));
     }, array_keys($options), $options));
     return $rare ? Html::div($list($usual, $look), Html::details(['class' => 'more'], Html::summary(t('More of them')), $list($rare, []))) : $list($usual, $look);

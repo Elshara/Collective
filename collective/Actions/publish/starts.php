@@ -25,14 +25,20 @@ return function (Wizard $wizard, array $answer): ?Wizard {
     if (! $person->id) { return null; }
     if (Kind::isFormat($kind) && ! Kind::isOn($kind) && ! Kind::take($kind, $person)) { throw new Problem(t('There is no such kind of content.'), '', 403); }
     $place = Idea::written((string) ($wizard->given['place'] ?? ''));
-    $fields = Field::askedIn($kind->name, $place, $answer + $wizard->sent + $wizard->given);
-    [$values] = Form::read(array_intersect_key($fields, $wizard->given + $wizard->sent + $answer), $answer + $wizard->sent + $wizard->given);
+    $suggested = $wizard->example['with'] ?? [];
+    $said = $answer + $wizard->sent;
+    $known = $said + $wizard->given + $suggested;
+    $fields = Field::askedIn($kind->name, $place, $known);
+    [$values] = Form::read(array_intersect_key($fields, $known), $known);
     $idea = Idea::make($kind->name, $place ? ['place' => $place->id] : [], $person);
     $idea->set($values);
     $idea->state = 'draft';
     // What was known before the first question, such as the words that somebody has written, is no question: it stands in the sum
-    $idea->_given = array_keys(array_diff_key($values, $answer, $wizard->sent)) ?: null;
+    $idea->_given = array_keys(array_diff_key($values, $said, $suggested)) ?: null;
+    // What an example suggests stands in it already, and is asked nevertheless
+    if ($wizard->example) { [$idea->_example, $idea->_open] = [$wizard->example['code'], array_keys(array_diff_key(array_intersect_key($values, $suggested), $said)) ?: null]; }
     $idea->save();
+    if ($wizard->example) { Example::note($wizard->example['code'], $idea->id); }
     $wizard->end();
     return Wizard::of(Actions::get('edit'), [$idea], array_intersect_key($wizard->given, ['go' => 0]), $wizard->look);
 };

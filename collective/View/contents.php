@@ -21,12 +21,13 @@ return function (View $view): Html {
         return Html::join([$shown, $view->pages($hasMore)]);
     }
     $html = [];
-    foreach (array_slice($view->find->groups($group), 0, 30, true) as $value => $count) {
+    [$outside, Idea::$group] = [Idea::$group, $group];
+    try { foreach (array_slice(View::inOrder($view, $group, $view->find->groups($group)), 0, 30, true) as $value => $count) {
         $part = new View(['where' => [...($view->find->view['where'] ?? []), [$group, 'is', (string) $value]], 'group' => '', 'size' => 6] + $view->find->view, [], $view->path, $view->person);
         $ideas = $part->find->ideas(6);
         if (! $ideas) { continue; }
         $title = View::nameOf($group, (string) $value);
         $html[] = [Html::h2(['class' => 'group-title'], $title, Html::small(Text::number($count), ['class' => 'muted']), $count > 6 ? Html::a(t('Show all'), ['href' => $view->address(['group' => null, 'where' => [...array_values((array) ($view->chosen['where'] ?? [])), [$group, 'is', (string) $value]]]), 'class' => 'small']) : null), $display->show($ideas, $part)];
-    }
+    } } finally { Idea::$group = $outside; }
     return Html::join($html);
 };

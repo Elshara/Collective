@@ -25,7 +25,10 @@ return function (Page $page, Word $action, array $ids, array $values, ?Wizard $w
     $outcome = Action::run($action->name, $ids, $values);
     // What is wrong is asked again; what is done is forgotten
     if ($wizard && $outcome->problems) { $wizard->problems = $outcome->problems; return $wizard->respond($page); }
-    if ($wizard && $outcome->isGood()) { $wizard->end(); }
+    if ($wizard && $outcome->isGood()) {
+        $wizard->end();
+        if ($wizard->example) { Example::done($wizard->example['code'], is_string($outcome->result) ? $outcome->result : ($outcome->made?->id ?? true), $outcome); }
+    }
     if ($outcome->problems && ! $page->wantsData()) { $page->status = 422; return Action::ask($page, $action, $ids, $values, $outcome->problems); }
     return Action::respond($page, $action, $outcome, $values);
 };

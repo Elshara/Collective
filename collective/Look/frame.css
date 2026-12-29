@@ -16,6 +16,9 @@ html { scroll-padding-block-start: calc(var(--bar, 3rem) + 1rem); }
 .pull kbd, .menu-tree kbd { flex: none; padding: 0; border: 0; background: none; box-shadow: none; color: var(--soft); font: inherit; font-size: .85em; } .pull [aria-haspopup]::after { content: ""; flex: none; inline-size: .42rem; block-size: .42rem; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; opacity: .7; } [dir=rtl] .pull [aria-haspopup]::after { rotate: -135deg; }
 .pull [aria-current] > .pull-title { font-weight: 650; } .pull [aria-disabled] { color: var(--soft); } .pull [aria-disabled] > .icon { color: inherit; } .pull .danger, .pull .danger > .icon { color: var(--bad); } .pull [aria-busy] { opacity: .6; }
 .pull [role^=menuitem]:is(:focus, [aria-expanded=true]) { outline: none; background: var(--main); color: var(--on-main); } .pull [role^=menuitem]:is(:focus, [aria-expanded=true]) > :is(.icon, .pull-is, kbd, small) { color: inherit; } .pull .danger:focus { background: var(--bad); color: light-dark(#fff, #3b0906); } .pull [role^=menuitem][aria-expanded=true]:not(:focus) { background: var(--tint); color: var(--ink); }
+/* What the entry is for on which somebody is. Its width follows that of the menu, and its place is there from the beginning, so that nothing moves */
+.pull-says { position: sticky; inset-block-end: -.3rem; contain: inline-size; box-sizing: border-box; min-block-size: calc(2lh + .8rem); margin: .3rem -.3rem -.3rem; padding: .4rem 1rem; border-block-start: 1px solid var(--line); background: var(--sunken); color: var(--soft); font-size: .85rem; line-height: 1.35; } .pull:has(> .pull-says) { min-inline-size: 17rem; scroll-padding-block-end: 4rem; }
+@media (hover: none) { .pull-says:empty { display: none; } }
 @media (pointer: coarse) { .pull [role^=menuitem] { min-block-size: 2.9rem; } }
 @media (forced-colors: active) { .pull [role^=menuitem]:focus, .menu-way:is([aria-expanded=true], [aria-current]) { outline: 2px solid Highlight; outline-offset: -2px; } }
 @media (max-width: 52rem) { .menu-bar .menu-ways { display: none; } .menu-bar .menu-way.menu-all { display: inline-flex; } .menu-way { min-block-size: 2.75rem; } .menu-bar > nav { padding-inline: .5rem; } }
@@ -60,9 +63,13 @@ html { scroll-padding-block-start: calc(var(--bar, 3rem) + 1rem); }
 .blank { max-inline-size: 34rem; margin: 18vh auto; color: var(--soft); text-align: center; text-wrap: balance; }
 /* A page that somebody has built: what stands on it comes one after the other, without anything around it. Lines of text are no longer than one can read */
 .page > h1 { margin-block: 0 1rem; } .page > .note { color: var(--soft); margin-block: 0 1.25rem; }
-.page > :is(.part, .idea) { margin-block: 0 1.75rem; } .page > :last-child { margin-block-end: 0; } .part > .prose { margin: 0; } .part > .view > .view-title { font-size: 1.3rem; }
+.page > :is(.part, .idea) { margin-block: 0 1.75rem; } .page > :last-child { margin-block-end: 0; } .part > .prose { margin: 0; } .part > .view > .view-title { font-size: 1.3rem; } .part > .view > .group-title { font-size: 1.05rem; margin-block: 1.1rem .6rem; }
 .part > .prose > :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4, h5, h6) { max-inline-size: 46rem; }
 /* Buttons that somebody has built: on a page one beside the other, on an idea in a row of their own */
+/* Parts of a page side by side. Where there is no room for that, one stands below the other */
+.columns { display: flex; flex-wrap: wrap; gap: 0 1.75rem; } .page > .columns { margin: 0; } .column { flex: 1 1 100%; min-inline-size: 0; } .column > :is(.part, .idea) { margin-block: 0 1.75rem; }
+@media (min-width: 40rem) { .column:is(.is-3, .is-4, .is-6) { flex: 1 1 calc(50% - .875rem); } }
+@media (min-width: 60rem) { .columns { flex-wrap: nowrap; } .columns > .column { flex: 0 1 var(--wide); } .columns.is-wider > .column { flex-grow: 1; } .is-3 { --wide: 25%; } .is-4 { --wide: 33.33%; } .is-6 { --wide: 50%; } .is-8 { --wide: 66.66%; } .is-9 { --wide: 75%; } }
 .page > .part-action { display: inline-block; vertical-align: top; margin: 0 .4rem .6rem 0; } .page > .part-action + :not(.part-action) { margin-block-start: 1.15rem; } .part-action form { margin: 0; }
 .unseen { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0; } .buttons.own { margin-block: .8rem; } .buttons.own form { margin: 0; } .how-many { font-weight: 500; opacity: .85; }
 :is(.part-action, .buttons.own) [aria-pressed=true] { background: var(--tint); border-color: var(--main); color: var(--main); }

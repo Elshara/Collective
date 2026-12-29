@@ -18,6 +18,7 @@ return function (Wizard $wizard, array $fields, array $values): Html {
     $back = $steps ? $wizard->address(end($steps)) : (string) ($wizard->look['back'] ?? '');
     $previous = $back !== '' ? Html::a(t('Previous'), ['href' => $back, 'class' => 'button', 'data-walks' => $steps ? 'on' : 'back']) : null;
     return Html::join([
+        $wizard->example ? Html::p(Example::place($wizard->example), ['class' => 'ask-count']) : null,
         $sentences ? $wizard->told($sentences, $fields, $values) : null, $said,
         $finish ? Html::form(['method' => 'post', 'action' => $finish['to'], 'data-does' => 'act', 'class' => 'ask-done'], ($finish['says'] ?? '') === '' ? null : Html::p($finish['says'], ['class' => 'ask-says', 'id' => Field::id('says')]), array_map(static fn ($name, $value) => Html::input(['type' => 'hidden', 'name' => $name, 'value' => (string) $value]), array_keys($finish['sends']), $finish['sends']), $wizard->seal(),
             Html::div(['class' => 'buttons'], Html::button($finish['title'], ['class' => $wizard->action->isDangerous ? 'main-button bad-button' : 'main-button', 'aria-describedby' => ($finish['says'] ?? '') === '' ? null : Field::id('says')]), $previous)) : null,

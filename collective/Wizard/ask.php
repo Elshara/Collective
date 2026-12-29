@@ -20,9 +20,12 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
         $isLast = $wizard->isLast($name);
         [$fields, $values] = $wizard->read();
         $count = $n !== false && count($names) > 1 ? t('Question {n} of {all}', ['n' => $n + 1, 'all' => count($names)]) : '';
+        // In an example, an answer is suggested, and it says why
+        $example = $n === false ? null : $wizard->example;
+        $because = $example && ! array_key_exists($name, $wizard->sent) ? trim(($n === 0 ? $example['why'] : '') . ' ' . ($example['because'][$name] ?? '')) : '';
         $title = t((string) ($field->ask ?? $field->title ?? $name));
-        $told = implode(' ', array_filter([$problem !== '' ? "$id-problem" : '', $count !== '' ? "$id-count" : '', $field->help ? "$id-help" : '']));
-        $ways = Wizard::ways($field, $value, ['aria-labelledby' => "$id-title", 'aria-describedby' => $told ?: null], $action->can('sentences'), $wizard->keeps || $action->can('before') && $action->before($wizard->ideas, $values) || array_key_exists($name, $wizard->sent) || $field->isNow ? 'as it is now' : 'suggested');
+        $told = implode(' ', array_filter([$problem !== '' ? "$id-problem" : '', $count !== '' ? "$id-count" : '', $field->help ? "$id-help" : '', $because !== '' ? "$id-because" : '']));
+        $ways = Wizard::ways($field, $value, ['aria-labelledby' => "$id-title", 'aria-describedby' => $told ?: null], $action->can('sentences'), $wizard->keeps || $action->can('before') && $action->before($wizard->ideas, $values) || array_key_exists($name, $wizard->sent) || $field->isNow ? ($example && $wizard->isSuggested($name) ? 'suggested' : 'as it is now') : 'suggested');
         $isGroup = $ways || $field->isGroup || $field->isLabelled;
         $isFree = ! $field->required && count($fields) === 1; // the only question of something that also works without an answer
         $control = $ways ?? $field->input($value, $name, ['id' => $id, 'name' => $name, 'required' => ! $isGroup && ! $isFree && ! $type->is('rich'), 'aria-describedby' => $told ?: null, 'aria-invalid' => $problem !== '' ? 'true' : null]);
@@ -42,9 +45,11 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
             $wizard->seal(),
             $action->can('hides') && ! isset($wizard->given['sent_at']) ? $action->hides() : null,
             $who !== '' ? Html::input(['type' => 'text', 'autocomplete' => 'username', 'value' => $who, 'hidden' => true, 'readonly' => true]) : null, // for the keeper of passwords
+            $example ? Html::p(Example::place($example), ['class' => 'ask-count']) : null,
             $count !== '' ? Html::p($count, ['class' => 'ask-count', 'id' => "$id-count"]) : null,
             Html::h2(['class' => 'ask-title', 'id' => "$id-title"], $isGroup ? $title : Html::label($title, ['for' => $id])),
             $field->help ? Html::p(t((string) $field->help), ['class' => 'help', 'id' => "$id-help"]) : null,
+            $because !== '' ? Html::p(['class' => 'because', 'id' => "$id-because"], Icon::show('lightbulb'), Html::span($because)) : null,
             $problem !== '' ? Html::p($problem, ['class' => 'problem', 'id' => "$id-problem", 'role' => 'alert']) : null,
             $isGroup && ! $ways ? Html::div(['class' => ['field', "field-$type->name"], 'role' => 'group', 'id' => $id, 'aria-labelledby' => "$id-title", 'aria-describedby' => $told ?: null], $control) : Html::div(['class' => ['field', "field-$type->name"]], $control),
             Html::div(['class' => 'buttons'],
@@ -54,6 +59,7 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
                 $wizard->isAlone ? Html::a(t('Cancel'), ['href' => (string) ($wizard->look['back'] ?? '') ?: '/', 'class' => 'button plain', 'data-closes' => true]) : null,
                 ! $wizard->isAlone && ($later = $action->can('later') ? $action->later() : (string) $action->later) !== '' ? Html::a(t('Not now'), ['href' => $later, 'class' => 'button plain']) : null,
                 array_map(static fn ($other) => Html::a(t('{what} instead', ['what' => t((string) $fields[$other]->title)]), ['href' => $wizard->address($other), 'class' => 'button plain', 'data-walks' => 'on']), array_values($instead))),
+            $example ? Example::ways($wizard, $name) : null,
             $isLast ? $wizard->besides(array_diff_key($fields, $wizard->steps(), array_diff_key($wizard->given, $wizard->sent)), $values) : null, $wizard->look['more'] ?? null);
     } finally { Field::$form = $around; }
 };

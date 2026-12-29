@@ -39,6 +39,6 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         $person->save();
     }, [$person]);
     [$old, $new] = Idea::diff($step->ideas[$person->id], Idea::copyOf($person));
-    $outcome->step = $outcome->became ? History::add($person, 'set_view', null, $outcome->was, $outcome->became) : ($old || $new ? History::add($person, 'set_view', $person, $old ?: null, $new ?: null) : null);
+    $outcome->step = $outcome->became ? History::add($person, 'set_view', null, $outcome->was, $outcome->became, $outcome->via) : ($old || $new ? History::add($person, 'set_view', $person, $old ?: null, $new ?: null, $outcome->via) : null);
     $outcome->message = $outcome->step ? t('Kept.') : '';
 };

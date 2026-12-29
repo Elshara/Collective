@@ -51,6 +51,9 @@ There are two editions in this repository:
 * **Toolbars and menus of your own:** any function, page, list, button or whole menu, in the order that you like: in a row
   below the menu, as a menu of its own, on one page or at the end of every page, for yourself or for everybody, with keys
   that you choose. The menu at the top can be put together in the same way
+* **Sixteen examples that show how something is built:** a forum, a blog, events, a recipe book, small ads, a look, a
+  whole network as in 2008. Each step says why it is there and where it stands in the menu, with an answer suggested for
+  every question; follow them one by one, or have all of it built and change it later
 * **A draft until you have said who can see it:** that is the last question for everything you make, and nothing is chosen
   beforehand. Visitors and search engines find what has been opened for them, piece by piece, and nothing else
 * **Pages built from parts:** write something, and it stands on the page that is open: a text, a list that keeps itself

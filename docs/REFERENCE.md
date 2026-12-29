@@ -232,6 +232,31 @@ What stands in a menu.
 * `menu(Menu $menu, string $branch): ?array` A menu, or a part of one, that opens inside of another
 * `page(Menu $menu, string $name, array $given = []): ?array` Leads to a page of the program
 * `run(Menu $menu, string $name): ?array` A work of the browser
+* `step(Menu $menu, string $code): ?array` Leads to a step of an example
+
+### Example
+
+What somebody follows step by step: see Examples for what is in one.
+
+* `all(?Person $person = null): array` Returns the examples that somebody can follow, from the first step to the last: name => Word, in groups by what they are good for.
+* `at(string $code, ?Person $person = null): ?array` Returns the step that has this short name, for whoever asks, or null if there is none.
+* `called(array $step): array` Says what comes of a step, and which picture stands for it: [title, icon].
+* `done(string $code, bool|int|string $is, Outcome $outcome): void` Keeps in mind what a step has made, and goes on with the next one; after the last one, it leads to what has been built.
+* `fill(mixed $value, array $made): mixed` Puts into the values of a step what the steps before have made: {topic} becomes the name or the number of it.
+* `find(string $name, ?Person $person = null): ?Word` Returns an example by its name if somebody can follow it from the first step to the last, or null.
+* `found(array $step, Menu $menu): string` Says where the function that a step uses stands in the menus: so whoever has followed an example finds it without one.
+* `goes(string $code, ?Person $person = null): string` Returns where it goes on after a step: with the next one that can be done, and after the last one with what has been built.
+* `grouped(?Person $person = null): array` Returns the examples that somebody can follow, below what they are good for: purpose => [name => Word].
+* `lines(Word $example, ?Menu $menu = null): Html` Shows the steps of an example, one below the other: what comes of each, why, and where one stands.
+* `link(string $what): array` Returns the step with which people find something from everywhere: it is put into the row of functions that stands below the menu for everybody, or a row with it is made if there is none yet.
+* `needs(array $step): array` Returns the names of the steps without which a step cannot be done.
+* `next(Word $example, ?Person $person = null): ?array` Returns the step with which somebody goes on: the first one that can be done and is not done, or null if everything is.
+* `note(string $code, bool|int|string $is, ?Person $person = null): void` Keeps in mind what a step has made: the number of an idea, the name of a question, or that it is done.
+* `place(array $step): string` Says where somebody is: in which example, and at which of its steps.
+* `steps(Word $example, ?Person $person = null): array` Returns the steps of an example as they are for somebody: name => step, with its number (n of all), what comes of it (title, icon), what has been made (made), how it is (state
+* `suggest(?array $step, array $fields): array` Puts the answers that an example suggests into the questions of an action: each of them is asked, and the answer is there already.
+* `waits(array $step, array $steps): string` Says for which steps a step has to wait.
+* `ways(Wizard $wizard, string $name): Html` Returns what can be done with a whole step of an example while one of its questions is asked: take everything as it is suggested, or leave the step out.
 
 ### Export
 
@@ -302,6 +327,7 @@ A field of a kind of ideas or of a form
 * `types(string $current = 'line', bool $isInside = false): array` Returns the types from which people choose when they make a field: group => [name => title].
 * `used(Field $field, int $most = 100): array` Returns the values that have been entered in a field so far, the most frequent first: value => value.
 * `visible(Field $field, Idea $idea, ?Person $person = null): bool` Returns whether a person may see what is in a field of an idea.
+* `width(): array` Describes the question how wide something stands on a page.
 
 ### File
 
@@ -394,7 +420,7 @@ Who did what and when, how ideas were before, and how to get back there.
 * `show(array $rows, bool $mayUndo = false, bool $showsIdea = false): Html` Shows what has happened, with the changes and a button for taking each of them back.
 * `taken(array $row): string` Returns the name of the action that has been taken back with an entry of the history, or '' if it says something else.
 * `undo(int $id, ?Person $person = null, ?Outcome $outcome = null): bool` Takes back what has been done: the values are again what they were.
-* `undoAll(string $via, Person $person, Outcome $outcome, int $before = PHP_INT_MAX, int $most = 100): void` Takes back everything that somebody has done at once, the last first.
+* `undoAll(string $via, Person $person, Outcome $outcome, int $before = PHP_INT_MAX, int $most = 100): bool` Takes back everything that somebody has done at once, the last first.
 * `way(array $row, ?Person $person = null): string` Says by which way something was done, if it was not on the page.
 * `words(Idea $idea, string $name, mixed $value, int $length = 400): string` Puts a value that somebody has changed into words.
 
@@ -442,6 +468,7 @@ An idea: a post, a photo, a comment, a space, a person, a list ...
 * `author(Idea $idea): Person` Returns the person who has made an idea.
 * `avatar(Idea $idea, string $size = '', bool $isLink = true): Html` Shows the picture of a person or a space, or the first letters of the name if there is none.
 * `belongsTo(Idea $idea): ?Idea` Returns the idea of which this one is a part by its nature: the project of a step, the course of a lesson.
+* `beside(array $parts): array` Puts parts side by side: each is its contents and how wide it is ("half", "third" …).
 * `box(Idea $idea): ?Html` Shows the box for ticking off something that is to be done.
 * `brief(Idea $idea): Html` Says in one line what matters about an idea in a list, besides its title: who has written it and when, how much is in it, how many have answered.
 * `by(Idea $idea, bool $hasMenu = true, int $level = 0): Html` Shows who has posted an idea, what it is, where, when, and for whom.
@@ -696,6 +723,7 @@ Questions about kinds of ideas: which ones are used, and what they are like.
 * `isWelcoming(): bool` Returns whether visitors can begin anything at all here before they have an account.
 * `keepApart(Idea $kind, array $rows): array` Keeps answers of different kinds apart: a question whose kind of answer has changed gets another name in the program, and so does a new one that is called like one that was taken away.
 * `library(): array` Returns the ready-made formats that are not in use here: name => Word.
+* `nameFor(string $title): ?string` Returns the name that a new format gets in the program, or null if there is one here already that is called like this.
 * `numbers(array $rows): array` Returns the names of the answers with which something can be calculated.
 * `offered(?Idea $place = null): array` Returns the formats that can be offered to somebody who wants to add something: name => Word.
 * `own(Word $kind, Person $person): Idea` Returns the idea in which an owner keeps what is different about a format.
@@ -825,6 +853,7 @@ The menus of the network
 * `tree(Menu $menu, array $entries, bool $isOpen = false): Html` Makes the menus as a page: lists that can be folded and unfolded, with what each entry is good for.
 * `undo(Menu $menu): ?array` Returns the entry with which somebody takes back what they have done last.
 * `views(?Page $here): array` Returns what else can be seen from a page, as entries for the menu: where it belongs, and its other views.
+* `way(Menu $menu, string $what): array` Returns where a function stands in the menus, as the titles that lead to it.
 * `ways(Menu $menu): array` Returns what stands in the menu at the top, each with the letter that opens it together with Alt: the menus of the program, and those that somebody has put together.
 * `with(Menu $menu, Idea $part): Menu` Returns the same menus for one part of what is open: what they offer is about that.
 * `written(Menu $menu, string $text): string` Finds the function that somebody means who has written its short name or its title, and returns the short name.
@@ -1315,8 +1344,11 @@ A list as people see it: with a bar for searching, filtering, sorting and groupi
 * `columns(View $view): array` Returns the columns of a table: name => [title, sort, class, show].
 * `contents(View $view): Html` Shows the ideas of a list, in groups if somebody wants them, with ways to the next pages.
 * `deeds(View $view): array` Returns what can be done with many of the ideas in a list at once: ['Change' => ['move' => Move, …], …].
+* `deeper(Html $contents): Html` Moves the headings of a list one level down, for a list that has a heading of its own: so whatever is in it stands below its name in the outline of the page.
 * `displays(View $view): array` Returns the forms in which a list can be shown: name => Word.
 * `fields(View $view): array` Returns the fields by which a list can be filtered: name => Field.
+* `fits(Word $display, array $kinds, array $types): bool` Returns whether a display suits what is in a list: some are only for certain formats and for what is like them, others need a certain kind of answer.
+* `inOrder(View $view, string $field, array $groups): array` Puts the groups of a list in order: where people choose from several answers, in the order in which these are asked; otherwise the largest first.
 * `line(View $view): Html` Says in one line how a list is shown: every value in it leads to its question.
 * `looks(array $displays): array` Returns what a question about the display offers, for the facts of a field: the names of these displays, their icons, and what each is like.
 * `menu(View $view, Idea $idea): ?Html` Returns the button for everything that can be done with an idea in a list.
@@ -1345,6 +1377,7 @@ The way through an action: one question at a time.
 * `finish(Wizard $wizard): ?array` Returns the last button: what it says, where it leads, and what goes along.
 * `fits(array $fields, array $look = []): bool` Returns whether these fields are asked one by one: always, unless there is nothing to ask, or a line in a page asks for one thing and stays there.
 * `isLast(Wizard $wizard, string $name): bool` Returns whether the answer to a question finishes everything.
+* `isSuggested(Wizard $wizard, string $name): bool` Returns whether the answer to a question is only the one that an example suggests, and nobody has said yes to it yet.
 * `keep(Wizard $wizard): Wizard` Keeps what has been answered so far, before the next question comes: thirty days for members, one day for guests.
 * `kept(string $code): ?array` Returns what has been answered so far under a code, or null if it is not there any more, or belongs to somebody else.
 * `known(Wizard $wizard): array` Returns what goes along from question to question: where the answers wait or, as long as there are none, what it is about and what was given.
@@ -1405,33 +1438,33 @@ What can be done: publish, edit, move, follow, buy ...
 a file · `add_person` Add a person · `appoint` Give a task in the space · `appoint_member` Give somebody a task ·
 `approve` Approve · `arrange` Change the order · `attach` Attach something · `attend` Answer the invitation ·
 `begin_import` Take over · `begin_second` Switch on the second step · `bell` Tell me about news · `block` Block ·
-`build` Build · `carry` Go on · `change` Change a field · `change_email` Change the e-mail address ·
-`change_password` Change the password · `check` Check my answers · `choose` Keep · `collect` Add to … ·
-`come_in` Come in · `configure` Settings · `convert` Turn into something else · `copy` Copy · `cowrite` Write
-together · `decline` Do not suggest again · `delete` Delete · `delete_account` Delete my account · `drop_question`
-Take a question away · `edit` Edit · `embed_anything` Show any website inside a text · `empty_log` Empty the list
-of errors · `empty_shelf` Begin with a blank slate · `end_second` Switch off the second step · `enter_code` Enter
-the code · `erase` Delete for good · `export` Export · `feature` Recommend · `fill` Post in it · `fill_in` Fill
-in · `finish` I have finished this · `follow` Follow · `forget_password` New password · `forget_view` Take it away
-· `give` Hand over · `help` I’ll do it · `hide` Hide · `import` Import · `introduce` Introduce yourself ·
-`invite` Invite · `invite_friends` Invite others · `join` Join · `keep_template` Keep as a template · `leave`
-Leave · `like` Like · `lock` Close · `look_back` See earlier versions · `make_key` Make a key · `merge` Merge ·
-`move` Move · `mute` Mute · `new_password` Choose a new password · `only` Only some of them · `pause` Pause ·
-`pin` Pin · `publish` Publish · `publish_directly` Publish without approval · `put_away` Put away · `put_in` Put a
-function into it · `rate` Rate · `readmit` Readmit · `refuse` Refuse · `release` Publish now · `remove_device` No
-longer on this device · `renew_addresses` Make new private addresses · `replace` Find and replace · `reply` Comment
-· `report` Report · `restore` Restore · `role` Change the role · `run_programs` Put own programs into a text ·
-`save` Save · `secure` Switch to https · `see` See · `see_all` I have seen all notices · `send_confirmation` Send
-the link again · `set_look` Look · `set_mail` Settings for e-mail · `set_own_look` Change the look · `set_rules`
-Decide who may do what · `set_space_rules` Permissions in the space · `set_view` This list · `settle` Nothing is
-wrong · `several` Several at once · `shape` Build a format · `shape_me` You · `shape_network` The network ·
-`shape_question` Build a question · `share` Share · `share_to` Share there · `sign_in` Sign in · `sign_out` Sign
-out · `sign_out_others` Sign out everywhere else · `sign_up` Join · `solved` This is the solution · `split` Make a
-new topic · `start_chat` New conversation · `start_with` Show it first · `suspend` Suspend · `switch_kind` Switch
-on or off · `tag` Tag · `take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail
-· `tick` Mark as done · `try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the
-newest version · `verify` Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message ·
-`write_message` Send
+`build` Build · `build_example` Build all of it as suggested · `carry` Go on · `change` Change a field ·
+`change_email` Change the e-mail address · `change_password` Change the password · `check` Check my answers ·
+`choose` Keep · `collect` Add to … · `come_in` Come in · `configure` Settings · `convert` Turn into something
+else · `copy` Copy · `cowrite` Write together · `decline` Do not suggest again · `delete` Delete ·
+`delete_account` Delete my account · `drop_question` Take a question away · `edit` Edit · `embed_anything` Show any
+website inside a text · `empty_log` Empty the list of errors · `empty_shelf` Begin with a blank slate ·
+`end_second` Switch off the second step · `enter_code` Enter the code · `erase` Delete for good · `export` Export
+· `feature` Recommend · `fill` Post in it · `fill_in` Fill in · `finish` I have finished this · `follow` Follow
+· `forget_password` New password · `forget_view` Take it away · `give` Hand over · `help` I’ll do it · `hide`
+Hide · `import` Import · `introduce` Introduce yourself · `invite` Invite · `invite_friends` Invite others ·
+`join` Join · `keep_template` Keep as a template · `leave` Leave · `like` Like · `lock` Close · `look_back` See
+earlier versions · `make_key` Make a key · `merge` Merge · `move` Move · `mute` Mute · `new_password` Choose a
+new password · `only` Only some of them · `pause` Pause · `pin` Pin · `publish` Publish · `publish_directly`
+Publish without approval · `put_away` Put away · `put_in` Put a function into it · `rate` Rate · `readmit` Readmit
+· `refuse` Refuse · `release` Publish now · `remove_device` No longer on this device · `renew_addresses` Make new
+private addresses · `replace` Find and replace · `reply` Comment · `report` Report · `restore` Restore · `role`
+Change the role · `run_programs` Put own programs into a text · `save` Save · `secure` Switch to https · `see` See
+· `see_all` I have seen all notices · `send_confirmation` Send the link again · `set_look` Look · `set_mail`
+Settings for e-mail · `set_own_look` Change the look · `set_rules` Decide who may do what · `set_space_rules`
+Permissions in the space · `set_view` This list · `settle` Nothing is wrong · `several` Several at once · `shape`
+Build a format · `shape_me` You · `shape_network` The network · `shape_question` Build a question · `share` Share
+· `share_to` Share there · `sign_in` Sign in · `sign_out` Sign out · `sign_out_others` Sign out everywhere else ·
+`sign_up` Join · `solved` This is the solution · `split` Make a new topic · `start_chat` New conversation ·
+`start_with` Show it first · `suspend` Suspend · `switch_kind` Take ready-made formats · `tag` Tag ·
+`take_back_key` Take back a key · `take_out` Take it out · `test_mail` Send me an e-mail · `tick` Mark as done ·
+`try_device` Try it out · `undo` Undo · `undo_import` Take it back · `update` Get the newest version · `verify`
+Verify · `vote` Vote · `work_now` Do the work now · `write` Write a message · `write_message` Send
 
 ### Channels
 
@@ -1536,6 +1569,15 @@ folded text · `sup` Superscript · `svg` Drawing · `table` Table · `tbody` Ro
 `tt` Letters of a typewriter · `u` Underlined · `ul` List · `var` Variable · `video` Video · `wbr` Place where a
 long word may be broken · `xmp` Example as it was typed
 
+### Examples
+
+Examples of what can be built here.
+
+`about` About us · `blog` Blog · `classic` A network as in 2008 · `events` Events · `forum` Forum · `helpers` Who
+can help with what · `market` Small ads · `mine` A first page of your own · `newspaper` Like a newspaper · `night`
+Dark and quiet · `pictures` Photos · `questions` Questions and answers · `recipes` Recipe book · `welcome` A page
+for visitors · `wishes` Suggestions · `writing` A toolbar for writing
+
 ### Fields
 
 Types of fields.
@@ -1595,12 +1637,12 @@ Kinds of ideas: post, photo, event, person, space ...
 `action` Button · `album` Album · `article` Article · `automation` Automation · `bookmark` Link · `chat`
 Conversation · `collection` Collection · `comment` Comment · `course` Course · `event` Event · `export` Copy to
 take along · `faq` Answer · `file` File · `folder` Folder · `goal` Fundraiser · `import` Import · `job` Job ·
-`kind` Kind of content · `lesson` Lesson · `measure` Measure · `message` Message · `news` Announcement · `note`
-Note · `outlet` Place to share · `page` Page · `person` Person · `photo` Photo · `poll` Poll · `post` Post ·
-`product` Offer · `project` Project · `question` Question · `quiz` Quiz · `quote` Quote · `reaction` Reaction ·
-`review` Review · `role` Role · `sentence` Sentence · `song` Song · `space` Space · `step` Step · `story` Story
-· `tag` Tag · `template` Template · `term` Term · `text` Text · `toolbar` Toolbar · `topic` Topic · `video`
-Video · `view` List
+`kind` Kind of content · `lesson` Lesson · `measure` Sort order · `message` Message · `news` Announcement ·
+`note` Note · `outlet` Place to share · `page` Page · `person` Person · `photo` Photo · `poll` Poll · `post`
+Post · `product` Offer · `project` Project · `question` Question · `quiz` Quiz · `quote` Quote · `reaction`
+Reaction · `review` Review · `role` Role · `sentence` Sentence · `song` Song · `space` Space · `step` Step ·
+`story` Story · `tag` Tag · `template` Template · `term` Term · `text` Text · `toolbar` Toolbar · `topic` Topic
+· `video` Video · `view` List
 
 ### Listeners
 
@@ -1678,24 +1720,24 @@ Microsoft Teams · `telegram` Telegram · `threads` Threads · `tumblr` Tumblr �
 Pages of the network.
 
 `add` Add · `api` For programs · `chat` Conversation · `connect` Feeds and connections · `discover` Discover ·
-`do` Do something · `embed` Part of another website · `embed_picture` Picture of a video · `export` Export ·
-`favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon` Icon · `icon_svg` Icon · `idea` Idea
-· `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation · `kind` Ideas · `llms_txt`
-Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, views · `manage_content` Content ·
-`manage_history` History · `manage_kinds` Formats · `manage_look` Look · `manage_news` What is new ·
-`manage_overview` The network at a glance · `manage_people` People · `manage_reports` Reports and approvals ·
-`manage_roles` Roles · `manage_rules` Permissions · `manage_settings` Settings · `manage_spaces` Spaces ·
-`manage_system` System · `manifest` App · `me` Everything of mine · `menu` Menu · `messages` Messages · `notices`
-Notices · `oembed` Embedding · `offline` No connection · `opensearch` Search in the browser · `page` Page ·
-`part_counts` New for me · `part_formats` Formats that fit · `part_formula` Result of a formula · `part_look`
-Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions · `part_suggest_functions`
-Suggestions: functions · `part_suggest_ideas` Suggestions: ideas · `part_suggest_people` Suggestions: people ·
-`part_suggest_search` Suggestions for browsers · `part_suggest_tags` Suggestions: tags · `part_texts` Texts for
-scripts · `part_tool` Tool · `part_tools` Tools of the editor · `password` New password · `person` Person ·
-`program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a terminal or a
-program · `say` Conversation · `search` Search · `settings` Settings · `settings_account` Account and safety ·
-`settings_blocked` Muted and blocked · `settings_keys` Keys for programs · `settings_notices` Notices ·
-`settings_privacy` How others can interact with me · `settings_reading` Reading and language · `settings_second`
+`do` Do something · `embed` Part of another website · `embed_picture` Picture of a video · `examples` Examples ·
+`export` Export · `favicon_ico` Icon · `feed` Feed · `history` History · `home` Home · `icon` Icon · `icon_svg`
+Icon · `idea` Idea · `import` Import · `indexnow_txt` Key for search engines · `invitation` Invitation · `kind`
+Ideas · `llms_txt` Overview for AI assistants · `manage` Manage · `manage_built` Pages, buttons, lists ·
+`manage_content` Content · `manage_history` History · `manage_kinds` Formats · `manage_look` Look · `manage_news`
+What is new · `manage_overview` The network at a glance · `manage_people` People · `manage_reports` Reports and
+approvals · `manage_roles` Roles · `manage_rules` Permissions · `manage_settings` Settings · `manage_spaces`
+Spaces · `manage_system` System · `manifest` App · `me` Everything of mine · `menu` Menu · `messages` Messages ·
+`notices` Notices · `oembed` Embedding · `offline` No connection · `opensearch` Search in the browser · `page`
+Page · `part_counts` New for me · `part_formats` Formats that fit · `part_formula` Result of a formula ·
+`part_look` Preview of a look · `part_markup` Formatted text · `part_suggest_all` Suggestions ·
+`part_suggest_functions` Suggestions: functions · `part_suggest_ideas` Suggestions: ideas · `part_suggest_people`
+Suggestions: people · `part_suggest_search` Suggestions for browsers · `part_suggest_tags` Suggestions: tags ·
+`part_texts` Texts for scripts · `part_tool` Tool · `part_tools` Tools of the editor · `password` New password ·
+`person` Person · `program` Program · `reactions` Reactions · `robots_txt` Rules for robots · `same` The same in a
+terminal or a program · `say` Conversation · `search` Search · `settings` Settings · `settings_account` Account
+and safety · `settings_blocked` Muted and blocked · `settings_keys` Keys for programs · `settings_notices` Notices
+· `settings_privacy` How others can interact with me · `settings_reading` Reading and language · `settings_second`
 Second step · `share` Share · `sign_in` Sign in · `sign_up` Join · `sitemap` Overview · `sitemap_xml` Sitemap ·
 `space` Space · `tag` Tag · `take` Share here · `unsubscribe` No more e-mails like this · `view` View · `welcome`
 Welcome · `worker_js` Worker · `written` Copy

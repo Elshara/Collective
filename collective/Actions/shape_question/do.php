@@ -69,6 +69,7 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     $is = $isNew || ! Field::found($rows, $path) ? (string) (array_values(array_diff($list($rows), $had))[0] ?? '') : '';
     $part = $is === '' ? ($path ?? '') : ($in === '' ? $is : "$in.$is");
     $outcome->message = $isNew ? t('It is asked now.') : t('Kept.');
+    $outcome->result = $part;
     $outcome->go = '/do/shape_question?' . http_build_query(['kind' => $kind->name, 'question' => $part], '', '&', PHP_QUERY_RFC3986);
     return $idea;
 };

@@ -44,7 +44,13 @@ export default function act(form) {
     form.classList.remove('is-touched');
     form.dispatchEvent(new CustomEvent('done', { detail: answer, bubbles: true }));
     // It goes on with questions: they come in the same place. As long as nothing has been made, "Back" leads to what has been written here
-    if (answer.opens) { tell(answer.message, { ways: answer.ways, of: 'walk' }); await (await import('./show.js')).default(answer.opens, { from: form, isDeeper: !answer.made && !!form.closest('dialog') }); return; }
+    if (answer.opens) {
+      const isAbove = !!form.closest('dialog');
+      tell(answer.message, { ways: answer.ways, of: 'walk' });
+      await (await import('./show.js')).default(answer.opens, { from: form, isDeeper: !answer.made && isAbove });
+      if (isAbove && (answer.made || answer.renews || answer.done?.length)) refresh(); // the page below shows at once what has been made
+      return;
+    }
     if (answer.moves) {
       const [page, part] = new URL(answer.go, location.href).href.split('#');
       location.href = answer.go;

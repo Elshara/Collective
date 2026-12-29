@@ -30,10 +30,10 @@ export default function walk(wizard) {
     }
     wizard.replaceWith(part);
     wake(part);
-    // The first thing that can be answered; where buttons are the answers, the question itself is read first. Back among the values,
-    // it goes on where it was
+    // The first thing that can be answered; where buttons are the answers, the one that is there already (it says what the question is), or else the question itself.
+    // Back among the values, it goes on where it was
     const heading = part.querySelector('.ask-title');
-    const first = part.querySelector('[autofocus], .field :is(input:not([type=hidden], [hidden]), textarea, select)') ?? heading
+    const first = part.querySelector('[autofocus], [data-first], .field :is(input:not([type=hidden], [hidden]), textarea, select)') ?? heading
       ?? (at && [...part.querySelectorAll('a[data-walks]')].find(one => step(one.href) === at) || part.querySelector('a, button'));
     if (first === heading && heading) heading.tabIndex = -1;
     first?.focus({ preventScroll: true });

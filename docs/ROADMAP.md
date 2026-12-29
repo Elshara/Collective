@@ -80,7 +80,12 @@ lists are not enough to build with. The word processors and editors that people 
 * **An example for every purpose.** Not samples that lie around, but recipes: what somebody wants to have in the end (a
   forum, a blog, an album, events, groups, a wiki, a shop, a page with boxes in columns, a menu at the top, a whole
   network like those of 2008), what it is made of, and the same questions as always, each with an answer suggested.
-  Whoever follows one has built it and knows how.
+  Whoever follows one has built it and knows how. Every example says which look, which way of working or which purpose
+  it is for, so that somebody who has a picture in mind finds the way to it.
+* **Two menus, as in every program.** The one at the top holds everything there is, sorted by what it does, and what
+  people build finds its place in it by itself. The other one belongs to the thing at which one is: what can be found
+  out about it and changed about it, with the functions that somebody needs most often at its beginning. Both can be put
+  together by everybody for themselves. Where one writes, at a link and at a chosen text the browser keeps its own menu.
 * **What happens then.** When something is done, when something happens, at a certain time: if a condition holds, then
   this. Made with the same questions (22).
 * **One place for all messages, one place to post from.** What comes in from other services stands beside what comes from
@@ -942,7 +947,7 @@ know, rankings of people who have not agreed to them, and counting services from
 |---|---|
 | ✅ | Search with suggestions; feeds "for you", "following" and "new"; what is trending, discussed, quiet, coming up |
 | ✅ | Suggestions of people, spaces, tags and similar contents, and the reasons for them |
-| ✅ | Eighteen measures by which every list can be sorted, and own formulas |
+| ✅ | Eighteen sort orders for every list, and own formulas |
 | ✅ | Notices about everything that concerns you: here, by e-mail (at once or once a day), and on phones and computers, encrypted, without any service in between except the browser's own |
 | ✅ | Can be installed as an app, shows the last pages without a connection, takes pictures and addresses that other apps share |
 | ✅ | Sharing with about 25 other networks by plain links, and own ones added on the screen |
@@ -1249,15 +1254,19 @@ value by value: what they say, what happens, where they stand, on which of them,
 can do with each format (67, 22, 62) · a menu like that of a program instead of three buttons: everything that can be
 done, with every value as it is now, by keyboard, mouse and finger, and one window for what is asked (68) · toolbars and
 menus of one's own: any function, value, page, list, button or other menu, for oneself or for everybody, with keys of
-one's own, and the menu at the top put together in the same way (68)
+one's own, and the menu at the top put together in the same way (68) · an example for every purpose, sixteen of them,
+each step with a reason, a place in the menu and an answer suggested; parts side by side on a page; and every entry of a
+menu says what it is for (68)
 
 **1. An application with menus, toolbars and examples** (68)
 
-1. Toolbars that stand only where one kind of thing is open; the keys that somebody has chosen for themselves, shown as a
-   toolbar (`Person::shortcuts`)
-2. An example for every purpose, with the same questions and an answer suggested for each: a blog, a forum, an album,
-   events, groups, a page with columns, a whole network like those of 2008
-3. The edition of 2008 live at an address of its own, for those who have missed it
+1. The menu at the top holds what has been built by what it does; the menu of the thing at which one is can be put
+   together like a toolbar, for some kinds of things or for all; and one rule for where the menu of the browser comes
+   instead
+2. Toolbars that stand only where one kind of thing is open; the keys that somebody has chosen for themselves, shown as
+   a toolbar (`Person::shortcuts`)
+3. The edition of 2008 live at an address of its own, for those who have missed it. Later: examples made by people, from
+   what they have built
 
 **2. A blank page, and one editor** (67)
 

@@ -18,6 +18,7 @@ return function (Menu $menu): array {
     return [
         $menu->part ? null : $menu->entry("idea:$idea->id", ['title' => t('Open'), 'icon' => 'arrow-right']),
         $menu->part ? $menu->entry('deed:edit') : 'menu:edit/values',
+        $menu->part && $idea->place === $menu->idea?->id ? 'deed:edit?step=width' : null,
         '-', ...$menu->buttons(), ...$menu->deeds(['use', 'make', 'members', 'people', 'react']),
         '-', ...$menu->deeds(['manage'], ['edit', 'delete']),
         '-', ['title' => t('Copy the address'), 'icon' => 'link', 'runs' => 'copy', 'with' => Request::origin() . $idea->url()],

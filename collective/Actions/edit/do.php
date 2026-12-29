@@ -11,6 +11,7 @@ namespace Collective;
  */
 return function (Idea $idea, array $values, Person $person, Outcome $outcome): void {
     $idea->set($values);
+    if ($idea->_open) { $idea->_open = array_values(array_diff($idea->_open, $outcome->said)) ?: null; }
     if ($idea->state !== 'draft') { $idea->mentions(); }
     if ($idea->state === 'public' && ! in_array($idea->kind, ['person', 'message'], true)) { $idea->edited = time(); }
     if ($idea->state === 'draft') { $outcome->message = t('Kept.'); }

@@ -26,6 +26,8 @@ final class Outcome {
     public mixed $result = null;
     /** What can be taken back: the number of an entry in the history, or the name of everything that was done at once */
     public int|string|null $step = null;
+    /** By which way it was done; with a sign behind it (see Step::mark), it is one of several things that were done at once */
+    public string $via = 'page';
     /** For actions without an idea: values before and after, for the history */
     public ?array $was = null, $became = null;
     public string $message = '';

@@ -18,11 +18,13 @@ namespace Collective;
 return function (Idea $idea, array $values, Person $person, Outcome $outcome): void {
     $idea->state = $person->may('publish_directly', $idea) ? 'public' : 'waiting';
     $idea->published = $idea->active = time();
-    $idea->_left = $idea->_given = null; // the questions are over
+    $example = (string) $idea->_example;
+    $idea->_left = $idea->_given = $idea->_open = $idea->_example = null; // the questions are over
     $idea->save();
     $idea->mentions();
     $holder = $idea->place && ! $idea->parent ? Idea::get($idea->place) : null;
     if (in_array($idea->state, ['public', 'away'], true) && $holder && ! $holder instanceof Space) { $holder->receive(); }
     $outcome->message = Idea::arrived($idea, $holder);
     $outcome->go = $idea->landing();
+    if ($example !== '') { Example::done($example, $idea->id, $outcome); }
 };

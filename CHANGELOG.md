@@ -2,6 +2,35 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 29 December 2026: examples that show how something is built
+
+* **Build something by example.** File › New › "By example" has sixteen of them: a forum, questions and answers,
+  suggestions, a blog, photos, events, who can help with what, a recipe book, small ads, a page about you, a page for
+  visitors, a first page of your own, a toolbar for writing, two looks (like a newspaper, and for the night), and a
+  whole network as in 2008.
+* **Every step says what it is, why it is there, and where it stands in the menu.** The questions are the same as
+  always, and each has an answer suggested, with a reason. Take it or give another one: at the end it is yours, you have
+  built it, and you know where everything is.
+* **Step by step, or all at once.** "Build all of it as suggested" asks only who can see it. One press on "Undo" takes
+  back everything that it has built, the look and the first page as well.
+* **What you have begun waits for you.** Each example shows which steps are done and which one comes next, on the page
+  of the examples and in the menu.
+* **Things can stand side by side on a page.** Each text, list, button and toolbar on a page can be as wide as the page,
+  or three quarters, two thirds, half, a third or a quarter of it. On a phone they stand one below the other. What
+  somebody may not see leaves no gap.
+* **Every menu tells what its entries are for.** The words at the lower edge belong to the entry that you are at, and
+  are read out with it.
+* **"Measure" is called "Sort order" now.** It says what comes first in a list: you give each thing points for what
+  counts for you, such as answers, likes or how new it is.
+* **Take several formats from the shelf at once.** "Which formats do you want?" lets you choose as many as you like, and
+  "Which formats shall go?" as well.
+* Cards and lists show the short answers of your own formats: a price, a day, how long it takes, one of several answers.
+  A duration is written in words, "1 hour, 30 minutes".
+* A list that is divided into groups shows them in the order in which you have written the answers, and does not repeat
+  the name of the group in every line. A format of your own can be shown as a forum as well.
+* When a question has an answer already, the keyboard stands on that one.
+* If a title for a format is taken, you are told so at once, and nothing is lost.
+
 ## 29 December 2026: toolbars and menus of your own
 
 * **Put together your own toolbars and menus.** View › Toolbars › "New toolbar" asks three questions: where it stands,
