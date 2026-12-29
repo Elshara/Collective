@@ -6,8 +6,8 @@ namespace Collective;
  *
  *     Person::current(ada());
  *     $menu = Menu::at('/photos');
- *     [$menu->isThere('file'), $menu->isThere('file/new'), $menu->isThere('edit/values'), $menu->isThere('format/others')]  →  [true, true, false, false]
- *     Menu::at(make('post', [], ada())->url())->isThere('edit/values')  →  true
+ *     [$menu->isThere('file'), $menu->isThere('file/new'), $menu->isThere('local/edit'), $menu->isThere('build/formats')]  →  [true, true, false, false]
+ *     Menu::at(make('post', [], ada())->url())->isThere('local/edit')  →  true
  */
 return function (Menu $menu, string $branch): bool {
     [$name, $part, $rest] = explode('/', $branch, 3) + ['', '', ''];

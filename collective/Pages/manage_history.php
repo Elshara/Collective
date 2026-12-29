@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'History', 'about' => 'Everything that has been done, by whom, and what it was before', 'menu' => 'settings', 'icon' => 'history', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Behind it', 'order' => 50, 'show' => static function (Page $page): Html {
+return ['title' => 'History', 'doors' => ['' => ['What everybody has done', 'history']], 'about' => 'Everything that has been done, by whom, and what it was before', 'menu' => 'file/past', 'icon' => 'history', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Behind it', 'order' => 50, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];
     $given = array_filter(array_intersect_key($page->query, ['action' => 0, 'name' => 0, 'changes' => 0]), 'is_string');

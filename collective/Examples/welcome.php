@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** What people see who do not know this place yet. */
-return ['title' => 'A page for visitors', 'icon' => 'door-open', 'group' => 'Pages', 'order' => 510, 'about' => 'The first page that people see: what this is, a button with which they join, and what is new',
+return ['title' => 'A page for visitors', 'icon' => 'door-open', 'group' => 'To introduce yourselves', 'order' => 510, 'about' => 'The first page that people see: what this is, a button with which they join, and what is new',
     'steps' => static fn (): array => [
         'page' => ['do' => 'publish', 'also' => ['kind' => 'page'],
             'why' => t('Whoever comes for the first time decides within seconds whether to stay. So the first sentence says what this is.'),

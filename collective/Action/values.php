@@ -38,7 +38,7 @@ return function (Word $action, ?Idea $idea = null, array $given = [], array $onl
         if ($type->is('yes') && $isShort) { $entries[$name] = $entry + ['isOn' => (bool) $value] + $sends($value ? '' : '1'); continue; }
         $options = $isShort && $type->is('choice') && ! $type->is('choices') && $type->can('options') ? array_diff_key($field->options(), ['' => 0]) : [];
         if (count($options) > 1 && count($options) <= 12) {
-            if (! $field->required) { $options += ['' => t((string) ($field->without ?? 'None of them'))]; }
+            if (! $field->required && ($field->without || in_array($field->default, [null, '', []], true))) { $options += ['' => t((string) ($field->without ?? 'None of them'))]; }
             $entries[$name] = $entry + ['is' => Text::excerpt(htmlspecialchars($is), 40), 'holds' => array_map(static fn ($key, $title) => ['title' => mb_strtoupper(mb_substr((string) $title, 0, 1)) . mb_substr((string) $title, 1), 'icon' => (string) ($field->icons[$key] ?? ''), 'says' => t((string) ($field->explains[$key] ?? '')), 'isNow' => (string) $key === (is_scalar($value) ? (string) $value : '')] + $sends((string) $key), array_keys($options), $options)];
             continue;
         }

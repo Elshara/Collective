@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** What somebody can add: they write or drop anything, and put it on the page that is open, save it as one of the formats of this network, or as something of their own. What they have begun comes first. */
-return ['title' => 'Add', 'ask' => 'What do you want to add?', 'about' => 'Write or drop anything, and save it as what you like', 'icon' => 'plus', 'pops' => true, 'opens' => true, 'show' => static function (Page $page): Html {
+return ['title' => 'Add', 'ask' => 'What do you want to add?', 'about' => 'Write or drop anything, and save it as what you like', 'icon' => 'plus', 'menu' => 'file/new', 'doors' => ['' => ['Write something', 'pencil']], 'pops' => true, 'opens' => true, 'show' => static function (Page $page): Html {
     $person = Person::current();
     if (! $person->id) {
         // Visitors choose what it shall be, answer one question after the other, and say in the end who they are

@@ -26,7 +26,7 @@ return function (array $ideas = [], array $values = []): array {
     $said = static fn (string $fact) => t((string) (Fields::find($type)?->facts[$fact] ?? ''));
     if (! $row) {
         return Field::list([
-            'type' => Field::answers('', $in !== '') + ['title' => 'Kind of answer', 'ask' => $in === '' ? 'What does it hold as well?' : 'What does each entry hold as well?', 'required' => true],
+            'type' => Field::answers('', $in !== '') + ['title' => 'Kind of answer', 'ask' => $in === '' ? 'What does it hold as well?' : 'What does each entry hold as well?', 'why' => 'It decides how people answer, and what can be done with the answers later: sort, filter, count.', 'required' => true],
             'ask' => ['title' => 'Question', 'ask' => 'How do you ask for it?', 'help' => 'It can be changed at any time.', 'required' => true, 'isAsked' => true, 'most' => 200, 'example' => 'How long does it take?', 'default' => $said('asks')],
             'options' => ['type' => 'answers', 'title' => 'Answers to choose from', 'ask' => 'Which answers can one choose from?', 'help' => 'One in each line', 'required' => true, 'when' => [['type', 'in', ['choice', 'choices', 'pick']]]],
             'formula' => ['title' => 'Formula', 'ask' => 'How is it calculated?', 'help' => t('With the names of other answers in braces: {names}', ['names' => implode(', ', array_map(static fn ($name) => '{' . $name . '}', Kind::numbers($rows))) ?: '{price} * {number}']), 'required' => true, 'most' => 500, 'when' => [['type', 'is', 'formula']]],

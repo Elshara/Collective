@@ -12,6 +12,7 @@ namespace Collective;
  *
  *     $post = make('post', [], ada());
  *     [Menu::at($post->url())->entry('at:/same?about={idea}')['address'] === "/same?about=$post->id", Menu::at('/photos')->entry('at:/same?about={idea}')]  →  [true, null]
+ *     Menu::at($post->url())->entry('at:/details?about={idea}')['asks']  →  true
  *
  * And where it says {list}, to something about the list that is open:
  *
@@ -24,5 +25,5 @@ return function (Menu $menu, string $path, array $given = []): ?array {
     $page = Page::find($path, $given);
     $kind = $page?->word->name === 'kind' ? Kinds::find((string) $page->rest[0]) : null;
     $address = $path . ($given ? '?' . http_build_query($given, '', '&') : '');
-    return str_starts_with($address, '/') && Page::opens($address) ? ['title' => $kind?->called('Section') ?? ($page?->idea?->id && ! str_contains($path, '/history') ? $page->idea->headline(60) : t((string) ($page?->word->title ?: $address))), 'icon' => (string) ($kind?->icon ?: $page?->word->icon ?: 'arrow-right'), 'address' => $address, 'isHere' => $menu->of === $address] : null;
+    return str_starts_with($address, '/') && Page::opens($address) ? ['title' => $kind?->called('Section') ?? ($page?->idea?->id && ! str_contains($path, '/history') ? $page->idea->headline(60) : t((string) ($page?->word->title ?: $address))), 'icon' => (string) ($kind?->icon ?: $page?->word->icon ?: 'arrow-right'), 'address' => $address] + ($page?->word->pops ? ['asks' => true] : ['isHere' => $menu->of === $address]) : null;
 };

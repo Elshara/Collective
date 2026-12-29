@@ -12,4 +12,5 @@ return static function (Idea $toolbar): void {
     if ($toolbar->place && Idea::get($toolbar->place)?->kind === 'page') { $toolbar->stands = 'page'; } // where it stands is said by where it is
     if (! $toolbar->place && $toolbar->audience !== 'me' && ! Toolbar::isForAll($toolbar)) { $toolbar->audience = 'me'; }
     if ($toolbar->title === '' && $toolbar->stands === 'bar') { $toolbar->title = t('The menu at the top'); }
+    if ($toolbar->title === '' && $toolbar->stands === 'local' && $toolbar->state !== 'draft') { $toolbar->title = Toolbar::isForAll($toolbar) ? t('Shortcuts') : t('My shortcuts'); }
 };

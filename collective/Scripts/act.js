@@ -68,7 +68,8 @@ export default function act(form) {
     // At the end of its questions, what has been made counts, not that the last answer has been kept
     const of = form.closest('.wizard') ? 'walk' : null;
     form.closest('.menu-list[popover]')?.hidePopover();
-    form.closest('dialog')?.close(true);
+    const box = form.closest('dialog');
+    if (box?.finish) box.finish(); else box?.close(true);
     form.closest('.toast, .message')?.dispatchEvent(new Event('end'));
     const hasChanged = put(answer, form);
     if (answer.shown && form.dataset.puts && form.isConnected) form.reset();

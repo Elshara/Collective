@@ -9,5 +9,5 @@ namespace Collective;
  */
 return function (Menu $menu, string $branch): ?array {
     $door = isset($menu->titles(true)[strtok($branch, '/')]) ? $menu->door($branch) : null;
-    return $door ? ['title' => $door[0], 'icon' => $door[1], 'says' => $door[2], 'branch' => $branch] : null;
+    return $door ? ['title' => $door[0], 'icon' => $door[1], 'says' => $door[2], 'branch' => $branch, 'address' => $menu->address($branch)] : null;
 };

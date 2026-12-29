@@ -16,11 +16,11 @@ return function (array $ideas, array $values): array {
     $action = $actions[$of('what')] ?? null;
     $choice = static fn (string $title, string $ask, array $options, array $more = []) => $more + ['type' => 'choice', 'title' => $title, 'ask' => $ask, 'options' => $options, 'literal' => true, 'required' => true];
     return Field::list([
-        'role' => $choice('Who', 'Whom is it about?', $roles, ['question' => 'who']),
-        'kind' => $choice('With what', 'With what?', $kinds, ['default' => '*', 'isAsked' => true]),
-        'what' => $choice('What', 'What do they want to do?', array_map(static fn ($word) => $word->called('Do'), $actions), ['question' => 'why']),
+        'role' => $choice('Who', 'Whom is it about?', $roles, ['why' => 'It holds for all of them, also for those who come later.', 'question' => 'who']),
+        'kind' => $choice('With what', 'With what?', $kinds, ['why' => 'Each format can have rules of its own.', 'default' => '*', 'isAsked' => true]),
+        'what' => $choice('What', 'What do they want to do?', array_map(static fn ($word) => $word->called('Do'), $actions), ['why' => 'Each thing that can be done is decided by itself.', 'question' => 'why']),
         'verdict' => $choice('Decision', $action && isset($roles[$of('role')]) ? t('{who}: {what}. What do you decide?', ['who' => $roles[$of('role')], 'what' => $action->called('Do') . ($kind === '*' ? '' : ', ' . ($kinds[$kind] ?? $kind))]) : 'What do you decide?',
             ['usual' => $action && Rule::usual($of('role'), $of('what'), $kind) ? t('As usual: yes') : t('As usual: no'), 'allow' => t('Allowed'), 'never' => t('Never')],
-            ['help' => $action?->about, 'icons' => ['usual' => 'circle-dashed', 'allow' => 'circle-check', 'never' => 'circle-x'], 'isAsked' => true, 'question' => 'why']),
+            ['why' => 'It holds at once.', 'help' => $action?->about, 'icons' => ['usual' => 'circle-dashed', 'allow' => 'circle-check', 'never' => 'circle-x'], 'isAsked' => true, 'question' => 'why']),
     ]);
 };

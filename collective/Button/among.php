@@ -9,6 +9,7 @@ namespace Collective;
  *     $has([])  →  []
  */
 return function (array $kinds): array {
+    $kinds = array_filter($kinds, Kinds::exists(...)); // it can stand in the menu as well
     $all = array_map(static fn ($kind) => array_filter(Field::asked($kind), static fn ($field) => ! $field->decides && ! $field->inner && ! in_array($field->type()->name, ['file', 'files', 'image', 'video', 'audio', 'structure', 'conditions'], true)), array_values($kinds));
     return $all ? array_intersect_key(...$all) : [];
 };

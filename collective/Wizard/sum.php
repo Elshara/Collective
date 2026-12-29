@@ -15,8 +15,7 @@ return function (Wizard $wizard, array $fields, array $values): Html {
     $finish = $wizard->finish();
     [$said, $more] = $wizard->values(array_diff_key($fields, array_flip($match[1])), $values);
     $steps = array_keys($wizard->steps());
-    $back = $steps ? $wizard->address(end($steps)) : (string) ($wizard->look['back'] ?? '');
-    $previous = $back !== '' ? Html::a(t('Previous'), ['href' => $back, 'class' => 'button', 'data-walks' => $steps ? 'on' : 'back']) : null;
+    $previous = $steps ? Html::a(t('Previous'), ['href' => $wizard->address(end($steps)), 'class' => 'button', 'data-walks' => 'on']) : (empty($wizard->look['starts']) ? null : $wizard->leave());
     return Html::join([
         $wizard->example ? Html::p(Example::place($wizard->example), ['class' => 'ask-count']) : null,
         $sentences ? $wizard->told($sentences, $fields, $values) : null, $said,

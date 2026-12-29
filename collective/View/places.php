@@ -18,11 +18,8 @@ return function (int $most = 0): array {
     $isEnough = static function (array $places) use ($most): bool { return $most && count($places) >= $most; };
     $places = array_map(static fn ($one) => ['title' => $one['title'], 'address' => $one['address'], 'icon' => $one['icon'] ?? 'bookmark'], (array) $person->shortcuts);
     if ($isEnough($places)) { return array_slice($places, 0, $most); }
-    foreach (['page' => 60, 'view' => 40] as $kind => $number) {
-        // Of the lists, those that whoever looks after the network has built, and one's own
-        foreach (Find::kind($kind, ['sort' => 'title'], $person)->ideas($number) as $built) { if ($built->name !== 'front' && ! ($kind === 'view' && $built->place && Idea::get($built->place)?->kind === 'page') && ($kind === 'page' || $built->person === $person->id || $built->author()->may('shape'))) { $places[] = ['title' => $built->headline(60), 'address' => $built->url(), 'icon' => Kinds::get($kind)->icon]; } }
-        if ($isEnough($places)) { return array_slice($places, 0, $most); }
-    }
+    foreach (Page::built($person) as $built) { $places[] = ['title' => $built->headline(60), 'address' => $built->url(), 'icon' => $built->word()->icon]; }
+    if ($isEnough($places)) { return array_slice($places, 0, $most); }
     $used = array_filter(Kind::used(), static fn ($kind) => ! $kind->places && $person->may('see', $kind->name));
     $counts = $used ? array_intersect_key((new Find(['kinds' => array_keys($used)], $person))->groups('kind'), $used) : [];
     foreach (array_intersect_key($used, $counts) as $name => $kind) { $places[] = ['title' => $kind->called('Section'), 'address' => "/$kind->address", 'icon' => $kind->icon, 'says' => Text::number($counts[$name])]; }

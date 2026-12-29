@@ -277,9 +277,18 @@ something sets `Wizard::$isAsking`, and then nothing else on the page does.
 said is offered at the end, where every value is a link to its question (`sum()`, `values()`, `told()`). What the
 address says already (`/do/publish?kind=recipe&title=Soup`) is neither asked nor counted.
 
+**Before the first of several questions stands a page that asks nothing** (`Wizard/begin.php`): what is done here, how
+many questions follow and what becomes of the answers, "Start" and "Back to the menu", and then each question with the
+reason why it is asked and what happens without an answer. It makes itself from the fields (`why`, `required`,
+`default`, `without`); a new question needs only its `why`. `hasStart()` says when there is one: a single question has
+its reason right above it, and what stands on another page or says `isDirect` (signing in) begins at once. When somebody
+comes back to something begun, the same page shows which answers are there. Whoever does not want it says so on that
+page, or in "Settings › My account" (the choice `starts`).
+
 | Fact of a field | What the wizard does with it |
 | --- | --- |
 | `ask` | the question as a whole sentence; without it, the `title` is the question |
+| `why` | one sentence with the reason why it is asked, or what happens with the answer; it stands on the start page, and below a question that is asked alone |
 | `isAsked` | it is asked although it can stay empty; "Leave it out" goes on without it |
 | `without` | what this button says instead, such as "Only its name" |
 | `icons`, `explains` | for answers that are buttons: a picture, and a few words below |
@@ -292,6 +301,7 @@ address says already (`/do/publish?kind=recipe&title=Soup`) is neither asked nor
 | --- | --- |
 | `keeps` | each answer is done at once: settings, editing, one's own page. Without it, the last button does everything |
 | `sums` | shows everything that has been said before the last button |
+| `isDirect` | begins with the first question, without a start page |
 | `sentences` | says it in sentences with blanks: "One of them is called ___. It holds ___." |
 | `open($ideas, $given)` | for `keeps`: which questions are still open, name => whether it is answered |
 | `leave($ideas, $name)` | notes that something has been left out on purpose |
@@ -343,28 +353,70 @@ that nobody has used. A network that begins with this version has nothing to cat
 
 `Page/frame.php` puts two things on every page: the menu, and what somebody has built. **A page** holds nothing that
 nobody has asked for. **The menu** holds the functions of the program and is worked like that of a program on one's own
-computer. Each word in `Menus` is one menu: `file`, `edit`, `view`, `insert`, `format`, `actions`, `people`, `settings`,
-`help`, and two that do not stand at the top, `one` (everything about one idea) and `add` (what visitors can begin). Its
-function `holds` returns the entries, any other of its functions is a branch: `Menus/file/new.php` is "File › New", at
-the address `/menu/file/new`. A branch is made only when somebody opens it.
+computer.
+
+**It is one tree, and each function has one place in it.** The first level says *where* one goes, the second *what* one
+does there, and the third, only where it is needed, *how*; if more is to be settled, *who* and *when* follow, and what
+has to be settled first stands higher. So the way to a function reads like an answer, "Build › Formats › New format",
+and it stands above each page and window that belongs to a function. Each word in `Menus` is one menu: `file`, `local`,
+`view`, `build`, `people`, `settings` and `help` (and `own`, for what belongs to people's own toolbars, which does not
+stand at the top). Three rules hold for all of them. `test/words/Menu/once.php` goes through every menu on every sort of
+page, as an owner, a moderator, a member and a visitor, and fails when one is broken:
+
+* **A function stands in one place and in no other**, neither in whole nor in part: where somebody looks for what it
+  *does*. If it is to be near at hand elsewhere, it gets a key, a number behind an entry, or people put it into a
+  toolbar of their own. It never gets a second entry.
+* **The first level holds groups, and nothing loose.** They come from the fact `doors` of the menu: each branch that is
+  a list there (`'new' => ['New', 'plus', 'what it is for']`) is a group, in this order. The function with the same name
+  returns what it holds: `Menus/file/new.php` is "File › New", at the address `/menu/file/new`. A branch is made only
+  when somebody opens it. Doors that are functions name what lies deeper.
+* **A menu says names, and nothing else.** What a function does stands on a page of its own (`/function?what=deed:pin`,
+  "What it does"), and before the first question of whatever asks something. What is known about a thing stands at
+  `/details?about=12`.
+
+**The local menu** (`Menus/local`) is the branch for the one thing that somebody is on: an idea in a list, the list, or
+the page. Alt with L opens it below its title; the key for menus, Shift with F10, the right button and a finger that
+rests open the same branch right there (`/menu/local?about=12`). Its first line says what it is about
+(`Menu::subject()`), and it begins with what people have put there themselves (a toolbar with `stands` = `local`, for
+everything or for some things only, `Toolbar/fits.php`). Visitors have it as soon as something has been put there for
+them. Where the browser has something of its own to offer, its menu comes instead: where one writes, at links and
+pictures inside of a text, and where something is selected (`Scripts/context.js`). `Scripts/Menu/on.js` finds out, for
+the mouse and for the keyboard alike, on what somebody is.
+
+**What somebody has built stands in the same tree**, where it belongs by what it does: a page in "View › Go to", a list
+in "View › Browse", a button for the menu in "File › New" if it adds something, and in "Local › Actions" if it does
+something with whatever is open. The field `menu` (`Field/inMenu.php`) puts it into another menu, or into none.
+`Menu/built.php` returns what stands in a branch.
+
+**What is new is a number, not one more entry.** A page says with its fact `counts` how much waits there;
+`Menu/waits.php` shows it behind its entry, and all of it together behind the title of the menu. `Scripts/pulse.js`
+keeps the numbers as they are while a page stays open.
 
 `Menu::at('/photos?sort=best')` finds out what is open at an address (`page`, `idea`, `list`, and with `with()` one
-`part`), and each menu follows that. **An entry** is a list of facts (they stand in `Entry.php`), and most are written as
-a short name that `$menu->entry()` makes it from: `page:search`, `kind:photo`, `add:recipe`, `deed:edit` (with what is
-open), `do:set_mail` (with nothing), `idea:12`, `at:/history?idea=12`, `run:print` (a work of the browser). Whatever
+`part`), and each menu follows that. **An entry** is a list of facts (they stand in `Entry.php`), and most are written
+as a short name that `$menu->entry()` makes it from: `page:search`, `kind:photo`, `add:recipe`, `deed:edit` (with what
+is open), `do:set_mail` (with nothing), `idea:12`, `at:/history?idea=12`, `run:print` (a work of the browser). Whatever
 somebody may not do gives no entry, so a menu never has to ask for permissions. `Action::values()` makes one entry for
 each value of an action that `keeps`, with how it is now: a value with few answers unfolds, any other is asked alone
-(`&_alone=1`, "Keep it" and "Cancel"). A new page says in which menu it stands with the fact `menu`, a new action with
-its `group`; `test/words/Menu/reach.php` fails when something can be found nowhere, when an entry leads to a closed
-door, or when two entries of a list have the same title. How a menu and each of its branches is called stands once, in
-its fact `doors`.
+(`&_alone=1`, "Keep it" and "Cancel"). A new page says in which group it stands with the fact `menu` (`'menu' =>
+'help/find'`), a new action with its `group`; `test/words/Menu/reach.php` fails when something can be found nowhere,
+when an entry leads to a closed door, or when two entries of a list have the same title.
+
+**From a function back into the menu.** `$menu->path('page:search')` returns the entries that lead to a function.
+`Menu/crumbs.php` shows them above its page (`Page/heading.php`) and at the top of its window (`Page::top()`), each as a
+link to that very entry; a page that is about several functions says itself which way it shows (`$page->way`). With
+scripts, the menus come down along this way and the keyboard is on the entry again (`Scripts/returns.js`,
+`Scripts/Menu/along.js`); without them, the link leads to the page of that menu, to the place `Menu/anchor.php` names.
+`Menu::here($page)` returns the menus of a page, `Menu::from()` those of the page from which somebody has come.
 
 **Every entry has a short name**, so that it can stand somewhere else as well: `Menu/key.php` gives it (empty for what
 makes no sense elsewhere), `Menu/entry.php` makes the entry again from it, for whoever looks and whatever is open, and
 `Menu/means.php` says what it means when nothing fitting is open. Without a number it means "whatever is open":
 `deed:pin`, `insert:text`, `at:/history?idea={idea}`, `at:/export?of={list}`; with one, always the same:
 `deed:edit?about=12`. An answer in it does it at once: `do:shape_me?tone=dark` (`Action/oneAnswer.php`). `menu:file/new`
-is a whole menu. What somebody types is understood by `Menu/written.php`; that is the field type `entry`.
+is a whole menu. What somebody types is understood by `Menu/written.php`; that is the field type `entry`. **People keep
+these names in their toolbars.** If a branch gets another place, `Menu/moved.php` gets one line that says where it is
+now, and a word in `Renewals` writes it into the toolbars that exist, as `Renewals/tree.php` does.
 
 **A toolbar** is an idea of the kind `toolbar` with such names in its rows (`entries`): `top` (a row below the menu),
 `menu` (one more menu), `page`, `foot`, `inside` (a menu within others) or `bar` (it takes the place of the menu at the
@@ -377,9 +429,9 @@ there with Alt+F10. `Scripts/Menu/renew.js` exchanges what has changed after an 
 
 The same entries are shown in four ways: `pull()` is a list to pull down (`role="menu"`), `tree()` unfolds on a page and
 on small screens, `flat()` has them all for `find()`, which finds a function by its words, and `bar()` is the row of
-titles. In the browser, `Scripts/bar.js` works the bar, `pull.js` the "⋯" of an idea, `context.js` the right button, the
-key for menus and a finger that rests; all three open lists with `Scripts/Menu/down.js`, which knows all keys.
-`reach.js` listens to Alt, F10 and Alt with a letter; `shortcuts.js` to the single letters, which stand once in
+titles. In the browser, `Scripts/bar.js` works the bar, `pull.js` a button that opens one menu, `context.js` the right
+button, the key for menus and a finger that rests; all three open lists with `Scripts/Menu/down.js`, which knows all
+keys. `reach.js` listens to Alt, F10 and Alt with a letter; `shortcuts.js` to the single letters, which stand once in
 `Menu/keys.php`. Whatever asks something (`data-does="ask"`) comes in the one window of `Scripts/panel.js`, one step
 deeper each time; "Back" and Escape lead out again, and the keyboard returns to where it was. Without scripts, each
 title of the bar is a link to its page, and every entry a link or a button.
@@ -435,7 +487,7 @@ and `describes` (for search engines), `enclosed` (for copies), `fill` (for a cop
 its field `width` (`Field/width.php`); `Idea::beside()` puts together what stands side by side, and what somebody does
 not see is given to it empty, so that everything else keeps its place and takes the room.
 `test/words/Kinds/page/parts.php` tries what each person sees, in every form of a page. The menu of one part is
-`/menu/one?about=ID`.
+`/menu/local?about=ID`.
 
 **Buttons** are ideas of the kind `action`, and what they can do stands in `Button/`. The answer `does` says what
 happens. `open` and `add` lead to an address (`Button::address()`); `act` does an action of the program (`deed`) with

@@ -8,7 +8,7 @@ Action::run('edit', $post, ['title' => 'Roses', 'text' => '<p>Call me</p>'], ada
 // What was there before is only for those who look after it. Others see what is there now
 [$status(ada(), "/history?idea=$post->id"), $status(cora(), "/history?idea=$post->id"), $status(ben(), "/history?idea=$post->id"), $status(null, "/history?idea=$post->id")]  →  [200, 200, 403, 401]
 str_contains(visit("/history?idea=$post->id", ada())[1], '12345')  →  true
-[str_contains(visit("/menu/one?about=$post->id", ada())[1], "/history?idea=$post->id"), str_contains(visit("/menu/one?about=$post->id", ben())[1], "/history?idea=$post->id")]  →  [true, false]
+[str_contains(visit("/menu/local/known?about=$post->id", ada())[1], "/history?idea=$post->id"), str_contains(visit("/menu/local/known?about=$post->id", ben())[1], "/history?idea=$post->id")]  →  [true, false]
 
 // A note belongs to everybody, so everybody can see how it has come about
 $note = make('note', ['title' => 'Composting', 'text' => '<p>A</p>'], ada());

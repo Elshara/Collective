@@ -15,5 +15,5 @@ export default function rows() {
   const next = all[at + 1];
   if (next) (next.querySelector('.tool[tabindex="0"]') ?? next.querySelector('.tool'))?.focus();
   else if (at >= 0) back?.();
-  else tell(t('There is no toolbar here yet. You put one together under View › Toolbars.'));
+  else tell(t('There is no toolbar here yet. You put one together under Build › Toolbars.'));
 }

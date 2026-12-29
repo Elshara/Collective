@@ -7,7 +7,7 @@ namespace Collective;
  *
  *     Person::current(olivia());
  *     $menu = Menu::at('/events');
- *     [$menu->door('file')[0], $menu->door('file/new'), $menu->door('format/one/post')[0], $menu->door('file/nothing'), $menu->door('nothing')]  →  ['File', ['New', 'plus', 'a post, a page, a format: whatever can be made here'], 'Posts', null, null]
+ *     [$menu->door('file')[0], $menu->door('file/past')[2], $menu->door('build/format/post')[0], $menu->door('file/nothing'), $menu->door('nothing')]  →  ['File', 'What has been done, and how to take it back', 'Posts', null, null]
  */
 return function (Menu $menu, string $branch): ?array {
     [$name, $part, $rest] = explode('/', $branch, 3) + ['', '', ''];

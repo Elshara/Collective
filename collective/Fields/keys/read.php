@@ -25,7 +25,7 @@ return function (Field $field, mixed $sent, mixed $before = null): ?string {
     $all = implode('+', [...$with, $keys[0]]);
     $known = array_search($all, Menu::keys(), true);
     if ($known !== false) { throw new Problem(t('“{key}” is “{title}” already.', ['key' => $all, 'title' => (string) Menu::at()->means((string) $known)]), $field->name); }
-    if (! $with && in_array($all, Menu::taken(), true)) { throw new Problem(t('“{key}” does something on many pages already: see Help › Keys.', ['key' => $all]), $field->name); }
+    if (! $with && in_array($all, Menu::taken(), true)) { throw new Problem(t('“{key}” does something on many pages already: see Help › Functions › Keys.', ['key' => $all]), $field->name); }
     if (count($with) === 1 && ! preg_match('/^F\d/', $keys[0]) || $with === [] && in_array($all, ['F1', 'F5', 'F6', 'F10', 'F11', 'F12'], true)) { throw new Problem(t('“{key}” belongs to the browser, or to the menus. With two of Alt, Ctrl and Shift, it works everywhere: {other}.', ['key' => $all, 'other' => 'Alt+Shift+' . $keys[0]]), $field->name); }
     return $all;
 };

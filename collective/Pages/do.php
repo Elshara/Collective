@@ -9,7 +9,7 @@ return ['title' => 'Do something', 'open' => true, 'show' => static function (Pa
     $ids = Action::ideas($sent);
     $isPart = ! empty($page->query['part']);
     if ($isPart) { $page->frame = 'bare'; }
-    if ($name === '') { return $page->go('/menu' . ($ids ? '/one?' . http_build_query(['about' => (int) reset($ids)] + array_intersect_key($sent, ['in' => 0, 'of' => 0, 'part' => 0])) : '')); }
+    if ($name === '') { return $page->go('/menu' . ($ids ? '/local?' . http_build_query(['about' => (int) reset($ids)] + array_intersect_key($sent, ['in' => 0, 'of' => 0, 'part' => 0])) : '')); }
     $action = Action::known($name);
     if (! $action) { throw new Problem(t('This action does not exist.'), '', 404); }
     // Some actions have a page of their own where people choose

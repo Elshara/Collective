@@ -15,8 +15,8 @@ return function (Idea $button): string {
     switch ($button->does) {
         case 'open':
             if ($button->opens === 'elsewhere') { return t('opens {place}', ['place' => (string) preg_replace('~^www\.~', '', (string) parse_url((string) $button->to, PHP_URL_HOST))]); }
-            $door = array_column(Button::doors(), 'title', 'key')[(string) $button->opens] ?? null;
-            return $door === null ? t('opens something that does not exist any more') : $name($door);
+            $door = Button::door((string) $button->opens);
+            return $door ? $name($door['title']) : t('opens something that does not exist any more');
         case 'add': return t('adds: {what}', ['what' => (string) Kinds::find((string) $button->adds)?->called('One')]);
         case 'act': return t('does: {what}', ['what' => (string) Actions::find((string) $button->deed)?->called('Do')]) . ($button->with && ($about = Idea::get((int) $button->with)) ? ' (' . $about->headline(40) . ')' : '');
         case 'keep': return t('remembers who has pressed it');

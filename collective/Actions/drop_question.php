@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Take a question away', 'said' => 'Taken away', 'about' => 'It is not asked any more. What has been answered is kept, and there again with the question', 'icon' => 'trash', 'group' => 'network', 'on' => 'nothing', 'who' => ['administrator'], 'inner' => true, 'isNetwork' => true, 'fields' => ['kind' => ['type' => 'line', 'title' => 'Format', 'required' => true], 'question' => ['type' => 'line', 'title' => 'Question', 'required' => true]],
+return ['title' => 'Take a question away', 'said' => 'Taken away', 'about' => 'It is not asked any more. What has been answered is kept, and there again with the question', 'icon' => 'trash', 'group' => 'network', 'on' => 'nothing', 'who' => ['administrator'], 'inner' => true, 'isNetwork' => true, 'fields' => ['kind' => ['type' => 'line', 'title' => 'Format', 'ask' => 'Which format asks it?', 'why' => 'Each format has its own questions.', 'required' => true], 'question' => ['type' => 'line', 'title' => 'Question', 'ask' => 'Which question is it?', 'why' => 'What has been answered stays, and is there again with the question.', 'required' => true]],
     'do' => static function (mixed $nothing, array $values, Person $person, Outcome $outcome): Idea {
         [$kind, $rows, $row, $in] = Actions::get('shape_question')->row($values);
         if (! $row) { throw new Problem(t('This is not asked any more.'), '', 404); }

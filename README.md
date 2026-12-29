@@ -42,15 +42,18 @@ There are two editions in this repository:
 * **You build the questions:** a format is a list of questions that you write yourself, one by one: how each is asked,
   which of more than 40 kinds of answers it wants, whether it is needed, and after which answer it comes. Profiles are
   built the same way
-* **One question at a time:** everything works like a setup wizard, from joining to the last setting. An answer is kept
-  before the next question comes, "Previous" goes back, and at the end every value can still be changed
-* **A menu like that of a program:** File, Edit, View, Insert, Format, Actions, People, Settings and Help hold everything
-  that can be done, for whatever is open, each value with how it is now. All of it can be worked by keyboard, with the
-  mouse or a finger, and by ear; a field finds every function by its words; and what is asked comes in a window that
-  keeps your place. A page itself holds what somebody has put there, and nothing else
-* **Toolbars and menus of your own:** any function, page, list, button or whole menu, in the order that you like: in a row
-  below the menu, as a menu of its own, on one page or at the end of every page, for yourself or for everybody, with keys
-  that you choose. The menu at the top can be put together in the same way
+* **One question at a time:** everything works like a setup wizard, from joining to the last setting. Before the first
+  question stands what is going to happen, which questions follow and why, with the way back to where you were. An
+  answer is kept before the next question comes, "Previous" goes back, and at the end every value can still be changed
+* **One tree of menus, like that of a program:** File, Local, View, Build, People, Settings and Help hold everything
+  that can be done. First comes where you go, then what you do there, then how, and each function has one place and no
+  second one. The key for menus or the right button opens the branch for the one thing that you are on. All of it can be
+  worked by keyboard, with the mouse or a finger, and by ear; a field finds every function by its words; and what is
+  asked comes in a window that keeps your place. A page itself holds what somebody has put there, and nothing else
+* **Toolbars and menus of your own:** any function, page, list, button or whole menu, in the order that you like: in a
+  row below the menu, as a menu of its own, first in the menu of the thing that you are on, on one page or at the end of
+  every page, for yourself or for everybody, with keys that you choose. The menu at the top can be put together in the
+  same way
 * **Sixteen examples that show how something is built:** a forum, a blog, events, a recipe book, small ads, a look, a
   whole network as in 2008. Each step says why it is there and where it stands in the menu, with an answer suggested for
   every question; follow them one by one, or have all of it built and change it later

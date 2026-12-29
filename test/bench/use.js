@@ -1,4 +1,4 @@
-// node use.js [--as=ada] [--phone] [--dark] [--width=N] 'steps…' : uses a page as people do. Steps: go:/path  click:selector  type:selector=text  fill:  choose:selector=value  press:Key  wait:ms  shot:name  text:selector  count:selector  eval:expression  drag:a >> b  url:
+// node use.js [--as=ada] [--phone] [--mac] [--dark] [--width=N] 'steps…' : uses a page as people do. Steps: go:/path  click:selector  type:selector=text  fill:  choose:selector=value  press:Key  wait:ms  shot:name  text:selector  count:selector  eval:expression  drag:a >> b  url:
 const { chromium, devices } = require('playwright');
 const S = (process.env.BENCH || '/tmp/collective-bench') + '/';
 (async () => {
@@ -8,6 +8,7 @@ const S = (process.env.BENCH || '/tmp/collective-bench') + '/';
   const context = await browser.newContext({ ...(flags.phone ? devices['iPhone 13'] : { viewport: { width: +(flags.width || 1280), height: +(flags.height || 900) }, deviceScaleFactor: 1 }), colorScheme: flags.dark ? 'dark' : 'light', locale: 'en-US', javaScriptEnabled: !flags['no-js'], permissions: ['clipboard-read', 'clipboard-write'] });
   const base = process.env.BASE || 'http://localhost:8084';
   if (flags.as) { const r = await context.request.post(base + '/do/sign_in', { form: { _form: '1', name: flags.as === 'owner' ? 'owner@example.com' : flags.as + '@example.com', password: flags.as === 'owner' ? 'correct horse' : 'violets and roses' }, headers: { Origin: base, Accept: 'application/json' } }); if (!r.ok()) console.log('sign in', r.status(), (await r.text()).slice(0, 200)); }
+  if (flags.mac) await context.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' })); // for keys that are different there
   const page = await context.newPage(); if (flags['no-js']) { delete flags.as; }
   page.setDefaultTimeout(6000);
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) console.log('  ' + m.type() + ': ' + m.text().slice(0, 240)); });

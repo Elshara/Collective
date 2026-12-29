@@ -2,38 +2,42 @@
 // that begins with them; the return key or the space bar takes an entry; Escape goes one step back; Tab leaves. With the mouse, a menu inside opens as soon as one
 // rests on its entry. Each entry is a link or a button that the server has made (see Menu/pull.php), and does here what it does anywhere else.
 //
-//     const { enter, close } = down(list, { from: title, side: step => …, ended: how => … })    how: 'chosen', 'back', 'on' (with Tab) or 'away'
+//     const { enter, close } = down(list, { from: title, side: step => …, ended: (how, way) => … })    how: 'chosen', 'back', 'on' (with Tab) or 'away'
+//     down(list, { from: title, to: ['menu:file/new', 'add:event'] })    opens what is inside, one after the other, and goes to the last one
 import t from '../t.js';
 import tell from '../tell.js';
 import wake from '../wake.js';
 import entries from './entries.js';
 import get from './get.js';
 import place from './place.js';
-import says from './says.js';
 
-export default function down(root, { from, isLast = false, hasFocus = true, side = null, ended = null } = {}) {
+export default function down(root, { from, to = null, isLast = false, hasFocus = true, side = null, ended = null } = {}) {
   const open = []; // the menus that can be seen, the outer one first
   const isTurned = document.documentElement.dir === 'rtl';
   const opener = from instanceof Element ? from : null;
   let [isEnded, typed, pause, rest, spot] = [false, '', 0, 0, ''];
 
+  // Only a button that opens a menu says whether that is open; what somebody was on when they asked for the local menu does not
+  const expand = (item, isOpen) => { if (item.hasAttribute?.('aria-haspopup')) item.setAttribute('aria-expanded', String(isOpen)); };
   const show = (list, item, how) => {
     list.popover = 'manual';
     list.showPopover();
-    says(list);
     place(list, item, open.length ? 'beside' : 'below');
     open.push({ list, item });
-    item.setAttribute?.('aria-expanded', 'true');
+    expand(item, true);
     if (how.hasFocus) { const all = entries(list); (how.isLast ? all.at(-1) : all[0])?.focus(); }
   };
   const hide = to => {
     while (open.length > to) {
       const { list, item } = open.pop();
       if (list.matches(':popover-open')) list.hidePopover();
-      item.setAttribute?.('aria-expanded', 'false');
+      expand(item, false);
     }
   };
   const level = one => open.findIndex(({ list }) => list === one.closest('[role=menu]'));
+  // The names of the entries that lead to one, so that it can be found again. What can be done with a function itself leads back to that function
+  const named = one => one.dataset.key || (one.querySelector('.pull-title') ?? one).textContent.trim();
+  const way = item => [...open.slice(1, level(item) + 1).map(one => one.item), item].filter(one => !one.closest('[data-aside]')).map(named);
   // Opens what is inside of an entry. What is needed rarely is fetched only now
   const into = async (item, how = {}) => {
     hide(level(item) + 1);
@@ -64,8 +68,21 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
     if (isEnded || level(item) < 0 || document.activeElement !== item) return;
     show(list, item, { hasFocus: true });
   };
-  const close = how => {
+  // Goes down along a way, as far as it is there
+  const along = async names => {
+    for (const [n, name] of names.entries()) {
+      const item = entries(open.at(-1).list).find(one => named(one) === name);
+      if (!item) return;
+      item.focus();
+      item.scrollIntoView({ block: 'nearest' });
+      if (n === names.length - 1 || !item.hasAttribute('aria-haspopup')) return;
+      await into(item);
+      if (isEnded || open.at(-1).item !== item) return;
+    }
+  };
+  const close = (how, item = null) => {
     if (isEnded) return;
+    const chosen = item ? way(item) : [];
     isEnded = true;
     clearTimeout(rest);
     for (const [name, listener] of Object.entries(own)) root.removeEventListener(name, listener);
@@ -75,7 +92,7 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
     removeEventListener('resize', follow);
     removeEventListener('scroll', follow, true);
     // The keyboard goes back first: what is closed must not have it
-    ended?.(how);
+    ended?.(how, chosen);
     hide(0);
   };
   const back = at => { const { item } = open[at]; item.focus(); hide(at); };
@@ -144,7 +161,7 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
     if (!item || event.ctrlKey || event.metaKey) return;
     if (item.hasAttribute('aria-disabled') || item.hasAttribute('aria-haspopup')) { event.preventDefault(); event.stopPropagation(); }
     if (item.hasAttribute('aria-disabled')) return;
-    if (item.hasAttribute('aria-haspopup')) into(item); else close('chosen');
+    if (item.hasAttribute('aria-haspopup')) into(item); else close('chosen', item);
   };
   const away = event => { if (!root.contains(event.target) && !opener?.contains(event.target)) close('away'); };
   const leave = () => close('back');
@@ -157,5 +174,6 @@ export default function down(root, { from, isLast = false, hasFocus = true, side
   addEventListener('resize', follow);
   addEventListener('scroll', follow, { capture: true, passive: true });
   show(root, from, { hasFocus, isLast });
+  if (to) along(to);
   return { close, enter: (how = {}) => { const all = entries(root); (how.isLast ? all.at(-1) : all[0])?.focus(); } };
 }

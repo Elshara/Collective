@@ -50,12 +50,18 @@ has to be remembered stands in the project, so that the conversation can be shor
 * **One question at a time.** Everything that asks for something is a `Wizard` (`Action::form()` makes it from the
   fields): one form on a page, one question in it, "Next" keeps the answer, "Previous" goes back. Never write a form by
   hand; a new question says with `ask` how it sounds as a whole sentence, and with `isAsked` that it is asked although
-  it may stay empty. `php test/listen.php` fails when a page asks two things at once.
+  it may stay empty. `php test/listen.php` fails when a page asks two things at once. Before the first of several
+  questions stands a page that asks nothing, with the reason for each of them: a new question says it with `why`.
 * **A page holds what somebody has put there, and nothing else.** The functions of the program are in the menu
   (`Menus`, its entries in `Entry`): a bar worked like that of a program, with the same titles on every page, for what is
   open there. What is asked comes in the one window of `Scripts/panel.js`, which keeps the place. There are no tabs, and
   no function gets a place on a page by itself. Whatever is new has to be found in the menu, and can be worked by keyboard
   alone (`test/words/Menu/reach.php`).
+* **The menus are one tree, and each function has one place in it:** where one goes, what one does there, how; then who
+  and when, if it is needed. Never a second entry: what has to be near at hand elsewhere gets a key, a number
+  (`counts`), or people put it into a toolbar. Nothing stands loose on the first level, only groups. Names are short,
+  and what a function does stands on its own page. The local menu is a branch of the same tree.
+  `test/words/Menu/once.php` looks after it.
 * Visitors can get an account. Whatever else they are to do or see is opened for them, format by format (`guests`), idea
   by idea (`audience`). A new page of the program is closed to them until its fact `opens` says otherwise.
 * Everything is a draft until somebody has answered who can see it. Nothing is chosen beforehand, and that is the last
@@ -128,6 +134,15 @@ has to be remembered stands in the project, so that the conversation can be shor
   step to the last in two ways (`SHOW=1` prints each page).
 * A page that is still open runs with old scripts after an update (`Scripts/renew.js` looks after that). What a script
   keeps in the browser has to say from which version it is.
+
+* A menu or a part of it gets another name or place: one line in `Menu/moved.php` and a word in `Renewals`, because people
+  have the old name in their toolbars (`Renewals/tree.php`).
+* A file of facts with a closure that uses `t()` or a type of the program needs `namespace Collective;` at its top.
+* A page with the fact `inner` cannot be opened by its address. `Menu::here($page)` are the menus of a page,
+  `Menu::at($address)` those of an address; both go by `Person::current()`.
+* An icon is found by `build/icons.py` where it stands in quotes behind `icon`, in doors, and in lists of answers.
+  `php test/listen.php` says when one is missing.
+* `test/bench/use.js` with `--mac` pretends to be a Mac, for the keys that are different there.
 
 ## Talking with the owner
 

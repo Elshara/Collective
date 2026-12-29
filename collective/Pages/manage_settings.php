@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Settings', 'about' => 'Name, language, who can join, safety, currencies', 'menu' => 'settings', 'icon' => 'settings', 'doors' => ['' => ['All values on one page', 'settings']], 'who' => ['administrator'], 'part' => 'manage', 'group' => 'The network', 'order' => 40, 'show' => static function (Page $page): Html {
+return ['title' => 'Settings', 'doors' => ['' => ['All values on one page', 'list-tree']], 'about' => 'Name, language, who can join, safety, currencies', 'menu' => 'settings/overview', 'icon' => 'settings', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'The network', 'order' => 40, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];
     $name = (string) ($page->rest[0] ?? 'network');

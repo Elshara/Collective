@@ -2,6 +2,44 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 29 December 2026: one tree of menus, and a page before the first question
+
+* **Every function has one place, and only one.** The menus are one tree now: File, Local, View, Build, People, Settings
+  and Help. First comes where you go, then what you do there, then how. Nothing stands twice, nothing stands loose, and
+  a menu shows names and nothing else.
+* **The menus have a new order.** "Build" has formats, pages, lists, sort orders, reactions, buttons, toolbars,
+  templates and examples. "Local" has everything about the one thing that you are on, such as Edit, Insert, Actions,
+  Share and Organise. "Settings" has your account and the network. "File" makes something new, opens, brings in, takes
+  along and takes back. The toolbars that you have made have found the new places by themselves.
+* **Two keys for one tree.** Alt opens all of it. The key for menus, Shift with F10, the right button or a finger that
+  rests opens the branch "Local", right where you are: for a photo in a list, for the list, or for the page. Its first
+  line says what it is about. Alt with L opens the same at the top.
+* **Your own functions can stand first in that menu**, with a key of their own if you like: for everything, or only for
+  photos, for people, or for lists. Press the key for menus on any function, and choose "Put it into a toolbar" and
+  "The local menu".
+* **A page before the first question.** It says what happens here, how many questions follow, why each of them is asked,
+  and what happens without an answer. "Start" begins. "Back to the menu" leads to the very entry from which you have
+  come; the page that you were on stays as it was, and what you have answered already waits for you. If you do not need
+  it, choose "Always begin with the first question".
+* **You always see where you are.** Above each page and each window stands the way to it, such as "Build › Formats".
+  Each word leads back to that place in the menu.
+* **What a function does stands on a page of its own.** Press the key for menus on it and choose "What it does". In the
+  same way, "Information" and "Details" tell about a thing who made it, when, where it is, and who can see it.
+* **What you build finds its place by itself.** Your pages are in View, "Go to", and your lists in View, "Browse". A
+  button can stand in the menu at the top for everybody: where it belongs by what it does, or where you say.
+* **Numbers instead of second entries.** Behind "People" stands how much is new. Messages, notices and reports show
+  their share of it, and the numbers follow while a page stays open.
+* **The menu of your browser is still there.** It comes where you write, at links and pictures inside of a text, and
+  where something is selected. Shift with the right button opens it everywhere, and by keyboard it is the last entry of
+  the local menu, under "Information".
+* **"Step by step" comes first** where there is much to change: for an idea, for a format, and for the network. Below it
+  stand all values by themselves, and what is rarely needed is folded.
+* The list of all keys ("?") tells about windows, the local menu and the menu of the browser as well.
+* The title of a window stays in sight while you read on. A menu that opens in the middle of the page takes the whole
+  height if it needs it. A very long list of answers has headings.
+* Repaired: when you had changed one of your own settings, nothing said so; now it says "Kept.". Some pictures in the
+  menus were missing.
+
 ## 29 December 2026: examples that show how something is built
 
 * **Build something by example.** File › New › "By example" has sixteen of them: a forum, questions and answers,

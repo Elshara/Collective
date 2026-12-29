@@ -10,6 +10,7 @@ namespace Collective;
  *     [Button::changes(['thing', 'post']), Button::changes([])]  →  [[], []]
  */
 return function (array $kinds): array {
+    $kinds = array_filter($kinds, Kinds::exists(...)); // it can stand in the menu as well
     $all = array_map(static fn ($kind) => array_filter(Field::asked($kind), static fn ($field) => ! $field->column && ! $field->decides && ! $field->many && ! $field->grows && in_array($field->type()->name, ['choice', 'yes', 'done'], true)), array_values($kinds));
     return $all ? array_intersect_key(...$all) : [];
 };

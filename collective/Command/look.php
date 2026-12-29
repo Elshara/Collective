@@ -31,6 +31,6 @@ return function (Command $command, Page $page, Person $person): View|string {
         return trim(($page->title ?: t((string) $page->word->title)) . "\n\n" . ($shown instanceof Html ? Markup::written((string) $shown, 'plain') : json_encode($shown, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
     } finally {
         Person::current($before[0]);
-        Page::current($before[1]);
+        Page::current($before[1] ?? false);
     }
 };

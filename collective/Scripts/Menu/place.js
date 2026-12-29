@@ -1,4 +1,5 @@
 // Puts a menu next to what it belongs to, below or beside it, and always where all of it can be seen. Where people write from right to left, it is the other way round.
+// The title of a menu stays in sight. What somebody was on when they asked for the local menu may be covered, if there is not enough room above or below it.
 //
 //     place(list, title)    place(list, entry, 'beside')    place(list, { x: 20, y: 40 })
 export default function place(list, from, side = 'below') {
@@ -13,7 +14,7 @@ export default function place(list, from, side = 'below') {
     left = isTurned ? box.right - width : box.left;
     const [below, above] = [innerHeight - box.bottom - edge, box.top - edge];
     const isAbove = height > below && above > below;
-    most = Math.max(120, isAbove ? above : below);
+    if (height <= Math.max(below, above) || from.hasAttribute?.('aria-haspopup')) most = Math.max(120, isAbove ? above : below);
     top = isAbove ? box.top - Math.min(height, most) : box.bottom;
   } else {
     const [before, after] = [box.left - width, box.right];

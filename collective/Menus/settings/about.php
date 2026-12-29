@@ -1,11 +1,9 @@
 <?php
-namespace Collective;
-
-return ['title' => 'Settings', 'about' => 'Every value that can be set, with how it is now: your own, and those of the network', 'icon' => 'settings', 'order' => 80, 'doors' => [
-    'you' => ['You', 'user', 'who you are here, and how you like to read'],
-    'mine' => ['My settings', 'sliders'],
-    'network' => ['The network', 'home', 'what it is called, who can see it, who can join'],
-    'all' => ['All values', 'list', 'one by one, with how each is now'],
-    'mail' => ['E-mail', 'mail'],
-    'page' => static fn (string $page): ?array => isset(Setting::pages()[$page]) ? [(string) Setting::pages()[$page], 'list'] : null,
+return ['title' => 'Settings', 'about' => 'Every value that can be set: your own, and those of the network', 'icon' => 'settings', 'order' => 60, 'doors' => [
+    'mine' => ['My account', 'user', 'Who you are here, who may write to you, what you hear about, your password'],
+    'network' => ['The network', 'home', 'What it is called, how it looks, who can see it, who can join'],
+    'money' => ['Money', 'coins', 'In which currencies people pay, and what one is worth in another'],
+    'connections' => ['Connections', 'plug', 'Search engines, feeds and other programs, and the places to which people can pass something on'],
+    'server' => ['The server', 'server', 'Whether it is well, how it sends e-mail, and what it does in the background'],
+    'overview' => ['Overview', 'gauge', 'Numbers and tasks, everything that has been posted, and all settings on one page'],
 ]];

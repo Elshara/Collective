@@ -19,6 +19,11 @@ used=set()
 for f in glob.glob(root+'collective/**/*.php',recursive=True):
     used|=set(re.findall(r"'icon' => '([\w-]+)'",open(f,encoding='utf-8').read()))
     used|=set(re.findall(r"Icon::show\('([\w-]+)'",open(f,encoding='utf-8').read()))
+    # a door has its icon behind its title, answers have theirs in a list, and some stand for a missing one. Not all of these words are icons
+    text=open(f,encoding='utf-8').read()
+    behind=re.findall(r"\[(?:'(?:[^'\\]|\\.)*'|t\('(?:[^'\\]|\\.)*'\)|\$[^,\[\]]{1,60}), '([a-z][a-z0-9]*(?:-[a-z0-9]+)*)'",text)+re.findall(r"\?[?:] '([a-z][a-z0-9-]*)'",text)
+    for block in re.findall(r"'icons' => \[(.*?)\]",text,flags=re.S): behind+=re.findall(r"=> '([\w-]+)'",block)
+    used|={n for n in behind if n in alias or os.path.exists(src+n+'.svg')}
 for f in glob.glob(root+'collective/Scripts/**/*.js',recursive=True):
     used|=set(re.findall(r"icon\('([\w-]+)'",open(f,encoding='utf-8').read())); used|=set(re.findall(r"icon: '([\w-]+)'",open(f,encoding='utf-8').read()))
     # every quoted word in the scripts that is the name of an icon: many are chosen through a variable

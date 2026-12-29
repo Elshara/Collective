@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** The first page that most websites have. */
-return ['title' => 'About us', 'icon' => 'info', 'group' => 'Pages', 'order' => 520, 'about' => 'A page that says who you are and what this place is for',
+return ['title' => 'About us', 'icon' => 'info', 'group' => 'To introduce yourselves', 'order' => 520, 'about' => 'A page that says who you are and what this place is for',
     'steps' => static fn (): array => [
         'page' => ['do' => 'publish', 'also' => ['kind' => 'page'],
             'why' => t('A page holds whatever you put on it. This one begins with a text; lists, buttons and more texts can follow at any time.'),

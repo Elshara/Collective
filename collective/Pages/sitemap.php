@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** Everything there is on the network on one page, for people who look for something, for those who listen to pages, and for search engines. What is empty is not there. */
-return ['title' => 'Overview', 'about' => 'Everything there is here, on one page', 'menu' => 'help', 'icon' => 'map', 'order' => 20, 'keep' => 600, 'show' => static function (Page $page): Html {
+return ['title' => 'Overview', 'doors' => ['' => ['Everything on one page', 'list-tree']], 'about' => 'Everything there is here, on one page', 'menu' => 'view/lists', 'icon' => 'map', 'order' => 20, 'keep' => 600, 'show' => static function (Page $page): Html {
     $person = Person::current();
     $list = static fn (array $links) => Html::ul(['class' => 'columns-list'], array_map(static fn ($link) => Html::li(Html::a($link['title'], ['href' => $link['address']]), ($link['says'] ?? '') === '' ? null : [' ', Html::span($link['says'], ['class' => 'muted'])]), $links));
     $part = static fn (string $title, array $links) => $links ? Html::section(['class' => 'card'], Html::h2($title), $list($links)) : null;

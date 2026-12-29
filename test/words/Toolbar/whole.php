@@ -67,7 +67,7 @@ $status = static fn (string $path, Person $person) => visit($path, $person)[0];
 // Whoever has not signed in is asked to do so at the address of an idea that is closed to them
 $is = static fn (string $path) => [$status($path, ben()), $path[1] === 't' ? 0 : $status($path, Person::guest())];
 $never = 999999;
-$paths = ['/menu/own/menu/%d', '/menu/own/change/%d', '/toolbars/%d', '/do/edit?about=%d', '/do/put_in?about=%d', '/do/put_away?about=%d', '/menu/own/put?what=idea:%d', '/menu/own/put?what=page:search&in=%d', '/menu/own/what?what=idea:%d', '/menu/one?about=%d'];
+$paths = ['/menu/own/menu/%d', '/menu/own/change/%d', '/toolbars/%d', '/do/edit?about=%d', '/do/put_in?about=%d', '/do/put_away?about=%d', '/menu/own/put?what=idea:%d', '/menu/own/put?what=page:search&in=%d', '/menu/own/what?what=idea:%d', '/menu/local?about=%d', '/menu/local/known?about=%d', '/details?about=%d', '/function?what=deed:pin&about=%d', '/function?what=idea:%d'];
 array_values(array_filter($paths, static fn ($path) => $is(sprintf($path, $mine->id)) !== $is(sprintf($path, $never))))  →  []
 $says = static fn (string $path, int $id) => strtr(strip_tags((string) preg_replace('~<(script|style)\b.*?</\1>~s', '', (string) strstr(visit(sprintf($path, $id), ben())[1], '<main'))), [(string) $id => '#']);
 array_values(array_filter($paths, static fn ($path) => $says($path, $mine->id) !== $says($path, $never)))  →  []

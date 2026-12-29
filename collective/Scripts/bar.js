@@ -1,9 +1,13 @@
 // The menu at the top of every page, worked like that of a program: a title pulls down what it holds, right below it, and the arrow keys go from one to the next.
 // Whatever is taken from it, the keyboard is back where it was. On small screens one button opens everything; without scripts, each title leads to a page.
+import along, { opens } from './Menu/along.js';
+import behind from './Menu/behind.js';
 import down from './Menu/down.js';
+import { keep } from './Menu/last.js';
 import lists from './Menu/lists.js';
 import reach from './Menu/reach.js';
-import where from './Menu/where.js';
+import thingOf from './Menu/on.js';
+import where, { place } from './Menu/where.js';
 
 export default function bar(box) {
   // It can be replaced by a new one, when somebody has changed what stands in it: then what it has set up beyond itself is over
@@ -38,18 +42,26 @@ export default function bar(box) {
     now?.close('aside');
     go(title);
     if (!holds(title)) { if (how.isTaken) title.click(); return; }
+    const address = new URL(title.href);
+    if (title.dataset.menu === 'local') for (const [name, value] of Object.entries(thingOf(place()))) address.searchParams.set(name, value);
     title.setAttribute('aria-busy', 'true');
-    const list = (await lists())?.get(title.dataset.menu);
+    const list = await behind(title, address);
     title.removeAttribute('aria-busy');
-    if (!list) { location.href = title.href; return; }
+    if (!list) { location.href = address; return; }
     if (document.activeElement !== title || now) return; // somebody has gone on in the meantime
-    now = { title, ...down(list, { ...how, from: title, side: step => open(next(title, step)), ended: way => {
+    now = { title, ...down(list, { ...how, from: title, side: step => open(next(title, step)), ended: (way, to) => {
       now = null;
       if (way === 'back' || way === 'on') title.focus();
-      if (way === 'chosen') leave();
+      if (way === 'chosen') { keep(() => along([title.dataset.key, ...to], address.href)); leave(); }
       if (way === 'away') back = null;
     } }) };
   };
+  // Somebody comes back to a function that they have taken: only what is there and can be seen is opened
+  opens((key, to) => {
+    const title = box.isConnected && row.offsetParent ? titles.find(one => one.dataset.key === key) : null;
+    if (title) open(title, { to });
+    return !!title;
+  });
   row.addEventListener('keydown', event => {
     const { key, target: title } = event;
     if (!titles.includes(title) || event.ctrlKey || event.metaKey || event.altKey) return;

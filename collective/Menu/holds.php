@@ -2,17 +2,13 @@
 namespace Collective;
 
 /**
- * Returns what a menu holds, or a menu inside of it: "file" is made by Menus/file/holds.php, "file/new" by Menus/file/new.php, and "format/one/recipe" by
- * Menus/format/one.php, which gets to know that recipes are meant.
+ * Returns the entries of a menu, or of one inside of it: "file", "file/new", "build/format/event". A menu holds its groups, unless it says something else in its
+ * function "holds"; a group holds what the function with its name returns. What is not possible here is not in it. Somebody who may not open a menu gets nothing.
  *
+ *     $post = make('post', ['title' => 'Tea'], ada());
  *     Person::current(ada());
- *     $titles = fn (string $branch) => array_column(array_filter(Menu::at('/')->holds($branch), 'is_array'), 'title');
- *     [in_array('New', $titles('file')), in_array('Event', $titles('file/new'))]  →  [true, true]
- *     [$titles('nothing'), $titles('file/../../Setting/get'), $titles('settings/network')]  →  [[], [], []]
+ *     array_column(Menu::at('/')->holds('file'), 'title')  →  ['New', 'Open', 'Import and export', 'History']
+ *     in_array('Text', array_column(Menu::at($post->url())->holds('local/edit'), 'title'), true)  →  true
+ *     [Menu::at('/')->holds('build/formats'), Menu::at('/')->holds('nothing'), Menu::at('/')->holds('file/nothing')]  →  [[], [], []]
  */
-return function (Menu $menu, string $branch): array {
-    [$name, $part, $rest] = explode('/', $branch, 3) + ['', '', ''];
-    if (! preg_match('/^[a-z_]+$/D', $name . $part) || ! isset($menu->titles(true)[$name])) { return []; }
-    $function = Reader::find("Menus/$name", $part === '' ? 'holds' : $part);
-    return $function ? $menu->tidy($function($menu, $rest)) : [];
-};
+return fn (Menu $menu, string $branch): array => $menu->tidy($menu->listed($branch));

@@ -2,9 +2,10 @@
 namespace Collective;
 
 /**
- * The pages on which somebody decides about their own account: what is read out to them, what they are told, who may write to them.
+ * What belongs to one's own account: the profile, and the pages with everything that can be set about it.
  *
  *     Person::current(ada());
- *     in_array('/settings/account', array_column(Menu::at('/')->holds('settings/mine'), 'address'), true)  →  true
+ *     $all = array_column(array_filter(Menu::at('/')->holds('settings/mine'), 'is_array'), 'title');
+ *     [$all[0], in_array('What I hear about', $all, true), end($all)]  →  ['My profile', true, 'Sign out']
  */
-return fn (Menu $menu): array => $menu->pages('mine');
+return fn (Menu $menu): array => $menu->person->id ? [$menu->entry('do:shape_me', ['title' => t('My profile'), 'icon' => 'user']), ...$menu->pages('settings/mine'), '-', 'do:sign_out'] : [];

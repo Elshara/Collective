@@ -57,14 +57,24 @@ that reaches the full range of everything that has been built."*
 The blank page stays (67). What changes is the way to everything that can be done with it: three buttons that open long
 lists are not enough to build with. The word processors and editors that people know have solved this long ago.
 
-* **A menu bar like in a program on one's own computer.** File, Edit, View, Insert, Format, Actions, People, Settings,
-  Help. A menu opens downwards, what belongs together opens to the side. An entry says what it does, which key it has,
-  and ends with three dots when it is going to ask something. What stands in a menu follows what one is looking at.
+* **A menu bar like in a program on one's own computer.** File, Local, View, Build, People, Settings, Help. A menu opens
+  downwards, what belongs together opens to the side. An entry is a name, shows which key it has, and ends with three
+  dots when it is going to ask something. What stands in a menu follows what one is looking at.
+* **One tree, in which every step answers a question.** The first level is where one goes, the second what one does
+  there, the third, only where it is needed, how it is done; if more has to be settled, who and when follow, and what
+  has to be settled first stands a level higher. A line above each page and window says it again, such as "Build ›
+  Formats › New format", and every word in it leads back to that place.
+* **Everything in one place, and in no other.** No menu repeats another one, in whole or in part. Every function is in a
+  group, named after what one does there, so nothing stands loose. Where something new is made, its place says what it
+  is good for. The names stay short: what a function does stands on a page of its own, not in the menu.
 * **Everything by keyboard, the way each system knows it.** Alt or F10 leads to the menus and back, Alt with a letter
   opens one of them, the arrows go through the tree, a letter jumps, Enter chooses, Escape goes one step back. The
   Applications key or Shift with F10 opens the menu of the thing at which one is. Alt with / finds every function by its
   words. The same with a mouse, with a finger that stays, with a remote control; on a small screen the tree unfolds in
   place.
+* **Before the first question stands a page that asks nothing.** It says what is done here, which steps follow, why each
+  of them is needed, and what happens if it is left out. From there one can go back to the very place in the menu from
+  which one has come. Nothing that somebody was working on is lost by a wrong click.
 * **What is asked comes in a window that keeps the place.** One question after the other, as before. The keyboard stays
   inside until it is answered or closed, and then goes back to where one was. If something is missing on the way, it can
   be made from there, and one returns to the same question.
@@ -75,17 +85,18 @@ lists are not enough to build with. The word processors and editors that people 
 * **Toolbars and menus of one's own.** Built like everything else: what stands on it, where it stands (above every page,
   below it, on one page, in the menu bar), who sees it. Any function can be put on one from its place in the menu. A menu
   can hold menus.
-* **What is new appears by itself.** A new format stands under "New", its questions under "Format", its list under
-  "View", its buttons under "Actions", without anybody having to put it there.
+* **What is new appears by itself.** A new format stands under "File, New", its questions under "Build, Formats", its
+  list under "View, Browse", its buttons in the menu of each idea, without anybody having to put it there.
 * **An example for every purpose.** Not samples that lie around, but recipes: what somebody wants to have in the end (a
   forum, a blog, an album, events, groups, a wiki, a shop, a page with boxes in columns, a menu at the top, a whole
   network like those of 2008), what it is made of, and the same questions as always, each with an answer suggested.
   Whoever follows one has built it and knows how. Every example says which look, which way of working or which purpose
   it is for, so that somebody who has a picture in mind finds the way to it.
-* **Two menus, as in every program.** The one at the top holds everything there is, sorted by what it does, and what
-  people build finds its place in it by itself. The other one belongs to the thing at which one is: what can be found
-  out about it and changed about it, with the functions that somebody needs most often at its beginning. Both can be put
-  together by everybody for themselves. Where one writes, at a link and at a chosen text the browser keeps its own menu.
+* **Two keys, one tree.** Alt opens the whole of it. The key for menus opens one branch of it, "Local", right where one
+  is: what can be found out about this one thing and changed about it, with the functions that somebody needs most often
+  at its beginning. Everybody can put it together for themselves, for everything or for some kinds of things. What
+  people build finds its place in the tree by itself. Where one writes, at a link and at a chosen text the browser keeps
+  its own menu.
 * **What happens then.** When something is done, when something happens, at a certain time: if a condition holds, then
   this. Made with the same questions (22).
 * **One place for all messages, one place to post from.** What comes in from other services stands beside what comes from
@@ -1255,18 +1266,21 @@ can do with each format (67, 22, 62) · a menu like that of a program instead of
 done, with every value as it is now, by keyboard, mouse and finger, and one window for what is asked (68) · toolbars and
 menus of one's own: any function, value, page, list, button or other menu, for oneself or for everybody, with keys of
 one's own, and the menu at the top put together in the same way (68) · an example for every purpose, sixteen of them,
-each step with a reason, a place in the menu and an answer suggested; parts side by side on a page; and every entry of a
-menu says what it is for (68)
+each step with a reason, a place in the menu and an answer suggested; parts side by side on a page (68) · one tree of
+menus: where, what, how; each function in one place and in a group; the menu of the thing at which one is as a branch of
+it, with functions and keys of one's own for some kinds of things or for all; what has been built stands there by what
+it does; a page before the first question, with the way back into the menu; one rule for where the menu of the browser
+comes instead (68)
 
 **1. An application with menus, toolbars and examples** (68)
 
-1. The menu at the top holds what has been built by what it does; the menu of the thing at which one is can be put
-   together like a toolbar, for some kinds of things or for all; and one rule for where the menu of the browser comes
-   instead
-2. Toolbars that stand only where one kind of thing is open; the keys that somebody has chosen for themselves, shown as
-   a toolbar (`Person::shortcuts`)
-3. The edition of 2008 live at an address of its own, for those who have missed it. Later: examples made by people, from
-   what they have built
+1. The edition of 2008 live at an address of its own, for those who have missed it
+2. Automations: "When ___ happens, and if ___, then ___", in "Build", made with the same questions, with who and when as
+   the last ones; what they have done stands in the history and can be taken back; a button that does several things,
+   one after the other, or tells somebody (22)
+3. Functions still standing as buttons on pages of the program (people, roles, spaces, formats, messages, notices,
+   import, export) move into the menu; the keys that somebody has chosen for themselves, shown as a toolbar
+   (`Person::shortcuts`). Later: examples made by people, from what they have built
 
 **2. A blank page, and one editor** (67)
 
@@ -1303,7 +1317,7 @@ menu says what it is for (68)
 
 **5. It acts by itself, and with others**
 
-22. Automations and webhooks; a button that does several things, one after the other, or tells somebody (22)
+22. Webhooks: automations that begin with something elsewhere, or lead there (22)
 23. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
 24. The queue that one can see (36); only what is used is there (64)
 

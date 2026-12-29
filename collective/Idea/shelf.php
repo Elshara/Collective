@@ -63,7 +63,7 @@ return function (Idea $idea): Html {
     }
     if ($isEmpty && $kind->attaches) {
         $shown[] = Html::div(['class' => 'card empty'], Icon::show($kind->icon), Html::p(t('{this} is still empty.', ['this' => $kind->called('This')])),
-            $mayFill && $kind->refers ? Html::p(t('Everything on this network can be added to it: open the menu of an idea and choose “{action}”.', ['action' => Actions::get('collect')->called('Do')]), ['class' => 'muted']) : null);
+            $mayFill && $kind->refers ? Html::p(t('Everything on this network can be added to it: “{action}” stands in the menu of each idea.', ['action' => Actions::get('collect')->called('Do')]), ['class' => 'muted']) : null);
     }
     if (! $kind->attaches && Action::fits(Actions::get('attach'), $idea, $person)) { $shown[] = Html::div(['class' => 'attaching'], Action::button('attach', $idea, ['class' => 'plain small-button'])); }
     return Html::join($shown);

@@ -1,11 +1,11 @@
 <?php
 /** What it does stands in Button/. It has no page of its own: it stands on a page, or on every idea of some formats. */
-return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens something, adds something, or remembers who has pressed it', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'ready' => 'Put it there', 'group' => 'building', 'isTool' => true, 'inner' => true, 'isPiece' => true, 'schema' => '', 'talk' => false, 'reacts' => false, 'sharing' => false, 'saving' => false,
+return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens something, adds something, or remembers who has pressed it', 'icon' => 'mouse-pointer', 'address' => 'buttons', 'order' => 65, 'ready' => 'Put it there', 'group' => 'building', 'menu' => 'build', 'isTool' => true, 'inner' => true, 'isPiece' => true, 'schema' => '', 'talk' => false, 'reacts' => false, 'sharing' => false, 'saving' => false,
     'who' => ['publish' => ['administrator', 'host']],
     'fields' => [
-        'title' => ['title' => 'Words on the button', 'ask' => 'What does the button say?', 'help' => 'For example “Add a recipe”, “Our rules” or “I have tried it”', 'required' => true, 'most' => 80, 'order' => 1],
+        'title' => ['title' => 'Words on the button', 'ask' => 'What does the button say?', 'why' => 'It is the name of the button, wherever it stands.', 'help' => 'For example “Add a recipe”, “Our rules” or “I have tried it”', 'required' => true, 'most' => 80, 'order' => 1],
         'kinds' => ['type' => 'kinds', 'title' => 'Where it stands', 'ask' => 'On what does it stand?', 'help' => 'It appears on each of them, also on those that come later.', 'options' => static fn () => \Collective\Button::places(), 'literal' => true, 'required' => true, 'points' => true, 'order' => 2, 'question' => 'where'],
-        'does' => ['type' => 'choice', 'title' => 'What happens', 'ask' => 'What happens when somebody presses it?', 'required' => true, 'order' => 3, 'question' => 'why',
+        'does' => ['type' => 'choice', 'title' => 'What happens', 'ask' => 'What happens when somebody presses it?', 'why' => 'The next questions fit what you choose here.', 'required' => true, 'order' => 3, 'question' => 'why',
             'options' => ['open' => 'Something opens', 'add' => 'Something can be added', 'act' => 'Something is done', 'keep' => 'It is remembered', 'set' => 'A value changes'],
             'icons' => ['open' => 'arrow-right', 'add' => 'plus', 'act' => 'zap', 'keep' => 'check', 'set' => 'sliders'],
             'explains' => ['open' => 'a page, a list, or another website', 'add' => 'one of your formats, which people fill in', 'act' => 'what the program can do, such as saving, following or sharing', 'keep' => 'who has pressed it, and how many they are, as in “I have tried it”', 'set' => 'as in “Done” or “Sold”']],
@@ -22,5 +22,5 @@ return ['title' => 'Button', 'plural' => 'Buttons', 'about' => 'It opens somethi
         'icon' => ['type' => 'icon', 'title' => 'Icon', 'ask' => 'Which icon stands on it?', 'order' => 21, 'group' => 'More'],
         'style' => ['type' => 'choice', 'title' => 'How it looks', 'ask' => 'How does it look?', 'options' => ['plain' => 'Like other buttons', 'main' => 'It stands out', 'link' => 'Like a link'], 'default' => 'plain', 'order' => 22, 'group' => 'More', 'question' => 'how'],
         'where' => ['type' => 'conditions', 'title' => 'Only if', 'ask' => 'On which of them does it stand?', 'without' => 'On all of them', 'order' => 23, 'group' => 'More', 'question' => 'when'],
-        'width' => \Collective\Field::width(), 'tags' => null, 'language' => null,
+        'width' => \Collective\Field::width(), 'menu' => \Collective\Field::inMenu(), 'tags' => null, 'language' => null,
     ]];

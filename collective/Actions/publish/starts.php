@@ -16,6 +16,11 @@ namespace Collective;
  *     $draft = Reader::find('Actions/publish', 'starts')(Wizard::of(Actions::get('publish'), [], ['kind' => 'action', 'title' => 'Tried', 'kinds' => 'post']), ['does' => 'open'])->ideas[0];
  *     array_keys(Wizard::of(Actions::get('edit'), [$draft], [])->steps())  →  ['does', 'opens']
  *
+ * What has been left out on purpose is not asked again either.
+ *
+ *     $draft = Reader::find('Actions/publish', 'starts')(Wizard::of(Actions::get('publish'), [], ['kind' => 'toolbar', 'stands' => 'local']), ['kinds' => ''])->ideas[0];
+ *     Wizard::of(Actions::get('edit'), [$draft], [])->next()  →  'entries'
+ *
  *     Person::current(Person::guest());
  *     Reader::find('Actions/publish', 'starts')(Wizard::of(Actions::get('publish'), [], ['kind' => 'post']), ['text' => 'Roses'])  →  null
  */
@@ -39,6 +44,8 @@ return function (Wizard $wizard, array $answer): ?Wizard {
     if ($wizard->example) { [$idea->_example, $idea->_open] = [$wizard->example['code'], array_keys(array_diff_key(array_intersect_key($values, $suggested), $said)) ?: null]; }
     $idea->save();
     if ($wizard->example) { Example::note($wizard->example['code'], $idea->id); }
+    // What has been left out on purpose is not asked again, also if it was the first question
+    foreach (array_keys($said, '', true) as $name) { Actions::get('edit')->leave([$idea], (string) $name); }
     $wizard->end();
     return Wizard::of(Actions::get('edit'), [$idea], array_intersect_key($wizard->given, ['go' => 0]), $wizard->look);
 };

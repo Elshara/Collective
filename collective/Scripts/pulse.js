@@ -25,7 +25,7 @@ export default function pulse(element) {
   };
   const counts = async () => {
     const answer = await load('/part/counts', { isQuiet: true });
-    for (const badge of document.querySelectorAll('[data-counts]')) { const n = answer[badge.dataset.counts] ?? 0; badge.textContent = n || ''; badge.hidden = !n; }
+    for (const badge of document.querySelectorAll('[data-counts]')) { const n = badge.dataset.counts.split(' ').reduce((sum, name) => sum + (answer[name] ?? 0), 0); badge.textContent = n || ''; badge.hidden = !n; }
     document.title = document.title.replace(/^\(\d+\) /, '');
     const all = answer.all ?? 0;
     if (all) document.title = `(${all}) ${document.title}`;

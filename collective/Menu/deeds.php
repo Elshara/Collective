@@ -12,7 +12,9 @@ namespace Collective;
 return function (Menu $menu, array $groups, array $without = []): array {
     $idea = $menu->part ?? $menu->idea;
     if (! $idea) { return []; }
-    $offers = array_filter(Action::offers($idea, $menu->person, null, array_filter(['in' => $menu->in])), static fn ($action) => in_array($action->group, $groups, true) && ! in_array($action->name, $without, true) && ! preg_match('/^n\d+$/D', $action->name)); // own buttons: see buttons()
+    // Each group of the menu asks for its own: what is possible at all is found out once
+    $all = $menu->offers["$idea->id $menu->in"] ??= Action::offers($idea, $menu->person, null, array_filter(['in' => $menu->in]));
+    $offers = array_filter($all, static fn ($action) => in_array($action->group, $groups, true) && ! in_array($action->name, $without, true) && ! preg_match('/^n\d+$/D', $action->name)); // own buttons: see buttons()
     $order = array_flip($groups);
     uasort($offers, static fn ($a, $b) => [$order[$a->group], $a->order, $a->name] <=> [$order[$b->group], $b->order, $b->name]);
     return array_values(array_map(static fn ($action) => $menu->entry("deed:$action->name"), $offers));

@@ -21,16 +21,18 @@ namespace Collective;
  */
 return function (Word $kind, bool $isPointedTo = false): array {
     $switches = (array) Setting::get('kinds', []);
+    $known = &Words::$kept["$kind->name holds " . (int) $isPointedTo . json_encode($switches)];
+    if ($known !== null) { return $known; }
     $on = array_filter(Kinds::all(), static fn ($one) => ($one->group !== 'inner' || $one->carries) && ($switches[$one->name] ?? $one->on));
     uasort($on, static fn ($a, $b) => [$a->order, $a->name] <=> [$b->order, $b->name]);
     $held = (array) $kind->holds;
     $takesAll = in_array('*', $held, true);
-    if ($isPointedTo && ($takesAll || $kind->refers)) { return array_values(array_unique([...array_keys($on), ...array_diff($held, ['*'])])); }
+    if ($isPointedTo && ($takesAll || $kind->refers)) { return $known = array_values(array_unique([...array_keys($on), ...array_diff($held, ['*'])])); }
     $used = array_filter($on, static fn ($one) => in_array($one->group, ['content', 'moment'], true));
     if ($takesAll) { $held = array_keys(array_filter($used, static fn ($one) => ! $one->places)); }
     foreach ($used as $name => $one) { if (array_filter((array) $one->places, static fn ($place) => $kind->is($place))) { $held[] = $name; } }
     // Tags, imports and the like are nobody's own, or nothing to look at
     $carries = $kind->carries ?? in_array($kind->group, ['content', 'moment', 'people'], true);
     if ($carries) { foreach ($used as $name => $one) { if ($one->attaches) { $held[] = $name; } } }
-    return array_values(array_unique($held));
+    return $known = array_values(array_unique($held));
 };

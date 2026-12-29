@@ -11,6 +11,9 @@ export default function enter(box, inside, contents, { title = '', before = null
   if (heading) heading.id ||= `${box.id || 'dialog'}-title`;
   box.removeAttribute(heading ? 'aria-label' : 'aria-labelledby');
   box.setAttribute(heading ? 'aria-labelledby' : 'aria-label', heading?.id ?? title);
+  // What it is for is heard as well, before the keyboard goes on
+  const says = inside.querySelector('[data-says]');
+  if (says) { says.id ||= `${box.id || 'dialog'}-says`; box.setAttribute('aria-describedby', says.id); } else box.removeAttribute('aria-describedby');
   wake(inside);
   // With a finger, a field for searching would bring up the keys on the screen before anybody has seen what there is
   if (matchMedia('(pointer: coarse)').matches && inside.querySelector('form[role=search]')) isHeadingFirst = true;

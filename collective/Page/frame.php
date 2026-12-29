@@ -14,7 +14,7 @@ return function (Page $page, Html $content): string {
     $look = Look::of($page);
     // Every page has one main heading. Where the look has no place for it, only those who listen get it, and search engines
     $heading = $page->hasHeading ? Page::heading($page) : (str_contains((string) $content, '<h1') || $page->title === '' ? null : Html::h1($page->title, ['class' => 'only-heard']));
-    $menu = Menu::at(Menu::of($page));
+    $menu = Menu::here($page);
     $body = [
         Menu::bar($page, $menu),
         Html::main(['id' => 'main', 'tabindex' => '-1', 'class' => $page->frame === 'full' ? null : 'is-narrow'], Page::said($page), $heading, $content),
@@ -22,5 +22,5 @@ return function (Page $page, Html $content): string {
         Html::div(['class' => 'toasts', 'id' => 'toasts', 'role' => 'status', 'aria-live' => 'polite', 'aria-atomic' => 'false']),
     ];
     return '<!DOCTYPE html>' . Html::html(['lang' => $language, 'dir' => Text::direction($language), 'data-tone' => $look['tone'] === 'auto' ? null : $look['tone']],
-        Html::head(Page::head($page, $look)), Html::body(['class' => 'page-' . strtr($page->word->name, '_', '-'), 'data-version' => Look::version(), 'data-person' => Person::current()->id ?: null, 'data-shortcuts' => (Person::current()->reading['shortcuts'] ?? true) ? null : 'off'] + (Person::current()->id ? Pulse::listen(Person::current(), 'counts') : []), Html::raw(Page::outline((string) Html::join($body)))));
+        Html::head(Page::head($page, $look)), Html::body(['class' => 'page-' . strtr($page->word->name, '_', '-'), 'data-version' => Look::version(), 'data-person' => Person::current()->id ?: null, 'data-local' => $menu->isLocal(), 'data-shortcuts' => (Person::current()->reading['shortcuts'] ?? true) ? null : 'off'] + (Person::current()->id ? Pulse::listen(Person::current(), 'counts') : []), Html::raw(Page::outline((string) Html::join($body)))));
 };

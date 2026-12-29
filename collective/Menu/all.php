@@ -7,9 +7,9 @@ namespace Collective;
  *
  *     Person::current(ada());
  *     $titles = static fn () => array_column(Menu::at('/')->all(), 'title');
- *     $titles()  →  ['File', 'Edit', 'View', 'Actions', 'People', 'Settings', 'Help']
+ *     $titles()  →  ['File', 'Local', 'View', 'Build', 'People', 'Settings', 'Help']
  *     make('toolbar', ['stands' => 'bar', 'entries' => [['what' => 'page:search'], ['what' => 'menu:settings']]], ada());
- *     $titles()  →  ['Search', 'Settings', 'File', 'Edit', 'View', 'Actions', 'People', 'Help']
+ *     $titles()  →  ['Search', 'Settings', 'File', 'Local', 'View', 'Build', 'People', 'Help']
  */
 return function (Menu $menu): array {
     $ways = $menu->ways();

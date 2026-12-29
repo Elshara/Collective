@@ -13,11 +13,9 @@ return function (?Person $person = null): array {
     $person ??= Person::current();
     if (! in_array('moderator', $person->rank(), true)) { return []; }
     $tasks = [];
-    $reports = (int) Db::value('SELECT COUNT(DISTINCT l.target) FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.relation = \'reports\' AND l.value <> \'settled\' AND t.state NOT IN (\'deleted\')');
+    ['reports' => $reports, 'ideas' => $waiting, 'people' => $people] = Network::waiting();
     if ($reports) { $tasks[] = [Text::count($reports, 'One idea has been reported', '{n} ideas have been reported'), '/manage/reports', 'flag', 1]; }
-    $waiting = (int) Db::value('SELECT COUNT(*) FROM {idea} WHERE state = \'waiting\' AND kind <> \'person\'');
     if ($waiting) { $tasks[] = [Text::count($waiting, 'One idea is waiting for approval', '{n} ideas are waiting for approval'), '/manage/reports/waiting', 'hourglass', 1]; }
-    $people = (int) Db::value('SELECT COUNT(*) FROM {idea} WHERE state = \'waiting\' AND kind = \'person\'');
     if ($people) { $tasks[] = [Text::count($people, 'One person would like to join', '{n} people would like to join'), '/manage/reports/people', 'user-plus', 1]; }
     if (! in_array('administrator', $person->rank(), true)) { return $tasks; }
     foreach (Checkup::all() as $name => [$state, $text]) {

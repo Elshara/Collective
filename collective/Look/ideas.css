@@ -11,6 +11,8 @@
 
 .idea { background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: 1.1rem 1.25rem .5rem; box-shadow: var(--shade); }
 .idea + .idea { margin-block-start: var(--gap); }
+/* A finger that rests on something opens the local menu, on iPhones as well; the words of a text can still be selected there */
+@media (pointer: coarse) { body[data-local]:not(.is-native) [data-items] [data-idea] :is(a, img):not(.prose *) { -webkit-touch-callout: none; -webkit-user-select: none; } }
 .idea > :is(h1, h2, h3, h4, h5, h6) { margin-block-end: .4rem; } .idea > :is(h1, h2, h3, h4, h5, h6) a { color: var(--ink); text-decoration: none; } .idea > :is(h1, h2, h3, h4, h5, h6) a:hover { text-decoration: underline; }
 .idea .note { display: flex; gap: .5rem; align-items: center; font-size: .875rem; color: var(--soft); margin-block-end: .6rem; }
 

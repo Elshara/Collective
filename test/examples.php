@@ -56,7 +56,14 @@ foreach (Collective\Examples::all() as $name => $example) {
         $olivia->open($begin->getAttribute('href'));
         $seen = [];
         for ($i = 0; $i < 150; $i++) {
-            if (! ($form = $olivia->question())) {
+            // Before the first question, it is explained. There, everything can be taken as well
+            if ($part === 'suggested' && $olivia->find('//div[@class="begin"]//button[@name="_suggested"]')) {
+                $checks++;
+                $olivia->submit('_suggested', [], null, '_suggested=1');
+                if ($olivia->status !== 200) { $wrong($name, "taking everything at once answers with $olivia->status: " . Visitor::excerpt($olivia->text(), 400)); break; }
+                continue;
+            }
+            if (! ($form = $olivia->start()->question())) {
                 // A step whose questions are all answered waits for the last press
                 if (! $olivia->find('//form[contains(@class, "ask-done")]')) { break; }
                 $olivia->submit('ask-done', [], null);

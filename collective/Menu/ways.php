@@ -7,7 +7,7 @@ namespace Collective;
  *
  *     Person::current(ada());
  *     $ways = static fn () => array_column(Menu::at('/')->ways(), 'title', 'letter');
- *     $ways()  →  ['f' => 'File', 'e' => 'Edit', 'v' => 'View', 'a' => 'Actions', 'p' => 'People', 's' => 'Settings', 'h' => 'Help']
+ *     $ways()  →  ['f' => 'File', 'l' => 'Local', 'v' => 'View', 'b' => 'Build', 'p' => 'People', 's' => 'Settings', 'h' => 'Help']
  *     $garden = make('toolbar', ['title' => 'Garden', 'stands' => 'menu', 'entries' => [['what' => 'page:search']]], ada());
  *     array_slice($ways(), -1, 1, true)  →  ['g' => 'Garden']
  *     $bar = make('toolbar', ['stands' => 'bar', 'entries' => [['what' => 'page:search'], ['what' => 'menu:settings']]], ada());

@@ -15,6 +15,10 @@
 /* While the page itself asks something, its answer is the only field */
 #main:has(.wizard .ask) .talk-field { display: none; }
 .ask-more { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.2rem 0 0; padding: 0; } details > .ask-more { margin-block-start: .5rem; } .ask-more button { font-weight: 500; }
+/* The first page of a function: what follows, "Start" and the way back, and then each question with its reason */
+.begin > .ask-count { margin: 0 0 .2rem; color: var(--ink); font-size: 1.05rem; } .begin-says { margin: 0; } .wizard .begin > .buttons { margin-block-start: 1.1rem; } .begin-title { margin: 1.7rem 0 .2rem; font-size: 1.08rem; }
+.begin-steps { margin: 0; padding-inline-start: 1.7rem; } .begin-steps > li { padding: .6rem 0 .6rem .2rem; border-block-end: 1px solid var(--line); } .begin-steps > li:last-child { border: 0; } .begin-steps > li::marker { color: var(--soft); font-weight: 600; }
+.begin-steps :is(span, small) { display: block; margin-block-start: .1rem; } .begin-steps small { color: var(--soft); font-size: .9rem; } .begin-steps small.is-done { color: var(--good, var(--main)); } .begin-off { margin: 1.1rem 0 0; font-size: .92rem; }
 /* How a list is shown, in one line above it */
 .list-line { margin-block-end: var(--gap); color: var(--soft); } .list-line > p { margin: 0; line-height: 2.2; } .this-list { padding-block-start: 1rem; border-block-start: 1px solid var(--line); } .this-list .group-title { margin-block-start: 0; }
 .hero + .wizard { margin-block-end: .4rem; } .beside-door + .view { margin-block-start: 2.2rem; }

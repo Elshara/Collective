@@ -23,11 +23,11 @@ return function (Menu $menu, array|string $entry, string $style = 'both'): Html 
     $title = Menu::says($entry);
     $isOn = $entry['isNow'] ?? $entry['isOn'] ?? null;
     $inside = [$style === 'words' || $icon === '' ? null : Icon::show($icon), Html::span($title, ['class' => $isPicture ? 'only-heard' : 'tool-title']),
-        isset($entry['counts']) ? Html::span($entry['counts'][1] ?: '', ['class' => 'badge', 'data-counts' => $entry['counts'][0], 'hidden' => ! $entry['counts'][1]]) : null,
+        isset($entry['counts']) ? Menu::waits($entry) : null,
         isset($entry['counts']) || ($entry['is'] ?? '') === '' ? null : [Html::span(': ', ['class' => 'only-heard']), Html::span($entry['is'], ['class' => $isPicture ? 'only-heard' : 'tool-is'])]];
-    $look = ['class' => ['tool', empty($entry['isDangerous']) ? '' : 'danger'], 'aria-keyshortcuts' => $entry['keys'] ?? null, 'title' => $isPicture ? $title : (($entry['says'] ?? '') ?: null), 'data-key' => $menu->key($entry) ?: null] + (empty($entry['isHere']) ? [] : ['aria-current' => 'page']);
+    $look = ['class' => ['tool', empty($entry['isDangerous']) ? '' : 'danger'], 'aria-keyshortcuts' => $entry['keys'] ?? null, 'title' => $isPicture ? $title : null, 'data-key' => $menu->key($entry) ?: null] + (empty($entry['isHere']) ? [] : ['aria-current' => 'page']);
     if ($isInside) {
-        $address = isset($entry['branch']) ? $menu->address($entry['branch']) : $menu->address('own/what', ['what' => $menu->key($entry)]);
+        $address = isset($entry['branch']) ? $entry['address'] : $menu->address('own/what', ['what' => $menu->key($entry)]);
         return Html::a(['href' => $address, 'data-does' => 'pull', 'aria-haspopup' => 'menu', 'rel' => 'nofollow'] + $look, $inside);
     }
     return $menu->choice($entry, $inside, $look + [isset($entry['sends']) || isset($entry['runs']) ? 'aria-pressed' : 'aria-current' => $isOn === null ? null : ($isOn ? 'true' : 'false')]);

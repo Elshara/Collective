@@ -19,7 +19,7 @@ return function (Menu $menu, string $name, array $given = []): ?array {
     unset($given['about']);
     $action = Action::known($name, $menu->person);
     if (! $isMeant) { $given += array_filter(['in' => $menu->in]); }
-    if (! $idea || ! $action || $isMeant && ! $menu->person->sees($idea) || in_array($action->on, ['kind', 'nothing'], true) || ! Action::fits($action, $idea, $menu->person, $given)) { return null; }
+    if (! $idea || ! $action || $isMeant && ! $menu->person->sees($idea) || in_array($action->on, ['kind', 'nothing'], true) || ! Action::fits($action, $idea, $menu->person, $given) && ! Action::begins($action, $idea, $menu->person)) { return null; }
     if ($action->keeps && ! isset($given['step']) && $one = Action::oneAnswer($action, $idea, array_diff_key($given, ['in' => 0]))) { return $one; }
     if ($name === 'edit' && isset($given['step'])) { return Action::values($action, $idea, [], [(string) $given['step']])[$given['step']] ?? null; }
     return Action::entry($action, $idea, array_diff_key($given, in_array('in', (array) $action->takes, true) ? [] : ['in' => 0]));

@@ -8,7 +8,7 @@ namespace Collective;
  *     Person::current(olivia());
  *     $menu = Menu::at('/');
  *     [$menu->find('event')[0]['title'], $menu->find('new event')[0]['way'], $menu->find('no such thing')]  →  ['Event', ['File', 'New'], []]
- *     array_column($menu->find('currency'), 'way')[0]  →  ['Settings', 'All values', 'Money']
+ *     array_column($menu->find('currency'), 'way')[0]  →  ['Settings', 'Money']
  */
 return function (Menu $menu, string $words, int $most = 40, ?array $all = null): array {
     $words = array_filter(explode(' ', Text::plain(mb_strtolower($words))), static fn ($word) => $word !== '');

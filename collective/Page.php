@@ -33,6 +33,8 @@ final class Page extends Folder {
     public bool $hasHeading = true;
     /** Pages above this one, and what else can be seen here: address => title, or [title, icon, count, whole title]. The menu shows them under "View". */
     public array $trail = [], $views = [];
+    /** The entries of the menu that lead to this page, or to the function that it asks for, see Menu/path.php: they stand above the title */
+    public array $way = [];
     /** Buttons next to the title, and what is related to the page; that stands under "View" as well */
     public array $buttons = [], $beside = [];
     /** Descriptions for search engines, as in schema.org; and feeds: address => title */
@@ -59,8 +61,9 @@ final class Page extends Folder {
         $this->about = $word->about ? t((string) $word->about) : '';
     }
 
-    /** Returns the page that is being made, or remembers it. */
-    public static function current(?Page $page = null): ?Page {
-        return $page ? self::$current = $page : self::$current;
+    /** Returns the page that is being made, or remembers it. false: there is none any more. */
+    public static function current(Page|false|null $page = null): ?Page {
+        if ($page !== null) { self::$current = $page ?: null; }
+        return self::$current;
     }
 }

@@ -7,7 +7,7 @@ namespace Collective;
  *     Person::current(ada());
  *     $toolbar = make('toolbar', ['title' => 'Mine', 'stands' => 'top', 'entries' => [['what' => 'page:search']]], ada());
  *     $titles = array_column(array_filter(Menu::at('/')->holds("own/change/$toolbar->id"), 'is_array'), 'title');
- *     [array_slice($titles, 0, 4), in_array('Delete', $titles, true)]  →  [['Put a function into it', 'Where it stands', 'Name', 'What stands in it'], true]
+ *     [array_slice($titles, 0, 4), in_array('Delete', $titles, true)]  →  [['Put a function into it', 'Where it stands', 'Name', 'For which things'], true]
  *     Person::current(ben());
  *     Menu::at('/')->holds("own/change/$toolbar->id")  →  []
  */

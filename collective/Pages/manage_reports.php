@@ -1,14 +1,14 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Reports and approvals', 'about' => 'What has been reported, what is waiting, who would like to join', 'menu' => 'people', 'icon' => 'flag', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Content', 'order' => 13, 'view' => static fn (Page $page): ?View => ($page->rest[0] ?? '') !== 'waiting' ? null
+return ['title' => 'Reports and approvals', 'about' => 'What has been reported, what is waiting, who would like to join', 'menu' => 'people/manage', 'icon' => 'flag', 'who' => ['moderator'], 'counts' => static fn (Person $person): array => [array_sum(Network::waiting()), 'one waits for a decision', '{n} wait for a decision'], 'part' => 'manage', 'group' => 'Content', 'order' => 13, 'view' => static fn (Page $page): ?View => ($page->rest[0] ?? '') !== 'waiting' ? null
     : new View(['title' => t('Waiting for approval'), 'kinds' => [], 'states' => ['waiting'], 'answers' => true, 'where' => [['kind', 'isnt', 'person']], 'sort' => 'oldest', 'display' => 'table', 'displays' => ['table', 'feed'], 'bulk' => true, 'columns' => ['title', 'person', 'place', 'published', 'menu'], 'size' => 50, 'icon' => 'circle-check', 'empty' => 'Nothing is waiting. Well done!'], $page->query, '/manage/reports/waiting'), 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];
     $tab = (string) ($page->rest[0] ?? '');
-    $counts = Db::pairs('SELECT CASE WHEN kind = \'person\' THEN \'people\' ELSE \'waiting\' END AS what, COUNT(*) FROM {idea} WHERE state = \'waiting\' GROUP BY what');
+    $counts = Network::waiting();
     $open = 'FROM {link} l JOIN {idea} t ON t.id = l.target WHERE l.relation = \'reports\' AND l.value <> \'settled\' AND t.state <> \'deleted\'';
-    $page->views = ['/manage/reports' => [t('Reported'), 'flag', (int) Db::value("SELECT COUNT(DISTINCT l.target) $open") ?: null], '/manage/reports/waiting' => [t('Waiting for approval'), 'hourglass', (int) ($counts['waiting'] ?? 0) ?: null], '/manage/reports/people' => [t('Would like to join'), 'user-plus', (int) ($counts['people'] ?? 0) ?: null]];
+    $page->views = ['/manage/reports' => [t('Reported'), 'flag', $counts['reports'] ?: null], '/manage/reports/waiting' => [t('Waiting for approval'), 'hourglass', $counts['ideas'] ?: null], '/manage/reports/people' => [t('Would like to join'), 'user-plus', $counts['people'] ?: null]];
     if ($tab === 'waiting') { return $page->view()->show(); }
     $button = static fn (string $action, Idea $idea, string $class = '') => Person::current()->may($action, $idea) && Action::fits(Actions::get($action), $idea, Person::current()) ? Action::button($action, $idea, ['class' => "small-button $class", 'inside' => Actions::get($action)->called('Do')]) : null;
     if ($tab === 'people') {

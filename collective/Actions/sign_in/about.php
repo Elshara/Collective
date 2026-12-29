@@ -1,3 +1,3 @@
 <?php
-return ['title' => 'Sign in', 'inPerson' => true, 'said' => 'Welcome back', 'icon' => 'log-in', 'group' => 'account', 'on' => 'nothing', 'who' => ['visitor'], 'inner' => true, 'silent' => true, 'takes' => ['go', 'begun'],
+return ['title' => 'Sign in', 'inPerson' => true, 'isDirect' => true, 'said' => 'Welcome back', 'icon' => 'log-in', 'group' => 'account', 'on' => 'nothing', 'who' => ['visitor'], 'inner' => true, 'silent' => true, 'takes' => ['go', 'begun'],
     'fields' => ['name' => ['type' => 'line', 'title' => 'E-mail address or name', 'ask' => 'Who are you?', 'help' => 'Your e-mail address, or the name you have here', 'required' => true, 'most' => 190, 'fills' => 'username'], 'password' => ['type' => 'password', 'title' => 'Password', 'ask' => 'What is your password?', 'required' => true, 'fills' => 'current-password']]];

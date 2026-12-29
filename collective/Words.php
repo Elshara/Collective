@@ -15,6 +15,9 @@ abstract class Words {
 
     private static array $words = [];
 
+    /** What has been found out about the words, until one of them changes: see Kind/holds.php */
+    public static array $kept = [];
+
     /** Returns a word. */
     public static function get(string $name): Word {
         return self::find($name) ?? throw new \OutOfBoundsException('There is no word ' . substr(static::class, 11) . '/' . $name);
@@ -51,7 +54,7 @@ abstract class Words {
 
     /** Forgets the words that have been read, after somebody has added or changed one. */
     public static function forget(): void {
-        self::$words = [];
+        self::$words = self::$kept = [];
         Idea::words('', true);
     }
 

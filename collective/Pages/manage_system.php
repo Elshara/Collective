@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'System', 'about' => 'Is the server well? E-mail, work in the background, errors', 'menu' => 'settings', 'icon' => 'activity', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'Behind it', 'order' => 59, 'show' => static function (Page $page): Html {
+return ['title' => 'System', 'about' => 'Is the server well? E-mail, work in the background, errors', 'menu' => 'settings/server', 'icon' => 'activity', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'Behind it', 'order' => 59, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];
     $found = Checkup::all('all');

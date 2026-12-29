@@ -1,10 +1,12 @@
 // Opens questions, or what somebody can choose, in a dialog above the page. The keyboard stays inside of it, and is back where it was as soon as it closes. What is
-// opened from inside takes its place, and "Back" leads to what was there before. Escape goes back as well, and closes it in the end.
+// opened from inside takes its place, and "Back" leads to what was there before. Escape goes back as well, and closes it in the end. What has come out of a menu can lead
+// back into it, to the very function that has been taken there (see returns.js).
 //
 //     const box = panel('<h2>What do you want to add?</h2>…', { from: button, address: '/add' })    panel.now?.close()
 import again from './Menu/again.js';
 import enter from './enter.js';
 import icon from './icon.js';
+import last from './Menu/last.js';
 import make from './make.js';
 import steps from './steps.js';
 import t from './t.js';
@@ -20,14 +22,15 @@ function build(from) {
   const before = []; // what was open before, the last one at the end
   const home = where();
   const opener = from instanceof Element && from.checkVisibility?.() ? from : null;
+  const menu = from instanceof Element && from.closest('[role=menu]') ? last() : null; // opens the menu again from which it has come
   let now = { address: '' };
   let hasChanged = false; // something has been done since: then what was there before is asked for again
   const mayLeave = () => !inside.querySelector('form.is-touched') || confirm(t('Leave it without saving?'));
   const step = () => { if (before.length) box.back(); else box.close(); };
 
-  box.fill = (contents, { address = '', isDeeper = false, isHeadingFirst = false } = {}) => {
+  box.fill = (contents, { address = '', isDeeper = false, isAside = false, isHeadingFirst = false } = {}) => {
     if (isDeeper) before.push({ ...now, nodes: [...inside.childNodes], focus: document.activeElement, scroll: inside.scrollTop }); else before.length = 0;
-    now = { address };
+    now = { address, isAside };
     back.hidden = !before.length;
     enter(box, inside, contents, { isHeadingFirst });
   };
@@ -52,6 +55,13 @@ function build(from) {
     const focus = html === null ? last.focus : [...inside.querySelectorAll('a[href], button')].find(one => (href ? one.getAttribute('href') === href : one.textContent === text));
     inside.scrollTop = last.scroll;
     if (focus?.isConnected) focus.focus({ preventScroll: true });
+  };
+  // What has been asked here is done
+  box.finish = () => { if (now.isAside && before.length) box.back(); else box.close(true); };
+  // Back into the menu: the window closes, and leaves the page as it was. Where the menu has been in this window itself, such as on a phone, it is there again
+  box.leave = (go, { isSame = false } = {}) => {
+    if (isSame && before.length && new URL(before.at(-1).address || '/', location.href).pathname.startsWith('/menu')) { box.back(); return; }
+    if (box.close() !== false) (isSame && menu ? menu : go)();
   };
   let isGone = false;
   const end = () => {

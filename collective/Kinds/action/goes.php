@@ -16,7 +16,7 @@ namespace Collective;
  */
 return static function (Idea $button): ?string {
     $kind = $button->place ? null : Kinds::find((string) (((array) $button->kinds)[0] ?? ''));
-    if (! $kind) { return null; }
+    if (! $kind) { return $button->place ? null : ''; } // it is in the menu, on every page
     $person = Person::current();
     $one = match ($kind->name) { 'person' => $person->id ? $person : null, 'space' => Idea::get((int) (Find::kind('space', [], $person)->ids(1)[0] ?? 0)), default => null };
     return $one ? $one->url() : "/$kind->address";

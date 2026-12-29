@@ -20,6 +20,13 @@ namespace Collective;
  *     Idea::written('Summer')  →  null
  *     $say(['words' => 'show me photos'])->go  →  '/photos'
  *
+ * What has been written in the menu goes on there, with the next question that is open.
+ *
+ *     Person::current(olivia()); $add = static fn (string $kind, string $words) => Action::run('build', null, ['kind' => $kind, 'words' => $words, 'add' => '1'], olivia())->go;
+ *     [preg_replace('/\d+/', '5', $add('event', 'Picnic')), $add('event', '')]  →  ['/do/edit?about=5&step=time', '/do/publish?kind=event']
+ *     $add('view', 'Newest photos')  →  '/do/publish?kind=view&title=Newest%20photos&step=view'
+ *     Person::current(ada());
+ *
  * On the page of something, a word is about that.
  *
  *     $post = make('post', ['title' => 'Roses'], ben());
@@ -39,9 +46,10 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
     [$words, $ask] = [$text('words'), $text('ask')];
     $draft = Idea::get((int) $text('draft'));
     if ($draft && (! $person->may('edit', $draft) || $draft->state === 'deleted')) { $draft = null; }
-    // From the menu, the questions of the format go on in the menu; in the conversation, they go on there
+    // From the menu, the questions of the format go on in the menu; in the conversation, they go on there. It has begun already, so the next question comes at once
     $isAdding = $text('add') !== '';
-    $go = static fn (?Idea $draft) => ! $draft ? '/say' : ($isAdding && $draft->state === 'draft' ? "/do/edit?about=$draft->id" : "/say?draft=$draft->id");
+    $asks = static fn (string $action, array $ideas, array $given): string => "/do/$action?" . http_build_query(array_filter($given + ['step' => Wizard::of(Actions::get($action), $ideas, $given)->next()], static fn ($one) => ! in_array($one, [null, ''], true)), '', '&', PHP_QUERY_RFC3986);
+    $go = static fn (?Idea $draft) => ! $draft ? '/say' : ($isAdding && $draft->state === 'draft' ? $asks('edit', [$draft], ['about' => $draft->id]) : "/say?draft=$draft->id");
     $done = static function (Outcome $done) use ($outcome): Outcome { if (! $done->isGood()) { throw new Problem($done->message ?: implode(' ', $done->refused), 'words'); } $outcome->step = $done->step; return $done; };
     $files = array_values(array_map(static fn ($file) => (int) $file['id'], array_filter(File::list($values['files'] ?? null), static fn ($file) => isset($file['id']))));
     // Something that is to stand on the page that is open
@@ -68,7 +76,8 @@ return function (mixed $nothing, array $values, Person $person, Outcome $outcome
         // Without a word there is nothing to begin with; and what is built, such as a page, is there when all has been said about it
         if ($isAdding && ($kind->group === 'building' || $words === '' && ! $files)) {
             [$first, $rest] = explode("\n", $words, 2) + ['', ''];
-            $outcome->go = '/do/publish?' . http_build_query(array_filter(['kind' => $kind->name, 'place' => $place?->id, 'kinds' => $kind->name === 'action' && ($on = Kinds::find($text('on'))) ? $on->name : '', 'title' => mb_strlen($first) < 100 ? $first : '', 'text' => mb_strlen($first) < 100 ? trim($rest) : $words]), '', '&', PHP_QUERY_RFC3986);
+            $given = array_filter(['kind' => $kind->name, 'place' => $place?->id, 'kinds' => $kind->name === 'action' && ($on = Kinds::find($text('on'))) ? $on->name : '', 'title' => mb_strlen($first) < 100 ? $first : '', 'text' => mb_strlen($first) < 100 ? trim($rest) : $words]);
+            $outcome->go = $words === '' ? '/do/publish?' . http_build_query($given, '', '&', PHP_QUERY_RFC3986) : $asks('publish', [], $given);
             return;
         }
         if (! $place) { Kind::take($kind, $person); } // from the shelf, if it is there

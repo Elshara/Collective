@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Account and safety', 'inPerson' => true, 'about' => 'E-mail address, password, second step, browsers, leaving', 'menu' => 'mine', 'icon' => 'key', 'who' => ['member'], 'part' => 'settings', 'group' => 'Account', 'order' => 30, 'show' => static function (Page $page): ?Html {
+return ['title' => 'Account and safety', 'inPerson' => true, 'about' => 'E-mail address, password, second step, browsers, leaving', 'menu' => 'settings/mine', 'icon' => 'key', 'who' => ['member'], 'part' => 'settings', 'group' => 'Account', 'order' => 30, 'show' => static function (Page $page): ?Html {
     $page->isIndexed = false;
     $page->trail = ['/settings' => t('Settings')];
     $person = Person::current();

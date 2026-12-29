@@ -104,13 +104,16 @@ final class Heard {
         $isButton = $tag === 'button' || $tag === 'summary' || $role === 'button' || $tag === 'input' && in_array($type, ['submit', 'button', 'reset', 'image'], true);
         if ($isButton) {
             $name = $this->nameOf($element);
-            $this->buttons[] = [$name, $this->does($element), $state['part'], $state['isClosed'], $tag === 'summary'];
+            // A menu is heard as a whole: in "File", nobody wonders what "Open" is. So its parts may have names like in every program
+            $this->buttons[] = [$name, $this->does($element), $state['part'], $state['isClosed'], $tag === 'summary', in_array('way', $classes, true)];
             if ($name === '') { $this->problem('A button without a name: ' . $this->short($element)); }
         } elseif ($tag === 'select' || $tag === 'textarea' || $tag === 'input' && $type !== 'hidden') {
             $name = $this->nameOf($element);
             $this->fields[] = [$name, $type ?: $tag, $this->formOf($element) . ' ' . ($type === 'radio' || $type === 'checkbox' ? $element->getAttribute('name') . '=' . $element->getAttribute('value') : $element->getAttribute('name')), $this->group($element), $state['isClosed']];
             if ($name === '') { $this->problem('A form field without a label: ' . $this->short($element)); }
         }
+        // An icon that is not in the file of icons leaves a hole: python3 build/icons.py
+        if ($tag === 'use' && preg_match('~icons\.svg.*#(.+)$~', $element->getAttribute('href'), $icon) && ! in_array($icon[1], Icon::names(), true)) { $this->problem("The icon “{$icon[1]}” does not exist"); }
         if ($tag === 'img' && ! $element->hasAttribute('alt')) { $this->problem('A picture that says nothing about itself: ' . $this->short($element)); }
         if ($tag === 'img' && preg_match('/\.(jpe?g|png|gif|webp|avif|svg)$/i', $element->getAttribute('alt'))) { $this->problem('A picture that says only the name of its file: ' . $element->getAttribute('alt')); }
         if (in_array($tag, ['iframe', 'video', 'audio'], true) && $this->nameOf($element, false) === '') { $this->problem("No name: " . $this->short($element)); }
@@ -220,10 +223,10 @@ final class Heard {
             $seen = []; $before = null;
             foreach ($list as $one) {
                 [$name, $does, $part] = $one;
-                $key = mb_strtolower($name);
                 // The value in a sentence says with its title what it is: “Photo, what one of them is called”
                 $says = $what === 'link' ? trim((string) ($one[4] ?? '')) : '';
-                if ($name !== '' && in_array($key, self::EMPTY_NAMES, true) && ($says === '' || mb_strtolower($says) === $key)) { $this->problem("A $what is only called “{$name}”: $does"); }
+                $key = mb_strtolower($says === '' || $says === $name ? $name : "$name, $says");
+                if ($name !== '' && in_array($key, self::EMPTY_NAMES, true) && empty($one[5])) { $this->problem("A $what is only called “{$name}”: $does"); }
                 if ($name !== '' && isset($seen[$key]) && $seen[$key][0] !== $does) { $this->problem("“{$name}” is the name of two different {$what}s"); }
                 elseif ($name !== '' && isset($seen[$key]) && $seen[$key][1] === $part && $part !== '' && ! str_ends_with($part, '(text)')) { $this->problem("The $what “{$name}” is there twice in one entry"); }
                 if ($what === 'link' && $before && $before[1] === $does && $before[2] === $part && ! str_ends_with($part, '(text)')) { $this->problem("Two links next to each other lead to the same place: “{$before[0]}” and “{$name}”"); }

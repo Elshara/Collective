@@ -10,7 +10,7 @@ return ['title' => 'Space', 'plural' => 'Spaces', 'heard' => static fn (array $s
         'cover' => ['type' => 'picture', 'title' => 'Wide picture at the top', 'show' => 'none', 'order' => 5],
         'text' => ['title' => 'What is it about?', 'show' => 'about'],
         'audience' => ['title' => 'Who can find the space?', 'options' => ['everyone', 'members', 'place'], 'order' => 30],
-        'contents' => ['type' => 'choice', 'title' => 'Who can see what is in it?', 'decides' => true, 'options' => ['everyone' => 'Everyone', 'members' => 'Everyone who has signed in', 'insiders' => 'Members of the space'], 'default' => 'everyone', 'filter' => true, 'show' => 'none', 'order' => 31],
+        'contents' => ['type' => 'choice', 'title' => 'Who can see what is in it?', 'why' => 'It holds for everything that is put into this space.', 'decides' => true, 'options' => ['everyone' => 'Everyone', 'members' => 'Everyone who has signed in', 'insiders' => 'Members of the space'], 'default' => 'everyone', 'filter' => true, 'show' => 'none', 'order' => 31],
         'joining' => ['type' => 'choice', 'title' => 'Who can join?', 'options' => static fn () => ['open' => 'Everyone', 'ask' => 'Everyone may ask', 'invite' => 'Only people who are invited'] + (\Collective\Setting::get('money') ? ['pay' => 'People who pay'] : []), 'default' => 'open', 'filter' => true, 'show' => 'none', 'order' => 32],
         'price' => ['type' => 'money', 'title' => 'Price', 'when' => [['joining', 'is', 'pay']], 'show' => 'facts', 'order' => 33],
         'every' => ['type' => 'choice', 'title' => 'Paid', 'options' => ['once' => 'Once', 'month' => 'Every month', 'year' => 'Every year'], 'default' => 'month', 'when' => [['joining', 'is', 'pay']], 'show' => 'none', 'order' => 34],

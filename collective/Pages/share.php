@@ -9,13 +9,13 @@ return ['title' => 'Share', 'icon' => 'share-2', 'opens' => 'about', 'show' => s
     $person = Person::current();
     $idea = Idea::get((int) (is_scalar($page->query['about'] ?? null) ? $page->query['about'] : 0));
     if (! $idea || ! $person->sees($idea)) { throw new Problem(t('It does not exist any more.'), '', 404); }
-    $page->trail = [$idea->url() => $idea->headline(60)];
+    [$page->trail, $page->way] = [[$idea->url() => $idea->headline(60)], Menu::from($idea)->path(['at:/share?about={idea}', 'deed:share'])];
     $part = static fn (string $title, mixed ...$inside) => Html::section(['class' => $isPart ? 'share-part' : 'card'], $title === '' ? null : Html::h3($title), $inside);
     $address = $idea->url(true);
     $here = Action::fits(Actions::get('share'), $idea, $person) ? $part($isPart ? '' : t('Here'), Action::form(Actions::get('share'), [$idea], [], [], ['class' => '', 'go' => $isPart ? null : $idea->url()])) : null;
     $copy = Html::div(['class' => 'share-address'], Html::input(['type' => 'text', 'readonly' => true, 'value' => $address, 'aria-label' => t('Address'), 'data-does' => 'select']), Html::button(['type' => 'button', 'data-does' => 'copy', 'data-text' => $address, 'data-only' => 'with-script', 'hidden' => true], Icon::show('copy'), t('Copy')),
         Html::button(['type' => 'button', 'data-does' => 'send', 'data-only-with' => 'share', 'data-address' => $address, 'data-title' => $idea->headline(), 'hidden' => true], Icon::show('send'), t('Send')));
-    if (! $idea->isOpen()) { return Html::join([$isPart ? Html::h2(t('Share')) : null, $here, $part(t('Address'), $copy, Html::p(Html::span(t('Only people who may see it here can open this address.')), ['class' => 'small muted']))]); }
+    if (! $idea->isOpen()) { return Html::join([Page::top($page), $here, $part(t('Address'), $copy, Html::p(Html::span(t('Only people who may see it here can open this address.')), ['class' => 'small muted']))]); }
     $servers = (array) $person->servers;
     $links = [];
     foreach (Outlet::offered($idea) as $name => $outlet) {
@@ -27,7 +27,7 @@ return ['title' => 'Share', 'icon' => 'share-2', 'opens' => 'about', 'show' => s
     $formats = array_filter(Formats::all(), static fn ($format) => in_array('idea', (array) $format->for, true) && (! $format->kinds || in_array($idea->kind, (array) $format->kinds, true)));
     uasort($formats, static fn ($a, $b) => $a->order <=> $b->order);
     $code = (string) Page::embedding($address, $idea->headline());
-    return Html::join([$isPart ? Html::h2(t('Share')) : null, $here,
+    return Html::join([Page::top($page), $here,
         $part(t('Elsewhere'), Html::ul(['class' => 'outlets'], array_slice($links, 0, 8)), count($links) > 8 ? Html::details(['class' => 'more'], Html::summary(t('More networks')), Html::ul(['class' => 'outlets'], array_slice($links, 8))) : null, $copy),
         $part('', Html::details(['class' => 'more'], Html::summary(t('Code for phones, embedding, copies')),
             Html::div(['class' => 'share-more'], Html::figure(['class' => 'code-picture'], Html::raw(Picture::code($address)), Html::figcaption(t('A phone opens the address with its camera.'))),

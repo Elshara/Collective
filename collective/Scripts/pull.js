@@ -2,6 +2,7 @@
 import ask from './ask.js';
 import down from './Menu/down.js';
 import get from './Menu/get.js';
+import { keep } from './Menu/last.js';
 import room from './room.js';
 import wake from './wake.js';
 
@@ -11,11 +12,7 @@ export default function pull(link) {
   if (!HTMLElement.prototype.showPopover) { ask(link); return; }
   for (const [name, value] of Object.entries({ role: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' })) link.setAttribute(name, value);
   let now = null;
-  link.addEventListener('keydown', event => { if (event.key === ' ' || event.key === 'ArrowDown') { event.preventDefault(); link.click(); } });
-  link.addEventListener('click', async event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
-    event.preventDefault();
-    if (now) { now.close('back'); return; }
+  const open = async (to = null) => {
     if (link.getAttribute('aria-busy')) return;
     link.setAttribute('aria-busy', 'true');
     let list = null;
@@ -24,6 +21,16 @@ export default function pull(link) {
     last = list;
     room().append(list);
     await wake(list);
-    now = down(list, { from: link, ended: how => { now = null; if (how !== 'away') link.focus({ preventScroll: true }); } });
+    now = down(list, { from: link, to, ended: (how, way) => {
+      now = null;
+      if (how === 'chosen') keep(() => open(way));
+      if (how !== 'away') link.focus({ preventScroll: true });
+    } });
+  };
+  link.addEventListener('keydown', event => { if (event.key === ' ' || event.key === 'ArrowDown') { event.preventDefault(); link.click(); } });
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    if (now) now.close('back'); else open();
   });
 }

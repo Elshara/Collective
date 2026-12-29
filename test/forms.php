@@ -236,14 +236,17 @@ foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
             $before = (int) Collective\Db::value('SELECT MAX(id) FROM {idea} WHERE kind = ?', [$name]);
             $sent = $olivia->walk(static function (string $step) use ($olivia, $hand, $way, $n, $matters, $wrong, $title): ?array {
                 if ($olivia->find('//*[@data-new]//*[@required]')) { $wrong($title, "an empty row would keep a browser from sending “{$step}”"); }
-                return $n && ! isset($matters[$step]) ? null : $hand->fill($olivia, $olivia->question(), $way);
+                // What makes no difference is left out, if the wizard asks it all the same
+                if ($n && ! isset($matters[$step]) && $olivia->find('//form[contains(concat(" ", @class, " "), " ask ")]//button[@name="_empty"]')) { return ['_empty' => '1']; }
+                return $n && ! isset($matters[$step]) && ! $olivia->ways() ? null : $hand->fill($olivia, $olivia->question(), $way);
             });
             $checks++;
             if (getenv('SHOW')) { echo $title, ' ', $olivia->status, ' ', implode(', ', array_keys($sent)), "\n"; }
             if ($olivia->status !== 200) { $wrong($title, "sending “" . array_key_last($sent) . "” leads to the status $olivia->status: " . $told($olivia)); continue; }
             $fresh();
-            $id = (int) Collective\Db::value('SELECT MAX(id) FROM {idea} WHERE kind = ?', [$name]);
-            if ($id === $before) { $wrong($title, "nothing has been made at $olivia->url: " . $told($olivia)); continue; }
+            // The first one that is new: a page that gets its first part turns its own text into one as well
+            $id = (int) Collective\Db::value('SELECT MIN(id) FROM {idea} WHERE kind = ? AND id > ?', [$name, $before]);
+            if (! $id) { $wrong($title, "nothing has been made at $olivia->url: " . $told($olivia)); continue; }
             $idea = Collective\Idea::get($id);
             if ($idea->state === 'draft') { $wrong($title, "it is still a draft at $olivia->url: " . $told($olivia)); }
             // Has everything been asked, and arrived, that applies?
@@ -278,7 +281,9 @@ foreach ($part === 'actions' ? [] : Collective\Kinds::all() as $name => $kind) {
             $fresh();
             $is = $values(Collective\Idea::get($id));
             foreach ($was + $is as $key => $value) {
-                if (($was[$key] ?? null) == ($is[$key] ?? null)) { continue; }
+                // What holds as long as nobody says anything is the same as saying it
+                $usual = ($asked[$key] ?? null)?->default;
+                if (($was[$key] ?? $usual) == ($is[$key] ?? $usual)) { continue; }
                 // What is the same at the beginning says nothing about what is different
                 [$one, $two] = array_map(static fn ($of) => json_encode($of[$key] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), [$was, $is]);
                 for ($same = 0; $same < min(strlen($one), strlen($two)) && $one[$same] === $two[$same]; $same++);

@@ -282,6 +282,12 @@ class Visitor {
         return $forms ? $forms[0] : null;
     }
 
+    /** Presses "Start" on the page with which a wizard begins. Where the first question is there already, nothing happens. */
+    public function start() {
+        $links = $this->question() ? array() : $this->find('//div[@class="begin"]//a[@data-walks][contains(@class, "main-button")]');
+        return $links ? $this->open($links[0]->getAttribute('href'), null) : $this;
+    }
+
     /** Returns the answers that are only to be pressed, value => whether it is so already. */
     public function ways() {
         $ways = array();
@@ -309,6 +315,7 @@ class Visitor {
      */
     public function walk(callable $answer, array $headers = array()) {
         $sent = $done = array();
+        $this->start();
         for ($i = 0; $i < 200; $i++) {
             $form = $this->question();
             $known = $form ? $this->fields($form, null) : array();

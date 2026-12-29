@@ -10,6 +10,6 @@ namespace Collective;
  */
 return function (Menu $menu, string $name): ?array {
     $kind = Kinds::find($name);
-    if (! $kind || Kind::isFormat($kind) && ! Kind::isOn($kind) || ! $menu->person->may('see', $name) || ! Page::opens("/$kind->address")) { return null; }
-    return ['title' => $kind->called('Section'), 'icon' => (string) $kind->icon, 'says' => Kind::about($kind), 'address' => "/$kind->address", 'isHere' => strtok($menu->of, '?#') === "/$kind->address"];
+    $address = $kind ? Kind::leads($kind) : null;
+    return $address === null ? null : ['title' => $kind->called('Section'), 'icon' => (string) $kind->icon, 'says' => Kind::about($kind), 'address' => $address, 'isHere' => strtok($menu->of, '?#') === $address];
 };

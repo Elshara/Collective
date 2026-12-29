@@ -3,7 +3,7 @@ return ['title' => 'Event', 'plural' => 'Events', 'about' => 'Something that tak
     'fields' => [
         'title' => ['title' => 'Name', 'ask' => 'What is it called?', 'required' => true],
         'cover' => ['type' => 'picture', 'title' => 'Picture', 'show' => 'head', 'order' => 5, 'main' => true],
-        'time' => ['type' => 'span', 'title' => 'When?', 'ask' => 'When does it take place?', 'required' => true, 'filter' => true, 'show' => 'facts', 'order' => 6, 'brief' => true],
+        'time' => ['type' => 'span', 'title' => 'When?', 'ask' => 'When does it take place?', 'why' => 'It stands in the calendar on that day.', 'required' => true, 'filter' => true, 'show' => 'facts', 'order' => 6, 'brief' => true],
         'where' => ['type' => 'choice', 'title' => 'Where?', 'options' => ['spot' => 'At a place', 'online' => 'Online', 'both' => 'Both', 'open' => 'Not yet known'], 'default' => 'spot', 'filter' => true, 'show' => 'none', 'order' => 7],
         'spot' => ['type' => 'spot', 'title' => 'Address', 'ask' => 'Where does it take place?', 'when' => [['where', 'in', ['spot', 'both']]], 'show' => 'facts', 'order' => 8, 'brief' => true],
         'online' => ['type' => 'web', 'title' => 'Address on the web', 'when' => [['where', 'in', ['online', 'both']]], 'show' => 'facts', 'order' => 9],

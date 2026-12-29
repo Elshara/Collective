@@ -13,5 +13,5 @@ namespace Collective;
 return function (Page $page, mixed ...$content): Html {
     $page->isIndexed = false;
     if ($page->word->ask) { [$page->title, $page->about] = [t((string) $page->word->ask), '']; }
-    return Html::join([$page->frame === 'bare' ? Html::h2($page->title) : null, ...$content]);
+    return Html::join([Page::top($page), ...$content]);
 };

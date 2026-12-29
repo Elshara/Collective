@@ -6,9 +6,9 @@ namespace Collective;
  *
  *     Person::current(ada());
  *     $menu = Menu::at('/');
- *     $title = fn ($one) => is_array($one) ? $one['title'] ?? $one['group'] : $one;
+ *     $title = fn ($one) => is_array($one) ? $one['title'] : $one;
  *     array_map($title, $menu->tidy(['-', 'page:search', null, '-', 'page:manage_roles', '-', 'page:messages', '-']))  →  ['Search', '-', 'Messages']
- *     array_map($title, $menu->tidy([['title' => 'Empty', 'holds' => ['page:manage_roles']], ['group' => 'Look', 'holds' => ['page:search']]]))  →  ['Look']
+ *     array_map($title, $menu->tidy([['title' => 'Empty', 'holds' => ['page:manage_roles']], ['title' => 'Look', 'holds' => ['page:search']]]))  →  ['Look']
  */
 return function (Menu $menu, array $entries): array {
     $tidy = [];

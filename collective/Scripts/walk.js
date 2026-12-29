@@ -58,7 +58,6 @@ export default function walk(wizard) {
   wizard.addEventListener('click', async event => {
     const link = event.target.closest('a[data-walks]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
-    if (link.dataset.walks === 'back') { if (box) { event.preventDefault(); (box.back ?? box.close).call(box); } return; }
     event.preventDefault();
     if (link.getAttribute('aria-busy')) return;
     link.setAttribute('aria-busy', 'true');

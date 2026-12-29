@@ -19,7 +19,7 @@ return function (Import $import, Field $field, mixed $value, bool $isHere = fals
     $clean = static function (mixed $one) use ($import, $isHere): mixed {
         if (! is_scalar($one)) { return null; }
         if (is_bool($one)) { return $one; }
-        $one = mb_substr(Input::clean((string) $one), 0, 200);
+        $one = Menu::moved(mb_substr(Input::clean((string) $one), 0, 200)); // it may come from an older version
         // An idea, a button, a toolbar as a menu, and what something is to be done with
         if (! $isHere || ! preg_match('~^(idea:|(?:deed|do):n|menu:own/menu/|(?:deed|do|add):[\w-]+\?(?:.*&)?(?:about|place)=)(\d+)(?=$|[?&])(.*)$~sD', $one, $is)) { return $one; }
         $found = $import->earlier($is[2]);
