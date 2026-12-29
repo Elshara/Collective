@@ -15,7 +15,7 @@ let isPointing = false;
 addEventListener('pointerdown', () => { isPointing = true; }, true);
 addEventListener('keydown', event => {
   isPointing = false;
-  if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], .panel, :popover-open, details.menu[open]')) document.querySelector('.toasts')?.lastElementChild?.dispatchEvent(new Event('end'));
+  if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], :popover-open, details.menu[open], .menu-bar:focus-within')) document.querySelector('.toasts')?.lastElementChild?.dispatchEvent(new Event('end'));
 }, true);
 let number = 0;
 

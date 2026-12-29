@@ -38,7 +38,7 @@ part('browser', function () {
     $olivia->submit('found', ['look' => 'berry', 'language' => 'de', 'time_zone' => 'Europe/Berlin'] + PERSON);
     is([$olivia->url, $olivia->status], ["$place->url/", 200], 'afterwards, the owner is in the network');
     $olivia->sees('Garden <Friends> & "Co"');
-    is(count($olivia->find('//a[contains(@class, "menu-way")]')), 3, 'the menu is there, and the page is blank: Add, View and Manage');
+    is(count($olivia->find('//a[@data-menu]')), 9, 'the menus of the owner are there, and the page is blank');
     is(count($olivia->find('//main//form')), 0, 'nothing is ready-made');
     is((fileperms("$place->folder/private/config.php") & 0077), 0, 'other users of the server cannot read the settings');
     is(preg_match('/^data-[0-9a-f]{16}$/', $place->config()['folder']), 1, 'nobody can guess the folder with the data');
@@ -64,7 +64,7 @@ part('live steps', function () {
     $said = $lines();
     is(array_map('key', $said), ['step', 'step', 'step', 'step', 'key'], 'each step is said, and then comes a key');
     is($ada->post('/do/come_in', ['key' => end($said)['key']])->url, "$place->url/", 'the key lets the owner in');
-    is(count($ada->find('//a[contains(@href, "/manage")]')), 1, 'the owner is there');
+    is(count($ada->find('//a[@data-menu="insert"]')), 1, 'the owner is there');
     is((new Visitor('Thief', $place->url))->post('/do/come_in', ['key' => end($said)['key']], null)->status >= 400, true, 'the key works once');
     is($place->errors(), '', 'nothing has gone wrong');
 });
@@ -95,7 +95,7 @@ part('terminal', function () {
     $place->serve();
     $ada = new Visitor('Ada', $place->url);
     is($ada->open($link[1])->submit('come_in')->url, "$place->url/", 'the address works');
-    is(count($ada->find('//a[contains(@href, "/manage")]')), 1, 'the owner is there');
+    is(count($ada->find('//a[@data-menu="insert"]')), 1, 'the owner is there');
     $other = new Visitor('Ada', $place->url);
     $other->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => $password[1]]);
     is($other->url, "$place->url/", 'the password works');
@@ -256,7 +256,7 @@ part('interrupted', function () {
         $place->serve();
         $ada = new Visitor('Ada', $place->url);
         $ada->open('/sign-in')->answers(['name' => 'ada@example.com', 'password' => 'violets and roses']);
-        is([$ada->url, count($ada->find('//a[contains(@href, "/manage")]'))], ["$place->url/", 1], "stopped at “{$step}”, the network is whole");
+        is([$ada->url, count($ada->find('//a[@data-menu="settings"]'))], ["$place->url/", 1], "stopped at “{$step}”, the network is whole");
         $data = new PDO('sqlite:' . $place->hidden('network.sqlite'));
         is((int) $data->query("SELECT COUNT(*) FROM idea WHERE kind = 'person'")->fetchColumn(), 1, 'nothing is there twice');
         $place->end();
@@ -389,7 +389,7 @@ part('everything from the project', function () {
     $olivia = new Visitor('Olivia', $place->url);
     $olivia->open('/')->submit('found', PERSON);
     is([$olivia->url, $olivia->status], ["$place->url/", 200], 'the network is set up');
-    $olivia->sees('This page is blank')->open('/manage')->sees('3 questions are open')->open('/do/shape_network')->sees('What is your network for?');
+    $olivia->sees('This page is blank')->open('/menu')->sees('3 questions are open')->open('/do/shape_network')->sees('What is your network for?');
     is([$olivia->open('/people')->status, $olivia->open('/manage/system')->status, str_contains($olivia->text(), 'belong to the program')], [200, 200, false], 'it is the new edition');
     is($place->errors(), '', 'nothing has gone wrong');
 });

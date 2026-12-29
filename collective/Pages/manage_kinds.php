@@ -2,7 +2,7 @@
 namespace Collective;
 
 /** All formats: those in use first, then what the owner has taken away. What is ready-made, and what the program needs for itself, is folded. */
-return ['title' => 'Formats', 'about' => 'What people can add here', 'icon' => 'shapes', 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 30, 'show' => static function (Page $page): Html {
+return ['title' => 'Formats', 'about' => 'What people can add here', 'menu' => 'format', 'icon' => 'shapes', 'doors' => ['' => ['Formats that came with the program', 'library']], 'who' => ['administrator'], 'part' => 'manage', 'group' => 'How it works', 'order' => 30, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];
     $page->buttons = [Html::a(['href' => '/do/shape', 'class' => 'button main-button'], Icon::show('plus'), t('A new format'))];

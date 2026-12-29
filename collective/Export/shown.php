@@ -12,7 +12,7 @@ namespace Collective;
 return function (Export $export, Page $page): Html {
     $person = Person::current();
     $page->title = $export->title;
-    $page->trail = ['/export' => t('Take along')];
+    $page->trail = ['/export' => t('Export')];
     $page->isIndexed = false;
     Notice::seen($person, $export);
     $format = Formats::find((string) $export->format);

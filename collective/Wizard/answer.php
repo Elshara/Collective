@@ -50,6 +50,8 @@ return function (Page $page, Word $action, array $ids, array $sent): mixed {
             Idea::forget();
             // Left out on purpose: then it is not asked again
             if (($own[$name] ?? null) === '' && $action->can('leave')) { $action->leave(Idea::many(array_map(static fn ($idea) => $idea->id, $ideas)), $name); }
+            // One value, changed from the menu: it is done, and whoever has changed it stays where they are
+            if ($wizard->isAlone) { return Action::respond($page, $action, $outcome, $wizard->given + ['_alone' => 1]); }
             // An action says where it goes on: what it is about may have another name in the program now
             parse_str(str_starts_with((string) $outcome->go, "/do/$action->name?") ? (string) parse_url($outcome->go, PHP_URL_QUERY) : '', $goes);
             $again = Wizard::of($action, Idea::many(array_map(static fn ($idea) => $idea->id, $ideas)), $goes + $wizard->given, $wizard->look);

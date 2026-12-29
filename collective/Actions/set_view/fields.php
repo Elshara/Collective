@@ -26,7 +26,7 @@ return function (array $ideas, array $values): array {
         'group' => $groups && ($view->facts['groups'] ?? true) ? $choice('Divided by', 'What shall it be divided by?', $groups, ['required' => false, 'without' => 'Do not divide it', 'group' => 'More']) : null,
         'size' => $choice('How many at once', 'How many do you want to see at once?', ['10' => '10', '20' => '20', '50' => '50', '100' => '100'], ['group' => 'More']),
         'start' => $person->id ? ['type' => 'choice', 'title' => 'What I see first', 'ask' => 'Shall the network begin with it?', 'options' => ['me' => 'Yes, when I come'] + ($person->may('configure') ? ['everyone' => 'Yes, for everybody who has not chosen anything else'] : []), 'without' => 'No', 'question' => 'why', 'group' => 'More'] : null,
-        'shortcut' => $person->id ? ['type' => 'line', 'title' => 'Shortcut', 'ask' => 'Under which name shall it stand under “View”?', 'most' => 60, 'question' => 'why', 'group' => 'More'] : null,
+        'shortcut' => $person->id ? ['type' => 'line', 'title' => 'Shortcut', 'ask' => 'Under which name shall it stand in the menu “View”?', 'most' => 60, 'question' => 'why', 'group' => 'More'] : null,
         'everyone' => $person->may('configure') ? ['type' => 'yes', 'title' => 'Like this for everybody', 'ask' => 'Shall everybody see it like this who has not chosen anything else?', 'question' => 'who', 'group' => 'More'] : null,
     ]));
 };

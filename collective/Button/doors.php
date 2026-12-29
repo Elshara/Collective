@@ -28,7 +28,7 @@ return function (): array {
     usort($words, static fn ($a, $b) => $a[1]->door <=> $b[1]->door);
     foreach ($words as [$sort, $word]) {
         $says = array_intersect(['visitor', 'member'], (array) $word->who) ? (string) $word->about : 'only those see it who may do that';
-        $doors[] = ['key' => "$sort:$word->name", 'title' => t((string) $word->title), 'icon' => (string) ($word->icon ?? 'arrow-right'), 'says' => in_array($word->name, ['sign_up', 'sign_in'], true) ? t('only visitors see it') : t($says), 'isRare' => true];
+        $doors[] = ['key' => "$sort:$word->name", 'title' => t((string) ($word->doors[''][0] ?? $word->title)), 'icon' => (string) ($word->icon ?? 'arrow-right'), 'says' => in_array($word->name, ['sign_up', 'sign_in'], true) ? t('only visitors see it') : t($says), 'isRare' => true];
         foreach ((array) $word->doors as $query => [$title, $icon]) { if ($query !== '') { $doors[] = ['key' => "$sort:$word->name?$query", 'title' => t($title), 'icon' => $icon, 'says' => t('of whoever presses it'), 'isRare' => true]; } }
     }
     $doors[] = ['key' => 'elsewhere', 'title' => t('Another address'), 'icon' => 'link', 'says' => t('here, or on another website')];

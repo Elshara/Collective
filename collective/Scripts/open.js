@@ -1,5 +1,5 @@
 // Opens a dialog with HTML or elements in it, and returns it. Escape, the button and a click beside it close it. It is for what needs the whole screen,
-// such as pictures and the tools of the editor; everything else opens in the menu (see panel.js).
+// such as pictures and the tools of the editor; questions open with a way back (see panel.js).
 //
 //     const dialog = open('<h2>Share</h2>…')    open('<form>…', { before: part => … })
 import enter from './enter.js';

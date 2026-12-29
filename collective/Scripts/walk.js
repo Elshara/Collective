@@ -1,4 +1,4 @@
-// One question after the other: what comes next takes the place of what has been answered, on a page, in the menu and in the
+// One question after the other: what comes next takes the place of what has been answered, on a page, in a dialog and in the
 // conversation. "Previous", and every value that can be changed, lead to their question in the same way.
 import load from './load.js';
 import make from './make.js';
@@ -9,7 +9,7 @@ import wake from './wake.js';
 let isListening = false;
 
 export default function walk(wizard) {
-  const box = wizard.closest('dialog, .panel');
+  const box = wizard.closest('dialog');
   const step = address => new URL(address, location.href).searchParams.get('step') ?? '';
   const at = wizard.dataset.at ?? step(location.href); // the question that is there now
   const show = (html, address) => {
@@ -52,7 +52,7 @@ export default function walk(wizard) {
     tell(message, { ways, of: 'walk' });
     // What was said about the step before does not stand above it any more: "Undo" there would mean something else than here
     if (!box) document.querySelector('main [data-does=said]')?.remove();
-    // The page below the menu shows at once what has been changed
+    // The page below the dialog shows at once what has been changed
     if (box || renews) refresh();
   });
   wizard.addEventListener('click', async event => {

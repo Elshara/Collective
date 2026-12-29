@@ -2,13 +2,13 @@
 namespace Collective;
 
 /**
- * Makes one part of the menu: a heading that asks what somebody wants, and below it what they can choose. In the menu it stands
- * below its button; as a page of its own, the heading is that of the page.
+ * Makes a page that also opens in a window: a heading that asks what somebody wants, and below it what they can choose. As a page of its own, the heading is that
+ * of the page.
  *
- *     $page = new Page(Pages::get('view'), '/view'); $page->frame = 'bare';
- *     (string) Menu::panel($page, Html::p('Nothing'))  →  '<h2>What do you want to see?</h2><p>Nothing</p>'
- *     $page = new Page(Pages::get('view'), '/view'); Menu::panel($page);
- *     $page->title  →  'What do you want to see?'
+ *     $page = new Page(Pages::get('add'), '/add'); $page->frame = 'bare';
+ *     (string) Menu::panel($page, Html::p('Nothing'))  →  '<h2>What do you want to add?</h2><p>Nothing</p>'
+ *     $page = new Page(Pages::get('add'), '/add'); Menu::panel($page);
+ *     $page->title  →  'What do you want to add?'
  */
 return function (Page $page, mixed ...$content): Html {
     $page->isIndexed = false;

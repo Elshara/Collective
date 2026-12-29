@@ -61,14 +61,14 @@ Person::current(ben());
 [Template::meant('Hidden treasure'), str_contains(Talk::reply('Hidden treasure'), "n$template->id"), str_contains(Talk::reply('templates'), 'Hidden treasure'), $draft($say(['template' => "n$template->id"], ben())) === null, visit($template->url(), ben())[0]]  →  [null, false, false, true, 404]
 str_contains(json_encode(Tools::get('template')->fields['template']['options']()), 'Hidden treasure')  →  false
 
-// What the menu opens: as a page of its own, and as what opens below its button; a format of one's own only for those who may make one
-foreach (['/view', '/add', '/manage'] as $path) {
-    foreach ([ada(), olivia()] as $one) { [$status, $text] = visit($path, $one); if ($status !== 200 || substr_count($text, 'class="menu-way"') !== 3) { $bad[] = "$one->name $path $status"; } [$status, $text] = visit("$path?part=1", $one); if ($status !== 200 || ! str_contains($text, '<h2') || str_contains($text, '<html')) { $bad[] = "$one->name $path as a part"; } }
+// What the menu opens: as a page of its own, and as a part that stands in a window; a format of one's own only for those who may make one
+foreach (['/menu', '/menu/view', '/menu/file/new', '/add'] as $path) {
+    foreach ([ada(), olivia()] as $one) { [$status, $text] = visit($path, $one); if ($status !== 200 || substr_count($text, 'class="menu-way"') !== ($one->name === 'ada' ? 7 : 9)) { $bad[] = "$one->name $path $status"; } [$status, $text] = visit("$path?part=1", $one); if ($status !== 200 || ! str_contains($text, '<h2') || str_contains($text, '<html')) { $bad[] = "$one->name $path as a part"; } }
 }
 $bad  →  []
-[str_contains(visit('/add', ada())[1], 'name="own"'), str_contains(visit('/add', olivia())[1], 'name="own"'), str_contains(visit('/manage', ada())[1], 'href="/do/shape_network'), str_contains(visit('/manage', ada())[1], 'href="/manage/'), str_contains(visit('/manage', olivia())[1], 'href="/manage/')]  →  [false, true, false, false, true]
+[str_contains(visit('/add', ada())[1], 'name="own"'), str_contains(visit('/add', olivia())[1], 'name="own"'), str_contains(visit('/menu', ada())[1], 'href="/do/shape_network'), str_contains(visit('/menu', ada())[1], 'href="/manage/'), str_contains(visit('/menu', olivia())[1], 'href="/manage/')]  →  [false, true, false, false, true]
 // Visitors look, or they join. What more they can do, somebody has decided for a format: then they are asked one question after the other
-array_map(static fn ($path) => visit($path, Person::guest())[0], ['/view', '/add', '/manage', '/do/publish?kind=event'])  →  [200, 401, 401, 401]
+array_map(static fn ($path) => visit($path, Person::guest())[0], ['/menu', '/add', '/menu/file', '/menu/settings', '/do/publish?kind=event'])  →  [200, 401, 404, 404, 401]
 welcomes('event', 'publish');
 [str_contains(visit('/add', Person::guest())[1], 'href="/do/publish?kind=event"'), substr_count(visit('/add', Person::guest())[1], '/do/publish?kind='), str_contains(visit('/do/publish?kind=event', Person::guest())[1], 'name="_step" value="title"')]  →  [true, 1, true]
 // Every list can be seen in another way, and shows itself like this from then on
@@ -76,7 +76,7 @@ Person::current(ada());
 foreach (Kind::used() as $kind) {
     if ($kind->places) { continue; }
     $path = "/$kind->address";
-    if (! str_contains(visit('/view?of=' . rawurlencode($path), ada())[1], '/do/set_view?of=' . rawurlencode($path) . '&amp;step=display')) { $bad[] = "$path does not say how it is shown"; }
+    if (! str_contains(visit('/menu/view?of=' . rawurlencode($path), ada())[1], 'name="of" value="' . $path . '"><input type="hidden" name="display"')) { $bad[] = "$path does not say how it is shown"; }
     if (! str_contains(visit("/do/set_view?of=$path&step=sort&part=1", ada())[1], 'name="sort"')) { $bad[] = "$path cannot be put in order"; }
 }
 $bad  →  []
@@ -87,7 +87,7 @@ View::usual('/photos')  →  ['sort' => 'title', 'display' => 'table', 'size' =>
 Action::run('undo', null, ['step' => 'last'], ada())->isGood()  →  true
 [View::usual('/photos'), (array) Idea::get(ada()->id)->usual]  →  [[], []]
 // Somebody else's list, or one that may not be seen, tells nothing
-[View::at('/manage/people'), str_contains(visit('/view?of=' . rawurlencode('/manage/people'), ada())[1], '/do/set_view'), Action::run('set_view', null, ['of' => 'https://example.com/', 'start' => 'me'], ada())->isGood()]  →  [null, false, false]
+[View::at('/manage/people'), str_contains(visit('/menu/view?of=' . rawurlencode('/manage/people'), ada())[1], '/do/set_view'), Action::run('set_view', null, ['of' => 'https://example.com/', 'start' => 'me'], ada())->isGood()]  →  [null, false, false]
 
 // Without scripts, everything has an address
 Person::current(ada());

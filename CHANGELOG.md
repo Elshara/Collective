@@ -2,6 +2,31 @@
 
 The newest is at the top. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 29 December 2026
+
+* **The menu works like that of a program on your own computer.** File, Edit, View, Insert, Format, Actions, People,
+  Settings and Help stand at the top of every page. A title pulls down what it holds, and what belongs together opens to
+  the side. The titles are always the same; what they hold follows what is open: on an event, "Format" speaks of events,
+  and "Actions" of what you can do with this one.
+* **Everything that the program can do is in there:** what can be made, every question of every format, every setting of
+  the network and of your own, buttons, roles, lists and pages. Each value says how it is now. If there are only a few
+  answers, you choose one right there; otherwise its question is asked, that one alone, with "Keep it" and "Cancel".
+* **All of it by keyboard.** Alt or F10 leads to the menu, and back to where you were. Alt with the marked letter opens
+  one: Alt and F is "File". The arrows go up, down and to the side, a letter jumps to what begins with it, Enter takes
+  it, Escape goes one step back. On a Mac it is Control, Option and the letter. "?" shows all keys.
+* **Alt and / finds every function by its words.** "Currency" finds the setting, says what it is now and where it
+  stands, and Enter opens its question.
+* **The key for menus, the right button, or a finger that rests** shows what can be done with the idea that you are at.
+  Beside all ideas, it shows the whole menu. The menu of the browser still comes in fields, at links in a text, and with
+  Shift and the right button.
+* **Whatever is asked comes in a window that keeps your place.** One question after the other, one step deeper if you
+  need something on the way, and "Back" leads out again. When it closes, you are where you were before.
+* On a phone, one button opens the same menus as a tree that unfolds, with a field to search in it. Without scripts,
+  every menu is a page.
+* New formats, buttons and lists stand in the menus by themselves: a new format under "New", its questions under
+  "Format", its list under "View".
+* "The same in a terminal or a program" speaks of lists and pages as well.
+
 ## 28 December 2026
 
 * **You build buttons, and say what they do.** Press "Add", write what stands on it, choose "Save as", then "Button".

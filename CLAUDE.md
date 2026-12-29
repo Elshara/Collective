@@ -51,9 +51,11 @@ has to be remembered stands in the project, so that the conversation can be shor
   fields): one form on a page, one question in it, "Next" keeps the answer, "Previous" goes back. Never write a form by
   hand; a new question says with `ask` how it sounds as a whole sentence, and with `isAsked` that it is asked although
   it may stay empty. `php test/listen.php` fails when a page asks two things at once.
-* **A page holds what somebody has put there, and nothing else.** The functions of the program are in the menu (`Menu`):
-  Add, View, Manage, in the same place on every page, for what is open there. Nothing opens in a window, nothing lies
-  above the page, there are no tabs, and no function gets a place on a page by itself.
+* **A page holds what somebody has put there, and nothing else.** The functions of the program are in the menu
+  (`Menus`, its entries in `Entry`): a bar worked like that of a program, with the same titles on every page, for what is
+  open there. What is asked comes in the one window of `Scripts/panel.js`, which keeps the place. There are no tabs, and
+  no function gets a place on a page by itself. Whatever is new has to be found in the menu, and can be worked by keyboard
+  alone (`test/words/Menu/reach.php`).
 * Visitors can get an account. Whatever else they are to do or see is opened for them, format by format (`guests`), idea
   by idea (`audience`). A new page of the program is closed to them until its fact `opens` says otherwise.
 * Everything is a draft until somebody has answered who can see it. Nothing is chosen beforehand, and that is the last

@@ -21,5 +21,5 @@ return static function (Idea $page): Html {
         $page->state !== 'draft' ? null : Html::div(['class' => 'note'], Icon::show('eye-off'), Html::span(t('Nobody else can see this page yet.')),
             $open ? Html::a(t((string) ($open->ask ?? $open->title)), ['href' => "/do/edit?about=$page->id", 'data-does' => 'ask']) : Action::button('release', $page, ['inside' => t('Publish it'), 'class' => 'small-button', 'isAlone' => true])),
         $page->text === '' ? null : Html::div(['class' => 'part part-text'], $page->contents('body')), $parts,
-        ! $parts && $page->text === '' && Person::current()->may('edit', $page) ? Html::p(['class' => 'note'], Icon::show('plus'), t('Nothing stands on this page yet. “Add” puts something on it.')) : null);
+        ! $parts && $page->text === '' && Person::current()->may('edit', $page) ? Html::p(['class' => 'note'], Icon::show('plus'), Text::html('Nothing stands on this page yet. {insert} puts something on it.', ['insert' => Html::a(Menu::at($page->url())->called('insert') ?: t('Add'), ['href' => Menu::at($page->url())->address(Person::current()->may('shape') ? 'insert' : 'file/new'), 'data-does' => 'ask'])])) : null);
 };

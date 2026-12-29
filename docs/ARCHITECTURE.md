@@ -341,20 +341,31 @@ that nobody has used. A network that begins with this version has nothing to cat
 
 ## The menu, and the blank page
 
-`Page/frame.php` puts two things on every page: the menu, and what somebody has built. **The menu** holds the functions
-of the program, `Menu::bar()` with the ways `add`, `view` and `manage` (`Menu::ways()`); **a page** holds nothing that
-nobody has asked for. The three ways are pages like any other, with the fact `pops`: opened with scripts, they come
-without a frame (`?part=1`, `$page->frame = 'bare'`) and stand in the panel right below the menu (`Scripts/panel.js`),
-which moves the page down and covers nothing; without scripts, they are pages. Every link with `data-does="ask"` opens
-in the same place, one step deeper, and "Back" leads out again. `Menu::panel()` gives such a page its question as the
-heading, `Menu::entries()` makes the lines of it.
+`Page/frame.php` puts two things on every page: the menu, and what somebody has built. **A page** holds nothing that
+nobody has asked for. **The menu** holds the functions of the program and is worked like that of a program on one's own
+computer. Each word in `Menus` is one menu: `file`, `edit`, `view`, `insert`, `format`, `actions`, `people`, `settings`,
+`help`, and two that do not stand at the top, `one` (everything about one idea) and `add` (what visitors can begin). Its
+function `holds` returns the entries, any other of its functions is a branch: `Menus/file/new.php` is "File › New", at
+the address `/menu/file/new`. A branch is made only when somebody opens it.
 
-`?of=` tells the menu which page it was opened on; `Menu::here($page)` returns that page. "Add" offers its format first,
-and puts something into the space or album that is open. "View" says how its list is shown (`View::line()`) and what
-belongs to it (`$page->views`, `$page->trail`, `$page->beside`: a page only fills these in, it never shows them).
-"Manage" begins with what can be done with its idea (`Menu::deeds()`), then comes what the network consists of
-(`Menu::built()`), what is one's own (`Menu::own()`) and what looks after the network (`Menu::keeps()`). A new page of
-the program gets an entry in one of these, or none.
+`Menu::at('/photos?sort=best')` finds out what is open at an address (`page`, `idea`, `list`, and with `with()` one
+`part`), and each menu follows that. **An entry** is a list of facts (they stand in `Entry.php`), and most are written as
+a short name that `$menu->entry()` makes it from: `page:search`, `kind:photo`, `add:recipe`, `deed:edit` (with what is
+open), `do:set_mail` (with nothing), `idea:12`, `at:/history?idea=12`, `run:print` (a work of the browser). Whatever
+somebody may not do gives no entry, so a menu never has to ask for permissions. `Action::values()` makes one entry for
+each value of an action that `keeps`, with how it is now: a value with few answers unfolds, any other is asked alone
+(`&_alone=1`, "Keep it" and "Cancel"). A new page says in which menu it stands with the fact `menu`, a new action with
+its `group`; `test/words/Menu/reach.php` fails when something can be found nowhere, when an entry leads to a closed
+door, or when two entries of a list have the same title.
+
+The same entries are shown in four ways: `pull()` is a list to pull down (`role="menu"`), `tree()` unfolds on a page and
+on small screens, `flat()` has them all for `find()`, which finds a function by its words, and `bar()` is the row of
+titles. In the browser, `Scripts/bar.js` works the bar, `pull.js` the "⋯" of an idea, `context.js` the right button, the
+key for menus and a finger that rests; all three open lists with `Scripts/Menu/down.js`, which knows all keys.
+`reach.js` listens to Alt, F10 and Alt with a letter; `shortcuts.js` to the single letters, which stand once in
+`Menu/keys.php`. Whatever asks something (`data-does="ask"`) comes in the one window of `Scripts/panel.js`, one step
+deeper each time; "Back" and Escape lead out again, and the keyboard returns to where it was. Without scripts, each
+title of the bar is a link to its page, and every entry a link or a button.
 
 **What visitors can begin** is decided by each format: `guests` in `Kinds/kind/about.php` lists the actions, the fact
 `begins` of an action says how that is called, and `Action::begins()` answers for one action and one idea. Without it,
@@ -378,7 +389,7 @@ looks could not open them. `test/words/Page/chosen.php` asks more than 200 addre
 
 **What comes first:** `Home::first($person)` is a page or list of one's own (`$person->starts`), or else the one of the
 network (the setting `start`), or null; then the first page is blank (`Home::blank()`), and visitors are asked who they
-are (`Home::guest()`). `Actions/start_with` sets both. `View::places()` lists what there is to see, for "View" and for
+are (`Home::guest()`). `Actions/start_with` sets both. `View::places()` lists what there is to see, for "Go to" and
 the map of the site; `View::built()` makes the list out of an idea of the kind `view`.
 
 **What stands on a page** is a list of ideas, in the order of `$page->held()`. A *piece* (the fact `isPiece`: `text`,
@@ -389,8 +400,8 @@ card. `Kind::pieces()` lists what "Add" offers for a page, `Actions/build/onto.p
 makes the page's own text its first part before anything else joins it, and `$idea->landing()` says where somebody finds
 what they have added. What follows from the parts comes from functions of the kind `page`: `words` (for search), `says`
 and `describes` (for search engines), `enclosed` (for copies), `fill` (for a copied page).
-`test/words/Kinds/page/parts.php` tries what each person sees, in every form of a page. The menu speaks of one part when
-its address ends in `#idea-ID` (`Menu::part()`).
+`test/words/Kinds/page/parts.php` tries what each person sees, in every form of a page. The menu of one part is
+`/menu/one?about=ID`.
 
 **Buttons** are ideas of the kind `action`, and what they can do stands in `Button/`. The answer `does` says what
 happens. `open` and `add` lead to an address (`Button::address()`); `act` does an action of the program (`deed`) with

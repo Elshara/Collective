@@ -8,7 +8,7 @@ namespace Collective;
  *     $photo = make('photo', [], ada());
  *     (new View([]))->menu($photo)  →  null
  *     Person::current(ben());
- *     str_contains((new View([]))->menu($photo), "/do?about=$photo->id")  →  true
+ *     str_contains((new View([]))->menu($photo), "/menu/one?about=$photo->id")  →  true
  *     (new View(['menus' => false]))->menu($photo)  →  null
  */
 return function (View $view, Idea $idea): ?Html {

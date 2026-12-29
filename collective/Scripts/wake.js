@@ -1,6 +1,6 @@
 // Gives life to a part of a page: an element with data-does="ask" is handed to the function in ask.js, once.
 //
-//     wake(document)    wake(dialog)
+//     wake(document)    await wake(menu)    // when it is all awake
 import when from './when.js';
 
 const awake = new WeakSet();
@@ -16,5 +16,5 @@ export default async function wake(part) {
   const does = element => element.dataset.does.split(' ');
   // Rows are copied to make more of them. So they come first, the outer ones before the inner ones, while nothing in them has changed yet.
   for (const element of asleep.filter(one => does(one).includes('rows'))) await start(element, 'rows');
-  for (const element of asleep) for (const name of does(element)) if (name !== 'rows') start(element, name);
+  await Promise.all(asleep.flatMap(element => does(element).filter(name => name !== 'rows').map(name => start(element, name))));
 }

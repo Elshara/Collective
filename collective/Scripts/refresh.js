@@ -28,5 +28,5 @@ export default async function refresh(address = location.href, part = '#main') {
   const [style, wanted] = [document.head.querySelector('style'), page.head.querySelector('style')];
   if (style && wanted && style.textContent !== wanted.textContent) style.textContent = wanted.textContent;
   if (html.dataset.tone !== fresh.dataset.tone) { if (fresh.dataset.tone) html.dataset.tone = fresh.dataset.tone; else delete html.dataset.tone; }
-  if (html.lang !== fresh.lang || html.dir !== fresh.dir) { if (document.querySelector('.panel, dialog[open]')) html.dataset.isTurned = '1'; else location.reload(); }
+  if (html.lang !== fresh.lang || html.dir !== fresh.dir) { if (document.querySelector('dialog[open]')) html.dataset.isTurned = '1'; else location.reload(); }
 }

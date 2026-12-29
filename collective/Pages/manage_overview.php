@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'The network at a glance', 'about' => 'Numbers, tasks, and everything about it in one place', 'icon' => 'sliders', 'who' => ['moderator'], 'part' => 'manage', 'group' => '', 'order' => 1, 'show' => static function (Page $page): Html {
+return ['title' => 'The network at a glance', 'about' => 'Numbers, tasks, and everything about it in one place', 'menu' => 'settings', 'icon' => 'sliders', 'who' => ['moderator'], 'part' => 'manage', 'group' => '', 'order' => 1, 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     if ($page->rest) { throw new Problem(t('This page does not exist.'), '', 404); }
     $tasks = Network::tasks();

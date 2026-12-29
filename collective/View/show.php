@@ -2,7 +2,7 @@
 namespace Collective;
 
 /**
- * Shows a list, and what somebody has chosen to see of it. How it is shown is decided under “View”; see View/line.php.
+ * Shows a list, and what somebody has chosen to see of it. How it is shown is decided in the menu “View”; see Menus/view/holds.php.
  *
  *     make('photo', ['title' => 'Roses']); make('photo', ['title' => 'Tulips']);
  *     $html = (string) View::show(new View(['kinds' => ['photo']], ['words' => 'ros'], '/photos'));

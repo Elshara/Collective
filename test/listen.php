@@ -95,7 +95,8 @@ final class Heard {
         if ($tag === 'a' && $element->hasAttribute('href')) {
             $name = $this->nameOf($element);
             $href = $element->getAttribute('href');
-            $this->links[] = [$name, $href, $state['part'], $state['isClosed'], $element->getAttribute('title')];
+            // The titles of the menus at the top are heard as such, and not as links: “File, menu”
+            if (! $element->hasAttribute('data-menu')) { $this->links[] = [$name, $href, $state['part'], $state['isClosed'], $element->getAttribute('title')]; }
             if ($name === '') { $this->problem('A link without a name: ' . $this->short($element)); }
             if ($href !== '' && $href[0] === '#' && strlen($href) > 1 && ! isset($this->ids[rawurldecode(substr($href, 1))])) { $this->problem("A link leads to a place that is not on this page: $href"); }
         }

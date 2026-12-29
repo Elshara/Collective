@@ -1,5 +1,5 @@
-// Shows what an address holds, without leaving the page: in the menu, below its buttons, or in the dialog from which somebody has asked for it. What cannot be
-// shown there is opened as a page.
+// Shows what an address holds, without leaving the page: in a dialog above it, or in the one from which somebody has asked for it. What cannot be shown there is
+// opened as a page.
 //
 //     await show('/do/edit?about=25', { from: link })
 import load from './load.js';
@@ -15,7 +15,7 @@ export default async function show(address, { from = null, ...look } = {}) {
   }
   // What belongs to a new version needs its looks and scripts: then it comes as a page
   if (document.body.dataset.isOld) { location.href = address; return null; }
-  const dialog = from?.closest('dialog');
-  if (dialog?.fill) { dialog.fill(html); return dialog; }
-  return panel(html, { from, address, isDeeper: !!panel.now && !!from?.closest('.panel'), ...look });
+  const box = from?.closest('dialog');
+  if (box?.fill && box !== panel.now) { box.fill(html); return box; }
+  return panel(html, { from, address, isDeeper: !!box, ...look });
 }

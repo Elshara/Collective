@@ -10,15 +10,15 @@ $bad = [];
 $see = static function (array $paths, string $when) use (&$bad, $people): void {
     foreach ($people as $one) { foreach ($paths as $path) { try { [$status] = visit($path, $one); if ($status >= 500) { $bad[] = "$when: $path as $one->name: $status"; } } catch (\Throwable $error) { $bad[] = "$when: $path as $one->name: " . $error->getMessage(); } } }
 };
-$paths = ['/', '/?tab=new', '/?tab=you', '/?tab=following', '/me?tab=saved', '/me?tab=todo', '/me?tab=built', '/feed', '/sitemap.xml', '/search?words=a', '/view?part=1', '/add?part=1', '/manage?part=1', '/say?words=Picnic+tomorrow', '/do/publish?kind=post', '/posts', '/@ada'];
+$paths = ['/', '/?tab=new', '/?tab=you', '/?tab=following', '/me?tab=saved', '/me?tab=todo', '/me?tab=built', '/feed', '/sitemap.xml', '/search?words=a', '/menu/view?part=1', '/add?part=1', '/menu?part=1', '/menu?as=bar', '/menu/file/new?as=pull', '/say?words=Picnic+tomorrow', '/do/publish?kind=post', '/posts', '/@ada'];
 foreach (Pages::all() as $page) { if (! $page->inner && ! $page->isData && ! $page->at && ! in_array($page->name, ['any', 'home'], true)) { $paths[] = '/' . strtr($page->name, '_', '/'); } }
 $see($paths, 'empty');
 $bad  →  []
 count($paths) > 60  →  true
 
-// Nothing ready-made is offered to anybody. Whoever may take it finds the shelf under "Manage", or asks for it by its name
+// Nothing ready-made is offered to anybody. Whoever may take it finds the shelf in the menu, or asks for it by its name
 [str_contains(visit('/add', olivia())[1], 'value="event"'), str_contains(visit('/add', ada())[1], 'value="event"'), visit('/events', olivia())[0]]  →  [false, false, 404]
-[str_contains(visit('/manage', olivia())[1], '/manage/kinds'), str_contains(visit('/manage', ada())[1], '/manage/kinds')]  →  [true, false]
+[str_contains(visit('/menu', olivia())[1], '/manage/kinds'), str_contains(visit('/menu', ada())[1], '/manage/kinds')]  →  [true, false]
 $names = static function (string $words, Person $person): array { Person::current($person); return array_values(array_filter(array_map(static fn ($one) => $one['sends']['kind'] ?? null, Talk::offers($words)))); };
 [$names('Picnic tomorrow 14:00', olivia()), $names('Event: Picnic tomorrow 14:00', olivia()), $names('Event: Picnic tomorrow 14:00', ada())]  →  [[], ['event'], []]
 $say = static fn (array $values, Person $person) => Action::run('build', null, $values, $person);
@@ -32,8 +32,8 @@ Action::run('publish', null, ['kind' => 'post', 'text' => 'Hello'], ada())->isGo
 // The first page is blank: it asks nothing and lists nothing. Visitors find there how to join, and nothing else
 [substr_count(visit('/', olivia())[1], '<form'), str_contains(visit('/', olivia())[1], 'This page is blank'), str_contains(visit('/', ada())[1], 'There is nothing here yet.')]  →  [0, true, true]
 [substr_count(visit('/', Person::guest())[1], '<form'), str_contains(visit('/', Person::guest())[1], 'class="menu-way"')]  →  [1, false]
-// The network itself is described under "Manage", then comes a format of one's own, and then something in it
-preg_match('~href="/do/shape_network[^"]*"~', visit('/manage', olivia())[1])  →  1
+// The network itself is described under "Settings", then comes a format of one's own, and then something in it
+preg_match('~href="/do/shape_network[^"]*"~', visit('/menu', olivia())[1])  →  1
 Person::current(olivia());
 Action::run('shape_network', null, ['_form' => '1', 'name' => 'Seeds', 'theme' => 'moss', 'language' => 'en', 'description' => 'people who swap seeds', 'privacy' => 'everyone', 'joining' => 'everyone'], olivia())->isGood()  →  true
 [str_contains(visit('/add', olivia())[1], 'name="own"'), str_contains(visit('/add', ada())[1], '<form')]  →  [true, false]
@@ -42,7 +42,7 @@ $outcome = Action::run('shape', null, ['_form' => '1', 'title' => 'Swap', 'parts
 array_keys(Kind::used())  →  ['swap']
 $draft = Idea::get((int) substr(strstr((string) $outcome->go, 'about='), 6));
 [$draft?->kind, $draft?->title, Action::run('release', $draft, [], olivia())->isGood(), Idea::get((int) $draft?->id)?->state]  →  ['swap', 'Ten bags of borage', true, 'public']
-[visit('/swaps', Person::guest())[0], str_contains(visit('/add', ada())[1], 'value="swap"'), str_contains(visit('/manage', olivia())[1], '/do/shape?kind=swap'), str_contains(visit('/manage', ada())[1], '/do/shape?')]  →  [200, true, true, false]
+[visit('/swaps', Person::guest())[0], str_contains(visit('/add', ada())[1], 'value="swap"'), str_contains(visit('/menu/format?of=%2Fswaps', olivia())[1], '/do/shape?kind=swap'), str_contains(visit('/menu?of=%2Fswaps', ada())[1], '/do/shape?')]  →  [200, true, true, false]
 // A list shows what there is: here, that is one kind. It can become the first page
 Person::current(olivia());
 [preg_match('~<button[^>]*value="/swaps"~', (string) Wizard::ways($list = new Field('view', ['type' => 'view']))), preg_match('~<button[^>]*aria-current="true"[^>]*>.*?Swaps · Newest~', (string) Wizard::ways($list, ['kinds' => ['swap'], 'sort' => 'newest']))]  →  [1, 1]

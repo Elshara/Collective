@@ -7,12 +7,18 @@ namespace Collective;
  *     Wizard::of(Actions::get('report'), [make('post')])->next()  →  'why'
  *     Wizard::of(Actions::get('report'), [make('post')], ['why' => 'spam'])->next()  →  ''
  *     Wizard::of(Actions::get('shape_network'))->keeps  →  true
+ *
+ * With "_alone", only that one question is asked, and nothing comes after it:
+ *
+ *     $html = (string) Wizard::of(Actions::get('shape_network'), [], ['step' => 'name', '_alone' => '1'])->show();
+ *     [str_contains($html, 'Keep it'), str_contains($html, 'Previous'), str_contains($html, 'name="_alone"')]  →  [true, false, true]
  */
 return function (Word $action, array $ideas = [], array $given = [], array $look = []): Wizard {
-    $wizard = new Wizard($action, array_values($ideas), array_diff_key($given, ['walk' => 0, 'step' => 0, 'here' => 0]), $look + (is_string($given['here'] ?? null) ? ['here' => Page::back($given['here'])] : []));
+    $wizard = new Wizard($action, array_values($ideas), array_diff_key($given, ['walk' => 0, 'step' => 0, 'here' => 0, '_alone' => 0]), $look + (is_string($given['here'] ?? null) ? ['here' => Page::back($given['here'])] : []));
     $kept = is_string($given['walk'] ?? null) ? Wizard::kept($given['walk']) : null;
     if ($kept && $kept['action'] === $action->name) { $wizard->code = $given['walk']; $wizard->sent = $kept['sent']; $wizard->given += $kept['given']; }
     $wizard->keeps = $action->can('keeps') ? (bool) $action->keeps($wizard->ideas, $wizard->given) : (bool) $action->keeps;
     $wizard->at = is_string($given['step'] ?? null) ? $given['step'] : '';
+    $wizard->isAlone = $wizard->keeps && ! empty($given['_alone']);
     return $wizard;
 };

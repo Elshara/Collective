@@ -47,7 +47,7 @@ Whoever has PHP on their own computer can make a much smaller ZIP file, with onl
 build/package.php collective.zip`.
 
 The page also says what your host offers, and what is missing. A missing part only switches off what needs it. Later,
-you find the same under "Manage", "System", with the clicks that put it right.
+you find the same under "Settings", "System", with the clicks that put it right.
 
 If you come back more than an hour after the upload, the page asks for a code. It is in a file on your server, and the
 page says in which one. In this way, nobody else can set up the network while you are away.
@@ -444,7 +444,7 @@ json` gives the answer to programs. In a container: `docker compose exec network
 ## Doing things with a program
 
 Programs reach the network below `/api`, on every host, and nothing has to be switched on. Members make a key for each
-program under "Settings", "Keys for programs"; who may do that is decided under "Manage", "Permissions", with the action
+program under "Settings", "Keys for programs"; who may do that is decided under "People", "Permissions", with the action
 "Make a key".
 
     curl https://your-network.example/api/photos?tags=roses -H "Authorization: Bearer YOUR-KEY"
@@ -464,7 +464,7 @@ otherwise.
 Notices, e-mail, smaller pictures, imports and the like are done in the background while people use the network. That
 works by itself on nearly every host.
 
-If you want it to work when nobody is there as well, let your host start one command every five minutes. Under "Manage",
+If you want it to work when nobody is there as well, let your host start one command every five minutes. Under "Settings",
 "System" you find it ready to copy, for a server that starts programs and for one that can only open an address. Where
 to enter it is in [Where to click](#where-to-click), at "Regular work".
 
@@ -473,7 +473,7 @@ to enter it is in [Where to click](#where-to-click), at "Regular work".
 At first, letters are handed to the server itself. Many hosts allow that, but such letters often land among the unwanted
 ones, and some hosts throw them away.
 
-It is better to use a mailbox. Create one at your host, such as `hello@example.com`. Then open "Manage", "System",
+It is better to use a mailbox. Create one at your host, such as `hello@example.com`. Then open "Settings", "System",
 "E-mail", choose "Settings for e-mail", and enter its address and password. The network finds the mail server by itself,
 sends you a letter to try it, and only keeps the settings if that has worked. Accounts of other providers work in the
 same way; some want a password of its own for programs.
@@ -488,7 +488,7 @@ among the settings for e-mail.
 ## Https
 
 Get a certificate at your host; it is free nearly everywhere. If https works when you set up the network, the page moves
-there by itself. Otherwise, open "Manage", "System" later: there is a button that switches the network to https. It
+there by itself. Otherwise, open "Settings", "System" later: there is a button that switches the network to https. It
 first looks whether the certificate is right, so that nobody is locked out. From then on, all old addresses lead to the
 new ones.
 
@@ -508,8 +508,8 @@ Large pictures need memory: 256 MB as `memory_limit` are enough for photos from 
 ## A new version
 
 A network that was set up with the file `install.php` alone knows where the program is developed, and can get new
-versions itself: under "Manage", "System", with one click. The setting "New versions of the program" says whether it
-does so at once and by itself, only tells you, or does not look. What is new stands under "Manage", "What is new". In a
+versions itself: under "Settings", "System", with one click. The setting "New versions of the program" says whether it
+does so at once and by itself, only tells you, or does not look. What is new stands under "Help", "What is new". In a
 terminal, `php collective.php update` does the same.
 
 Nothing changes before all of the new version has arrived and PHP can read every file of it. If a file is damaged one
@@ -530,15 +530,15 @@ after itself while a new version arrives, however long that takes:
   minutes. Under "Is it your network?", the page says which files are still missing.
 * Files that came with the old version and are not needed any more are removed. A file that you have changed stays, and
   so does everything that you have added.
-* If a file never arrives, the network goes on without it after half an hour, and says so under "Manage", "System".
+* If a file never arrives, the network goes on without it after half an hour, and says so under "Settings", "System".
 
-Every day, and whenever you open "Manage", "System", the network compares its files with the list: is one missing, has
+Every day, and whenever you open "Settings", "System", the network compares its files with the list: is one missing, has
 one been changed, is there one that nobody has published? In a terminal, `sha256sum --check --quiet
 collective/files.txt` says the same.
 
 ## Safe copies
 
-**Everything as one file.** Under "Take along", the owner can choose the whole network: people, spaces, everything that
+**Everything as one file.** Under "Export", the owner can choose the whole network: people, spaces, everything that
 has been posted, comments, likes, files, settings and addresses. The file can be read with other programs, and a network
 can be filled with it again, also on another host or with another database. Passwords and private messages are not in
 it: people choose a new password with a letter.
@@ -596,7 +596,7 @@ the folder for uploads.
 
 ## When something does not work
 
-First look at "Manage", "System". It checks the server every day, and says what is wrong and what to do about it. The
+First look at "Settings", "System". It checks the server every day, and says what is wrong and what to do about it. The
 latest errors are at the bottom of that page, and in the file `error.log` in the folder with the data.
 
 **Only the first page opens, all others are not found.** The web server does not pass addresses on to the network. See
@@ -614,7 +614,7 @@ file `.htaccess`. Look at the list of errors of your host.
 **It says "The network cannot reach its data at the moment".** The database does not answer, or its password has
 changed. See [Moving, and getting back in](#moving-and-getting-back-in).
 
-**Nobody gets letters.** Under "Manage", "System", let the network send you one. See [E-mail](#e-mail).
+**Nobody gets letters.** Under "Settings", "System", let the network send you one. See [E-mail](#e-mail).
 
 **A large photo does not get smaller copies.** PHP does not have enough memory for it: set `memory_limit` to 256M.
 

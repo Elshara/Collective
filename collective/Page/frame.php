@@ -7,7 +7,7 @@ namespace Collective;
  *     $html = Page::frame(new Page(Pages::get('home')), Html::p('Hello'));
  *     [str_starts_with($html, '<!DOCTYPE html>'), substr_count($html, '<h1'), str_contains($html, '<main id="main"')]  →  [true, 1, true]
  *     Person::current(ada()); $html = Page::frame(new Page(Pages::get('home')), Html::p('Hello'));
- *     [substr_count($html, '<nav'), substr_count($html, 'class="menu-way"'), str_contains($html, '<footer'), str_contains($html, '<textarea')]  →  [1, 3, false, false]
+ *     [substr_count($html, '<nav'), substr_count($html, 'class="menu-way"'), str_contains($html, '<footer'), str_contains($html, '<textarea')]  →  [1, 7, false, false]
  */
 return function (Page $page, Html $content): string {
     $language = Text::language();

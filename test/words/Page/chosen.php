@@ -5,8 +5,8 @@ require_once NF_APP_BASE . '/test/visit.php';
 Setting::set('privacy', 'chosen');
 foreach ([olivia(), cora(), ada(), ben()] as $one) { $one->set(['audience' => 'members'])->save(); }
 extract(world());
-$paths = ['/', '/feed', '/sitemap.xml', '/robots.txt', '/llms.txt', '/opensearch.xml', '/discover', '/people', '/spaces', '/tags', '/connect', '/export', '/sitemap', '/view', '/view?part=1', '/add', '/manage', '/say', '/search?words=roses', '/embed-picture?of=x', '/no-such-page', '/@nobody', '/tag/nothing', '/posts/99999'];
-foreach ([$post, $article, $sentence, $secret] as $one) { array_push($paths, '/oembed?url=' . rawurlencode($one->url(true)), "/history?idea=$one->id", "/share?about=$one->id", "/reactions?of=$one->id", "/same?about=$one->id", "/do/reply?about=$one->id", "/do/fill_in?about=$one->id", "/do?about=$one->id"); }
+$paths = ['/', '/feed', '/sitemap.xml', '/robots.txt', '/llms.txt', '/opensearch.xml', '/discover', '/people', '/spaces', '/tags', '/connect', '/export', '/sitemap', '/view', '/menu', '/menu?part=1', '/menu?as=bar', '/menu/view', '/menu?words=roses', '/add', '/manage', '/say', '/search?words=roses', '/embed-picture?of=x', '/no-such-page', '/@nobody', '/tag/nothing', '/posts/99999'];
+foreach ([$post, $article, $sentence, $secret] as $one) { array_push($paths, '/oembed?url=' . rawurlencode($one->url(true)), "/history?idea=$one->id", "/share?about=$one->id", "/reactions?of=$one->id", "/same?about=$one->id", "/do/reply?about=$one->id", "/do/fill_in?about=$one->id", "/do?about=$one->id", "/menu/one?about=$one->id", '/menu/view?of=' . rawurlencode($one->url())); }
 foreach (Pages::all() as $page) { if (str_starts_with($page->name, 'part_')) { $paths[] = '/' . strtr($page->name, '_', '/') . '?words=ro'; } }
 foreach (Kind::used() as $kind) { array_push($paths, "/$kind->address", "/$kind->address/feed"); }
 foreach (Find::kind([...array_keys(Kind::used()), 'person', 'tag'], ['answers' => true], olivia())->ideas(200) as $idea) { $address = strtok($idea->url(), '#'); array_push($paths, $address, "$address.json", "$address.md", "$address/embed", "$address/feed"); }
@@ -28,7 +28,7 @@ Person::current(ada());
 Action::run('edit', Idea::get($article->id), ['audience' => 'everyone'], ada())->message  →  'Changed.'
 Person::current(null); Idea::forget();
 $now = array_diff_key($see(), $open);
-$is = static fn (string $path) => (bool) preg_match('~^(/articles(/feed)?|/tags|/view(\?part=1)?|/tag/(roses|how to)([./].*)?|' . preg_quote($article->url(), '~') . '([./].*)?|/(oembed|reactions|share)\?.*)$~', $path);
+$is = static fn (string $path) => (bool) preg_match('~^(/articles(/feed)?|/tags|/menu(/view)?(\?.*)?|/view|/tag/(roses|how to)([./].*)?|' . preg_quote($article->url(), '~') . '([./].*)?|/(oembed|reactions|share)\?.*)$~', $path);
 array_values(array_filter(array_keys($now), static fn ($path) => ! $is($path)))  →  []
 [isset($now[$article->url()]), isset($now['/articles']), isset($now['/tag/roses'])]  →  [true, true, true]
 

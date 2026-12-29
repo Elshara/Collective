@@ -49,6 +49,44 @@ Nine rules hold for everything below:
 * **It grows with those who use it, and never crowds them.** Nothing is added that takes the attention away from what
   somebody came for. What is new shows itself where it is needed, once, and stays out of the way until then.
 
+## An application with menus, toolbars and examples (68)
+
+*"It is meant to be an application that looks and feels and works like a real menu tree when you pull down its menus, and
+that reaches the full range of everything that has been built."*
+
+The blank page stays (67). What changes is the way to everything that can be done with it: three buttons that open long
+lists are not enough to build with. The word processors and editors that people know have solved this long ago.
+
+* **A menu bar like in a program on one's own computer.** File, Edit, View, Insert, Format, Actions, People, Settings,
+  Help. A menu opens downwards, what belongs together opens to the side. An entry says what it does, which key it has,
+  and ends with three dots when it is going to ask something. What stands in a menu follows what one is looking at.
+* **Everything by keyboard, the way each system knows it.** Alt or F10 leads to the menus and back, Alt with a letter
+  opens one of them, the arrows go through the tree, a letter jumps, Enter chooses, Escape goes one step back. The
+  Applications key or Shift with F10 opens the menu of the thing at which one is. Alt with / finds every function by its
+  words. The same with a mouse, with a finger that stays, with a remote control; on a small screen the tree unfolds in
+  place.
+* **What is asked comes in a window that keeps the place.** One question after the other, as before. The keyboard stays
+  inside until it is answered or closed, and then goes back to where one was. If something is missing on the way, it can
+  be made from there, and one returns to the same question.
+* **Everything there is, and only what one wants to see of it.** Every function, setting, action, interaction and tool
+  stands in the tree. Whoever looks after the network chooses for everybody, or for a role, what the menus show; and
+  everybody for themselves. What has been put away can still be found by its words, and nobody is told in silence that
+  something is missing.
+* **Toolbars and menus of one's own.** Built like everything else: what stands on it, where it stands (above every page,
+  below it, on one page, in the menu bar), who sees it. Any function can be put on one from its place in the menu. A menu
+  can hold menus.
+* **What is new appears by itself.** A new format stands under "New", its questions under "Format", its list under
+  "View", its buttons under "Actions", without anybody having to put it there.
+* **An example for every purpose.** Not samples that lie around, but recipes: what somebody wants to have in the end (a
+  forum, a blog, an album, events, groups, a wiki, a shop, a page with boxes in columns, a menu at the top, a whole
+  network like those of 2008), what it is made of, and the same questions as always, each with an answer suggested.
+  Whoever follows one has built it and knows how.
+* **What happens then.** When something is done, when something happens, at a certain time: if a condition holds, then
+  this. Made with the same questions (22).
+* **One place for all messages, one place to post from.** What comes in from other services stands beside what comes from
+  here, and what is written here goes wherever one likes, whatever language those services speak (16, 23).
+* **The edition of 2008 can be seen live**, at an address of its own, by those who have missed it.
+
 ## A blank page, and one editor (67)
 
 *"I want to control what appears where, as if the page itself is a blank canvas and every feature on it is a module I
@@ -1208,50 +1246,58 @@ built like a post; visitors can only get an account, unless a format lets them b
 until somebody has said who can see it, and visitors find only what has been opened for them (67) · parts on a page: a
 text, a list, and anything that exists already, each with its place and its own answer to who can see it (67) · buttons,
 value by value: what they say, what happens, where they stand, on which of them, and who can see them; and what people
-can do with each format (67, 22, 62)
+can do with each format (67, 22, 62) · a menu like that of a program instead of three buttons: everything that can be
+done, with every value as it is now, by keyboard, mouse and finger, and one window for what is asked (68)
 
-**1. A blank page, and one editor** (67)
+**1. An application with menus, toolbars and examples** (68)
 
-1. Toolbars that people make themselves, above or below every page, on one page or on one part: put in order, shown,
-   hidden, for oneself, for a role or for everybody
-2. More parts for a page: a question, columns and groups, a search field, the conversation, joining, notices and messages;
+1. Toolbars and menus that people make themselves: any function from the menus, buttons, pages, lists and other menus,
+   put in order; at the top, below every page or on one page; for oneself or for everybody. What stands in the menu at
+   the top can be chosen as well
+2. An example for every purpose, with the same questions and an answer suggested for each: a blog, a forum, an album,
+   events, groups, a page with columns, a whole network like those of 2008
+3. The edition of 2008 live at an address of its own, for those who have missed it
+
+**2. A blank page, and one editor** (67)
+
+4. More parts for a page: a question, columns and groups, a search field, the conversation, joining, notices and messages;
    and parts on profiles, spaces and formats (62)
-3. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
+5. One's own page as one page, with parts that appear when there is something; as many pages for oneself as one likes,
    such as news, people or discovery; all of it can be taken along and brought in
-4. The menu on anything: a click with the right button, a finger that stays, a key. It then speaks of this part, this
-   idea, this word; text direction for each part
-5. A suggestion at every step, in a menu of its own: what others have answered, what fits
-6. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
-7. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
+6. The menu of the editor, worked like the one at the top: Edit, Insert, Format, Table, Tools; insert before or after a
+   chosen part; text direction for each part
+7. A suggestion at every step, in a menu of its own: what others have answered, what fits
+8. An assistant with one's own key: it fills in blanks, drafts formats, pages and buttons (28)
+9. Connections as a format: "When ___ happens here, ___ goes to ___", made by filling in blanks like everything else;
    feeds, webhooks and the fediverse first (16, 22, 23)
-8. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
+10. The remaining levels as questions as well: roles, actions, interactions, limits; "used from the level above" and
    "answered here" (59)
-9. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
+11. "Begin again from nothing" for an owner who only wanted to try. Answers to questions that are gone disappear after 30
    days, like everything deleted, and stand in one's own copy until then
 
-**2. Everything is a template** (32, 62)
+**3. Everything is a template** (32, 62)
 
-10. Every existing feature is a part, and every page of the program is made of them
-11. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
-12. One picker for every way in and out (60)
-13. "How is this made?", and a guide for every template, one sentence at a time (33)
-14. What hangs on it: deleting something with contents, with a choice for each part (58)
-15. Names and texts that everybody can change, in every language (46)
+12. Every existing feature is a part, and every page of the program is made of them
+13. How something appears and goes on (63), for every list: page numbers, scrolling, in place or on a page of its own
+14. One picker for every way in and out (60)
+15. "How is this made?", and a guide for every template, one sentence at a time (33)
+16. What hangs on it: deleting something with contents, with a choice for each part (58)
+17. Names and texts that everybody can change, in every language (46)
 
-**3. The older parts move in** (65)
+**4. The older parts move in** (65)
 
-16. The base, first half: data base, settings, texts, requests
-17. The base, second half: files, pictures, mail, work in the background
-18. The edition of 2008: the list of what it could do, and what is missing
-19. What is missing, as templates; then the question whether its folders can go
+18. The base, first half: data base, settings, texts, requests
+19. The base, second half: files, pictures, mail, work in the background
+20. The edition of 2008: the list of what it could do, and what is missing
+21. What is missing, as templates; then the question whether its folders can go
 
-**4. It acts by itself, and with others**
+**5. It acts by itself, and with others**
 
-20. Automations and webhooks; a button that does several things, one after the other, or tells somebody (22)
-21. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
-22. The queue that one can see (36); only what is used is there (64)
+22. Automations and webhooks; a button that does several things, one after the other, or tells somebody (22)
+23. Connected accounts: posting and fetching by themselves; feeds and the fediverse first, then the others (23)
+24. The queue that one can see (36); only what is used is there (64)
 
-**5. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
+**6. Everything else in this plan:** files of any kind and code (26, 39) · clipboard and drive (49) · every script (48)
 · numbers and data that meet (56, 57) · versions and working together (38, 40) · going live (55) · forums, wikis, stages
 (30, 31, 35) · money (25) · updates and several networks (27) · every device (42) · meeting (53) · translations and
 guides for members and owners (29)

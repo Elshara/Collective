@@ -21,6 +21,8 @@ final class Wizard extends Folder {
     public array $sent = [], $secret = [], $problems = [];
     /** Whether each answer counts at once, and whether nothing more is asked by itself */
     public bool $keeps = false, $isOver = false;
+    /** Whether only this one question is asked, and nothing after it: this is how a value is changed from the menu */
+    public bool $isAlone = false;
 
     public function __construct(public readonly Word $action, public array $ideas = [], public array $given = [], public array $look = []) { }
 }

@@ -26,15 +26,15 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
         $isGroup = $ways || $field->isGroup || $field->isLabelled;
         $isFree = ! $field->required && count($fields) === 1; // the only question of something that also works without an answer
         $control = $ways ?? $field->input($value, $name, ['id' => $id, 'name' => $name, 'required' => ! $isGroup && ! $isFree && ! $type->is('rich'), 'aria-describedby' => $told ?: null, 'aria-invalid' => $problem !== '' ? 'true' : null]);
-        $does = $isLast ? $wizard->finish()['title'] : ($wizard->keeps && $n === false ? t('Keep it') : t('Next'));
+        $does = $wizard->isAlone ? t('Keep it') : ($isLast ? $wizard->finish()['title'] : ($wizard->keeps && $n === false ? t('Keep it') : t('Next')));
         // Where the usual conditions can be chosen with one press, everything else can be built below them
         if ($ways && $type->is('conditions')) { $control = Html::div($ways, Html::details(['class' => 'more'], Html::summary(t('Something else')), $field->input($value, $name, ['aria-labelledby' => "$id-title"]), Html::div(['class' => 'buttons'], Html::button($does, ['class' => 'main-button'])))); }
         $hidden = static fn (string $key, mixed $sent) => is_scalar($sent) && (string) $sent !== '' ? Html::input(['type' => 'hidden', 'name' => $key, 'value' => (string) $sent]) : null;
         // Back to the question before, to what has been said so far, or to where somebody came from
-        $back = $n ? $wizard->address($names[$n - 1]) : ($n === false || $wizard->keeps && ! isset($wizard->look['here']) ? $wizard->address() : (string) ($wizard->look['back'] ?? ''));
+        $back = $wizard->isAlone ? '' : ($n ? $wizard->address($names[$n - 1]) : ($n === false || $wizard->keeps && ! isset($wizard->look['here']) ? $wizard->address() : (string) ($wizard->look['back'] ?? '')));
         $isThere = ! in_array($value, [null, '', [], false], true);
         // On the last question, whatever else can be said stands below it already
-        $instead = $isLast ? [] : array_filter((array) ($field->needs ?? $field->instead ?? []), static fn ($other) => isset($fields[$other]));
+        $instead = $isLast || $wizard->isAlone ? [] : array_filter((array) ($field->needs ?? $field->instead ?? []), static fn ($other) => isset($fields[$other]));
         $who = $type->is('password') ? (string) ($values['email'] ?? $values['name'] ?? '') : '';
         $known = array_diff_key($wizard->known(), [$name => 0]);
         return Html::form(['method' => 'post', 'action' => "/do/$action->name", 'enctype' => 'multipart/form-data', 'class' => 'ask', 'data-does' => 'act'],
@@ -51,7 +51,8 @@ return function (Wizard $wizard, Field $field, mixed $value = null, string $prob
                 $ways ? null : Html::button($does, ['class' => 'main-button']),
                 $back !== '' ? Html::a(t('Previous'), ['href' => $back, 'class' => 'button', 'data-walks' => $n || $n === false || $wizard->keeps ? 'on' : 'back']) : null,
                 ! $field->required && ! $field->needs && ! $field->isNeeded && ! $type->is('yes') && ! $isFree && ($isThere || $n !== false) ? Html::button(t((string) ($field->without ?? ($isThere ? 'Take it away' : 'Leave it out'))), ['name' => '_empty', 'value' => '1', 'class' => 'plain', 'formnovalidate' => true]) : null,
-                ($later = $action->can('later') ? $action->later() : (string) $action->later) !== '' ? Html::a(t('Not now'), ['href' => $later, 'class' => 'button plain']) : null,
+                $wizard->isAlone ? Html::a(t('Cancel'), ['href' => (string) ($wizard->look['back'] ?? '') ?: '/', 'class' => 'button plain', 'data-closes' => true]) : null,
+                ! $wizard->isAlone && ($later = $action->can('later') ? $action->later() : (string) $action->later) !== '' ? Html::a(t('Not now'), ['href' => $later, 'class' => 'button plain']) : null,
                 array_map(static fn ($other) => Html::a(t('{what} instead', ['what' => t((string) $fields[$other]->title)]), ['href' => $wizard->address($other), 'class' => 'button plain', 'data-walks' => 'on']), array_values($instead))),
             $isLast ? $wizard->besides(array_diff_key($fields, $wizard->steps(), array_diff_key($wizard->given, $wizard->sent)), $values) : null, $wizard->look['more'] ?? null);
     } finally { Field::$form = $around; }

@@ -11,5 +11,5 @@ namespace Collective;
 return function (Wizard $wizard): array {
     $known = $wizard->code !== '' ? ['walk' => $wizard->code]
         : ($wizard->ideas || isset($wizard->look['about']) ? ['about' => (string) ($wizard->look['about'] ?? implode(',', array_map(static fn ($idea) => $idea->id, $wizard->ideas)))] : []) + $wizard->given;
-    return array_filter($known + (isset($wizard->look['here']) ? ['here' => $wizard->look['here']] : []), static fn ($value) => is_scalar($value) && (string) $value !== '');
+    return array_filter($known + (isset($wizard->look['here']) ? ['here' => $wizard->look['here']] : []) + ($wizard->isAlone ? ['_alone' => 1] : []), static fn ($value) => is_scalar($value) && (string) $value !== '');
 };

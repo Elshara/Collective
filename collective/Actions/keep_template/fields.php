@@ -13,7 +13,7 @@ return function (array $ideas, array $values): array {
     $only = is_string($values['only'] ?? null) ? $values['only'] : '';
     $parts = $idea ? Template::parts($idea) : [];
     $title = $only !== '' && isset($parts[$only]) ? trim(strip_tags((string) $parts[$only]->show($idea->$only, $idea))) : ($idea?->headline(80) ?? '');
-    $fields = ['title' => ['title' => 'Name', 'ask' => 'What is the template called?', 'required' => true, 'most' => 100, 'default' => mb_substr($title, 0, 100), 'help' => 'It stands under “Add”, and you can begin with it as often as you like.']];
+    $fields = ['title' => ['title' => 'Name', 'ask' => 'What is the template called?', 'required' => true, 'most' => 100, 'default' => mb_substr($title, 0, 100), 'help' => 'It stands in the menu “File”, under “New”, and you can begin with it as often as you like.']];
     if ($only === '' && $parts) { $fields['asks'] = ['type' => 'choices', 'title' => 'What shall be asked anew each time?', 'options' => array_map(static fn ($field) => t((string) $field->title), $parts), 'literal' => true, 'default' => array_keys(array_filter($parts, static fn ($field) => $field->type()->group_of === 'Time'))]; }
     return Field::list($fields);
 };

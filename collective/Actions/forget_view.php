@@ -13,5 +13,5 @@ return ['title' => 'Take it away', 'said' => 'Taken away', 'icon' => 'x', 'group
         }, [$person]);
         [$old, $new] = Idea::diff($step->ideas[$person->id], Idea::copyOf($person));
         $outcome->step = History::add($person, 'forget_view', $person, $old ?: null, $new ?: null);
-        $outcome->go = '/manage';
+        $outcome->go = '/me?tab=views';
     }];

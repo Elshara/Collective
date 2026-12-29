@@ -2,7 +2,7 @@
 namespace Collective;
 
 return ['title' => 'Everything of mine', 'icon' => 'layout-dashboard', 'door' => 5, 'who' => ['member'],
-    'doors' => ['' => ['What I have made', 'file-text'], 'tab=todo' => ['To do', 'list-checks'], 'tab=saved' => ['Saved', 'bookmark'], 'tab=liked' => ['Liked', 'heart'], 'tab=answers' => ['My answers', 'message-circle'], 'tab=people' => ['People I follow', 'users'], 'tab=built' => ['Built by me', 'blocks'], 'tab=history' => ['What I have done', 'history']],
+    'doors' => ['' => ['What I have made', 'file-text'], 'tab=todo' => ['To do', 'list-checks'], 'tab=saved' => ['Saved', 'bookmark'], 'tab=liked' => ['Liked', 'heart'], 'tab=answers' => ['My answers', 'message-circle'], 'tab=people' => ['People I follow', 'users'], 'tab=built' => ['Built by me', 'blocks'], 'tab=history' => ['What I have done', 'history'], 'tab=views' => ['How I see things', 'eye']],
     'show' => static function (Page $page): Html {
     $person = Person::current();
     $page->isIndexed = false;

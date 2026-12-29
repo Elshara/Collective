@@ -1,4 +1,4 @@
-// A link to questions, or to what somebody can choose, opens them in the menu, so that nobody has to leave the page. With Ctrl or in a new tab, it is a link.
+// A link to questions, or to what somebody can choose, opens them in a dialog, so that nobody has to leave the page. With Ctrl or in a new tab, it is a link.
 import show from './show.js';
 
 export default function ask(link) {

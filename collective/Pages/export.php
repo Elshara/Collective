@@ -5,7 +5,7 @@ namespace Collective;
  * Taking ideas along: /export for everything of one's own, /export?all=… for a list, /export?about=1,2 for some ideas,
  * /export/<number>-… for a copy, and behind that the name of the file.
  */
-return ['title' => 'Take along', 'about' => 'Everything that you have made belongs to you. Take it with you as a file: to keep it, to read it elsewhere, or to move.', 'icon' => 'download', 'door' => 13, 'who' => ['member'], 'show' => static function (Page $page): mixed {
+return ['title' => 'Export', 'about' => 'Everything that you have made belongs to you. Take it with you as a file: to keep it, to read it elsewhere, or to move.', 'icon' => 'download', 'door' => 13, 'who' => ['member'], 'show' => static function (Page $page): mixed {
     $page->isIndexed = false;
     $person = Person::current();
     if (! $person->may('export')) { throw new Problem(t('You are not allowed to do this.'), '', 403); }
@@ -23,7 +23,7 @@ return ['title' => 'Take along', 'about' => 'Everything that you have made belon
     if (is_array($sent['about'] ?? null)) { $sent['about'] = implode(',', array_filter($sent['about'], 'is_scalar')); }
     $choice = Export::choice($sent);
     $isGiven = isset($choice['ids']) || isset($choice['view']);
-    if ($isGiven) { $kinds = Export::kinds($person, $choice); $page->title = t('Take along: {what}', ['what' => Export::title($person, $choice)]); $page->about = implode(' · ', array_map(static fn ($kind, $count) => (Kinds::find($kind)?->called('Many') ?? $kind) . ' (' . Text::number($count) . ')', array_keys($kinds), $kinds)); }
+    if ($isGiven) { $kinds = Export::kinds($person, $choice); $page->title = t('Export: {what}', ['what' => Export::title($person, $choice)]); $page->about = implode(' · ', array_map(static fn ($kind, $count) => (Kinds::find($kind)?->called('Many') ?? $kind) . ' (' . Text::number($count) . ')', array_keys($kinds), $kinds)); }
     $form = Action::form(Actions::get('export'), [], $sent);
     if (! empty($page->query['part'])) { $page->frame = 'bare'; return Html::join([Html::h2($page->title), $page->about ? Html::p($page->about, ['class' => 'muted']) : null, $form]); }
     $page->buttons[] = Html::a(['href' => '/import', 'class' => 'button plain'], Icon::show('upload'), t('Import'));

@@ -27,7 +27,7 @@ export default function pulse(element) {
     const answer = await load('/part/counts', { isQuiet: true });
     for (const badge of document.querySelectorAll('[data-counts]')) { const n = answer[badge.dataset.counts] ?? 0; badge.textContent = n || ''; badge.hidden = !n; }
     document.title = document.title.replace(/^\(\d+\) /, '');
-    const all = (answer.notices ?? 0) + (answer.messages ?? 0);
+    const all = answer.all ?? 0;
     if (all) document.title = `(${all}) ${document.title}`;
     navigator.setAppBadge?.(all || undefined).catch(() => {});
     return answer;

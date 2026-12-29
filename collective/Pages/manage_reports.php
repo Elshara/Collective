@@ -1,7 +1,7 @@
 <?php
 namespace Collective;
 
-return ['title' => 'Reports and approvals', 'about' => 'What has been reported, what is waiting, who would like to join', 'icon' => 'flag', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Content', 'order' => 13, 'view' => static fn (Page $page): ?View => ($page->rest[0] ?? '') !== 'waiting' ? null
+return ['title' => 'Reports and approvals', 'about' => 'What has been reported, what is waiting, who would like to join', 'menu' => 'people', 'icon' => 'flag', 'who' => ['moderator'], 'part' => 'manage', 'group' => 'Content', 'order' => 13, 'view' => static fn (Page $page): ?View => ($page->rest[0] ?? '') !== 'waiting' ? null
     : new View(['title' => t('Waiting for approval'), 'kinds' => [], 'states' => ['waiting'], 'answers' => true, 'where' => [['kind', 'isnt', 'person']], 'sort' => 'oldest', 'display' => 'table', 'displays' => ['table', 'feed'], 'bulk' => true, 'columns' => ['title', 'person', 'place', 'published', 'menu'], 'size' => 50, 'icon' => 'circle-check', 'empty' => 'Nothing is waiting. Well done!'], $page->query, '/manage/reports/waiting'), 'show' => static function (Page $page): Html {
     $page->isIndexed = false;
     $page->trail = ['/manage/overview' => t('The network')];
